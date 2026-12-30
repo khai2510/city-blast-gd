@@ -1596,6 +1596,8 @@ namespace CityBlast
 
             // U-139 Option B: OOPS! vs Normal Lose hero & 3-level typography (zero stacked boxes!)
             bool showOopsNetBtn = isOops && levelN >= 19 && Boosters.Unlocked("net") && Boosters.Stock("net") > 0;
+            UnityEngine.UI.Text mainHeadRef = null;
+            LayoutElement mainHeadLe = null;
 
             if (isOops)
             {
@@ -1714,7 +1716,9 @@ namespace CityBlast
                 var mainHead = UI.Txt("shortNote", card.transform, mainLine, 20, C.Hex("#172B56"), true, TextAnchor.MiddleCenter);
                 mainHead.font = UI.bodyBold;
                 mainHead.resizeTextForBestFit = true; mainHead.resizeTextMinSize = 15; mainHead.resizeTextMaxSize = 20;
-                mainHead.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
+                mainHeadLe = mainHead.gameObject.AddComponent<LayoutElement>();
+                mainHeadLe.preferredHeight = 26f;
+                mainHeadRef = mainHead;
             }
 
             // U-117c / U-147.3: Step 1 ("Continue?") vs Step 2 ("Try Again") containers
@@ -1795,6 +1799,16 @@ namespace CityBlast
                     ribTxt.color = inStep2 ? C.Hex("#FFE44D") : Color.white;
                     ribTxt.fontSize = inStep2 ? 32 : 29;
                     ribTxt.rectTransform.localRotation = inStep2 ? Quaternion.Euler(0f, 0f, -1.8f) : Quaternion.identity;
+                    // U-268(c): when Step 2 shows the standing-buildings statement, soften "Reached X%..." so the standing line is clearly bolder
+                    if (mainHeadRef != null)
+                    {
+                        bool standSub = inStep2 && !string.IsNullOrEmpty(standLine);
+                        mainHeadRef.fontSize = standSub ? 14 : 20;
+                        mainHeadRef.resizeTextMinSize = standSub ? 12 : 15;
+                        mainHeadRef.resizeTextMaxSize = standSub ? 14 : 20;
+                        mainHeadRef.color = standSub ? C.Hex("#5E6D86") : C.Hex("#172B56");
+                        if (mainHeadLe != null) mainHeadLe.preferredHeight = standSub ? 20f : 26f;
+                    }
                 }
 
                 if (inStep2 && !showStep2PlayOn) { lc.rescue = null; return; }
@@ -2094,23 +2108,25 @@ namespace CityBlast
             });
 
             // U-195: Plain everyday player language on Lose coaching tips (no structural jargon like "piers")
-            // U-256: a building still mostly standing -> say that instead of the level tip (Hold to See rings it)
+            // U-256 / U-268(c): a building still mostly standing -> bold headline above Try Again (Hold to See marks each standing building)
             if (!isOops && (!string.IsNullOrEmpty(standLine) || !string.IsNullOrEmpty(ftip)))
             {
-                string plainTip = !string.IsNullOrEmpty(standLine) ? standLine : PlainLoseTip(ftip);
+                bool isStandMsg = !string.IsNullOrEmpty(standLine);
+                string plainTip = isStandMsg ? standLine : PlainLoseTip(ftip);
                 var tipWrap = UI.Node("tipBox", step2Group);
                 var tipHlg = tipWrap.gameObject.AddComponent<HorizontalLayoutGroup>();
                 tipHlg.padding = new RectOffset(8, 8, 0, 2);
                 tipHlg.childAlignment = TextAnchor.MiddleCenter;
                 tipHlg.childControlWidth = true; tipHlg.childControlHeight = true;
                 tipHlg.childForceExpandWidth = true; tipHlg.childForceExpandHeight = false;
-                var tip = UI.Txt("tip", tipWrap, plainTip, 13, C.Hex("#5E6D86"), true, TextAnchor.MiddleCenter);
+                var tip = UI.Txt("tip", tipWrap, plainTip, isStandMsg ? 20 : 13, isStandMsg ? C.Hex("#172B56") : C.Hex("#5E6D86"), true, TextAnchor.MiddleCenter);
                 tip.font = UI.bodyBold;
+                if (isStandMsg) { tip.resizeTextForBestFit = true; tip.resizeTextMinSize = 15; tip.resizeTextMaxSize = 20; }
                 tip.horizontalOverflow = HorizontalWrapMode.Wrap;
                 tip.verticalOverflow = VerticalWrapMode.Overflow;
                 tip.lineSpacing = 1.12f;
                 var tipLe = tip.gameObject.AddComponent<LayoutElement>();
-                tipLe.minHeight = 20f;
+                tipLe.minHeight = isStandMsg ? 26f : 20f;
             }
 
             // U-139 Option B: Dedicated glossy teal "Use Safety Net" button (replaces old pre-checked checkbox & Boosters strip on OOPS L19+)
@@ -3016,9 +3032,10 @@ namespace CityBlast
                     UI.Stretch(nt.rectTransform, 1f, 1f, 1f, 1f);
                     if (k == teach)
                     {
+                        // U-268(a): place fingertip on the right rim of the circular icon so the hand never covers "Ball"/"Net", "Tap to Use", or the stock badge
                         var hand = UI.Img("hand", tile.transform, "ic-hand");
                         hand.type = UnityEngine.UI.Image.Type.Simple; hand.preserveAspect = true; hand.raycastTarget = false;
-                        UI.Place(hand.rectTransform, new Vector2(0.5f, 0f), new Vector2(12f, -6f), new Vector2(56, 56), new Vector2(0.22f, 0.88f));
+                        UI.Place(hand.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(18f, 4f), new Vector2(44f, 44f), new Vector2(0.22f, 0.88f));
                         if (!Save.D.rm) hand.gameObject.AddComponent<PreHandBob>();
                     }
                 }
@@ -3037,7 +3054,7 @@ namespace CityBlast
         }
     }
 
-    // U-23a: the pre-level teach hand taps up and down on its tile (unscaled time; off with Reduce Motion)
+    // U-23a / U-268(a): the pre-level teach hand taps gently inward toward the icon rim without ever dipping over the labels below
     public class PreHandBob : MonoBehaviour
     {
         Vector2 p0; bool init;
@@ -3046,8 +3063,8 @@ namespace CityBlast
             var rt = (RectTransform)transform;
             if (!init) { p0 = rt.anchoredPosition; init = true; }
             float k = Mathf.Repeat(Time.unscaledTime, 1.2f) / 1.2f;
-            float y = k < 0.5f ? Mathf.Sin(k * 2f * Mathf.PI) * 10f : 0f;
-            rt.anchoredPosition = p0 + new Vector2(0, y);
+            float tap = k < 0.5f ? Mathf.Sin(k * 2f * Mathf.PI) : 0f;
+            rt.anchoredPosition = p0 + new Vector2(-3.5f * tap, 4.5f * tap);
         }
     }
 
@@ -3611,7 +3628,13 @@ namespace CityBlast
         public bool dim = true; public float radius = 40f;
         public bool noHand;          // U-256: ring only (lose card "still standing" ring)
         public float life = -1f;     // U-256: > 0 = destroy itself after this many unscaled seconds
-        Texture2D ringTex;
+        Texture2D ringTex, standTex;
+        Sprite standSpr;
+        bool standInit;
+        readonly List<Bounds> standBoxes = new List<Bounds>();
+        readonly List<RectTransform> standRings = new List<RectTransform>();
+        readonly List<Vector2> standCenters = new List<Vector2>();
+        readonly List<float> standRadii = new List<float>();
 
         public static Tutor Make(string text, bool dim)
         {
@@ -3643,8 +3666,144 @@ namespace CityBlast
         void OnDestroy()
         {
             if (dimMat != null) { Destroy(dimMat); dimMat = null; }
-            if (ring != null) { var im = ring.GetComponent<UnityEngine.UI.Image>(); if (im != null && im.sprite != null) Destroy(im.sprite); }
+            if (ring != null) { var im = ring.GetComponent<UnityEngine.UI.Image>(); if (im != null && im.sprite != null && im.sprite != standSpr) Destroy(im.sprite); }
             if (ringTex != null) { Destroy(ringTex); ringTex = null; }   // U-256: was left behind on every Make
+            if (standSpr != null) { Destroy(standSpr); standSpr = null; }
+            if (standTex != null) { Destroy(standTex); standTex = null; }
+        }
+
+        // U-268(c): Crisp compact gold-and-navy ring texture for Hold to See standing-building markers
+        static Texture2D StandRingTex()
+        {
+            var t = new Texture2D(128, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[128 * 128];
+            Color ink = C.Hex("#13203A");
+            Color gold = C.Hex("#FFD83D");
+            Color hi = C.Hex("#FFF7C2");
+            for (int y = 0; y < 128; y++)
+                for (int x = 0; x < 128; x++)
+                {
+                    float d = new Vector2(x - 63.5f, y - 63.5f).magnitude / 64f;
+                    float outerMask = Mathf.Clamp01((0.94f - d) * 28f) * Mathf.Clamp01((d - 0.64f) * 28f);
+                    float goldMask = Mathf.Clamp01((0.88f - d) * 32f) * Mathf.Clamp01((d - 0.70f) * 32f);
+                    float hiMask = Mathf.Clamp01((0.83f - d) * 36f) * Mathf.Clamp01((d - 0.75f) * 36f);
+                    Color c = Color.Lerp(ink, gold, goldMask);
+                    c = Color.Lerp(c, hi, hiMask * 0.55f);
+                    c.a = outerMask * 0.96f;
+                    px[y * 128 + x] = c;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-268(c): Collect every still-standing building (same >=50% mass criterion as Game.StillStanding) so marker count always matches the Lose card text
+        void InitStandingMarkers()
+        {
+            standInit = true;
+            standBoxes.Clear();
+            standRings.Clear();
+            var sim = UnityEngine.Object.FindAnyObjectByType<Sim>();
+            if (sim == null || sim.blocks == null || sim.L == null) return;
+            var tot = new Dictionary<string, float>();
+            var up = new Dictionary<string, float>();
+            var boxes = new Dictionary<string, Bounds>();
+            foreach (var b in sim.blocks)
+            {
+                if (b == null || b.anchor || b.keep || b.prop) continue;
+                string id = b.d != null && b.d.bid != null ? b.d.bid : "";
+                if (id.Length == 0) continue;
+                float tv; tot.TryGetValue(id, out tv); tot[id] = tv + b.mass;
+                if (b.dead || !sim.Standing(b)) continue;
+                if (b.spawn.y - b.P.y > sim.L.standDrop && b.P.y < sim.L.groundY) continue;
+                float uv; up.TryGetValue(id, out uv); up[id] = uv + b.mass;
+                var bx = new Bounds(b.P, b.half * 2f);
+                if (!boxes.TryGetValue(id, out var acc)) boxes[id] = bx;
+                else { acc.Encapsulate(bx); boxes[id] = acc; }
+            }
+            foreach (var kv in up)
+            {
+                if (kv.Value < 0.5f * tot[kv.Key]) continue;
+                if (boxes.TryGetValue(kv.Key, out var bx)) standBoxes.Add(bx);
+            }
+            if (standBoxes.Count == 0) return;
+
+            standTex = StandRingTex();
+            standSpr = Sprite.Create(standTex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f));
+            var r0 = ring.GetComponent<UnityEngine.UI.Image>();
+            if (r0 != null) { if (r0.sprite != null) Destroy(r0.sprite); r0.sprite = standSpr; r0.color = Color.white; }
+            standRings.Add(ring);
+            for (int i = 1; i < standBoxes.Count; i++)
+            {
+                var im = UI.Img("standRing" + i, transform, null, Color.white);
+                im.sprite = standSpr; im.raycastTarget = false;
+                standRings.Add(im.rectTransform);
+            }
+        }
+
+        void UpdateStandingMarkers()
+        {
+            if (target != null) target();   // keep Game.seeRing.radius updated for bench compatibility
+            hand.gameObject.SetActive(false);
+            label.gameObject.SetActive(false);
+            if (dimImg != null) dimImg.gameObject.SetActive(false);
+            var cam = Camera.main;
+            if (cam == null)
+            {
+                for (int i = 0; i < standRings.Count; i++) standRings[i].gameObject.SetActive(false);
+                return;
+            }
+            standCenters.Clear();
+            standRadii.Clear();
+            float invScale = 1f / Mathf.Max(0.01f, UI.Scale);
+            for (int i = 0; i < standBoxes.Count; i++)
+            {
+                var box = standBoxes[i];
+                Vector2 lo = new Vector2(float.MaxValue, float.MaxValue), hi = new Vector2(float.MinValue, float.MinValue);
+                bool ok = true;
+                for (int c = 0; c < 8; c++)
+                {
+                    var w = new Vector3((c & 1) == 0 ? box.min.x : box.max.x, (c & 2) == 0 ? box.min.y : box.max.y, (c & 4) == 0 ? box.min.z : box.max.z);
+                    var s = cam.WorldToScreenPoint(w);
+                    if (s.z <= 0f) { ok = false; break; }
+                    lo = Vector2.Min(lo, new Vector2(s.x, s.y));
+                    hi = Vector2.Max(hi, new Vector2(s.x, s.y));
+                }
+                if (!ok) { standCenters.Add(Vector2.zero); standRadii.Add(-1f); continue; }
+                Vector2 mid = new Vector2((lo.x + hi.x) * 0.5f, Mathf.Lerp(lo.y, hi.y, 0.58f));
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, mid, null, out var p);
+                Vector2 half = (hi - lo) * 0.5f * invScale;
+                // Compact marker strictly inside each building's visible upper footprint so it never cuts across adjacent roofs
+                float r = Mathf.Clamp(Mathf.Min(half.x, half.y) * 0.44f, 18f, 28f);
+                standCenters.Add(p);
+                standRadii.Add(r);
+            }
+            // Shrink neighboring markers slightly if two standing buildings sit very close in screen space
+            for (int a = 0; a < standRadii.Count; a++)
+            {
+                if (standRadii[a] <= 0f) continue;
+                for (int b = a + 1; b < standRadii.Count; b++)
+                {
+                    if (standRadii[b] <= 0f) continue;
+                    float dist = Vector2.Distance(standCenters[a], standCenters[b]);
+                    float maxSum = Mathf.Max(28f, dist - 6f);
+                    float sum = standRadii[a] + standRadii[b];
+                    if (sum > maxSum)
+                    {
+                        float k = maxSum / sum;
+                        standRadii[a] = Mathf.Max(15f, standRadii[a] * k);
+                        standRadii[b] = Mathf.Max(15f, standRadii[b] * k);
+                    }
+                }
+            }
+            float pul = (Save.D != null && Save.D.rm) ? 1f : (1f + 0.06f * Mathf.Sin(Time.unscaledTime * 6f));
+            for (int i = 0; i < standRings.Count; i++)
+            {
+                bool on = i < standRadii.Count && standRadii[i] > 0f;
+                standRings[i].gameObject.SetActive(on);
+                if (!on) continue;
+                standRings[i].anchoredPosition = standCenters[i];
+                standRings[i].sizeDelta = Vector2.one * (standRadii[i] * 2f * pul);
+            }
+            if (standRadii.Count > 0 && standRadii[0] > 0f) radius = standRadii[0];
         }
 
         static Texture2D RingTex()
@@ -3667,6 +3826,11 @@ namespace CityBlast
             {
                 life -= Time.unscaledDeltaTime;
                 if (life <= 0f) { Destroy(gameObject); return; }
+            }
+            if (noHand && !dim)
+            {
+                if (!standInit) InitStandingMarkers();
+                if (standRings.Count > 0) { UpdateStandingMarkers(); return; }
             }
             var sp = target != null ? target() : null;
             bool on = sp.HasValue;

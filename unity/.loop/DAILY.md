@@ -1579,3 +1579,12 @@
 2026-12-31 00:30 | claude |  | done | loop: handoff U-256 + U-257 L33 cho Gemini
 2026-12-31 01:05 | gemini | c1a387c3 | test | PASS U-256 (L1 hint 5/5 WIN; thẻ thua nhà còn đứng 1 dòng 1080+1320, Hold to See vòng 1.5s/thả sớm/TryAgain/Home 0 sót; L15 OOPS giữ nguyên; vai mới L1 10/10, L2 10/10) + U-257 L33 (Shell Pier trên Map, L22 giữ Shell Hall, skin mái/HVAC 29 obj 0 col, khung x0.077..0.934 y0.336..0.731, đứng yên 10s 0 vỡ, m6phys OK(stood)/T 100%, mù 3 vai 10/10 WIN 0 OOPS, m6gate 0, Console 0/0, chạy lại uxtour 27 ảnh); MCP ok (CityBlastU, không Play)
 2026-12-31 01:07 | gemini | cg-good-20261231-003111-65261-24245 | pass | chấm PASS (unity/.loop/reports/test-20261231-0034.md)
+2026-12-31 01:45 | claude | 299aa8a8 | build | U-257 L35 kiểm (MERGED=4): compile 0, Console 0, m6gate 0, TNT 28, đứng yên 841/841, H 2/2 WIN, mù 1 Net 4/10 WIN 6 OOPS / 0 Net 2/10; thử dời bệnh viện 1.5 m không đổi → hoàn; handoff cho Gemini; MCP ok (CityBlastU, không Play)
+2026-12-31 01:43 | claude |  | done | loop: handoff U-257 L35 cho Gemini
+2026-12-31 02:59 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
+2026-12-31 02:59 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261231-014338-65261-8303-gemini
+2026-12-31 02:59 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261231-0145.md), trả về cg-pre-20261231-010820-65261-6404
+2026-12-31 03:27 | gemini | 3d0a4f77 | build | U-267 + U-268 kiểm & tinh chỉnh (MERGED=2): KeepXrayOutline.shader+.meta (16/16 shader sạch, đóng kín đáy X-ray khi bị che, 0 lem đất), L19 W2 vòm tan 0.5 s & re-arm; PreLevel L14/L20 tay không đè chữ, HUD L27/L30 85% trong thanh, Lose L1/L2 standLine 20 pt + 1/3 vòng gọn r=28; 0 lỗi/cảnh báo Console, L1–L5 5/5 WIN, m6gate 0, gate0 43/43; 32 ảnh u267/u268, handoff cho Claude; MCP ok (CityBlastU, không Play)
+2026-12-31 03:28 | gemini | U-268 | done | unity: [U-267][U-268] art: verify shots, report & handoff for Claude
+- 31/12 03:3x · Claude test 4a8958bf (Gemini U-267 vòm Net tan + X-ray nhà xanh, U-268 tay PreLevel/85% trong thanh/thẻ thua + Hold to See) PASS · compile 0/0, 16/16 shader, gate0 43/43, m6gate 0 · 23 ảnh mac-shots/4a8958bf/ · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
+2026-12-31 03:38 | claude | cg-good-20261231-032921-65261-15831 | pass | chấm PASS (unity/.loop/reports/test-20261231-0329.md)
