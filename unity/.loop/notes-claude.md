@@ -3587,7 +3587,7 @@
   - **Lệch so với phiếu (ghi cho Lead):** gói ở thẻ thua quá trần thì **ẩn hẳn** (phiếu: "thu thành một dòng"); chưa làm N6 đổi thứ tự Shop và "bấm đóng cùng gói 2 lần"; N3b/N4 dùng luồng có sẵn (Net khi OOPS, gói xu nhỏ nhất khi thiếu xu). L32/L36 nếu PASS ở lượt chấm `db5b2f8a` thì bỏ khỏi `RescuePackOffLevels`.
 - **Lượt build kiểm trong Unity:**
   1. Compile + Console 0/0 (C#: `in`/`ref` struct field `ref Save.D.shop.offer`, `Array.IndexOf`). `tools/bench/iap.cs` vẫn OK (Overlays.Lose dùng tham số mặc định).
-  2. `tools/bench/u261.cs` (execute_code, logic thuần, không đụng save) → `OK 39`. FAIL dòng nào thì sửa logic, không sửa số mong đợi trừ khi bench sai.
+  2. `tools/bench/u261.cs` (execute_code, logic thuần, không đụng save) → `OK 34`. FAIL dòng nào thì sửa logic, không sửa số mong đợi trừ khi bench sai.
   3. Save giả (backup PlayerPrefs trước, trả lại sau): (a) level 9, thắng L10 → Next → Home: AREA 1 COMPLETE rồi Starter; (b) level 19 có Ball+Net, thắng L20 → Builder (Starter done); (c) thẻ thua L12 ở 75 % → 2 trang gói; 65 % → không gói; L33 75 % → không gói; (d) save mới level 4, thua L5 ở 72 % → nút "Free +3 TNT", bấm → +3 TNT chơi tiếp, coins không đổi; thua lần nữa → không còn nút free; (e) `shop.offer.lastSeenDay` = hôm nay − 4, restart Play → toast Welcome back, +200 xu, không gói tự bật. Ảnh thẻ thua (c)(d).
   4. Không quá 1 gói tự bật/phiên: về Home 3 lần trong 1 phiên với gói đến hạn → chỉ 1 thẻ.
   5. m6gate 0.
