@@ -1552,3 +1552,4 @@
 2026-12-30 20:25 | gemini | - | idle | không có commit code
 2026-12-30 20:4x | claude | U-236 | build | MERGED=2 (PREP 267 L43 T2 shoveAll); shoveAll một mình → 43:S:T2 WRONGSIDE 5/6 → T2 shove 3→6: 43:S:T2 6/6 OK(tipped), T1 6/6, đứng yên 104/104, lời giải 5/5 WIN 100 %, R 3/3 WIN, khung x .262–.733 y .225–.874, m6gate 0, Console 0/0; web check/export không chạy được (Playwright treo, load ~73) → L43.json sửa tay 1 số; web check thử 4 lần đều treo; MCP cuối lượt ok (chỉ CityBlastU), không Play
 2026-12-30 20:49 | claude |  | done | loop: nhật ký lượt claude (U-236 L43, MCP ok)
+2026-12-30 21:07 | gemini | cg-good-20261230-204949-65261-7825 | pass | chấm PASS (unity/.loop/reports/test-20261230-2055.md)
