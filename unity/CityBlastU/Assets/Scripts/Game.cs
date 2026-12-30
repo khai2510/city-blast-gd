@@ -1241,8 +1241,11 @@ namespace CityBlast
             Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "win" }, { "pct", pct }, { "waves", wave } });
             Hud.I.Coins(Save.D.coins, true);
             int nextIdx = levelIdx + 1;
+            // U-261 (PLAN-1.1 Bán hàng): the first win of L10 / L20 / L30 sends Next through Home once, where "AREA N COMPLETE!"
+            // and the pack of that step (Starter / Builder / Master, OfferTiming.OnHome) come up; every other Next plays on
+            bool nextViaHome = firstWin && OfferConfig.NextViaHome(levelIdx + 1);
             clearR = Overlays.Cleared(levelIdx + 1, pct, basePay, chestFrom, chestTo,
-                () => App.I.PlayLevel(nextIdx),
+                () => { if (nextViaHome) App.I.GoHome(0, false); else App.I.PlayLevel(nextIdx); },
                 () => App.I.GoHome(0, false), piggyAdd, stGift.step, stGift.coins);
         }
 

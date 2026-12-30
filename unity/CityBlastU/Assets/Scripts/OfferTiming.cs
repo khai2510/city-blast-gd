@@ -25,6 +25,9 @@ namespace CityBlast
         };
         public static readonly string Piggy = Iap.Piggy.id;
         public static readonly string[] RescuePages = { Iap.RescuePack.id, Iap.RescueMega.id };   // Lose card, page 1 and 2
+
+        // U-261: Win card > Next goes through Home after the first win of this level (Economy.NextViaHomeLevels)
+        public static bool NextViaHome(int levelN) { return Array.IndexOf(Economy.NextViaHomeLevels, levelN) >= 0; }
     }
 
     // ends = 0: never started. popped = its card has opened by itself. done = bought or ended, for good

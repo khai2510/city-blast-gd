@@ -63,6 +63,8 @@ namespace CityBlast
         public const int Progress1AfterLevel = 20;
         public const int Progress2AfterLevel = 30;
         public const int TimedOfferHours = 48;
+        // U-261 (PLAN-1.1 Bán hàng, Khai 30/12 QĐ 7): Win card > Next goes through Home on the FIRST win of these levels
+        public static readonly int[] NextViaHomeLevels = { 10, 20, 30 };
 
         // U-137: economy & offer funnel analytics helpers (view/buy rate per pack, coin earn/spend per level)
         public static void TrackCoins(int delta, string source, int level = 0)
