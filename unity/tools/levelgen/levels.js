@@ -1291,11 +1291,13 @@ const U42 = {
 // variant under 88: T2 shove 1.5 / 0.5, gap 1.5, T2 38 / 44 m, 10 x 8, 9 x 10, core chp 16, combos (88.6-94.5 %).
 // LEAD 30/12 11h: (a) keep it a NORMAL "drum chain" level, no order trap; ftip / dud say drums (<= 6 words); any order wins.
 // U-236 30/12 21h (Khai unblocked): T2 shoveAll 1 like T1 (Unity-only: the tip push reaches all 17 T2 decks, was 1); web check 43 unchanged.
+// Build 30/12 20:3x: shoveAll alone cured the SLIDE but m6phys 43:S:T2 went WRONGSIDE 5/6 (spin w 0.22 too weak: the body sank then
+// leaned -x, t10 1.3-1.6 s); T2 shove 3 -> 6 (as T1 old / L28).
 const U43w1 = [['tnt', 'T2:x+', 0, 0], ['tnt', 'T2:x+', 0, 1], ['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 1]];
 const U43 = {
   name: 'Fuel Yard', bp: 'U43', slot: 43, tier: 'N', f: 9, kind: 'scene', hero: 'T1,T2', heroId: 'U-U43', teaches: '',
   target: 0.85, yaw: 0, d: 1,
-  base: { T1: { preset: 'stiff-tip', reach: 1.25, shove: 8, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.25, shove: 3, shoveAll: 1, pierTnt: 2 },
+  base: { T1: { preset: 'stiff-tip', reach: 1.25, shove: 8, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2 },
     '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
   sf: [],
   pattern: 'ground, concrete and red drums, normal, a red drum chain: a 62 m concrete power tower and a 36 m tank tower stand close in a row facing an empty fuel yard, a line of red drums behind the glass ground storey of each; one TNT by the drums sets a row off and the tower folds onto the yard',
