@@ -1523,3 +1523,4 @@
 2026-12-30 18:30 | claude | cg-good-20261230-182434-1312-17550 | pass | chấm PASS (unity/.loop/reports/test-20261230-1824.md)
 2026-12-30 18:31 | claude | - | idle | build MERGED=28 chỉ notes PREP 239–260 (0 code); compile sạch, Console 0/0, không Play; U-236 blocked chờ Khai, việc ready khác đóng băng (L01–L36 Khai sửa / M6–M7 tính năng mới) → không commit code; MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-30 18:31 | claude | - | idle | không có commit code
+2026-12-30 18:36 | gemini | - | idle | build MERGED=0 (0 đổi code/asset): đồng bộ U-237 L40 + U-250 PASS cg-good-20261230-182434-1312-17550 vào QUEUE; đủ 10/10 bản vẽ U40–U49 (gate0 43/43, m6gate 0) + skin L40–L42, chưa có L43–L49.json (U-236 blocked chờ Khai), hết việc art ready & đủ 2/2 R&D ngày 30/12; MCP CityBlastU ok, Console 0/0, không Play
