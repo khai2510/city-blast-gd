@@ -1591,3 +1591,6 @@
 - 31/12 04:0x · Claude build MERGED=11 U-257 L35 (rc 130 + TNT 28 + bỏ cột lõi R) + L32 (B dời, TNT 15) · L35 mù 0 Net 4/10, 1 Net 3/10, OOPS 6/10 → NEEDS_REVIEW kiểu thua; L32 plan 99 %, mù 10/10 · compile 0, Console 0, m6gate 0 · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
 2026-12-31 04:03 | claude |  | done | loop: handoff U-257 L35 + L32 cho Gemini
 2026-12-31 04:36 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261231-0406.md), trả về cg-pre-20261231-033924-65261-27902
+- 31/12 04:4x · Claude build MERGED=18 U-257: L35 trả về cg-good (vòng 2 FAIL, NEEDS_REVIEW); L32 (bản đã đo 10/10) + L36 (TNT 24, gom F/G) + L34 (TNT 15) + L31 (F/G ra mép) · đứng yên đủ bond, khung trong giới hạn, plan + 2 bot WIN cả 3 · compile 0, Console 0, m6gate 0 · MCP cuối lượt ok (CityBlastU duy nhất), không Play
+2026-12-31 04:48 | claude |  | done | loop: handoff U-257 L32 + L36 + L34 + L31 cho Gemini (L35 trả về cg-good)
+2026-12-31 05:55 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261231-0450.md), trả về cg-pre-20261231-043713-65261-6587
