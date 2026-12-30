@@ -1562,3 +1562,4 @@
 2026-12-30 22:12 | claude | 5be09fd7 | test | PASS U-237 L43 skin: compile/Console 0/0, m6gate 0, gate0 43/43, khung q0..q3 ĐẠT, u237=3 col=0 clearGlass=8, L.plan WIN 100%, ảnh mac-shots/5be09fd7/ (reports/test-20261230-2205.md); MCP ok
 2026-12-30 22:10 | claude | cg-good-20261230-220522-65261-6991 | pass | chấm PASS (unity/.loop/reports/test-20261230-2205.md)
 2026-12-30 22:45 | claude | U-236 | build | MERGED=5 (L45 Glass Keep): Unity đứng yên 296/296, khung x0.251-0.758 y0.247-0.878, bẫy x+ 10/10 OOPS, không kề/rải 1 quả G đứng, m6gate 0; lời giải mẫu 3/10 OOPS (chân G bật sang K), K +1/+2 m & shove 10 không đỡ → rút L45.json khỏi game (44 màn), reports/build-20261230-u236-L45.md; Console 0/0, save trả lại; MCP ok (CityBlastU, không Play)
+2026-12-30 22:36 | claude |  | done | loop: handoff build 30/12 22:4x (U-236 L45 chưa đạt, rút khỏi game, MCP ok)
