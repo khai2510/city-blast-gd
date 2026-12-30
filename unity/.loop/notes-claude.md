@@ -3539,3 +3539,14 @@
   4. 10 lượt mù 3 vai (TESTER): mục tiêu **3–5/10 thắng, thua sát là chính** (L35 Khó); OOPS ≤ 2/10.
   - **Nếu < 3/10 vì R còn đứng:** bỏ 2 cột trong R `i 99, 100` (xoá khối + links + đánh lại chỉ số, cập nhật `plan` i và `counts`) — làm ở lượt sau, không gộp chưa đo. **Nếu > 5/10 hoặc thắng đợt 1:** TNT 28 → 26 trước, không đụng hp.
 - Máy ảo (PREP 274): `emu.sh take claude` → BUSY (gemini đang giữ, tới L29) → bỏ qua, không chờ.
+
+## 2026-12-31 PREP (275): U-257 bước L32 — nhà gạch B ra khỏi bóng S, TNT 15
+- STATE (ws-unity): `commit_awaiting_verdict: cc18f5aa` (L35 chờ Gemini chấm) → KHÔNG gộp ws-unity, không gộp tag (wt đã có `cg-good-20261231-003111…` qua relay; `git log ws-unity..HEAD` rỗng trước commit này).
+- **Chẩn đoán tĩnh:** camera q0 nhìn từ web +X/+Z (pitch 0.36). Python raycast xấp xỉ (AABB, focusY = 0.44·maxY, D 40/55, mẫu 18 điểm trên mặt +x/+z, bỏ che của chính B) cho **6/13 khối tầng trệt B nhìn thấy** = khớp đo Unity research-20261230-0200 (6/13, 54 % bị S che). Dời B theo (−x, −z) là gần như dọc trục nhìn → khung ngang gần như không đổi (x−z chỉ dịch −1 m). dx −4, dz −3 → **13/13** (dx −4 riêng: 10/13). Script ở `/tmp/l32sim/occ2.py` (không commit).
+- **Đổi gì (`32b32d25`, chỉ `L32.json`, ghi lại bằng json compact, round-trip giống hệt trước khi sửa):** 28 khối `bid B` (i 106–133) `p`/`spawn` x −4, z −3 (web); `groups[B].c` −10.4,−3.65 → −14.4,−6.65; `plan` i 108 → p [−17.3, 1.1548, −3.85]; `stock.tnt` 13 → 15. Links là anchor cục bộ, 0 link nối B với toà khác → không đổi. B cách A 3.9 m (x), cách S ≥ 2.7 m. C không đổi (mất đối xứng trái/phải, chấp nhận). `m6gate` exit 0.
+- **Lượt build kiểm trong Unity (sau khi L35 xong):** refresh_unity(force) + restart Play (JSON cache).
+  1. HUD TNT 15. Đứng yên 10 s 327/327 bond. **Khung Plan 1080×1920**: x 0.05–0.95, y 0.10–0.90 (trước: x 0.237–0.935 — mép phải sát, ghi số mới). Bãi/backdrop không cắt B (CityBackdrop tự lấy lotR theo khối; tấm pad vuông ±21.2 m quanh (0, 3.75) vẫn phủ góc B −19.6/−11.45).
+  2. Raycast q0 như research §3.3: khối tầng trệt B (y < 4 m) nhìn thấy ≥ 11/13 (ghi số).
+  3. `L.plan` 5 TNT → WIN (trước 100 %), ghi %.
+  4. 10 lượt mù 3 vai (TESTER), mục tiêu QUEUE **8–9/10**. Nếu ≥ 10/10 dư nhiều TNT ở mọi vai → TNT 15 giữ (luật ≥ 15), ghi số. Nếu < 8/10 vì B vẫn còn → xem ảnh lúc dừng, đo lại che (có thể A che từ q0 sau khi dời — mô hình nói không).
+- Kế tiếp U-257 sau L32: L36 (TNT 21 → 24, gom khối) → L34 → L31.
