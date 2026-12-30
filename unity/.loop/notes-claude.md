@@ -3550,3 +3550,4 @@
   3. `L.plan` 5 TNT → WIN (trước 100 %), ghi %.
   4. 10 lượt mù 3 vai (TESTER), mục tiêu QUEUE **8–9/10**. Nếu ≥ 10/10 dư nhiều TNT ở mọi vai → TNT 15 giữ (luật ≥ 15), ghi số. Nếu < 8/10 vì B vẫn còn → xem ảnh lúc dừng, đo lại che (có thể A che từ q0 sau khi dời — mô hình nói không).
 - Kế tiếp U-257 sau L32: L36 (TNT 21 → 24, gom khối) → L34 → L31.
+- Máy ảo (PREP 275, bản 105): L33 gioi lượt 4 **WIN 99 %** đợt 2 dư 4/12 (4 cột mặt dài → 72 %; nhà gỗ + mảng tường xám đứng cạnh → 99 %; 3 lượt trước của gemini kẹt 82–83 % vì mảng tường đó còn). L34 moi WIN 97 % đợt 1 dư 6/13 (đúng bậc nghỉ). L35 thuong LOSE 55 %, gioi LOSE 42 %: vỏ ăn hết đợt 1 (9–10 %), tháp A không chạm được từ góc nào (góc thấy A thì 2 nhà xanh kẹp) — đúng chẩn đoán PREP 274. Không lỗi mới. Kế tiếp: L35 vai moi lượt 3. Đã trả máy.
