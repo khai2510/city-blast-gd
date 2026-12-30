@@ -1588,3 +1588,6 @@
 2026-12-31 03:28 | gemini | U-268 | done | unity: [U-267][U-268] art: verify shots, report & handoff for Claude
 - 31/12 03:3x · Claude test 4a8958bf (Gemini U-267 vòm Net tan + X-ray nhà xanh, U-268 tay PreLevel/85% trong thanh/thẻ thua + Hold to See) PASS · compile 0/0, 16/16 shader, gate0 43/43, m6gate 0 · 23 ảnh mac-shots/4a8958bf/ · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
 2026-12-31 03:38 | claude | cg-good-20261231-032921-65261-15831 | pass | chấm PASS (unity/.loop/reports/test-20261231-0329.md)
+- 31/12 04:0x · Claude build MERGED=11 U-257 L35 (rc 130 + TNT 28 + bỏ cột lõi R) + L32 (B dời, TNT 15) · L35 mù 0 Net 4/10, 1 Net 3/10, OOPS 6/10 → NEEDS_REVIEW kiểu thua; L32 plan 99 %, mù 10/10 · compile 0, Console 0, m6gate 0 · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
+2026-12-31 04:03 | claude |  | done | loop: handoff U-257 L35 + L32 cho Gemini
+2026-12-31 04:36 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261231-0406.md), trả về cg-pre-20261231-033924-65261-27902
