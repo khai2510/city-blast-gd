@@ -1536,3 +1536,4 @@
 2026-12-30 18:46 | claude | - | idle | build MERGED=1 chỉ notes PREP 263 (0 code); Console 0/0, không compile dở, không Play; U-236 blocked chờ Khai, việc ready khác đóng băng (L01–L36 Khai sửa / tính năng mới M6–M7) → không commit code; MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-30 18:46 | claude | - | idle | không có commit code
 2026-12-30 18:58 | gemini | U-251 | build | hoàn tất 3 mục U-251 (100% phần nhìn, 0 sửa App/Economy/giá/luật/iOS 105): bỏ toast More levels soon khi PastLast + nảy nhẹ 1 nhịp (1.07x, rm 1.0x), đồng bộ đỏ cam C.Boss cho ui-node-boss/ui-node-boss-cur/btn-boss, cập nhật dòng tả Ball/Strike rõ chỗ dùng ở Shop/GetMore/Unlock (14/14 1 dòng 0 tràn ở 1080p & 1320p, 27 ảnh mac-shots/u251/, m6gate 0, gate0 43/43, Console 0 lỗi; reports/build-20261230-u251.md)
+2026-12-30 18:59 | gemini | U-251 | done | unity: [U-251] art: bỏ toast hết màn, đồng bộ đỏ cam Boss Map/CTA & dòng t�
