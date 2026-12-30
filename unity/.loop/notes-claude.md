@@ -3476,3 +3476,10 @@
 - PASS rồi mới làm L44 (`build.js … 44` → check → `EXPORT_OUT` export → `Resources/Levels/L44.json` + .meta → Unity), từng màn tới L49, m6phys cho MỌI toà trước khi nộp.
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u43.html 43`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u43.html 43`; export cùng env với `EXPORT_OUT=/tmp/exp43`.
 - Máy ảo (PREP 267): 5 lượt L1–L2 bản 105, ghi `run/emu/plays.csv` + 2 dòng `bugs.md`: L1 lượt đầu thua 70 % (4 TNT tháp lớn theo gợi ý, nhà nhỏ còn), L2 thua 2/3 (70/69 %, luôn còn 1 cánh nhà nhỏ). Không sửa (L1–L42 khoá); kế tiếp chơi từ L3.
+
+## 2026-12-30 PREP (268): U-236 L43 chờ chấm, so tĩnh JSON sửa tay
+- STATE (ws-unity): `commit_awaiting_verdict: 5e5b076d` → KHÔNG gộp gì vào wt.
+- Đã thử chạy lại export L43 trên bản ws-unity (`git archive ws-unity` ra `/tmp/u236ws2`, build → `/tmp/game-u43ws.html`): `export-levels.js` lại treo `page.waitForFunction` 120 s (load ~42). Chưa chạy được `check.js 43`.
+- So tĩnh thay thế: `levels.js` wt→ws-unity chỉ đổi `U43.base.T2.shove 3 → 6` (+2 dòng chú thích); `L43.json` so cấu trúc chỉ khác `groups[1].shove 3 → 6`; `export-levels.js:84` ghi thẳng `shove: G.sp.shove` → bản sửa tay **khớp** thứ export sẽ ra. Không cần sửa gì.
+- Còn nợ: `check.js 43` (web) với shove 6 khi máy nhẹ (web game cũng đọc shove → lời giải web có thể đổi; cổng chính vẫn là Unity m6phys 6/6 đã đạt). Lệnh: `cd /tmp/u236ws2 && NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u43ws.html 43`.
+- PASS rồi: L44 như PREP 267.
