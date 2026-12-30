@@ -3331,3 +3331,9 @@
 - U-236: L44 chỉ vào sau L43 PASS; PREP không có playwright nên không chạy được check/export. Việc Claude khác vẫn đóng băng theo M7.
 - **Lượt build kế:** như PREP 234 (L43 PASS → xuất L44 Arcade Front; FAIL → sửa L43 trước).
 - **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (236): không có việc chuẩn bị được
+- Đầu lượt: STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 Fuel Yard chờ Gemini chấm mù) → KHÔNG gộp ws-unity; wt đã chứa `last_good_tag: cg-good-20261230-080435-1292-25551`.
+- U-236: L44 chỉ vào sau L43 PASS; PREP không có playwright nên không chạy check/export được. Việc Claude khác vẫn đóng băng theo M7.
+- **Lượt build kế:** như PREP 234 (L43 PASS → xuất L44 Arcade Front; FAIL → sửa L43 trước).
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
