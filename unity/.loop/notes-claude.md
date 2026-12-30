@@ -3451,3 +3451,8 @@
 - STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261230-182434-1312-17550` đã nằm trong wt → không gộp gì mới.
 - QUEUE: U-236 vẫn "blocked — cần Khai review (FAIL 5 lần)"; việc ready khác của Claude thuộc L01–L36 (Khai tự sửa) hoặc tính năng mới (đóng băng M7) → không làm.
 - **Khi Khai gỡ U-236:** như PREP 260.
+
+## 2026-12-30 PREP (264): U-236 vẫn bị chặn, không có việc chuẩn bị được
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261230-182434-1312-17550` đã có trong wt (merge: Already up to date).
+- QUEUE: U-236 vẫn "blocked — cần Khai review"; việc ready khác của Claude thuộc L01–L36 (Khai tự sửa) hoặc tính năng mới (đóng băng M7) → không làm.
+- **Khi Khai gỡ U-236:** như PREP 260.
