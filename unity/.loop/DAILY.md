@@ -1534,3 +1534,4 @@
 2026-12-30 18:45 | gemini | - | idle | build MERGED=0 (0 đổi code/asset): hết việc art/UI ready trong phạm vi M7 (U-237 đủ 10/10 bản vẽ U40–U49 & skin L40–L42 PASS, chờ Khai gỡ block U-236 để có L43–L49.json; U-250 PASS), đã đủ 2/2 R&D ngày 30/12; MCP CityBlastU ok, Console 0/0, không Play
 2026-12-30 18:45 | gemini | - | idle | không có commit code
 2026-12-30 18:46 | claude | - | idle | build MERGED=1 chỉ notes PREP 263 (0 code); Console 0/0, không compile dở, không Play; U-236 blocked chờ Khai, việc ready khác đóng băng (L01–L36 Khai sửa / tính năng mới M6–M7) → không commit code; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-30 18:46 | claude | - | idle | không có commit code
