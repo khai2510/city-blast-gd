@@ -90,14 +90,36 @@ namespace CityBlast
         {
             GameClock.Read();
             int open = 0; foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) open++;
+            int pays; long lastPay; float usd; LivePays(out pays, out lastPay, out usd);
             return new OfferCtx
             {
                 beaten = Save.D.level, now = GameClock.Now, day = GameClock.Day,
                 canSell = Store.CanSell, boostersOpen = open,
                 piggy = SyncPiggyBank(), piggyCap = Economy.PiggyCap,
                 giftReady = DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day),
-                afterLoss = afterLoss
+                afterLoss = afterLoss,
+                sess = Save.D.shop.sess, livePays = pays, lastPayT = lastPay, paidUsd = usd,
+                buying = Store.AnyWaiting
             };
+        }
+
+        // U-261: real purchases only (Store.Deliver writes "live:<sku>:<unix time>#<txn>"; "mock:" ones are tests)
+        internal static void LivePays(out int n, out long lastT, out float usd)
+        {
+            n = 0; lastT = 0; usd = 0f;
+            var txn = Save.D.shop.txn; if (txn == null) return;
+            foreach (var t in txn)
+            {
+                if (t == null || !t.StartsWith("live:", StringComparison.Ordinal)) continue;
+                n++;
+                int hash = t.IndexOf('#'); string head = hash >= 0 ? t.Substring(0, hash) : t;
+                int colon = head.LastIndexOf(':');
+                long at;
+                if (colon > 5 && long.TryParse(head.Substring(colon + 1), out at)) { if (at > lastT) lastT = at; }
+                string sku = colon > 5 ? head.Substring(5, colon - 5) : "";
+                var d = Iap.All.Find(x => StoreSku(x.id) == sku);
+                if (d != null) usd += d.usd;
+            }
         }
 
         public void CheckHomeOffer(bool afterLoss)

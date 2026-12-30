@@ -126,7 +126,31 @@ namespace CityBlast
         {
             Screens.I.ShowHome();
             yield return Screens.I.Studio();
+            BackGift();
             Screens.I.CheckHomeOffer(false);   // U-132 / U-133: at most one auto-open card per Home arrival
+        }
+
+        // U-261 N7: away BackAfterDays+ days -> 200 coins + 1 of the first unlocked booster, and this session sells nothing by
+        // itself (OfferTiming.PackPopOk). Also notes the first / last day seen.
+        void BackGift()
+        {
+            GameClock.Read();
+            bool back = OfferTiming.OnSession(ref Save.D.shop.offer, GameClock.Day, Save.D.shop.sess, Save.D.level);
+            if (!back) { Save.Write(); return; }
+            Save.D.coins += Economy.BackGiftCoins;
+            string line = "+" + Economy.BackGiftCoins + " Coins";
+            foreach (var b in Boosters.All)
+            {
+                if (!Boosters.Unlocked(b.key)) continue;
+                SaveData.Set(Save.D.bst, b.key, Boosters.Stock(b.key) + Economy.BackGiftBoosters);
+                line += " + " + Economy.BackGiftBoosters + " " + b.shortName;
+                break;
+            }
+            Save.Write();
+            Economy.TrackCoins(Economy.BackGiftCoins, "back_gift");
+            if (Services.Analytics != null) Services.Analytics.Event("back_gift", new Dictionary<string, object> { { "coins", Economy.BackGiftCoins } });
+            StartCoroutine(PayFly(Economy.BackGiftCoins));
+            UI.Toast("Welcome back! " + line);
         }
 
         public void WalletChanged() { if (game != null) game.WalletChanged(); }   // U-129a

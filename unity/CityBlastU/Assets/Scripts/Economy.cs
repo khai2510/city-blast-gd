@@ -63,6 +63,21 @@ namespace CityBlast
         public const int Progress1AfterLevel = 20;
         public const int Progress2AfterLevel = 30;
         public const int TimedOfferHours = 48;
+        // U-261 (PLAN-1.1 Bán hàng, Khai 30/12 QĐ 7): Win card > Next goes through Home on the FIRST win of these levels
+        public static readonly int[] NextViaHomeLevels = { 10, 20, 30 };
+        // U-261 player groups and ceilings (run/plan-3010/monet/report.md §3.2-3.4; starting guesses, same price for everyone)
+        public const int PacksPerDay = 2;                         // packs that open by themselves on Home; 1 per session (OfferTiming)
+        public const int PiggyInvite = 3000;                      // the piggy bank asks once here (and again when full, as before)
+        public const int NewPayerQuietSec = 72 * 3600;            // N5: no pack opens by itself 72 h after the first purchase
+        public const int BigPayerN = 3; public const float BigPayerUsd = 20f;   // N6: 3+ purchases or $20+ in all
+        public const int BigPayerGapSec = 3 * 24 * 3600;          // N6: one pack by itself per 3 days
+        public const int BackAfterDays = 3, BackEveryDays = 14;   // N7: away 3+ days -> return gift, at most once per 14 days
+        public const int BackGiftCoins = 200, BackGiftBoosters = 1;   // + 1 of the first unlocked booster
+        public const float NearLossPct = 0.70f;                   // N3: a near loss; no rescue pack under it
+        public const int FreeRescueFromLevel = 5;                 // N1: one free rescue in a player's life, first near loss from L5
+        public const int LosePacksPerSession = 2, LosePacksPerDay = 4;   // Lose card shows its packs this often, then only coins / ad
+        // PLAN-1.1: rescue packs off on levels not yet measured to be fair (L32, L33, L35, L36); a level comes off when it PASSes
+        public static readonly int[] RescuePackOffLevels = { 32, 33, 35, 36 };
 
         // U-137: economy & offer funnel analytics helpers (view/buy rate per pack, coin earn/spend per level)
         public static void TrackCoins(int delta, string source, int level = 0)

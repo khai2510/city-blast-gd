@@ -1436,9 +1436,10 @@ namespace CityBlast
         // ---------------------------------------------------------------- U-102 + U-139 Option B: Lose / OOPS! / Live Fail Offer
         public class LoseCard { public RectTransform r; public UnityEngine.UI.Button rescue; public Action refresh; }
 
-        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome, Action onRetryNet = null, Action onDecline = null, string streakLine = null, string[] rescuePackIds = null, Action onRescueAd = null, string standLine = null, Action onSeeDown = null, Action onSeeUp = null)
+        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome, Action onRetryNet = null, Action onDecline = null, string streakLine = null, string[] rescuePackIds = null, Action onRescueAd = null, string standLine = null, Action onSeeDown = null, Action onSeeUp = null, bool freeRescue = false, Action onRescueFree = null)
         {
             var lc = new LoseCard();
+            freeRescue = freeRescue && onRescueFree != null;   // U-261 N1: the one free rescue of a player's life (OfferTiming.FreeRescue)
             bool isOops = !string.IsNullOrEmpty(reason) && reason.IndexOf("OOPS", StringComparison.OrdinalIgnoreCase) >= 0;
             var li = App.I != null ? App.I.Info(levelN - 1) : null;
             bool isBoss = li != null && li.boss;
@@ -1731,7 +1732,7 @@ namespace CityBlast
                 for (int i = 0; i < activeOfferIds.Length; i++) if (Store.IsWaiting(activeOfferIds[i])) return true;
                 return false;
             };
-            bool hasInitialStep1 = !isOops && canRescue && (Save.D.coins >= Economy.RescueCost || (levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable()) || (Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden()));
+            bool hasInitialStep1 = !isOops && canRescue && (freeRescue || Save.D.coins >= Economy.RescueCost || (levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable()) || (Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden()));
             inStep2 = !hasInitialStep1;
 
             // Optional U-133 streak keep reminder (shown in Step 1 only while continue is available)
@@ -1783,7 +1784,7 @@ namespace CityBlast
                 int addTnt = Economy.RescueTnt(levelN);
                 bool showFreeRv = levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable();
                 bool showOffer = Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden();
-                bool canShowStep1 = !inStep2 && !isOops && canRescue && (afford || showFreeRv || showOffer);
+                bool canShowStep1 = !inStep2 && !isOops && canRescue && (freeRescue || afford || showFreeRv || showOffer);
                 if (!canShowStep1) inStep2 = true;
                 bool showStep2PlayOn = inStep2 && step2PlayOn && !isOops && canRescue && afford;
 
@@ -1862,7 +1863,31 @@ namespace CityBlast
                 // U-146(1) (Khai 22/12): with a rewarded ad ready (Step 1), FREE +N TNT is the primary button and "Play On 900" a small
                 // secondary one under it (only when affordable); no ad -> Play On is the primary as before. Step 2's Play On stays coins only.
                 bool rvPrimary = showFreeRv && !inStep2;
-                if (rvPrimary)
+                if (freeRescue && !inStep2)
+                {
+                    // U-261 N1: one green "Free +N TNT" button, no ad and no price; the card then works as after any rescue
+                    rbWrapLe.preferredHeight = 82f;
+                    lc.rescue = null;
+                    var frBtn = UI.Btn("rescueFree", rbWrap, "ui-btn-green-rect", null, 0, () =>
+                    {
+                        if (r == null) return;
+                        if (Hud.I != null) Hud.I.Hide(false);
+                        onRescueFree.Invoke();
+                    });
+                    UI.Place((RectTransform)frBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(288f, 54f), new Vector2(0.5f, 1f));
+                    UISheenSweep.Attach(frBtn.transform, 5f, 38f, 170f);
+                    var frRow = UI.Node("row", frBtn.transform); UI.Stretch(frRow, 12f, 5f, 12f, 3f);
+                    var frH = frRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+                    frH.spacing = 7f; frH.childAlignment = TextAnchor.MiddleCenter;
+                    frH.childControlWidth = true; frH.childControlHeight = false;
+                    frH.childForceExpandWidth = false; frH.childForceExpandHeight = false;
+                    var frTi = UI.Img("ti", frRow, "ic-tnt"); frTi.type = UnityEngine.UI.Image.Type.Simple; frTi.preserveAspect = true; frTi.raycastTarget = false;
+                    var frTiLe = frTi.gameObject.AddComponent<LayoutElement>(); frTiLe.preferredWidth = 26f; frTiLe.preferredHeight = 26f;
+                    var frTxt = UI.Txt("t", frRow, "Free +" + addTnt + " TNT", 19, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#135E24"), 2.5f); frTxt.font = UI.bodyBold;
+                    frTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                    frTxt.rectTransform.sizeDelta = new Vector2(144f, 30f);
+                }
+                else if (rvPrimary)
                 {
                     rbWrapLe.preferredHeight = afford ? 128f : 82f;
                     buildFreeRvBtn(-24f, 288f, "ui-btn-green-rect", C.Hex("#135E24"));
