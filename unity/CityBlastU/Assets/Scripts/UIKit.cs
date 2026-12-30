@@ -17,7 +17,7 @@ namespace CityBlast
     public static class C   // colour tokens
     {
         public static readonly Color Ink = Hex("#0E2466"), Cream = Hex("#FEF5E1"), Gold = Hex("#FFCB2E"), Orange = Hex("#FD702A"),
-            Body = Hex("#3A2E54"), Hard = Hex("#7A2BC4"), HardOl = Hex("#2A0B4D"), Boss = Hex("#FB8C18"), BossOl = Hex("#7A3200"),
+            Body = Hex("#3A2E54"), Hard = Hex("#7A2BC4"), HardOl = Hex("#2A0B4D"), Boss = Hex("#E04528"), BossOl = Hex("#6B1209"),
             Green = Hex("#4DBA2F"), Blue = Hex("#2F7CF6"), Badge = Hex("#FB7418"), Ring = Hex("#FFC633"),
             Dim = new Color(27 / 255f, 20 / 255f, 48 / 255f, 0.62f),
             BtnOl = Hex("#14460F"), Timber = Hex("#FFD23F");

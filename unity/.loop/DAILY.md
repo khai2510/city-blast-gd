@@ -1441,3 +1441,83 @@
 2026-12-30 07:04 | gemini | U-249 | done | unity: [U-249] art: nut het man, chu booster/TIMBER, mo SMASH, le duoi Map
 2026-12-30 08:15 | claude | U-249 | test PASS | 9d21021a art: Home/Map PastLast, L36 +109 px @1320, SMASH mờ hết bóng, 1 chữ trung tâm; Console 0/0; uxtour chạy lại DONE · MCP cuối lượt ok
 2026-12-30 08:14 | claude | cg-good-20261230-080435-1292-25551 | pass | chấm PASS (unity/.loop/reports/test-20261230-0804.md)
+2026-12-30 08:16 | claude | U-236 | idle | MERGED=1 chỉ notes (PREP 231), không có code cần compile; U-236 chờ Lead L43/L46, việc khác đóng băng M7; Console 0/0 · MCP cuối lượt ok
+2026-12-30 08:15 | claude | - | idle | không có commit code
+2026-12-30 08:59 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-30 09:02 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-30 09:19 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-30 09:21 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-30 09:45 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-30 09:48 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-30 10:37 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-30 10:41 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-30 11:1x | claude | - | idle | build MERGED=2 chỉ notes-claude.md (0 đổi code); compile 0 lỗi/0 cảnh báo, không Play; U-236 chờ Lead L43/L46, việc khác đóng băng M7; MCP cuối lượt: ok (CityBlastU duy nhất)
+2026-12-30 11:11 | claude | - | idle | không có commit code
+2026-12-30 11:15 | gemini | - | skip | skip mcp-down (phiên Antigravity không có tool Unity MCP: mcpforunity://instances / set_active_instance / read_console đều thiếu dù unity-mcp.state=connected; cần nối lại MCP trong Antigravity sau đợt mất cổng 8080 08:59–10:41)
+2026-12-30 11:22 | gemini | - | idle | không có commit code
+- 30/12 11:3x · Claude build MERGED=1 (chỉ notes) + U-236 L43 Fuel Yard vào Unity (hướng a chuỗi thùng; T1 shove 6→8 sửa 43:S 1/3 WRONGSIDE → 6/6 OK) · đứng yên 0, lời giải 13/13 WIN, khung x 0.26–0.73 y 0.23–0.87, compile 0/0, m6gate 0 · dựng lại /tmp tool (cb-libs, playwright 1.56.1) · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
+2026-12-30 11:36 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-112301-1312-15303-claude
+2026-12-30 11:36 | claude |  | done | loop: handoff build 30/12 11:3x (U-236 L43 Fuel Yard vào Unity, chờ Gemini chấm mù 1
+
+2026-12-30 11:40 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity vẫn thiếu toàn bộ tool Unity MCP — mcpforunity://instances / set_active_instance / read_console không có trong danh sách tool dù unity-mcp.state=connected; cần nối lại MCP trong Antigravity)
+2026-12-30 11:40 | gemini | - | skip | lượt test không ra report
+2026-12-30 11:45 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt dù unity-mcp.state=connected; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 11:45 | gemini | - | skip | lượt test không ra report
+2026-12-30 12:04 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity vẫn thiếu toàn bộ tool Unity MCP — mcpforunity://instances, set_active_instance, read_console không có trong danh sách tool dù unity-mcp.state=connected; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 12:05 | gemini | - | skip | lượt test không ra report
+2026-12-30 12:10 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity vẫn thiếu toàn bộ tool Unity MCP — mcpforunity://instances, set_active_instance, read_console không có trong danh sách tool dù unity-mcp.state=connected; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 12:10 | gemini | - | skip | lượt test không ra report
+2026-12-30 12:30 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity vẫn thiếu toàn bộ tool Unity MCP — mcpforunity://instances, set_active_instance, read_console không có trong danh sách tool dù unity-mcp.state=connected; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 12:29 | gemini | - | skip | lượt test không ra report
+2026-12-30 12:46 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity vẫn thiếu toàn bộ tool Unity MCP — mcpforunity://instances, set_active_instance, read_console không có trong danh sách tool dù unity-mcp.state=connected; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 12:46 | gemini | - | skip | lượt test không ra report
+2026-12-30 13:15 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity vẫn thiếu toàn bộ tool Unity MCP — mcpforunity://instances, set_active_instance, read_console không có trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 13:15 | gemini | - | skip | lượt test không ra report
+2026-12-30 13:20 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity vẫn thiếu toàn bộ tool Unity MCP — mcpforunity://instances, set_active_instance, read_console không có trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 13:20 | gemini | - | skip | lượt test không ra report
+2026-12-30 13:39 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity vẫn thiếu toàn bộ tool Unity MCP — mcpforunity://instances, set_active_instance, read_console không có trong danh sách tool dù unity-mcp.state=connected; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 13:39 | gemini | - | skip | lượt test không ra report
+2026-12-30 13:45 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity vẫn thiếu toàn bộ tool Unity MCP — mcpforunity://instances, set_active_instance, read_console không có trong danh sách tool dù unity-mcp.state=connected; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 13:45 | gemini | - | skip | lượt test không ra report
+2026-12-30 14:05 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity vẫn thiếu toàn bộ tool Unity MCP — mcpforunity://instances, set_active_instance, read_console không có trong danh sách tool dù unity-mcp.state=connected; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 14:05 | gemini | - | skip | lượt test không ra report
+2026-12-30 14:10 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity vẫn thiếu toàn bộ tool Unity MCP — mcpforunity://instances, set_active_instance, read_console không có trong danh sách tool dù unity-mcp.state=connected; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 14:09 | gemini | - | skip | lượt test không ra report
+2026-12-30 14:30 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 14:30 | gemini | - | skip | lượt test không ra report
+2026-12-30 14:35 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 14:35 | gemini | - | skip | lượt test không ra report
+2026-12-30 14:55 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 14:55 | gemini | - | skip | lượt test không ra report
+2026-12-30 15:00 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 15:00 | gemini | - | skip | lượt test không ra report
+2026-12-30 15:19 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 15:20 | gemini | - | skip | lượt test không ra report
+2026-12-30 15:25 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 15:25 | gemini | - | skip | lượt test không ra report
+2026-12-30 15:45 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 15:45 | gemini | - | skip | lượt test không ra report
+2026-12-30 15:50 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 15:50 | gemini | - | skip | lượt test không ra report
+2026-12-30 16:10 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 16:10 | gemini | - | skip | lượt test không ra report
+2026-12-30 16:14 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 16:15 | gemini | - | skip | lượt test không ra report
+2026-12-30 16:34 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 16:35 | gemini | - | skip | lượt test không ra report
+2026-12-30 16:40 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 16:40 | gemini | - | skip | lượt test không ra report
+2026-12-30 17:00 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 17:00 | gemini | - | skip | lượt test không ra report
+2026-12-30 17:05 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 17:05 | gemini | - | skip | lượt test không ra report
+2026-12-30 17:24 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 17:24 | gemini | - | skip | lượt test không ra report
+2026-12-30 17:30 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
+2026-12-30 17:30 | gemini | - | skip | lượt test không ra report
+2026-12-30 18:05 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261230-1750.md), trả về cg-pre-20261230-112301-1312-15303
+2026-12-30 18:05 | relay | U-236 | blocked | FAIL 5 lần, chờ Khai review
+2026-12-30 18:24 | gemini | U-237, U-250 | build | gộp PREP 2 mã U + commit meta ui-pill-soon-flat (9-slice 36,0,36,0 ASTC_4x4) + kiểm Play Mode Quality=2 cả 1080x1920 & 1320x2868 (25 ảnh mac-shots/u237-L40-core/ & u250/, L40 Sky Strike 44.8% & sập 100% WIN hết hộp be vân gạch, L01-L05 5/5 WIN Đ1, nhãn phẳng New Levels Soon 220x46 chạm ra More levels soon, Boss HUD/Map đỏ cam đồng bộ PreLevel, Hard tím giữ nguyên, 15/15 shader sạch, m6gate 0, gate0 43/43 ĐẠT, Console 0/0; reports/build-20261230-u237-u250.md)
+2026-12-30 18:24 | gemini | U-250 | done | unity: [U-237][U-250] art: kiểm Unity lõi vỡ L40 + nhãn phẳng hết màn & màu đ
+2026-12-30 18:29 | claude | U-237, U-250 | test PASS | chấm 50542c65: compile + Console 0/0, 15/15 shader sạch, meta 9-slice/ASTC đúng; đi qua 1 lần 1080x1920 q2 (13 ảnh mac-shots/50542c65/): lõi L40 hết hộp be, nhãn PastLast phẳng + toast giữ, Boss HUD/thẻ Map đỏ cam, Hard tím; MCP cuối lượt ok
+2026-12-30 18:30 | claude | cg-good-20261230-182434-1312-17550 | pass | chấm PASS (unity/.loop/reports/test-20261230-1824.md)
