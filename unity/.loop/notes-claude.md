@@ -3353,3 +3353,7 @@
 ## 2026-12-30 PREP (240): không có việc chuẩn bị được
 - STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ Gemini chấm mù) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. QUEUE không đổi từ PREP 239.
 - **Lượt build kế / cần kiểm:** như PREP 234–239 (L43 PASS → xuất L44 Arcade Front; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (241): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Report mới nhất vẫn test-20261230-0804.
+- **Lượt build kế / cần kiểm:** như PREP 234–240 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
