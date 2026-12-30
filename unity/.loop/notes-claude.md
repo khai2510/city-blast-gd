@@ -3516,3 +3516,13 @@
   3. Console 0/0, không vòng sót sau Try Again / Home / Rescue.
   - Sau đó (3): 10 lượt vai mới L1, L2 (TESTER). < 9/10 → sửa tutor L2 chỉ thêm 1 TNT ở nhà khác trước BLAST hoặc thêm TNT (L1 ≤ 6, L2 ≤ 12) trong JSON, đo lại.
 - Phần nhìn vòng sáng (viền nhà thật thay vòng tròn) → Gemini sau khi PASS.
+
+## 2026-12-30 PREP (273): U-257 bước L33 — hard7, TNT 15, tên mới
+- STATE (ws-unity): `commit_awaiting_verdict: none` → gộp `cg-good-20261230-234320-65261-6016` (không xung đột). U-256 phần (2) đã chuẩn bị ở PREP 272 (`97cc4d70`, xem trên), chưa có lượt build.
+- **Đổi gì (`41d1567c`, chỉ `L33.json`, sửa tay 3 chỗ, L33 không có trong `levels.js`):** `rules {}` → `{"hard7":true}` (`LevelData` chỉ xét `Has("hard7")`; L33 không có khối cờ hard7 nên `Sim.Score` tính thuần khối lượng đã xuống đất, bỏ phần chiều cao → cột bê tông 4.46 m không còn giữ trần 83.12 %); `stock.tnt` 12 → 15; `name` "Shell Hall" → **"Shell Pier"** (trùng L22). **Tên phải còn chữ "Shell":** `CityBackdrop.cs:2405` chọn skin mái L33 bằng `slot == 33 && name chứa "Shell"`; không đụng file art. `m6gate` exit 0 (tĩnh).
+- Cố ý chỉ làm L33: U-257 làm từng level, các level khác (L35 → L32 → L36 → L34 → L31) để lượt sau, không gộp chưa đo.
+- **Lượt build kiểm trong Unity (sau U-256 theo thứ tự QUEUE, hoặc cùng lượt nếu Lead cho):** refresh_unity(force) + restart Play (JSON được cache).
+  1. Thẻ trước màn/Map hiện "Shell Pier", cảnh L33 vẫn có mái/HVAC của U-192 (skin chạy), L22 không đổi.
+  2. Lời giải mẫu `plan` (3 TNT) + sập phẳng: điểm ≥ 85 % (research: 98.9 % mass → WIN); in `Score` trước/sau để ghi số. Đứng yên 10 s 0 bond; khung Plan đủ.
+  3. 10 lượt mù 3 vai (TESTER): cần ≥ 85 % thắng, không vai nào 0 thắng. TNT hiển thị bắt đầu 15.
+  4. Nếu hard7 làm màn quá dễ (thắng ở đợt 1 với ≤ 5 TNT ở mọi vai): vẫn đúng bậc Nghỉ ở vị trí 34 (`plan-3010` report dòng 163, dải 85–95 %), ghi số, không tự hạ TNT.
