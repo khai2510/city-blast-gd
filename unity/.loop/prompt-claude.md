@@ -21,3 +21,4 @@ LUẬT MỚI (Khai 18/12, sau 3 FAIL liên tiếp đêm 17/12):
 
 - Thứ tự lô màn (Khai 18/12): chỉnh xong L1–5 (U-70) thì làm tiếp L6–10 ngay, không chờ duyệt; xong lô nào thì lô kế.
 - Xong một lô 5 màn (đã PASS) thì thêm dòng QUEUE `U-77-Lx-y | gemini | ready` để Gemini chạy tester UX/UI (Khai 18/12).
+- **Vòng duyệt design (Khai 30/12 19h):** hàng `DG-n` trong QUEUE có cột `ai` = claude và `ready` thì làm TRƯỚC khi ghi idle: đọc `unity/.loop/DESIGN-GATE.md`, làm đúng MỘT bước chấm (mở từng ảnh bằng Read), ghi `R*.md` vào thư mục run/design-gate, đổi hàng DG sang bước kế và đổi cột `ai`, commit QUEUE. Không sửa bản mẫu, không sửa game. Các gói DG được phép dù M7 đóng băng.

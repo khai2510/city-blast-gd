@@ -553,7 +553,9 @@ skips=0; idles=0
 while true; do
   LAST_RESULT=""; one; r=$?
   if [ "$LAST_RESULT" = idle ]; then idles=$((idles+1)); elif [ $r -eq 0 ]; then idles=0; fi
-  if [ $idles -ge 2 ]; then idle_rest; idles=0; continue; fi
+  # lượt duyệt design (DG-n) chỉ ra tài liệu nên bị tính idle: còn DG ready thì cho tới 8 lượt mới nghỉ
+  lim=2; grep -qE '^\| DG-[0-9]+ \| (claude|gemini) \| ready' "$LOOP/QUEUE.md" && lim=8
+  if [ $idles -ge $lim ]; then idle_rest; idles=0; continue; fi
   if [ "$LAST_RESULT" = skip ]; then skips=$((skips+1)); else skips=0; fi
   if [ $skips -ge 2 ]; then log "hai bên cùng bỏ lượt, nghỉ 15 phút"; sleep 900; skips=0; continue; fi
   case $r in 2) sleep 300;; 3) sleep 300;; 4) sleep 60;; *) sleep 20;; esac
