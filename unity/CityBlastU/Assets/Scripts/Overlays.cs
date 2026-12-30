@@ -3701,7 +3701,7 @@ namespace CityBlast
             standInit = true;
             standBoxes.Clear();
             standRings.Clear();
-            var sim = UnityEngine.Object.FindFirstObjectByType<Sim>();
+            var sim = UnityEngine.Object.FindAnyObjectByType<Sim>();
             if (sim == null || sim.blocks == null || sim.L == null) return;
             var tot = new Dictionary<string, float>();
             var up = new Dictionary<string, float>();
@@ -3768,11 +3768,11 @@ namespace CityBlast
                     hi = Vector2.Max(hi, new Vector2(s.x, s.y));
                 }
                 if (!ok) { standCenters.Add(Vector2.zero); standRadii.Add(-1f); continue; }
-                Vector2 mid = (lo + hi) * 0.5f;
+                Vector2 mid = new Vector2((lo.x + hi.x) * 0.5f, Mathf.Lerp(lo.y, hi.y, 0.58f));
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, mid, null, out var p);
                 Vector2 half = (hi - lo) * 0.5f * invScale;
-                // Compact marker strictly inside each building's own footprint so it never cuts across adjacent buildings
-                float r = Mathf.Clamp(Mathf.Min(half.x, half.y) * 0.52f, 20f, 34f);
+                // Compact marker strictly inside each building's visible upper footprint so it never cuts across adjacent roofs
+                float r = Mathf.Clamp(Mathf.Min(half.x, half.y) * 0.44f, 18f, 28f);
                 standCenters.Add(p);
                 standRadii.Add(r);
             }
