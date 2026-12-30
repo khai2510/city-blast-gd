@@ -3505,3 +3505,25 @@
   - **Nếu vẫn OOPS:** (a) `gwall` G bỏ `x+` (chỉ `z+`) — mảnh kính x+ văng sang K; (b) `gh 10 → 8` hoặc `pw 2.0 → 2.4`; sửa ở `levels.js`, build/check/xuất lại như dưới (tối đa 2 vòng), không đạt thì `git rm` L45 lại như 22:4x.
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u45.html 45`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u45.html 45`; xuất: cùng env + `EXPORT_OUT=/tmp/exp45d node unity/tools/export-levels.js /tmp/game-u45.html 45` (script ở `unity/tools/`, không phải `levelgen/`).
 - Máy ảo (PREP 271): L17 thuong / L18 gioi / L19 moi / L20 thuong đều WIN lượt 1 (100/100/94/98 %; dư 12/9/2/18 TNT). L20 Boss thắng đợt 1 chỉ 12/30 TNT (dễ hơn L18 Hard). L19: vòm Net mất sau đợt 1, không báo. 1 dòng bugs.md: hộp thoại ANR "isn't responding" trên thẻ thắng L16 (có thể do máy ảo chậm). Kế tiếp vòng 1 từ L21 (vai gioi). Đã trả máy.
+
+## 2026-12-30 PREP (272): U-256 phần (2) — thẻ thua nói nhà còn đứng + vòng sáng khi Hold to See
+- STATE (ws-unity): `commit_awaiting_verdict: 35de9475` → KHÔNG gộp ws-unity; chỉ gộp `cg-good-20261230-230503-65261-7481` (không xung đột). Lưu ý: wt còn `7d30c60c` (thêm L45.json) nhưng ws-unity đã `git rm` sau đó → gộp không đưa L45 lại.
+- Chẩn đoán tĩnh: L1 `plan` = 2 TNT (A blk 7, B blk 93), tutor chỉ A rồi B rồi BLAST. L2 `plan` 8 TNT trên 4 nhà (A 1,2 / C 69,71 / D 92,94 / B 41,44) nhưng **tutor L2 chỉ chỉ plan[0], plan[1] (đều nhà A) rồi BLAST** (`Game.cs` Lessons, lesson2) → B/C/D không được chỉ: khớp "luôn còn 1 cánh nhà nhỏ". Chưa sửa tutor (cần tái hiện bước (1) trên Unity trước).
+- **Đổi gì (`97cc4d70`):** `Game.Lose` khi `reason == null` (hết TNT, không OOPS) gọi `StillStanding`: theo `bid`, khối không anchor/keep/prop, đứng (`Sim.Standing` + chưa bị hạ xuống đất như `Score`) ≥ 50 % khối lượng nhà → nhà đứng nhiều nhất. Có → thẻ thua thay `ftip` bằng "One building is still standing." (1 nhà: "The building is still standing."); giữ Hold to See → `Tutor` không dim, không tay (`noHand`), tự huỷ sau 1.5 s (`life`), vòng bao hộp chiếu màn hình của phần còn đứng (radius 40–260). Thả tay / thẻ huỷ → tắt vòng. `Tutor` nay huỷ Texture2D + Sprite vòng ở OnDestroy (trước đây rò mỗi lần Make). `Overlays.Lose` thêm 3 tham số tuỳ chọn cuối (`standLine, onSeeDown, onSeeUp`): `bench/iap.cs` không đổi.
+- **Lượt build kiểm trong Unity:** compile 0 lỗi/0 cảnh báo; `bench/iap.cs` OK; m6gate 0.
+  1. (1) của U-256: L1 làm theo tay chỉ, thêm 2 TNT vào tháp lớn → thua ~70 %? L2 theo tay 2 TNT nhà A + BLAST, rồi tiêu hết TNT → nhà nào còn? Ghi số.
+  2. Thẻ thua L1/L2 khi còn nhà: dòng chữ đúng, không tràn ở 1080×1920 và 1320×2868; giữ Hold to See: vòng hiện đúng nhà còn đứng, mất sau 1.5 s hoặc khi thả; OOPS (L15+) không đổi; thua mà không nhà nào còn ≥ 50 % → vẫn hiện `ftip` như cũ.
+  3. Console 0/0, không vòng sót sau Try Again / Home / Rescue.
+  - Sau đó (3): 10 lượt vai mới L1, L2 (TESTER). < 9/10 → sửa tutor L2 chỉ thêm 1 TNT ở nhà khác trước BLAST hoặc thêm TNT (L1 ≤ 6, L2 ≤ 12) trong JSON, đo lại.
+- Phần nhìn vòng sáng (viền nhà thật thay vòng tròn) → Gemini sau khi PASS.
+
+## 2026-12-30 PREP (273): U-257 bước L33 — hard7, TNT 15, tên mới
+- STATE (ws-unity): `commit_awaiting_verdict: none` → gộp `cg-good-20261230-234320-65261-6016` (không xung đột). U-256 phần (2) đã chuẩn bị ở PREP 272 (`97cc4d70`, xem trên), chưa có lượt build.
+- **Đổi gì (`41d1567c`, chỉ `L33.json`, sửa tay 3 chỗ, L33 không có trong `levels.js`):** `rules {}` → `{"hard7":true}` (`LevelData` chỉ xét `Has("hard7")`; L33 không có khối cờ hard7 nên `Sim.Score` tính thuần khối lượng đã xuống đất, bỏ phần chiều cao → cột bê tông 4.46 m không còn giữ trần 83.12 %); `stock.tnt` 12 → 15; `name` "Shell Hall" → **"Shell Pier"** (trùng L22). **Tên phải còn chữ "Shell":** `CityBackdrop.cs:2405` chọn skin mái L33 bằng `slot == 33 && name chứa "Shell"`; không đụng file art. `m6gate` exit 0 (tĩnh).
+- Cố ý chỉ làm L33: U-257 làm từng level, các level khác (L35 → L32 → L36 → L34 → L31) để lượt sau, không gộp chưa đo.
+- **Lượt build kiểm trong Unity (sau U-256 theo thứ tự QUEUE, hoặc cùng lượt nếu Lead cho):** refresh_unity(force) + restart Play (JSON được cache).
+  1. Thẻ trước màn/Map hiện "Shell Pier", cảnh L33 vẫn có mái/HVAC của U-192 (skin chạy), L22 không đổi.
+  2. Lời giải mẫu `plan` (3 TNT) + sập phẳng: điểm ≥ 85 % (research: 98.9 % mass → WIN); in `Score` trước/sau để ghi số. Đứng yên 10 s 0 bond; khung Plan đủ.
+  3. 10 lượt mù 3 vai (TESTER): cần ≥ 85 % thắng, không vai nào 0 thắng. TNT hiển thị bắt đầu 15.
+  4. Nếu hard7 làm màn quá dễ (thắng ở đợt 1 với ≤ 5 TNT ở mọi vai): vẫn đúng bậc Nghỉ ở vị trí 34 (`plan-3010` report dòng 163, dải 85–95 %), ghi số, không tự hạ TNT.
+- Máy ảo (PREP 273): L24 gioi WIN 100 % đợt 2 (đợt 1 TNT trên tầng kính thấp → 0 %, không vỡ gì), dư 12/24 — Hard thắng lượt đầu dư 50 %; L25 moi WIN đúng 85 % (nhà gạch phải còn khung cột + mái), near-loss. Không lỗi mới. Kế tiếp L26 vai thuong. Đã trả máy.

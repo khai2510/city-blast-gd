@@ -1436,7 +1436,7 @@ namespace CityBlast
         // ---------------------------------------------------------------- U-102 + U-139 Option B: Lose / OOPS! / Live Fail Offer
         public class LoseCard { public RectTransform r; public UnityEngine.UI.Button rescue; public Action refresh; }
 
-        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome, Action onRetryNet = null, Action onDecline = null, string streakLine = null, string[] rescuePackIds = null, Action onRescueAd = null)
+        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome, Action onRetryNet = null, Action onDecline = null, string streakLine = null, string[] rescuePackIds = null, Action onRescueAd = null, string standLine = null, Action onSeeDown = null, Action onSeeUp = null)
         {
             var lc = new LoseCard();
             bool isOops = !string.IsNullOrEmpty(reason) && reason.IndexOf("OOPS", StringComparison.OrdinalIgnoreCase) >= 0;
@@ -2094,9 +2094,10 @@ namespace CityBlast
             });
 
             // U-195: Plain everyday player language on Lose coaching tips (no structural jargon like "piers")
-            if (!isOops && !string.IsNullOrEmpty(ftip))
+            // U-256: a building still mostly standing -> say that instead of the level tip (Hold to See rings it)
+            if (!isOops && (!string.IsNullOrEmpty(standLine) || !string.IsNullOrEmpty(ftip)))
             {
-                string plainTip = PlainLoseTip(ftip);
+                string plainTip = !string.IsNullOrEmpty(standLine) ? standLine : PlainLoseTip(ftip);
                 var tipWrap = UI.Node("tipBox", step2Group);
                 var tipHlg = tipWrap.gameObject.AddComponent<HorizontalLayoutGroup>();
                 tipHlg.padding = new RectOffset(8, 8, 0, 2);
@@ -2199,6 +2200,7 @@ namespace CityBlast
             hs.card = loseStage.gameObject;
             hs.dim = dim;
             hs.label = ht;
+            if (!isOops) { hs.onDown = onSeeDown; hs.onUp = onSeeUp; }
             hs.held = isOops
                 ? "Keep Blue Building safe!"
                 : UI.PctInt(pct) + "% · Goal " + Mathf.RoundToInt(Config.PASS * 100) + "%";
@@ -3400,8 +3402,10 @@ namespace CityBlast
     public class HoldToSee : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler
     {
         public GameObject card; public UnityEngine.UI.Image dim; public UnityEngine.UI.Text label; public string held; string idle = "HOLD TO SEE";
-        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(false); dim.color = new Color(0, 0, 0, 0); label.text = held; }
-        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(true); dim.color = new Color(0.05f, 0.09f, 0.19f, 0.52f); label.text = idle; }
+        public Action onDown, onUp;   // U-256: ring the still-standing building while held
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(false); dim.color = new Color(0, 0, 0, 0); label.text = held; if (onDown != null) onDown(); }
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(true); dim.color = new Color(0.05f, 0.09f, 0.19f, 0.52f); label.text = idle; if (onUp != null) onUp(); }
+        void OnDestroy() { if (onUp != null) onUp(); }
     }
 
     // U-92: moment lesson pill (web intro.js #inMom / #inSwipe): a warm cream label pill with crisp ink lip that never takes
@@ -3605,6 +3609,9 @@ namespace CityBlast
         static readonly int PropRectSize = Shader.PropertyToID("_RectSize");
         public Func<Vector2?> target;
         public bool dim = true; public float radius = 40f;
+        public bool noHand;          // U-256: ring only (lose card "still standing" ring)
+        public float life = -1f;     // U-256: > 0 = destroy itself after this many unscaled seconds
+        Texture2D ringTex;
 
         public static Tutor Make(string text, bool dim)
         {
@@ -3622,7 +3629,8 @@ namespace CityBlast
             }
 
             var ringI = UI.Img("ring", r, null, C.Ring);
-            ringI.sprite = Sprite.Create(RingTex(), new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f));
+            t.ringTex = RingTex();
+            ringI.sprite = Sprite.Create(t.ringTex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f));
             ringI.raycastTarget = false; t.ring = ringI.rectTransform;
             var handI = UI.Img("hand", r, "ic-hand");
             handI.type = UnityEngine.UI.Image.Type.Simple; handI.preserveAspect = true; handI.raycastTarget = false;
@@ -3635,6 +3643,8 @@ namespace CityBlast
         void OnDestroy()
         {
             if (dimMat != null) { Destroy(dimMat); dimMat = null; }
+            if (ring != null) { var im = ring.GetComponent<UnityEngine.UI.Image>(); if (im != null && im.sprite != null) Destroy(im.sprite); }
+            if (ringTex != null) { Destroy(ringTex); ringTex = null; }   // U-256: was left behind on every Make
         }
 
         static Texture2D RingTex()
@@ -3653,9 +3663,14 @@ namespace CityBlast
 
         void Update()
         {
+            if (life > 0f)
+            {
+                life -= Time.unscaledDeltaTime;
+                if (life <= 0f) { Destroy(gameObject); return; }
+            }
             var sp = target != null ? target() : null;
             bool on = sp.HasValue;
-            ring.gameObject.SetActive(on); hand.gameObject.SetActive(on); label.gameObject.SetActive(on);
+            ring.gameObject.SetActive(on); hand.gameObject.SetActive(on && !noHand); label.gameObject.SetActive(on);
             if (dimImg != null) dimImg.gameObject.SetActive(on && dim);
             if (!on) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, sp.Value, null, out var p);
