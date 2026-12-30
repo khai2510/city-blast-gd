@@ -1556,3 +1556,4 @@
 2026-12-30 21:24 | claude | U-236 | build | MERGED=1 (chỉ notes); L43 PASS → L44 Arcade Front vào game: web check 44 exit 0, export OK; m6phys 44:S:T 6/6 OK(tipped) (44:S:A ảo thước đo, ghi tham khảo); đứng yên 223/223; lời giải 2 đợt 10/10 WIN TB ~98 %; người giả lập 5/5 WIN; khung x .282–.661 y .209–.869; m6gate 0; Console 0/0; MCP cuối lượt: ok (chỉ CityBlastU, không Play)
 2026-12-30 21:24 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-210811-65261-5136-claude
 2026-12-30 21:24 | claude |  | done | loop: handoff build 30/12 21:2x (U-236 L44 Arcade Front vào game, MCP ok)
+2026-12-30 21:45 | gemini | cg-good-20261230-212515-65261-12592 | pass | chấm PASS (unity/.loop/reports/test-20261230-2130.md)
