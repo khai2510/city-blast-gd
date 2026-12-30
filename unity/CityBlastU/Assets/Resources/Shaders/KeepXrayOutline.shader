@@ -2,10 +2,10 @@ Shader "CityBlast/KeepXrayOutline"
 {
     Properties
     {
-        _FillColor ("Occluded Ghost Fill", Color) = (0.42, 0.82, 1.0, 0.14)
-        _OutlineColor ("Occluded Light-Blue Outline", Color) = (0.56, 0.89, 1.0, 0.90)
-        _OutlineWidth ("Outline Width Per Dist", Range(0.001, 0.015)) = 0.0044
-        _MinY ("Min World Y", Float) = 0.15
+        _FillColor ("Occluded Ghost Fill", Color) = (0.40, 0.84, 1.0, 0.22)
+        _OutlineColor ("Occluded Light-Blue Outline", Color) = (0.58, 0.91, 1.0, 0.88)
+        _OutlineWidth ("Outline Width Per Dist", Range(0.001, 0.015)) = 0.0038
+        _MinY ("Min World Y", Float) = 0.12
     }
 
     SubShader
@@ -86,6 +86,7 @@ Shader "CityBlast/KeepXrayOutline"
             #include "UnityCG.cginc"
 
             fixed4 _FillColor;
+            fixed4 _OutlineColor;
 
             struct appdata
             {
@@ -95,18 +96,23 @@ Shader "CityBlast/KeepXrayOutline"
             struct v2f
             {
                 float4 pos : SV_POSITION;
+                float worldY : TEXCOORD0;
             };
 
             v2f vertFill(appdata v)
             {
                 v2f o;
-                o.pos = UnityObjectToClipPos(v.vertex);
+                float3 wPos = mul(unity_ObjectToWorld, v.vertex).xyz;
+                o.worldY = wPos.y;
+                o.pos = UnityWorldToClipPos(wPos);
                 return o;
             }
 
             fixed4 fragFill(v2f i) : SV_Target
             {
-                return _FillColor;
+                // Close the bottom silhouette edge cleanly strictly behind occluders (never bleeds on unoccluded ground)
+                float baseEdge = 1.0 - smoothstep(0.28, 0.40, i.worldY);
+                return lerp(_FillColor, _OutlineColor, baseEdge);
             }
             ENDCG
         }
