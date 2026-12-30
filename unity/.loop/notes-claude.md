@@ -3538,3 +3538,4 @@
   3. Lời giải người chơi (chạm qua màn hình, không đặt xuyên vỏ): đợt 1 ~6 TNT vỏ F + R, đợt 2 ~8 TNT vỏ A (+Net) → ghi %, số TNT dư. Nếu được thì cập nhật `plan` theo điểm chạm thật (lượt build, đo trên Unity).
   4. 10 lượt mù 3 vai (TESTER): mục tiêu **3–5/10 thắng, thua sát là chính** (L35 Khó); OOPS ≤ 2/10.
   - **Nếu < 3/10 vì R còn đứng:** bỏ 2 cột trong R `i 99, 100` (xoá khối + links + đánh lại chỉ số, cập nhật `plan` i và `counts`) — làm ở lượt sau, không gộp chưa đo. **Nếu > 5/10 hoặc thắng đợt 1:** TNT 28 → 26 trước, không đụng hp.
+- Máy ảo (PREP 274): `emu.sh take claude` → BUSY (gemini đang giữ, tới L29) → bỏ qua, không chờ.
