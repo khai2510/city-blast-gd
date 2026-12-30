@@ -1537,3 +1537,4 @@
 2026-12-30 18:46 | claude | - | idle | không có commit code
 2026-12-30 18:58 | gemini | U-251 | build | hoàn tất 3 mục U-251 (100% phần nhìn, 0 sửa App/Economy/giá/luật/iOS 105): bỏ toast More levels soon khi PastLast + nảy nhẹ 1 nhịp (1.07x, rm 1.0x), đồng bộ đỏ cam C.Boss cho ui-node-boss/ui-node-boss-cur/btn-boss, cập nhật dòng tả Ball/Strike rõ chỗ dùng ở Shop/GetMore/Unlock (14/14 1 dòng 0 tràn ở 1080p & 1320p, 27 ảnh mac-shots/u251/, m6gate 0, gate0 43/43, Console 0 lỗi; reports/build-20261230-u251.md)
 2026-12-30 18:59 | gemini | U-251 | done | unity: [U-251] art: bỏ toast hết màn, đồng bộ đỏ cam Boss Map/CTA & dòng t�
+2026-12-30 19:05 | claude | U-251 | test | 1bd42fc7 PASS: compile/Console 0/0, PastLast không toast + nảy, Boss đỏ cam Home/Map, dòng booster 1 dòng; ảnh mac-shots/1bd42fc7/; MCP cuối lượt ok
