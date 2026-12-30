@@ -3527,3 +3527,14 @@
   3. 10 lượt mù 3 vai (TESTER): cần ≥ 85 % thắng, không vai nào 0 thắng. TNT hiển thị bắt đầu 15.
   4. Nếu hard7 làm màn quá dễ (thắng ở đợt 1 với ≤ 5 TNT ở mọi vai): vẫn đúng bậc Nghỉ ở vị trí 34 (`plan-3010` report dòng 163, dải 85–95 %), ghi số, không tự hạ TNT.
 - Máy ảo (PREP 273): L24 gioi WIN 100 % đợt 2 (đợt 1 TNT trên tầng kính thấp → 0 %, không vỡ gì), dư 12/24 — Hard thắng lượt đầu dư 50 %; L25 moi WIN đúng 85 % (nhà gạch phải còn khung cột + mái), near-loss. Không lỗi mới. Kế tiếp L26 vai thuong. Đã trả máy.
+
+## 2026-12-31 PREP (274): U-257 bước L35 — lõi A đổ theo vỏ, TNT 28
+- STATE (ws-unity): `commit_awaiting_verdict: c1a387c3` (U-256 + L33 chờ Gemini chấm) → KHÔNG gộp ws-unity; chỉ gộp `cg-good-20261231-000545-65261-23240` (không xung đột).
+- **Chẩn đoán tĩnh (Python trên L35.json, công thức `Sim.Boom`: dmg 260 × (1 − d/3.8)^1.1, armor 0):** TNT dính mặt ngoài một tấm `cpan` tầng trệt (chỗ người chơi chạm được) gây cho 2 cột hai bên: F 210–214, R 163–166, D 177–179 (cột `concrete` hp 130 → vỡ), nhưng **A chỉ 140 (tấm mặt dài) / 176 (tấm hông) trên cột `rc` hp 220 → không vỡ**. Khớp R&D: sau `L.plan` A còn 30.5 % (73/85), A = 35.7 % điểm, 0/8 cột `rc` chạm thẳng được. Phần R còn 13–20 % do **2 cột trong** `i 99/100` (x ±2.5, z 0), không nằm sau tấm nào, TNT từ ngoài không tới (> 3.8 m).
+- **Đổi gì (`299aa8a8`, chỉ `L35.json`, sửa chuỗi không định dạng lại):** 8 khối `rc` (A tầng trệt) `hp 220 → 130` + `materials.rc.hp 220 → 130` (`rc` chỉ dùng ở đó; `kwin` hp 220 giữ nguyên); `stock.tnt 24 → 28`. Không đổi khối/links/plan/tên/luật (`hard7` giữ). `m6gate` exit 0. Màu `rc` vẫn tối hơn (không thêm HP ẩn, chỉ bớt).
+- **Lượt build kiểm trong Unity (sau khi L33 PASS):** refresh_unity(force) + restart Play.
+  1. HUD TNT 28. Đứng yên 10 s 0 bond (cột A yếu hơn: xem tháp A 22 m có tự sụp không — nếu có: hp 130 → 170, vẫn < 176 tấm hông, ghi số).
+  2. 1 TNT trên mặt ngoài tấm `cpan` A (i 10 hoặc 12, mặt z−5.5 nhìn từ q0 nếu chạm được; không thì tấm hông 14/15) → 2 cột `rc` bên cạnh vỡ? Ghi hp còn.
+  3. Lời giải người chơi (chạm qua màn hình, không đặt xuyên vỏ): đợt 1 ~6 TNT vỏ F + R, đợt 2 ~8 TNT vỏ A (+Net) → ghi %, số TNT dư. Nếu được thì cập nhật `plan` theo điểm chạm thật (lượt build, đo trên Unity).
+  4. 10 lượt mù 3 vai (TESTER): mục tiêu **3–5/10 thắng, thua sát là chính** (L35 Khó); OOPS ≤ 2/10.
+  - **Nếu < 3/10 vì R còn đứng:** bỏ 2 cột trong R `i 99, 100` (xoá khối + links + đánh lại chỉ số, cập nhật `plan` i và `counts`) — làm ở lượt sau, không gộp chưa đo. **Nếu > 5/10 hoặc thắng đợt 1:** TNT 28 → 26 trước, không đụng hp.
