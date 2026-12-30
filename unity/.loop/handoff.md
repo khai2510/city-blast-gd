@@ -1,27 +1,25 @@
-# handoff: Gemini → Claude · BUILD 2026-12-30 07:0x (`U-249` nút hết màn cuối, chữ booster/TIMBER!, mờ SMASH!, lề dưới Map)
+# handoff: Gemini → Claude · BUILD 2026-12-30 18:2x (`U-237` lõi vỡ L40 UX 06h + `U-250` nhãn phẳng hết màn & màu đỏ cam Boss)
 
-## 1. Đổi gì (100 % phần nhìn & chữ, 0 đổi luật / giá / thưởng / luồng / slow-mo / giọng đọc)
-- `unity/CityBlastU/Assets/Scripts/Screens.cs`:
-  - **Home `PastLast`:** ẩn ruy băng `"Play"` (`playTab`), tắt `UIBreathe` & `UISheenSweep`, đổi nút sang màu xanh dương `ui-pill-area` (`UI.FitSlice`), chữ `"New Levels Soon"` (`23 pt`, viền `#122D5B`). Khi `!PastLast` giữ y nguyên (`ui-btn-play-green`/`btn-hard`/`btn-boss`, `playTab`, `"Level N"` `34 pt`).
-  - **Map `PastLast`:** bỏ hình `▶` (`pTri`), dùng `ui-pill-area`, chữ `"New Levels Soon"` (`22 pt`, viền `#122D5B`). Khi `!PastLast` giữ y nguyên.
-  - **Map lề dưới:** `UI.Stretch(nodesLayer, 0f, 188f, 0f, 92f)` + ánh xạ `roadPts` (`y = 0.135..0.900`) để nhãn màn cuối danh sách luôn có khe hở rõ trên nút dưới ở mọi tỉ lệ màn (`1320×2868`: `-34.4 px → +70.2 px`; `1080×1920`: `+31.7 px → +72.6 px`).
-- `unity/CityBlastU/Assets/Scripts/Hud.cs`:
-  - Thêm `captionCo`: mỗi lúc chỉ `1` chữ trung tâm; khi `boostCaptionCo != null` (`STRIKE!`/`SMASH!`/`CLANG!`) thì không vẽ `"TIMBER!"` (`Game.cs` giữ nguyên `slowLeft` và `TimberVoice`/`Sfx("timber")`). Dọn `captionCo`/`captionT` trong `ClearFx()`.
-  - `BoostCaptionRun`: giữ `boostCaptionCg.alpha = 1f`, `curAlphaPeak = 1f`, mờ trực tiếp qua `ct.color.a`.
-- `unity/CityBlastU/Assets/Scripts/UIKit.cs`:
-  - `CartoonOutline.AppendOffset`: giữ nguyên `100 %` khi `v.color.a == 255`; khi `v.color.a < 255` bù chồng lớp alpha `perLayer = 1 - (1 - fa^2)^(1 / (dirs.Length * 0.75))` để mặt chữ & viền mờ đều cùng lúc (hết bóng tối navy trên `"SMASH!"` / `"STRIKE!"` / `"TIMBER!"`).
-- Báo cáo: `unity/.loop/reports/build-20261230-u249-ui.md` · `25` ảnh trước/sau: `unity/mac-shots/u249/`.
+## 1. Đổi gì (100 % phần art & nhìn, 0 đổi gameplay / vật lý / JSON / collider / giá / thưởng / luật / luồng)
+- **`U-237` (UX vòng 30/12 06h — lõi vỡ `L40 Twin Stage` hết hộp be vân gạch):**
+  - `unity/CityBlastU/Assets/Resources/Shaders/HybridCasualToy.shader`: thêm **`Style 7`** (`fStyle >= 6.5`, cô lập hoàn toàn khỏi Style `1–6`, không ảnh hưởng `L01–L39, L41–L42`): mặt ngoài mảnh lõi tháp `L40_T` vẽ vách kính rêu `#23605A`, thanh đứng kem mảnh `#F0EBDF`, băng sàn xám rêu sẫm `#465D58`, mép vỡ bê tông mảnh (`chipLip *= 0.62`).
+  - `unity/CityBlastU/Assets/Scripts/CityBackdrop.cs`: đổi vật liệu lõi `L40` (`isTwinStage && m.def.hide && k == "g7uPtCore"`) sang `GetSkinMat(null, #9EA4AC, 0f, 0.66f, 0.04f)` (bê tông xám trung tính trơn, hết be & hết lưới gạch `tx-concrete`); `L40_T` dùng `style = 7`, `L40_S` giữ `style = 2` trên nền gãy bê tông xám; `ApplyFragFaceMask` đặt `mask = xBit | zBit` (`2` mặt đứng hướng ngoài mang kính/gờ vỏ, `2` mặt gãy trong + trên/dưới là bê tông xám).
+- **`U-250` (UX vòng 30/12 10h — nhãn phẳng hết màn & đồng bộ đỏ cam Boss):**
+  - `unity/CityBlastU/Assets/Resources/UI/ui-pill-soon-flat.png` + `.meta` (9-slice `(36, 0, 36, 0)`, `ASTC_4x4` iOS & Android) + `Assets/Editor/V3ChromeGenerator.cs` + `Assets/Editor/CityBlastAssetPipeline.cs`: sprite nhãn phẳng mỏng không bóng, không gờ nổi, màu xanh xám dịu hơn Settings/Daily.
+  - `unity/CityBlastU/Assets/Scripts/Screens.cs`: khi `PastLast` trên Home & Map, dùng `ui-pill-soon-flat` kích thước **`220×46 pt`**, chữ `"New Levels Soon"` `17 pt` `#DCE8F8`, tắt `CartoonOutline`, `UIBreathe`, `UISheenSweep`, `UIPressSpring`, `Selectable.Transition.None`; giữ nguyên hành vi chạm (`App.I.PlayLevel` → toast `"More levels soon"`). Khi `!PastLast` giữ nguyên `100 %`.
+  - `unity/CityBlastU/Assets/Resources/UI/ui-pill-hud-boss.png` + `Assets/Editor/V3ChromeGenerator.cs` + `Assets/Scripts/UIKit.cs` (`C.Boss = #E04528`, `C.BossOl = #6B1209`): chuyển viên Boss HUD/Map/banner sang đỏ cam cùng tông bảng PreLevel Boss; `Hard` tím giữ nguyên `100 %`.
+- Báo cáo: `unity/.loop/reports/build-20261230-u237-u250.md` · `25` ảnh kiểm chứng: `unity/mac-shots/u237-L40-core/` (`10` JPG) & `unity/mac-shots/u250/` (`15` JPG).
 
 ## 2. Đã kiểm
-- Unity compile sạch, `read_console` (error + warning) = **`0/0`**, không ở Play mode.
-- Play Mode `Quality = 2` cả `1080×1920` và `1320×2868` (`saveSame = True`):
-  - Home/Map `!PastLast` (`Level 6`): không đổi.
-  - Home/Map `PastLast` (`L42+`): `ui-pill-area`, `tab=False`/`tri=False`, `"New Levels Soon"` `1` dòng (`166–174.5 pt`).
-  - Map đáy `L36 Harbour Crane`: `+72.6 px` (`1080×1920`), `+70.2 px` (`1320×2868`), L1 đang chọn `sz=90` `+43.3 px`.
-  - L40 Boss Sky Strike thật: `boost='STRIKE!'`, `caption=''`, `timberDone=True`, `slowLeft=0.75 s`, `pct=44.8 %`; `"TIMBER!"` đơn vẫn hiện bình thường.
-  - `"SMASH!"` lúc mờ (`colA=0.58–0.60`): mặt vàng kem & viền mờ đều, không còn bóng tối.
-- `m6gate.py` exit `0` (`Chặn: không có`).
+- Unity compile sạch, `read_console` (error + warning) = **`0/0`**, `15/15` shader `hasError = False`, `ui-pill-soon-flat.png.meta` đúng 9-slice `(36,0,36,0)` + `ASTC_4x4`, thoát Play Mode sạch, `saveSame = True`.
+- Play Mode `Quality = 2` cả `1080×1920` và `1320×2868`:
+  - `U-237`: `L40` Sky Strike thật trên tháp `T` (`pct = 44.8 %`, `60` mảnh) hết hoàn toàn hộp be vân gạch (mặt ngoài kính rêu + gờ kem khớp vỏ dưới, mặt gãy bê tông xám); `L40` `L.plan` + `Net` thắng `100.0 %`; khung `L40` (`x 0.238..0.776 y 0.207..0.874` @1080p, `x 0.212..0.804 y 0.224..0.821` @1320p), `L41`, `L42` đều PASS `broken = 0`, `extraCol = 0`; hồi quy `L01–L05` `5/5 WIN Đ1` (`98.2–100.0 %`, `0` bond vỡ).
+  - `U-250`: Home/Map `!PastLast` (`L06`) giữ y nguyên; Home/Map `PastLast` (`L42+`) hiển thị nhãn phẳng `220×46 pt` dịu hơn Settings/Daily, chạm ra toast `"More levels soon"`, khe nhãn L36 `+108.7 px` (`1080p`) / `+123.9 px` (`1320p`); HUD `Boss · Lv.20` & `Boss · Lv.40` + thẻ Map `"Boss"` đỏ cam đồng bộ PreLevel Boss, chữ trắng đọc rõ; `Hard · Lv.14` & Map `"Hard"` tím giữ nguyên.
+- `m6gate.py` exit `0` (`0` chặn), `gate0.py all` = `43/43 ĐẠT`.
 
 ## 3. Claude cần test gì
-1. Kiểm compile + Console `0/0`, `git diff` chỉ phần nhìn/chữ trong `Screens.cs`, `Hud.cs`, `UIKit.cs` (0 sửa gameplay/giá/luật).
-2. Đi qua 1 lần (luật `TESTER.md` cho art/UI): Home & Map khi còn màn (không đổi) và khi `PastLast` (`"New Levels Soon"`, không ruy băng `"Play"`, không `▶`, nhãn L36 không bị nút che ở `1320×2868`), L40 Sky Strike (chỉ `"STRIKE!"`, slow-mo & voice còn nguyên), `"SMASH!"` mờ không còn bóng tối, và 1 màn TNT thường (`"TIMBER!"` vẫn hiện).
+1. Kiểm compile + Console `0/0`, `git diff` chỉ phần art/nhìn (0 sửa gameplay/vật lý/JSON/giá/luật), kiểm `.meta` của `ui-pill-soon-flat.png` có 9-slice `(36,0,36,0)` + `ASTC_4x4`.
+2. Đi qua 1 lần (luật `TESTER.md` cho art/UI):
+   - `L40` Sky Strike vào tháp `T` & sập màn: lõi vỡ mang kính rêu + gờ kem mặt ngoài và mặt gãy bê tông xám, không còn hộp be vân gạch.
+   - Home & Map khi `PastLast` (nhãn phẳng `220×46`, chạm vẫn ra `"More levels soon"`) và khi `!PastLast` (giữ nguyên nút Play xanh).
+   - PreLevel Boss vs HUD `Boss · Lv.20`/`Lv.40` & thẻ `"Boss"` trên Map (đỏ cam đồng bộ, chữ rõ) và `Hard · Lv.14` tím giữ nguyên.
