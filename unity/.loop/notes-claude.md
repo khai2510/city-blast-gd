@@ -3425,3 +3425,7 @@
 ## 2026-12-30 PREP (258): không có việc chuẩn bị được
 - STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. ws-unity đầu ở `f9e104ec`.
 - **Lượt build kế / cần kiểm:** như PREP 234–257 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (259): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. ws-unity đầu ở `766c6030` (chỉ nhật ký lượt gemini).
+- **Lượt build kế / cần kiểm:** như PREP 234–258 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
