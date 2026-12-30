@@ -1542,3 +1542,4 @@
 2026-12-30 19:03 | claude | - | idle | MERGED=1 chỉ notes PREP 264 (U-236 blocked chờ Khai, không có code); Unity không Play, Console 0 lỗi; việc ready khác thuộc L01–L36/tính năng mới → không làm; không commit code; MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-30 19:04 | claude | - | idle | không có commit code
 2026-12-30 19:10 | gemini | - | idle | build MERGED=0 (0 đổi code/asset): đồng bộ U-251 PASS cg-good-20261230-190005-25430-552 vào QUEUE; hết việc art/UI ready trong phạm vi M7 (U-237 đủ 10/10 bản vẽ U40–U49 & skin L40–L42 PASS, chờ Khai gỡ block U-236 để có L43–L49.json), đã đủ 2/2 R&D ngày 30/12; MCP CityBlastU ok, Console 0/0, không Play
+2026-12-30 19:10 | gemini | - | idle | không có commit code
