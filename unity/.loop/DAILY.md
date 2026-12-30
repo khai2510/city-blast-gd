@@ -1441,3 +1441,4 @@
 2026-12-30 07:04 | gemini | U-249 | done | unity: [U-249] art: nut het man, chu booster/TIMBER, mo SMASH, le duoi Map
 2026-12-30 08:15 | claude | U-249 | test PASS | 9d21021a art: Home/Map PastLast, L36 +109 px @1320, SMASH mờ hết bóng, 1 chữ trung tâm; Console 0/0; uxtour chạy lại DONE · MCP cuối lượt ok
 2026-12-30 08:14 | claude | cg-good-20261230-080435-1292-25551 | pass | chấm PASS (unity/.loop/reports/test-20261230-0804.md)
+2026-12-30 08:16 | claude | U-236 | idle | MERGED=1 chỉ notes (PREP 231), không có code cần compile; U-236 chờ Lead L43/L46, việc khác đóng băng M7; Console 0/0 · MCP cuối lượt ok
