@@ -1518,3 +1518,4 @@
 2026-12-30 18:05 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261230-1750.md), trả về cg-pre-20261230-112301-1312-15303
 2026-12-30 18:05 | relay | U-236 | blocked | FAIL 5 lần, chờ Khai review
 2026-12-30 18:24 | gemini | U-237, U-250 | build | gộp PREP 2 mã U + commit meta ui-pill-soon-flat (9-slice 36,0,36,0 ASTC_4x4) + kiểm Play Mode Quality=2 cả 1080x1920 & 1320x2868 (25 ảnh mac-shots/u237-L40-core/ & u250/, L40 Sky Strike 44.8% & sập 100% WIN hết hộp be vân gạch, L01-L05 5/5 WIN Đ1, nhãn phẳng New Levels Soon 220x46 chạm ra More levels soon, Boss HUD/Map đỏ cam đồng bộ PreLevel, Hard tím giữ nguyên, 15/15 shader sạch, m6gate 0, gate0 43/43 ĐẠT, Console 0/0; reports/build-20261230-u237-u250.md)
+2026-12-30 18:24 | gemini | U-250 | done | unity: [U-237][U-250] art: kiểm Unity lõi vỡ L40 + nhãn phẳng hết màn & màu đ
