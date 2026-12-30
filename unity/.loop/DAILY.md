@@ -1539,3 +1539,4 @@
 2026-12-30 18:59 | gemini | U-251 | done | unity: [U-251] art: bỏ toast hết màn, đồng bộ đỏ cam Boss Map/CTA & dòng t�
 2026-12-30 19:05 | claude | U-251 | test | 1bd42fc7 PASS: compile/Console 0/0, PastLast không toast + nảy, Boss đỏ cam Home/Map, dòng booster 1 dòng; ảnh mac-shots/1bd42fc7/; MCP cuối lượt ok
 2026-12-30 19:03 | claude | cg-good-20261230-190005-25430-552 | pass | chấm PASS (unity/.loop/reports/test-20261230-1900.md)
+2026-12-30 19:03 | claude | - | idle | MERGED=1 chỉ notes PREP 264 (U-236 blocked chờ Khai, không có code); Unity không Play, Console 0 lỗi; việc ready khác thuộc L01–L36/tính năng mới → không làm; không commit code; MCP cuối lượt ok (CityBlastU duy nhất)
