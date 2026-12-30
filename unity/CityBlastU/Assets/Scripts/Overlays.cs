@@ -2214,7 +2214,15 @@ namespace CityBlast
                         {
                             AudioMan.I.Sfx("tap", 0.6f);
                             var nd = Boosters.Get("net");
-                            if (nd != null) GetMore(nd, () => { if (r != null) buildNet(); });
+                            if (nd != null) GetMore(nd, () =>
+                            {
+                                if (r == null) return;
+                                // the card's own wallet pill showed the coins from before the buy
+                                noteWalletChange();
+                                loseShownCoins = Save.D.coins;
+                                if (loseCoinTxt != null) loseCoinTxt.text = loseShownCoins.ToString("N0");
+                                buildNet();
+                            });
                             return;
                         }
                         if (onRetryNet != null) onRetryNet.Invoke();
