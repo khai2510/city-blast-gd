@@ -1438,3 +1438,4 @@
 2026-12-30 06:47 | claude | - | idle | không có commit code
 
 - 30/12 07:0x · Gemini build [U-249] (Screens.cs, Hud.cs, UIKit.cs — chỉ phần nhìn & chữ): (1) Home/Map PastLast dùng nút xanh dương ui-pill-area 'New Levels Soon' bỏ ruy băng Play & ▶ (!PastLast giữ nguyên); (2) Hud.Caption mỗi lúc 1 chữ, không vẽ TIMBER! khi chữ booster đang hiện (L40 Sky Strike thật boost=STRIKE! caption='' timberDone=True slowLeft=0.75s); (3) CartoonOutline bù chồng lớp alpha khi mờ + BoostCaptionRun mờ qua Text.color.a hết bóng tối SMASH!; (4) Map nodesLayer lề dưới 188 pt nâng khe hở L36 từ -34.4 px -> +70.2 px @1320p (+72.6 px @1080p); 25 ảnh mac-shots/u249/, m6gate 0, Console 0/0 · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
+2026-12-30 07:04 | gemini | U-249 | done | unity: [U-249] art: nut het man, chu booster/TIMBER, mo SMASH, le duoi Map
