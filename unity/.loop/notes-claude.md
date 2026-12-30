@@ -3475,3 +3475,4 @@
 - Kính tầng trệt đục che thùng đỏ (report 17:50 mục 12) → ghi cho U-237 (Gemini).
 - PASS rồi mới làm L44 (`build.js … 44` → check → `EXPORT_OUT` export → `Resources/Levels/L44.json` + .meta → Unity), từng màn tới L49, m6phys cho MỌI toà trước khi nộp.
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u43.html 43`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u43.html 43`; export cùng env với `EXPORT_OUT=/tmp/exp43`.
+- Máy ảo (PREP 267): 5 lượt L1–L2 bản 105, ghi `run/emu/plays.csv` + 2 dòng `bugs.md`: L1 lượt đầu thua 70 % (4 TNT tháp lớn theo gợi ý, nhà nhỏ còn), L2 thua 2/3 (70/69 %, luôn còn 1 cánh nhà nhỏ). Không sửa (L1–L42 khoá); kế tiếp chơi từ L3.
