@@ -3441,3 +3441,8 @@
 - QUEUE: U-236 vẫn **"blocked — cần Khai review (FAIL 5 lần)"** (sau lần mở khoá 30/12 11h) → không sửa L43. wt không chứa commit L43 → không cần `git revert`.
 - Việc ready khác của Claude (U-184/U-188/U-197/U-211 thuộc L01–L36 Khai đang tự sửa; U-217/U-218 tính năng mới M6) → không làm.
 - **Khi Khai gỡ U-236:** như PREP 260 (L43 `T2` thêm `shoveAll: 1`, cân nhắc shove 3 → 6; lấy lại T1 shove 8; xuất L43.json; kiểm `m6phys 43:S:T1`/`43:S:T2` ≥ 6/6 tipped, footSlideMax < 1.5, đứng yên 0, khung, `check.js 43` exit 0).
+
+## 2026-12-30 PREP (262): U-236 vẫn bị chặn, không có việc chuẩn bị được
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261230-182434-1312-17550` đã nằm trong wt → không gộp gì mới.
+- QUEUE: U-236 vẫn "blocked — cần Khai review (FAIL 5 lần)"; wt không chứa commit L43 → không cần revert. Việc ready khác của Claude vẫn thuộc L01–L36 (Khai tự sửa) hoặc tính năng mới → không làm.
+- **Khi Khai gỡ U-236:** như PREP 260.
