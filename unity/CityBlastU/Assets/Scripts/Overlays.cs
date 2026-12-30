@@ -1602,6 +1602,9 @@ namespace CityBlast
 
             // U-139 Option B: OOPS! vs Normal Lose hero & 3-level typography (zero stacked boxes!)
             bool showOopsNetBtn = isOops && levelN >= 19 && Boosters.Unlocked("net") && Boosters.Stock("net") > 0;
+            // U-271: OOPS from L19 with the Net open but none left: a "Get Safety Net" button in the same place opens GetMore
+            bool showOopsNetSlot = isOops && levelN >= 19 && Boosters.Unlocked("net");
+            UnityEngine.UI.Text oopsTipRef = null;
             UnityEngine.UI.Text mainHeadRef = null;
             LayoutElement mainHeadLe = null;
 
@@ -1656,6 +1659,7 @@ namespace CityBlast
                 tipTxt.lineSpacing = 1.12f;
                 tipTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
                 tipTxt.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+                oopsTipRef = tipTxt;
             }
             else
             {
@@ -2191,38 +2195,55 @@ namespace CityBlast
             }
 
             // U-139 Option B: Dedicated glossy teal "Use Safety Net" button (replaces old pre-checked checkbox & Boosters strip on OOPS L19+)
-            if (showOopsNetBtn)
+            // U-271: with none left the same slot says "Get Safety Net" and opens the Net's GetMore card; bought -> rebuilt as "Use"
+            if (showOopsNetSlot)
             {
                 var netWrap = UI.Node("oopsNetWrap", step2Group);
                 netWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 60f;
-                string tealSp = UI.S("ui-btn-teal-rect") != null ? "ui-btn-teal-rect" : "ui-btn-green-rect";
-                var netBtn = UI.Btn("oopsNetBtn", netWrap, tealSp, null, 0, () =>
+                Action buildNet = null;
+                buildNet = () =>
                 {
-                    if (onRetryNet != null) onRetryNet.Invoke();
-                    else onRetry?.Invoke();
-                });
-                UI.Place((RectTransform)netBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(292f, 58f));
-                UISheenSweep.Attach(netBtn.transform, 5f, 38f, 170f);
+                    if (netWrap == null) return;
+                    for (int ni = netWrap.childCount - 1; ni >= 0; ni--) UnityEngine.Object.Destroy(netWrap.GetChild(ni).gameObject);
+                    bool have = Boosters.Stock("net") > 0;
+                    if (oopsTipRef != null) oopsTipRef.text = have ? "Raise the Safety Net\nbefore you blast." : "Tip it away from\nthe blue building.";
+                    string tealSp = UI.S("ui-btn-teal-rect") != null ? "ui-btn-teal-rect" : "ui-btn-green-rect";
+                    var netBtn = UI.Btn(have ? "oopsNetBtn" : "oopsGetNetBtn", netWrap, tealSp, null, 0, () =>
+                    {
+                        if (!have)
+                        {
+                            AudioMan.I.Sfx("tap", 0.6f);
+                            var nd = Boosters.Get("net");
+                            if (nd != null) GetMore(nd, () => { if (r != null) buildNet(); });
+                            return;
+                        }
+                        if (onRetryNet != null) onRetryNet.Invoke();
+                        else onRetry?.Invoke();
+                    });
+                    UI.Place((RectTransform)netBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(292f, 58f));
+                    UISheenSweep.Attach(netBtn.transform, 5f, 38f, 170f);
 
-                var netIc = UI.Img("ic", netBtn.transform, "ic-net");
-                netIc.type = UnityEngine.UI.Image.Type.Simple; netIc.preserveAspect = true; netIc.raycastTarget = false;
-                UI.Place(netIc.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 1f), new Vector2(38f, 38f), new Vector2(0f, 0.5f));
+                    var netIc = UI.Img("ic", netBtn.transform, "ic-net");
+                    netIc.type = UnityEngine.UI.Image.Type.Simple; netIc.preserveAspect = true; netIc.raycastTarget = false;
+                    UI.Place(netIc.rectTransform, new Vector2(0f, 0.5f), new Vector2(14f, 1f), new Vector2(38f, 38f), new Vector2(0f, 0.5f));
 
-                var nCopy = UI.Node("copy", netBtn.transform);
-                UI.Stretch(nCopy, 54f, 6f, 12f, 5f);
-                var nVlg = nCopy.gameObject.AddComponent<VerticalLayoutGroup>();
-                nVlg.spacing = 1f; nVlg.childAlignment = TextAnchor.MiddleCenter;
-                nVlg.childControlWidth = true; nVlg.childControlHeight = true;
-                nVlg.childForceExpandWidth = true; nVlg.childForceExpandHeight = false;
+                    var nCopy = UI.Node("copy", netBtn.transform);
+                    UI.Stretch(nCopy, 54f, 6f, 12f, 5f);
+                    var nVlg = nCopy.gameObject.AddComponent<VerticalLayoutGroup>();
+                    nVlg.spacing = 1f; nVlg.childAlignment = TextAnchor.MiddleCenter;
+                    nVlg.childControlWidth = true; nVlg.childControlHeight = true;
+                    nVlg.childForceExpandWidth = true; nVlg.childForceExpandHeight = false;
 
-                var nTitle = UI.Txt("t", nCopy, "Use Safety Net", 18, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#075259"), 2.6f);
-                nTitle.font = UI.bodyBold;
-                nTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 25f;
+                    var nTitle = UI.Txt("t", nCopy, have ? "Use Safety Net" : "Get Safety Net", 18, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#075259"), 2.6f);
+                    nTitle.font = UI.bodyBold;
+                    nTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 25f;
 
-                var nSub = UI.Txt("sub", nCopy, "Protects the blue building · " + Boosters.Stock("net") + " owned", 10, C.Hex("#E6FFFC"), true, TextAnchor.MiddleCenter);
-                nSub.font = UI.bodyBold;
-                nSub.resizeTextForBestFit = true; nSub.resizeTextMinSize = 9; nSub.resizeTextMaxSize = 11;
-                nSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 15f;
+                    var nSub = UI.Txt("sub", nCopy, have ? "Protects the blue building · " + Boosters.Stock("net") + " owned" : "Protects the blue building · none left", 10, C.Hex("#E6FFFC"), true, TextAnchor.MiddleCenter);
+                    nSub.font = UI.bodyBold;
+                    nSub.resizeTextForBestFit = true; nSub.resizeTextMinSize = 9; nSub.resizeTextMaxSize = 11;
+                    nSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 15f;
+                };
+                buildNet();
             }
 
             var retryWrap = UI.Node("retryWrap", step2Group);
