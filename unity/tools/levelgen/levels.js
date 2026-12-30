@@ -1289,14 +1289,16 @@ const U42 = {
 // 2.7 -> 2 (2 drums a column, not 3). Stand 0 bonds; plan 100 % one wave; T2 then T1 in two waves 17.6 -> 97.3.
 // THE ORDER TRAP IS NOT THERE (NEEDS_REVIEW 30/12): T1 first crushes T2 (78-88 % of T2 down) and wins in wave 1: 90.8 %. Two rounds, no
 // variant under 88: T2 shove 1.5 / 0.5, gap 1.5, T2 38 / 44 m, 10 x 8, 9 x 10, core chp 16, combos (88.6-94.5 %).
+// LEAD 30/12 11h: (a) keep it a NORMAL "drum chain" level, no order trap; ftip / dud say drums (<= 6 words); any order wins.
+// U-236 30/12 21h (Khai unblocked): T2 shoveAll 1 like T1 (Unity-only: the tip push reaches all 17 T2 decks, was 1); web check 43 unchanged.
 const U43w1 = [['tnt', 'T2:x+', 0, 0], ['tnt', 'T2:x+', 0, 1], ['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 1]];
 const U43 = {
   name: 'Fuel Yard', bp: 'U43', slot: 43, tier: 'N', f: 9, kind: 'scene', hero: 'T1,T2', heroId: 'U-U43', teaches: '',
   target: 0.85, yaw: 0, d: 1,
-  base: { T1: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 2 },
+  base: { T1: { preset: 'stiff-tip', reach: 1.25, shove: 8, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.25, shove: 3, shoveAll: 1, pierTnt: 2 },
     '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
   sf: [],
-  pattern: 'ground, concrete and red drums, normal, the order of the falls: a 62 m concrete power tower and a 36 m tank tower stand close in a row facing an empty fuel yard, a line of red drums behind the glass ground storey of each; drop the short tower first, then the tall one lies down over it',
+  pattern: 'ground, concrete and red drums, normal, a red drum chain: a 62 m concrete power tower and a 36 m tank tower stand close in a row facing an empty fuel yard, a line of red drums behind the glass ground storey of each; one TNT by the drums sets a row off and the tower folds onto the yard',
   parts: [
     { id: 'T1', kind: 'g7uPilotis', x: -9.0, z: -1.0, hx: 5.0, hz: 5.0, gh: 8.0, hs: 59.0, ns: 7, gx: 2, gz: 2, pw: 2.0, ind: 1, gwall: { shop: ['x+', 'z+'] },
       pal: { col: 0xD4DAE0, colT: 0xD4DAE0, colD: 0x556270, lite: 0xE5B23A }, bg0: 481,
@@ -1306,8 +1308,8 @@ const U43 = {
       drums: [[3.6, 1.3], [3.6, -1.3], [1.8, 3.0], [1.8, -3.0]], dd: 1.6, dh: 2.4 }
   ],
   charges: { tnt: 26 }, tntStart: 26,
-  tip: '', dud: 'Not yet. Clear its landing!',
-  ftip: 'Drop the short tower first.',
+  tip: '', dud: 'Not yet. Light the drum row!',
+  ftip: 'Blast right beside the red drums.',
   sol: U43w1, solW: [U43w1],
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T1', 'T2'], wrong: ['T1'], other: true, occInfo: 'L43: the T1 x+ z- column hides behind T2 (by design: the drum row joins it to the x+ z+ column that shows)' }
