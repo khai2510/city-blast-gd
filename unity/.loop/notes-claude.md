@@ -3312,3 +3312,126 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-080435-1292-25551` — đã gộp (`git merge`, mang U-249 UI về).
 - U-236: NEEDS_REVIEW vẫn chưa có quyết định cho L43 (01:xx) và L46 (04:3x) → chưa xuất JSON L43–L49. Việc Claude khác vẫn đóng băng theo M7.
 - **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (233): không có việc chuẩn bị được
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-080435-1292-25551`, đã gộp từ trước (HEAD chứa tag, không cần merge).
+- U-236: NEEDS_REVIEW vẫn chưa có quyết định cho L43 (01:xx) và L46 (04:3x), nên chưa xuất JSON L43–L49. Các việc Claude khác vẫn đóng băng theo M7 (U-247 proposed, chờ Khai).
+- Ghi chú: relay ghi MCP CityBlastU rớt nhiều lần 09:02–10:44 (NEEDS_REVIEW). Đầu lượt build cần kiểm MCP đã nối lại chưa.
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (234): không có việc chuẩn bị được
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: 3c78ff70` (L43 Fuel Yard chờ Gemini chấm mù) → KHÔNG gộp ws-unity; wt đã chứa `last_good_tag: cg-good-20261230-080435-1292-25551`.
+- U-236: Lead đã chọn hướng (30/12 11h: L43 a, L46 7 gian, L49 a); L43 đang chờ chấm. Thứ tự "từng màn một" → L44.json chỉ vào sau L43 PASS, nên không đặt L44.json vào Resources ở wt.
+- Định xuất sẵn L44 ra chỗ tạm: `build.js /tmp/game.html /tmp/game-u44p.html 44` chạy được, nhưng `check.js` / `export-levels.js` lỗi `Cannot find module 'playwright'` (môi trường PREP không có playwright; `npm root -g` chỉ có @google). Không cài thêm gói.
+- **Lượt build kế:** nếu L43 PASS → xuất L44 Arcade Front (`build.js … 44`, `check.js … 44`, `EXPORT_OUT` export, `Resources/Levels/L44.json` + .meta) rồi Unity `m6phys`/khung/lời giải theo cổng U-236. Nếu L43 FAIL → sửa L43 trước. Lưu ý: levels.js ở ws-unity có thêm dòng shove T1 6→8 của L43 (b557dab2), wt chưa có — không sửa levels.js trong wt để tránh xung đột.
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (235): không có việc chuẩn bị được
+- Đầu lượt: STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 Fuel Yard chờ Gemini chấm mù) → KHÔNG gộp ws-unity.
+- U-236: L44 chỉ vào sau L43 PASS; PREP không có playwright nên không chạy được check/export. Việc Claude khác vẫn đóng băng theo M7.
+- **Lượt build kế:** như PREP 234 (L43 PASS → xuất L44 Arcade Front; FAIL → sửa L43 trước).
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (236): không có việc chuẩn bị được
+- Đầu lượt: STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 Fuel Yard chờ Gemini chấm mù) → KHÔNG gộp ws-unity; wt đã chứa `last_good_tag: cg-good-20261230-080435-1292-25551`.
+- U-236: L44 chỉ vào sau L43 PASS; PREP không có playwright nên không chạy check/export được. Việc Claude khác vẫn đóng băng theo M7.
+- **Lượt build kế:** như PREP 234 (L43 PASS → xuất L44 Arcade Front; FAIL → sửa L43 trước).
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (237): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Chưa có report mới sau test-20261230-0804.
+- **Lượt build kế / cần kiểm:** như PREP 234–236 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (238): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ Gemini chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Report mới nhất vẫn test-20261230-0804.
+- **Lượt build kế / cần kiểm:** như PREP 234–237 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (239): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Report mới nhất vẫn test-20261230-0804.
+- **Lượt build kế / cần kiểm:** như PREP 234–238 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (240): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ Gemini chấm mù) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. QUEUE không đổi từ PREP 239.
+- **Lượt build kế / cần kiểm:** như PREP 234–239 (L43 PASS → xuất L44 Arcade Front; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (241): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Report mới nhất vẫn test-20261230-0804.
+- **Lượt build kế / cần kiểm:** như PREP 234–240 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (242): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Report mới nhất vẫn test-20261230-0804; QUEUE ws-unity chỉ thêm U-250 (gemini) + U-249 done.
+- **Lượt build kế / cần kiểm:** như PREP 234–241 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (243): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Report mới nhất vẫn test-20261230-0804.
+- **Lượt build kế / cần kiểm:** như PREP 234–242 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (244): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`.
+- **Lượt build kế / cần kiểm:** như PREP 234–243 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (245): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Report mới nhất vẫn test-20261230-0804.
+- **Lượt build kế / cần kiểm:** như PREP 234–244 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (246): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Report mới nhất vẫn test-20261230-0804.
+- **Lượt build kế / cần kiểm:** như PREP 234–245 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (247): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Report mới nhất vẫn test-20261230-0804.
+- **Lượt build kế / cần kiểm:** như PREP 234–246 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (248): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`.
+- **Lượt build kế / cần kiểm:** như PREP 234–247 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (249): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Không có việc ready mới của Claude.
+- **Lượt build kế / cần kiểm:** như PREP 234–248 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (250): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. ws-unity chỉ thêm nhật ký lượt gemini (tới 15:25).
+- **Lượt build kế / cần kiểm:** như PREP 234–249 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (251): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. Report mới nhất vẫn test-20261230-0804; ws-unity chỉ thêm nhật ký lượt gemini.
+- **Lượt build kế / cần kiểm:** như PREP 234–250 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (252): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. ws-unity chỉ thêm nhật ký lượt gemini (`f5272876`).
+- **Lượt build kế / cần kiểm:** như PREP 234–251 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (253): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. Report mới nhất vẫn test-20261230-0804; ws-unity chỉ thêm nhật ký lượt gemini (`8b904ef4`).
+- **Lượt build kế / cần kiểm:** như PREP 234–252 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (254): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. ws-unity chỉ thêm nhật ký lượt gemini (`32595dd6`).
+- **Lượt build kế / cần kiểm:** như PREP 234–253 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (255): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. QUEUE không đổi từ 11:36; ws-unity chỉ thêm nhật ký lượt gemini (`51595611`).
+- **Lượt build kế / cần kiểm:** như PREP 234–254 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (256): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. ws-unity chỉ thêm nhật ký lượt gemini (`bf5db450`).
+- **Lượt build kế / cần kiểm:** như PREP 234–255 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (257): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. ws-unity chỉ thêm nhật ký lượt gemini (`54bffff8`).
+- **Lượt build kế / cần kiểm:** như PREP 234–256 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (258): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. ws-unity đầu ở `f9e104ec`.
+- **Lượt build kế / cần kiểm:** như PREP 234–257 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (259): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. ws-unity đầu ở `766c6030` (chỉ nhật ký lượt gemini).
+- **Lượt build kế / cần kiểm:** như PREP 234–258 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (260): U-236 bị chặn, không có việc chuẩn bị được
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_verdict: FAIL` (`reports/test-20261230-1750.md`: L43 `43:S:T2` SLIDE 2/6, footSlideAt10 2.42/6.90 m; nguyên nhân Gemini nêu: `base.T2` của U43 thiếu `shoveAll: 1`, levels.js:1296). ws-unity đã trả về `cg-pre-20261230-112301-1312-15303`.
+- QUEUE: **U-236 = "blocked — cần Khai review (FAIL 5 lần)"** → KHÔNG sửa L43 ở PREP này. wt không chứa commit L43 (`53e2813f`/`b557dab2`/`3c78ff70` không nằm trong wt) → không cần `git revert`. `last_good_tag` `cg-good-20261230-080435-1292-25551` đã nằm trong wt → không gộp.
+- Việc ready khác của Claude: thuộc L01–L36 (Khai đang tự sửa) hoặc tính năng mới (U-217/U-218) → đóng băng M7. Không làm.
+- **Khi Khai gỡ U-236:** sửa gọn L43 = `T2: { …, shove: 3, shoveAll: 1, … }` (cân nhắc shove 3 → 6 như T1/L28; trụ T2 pw 1.8 / gh 6 = 0.30, mảnh như các toà shoveAll đã đạt), lấy lại T1 shove 8 (`b557dab2`), xuất L43.json, kiểm Unity `m6phys 43:S:T1` + `43:S:T2` mỗi toà ≥ 6/6 OK(tipped) với footSlideMax < 1.5, đứng yên 0, khung, `check.js 43` exit 0.
