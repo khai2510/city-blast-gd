@@ -1888,6 +1888,10 @@ namespace CityBlast
                             && simRef.L.name.IndexOf("Clock", System.StringComparison.OrdinalIgnoreCase) >= 0
                             && (dk == "g7uCsCore" || dk == "bk" || dk == "bkw" || dk == "a1mdB"))
                             return MatClass.Stone;
+                        if (simRef.L.slot == 44
+                            && simRef.L.name.IndexOf("Arcade Front", System.StringComparison.OrdinalIgnoreCase) >= 0
+                            && (dk == "bk" || dk == "bkw" || dk == "a1mdB"))
+                            return MatClass.Stone;
                         if (((simRef.L.slot == 26
                             && simRef.L.name.IndexOf("Harbour", System.StringComparison.OrdinalIgnoreCase) >= 0)
                             || (simRef.L.slot == 27

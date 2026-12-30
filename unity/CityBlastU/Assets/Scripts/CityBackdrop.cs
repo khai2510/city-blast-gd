@@ -2410,6 +2410,7 @@ namespace CityBlast
             bool isHarbourHall = slot == 41 && lvlName.IndexOf("Harbour Hall", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isBackCourt = slot == 42 && lvlName.IndexOf("Back Court", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isFuelYard = slot == 43 && lvlName.IndexOf("Fuel Yard", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isArcadeFront = slot == 44 && lvlName.IndexOf("Arcade Front", System.StringComparison.OrdinalIgnoreCase) >= 0;
             if (isShellHall33) PrepareL33RoofMaterials();
 
             for (int i = 0; i < sim.blocks.Count; i++)
@@ -3265,7 +3266,21 @@ namespace CityBlast
                     if (m.go != null)
                         RetintFuelYardCore(m, bid);
                 }
-                else if (((slot >= 1 && slot <= 30) || isShellHall33 || isOfficeRow || isBracedTower || isBlockParty || isTwinStage || isHarbourHall || isBackCourt || isFuelYard) && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isArcadeFront && m.def.hide && k == "g7uPtCore")
+                {
+                    // L44 Arcade Front (U-237, U44/2-ART.md PA1): warm fractured limestone interior + Art Deco ivory-cream shaft, deep teal-slate windows, antique bronze fluted piers & 2-tier stepped lantern crown
+                    m.mr.sharedMaterial = GetSkinMat(null, Hex32(0xCA, 0xC2, 0xB4), 0f, 0.72f, 0.04f);
+                    if (m.go != null)
+                        RetintArcadeFrontCore(m);
+                }
+                else if (isArcadeFront && m.def.hide && k == "g7uRoofK")
+                {
+                    // L44 Arcade Front (U-237, U44/2-ART.md PA1): dark architectural slate gable roof (#5A636E) cleanly separating foreground arcade A from Art Deco tower T at 393 px
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0x5A, 0x63, 0x6E), 0.92f, 0.76f, 0.06f);
+                    if (m.go != null)
+                        SkinArcadeFrontRoof(m);
+                }
+                else if (((slot >= 1 && slot <= 30) || isShellHall33 || isOfficeRow || isBracedTower || isBlockParty || isTwinStage || isHarbourHall || isBackCourt || isFuelYard || isArcadeFront) && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -5576,6 +5591,59 @@ namespace CityBlast
                                 RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xDA, 0x83), 0.06f, Hex32(0x56, 0x65, 0x75), 0.78f, 0.20f, "tx-steel", 0.80f);
                         }
                     }
+                    else if (isArcadeFront) // L44 Arcade Front (U-237, U44/2-ART.md PA1): warm golden-limestone 2-story arcade A w/ forest-green awnings & slate roof vs cream-bronze Art Deco tower T (0 red brick, 0 keep blue)
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = GetSkinMat("tx-stone", bid == "A" ? Hex32(0xDC, 0xCD, 0xB2) : Hex32(0xDF, 0xD3, 0xBC), 0.92f, 0.78f, 0.04f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xAD, 0x87), 0.05f, Hex32(0xC8, 0xB6, 0x98), 0.78f, 0.04f, "tx-stone", 0.92f);
+                                if (bid == "A")
+                                    BuildArcadeFrontStreetApron(m);
+                            }
+                        }
+                        else if (bid == "T")
+                        {
+                            if (k == "concrete")
+                            {
+                                // Art Deco ivory-cream limestone ground lobby piers (revealed cleanly after Wave 1 clears arcade A)
+                                skin = GetSkinMat("tx-stone", Hex32(0xEC, 0xE2, 0xCF), 0.92f, 0.82f, 0.04f);
+                                if (m.go != null)
+                                    RetintArcadeFrontTowerGround(m.go, m.mr);
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                // Antique bronze transfer belt cleanly crowning the 10 m arched lobby of T
+                                skin = GetSkinMat("tx-steel", Hex32(0xB3, 0x87, 0x4C), 0.80f, 0.78f, 0.24f);
+                                if (m.go != null)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF8, 0xF3), 0.05f, Hex32(0xED, 0xE4, 0xD3), 0.82f, 0.04f, "tx-stone", 0.92f);
+                            }
+                        }
+                        else if (bid == "A")
+                        {
+                            if (k == "bk")
+                            {
+                                // Warm honey-limestone arcade piers (slightly richer than wall panels so Wave-1 TNT targets read clearly, 0 red brick)
+                                skin = GetSkinMat("tx-stone", Hex32(0xD6, 0xBA, 0x8A), 0.92f, 0.82f, 0.04f);
+                                if (m.go != null)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xEA), 0.05f, Hex32(0xEF, 0xE5, 0xD1), 0.84f, 0.04f, "tx-stone", 0.92f);
+                            }
+                            else if (k == "bkw")
+                            {
+                                // Warm straw-gold heritage limestone arcade wall panels (#DFC697) + forest-green awnings (#2F6E56) + deep teal-slate arched glass (#2B4D60)
+                                skin = GetSkinMat("tx-stone", Hex32(0xDF, 0xC6, 0x97), 0.92f, 0.84f, 0.04f);
+                                if (m.go != null)
+                                    RetintArcadeFrontShopWall(m.go, m.mr);
+                            }
+                            else if (k == "a1mdB")
+                            {
+                                // Carved ochre-limestone cornice slabs separating Floor 1 & Floor 2 of arcade A
+                                skin = GetSkinMat("tx-stone", Hex32(0xC6, 0xAC, 0x7E), 0.92f, 0.82f, 0.04f);
+                            }
+                        }
+                    }
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
@@ -5699,6 +5767,17 @@ namespace CityBlast
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L43_T2", style = 1, winScale = 0.96f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x46, 0x6A, 0x88), ledgeCol = Hex32(0xE0, 0xE7, 0xEE), accentCol = Hex32(0x64, 0x74, 0x85) };
                             else if (k == "a1mdC" || k == "concrete")
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L43_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x46, 0x6A, 0x88), ledgeCol = Hex32(0xC8, 0xD1, 0xDA), accentCol = Hex32(0x5E, 0x6D, 0x7C) };
+                        }
+                        else if (isArcadeFront)
+                        {
+                            if (k == "g7uPtCore" && bid == "T")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L44_T", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x2B, 0x4D, 0x60), ledgeCol = Hex32(0xF0, 0xE8, 0xD8), accentCol = Hex32(0xB3, 0x87, 0x4C) };
+                            else if (bid == "T" && (k == "a1mdC" || k == "concrete"))
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L44_TC", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2B, 0x4D, 0x60), ledgeCol = Hex32(0xED, 0xE4, 0xD3), accentCol = Hex32(0xB3, 0x87, 0x4C) };
+                            else if (bid == "A" && (k == "bk" || k == "bkw" || k == "a1mdB"))
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L44_A", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2B, 0x4D, 0x60), ledgeCol = Hex32(0xDF, 0xC6, 0x97), accentCol = Hex32(0xBF, 0xA3, 0x73) };
+                            else if (bid == "A" && k == "g7uRoofK")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L44_R", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x46, 0x4F, 0x5A), ledgeCol = Hex32(0x5A, 0x63, 0x6E), accentCol = Hex32(0x46, 0x4F, 0x5A) };
                         }
                     }
                 }
@@ -6733,6 +6812,262 @@ namespace CityBlast
             AddRoofBox(rt, "pipe_2", new Vector3(-0.80f, 0.24f, 3.30f), new Vector3(6.20f, 0.22f, 0.22f), matPipe, true);
             AddRoofBox(rt, "pipe_clamp_a", new Vector3(-2.60f, 0.20f, 3.49f), new Vector3(0.22f, 0.30f, 0.72f), matDark, false);
             AddRoofBox(rt, "pipe_clamp_b", new Vector3( 1.20f, 0.20f, 3.49f), new Vector3(0.22f, 0.30f, 0.72f), matDark, false);
+        }
+
+        // U-237: L44 Arcade Front (U44/2-ART.md PA1) — Art Deco cream-limestone & antique bronze department tower T + 2-tier stepped lantern crown (0 colliders)
+        void RetintArcadeFrontCore(Member m)
+        {
+            var matPierCream = GetSkinMat("tx-stone", Hex32(0xF0, 0xE8, 0xD8), 0.92f, 0.84f, 0.04f);
+            var matSpandrel = GetSkinMat("tx-concrete", Hex32(0xE8, 0xDD, 0xC8), 0.92f, 0.82f, 0.04f);
+            var matCornice = GetSkinMat("tx-stone", Hex32(0xF2, 0xEA, 0xDA), 0.92f, 0.84f, 0.04f);
+            var matBronze = GetSkinMat("tx-steel", Hex32(0xB3, 0x87, 0x4C), 0.80f, 0.78f, 0.24f);
+            var matGlass = GetWindowGlassMat(Hex32(0x2B, 0x4D, 0x60), true, true);
+
+            bool hasCrownHost = false;
+            Vector3 crownCenterLocal = Vector3.zero;
+
+            var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == m.mr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                string n = r.gameObject.name;
+                Vector3 ls = r.transform.localScale;
+                Vector3 lp = r.transform.localPosition;
+
+                if (ColorDiff(c, Hex32(0xA8, 0xB4, 0xC3)) <= 0.04f)
+                {
+                    // Replace generic grey rooftop box on floor 7 with PA1 2-tier stepped Art Deco crown + bronze lantern
+                    hasCrownHost = true;
+                    crownCenterLocal = new Vector3(lp.x, lp.y - 1.50f, lp.z);
+                    r.enabled = false;
+                }
+                else if (ColorDiff(c, Hex32(0xF4, 0xEF, 0xE5)) <= 0.04f && lp.y > 4.0f)
+                {
+                    r.enabled = false;
+                }
+                else if (ColorDiff(c, Hex32(0xC4, 0xAD, 0x87)) <= 0.04f && n == "kd icyl")
+                {
+                    r.enabled = false;
+                }
+                else if (ColorDiff(c, Hex32(0xDA, 0xC0, 0x94)) <= 0.05f)
+                {
+                    if (lp.y > 4.0f)
+                        r.enabled = false; // replaced by stepped Art Deco crown windows
+                    else
+                        r.sharedMaterial = matGlass;
+                }
+                else if (ColorDiff(c, Hex32(0xF8, 0xF5, 0xED)) <= 0.04f)
+                {
+                    r.sharedMaterial = ls.y > 3.0f ? matPierCream : matSpandrel;
+                }
+                else if (ColorDiff(c, Hex32(0xFB, 0xF8, 0xF3)) <= 0.04f)
+                {
+                    if (ls.x > 8.0f && ls.z > 8.0f)
+                        r.sharedMaterial = matCornice;
+                    else
+                        r.sharedMaterial = matBronze;
+                }
+            }
+
+            // Visual-only vertical Art Deco limestone pilasters & antique bronze fluted ribs on each quadrant block (0 colliders, falls cleanly with each floor)
+            if (m.go.transform.Find("u237_t_ribs") == null)
+            {
+                var ribRoot = new GameObject("u237_t_ribs");
+                var rt = ribRoot.transform;
+                rt.SetParent(m.go.transform, false);
+                float sx = m.spawn.x > -7.0f ? 1f : -1f;
+                float sz = m.spawn.z > 6.5f ? 1f : -1f;
+
+                // X-facing intermediate Art Deco pilaster + bronze fluted fin + corner bronze rib
+                AddRoofBox(rt, "pil_x", new Vector3(sx * 2.13f, 0f, -sz * 0.42f), new Vector3(0.24f, 6.96f, 0.56f), matPierCream, false);
+                AddRoofBox(rt, "flute_x", new Vector3(sx * 2.25f, 0f, -sz * 0.42f), new Vector3(0.08f, 6.96f, 0.16f), matBronze, false);
+                AddRoofBox(rt, "fin_xc", new Vector3(sx * 2.24f, 0f, sz * 1.46f), new Vector3(0.10f, 6.96f, 0.20f), matBronze, false);
+
+                // Z-facing intermediate Art Deco pilaster + bronze fluted fin + corner bronze rib
+                AddRoofBox(rt, "pil_z", new Vector3(-sx * 0.42f, 0f, sz * 2.13f), new Vector3(0.56f, 6.96f, 0.24f), matPierCream, false);
+                AddRoofBox(rt, "flute_z", new Vector3(-sx * 0.42f, 0f, sz * 2.25f), new Vector3(0.16f, 6.96f, 0.08f), matBronze, false);
+                AddRoofBox(rt, "fin_zc", new Vector3(sx * 1.46f, 0f, sz * 2.24f), new Vector3(0.20f, 6.96f, 0.10f), matBronze, false);
+
+                // Floor 7 bronze Art Deco pier crests crowning the vertical ribs
+                if (m.d != null && m.d.floor == 7)
+                {
+                    AddRoofBox(rt, "crest_x", new Vector3(sx * 2.14f, 4.02f, -sz * 0.42f), new Vector3(0.26f, 0.64f, 0.58f), matBronze, false);
+                    AddRoofBox(rt, "crest_z", new Vector3(-sx * 0.42f, 4.02f, sz * 2.14f), new Vector3(0.58f, 0.64f, 0.26f), matBronze, false);
+                }
+            }
+
+            if (hasCrownHost)
+                BuildArcadeFrontTowerCrown(m, crownCenterLocal, matPierCream, matBronze, matGlass);
+        }
+
+        void BuildArcadeFrontTowerCrown(Member m, Vector3 baseLocalPos, Material matCream, Material matBronze, Material matGlass)
+        {
+            if (m == null || m.go == null || m.go.transform.Find("u237_t_crown") != null) return;
+            var root = new GameObject("u237_t_crown");
+            var rt = root.transform;
+            rt.SetParent(m.go.transform, false);
+            rt.localPosition = baseLocalPos;
+
+            var matLanternGlow = GetSkinMat(null, Hex32(0xEB, 0xCF, 0x88), 0f, 0.94f, 0.26f);
+            var matBronzeDark = GetSkinMat("tx-steel", Hex32(0x8C, 0x67, 0x36), 0.80f, 0.72f, 0.26f);
+
+            // Tier 1 stepped Art Deco drum (6.2 x 2.8 x 6.2 m, resting cleanly on cornice slab y = 0)
+            AddRoofBox(rt, "t1_body", new Vector3(0f, 1.40f, 0f), new Vector3(6.20f, 2.80f, 6.20f), matCream, true);
+            AddRoofBox(rt, "t1_win_x", new Vector3(0f, 1.35f, 0f), new Vector3(6.28f, 1.75f, 4.00f), matGlass, false);
+            AddRoofBox(rt, "t1_win_z", new Vector3(0f, 1.35f, 0f), new Vector3(4.00f, 1.75f, 6.28f), matGlass, false);
+            for (int ri = -1; ri <= 1; ri++)
+            {
+                float off = ri * 1.45f;
+                AddRoofBox(rt, "t1_rib_x" + ri, new Vector3(0f, 1.44f, off), new Vector3(6.38f, 2.66f, 0.22f), matBronze, false);
+                AddRoofBox(rt, "t1_rib_z" + ri, new Vector3(off, 1.44f, 0f), new Vector3(0.22f, 2.66f, 6.38f), matBronze, false);
+            }
+            AddRoofBox(rt, "t1_cap", new Vector3(0f, 2.88f, 0f), new Vector3(6.48f, 0.24f, 6.48f), matBronze, true);
+
+            // Tier 2 stepped Art Deco crown (4.3 x 1.9 x 4.3 m)
+            AddRoofBox(rt, "t2_body", new Vector3(0f, 3.92f, 0f), new Vector3(4.30f, 1.88f, 4.30f), matCream, true);
+            AddRoofBox(rt, "t2_win_x", new Vector3(0f, 3.88f, 0f), new Vector3(4.38f, 1.15f, 2.50f), matGlass, false);
+            AddRoofBox(rt, "t2_win_z", new Vector3(0f, 3.88f, 0f), new Vector3(2.50f, 1.15f, 4.38f), matGlass, false);
+            AddRoofBox(rt, "t2_rib_x", new Vector3(0f, 3.92f, 0f), new Vector3(4.46f, 1.84f, 0.22f), matBronze, false);
+            AddRoofBox(rt, "t2_rib_z", new Vector3(0f, 3.92f, 0f), new Vector3(0.22f, 1.84f, 4.46f), matBronze, false);
+            AddRoofBox(rt, "t2_cap", new Vector3(0f, 4.94f, 0f), new Vector3(4.56f, 0.22f, 4.56f), matBronze, true);
+
+            // Stepped bronze-and-glass lantern cupola + finial (top at +7.35 m local -> worldY 66.65 m matching original antenna height)
+            AddRoofBox(rt, "lant_base", new Vector3(0f, 5.20f, 0f), new Vector3(2.80f, 0.34f, 2.80f), matBronzeDark, true);
+            AddRoofBox(rt, "lant_glow", new Vector3(0f, 6.08f, 0f), new Vector3(1.88f, 1.46f, 1.88f), matLanternGlow, false);
+            for (int cx = -1; cx <= 1; cx += 2)
+                for (int cz = -1; cz <= 1; cz += 2)
+                    AddRoofBox(rt, "lant_post_" + cx + "_" + cz, new Vector3(cx * 0.94f, 6.08f, cz * 0.94f), new Vector3(0.22f, 1.56f, 0.22f), matBronze, false);
+            AddRoofBox(rt, "lant_cap", new Vector3(0f, 6.94f, 0f), new Vector3(2.30f, 0.24f, 2.30f), matBronze, true);
+            AddRoofBox(rt, "lant_dome", new Vector3(0f, 7.18f, 0f), new Vector3(1.36f, 0.28f, 1.36f), matBronzeDark, false);
+            AddRoofBox(rt, "lant_spire", new Vector3(0f, 7.56f, 0f), new Vector3(0.18f, 0.62f, 0.18f), matBronze, false);
+        }
+
+        void RetintArcadeFrontTowerGround(GameObject blockGo, MeshRenderer mainMr)
+        {
+            var matGlass = GetWindowGlassMat(Hex32(0x2B, 0x4D, 0x60), true, true);
+            var matWall = GetSkinMat("tx-stone", Hex32(0xF0, 0xE8, 0xD8), 0.92f, 0.84f, 0.04f);
+            var matBronze = GetSkinMat("tx-steel", Hex32(0xB3, 0x87, 0x4C), 0.80f, 0.78f, 0.24f);
+            var matPlinth = GetSkinMat("tx-stone", Hex32(0xD2, 0xC2, 0xA6), 0.92f, 0.78f, 0.04f);
+
+            var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                string n = r.gameObject.name;
+
+                if (ColorDiff(c, Hex32(0x72, 0x95, 0xA5)) <= 0.05f)
+                    r.sharedMaterial = matGlass;
+                else if (ColorDiff(c, Hex32(0xF8, 0xF5, 0xED)) <= 0.04f)
+                    r.sharedMaterial = n == "kd ibox" ? matBronze : matWall;
+                else if (ColorDiff(c, Hex32(0xC4, 0xAD, 0x87)) <= 0.04f)
+                    r.sharedMaterial = r.transform.localPosition.y > 0f ? matBronze : matPlinth;
+            }
+        }
+
+        void RetintArcadeFrontShopWall(GameObject blockGo, MeshRenderer mainMr)
+        {
+            var matAwnDark = GetSkinMat("tx-wood", Hex32(0x2F, 0x6E, 0x56), 0.72f, 0.82f, 0.06f);
+            var matAwnDeep = GetSkinMat("tx-wood", Hex32(0x21, 0x57, 0x43), 0.72f, 0.78f, 0.06f);
+            var matGlass = GetWindowGlassMat(Hex32(0x2B, 0x4D, 0x60), false, true);
+            var matKeystone = GetSkinMat("tx-stone", Hex32(0xF3, 0xEA, 0xD8), 0.92f, 0.84f, 0.04f);
+            var matBelt = GetSkinMat("tx-stone", Hex32(0xBF, 0xA3, 0x73), 0.92f, 0.80f, 0.04f);
+
+            var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+
+                if (ColorDiff(c, Hex32(0x77, 0xAF, 0x9D)) <= 0.05f)
+                    r.sharedMaterial = matAwnDark;
+                else if (ColorDiff(c, Hex32(0x85, 0xBC, 0xAB)) <= 0.05f)
+                    r.sharedMaterial = matAwnDeep;
+                else if (ColorDiff(c, Hex32(0x93, 0x83, 0x7A)) <= 0.05f)
+                    r.sharedMaterial = matGlass;
+                else if (ColorDiff(c, Hex32(0xF6, 0xF2, 0xEA)) <= 0.04f)
+                    r.sharedMaterial = matKeystone;
+                else if (ColorDiff(c, Hex32(0xD4, 0x9C, 0x86)) <= 0.05f)
+                    r.sharedMaterial = matBelt;
+            }
+        }
+
+        void SkinArcadeFrontRoof(Member m)
+        {
+            var matSlate = GetSkinMat("tx-stone", Hex32(0x5A, 0x63, 0x6E), 0.92f, 0.78f, 0.08f);
+            var matCornice = GetSkinMat("tx-stone", Hex32(0xE8, 0xD8, 0xB8), 0.92f, 0.84f, 0.04f);
+            var matRidge = GetSkinMat("tx-steel", Hex32(0x46, 0x4F, 0x5A), 0.82f, 0.72f, 0.16f);
+            var matGable = GetSkinMat("tx-stone", Hex32(0xDF, 0xC6, 0x97), 0.92f, 0.84f, 0.04f);
+
+            bool hasSlopes = false;
+            var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == m.mr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+
+                if (ColorDiff(c, Hex32(0xA0, 0xA7, 0xAF)) <= 0.05f)
+                {
+                    r.sharedMaterial = matSlate;
+                    hasSlopes = true;
+                }
+                else if (ColorDiff(c, Hex32(0x96, 0x6A, 0x58)) <= 0.05f)
+                {
+                    r.sharedMaterial = m.spawn.y > 17.0f ? matRidge : matCornice;
+                }
+            }
+
+            // Heritage limestone gable-end parapets at the two ends of arcade A's pitched roof (0 colliders, strictly inside roof footprint)
+            if (hasSlopes && m.go.transform.Find("u237_a_gables") == null)
+            {
+                var root = new GameObject("u237_a_gables");
+                var rt = root.transform;
+                rt.SetParent(m.go.transform, false);
+                float[] ends = { -12.66f, 12.66f };
+                for (int ei = 0; ei < ends.Length; ei++)
+                {
+                    float ex = ends[ei];
+                    AddRoofBox(rt, "gable_base_" + ei, new Vector3(ex, -0.30f, 0f), new Vector3(0.28f, 1.05f, 6.20f), matGable, true);
+                    AddRoofBox(rt, "gable_mid_" + ei, new Vector3(ex, 0.56f, 0f), new Vector3(0.28f, 0.90f, 3.60f), matGable, true);
+                    AddRoofBox(rt, "gable_cap_" + ei, new Vector3(ex, 1.24f, 0f), new Vector3(0.36f, 0.46f, 1.36f), matCornice, true);
+                }
+            }
+        }
+
+        void BuildArcadeFrontStreetApron(Member m)
+        {
+            if (m == null || m.go == null || m.go.transform.Find("u237_arcade_street") != null) return;
+            var root = new GameObject("u237_arcade_street");
+            var rt = root.transform;
+            rt.SetParent(m.go.transform, false);
+            // A base is anchor=true at Unity (+0.5, -0.25, -3.5); promenade sits in front toward -Z_unity (web +Z): x_world [-10.5..+11.5], z_world [-12.6..-7.2] -> max r = 17.06 m < 17.7 m pad, 0 colliders, ignored by CameraRig framing
+            rt.localPosition = new Vector3(0f, 0.30f, -6.40f);
+
+            var matPave = GetSkinMat("tx-stone", Hex32(0xE8, 0xDB, 0xC2), 0.92f, 0.84f, 0.04f);
+            var matJoint = GetSkinMat("tx-stone", Hex32(0xC8, 0xB8, 0x9C), 0.92f, 0.78f, 0.04f);
+            var matCurb = GetSkinMat("tx-stone", Hex32(0xDC, 0xCC, 0xB0), 0.92f, 0.82f, 0.04f);
+            var matBollard = GetSkinMat("tx-steel", Hex32(0x7A, 0x62, 0x42), 0.80f, 0.76f, 0.22f);
+
+            AddRoofBox(rt, "promenade", Vector3.zero, new Vector3(22.0f, 0.14f, 5.40f), matPave, false);
+            AddRoofBox(rt, "curb_front", new Vector3(0f, 0.06f, -2.58f), new Vector3(22.2f, 0.18f, 0.28f), matCurb, false);
+            for (int ji = -4; ji <= 4; ji++)
+                AddRoofBox(rt, "joint_" + ji, new Vector3(ji * 2.40f, 0.075f, 0f), new Vector3(0.08f, 0.02f, 5.10f), matJoint, false);
+            AddRoofBox(rt, "joint_mid", new Vector3(0f, 0.075f, 0f), new Vector3(21.6f, 0.02f, 0.08f), matJoint, false);
+
+            // Low heritage stone benches/planters (<= 0.45 m) & 4 slender bronze street bollards (<= 0.85 m < 1.0 m spec) matching PA1 concept
+            AddRoofBox(rt, "planter_l", new Vector3(-7.60f, 0.26f, 1.95f), new Vector3(3.20f, 0.42f, 0.68f), matCurb, true);
+            AddRoofBox(rt, "planter_r", new Vector3( 7.60f, 0.26f, 1.95f), new Vector3(3.20f, 0.42f, 0.68f), matCurb, true);
+            float[] bx = { -8.60f, -2.80f, 2.80f, 8.60f };
+            for (int bi = 0; bi < bx.Length; bi++)
+            {
+                AddRoofBox(rt, "bollard_" + bi, new Vector3(bx[bi], 0.46f, -1.95f), new Vector3(0.24f, 0.78f, 0.24f), matBollard, true);
+                AddRoofBox(rt, "bollard_cap_" + bi, new Vector3(bx[bi], 0.88f, -1.95f), new Vector3(0.30f, 0.10f, 0.30f), matCurb, false);
+            }
         }
 
         GameObject AddRoofCyl(Transform parent, string name, Mesh mesh, Vector3 pos, Quaternion rot, Vector3 scale, Material mat, bool castShadow = true)
