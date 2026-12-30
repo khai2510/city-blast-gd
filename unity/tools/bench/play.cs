@@ -53,8 +53,17 @@ cb = () => {
           if ((bool)mPlace.Invoke(g, new object[]{ m, pw, n.sqrMagnitude > 1e-6f ? n.normalized : Vector3.forward })) placed++; }
       } else {
         if (w > 1) { stage = 2; return; }
-        int N = int.Parse(mode.Substring(1));
-        if (mc == 'R') { for (int tr = 0; tr < 6000 && placed < N; tr++) { RaycastHit h; if (!Physics.Raycast(Camera.main.ScreenPointToRay(new Vector3((float)rnd.NextDouble()*1080f, (float)rnd.NextDouble()*1920f, 0)), out h, 500f)) continue; if (h.point.y > 9f) continue;
+        int N = mode.Length > 1 ? int.Parse(mode.Substring(1)) : 0;
+        if (lv == 45 && (mc == 'K' || mc == 'N' || mc == 'U')) { // L45 G piers 1..6 (web x -10.5/-4/2.5, z -9.5/-2.5): K = trap x+ [z+]+[z-] 3+3, N = not adjacent z+ [x-]+[x+] 3+3, U = 1 on the outer face of each pier
+          var e0 = g.L.plan[0]; float zf = Mathf.Sign(e0.Value.z - g.sim.blocks[e0.Key].d.p.z); // z+ (web) face side in Unity
+          var jl = new List<int[]>(); // {block, dirX, dirZ(web), n}
+          if (mc == 'K') { jl.Add(new[]{6,1,0,3}); jl.Add(new[]{5,1,0,3}); }
+          else if (mc == 'N') { jl.Add(new[]{2,0,1,3}); jl.Add(new[]{6,0,1,3}); }
+          else { jl.Add(new[]{1,-1,0,1}); jl.Add(new[]{2,0,1,1}); jl.Add(new[]{3,0,-1,1}); jl.Add(new[]{4,0,1,1}); jl.Add(new[]{5,1,0,1}); jl.Add(new[]{6,1,0,1}); }
+          foreach (var j in jl) { var m = g.sim.blocks[j[0]]; if (m.dead || m.rb == null) continue; var dl = new Vector3(j[1], 0, j[2] * zf);
+            var lp = m.d.p + dl * 1.0f; lp.y = e0.Value.y; var pw = m.P + m.Q * (Quaternion.Inverse(m.d.q) * (lp - m.d.p));
+            for (int r = 0; r < j[3]; r++) if ((bool)mPlace.Invoke(g, new object[]{ m, pw, dl })) placed++; } }
+        else if (mc == 'R') { for (int tr = 0; tr < 6000 && placed < N; tr++) { RaycastHit h; if (!Physics.Raycast(Camera.main.ScreenPointToRay(new Vector3((float)rnd.NextDouble()*1080f, (float)rnd.NextDouble()*1920f, 0)), out h, 500f)) continue; if (h.point.y > 9f) continue;
             foreach (var m in g.sim.blocks) if (m.rb != null && m.rb == h.collider.attachedRigidbody) { if (!m.anchor && !m.keep && !m.prop && (bool)mPlace.Invoke(g, new object[]{ m, h.point, h.normal })) placed++; break; } } }
         else { string bid = mc == 'T' ? "WT" : mc == 'B' ? "V" : "T2"; var dir = mc == 'X' ? Vector3.right : mc == 'Z' ? Vector3.back : mc == 'B' ? new Vector3(-1, 0, 1).normalized : Vector3.left;
           var c = new List<CityBlast.Member>(); float ext = -999; foreach (var m in g.sim.blocks) { if (m.anchor || m.keep || m.prop || m.d == null || m.d.bid != bid || m.P.y > 5f) continue; if (mc != 'T' && mc != 'B' && m.d.key != "g7uLbStone") continue; ext = Mathf.Max(ext, Vector3.Dot(m.P, dir)); c.Add(m); }
