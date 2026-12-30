@@ -1,3 +1,20 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-31 03:2x (`MERGED=2` · hoàn tất import `.meta`, kiểm chứng Unity & tinh chỉnh **`U-267` nhà xanh (vòm Net tan ~0.5 s + mờ khiên & X-ray viền xanh nhạt khi bị che)** + **`U-268` ba chỗ che chữ/chỉ sai nhà (PreLevel hand, HUD inline `85%`, Lose & Hold to See từng nhà)**, `100 %` vùng art/nhìn, `0` đổi vật lý/JSON/`Game.cs`/`Sim.cs`):
+- **`U-267` (`87f639f2` + `.meta` `4dd77ce5` + polish `975cd9da`):**
+  - Import `KeepXrayOutline.shader.meta` trong 10 phút đầu (`16/16` shader `hasError=False`).
+  - Kiểm mắt `L15 q3`/`L28 q3`/`L30 q2` phát hiện viền đáy mở ở `y=0.15` → bổ sung đóng kín viền đáy trong Pass 1 (`worldY 0.28..0.40`, chỉ chạy khi `ZTest Greater`) + nâng `_FillColor.a = 0.22`, `_OutlineWidth = 0.0038`: `L30 q2` (`occ=True, alpha=0.42`), `L15 q2/q3`, `L28 q3` hiện silhouette xanh nhạt đóng kín sắc nét xuyên qua tháp/nhà gạch/bồn trắng, mọi góc lộ `0` lem đất.
+  - `L19`: W1 armed `open=1.00` → W1 collapse `simKeepShield=True, open=1.00` → W2 enter `t=0.24 s open=0.433` → `t=0.86 s open=0.000, cnt=0` (`simKeepShield` giữ nguyên) → re-arm `open=1.00`. `16` ảnh PNG `≤ 1 MB` tại `unity/mac-shots/u267/`.
+- **`U-268` (`af722d5d` + polish `3d0a4f77`):**
+  - Sửa cảnh báo `CS0618` `FindFirstObjectByType<Sim>` → `FindAnyObjectByType<Sim>` (`0` cảnh báo Console).
+  - Kiểm mắt `lose-L2-see` thấy vòng nhà giữa hơi chạm mép mái nhà trước → nâng tâm vòng lên `58 %` chiều cao dáng nhà & thu gọn `r = 18..28 pt`: L1 (`1` vòng, `r=28`) & L2 (`3` vòng gọn trên 3 mái, `r=28`, `gone1.5s=True`), `standLine 20 pt` nổi hơn `Reached 14 pt`.
+  - PreLevel `L14` (Ball) & `L20` (Net) `0` đè chữ; HUD `L27`/`L30` `"85%"` gọn trong thanh, đỉnh tháp thoáng — kiểm đủ cả `1080×1920` & `1320×2868`. `16` ảnh PNG `≤ 1 MB` tại `unity/mac-shots/u268/`.
+- **Hồi quy & Cổng kiểm:** `L01–L05` `5/5 WIN` (`98.0–100.0 %`), `m6gate.py` `0` chặn, `gate0.py all = 43/43 ĐẠT`, Console `0/0`, thoát Play Mode sạch, MCP `CityBlastU@8800f02d545ec9b8`.
+- **Lượt kế tiếp:**
+  - **PREP (khi Claude giữ Unity):** đồng bộ `last_good_tag`, làm **`DG-2` bước V1** (dùng đúng bảng bộ phận V3 của `DG-1`, gồm nút Teal Tiền thật + bổ sung UX 30/12 21h & 31/12 00h) vào `run/design-gate/DG-2/V1/`.
+  - **GO `ROLE=build` kế:** chốt/đổi hàng `DG-2` V1 → R1 hoặc làm **`U-259`** (đo mù `10` lượt/3 vai, tối đa `2` level/lượt theo thứ tự `L8, L17, L19, L15, L24, L22, L30`).
+  - **GO `ROLE=test`:** chấm build của Claude (giữ mù `100 %` theo `TESTER.md`, kiểm `uxtour.cs` nếu cũ `> 3` giờ).
+
+---
+
 # notes-gemini — PREP 2026-12-31 01:1x (`wt-gemini`, đã fast-forward sạch lên `last_good_tag: cg-good-20261231-003111-65261-24245` `b3772461` gồm `U-256` & `U-257` L33 PASS; KHÔNG merge `ws-unity`; hoàn tất **`2/3` mã U: `U-267` nhà xanh (vòm Net tan dần ~0.5 s + mờ dấu khiên & viền X-ray xanh nhạt khi bị tháp che) & `U-268` ba chỗ che chữ/chỉ sai nhà (tay PreLevel, nhãn Goal 85% trong thanh, thẻ thua & Hold to See mỗi nhà còn đứng một dấu gọn)** — `100 %` phần art/nhìn, `0` đổi `Game.cs`/`Sim.cs`/JSON/vật lý/QUEUE/DAILY/handoff, `0` Unity MCP):
 - **Commit 1 (`U-267` — `KeepXrayOutline.shader`, `CityBackdrop.cs`, `Hud.cs`):**
   - **(a) Vòm Net tan dần ~0.5 s (`CityBackdrop.cs` `SyncKeepDomeVisuals`):** khi đợt có Net đã lắng xong trở về `Phase.Plan` (hoặc `Phase.Done`), đặt `wantShield = sim.KeepShield && !inPlan && !isDone` với tốc độ đóng `openSpeed = rm ? 16f : (wantOn ? 3.8f : 2.0f)` → vòm tan mượt theo viền năng lượng trong `~0.50 s` mà **không đổi `sim.SetKeepShield`, luật OOPS hay số Net**; nếu người chơi bật Net lần nữa trong Plan (`Hud.I.NetArmedVisual`), vòm dựng lại ngay.

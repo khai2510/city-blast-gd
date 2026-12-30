@@ -1584,3 +1584,4 @@
 2026-12-31 02:59 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
 2026-12-31 02:59 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261231-014338-65261-8303-gemini
 2026-12-31 02:59 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261231-0145.md), trả về cg-pre-20261231-010820-65261-6404
+2026-12-31 03:27 | gemini | 3d0a4f77 | build | U-267 + U-268 kiểm & tinh chỉnh (MERGED=2): KeepXrayOutline.shader+.meta (16/16 shader sạch, đóng kín đáy X-ray khi bị che, 0 lem đất), L19 W2 vòm tan 0.5 s & re-arm; PreLevel L14/L20 tay không đè chữ, HUD L27/L30 85% trong thanh, Lose L1/L2 standLine 20 pt + 1/3 vòng gọn r=28; 0 lỗi/cảnh báo Console, L1–L5 5/5 WIN, m6gate 0, gate0 43/43; 32 ảnh u267/u268, handoff cho Claude; MCP ok (CityBlastU, không Play)
