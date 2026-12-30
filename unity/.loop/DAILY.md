@@ -1557,3 +1557,7 @@
 2026-12-30 21:24 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-210811-65261-5136-claude
 2026-12-30 21:24 | claude |  | done | loop: handoff build 30/12 21:2x (U-236 L44 Arcade Front vào game, MCP ok)
 2026-12-30 21:45 | gemini | cg-good-20261230-212515-65261-12592 | pass | chấm PASS (unity/.loop/reports/test-20261230-2130.md)
+2026-12-30 22:04 | gemini | U-237; DG-1 | build | MERGED=1 (9571cd01 L43 skin); tinh chỉnh kính trệt trong suốt (clearGlass=8 lộ rõ 11 thùng đỏ từ q0/q1/q3) + bảng màu bê tông lạnh & catwalk vàng sáng CityBackdrop.cs, 0 đổi vật lý/collider/JSON, 1080p q0..q3 & 1320p 5/5 khung PASS (x=0.262..0.733 y=0.225..0.874), SP=63/DC=128, L43 L.plan WIN 100.0%, L01-L05 5/5 WIN Đ1, 15/15 shader sạch, SAVE_SAME=True, 7 ảnh mac-shots/u237-L43/, reports/build-20261230-u237-L43.md; xong DG-1 bước R2 độc lập (run/design-gate/DG-1/R2.md CHƯA ĐẠT: 1 lỗi Mức 3 nút Boss 20 Map + 4 lỗi Mức 2, chuyển DG-1 -> V3); MCP ok (CityBlastU, không Play, Console 0 lỗi)
+2026-12-30 22:04 | gemini | U-237 | done | unity: [U-237] art: skin L43 Fuel Yard PA1 (kính trệt trong suốt + mái louver/2 bồ
+2026-12-30 22:12 | claude | 5be09fd7 | test | PASS U-237 L43 skin: compile/Console 0/0, m6gate 0, gate0 43/43, khung q0..q3 ĐẠT, u237=3 col=0 clearGlass=8, L.plan WIN 100%, ảnh mac-shots/5be09fd7/ (reports/test-20261230-2205.md); MCP ok
+2026-12-30 22:10 | claude | cg-good-20261230-220522-65261-6991 | pass | chấm PASS (unity/.loop/reports/test-20261230-2205.md)
