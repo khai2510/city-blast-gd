@@ -1547,3 +1547,4 @@
 2026-12-30 19:45 | claude | - | idle | không có commit code
 2026-12-30 20:03 | gemini | - | idle | không có commit code
 2026-12-30 20:2x | claude | DG-1 | R1 | build MERGED=1 (chỉ notes PREP 266, 0 đổi code); Console 0 lỗi, không Play; làm DG-1 R1: R1.md CHƯA ĐẠT (12 lỗi, nặng: mất khiên toà xanh 06 mức 4, nút X ≈36 pt mức 3, Boss/BLAST/Close trùng đỏ mức 3) → DG-1 sang V2 gemini; U-236 đã được Khai gỡ (ready) — để PREP/lượt build sau; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-30 20:07 | claude | - | idle | không có commit code
