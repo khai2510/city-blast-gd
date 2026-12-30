@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace CityBlast
@@ -312,7 +313,8 @@ namespace CityBlast
             var dimSkipBtn = dim.gameObject.AddComponent<UnityEngine.UI.Button>();
             dimSkipBtn.transition = Selectable.Transition.None;
             dimSkipBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            dimSkipBtn.onClick.AddListener(() => { skipAnim = true; });
+            var dimSkipGuard = dim.gameObject.AddComponent<WinDimSkipGuard>();
+            dimSkipBtn.onClick.AddListener(() => { if (dimSkipGuard.AllowSkip()) skipAnim = true; });
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
             // U-131b: Back FX layer behind CLEARED! title so Wave-1 confetti never obscures the letters (UX #12)
@@ -710,8 +712,16 @@ namespace CityBlast
                 }
             }
 
-            var nextBtn = UI.Btn("next", footRow, "ui-btn-green-rect", null, 0, () =>
+            var nextBtn = UI.Btn("next", footRow, "ui-btn-green-rect", null, 0, null);
+            var nextGuard = nextBtn.gameObject.AddComponent<WinNextTapGuard>();
+            nextGuard.Init();
+            nextBtn.onClick.RemoveAllListeners();
+            nextBtn.onClick.AddListener(() =>
             {
+                if (!nextGuard.AllowClick()) return;
+                if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+                if (AudioMan.I != null) AudioMan.I.Sfx("tap", 0.6f);
+                Services.Haptics.Play("ui_tap");
                 UnityEngine.Object.Destroy(r.gameObject);
                 MockAds.TryShowPostWinInterstitial(levelN, "win_next", watchedRvThisWin, lastLv ? onHome : onNext);
             });
@@ -761,7 +771,7 @@ namespace CityBlast
                 p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, claimWrap, (RectTransform)nextBtn.transform,
                 cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet,
                 chestOpen, chestPay, chestView, chestReplay || chestTo < 1 ? null : notchImgs[chestTo - 1].rectTransform, setChest,
-                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible, starRts, celebStars, markChestOpened));
+                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible, starRts, celebStars, markChestOpened, nextGuard));
             return r;
         }
 
@@ -1010,9 +1020,9 @@ namespace CityBlast
             RectTransform newNotch, Action<bool> setChest,
             bool isHard, bool isBoss, Func<bool> isSkip,
             int streakChestCoins = 0, RectTransform streakChestRt = null, Action<bool> setWinBackdropVisible = null,
-            RectTransform[] starRts = null, int celebStars = 0, Action markChestOpened = null)
+            RectTransform[] starRts = null, int celebStars = 0, Action markChestOpened = null, WinNextTapGuard nextGuard = null)
         {
-            // Phase 1 (<= 0.78 s, skippable on tap): Tight per-letter "CLEARED!" slam (controlled overshoot, ! never 2x) -> glide up!
+            // Phase 1 (<= 0.34 s, skippable on upper/mid tap): Tight per-letter "CLEARED!" slam -> glide up so Next reaches full size at ~0.44 s + 0.60 s U-253 guard <= 1.10 s (U-204 <= 1.2 s)
             if (headerRt != null && headerCg != null && !Save.D.rm && (isSkip == null || !isSkip()))
             {
                 if (coinStageRt != null) coinStageRt.localScale = Vector3.zero;
@@ -1030,7 +1040,7 @@ namespace CityBlast
                         if (lrt == null) continue;
                         bool isBang = (i == letterRts.Length - 1);
                         float peakIn = isBang ? 1.28f : 1.42f;
-                        UI.Run(UI.Tween(0.24f, x =>
+                        UI.Run(UI.Tween(0.22f, x =>
                         {
                             if (lrt == null) return;
                             float s = x < 0.50f
@@ -1041,7 +1051,7 @@ namespace CityBlast
                             lrt.localScale = new Vector3(sx, sy, 1f);
                         }));
                         float tWait = 0f;
-                        while (tWait < 0.032f)
+                        while (tWait < 0.018f)
                         {
                             if (isSkip != null && isSkip()) break;
                             tWait += Time.unscaledDeltaTime;
@@ -1051,11 +1061,11 @@ namespace CityBlast
                     }
                 }
                 float holdT = 0f;
-                while (holdT < 0.18f && (isSkip == null || !isSkip())) { holdT += Time.unscaledDeltaTime; yield return null; }
+                while (holdT < 0.04f && (isSkip == null || !isSkip())) { holdT += Time.unscaledDeltaTime; yield return null; }
 
                 if (isSkip == null || !isSkip())
                 {
-                    yield return UI.Tween(0.26f, x =>
+                    yield return UI.Tween(0.14f, x =>
                     {
                         float e = UI.OutCubic(x);
                         if (headerRt != null)
@@ -1071,7 +1081,7 @@ namespace CityBlast
                 }
             }
 
-            // Snap final Phase-1 / interactive state (guarantees NEXT LEVEL is clickable within <= 0.85 s!)
+            // Snap final Phase-1 / interactive state (guarantees NEXT LEVEL reaches full size <= 0.45 s and arms after 0.60 s guard <= 1.10 s)
             if (r == null) yield break;
             if (letterRts != null) foreach (var lrt in letterRts) if (lrt != null) lrt.localScale = Vector3.one;
             if (headerRt != null) { headerRt.anchoredPosition = new Vector2(0f, restY); headerRt.localScale = Vector3.one * (0.96f * tierScale); }
@@ -1087,6 +1097,7 @@ namespace CityBlast
                 if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one;
                 if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one;
                 if (nextBtnRt != null) nextBtnRt.localScale = Vector3.one;
+                if (nextGuard != null) nextGuard.MarkFullSize();
                 if (cn != null) cn.text = "+" + (getDisplayedTotal != null ? getDisplayedTotal() : totalCoins);
                 addShownWallet?.Invoke(totalCoins + chestPay + streakChestCoins);
                 if (setChest != null) setChest(true);
@@ -1094,13 +1105,18 @@ namespace CityBlast
                 yield break;
             }
 
-            UI.Run(UI.Tween(0.38f, x =>
+            UI.Run(UI.Tween(0.30f, x =>
             {
-                if (coinStageRt != null) coinStageRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01(x / 0.65f));
-                if (cardRt != null) cardRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.08f) / 0.68f));
-                if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.12f) / 0.66f));
-                if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.22f) / 0.62f));
-                if (nextBtnRt != null) nextBtnRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.28f) / 0.62f));
+                if (coinStageRt != null) coinStageRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01(x / 0.50f));
+                if (cardRt != null) cardRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.04f) / 0.50f));
+                if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.06f) / 0.48f));
+                if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.08f) / 0.42f));
+                if (nextBtnRt != null)
+                {
+                    float nu = Mathf.Clamp01((x - 0.04f) / 0.34f);
+                    nextBtnRt.localScale = Vector3.one * UI.PopIn(nu);
+                    if (nu >= 1f && nextGuard != null) nextGuard.MarkFullSize();
+                }
             }));
             // U-204: Sequential bouncy entrance for earned celebration stars (with sparkle burst on each pop)
             if (starRts != null && celebStars > 0)
@@ -3132,6 +3148,132 @@ namespace CityBlast
             if (transform.localScale.x < 0.95f) return;
             float s = 1.0f + 0.025f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.8f + 1.2f));
             transform.localScale = new Vector3(s, s, 1f);
+        }
+    }
+
+    // U-253: Prevent stray bottom BLAST taps from fast-skipping Phase 1 of Cleared card while keeping upper/mid screen tap-to-skip intact
+    public class WinDimSkipGuard : MonoBehaviour, IPointerDownHandler
+    {
+        float lastDownY = -1f;
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            lastDownY = e != null ? e.position.y : -1f;
+        }
+
+        public bool AllowSkip()
+        {
+            float y = lastDownY;
+            lastDownY = -1f;
+            if (y >= 0f && Screen.height > 0 && y < Screen.height * 0.22f) return false;
+            return true;
+        }
+    }
+
+    // U-253: Ignore taps on Cleared Next Level for 0.60 s after the button reaches full size and reject any touch/pointer that began before Cleared appeared
+    public class WinNextTapGuard : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+    {
+        public const float GuardDelay = 0.60f;
+
+        bool fullSizeMarked;
+        float fullSizeAt = -1f;
+        bool preMouseDown;
+        int preTouchBlockedUntilFrame = -1;
+        readonly HashSet<int> preTouchIds = new HashSet<int>();
+        readonly List<int> pruneBuf = new List<int>();
+        bool pointerActive;
+        bool pointerDownAllowed;
+        int lastUpFrame = -1;
+
+        public void Init()
+        {
+            fullSizeMarked = false;
+            fullSizeAt = -1f;
+            pointerActive = false;
+            pointerDownAllowed = false;
+            lastUpFrame = -1;
+            preTouchIds.Clear();
+            preMouseDown = Input.GetMouseButton(0);
+            int tc = Input.touchCount;
+            for (int i = 0; i < tc; i++)
+            {
+                var t = Input.GetTouch(i);
+                if (t.phase != TouchPhase.Ended && t.phase != TouchPhase.Canceled)
+                    preTouchIds.Add(t.fingerId);
+            }
+            if (preMouseDown || preTouchIds.Count > 0)
+                preTouchBlockedUntilFrame = Time.frameCount + 1;
+        }
+
+        public void MarkFullSize()
+        {
+            if (fullSizeMarked) return;
+            fullSizeMarked = true;
+            fullSizeAt = Time.unscaledTime;
+        }
+
+        public bool IsArmed()
+        {
+            return fullSizeMarked && (Time.unscaledTime - fullSizeAt) >= GuardDelay;
+        }
+
+        void Update()
+        {
+            if (preMouseDown && !Input.GetMouseButton(0))
+                preMouseDown = false;
+            if (preTouchIds.Count > 0)
+            {
+                pruneBuf.Clear();
+                int tc = Input.touchCount;
+                foreach (int fid in preTouchIds)
+                {
+                    bool stillDown = false;
+                    for (int i = 0; i < tc; i++)
+                    {
+                        var t = Input.GetTouch(i);
+                        if (t.fingerId == fid && t.phase != TouchPhase.Ended && t.phase != TouchPhase.Canceled)
+                        {
+                            stillDown = true;
+                            break;
+                        }
+                    }
+                    if (!stillDown) pruneBuf.Add(fid);
+                }
+                for (int i = 0; i < pruneBuf.Count; i++)
+                    preTouchIds.Remove(pruneBuf[i]);
+            }
+            if (preMouseDown || preTouchIds.Count > 0)
+                preTouchBlockedUntilFrame = Time.frameCount + 1;
+        }
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            pointerActive = true;
+            bool isPreTouch = false;
+            if (e != null)
+            {
+                if (e.pointerId >= 0) isPreTouch = preTouchIds.Contains(e.pointerId);
+                else isPreTouch = preMouseDown;
+            }
+            if (Time.frameCount <= preTouchBlockedUntilFrame && (preMouseDown || preTouchIds.Count > 0))
+                isPreTouch = true;
+            pointerDownAllowed = IsArmed() && !isPreTouch;
+        }
+
+        public void OnPointerUp(PointerEventData e)
+        {
+            pointerActive = false;
+            lastUpFrame = Time.frameCount;
+        }
+
+        public bool AllowClick()
+        {
+            if (!IsArmed()) return false;
+            if (pointerActive || Time.frameCount == lastUpFrame)
+                return pointerDownAllowed;
+            if (preMouseDown || preTouchIds.Count > 0 || Time.frameCount <= preTouchBlockedUntilFrame)
+                return false;
+            return true;
         }
     }
 
