@@ -3365,3 +3365,7 @@
 ## 2026-12-30 PREP (243): không có việc chuẩn bị được
 - STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Report mới nhất vẫn test-20261230-0804.
 - **Lượt build kế / cần kiểm:** như PREP 234–242 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (244): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`.
+- **Lượt build kế / cần kiểm:** như PREP 234–243 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
