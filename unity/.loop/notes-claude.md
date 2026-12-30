@@ -3467,3 +3467,12 @@
 - STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261230-190005-25430-552` đã có trong wt (merge: Already up to date).
 - QUEUE: U-236 vẫn "blocked — cần Khai review"; U-252 "proposed — cần Khai". Việc ready khác của Claude thuộc L01–L36 (Khai tự sửa) hoặc tính năng mới (đóng băng M7) → không làm.
 - **Khi Khai gỡ U-236:** như PREP 260.
+
+## 2026-12-30 PREP (267): U-236 L43 — Khai gỡ chặn 20h, T2 thêm shoveAll
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261230-190005-25430-552` đã có trong wt (Already up to date).
+- **Đổi gì:** lấy lại bản `3c78ff70` của `levels.js` (U43 T1 `shove 8 shoveAll 1`, ftip/dud chuỗi thùng), `L43.json` + `.meta`, phiếu U43; thêm **`base.T2 shoveAll: 1`** (giữ shove 3 theo QUEUE). Xuất lại `L43.json` bằng `export-levels.js` (khác bản `3c78ff70` đúng 1 chỗ: `groups[T2].decks` 1 → 17 sàn). `check.js 43` exit 0: fails 0, lời giải 100 % đợt 1, đứng yên 0, far 16.2.
+- **Lượt build kiểm trong Unity:** refresh_unity(force) + restart Play; Console 0 lỗi; `m6phys 43:S:T1` và `43:S:T2` mỗi toà ≥ 6/6 OK(tipped), footSlideMax < 1.5 m (FAIL cũ `test-20261230-1750`: T2 SLIDE 2/6); đứng yên 0 bond; khung Plan 1080×1920 trong x 0.05–0.95 y 0.10–0.90; lời giải 4 TNT; chơi 3 lượt (TESTER §3). Nếu T2 vẫn SLIDE: thử T2 shove 3 → 6 (như T1 cũ/L28), xuất lại, đo lại (tối đa 2 vòng).
+- Kính tầng trệt đục che thùng đỏ (report 17:50 mục 12) → ghi cho U-237 (Gemini).
+- PASS rồi mới làm L44 (`build.js … 44` → check → `EXPORT_OUT` export → `Resources/Levels/L44.json` + .meta → Unity), từng màn tới L49, m6phys cho MỌI toà trước khi nộp.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u43.html 43`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u43.html 43`; export cùng env với `EXPORT_OUT=/tmp/exp43`.
+- Máy ảo (PREP 267): 5 lượt L1–L2 bản 105, ghi `run/emu/plays.csv` + 2 dòng `bugs.md`: L1 lượt đầu thua 70 % (4 TNT tháp lớn theo gợi ý, nhà nhỏ còn), L2 thua 2/3 (70/69 %, luôn còn 1 cánh nhà nhỏ). Không sửa (L1–L42 khoá); kế tiếp chơi từ L3.

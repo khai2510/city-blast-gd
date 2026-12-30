@@ -16,6 +16,10 @@ Dải Thường (RULES §2): chơi mù 10 lượt 3 vai ≥ 8/10 thắng (QUEUE 
 
 **Trạng thái (30/12 PREP 212):** `2-ART.md` có (Gemini U-237, **PA1** tháp năng lượng BT sáng–thép chì + tháp bồn, thùng `#FF3B30`, bãi vạch vàng, 20/20). Bảng màu web L43 đã khớp PA1 (`#D4DAE0` / `#556270` / `#E5B23A`). `gate0` ĐẠT. Vẫn NEEDS_REVIEW (bẫy thứ tự), chưa JSON.
 
+**Trạng thái (30/12 build 11:3x): Lead chọn (a) — màn Thường "chuỗi thùng", bỏ bẫy thứ tự. L43.json đã vào Unity.** ftip "Blast right beside the red drums." (6 từ), dud "Not yet. Light the drum row!" (6 từ). T1 `shove 6 → 8` (Unity `43:S` WRONGSIDE 1/3 ở 6 → 6/6 OK(tipped) ở 8; web check 43 exit 0 không đổi, lời giải 100 %). Unity: đứng yên 0 bond, lời giải 4 TNT 13/13 WIN (TB ≥ 99.9 %, f11), khung Plan 1080×1920 x 0.262–0.733 y 0.225–0.874. Một hàng thùng nổ một mình (7 thùng T1) không đổ T1 (2 %): đúng theo §5.1, cần TNT cạnh trụ. Mục §1 ftip/dud và §7 bài 3 (sai thứ tự) không còn áp dụng.
+
+**Trạng thái (30/12 PREP 267, Khai gỡ chặn 20h):** khôi phục bản `3c78ff70` (T1 `shove 8 shoveAll 1`) + **T2 `shoveAll: 1`** (trước chỉ 1 sàn T2 nhận lực đẩy, nay cả 17). Web check 43 exit 0 (fails 0, lời giải 100 %, đứng yên 0). Chờ Unity: `m6phys 43:S:T1` và `43:S:T2` ≥ 6/6 OK(tipped), rồi chơi 3 lượt (TESTER §3). Kính tầng trệt đục che thùng đỏ → U-237.
+
 ## 1. Thẻ màn
 | Mục | Nội dung |
 |---|---|
