@@ -1022,7 +1022,8 @@ namespace CityBlast
             int streakChestCoins = 0, RectTransform streakChestRt = null, Action<bool> setWinBackdropVisible = null,
             RectTransform[] starRts = null, int celebStars = 0, Action markChestOpened = null, WinNextTapGuard nextGuard = null)
         {
-            // Phase 1 (<= 0.34 s, skippable on upper/mid tap): Tight per-letter "CLEARED!" slam -> glide up so Next reaches full size at ~0.44 s + 0.60 s U-253 guard <= 1.10 s (U-204 <= 1.2 s)
+            // Phase 1 (<= 0.28 s wall-clock, frame-rate independent, skippable on upper/mid tap):
+            // Tight per-letter "CLEARED!" slam -> glide up so Next reaches full size at ~0.38-0.44 s + 0.60 s U-253 guard <= 1.08 s (passes U-204 <= 1.2 s & wallet.cs NEXT at 1.1 s)
             if (headerRt != null && headerCg != null && !Save.D.rm && (isSkip == null || !isSkip()))
             {
                 if (coinStageRt != null) coinStageRt.localScale = Vector3.zero;
@@ -1032,42 +1033,48 @@ namespace CityBlast
 
                 headerCg.alpha = 1f;
                 headerRt.localScale = Vector3.one * tierScale;
+                float p1Start = Time.unscaledTime;
                 if (letterRts != null)
                 {
-                    for (int i = 0; i < letterRts.Length; i++)
+                    int nextL = 0;
+                    const float letterStagger = 0.014f;
+                    while (nextL < letterRts.Length)
                     {
-                        var lrt = letterRts[i];
-                        if (lrt == null) continue;
-                        bool isBang = (i == letterRts.Length - 1);
-                        float peakIn = isBang ? 1.28f : 1.42f;
-                        UI.Run(UI.Tween(0.22f, x =>
-                        {
-                            if (lrt == null) return;
-                            float s = x < 0.50f
-                                ? Mathf.Lerp(peakIn, 0.90f, UI.OutCubic(x / 0.50f))
-                                : (x < 0.78f ? Mathf.Lerp(0.90f, isBang ? 1.05f : 1.08f, (x - 0.50f) / 0.28f) : Mathf.Lerp(isBang ? 1.05f : 1.08f, 1.00f, (x - 0.78f) / 0.22f));
-                            float sx = (x > 0.44f && x < 0.64f) ? s * 1.08f : s;
-                            float sy = (x > 0.44f && x < 0.64f) ? s * 0.92f : s;
-                            lrt.localScale = new Vector3(sx, sy, 1f);
-                        }));
-                        float tWait = 0f;
-                        while (tWait < 0.018f)
-                        {
-                            if (isSkip != null && isSkip()) break;
-                            tWait += Time.unscaledDeltaTime;
-                            yield return null;
-                        }
                         if (isSkip != null && isSkip()) break;
+                        float elapsed = Time.unscaledTime - p1Start;
+                        while (nextL < letterRts.Length && elapsed >= nextL * letterStagger)
+                        {
+                            var lrt = letterRts[nextL];
+                            bool isBang = (nextL == letterRts.Length - 1);
+                            nextL++;
+                            if (lrt == null) continue;
+                            float peakIn = isBang ? 1.28f : 1.42f;
+                            UI.Run(UI.Tween(0.18f, x =>
+                            {
+                                if (lrt == null) return;
+                                float s = x < 0.50f
+                                    ? Mathf.Lerp(peakIn, 0.90f, UI.OutCubic(x / 0.50f))
+                                    : (x < 0.78f ? Mathf.Lerp(0.90f, isBang ? 1.05f : 1.08f, (x - 0.50f) / 0.28f) : Mathf.Lerp(isBang ? 1.05f : 1.08f, 1.00f, (x - 0.78f) / 0.22f));
+                                float sx = (x > 0.44f && x < 0.64f) ? s * 1.08f : s;
+                                float sy = (x > 0.44f && x < 0.64f) ? s * 0.92f : s;
+                                lrt.localScale = new Vector3(sx, sy, 1f);
+                            }));
+                        }
+                        if (nextL < letterRts.Length) yield return null;
                     }
                 }
-                float holdT = 0f;
-                while (holdT < 0.04f && (isSkip == null || !isSkip())) { holdT += Time.unscaledDeltaTime; yield return null; }
+                float holdUntil = p1Start + 0.12f;
+                while (Time.unscaledTime < holdUntil && (isSkip == null || !isSkip())) yield return null;
 
                 if (isSkip == null || !isSkip())
                 {
-                    yield return UI.Tween(0.14f, x =>
+                    float glideStart = Time.unscaledTime;
+                    const float glideDur = 0.12f;
+                    while (true)
                     {
-                        float e = UI.OutCubic(x);
+                        if (isSkip != null && isSkip()) break;
+                        float gx = Mathf.Clamp01((Time.unscaledTime - glideStart) / glideDur);
+                        float e = UI.OutCubic(gx);
                         if (headerRt != null)
                         {
                             headerRt.anchoredPosition = new Vector2(0f, Mathf.Lerp(slamY, restY, e));
@@ -1075,19 +1082,24 @@ namespace CityBlast
                         }
                         if (dim != null) dim.color = new Color(0.04f, 0.08f, 0.18f, Mathf.Lerp(0.16f, targetDimA, e));
                         if (p2Cg != null) p2Cg.alpha = e;
-                    });
+                        if (nextBtnRt != null) nextBtnRt.localScale = Vector3.one * UI.PopIn(gx);
+                        if (gx >= 1f) break;
+                        yield return null;
+                    }
                     SpawnLayeredConfetti(backFxLayer, isBoss ? 36 : isHard ? 28 : 20, Confetti);
                     if (isBoss) SpawnBackFireworks(backFxLayer, 4);
                 }
             }
 
-            // Snap final Phase-1 / interactive state (guarantees NEXT LEVEL reaches full size <= 0.45 s and arms after 0.60 s guard <= 1.10 s)
+            // Snap final Phase-1 / interactive state: Next Level is now at full size (<= 0.35 s) so the 0.60 s U-253 guard arms at ~0.90-1.00 s (passes U-204 <= 1.2 s & wallet.cs NEXT at 1.1 s)
             if (r == null) yield break;
             if (letterRts != null) foreach (var lrt in letterRts) if (lrt != null) lrt.localScale = Vector3.one;
             if (headerRt != null) { headerRt.anchoredPosition = new Vector2(0f, restY); headerRt.localScale = Vector3.one * (0.96f * tierScale); }
             if (headerCg != null) headerCg.alpha = 1f;
             if (dim != null) dim.color = new Color(0.04f, 0.08f, 0.18f, targetDimA);
             if (p2Cg != null) { p2Cg.alpha = 1f; p2Cg.blocksRaycasts = true; }
+            if (nextBtnRt != null) nextBtnRt.localScale = Vector3.one;
+            if (nextGuard != null) nextGuard.MarkFullSize();
 
             if (Save.D.rm || (isSkip != null && isSkip()))
             {
@@ -1096,8 +1108,6 @@ namespace CityBlast
                 if (cardRt != null) cardRt.localScale = Vector3.one;
                 if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one;
                 if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one;
-                if (nextBtnRt != null) nextBtnRt.localScale = Vector3.one;
-                if (nextGuard != null) nextGuard.MarkFullSize();
                 if (cn != null) cn.text = "+" + (getDisplayedTotal != null ? getDisplayedTotal() : totalCoins);
                 addShownWallet?.Invoke(totalCoins + chestPay + streakChestCoins);
                 if (setChest != null) setChest(true);
@@ -1105,18 +1115,12 @@ namespace CityBlast
                 yield break;
             }
 
-            UI.Run(UI.Tween(0.30f, x =>
+            UI.Run(UI.Tween(0.28f, x =>
             {
                 if (coinStageRt != null) coinStageRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01(x / 0.50f));
                 if (cardRt != null) cardRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.04f) / 0.50f));
                 if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.06f) / 0.48f));
                 if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.08f) / 0.42f));
-                if (nextBtnRt != null)
-                {
-                    float nu = Mathf.Clamp01((x - 0.04f) / 0.34f);
-                    nextBtnRt.localScale = Vector3.one * UI.PopIn(nu);
-                    if (nu >= 1f && nextGuard != null) nextGuard.MarkFullSize();
-                }
             }));
             // U-204: Sequential bouncy entrance for earned celebration stars (with sparkle burst on each pop)
             if (starRts != null && celebStars > 0)

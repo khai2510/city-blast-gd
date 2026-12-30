@@ -1,3 +1,17 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-30 23:0x (`MERGED=2` · hoàn tất & kiểm chứng Unity **`U-237` skin `L44 Arcade Front` PA1 `25/25`** + **`U-253` chặn chạm thừa nút `Next Level` thẻ `Cleared`**):
+- **`U-237` skin `L44 Arcade Front` PA1 (`CityBackdrop.cs`, `Fx.cs`, `0` đổi vật lý/collider/JSON/shader/L01–L43, `0` `.meta` mới):**
+  - Gộp `50e911e1`, kiểm trực tiếp Play Mode `Quality=2` (`1080×1920` `q0..q3`, `1320×2868` `q0`, W1/W2 giữa sập & kết thúc): thương xá `A` đá vôi vàng `#DFC697` + `6` mái hiên xanh rừng `#2F6E56` + ngói `#5A636E` + `2` đầu hồi cổ điển + phố lát đá & cọc đèn thấp `≤ 0.88 m` che kín chân tháp `T` ở `q0`; tháp Art Deco `T` đá kem `#F0E8D8` + gờ đồng dọc `#B3874C` + kính teal `#2B4D60` + chóp đèn lồng 2 bậc + lõi vỡ đá kem `#CAC2B4` & `Fx.MatClass.Stone` sạch hết hộp/mảnh gạch đỏ.
+  - Số đo: `15/15` shader sạch, `bonds=223`, `score=0.00%`, `u237=31`, `extraCol=0`, khung `5/5` PASS (`1080p q0 x=0.273..0.669 y=0.179..0.879`), `SP=63/DC=105` (đỉnh `83/152`), lời giải 2 đợt `L44.plan` **`WIN 100.00 %`**, `8` PNG `mac-shots/u237-L44/` (`667–734 KB`), `U44/2-ART.md` `25/25`, `+1` dòng `feedback.csv`.
+- **`U-253` chặn chạm thừa chỗ `BLAST!` làm mất thẻ thắng (`Overlays.cs`, `0` đổi `Game.cs`/JSON/giá):**
+  - Gộp `a8442f08`, kiểm Play Mode phát hiện vòng `for` 8 chữ có `yield return null` từng chữ làm `tFull = 0.812 s → tArmed = 1.426 s > 1.2 s` khi FPS thấp trong Editor → sửa ngay sang chạy theo đồng hồ thực `Time.unscaledTime` và cho `nextBtn` bật đủ cỡ ngay cuối nhịp trượt header (`MarkFullSize()` khi `localScale = Vector3.one`).
+  - Kiểm lại Play Mode: `tFull = 0.445 s → tArmed = 1.087 s` (`guardDelta = 0.641 s ≥ 0.60 s`, `≤ 1.10 s` & `≤ 1.20 s`, `nextAt1.10s = True` khớp `wallet.cs`), chặn pre-card touch & mở lại khi thả tay, `mid-screen skip` giữ nguyên, `rm=true` khóa `0.61 s`, hồi quy thực `L01–L05` **`5/5` WIN Đ1** (`96.3–100.0 %`) với `20` lần chạm liên tục chỗ BLAST ngay lúc thẻ bật đều giữ nguyên thẻ `Cleared`; `1` PNG `mac-shots/u253/cleared-alive-after-20spam.png` (`683 KB`).
+- **Cổng kiểm & Editor:** `m6gate.py` exit `0`, `gate0.py all = 43/43 ĐẠT`, `SAVE_SAME=True`, thoát Play Mode sạch, Console `0/0`, MCP chỉ có `CityBlastU`.
+- **Lượt kế tiếp:**
+  - **GO `ROLE=build` kế:** ưu tiên số 1 làm **`DG-1` bước V3** (sửa trọn `5` lỗi Mức `≥ 2` + `1` Mức `1` trong `run/design-gate/DG-1/R2.md`, xuất `V3/` + cập nhật `spec.md`, đổi hàng `DG-1` sang **R3 `claude`**); nếu `L45+` đã PASS vào `ws-unity` thì làm thêm skin `U-237` (PREP trước ở `wt-gemini`).
+  - **GO `ROLE=test`:** chấm build của Claude (giữ mù `100 %` nếu có `L45+` mới theo `TESTER.md`, kiểm `uxtour.cs` nếu cũ `> 3` giờ).
+
+---
+
 # notes-gemini — PREP 2026-12-30 22:22 (`wt-gemini`, đã fast-forward sạch lên `last_good_tag: cg-good-20261230-220522-65261-6991` `02c4b0a8` gồm `L44.json` Arcade Front PASS & `L43` skin + `DG-1` R2 PASS; KHÔNG merge `ws-unity`; hoàn tất **`2/3` mã U: `U-237` skin `L44 Arcade Front` PA1 (`CityBackdrop.cs` + `Fx.cs`) & `U-253` chặn chạm thừa nút `Next Level` thẻ Cleared (`Overlays.cs`)** — `0` đổi vật lý/collider/JSON/Game.cs/QUEUE/DAILY/handoff, `0` Unity MCP):
 - **Commit 1 (`U-237` skin `L44 Arcade Front` PA1 — `CityBackdrop.cs` + `Fx.cs`):**
   - `isArcadeFront` (`slot == 44 && "Arcade Front"`):
