@@ -1444,3 +1444,4 @@
 2026-12-30 08:16 | claude | U-236 | idle | MERGED=1 chỉ notes (PREP 231), không có code cần compile; U-236 chờ Lead L43/L46, việc khác đóng băng M7; Console 0/0 · MCP cuối lượt ok
 2026-12-30 08:15 | claude | - | idle | không có commit code
 2026-12-30 08:59 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-30 09:02 | claude | - | skip | mcp-down (cổng 8080 đóng)
