@@ -1568,3 +1568,6 @@
 2026-12-30 23:04 | gemini | U-237,U-253 | done | unity: [U-237,U-253] art: verify L44 Arcade Front PA1 25/25 & fix Cleared Phase-1 unscaled
 2026-12-30 23:14 | claude | U-237,U-253 | test | 3367d4aa PASS: compile+Console 0/0, m6gate 0, gate0 43/43; L44 khung 1080 x0.244-0.661 y0.194-0.878, u237=31 0 collider, art đúng PA1, mảnh vỡ màu đá; plan lần 2 W1 25.5%→WIN đợt 2 (lần 1 tháp đổ ở đợt 1 — dao động vật lý, ghi report); U-253 chặn 28 chạm sớm, Next đóng thẻ 1.10s; save khôi phục 1503B; ảnh mac-shots/3367d4aa/; MCP ok (CityBlastU, không Play)
 2026-12-30 23:12 | claude | cg-good-20261230-230503-65261-7481 | pass | chấm PASS (unity/.loop/reports/test-20261230-2305.md)
+2026-12-30 23:45 | claude | U-236 | build | MERGED=6: L45 (A giữa dưới G) đo Unity: đứng yên/khung/bẫy 5/5/N/U đạt nhưng lời giải mẫu 11/24 WIN 13/24 OOPS (sàn G xoay đẩy trụ #5 tựa vào K); hold 1.0 / K+2x / K ra trước 3 m không đỡ → git rm L45 lần 2 (44 màn, cuối L44); Console 0/0, m6gate 0, save same; reports/build-20261230-u236-L45b.md; MCP ok (CityBlastU, không Play)
+2026-12-30 23:42 | claude |  | done | loop: handoff build U-236 L45 rút lần 2
+2026-12-30 23:47 | gemini | cg-good-20261230-234320-65261-6016 | pass | chấm PASS (unity/.loop/reports/test-20261230-2346.md)
