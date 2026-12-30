@@ -1363,7 +1363,10 @@ const U45 = {
   parts: [
     { id: 'G', kind: 'g7uPilotis', x: -4.0, z: -6.0, hx: 7.5, hz: 4.5, gh: 10.0, hs: 61.0, ns: 7, gx: 3, gz: 2, pw: 2.0, curt: 1, crown: 3.0,
       gwall: { shop: ['x+', 'z+'] }, bg0: 501 },
-    { id: 'A', kind: 'g7uBrickHouse', x: -7.0, z: 5.5, hx: 4.5, hz: 3.0, fh: 5.0, ns: 3, flat: 1, brittle: 1, bg: 506, tw: 0xD9D2C4, pc: 0xEDE8DE, awn: 0x9C8E76 },
+    // PREP 270 (build 30/12 22:4x: Unity sample 3/10 OOPS, G's foot rolled +x onto K): A was under G's x- half only (x -11.5 .. -2.5
+    // vs G -11.5 .. 3.5), so G landed on A's edge and rolled +x. A now sits centred under G (x -8.5 .. -0.5, G overhangs 3 / 4 m);
+    // occ45 unchanged (z+ [middle] / [x+] still clear of A at the open angle, z+ [x-] behind A as before).
+    { id: 'A', kind: 'g7uBrickHouse', x: -4.5, z: 5.5, hx: 4.0, hz: 3.0, fh: 5.0, ns: 3, flat: 1, brittle: 1, bg: 506, tw: 0xD9D2C4, pc: 0xEDE8DE, awn: 0x9C8E76 },
     { id: 'B', kind: 'g7uBrickHouse', x: -14.0, z: 4.0, hx: 2.0, hz: 2.0, fh: 5.5, ns: 4, flat: 1, brittle: 1, bg: 507, tw: 0xC8A27A, pc: 0xEDE8DE, awn: 0x6A5A44 }
   ],
   keeps: [{ kind: 'keep6', x: 9.5, z: -7.0, floors: 3, cx: 3, cz: 3, name: 'the clinic', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
