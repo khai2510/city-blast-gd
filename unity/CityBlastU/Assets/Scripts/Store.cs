@@ -127,6 +127,17 @@ namespace CityBlast
             var w = Save.D.shop.waitingAt;
             return w != null && w.Exists(e => e != null && e.id == id);
         }
+        // U-261 (monet §3.3 step 0): a purchase is waiting (Ask to Buy, pending) -> no pack opens by itself
+        public static bool AnyWaiting
+        {
+            get
+            {
+                if (Save.D == null || Save.D.shop == null) return false;
+                PruneWaiting(true);
+                var w = Save.D.shop.waitingAt;
+                return w != null && w.Count > 0;
+            }
+        }
         static void MarkWaiting(string id)
         {
             if (string.IsNullOrEmpty(id) || Save.D == null || Save.D.shop == null) return;
