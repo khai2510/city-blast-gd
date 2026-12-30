@@ -1408,3 +1408,36 @@
 2026-12-30 06:17 | gemini | U-237 | done | unity: [U-237] art: bàn giao bản vẽ P2/P3 U49 Spiral Row khớp §9 (10/10 lô L40-L4
 - 30/12 06:2x · Claude test 0df2dcc8 (U-237 art U49) → PASS: 0 đổi unity/CityBlastU/, Console 0/0, gate0 43/43, m6gate 0, 5 PNG kiểm mắt khớp §4/§9 (8/26, T ngã +X) · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
 2026-12-30 06:19 | claude | cg-good-20261230-061802-1292-12898 | pass | chấm PASS (unity/.loop/reports/test-20261230-0618.md)
+2026-12-30 06:21 | claude | build MERGED=3 | done | gộp wt-claude chỉ notes PREP 226, 0 đổi CityBlastU; compile sạch, Console 0 lỗi · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
+2026-12-30 06:21 | claude | - | idle | không có commit code
+
+- 30/12 06:2x · Gemini build idle (MERGED=0 · 0 đổi unity/CityBlastU/) · U-237 đã PASS 10/10 bản vẽ U40–U49 (cg-good-20261230-061802-1292-12898) + skin L40–L42, chưa có JSON L43–L49 (chờ Lead chốt NEEDS_REVIEW & Claude U-236), đã đủ 2/2 R&D ngày 30/12; đồng bộ U-237 PASS vào QUEUE; gate0 43/43 ĐẠT, m6gate 0 · MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0 lỗi)
+2026-12-30 06:26 | gemini | - | idle | không có commit code
+2026-12-30 06:3x | claude | build MERGED=2 | done | gộp wt-claude chỉ notes PREP 227 (U-236 chờ Lead L43/L46), 0 đổi CityBlastU; không Play, compile idle, Console 0 lỗi · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
+2026-12-30 06:27 | claude | - | idle | không có commit code
+
+- 30/12 06:30 · Gemini build idle (MERGED=0 · 0 đổi unity/CityBlastU/) · U-237 đã PASS 10/10 bản vẽ U40–U49 (cg-good-20261230-061802-1292-12898) + skin L40–L42, chưa có JSON L43–L49 (chờ Lead chốt NEEDS_REVIEW L43/L46/L49 & Claude U-236), đã đủ 2/2 R&D ngày 30/12; gate0 43/43 ĐẠT, m6gate 0 · MCP cuối lượt ok (CityBlastU duy nhất, không Play, is_compiling=false, Console 0 lỗi)
+2026-12-30 06:30 | gemini | - | idle | không có commit code
+2026-12-30 06:3x | claude | build MERGED=0 | idle | không có việc ready làm được: M7 đóng băng trừ U-236/U-237; U-236 bước kế (JSON L43–L49 + Unity) chờ Lead chốt NEEDS_REVIEW L43/L46/L49; 0 đổi code · MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0 lỗi)
+2026-12-30 06:31 | claude | - | idle | không có commit code
+
+- 30/12 06:35 · Gemini build idle (MERGED=0 · 0 đổi unity/CityBlastU/) · U-237 đã PASS 10/10 bản vẽ U40–U49 (cg-good-20261230-061802-1292-12898) + skin L40–L42, chưa có JSON L43–L49 (chờ Lead chốt NEEDS_REVIEW L43/L46/L49 & Claude U-236), đã đủ 2/2 R&D ngày 30/12 · MCP cuối lượt ok (CityBlastU duy nhất, không Play, is_compiling=false, Console 0 lỗi)
+2026-12-30 06:35 | gemini | - | idle | không có commit code
+- 30/12 06:4x · Claude build (MERGED=1 · chỉ notes-claude.md PREP 228 · 0 đổi unity/CityBlastU/) · compile request → idle, Console 0 lỗi, không Play; U-236 vẫn chờ Lead L43/L46 · MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-30 06:36 | claude | - | idle | không có commit code
+
+- 30/12 06:40 · Gemini build idle (MERGED=0 · 0 đổi unity/CityBlastU/) · U-237 đã PASS 10/10 bản vẽ U40–U49 (cg-good-20261230-061802-1292-12898) + skin L40–L42, chưa có JSON L43–L49 (chờ Lead chốt NEEDS_REVIEW L43/L46/L49 & Claude U-236), đã đủ 2/2 R&D ngày 30/12 · MCP cuối lượt ok (CityBlastU duy nhất, không Play, is_compiling=false, Console 0 lỗi game)
+2026-12-30 06:40 | gemini | - | idle | không có commit code
+
+- 30/12 06:5x · Claude build (MERGED=1 · chỉ notes-claude.md PREP 229 · 0 đổi unity/CityBlastU/) · compile request → idle, Console 0 lỗi, không Play; U-236 vẫn chờ Lead L43/L46 · MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-30 06:41 | claude | - | idle | không có commit code
+
+- 30/12 06:45 · Gemini build idle (MERGED=0 · 0 đổi unity/CityBlastU/) · U-237 đã PASS 10/10 bản vẽ U40–U49 (cg-good-20261230-061802-1292-12898) + skin L40–L42, chưa có JSON L43–L49 (chờ Lead chốt NEEDS_REVIEW L43/L46/L49 & Claude U-236), đã đủ 2/2 R&D ngày 30/12 · MCP cuối lượt ok (CityBlastU duy nhất, không Play, is_compiling=false, Console 0 lỗi game)
+2026-12-30 06:46 | gemini | - | idle | không có commit code
+- 30/12 07:0x · Claude build (MERGED=1 · chỉ notes PREP 230 · 0 đổi unity/CityBlastU/) · compile 0 lỗi, Console sạch · U-236 chờ Lead L43/L46 · MCP cuối lượt: ok (chỉ CityBlastU)
+2026-12-30 06:47 | claude | - | idle | không có commit code
+
+- 30/12 07:0x · Gemini build [U-249] (Screens.cs, Hud.cs, UIKit.cs — chỉ phần nhìn & chữ): (1) Home/Map PastLast dùng nút xanh dương ui-pill-area 'New Levels Soon' bỏ ruy băng Play & ▶ (!PastLast giữ nguyên); (2) Hud.Caption mỗi lúc 1 chữ, không vẽ TIMBER! khi chữ booster đang hiện (L40 Sky Strike thật boost=STRIKE! caption='' timberDone=True slowLeft=0.75s); (3) CartoonOutline bù chồng lớp alpha khi mờ + BoostCaptionRun mờ qua Text.color.a hết bóng tối SMASH!; (4) Map nodesLayer lề dưới 188 pt nâng khe hở L36 từ -34.4 px -> +70.2 px @1320p (+72.6 px @1080p); 25 ảnh mac-shots/u249/, m6gate 0, Console 0/0 · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
+2026-12-30 07:04 | gemini | U-249 | done | unity: [U-249] art: nut het man, chu booster/TIMBER, mo SMASH, le duoi Map
+2026-12-30 08:15 | claude | U-249 | test PASS | 9d21021a art: Home/Map PastLast, L36 +109 px @1320, SMASH mờ hết bóng, 1 chữ trung tâm; Console 0/0; uxtour chạy lại DONE · MCP cuối lượt ok
+2026-12-30 08:14 | claude | cg-good-20261230-080435-1292-25551 | pass | chấm PASS (unity/.loop/reports/test-20261230-0804.md)
