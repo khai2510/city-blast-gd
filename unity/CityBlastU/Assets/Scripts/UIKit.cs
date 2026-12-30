@@ -382,6 +382,16 @@ namespace CityBlast
         // Floor with tiny epsilon avoids IEEE-754 drift (e.g. 0.46f * 100f -> 45.999996f -> 45) while never rounding 84.9% up to 85%
         public static int PctInt(float pct) { return Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(pct) * 100f + 1e-4f), 0, 100); }
 
+        // U-251(3): user-facing booster descriptions shown on Unlock, Get More, and Shop (keeps Economy.cs untouched per relay ownership)
+        public static string BoosterLine(BoosterDef b)
+        {
+            if (b == null) return "";
+            if (b.key == "wreck") return "Swing at any wall. 2 hits.";
+            if (b.key == "net") return "Shields the blue building.";
+            if (b.key == "sky") return "Hits the top of a building.";
+            return b.line ?? "";
+        }
+
         // toast (bottom-centre pill, or top sky while Win card is open — U-77c) — dedicated sortingOrder 20 so newly built screens/modals never cover it
         static UnityEngine.UI.Text toastT;
         static UnityEngine.UI.Image toastBg;

@@ -21,7 +21,8 @@ namespace CityBlast
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { I = null; shopEdgeFadeTopSpr = null; shopEdgeFadeBotSpr = null; homeDotSpr = null; }
 
-        RectTransform home, map, settings, shop, iapModal, offerModal, dailyModal, chestModal, shopCoinPill;
+        RectTransform home, map, settings, shop, iapModal, offerModal, dailyModal, chestModal, shopCoinPill, mapSoonRt;
+        Coroutine soonBumpCo;
         SteelChestView homeChestView;
         UnityEngine.UI.Image homeChestPillImg, homeChestGlowImg;
         UnityEngine.UI.Image[] homeChestDots;
@@ -713,9 +714,22 @@ namespace CityBlast
         }
 
         public bool HomeVisible { get { return home != null && home.gameObject.activeSelf; } }
-        // U-228(6): every level of the build won; Play then goes to the Map with "More levels soon" (App.PlayLevel)
+        // U-228(6) / U-251(1): every level of the build won; flat "New Levels Soon" label opens Map with a gentle 1-beat bounce (no duplicate toast)
         static bool PastLast { get { return App.I != null && App.I.levels.Count > 0 && Save.D.level >= App.I.levels.Count; } }
         public RectTransform HomeCoinPill;
+
+        void BumpSoonLabel(RectTransform rt)
+        {
+            if (soonBumpCo != null) { UI.Stop(soonBumpCo); soonBumpCo = null; }
+            if (rt == null) return;
+            rt.localScale = Vector3.one;
+            if (Save.D.rm) return;
+            soonBumpCo = UI.Run(UI.Tween(0.22f, x =>
+            {
+                if (rt != null) rt.localScale = Vector3.one * (1f + 0.07f * Mathf.Sin(x * Mathf.PI));
+                if (x >= 1f) soonBumpCo = null;
+            }));
+        }
 
         void BuildHome()
         {
@@ -875,7 +889,13 @@ namespace CityBlast
             // U-131c batch 1: Home PLAY CTA breathing + press spring + diagonal sheen + instant non-blocking scene transition!
             var playBreathe = playWrap.gameObject.AddComponent<UIBreathe>();
 
-            var playBtn = UI.Btn("play", playWrap, "ui-btn-play-green", null, 0, () => { Services.Haptics.Play("play_tap"); Motion.FlashTransition(); App.I.PlayLevel(Save.D.level); });   // U-109 / U-131c
+            var playBtn = UI.Btn("play", playWrap, "ui-btn-play-green", null, 0, () =>
+            {
+                Services.Haptics.Play("play_tap");
+                if (PastLast) { ShowMap(); BumpSoonLabel(mapSoonRt); return; }   // U-251(1): open Map with gentle bounce, no duplicate toast
+                Motion.FlashTransition();
+                App.I.PlayLevel(Save.D.level);
+            });   // U-109 / U-131c
             playImg = playBtn.targetGraphic as UnityEngine.UI.Image;
             var playBtnRt = (RectTransform)playBtn.transform;
             var playSpring = playBtn.GetComponent<UIPressSpring>();
@@ -1189,6 +1209,7 @@ namespace CityBlast
             var playBtn = UI.Btn("playChest", playWrap, "ui-btn-green-rect", PastLast ? "View Map" : "Play Level " + nextLv, 22, () =>
             {
                 if (chestModal != null) { Destroy(chestModal.gameObject); chestModal = null; }
+                if (PastLast) { ShowMap(); BumpSoonLabel(mapSoonRt); return; }   // U-251(1): view Map cleanly without duplicate toast
                 Motion.FlashTransition();
                 App.I.PlayLevel(Save.D.level);
             }, Color.white, C.Hex("#135E24"));
@@ -1808,13 +1829,19 @@ namespace CityBlast
             mapCoins = BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-12, 0), out _, showPlus: false, onPlus: null);
 
             // ---------------- FLOATING BOTTOM CTA: Optically centered [Play ▶] + "LEVEL N" floating cleanly above 3-Tab Dock! ----------------
-            // same target as Home's PLAY: past the last level App.PlayLevel shows "More levels soon" (PORT-NOTES D1)
+            // U-250(1) / U-251(1): past last level, flat status label gives a gentle 1-beat bounce with no duplicate "More levels soon" toast
             int nx = Mathf.Max(0, Save.D.level);
             bool mapPast = PastLast;
             var nxInfo = App.I.Info(nx);
             bool nxBoss = !mapPast && nxInfo != null && nxInfo.boss;
             bool nxHard = !mapPast && nxInfo != null && nxInfo.hard && !nxBoss;
-            var play = UI.Btn("play", col, mapPast ? "ui-pill-soon-flat" : nxBoss ? "btn-boss" : nxHard ? "btn-hard" : "ui-btn-play-green", null, 0, () => App.I.PlayLevel(nx));
+            UnityEngine.UI.Button play = null;
+            play = UI.Btn("play", col, mapPast ? "ui-pill-soon-flat" : nxBoss ? "btn-boss" : nxHard ? "btn-hard" : "ui-btn-play-green", null, 0, () =>
+            {
+                if (mapPast) { Services.Haptics.Play("play_tap"); BumpSoonLabel(play != null ? (RectTransform)play.transform : null); return; }
+                App.I.PlayLevel(nx);
+            });
+            mapSoonRt = mapPast ? (RectTransform)play.transform : null;
             UI.Place((RectTransform)play.transform, new Vector2(0.5f, 0), new Vector2(0, mapPast ? 118f : 106f), mapPast ? new Vector2(220f, 46f) : new Vector2(246f, 74f), new Vector2(0.5f, 0));
             if (mapPast)
             {
@@ -2419,8 +2446,9 @@ namespace CityBlast
 
                 var nm = UI.Txt("nm", info, def.name, 16, C.Ink, true, TextAnchor.MiddleLeft);
                 nm.font = UI.bodyBold; nm.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                string bLine = def.key == "net" ? "Shields the blue building." : def.line;
+                string bLine = UI.BoosterLine(def);
                 var ln = UI.Txt("ln", info, bLine, 12, C.Body, false, TextAnchor.MiddleLeft);
+                ln.resizeTextForBestFit = true; ln.resizeTextMinSize = 10; ln.resizeTextMaxSize = 12;
                 ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
 
                 var ownPill = UI.Img("ownPill", info, "ui-pill-ice");

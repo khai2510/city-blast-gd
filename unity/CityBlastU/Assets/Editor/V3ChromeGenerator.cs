@@ -241,8 +241,59 @@ namespace CityBlast.EditorTools
 
             Save(UiDir, "ui-node-hard.png", MakeMapNode(168, Hex("#B57CF5"), Hex("#7A2BC4"), Hex("#DFC2FF"), Hex("#2A0B4D"), false));
             Save(UiDir, "ui-node-hard-cur.png", MakeMapNode(196, Hex("#B57CF5"), Hex("#7A2BC4"), Hex("#FFD93B"), Hex("#2A0B4D"), true));
-            Save(UiDir, "ui-node-boss.png", MakeMapNode(168, Hex("#FFB640"), Hex("#FB8C18"), Hex("#FFF0A6"), Hex("#7A3200"), false));
-            Save(UiDir, "ui-node-boss-cur.png", MakeMapNode(196, Hex("#FFB640"), Hex("#FB8C18"), Hex("#FFE866"), Hex("#7A3200"), true));
+            // U-251(2): synchronize Boss map nodes & Boss CTA pill to C.Boss red-orange (#E04528 / #6B1209) with gold accents
+            Save(UiDir, "ui-node-boss.png", MakeMapNode(168, Hex("#F87046"), Hex("#CE2C19"), Hex("#FFD6A8"), Hex("#6B1209"), false));
+            Save(UiDir, "ui-node-boss-cur.png", MakeMapNode(196, Hex("#F87046"), Hex("#CE2C19"), Hex("#FFD93B"), Hex("#6B1209"), true));
+            Save(UiDir, "btn-boss.png", MakeBossCtaBtn(354, 162));
+        }
+
+        // U-251(2): Glossy 3D red-orange Boss CTA matching btn-hard.png geometry (354x162, 9-slice 81,0,81,0) & C.Boss palette with chunky gold bevel
+        static Texture2D MakeBossCtaBtn(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float bx = w * 0.5f - 2.5f, by = h * 0.5f - 2.5f;
+            float pillR = by;
+            Color outerEdge = Hex("#6B1209"), innerEdge = Hex("#6B1209");
+            Color goldHi = Hex("#FFF399"), goldMid = Hex("#F5B82E"), goldLo = Hex("#B86D06");
+            Color bTop = Hex("#F46A40"), bBot = Hex("#C42616"), bHi = Hex("#FFAE8E"), bLo = Hex("#8A160A");
+
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / (h - 1);
+                for (int x = 0; x < w; x++)
+                {
+                    float d0 = SdRoundedBox(x - cx, y - cy, bx, by, pillR);
+                    float a = SmoothAlpha(d0);
+                    if (a <= 0.002f) { px[y * w + x] = Color.clear; continue; }
+
+                    Color goldCol = ny > 0.56f ? Color.Lerp(goldMid, goldHi, (ny - 0.56f) / 0.44f) : Color.Lerp(goldLo, goldMid, ny / 0.56f);
+                    Color bodyCol = Color.Lerp(bBot, bTop, ny);
+                    if (ny > 0.50f)
+                    {
+                        float hiT = Mathf.Clamp01((ny - 0.50f) / 0.44f);
+                        hiT = hiT * hiT * (3f - 2f * hiT);
+                        bodyCol = Color.Lerp(bodyCol, bHi, hiT * 0.34f);
+                    }
+                    if (y < 40)
+                    {
+                        float loT = Mathf.Clamp01((40f - y) / 40f);
+                        loT = loT * loT * (3f - 2f * loT);
+                        bodyCol = Color.Lerp(bodyCol, bLo, loT * 0.46f);
+                    }
+
+                    float mBodyToInner = Mathf.Clamp01(0.5f + (d0 + 17.5f) * 0.9f);
+                    float mInnerToGold = Mathf.Clamp01(0.5f + (d0 + 14.0f) * 0.9f);
+                    float mGoldToOuter = Mathf.Clamp01(0.5f + (d0 + 3.2f) * 0.9f);
+                    Color c = Color.Lerp(bodyCol, innerEdge, mBodyToInner);
+                    c = Color.Lerp(c, goldCol, mInnerToGold);
+                    c = Color.Lerp(c, outerEdge, mGoldToOuter);
+                    c.a = a;
+                    px[y * w + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
         }
 
         [MenuItem("CityBlast/Generate Hard & Boss UI Chrome Sprites")]
