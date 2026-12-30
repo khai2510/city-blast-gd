@@ -3429,3 +3429,9 @@
 ## 2026-12-30 PREP (259): không có việc chuẩn bị được
 - STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp. ws-unity đầu ở `766c6030` (chỉ nhật ký lượt gemini).
 - **Lượt build kế / cần kiểm:** như PREP 234–258 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
+
+## 2026-12-30 PREP (260): U-236 bị chặn, không có việc chuẩn bị được
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_verdict: FAIL` (`reports/test-20261230-1750.md`: L43 `43:S:T2` SLIDE 2/6, footSlideAt10 2.42/6.90 m; nguyên nhân Gemini nêu: `base.T2` của U43 thiếu `shoveAll: 1`, levels.js:1296). ws-unity đã trả về `cg-pre-20261230-112301-1312-15303`.
+- QUEUE: **U-236 = "blocked — cần Khai review (FAIL 5 lần)"** → KHÔNG sửa L43 ở PREP này. wt không chứa commit L43 (`53e2813f`/`b557dab2`/`3c78ff70` không nằm trong wt) → không cần `git revert`. `last_good_tag` `cg-good-20261230-080435-1292-25551` đã nằm trong wt → không gộp.
+- Việc ready khác của Claude: thuộc L01–L36 (Khai đang tự sửa) hoặc tính năng mới (U-217/U-218) → đóng băng M7. Không làm.
+- **Khi Khai gỡ U-236:** sửa gọn L43 = `T2: { …, shove: 3, shoveAll: 1, … }` (cân nhắc shove 3 → 6 như T1/L28; trụ T2 pw 1.8 / gh 6 = 0.30, mảnh như các toà shoveAll đã đạt), lấy lại T1 shove 8 (`b557dab2`), xuất L43.json, kiểm Unity `m6phys 43:S:T1` + `43:S:T2` mỗi toà ≥ 6/6 OK(tipped) với footSlideMax < 1.5, đứng yên 0, khung, `check.js 43` exit 0.
