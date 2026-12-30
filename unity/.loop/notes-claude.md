@@ -3325,3 +3325,9 @@
 - Định xuất sẵn L44 ra chỗ tạm: `build.js /tmp/game.html /tmp/game-u44p.html 44` chạy được, nhưng `check.js` / `export-levels.js` lỗi `Cannot find module 'playwright'` (môi trường PREP không có playwright; `npm root -g` chỉ có @google). Không cài thêm gói.
 - **Lượt build kế:** nếu L43 PASS → xuất L44 Arcade Front (`build.js … 44`, `check.js … 44`, `EXPORT_OUT` export, `Resources/Levels/L44.json` + .meta) rồi Unity `m6phys`/khung/lời giải theo cổng U-236. Nếu L43 FAIL → sửa L43 trước. Lưu ý: levels.js ở ws-unity có thêm dòng shove T1 6→8 của L43 (b557dab2), wt chưa có — không sửa levels.js trong wt để tránh xung đột.
 - **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (235): không có việc chuẩn bị được
+- Đầu lượt: STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 Fuel Yard chờ Gemini chấm mù) → KHÔNG gộp ws-unity.
+- U-236: L44 chỉ vào sau L43 PASS; PREP không có playwright nên không chạy được check/export. Việc Claude khác vẫn đóng băng theo M7.
+- **Lượt build kế:** như PREP 234 (L43 PASS → xuất L44 Arcade Front; FAIL → sửa L43 trước).
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
