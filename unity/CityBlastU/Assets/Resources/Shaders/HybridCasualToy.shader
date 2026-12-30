@@ -603,7 +603,7 @@ Shader "CityBlast/HybridCasualToy"
                             wallCol = lerp(wallCol, glassCol, lancet);
                             glassMask = lancet * step(_FragFacade.w, 0.5);
                         }
-                        else
+                        else if (fStyle < 6.5)
                         {
                             // Style 6: Precast Structural Concrete Slab / Pier Edge Trim
                             float fy = max(0.8, 1.80 * _FragFacade.z);
@@ -613,6 +613,39 @@ Shader "CityBlast/HybridCasualToy"
                             float groove = smoothstep(0.88 - aaY, 0.95 + aaY, py) * edgeFade;
                             wallCol = lerp(wallCol, ledgeCol, trimBand * 0.78);
                             wallCol = lerp(wallCol, wallCol * 0.74, groove);
+                        }
+                        else
+                        {
+                            // Style 7: Full-Height Curtain-Wall Glass w/ Narrow Cream Mullions & Moss-Slate Floor Spandrels (L40_T, U-237 UX 30/12)
+                            float fy = max(1.4, 2.56 * _FragFacade.z);
+                            float fx = max(0.7, 1.15 * _FragFacade.y);
+                            float py = frac((vm + hv) / fy + 0.10);
+                            float px = frac((u + hu) / fx + 0.50);
+                            float aaY = aa / fy;
+                            float aaX = aa / fx;
+
+                            // Narrow vertical ivory-cream mullions & dark moss-slate floor spandrel w/ thin cream cornice trim
+                            float inMullion = (1.0 - smoothstep(0.11 - aaX, 0.11 + aaX, min(px, 1.0 - px))) * edgeFade;
+                            float inSpandrel = (1.0 - smoothstep(0.17 - aaY, 0.17 + aaY, py)) * edgeFade;
+                            float creamTrim = smoothstep(0.16 - aaY, 0.17 + aaY, py) * (1.0 - smoothstep(0.24 - aaY, 0.25 + aaY, py)) * edgeFade;
+                            float topShadow = smoothstep(0.93 - aaY, 0.98 + aaY, py) * edgeFade;
+                            float inGlass = saturate((1.0 - inMullion) * (1.0 - inSpandrel) * (1.0 - creamTrim));
+
+                            // Subtle recessed dark-slate frame border around each moss-teal pane; zero diagonal pale-blue glare streak
+                            float innerX = smoothstep(0.135 - aaX, 0.135 + aaX, min(px, 1.0 - px));
+                            float innerY = smoothstep(0.265 - aaY, 0.265 + aaY, py) * (1.0 - smoothstep(0.955 - aaY, 0.955 + aaY, py));
+                            float paneCore = inGlass * innerX * innerY;
+                            float paneFrame = saturate(inGlass - paneCore);
+
+                            float wV = saturate((py - 0.26) / 0.70);
+                            fixed3 glassCol = lerp(winBase * 0.80, winBase * 1.16, wV) + fixed3(0.05, 0.11, 0.11) * wV;
+
+                            wallCol = lerp(accCol, glassCol, paneCore);
+                            wallCol = lerp(wallCol, accCol * 0.72, paneFrame * 0.85);
+                            wallCol = lerp(wallCol, wallCol * 0.72, topShadow * inGlass);
+                            wallCol = lerp(wallCol, ledgeCol, saturate(inMullion * 0.94 + creamTrim * 0.92));
+                            glassMask = paneCore;
+                            chipLip *= 0.62;
                         }
 
                         albedo = lerp(wallCol, roughBroken, chipLip * 0.88);

@@ -3225,9 +3225,9 @@ namespace CityBlast
                 }
                 else if (isTwinStage && m.def.hide && k == "g7uPtCore")
                 {
-                    // L40 Twin Stage (U-237 UX 30/12): bright cream travertine podium + moss-teal glass shaft (0 diagonal glare) + bright burnished bronze crown + clean concrete rubble core
+                    // L40 Twin Stage (U-237 UX 30/12 06h): neutral grey concrete interior/fracture faces (no beige or masonry grid lines) while outer fragment faces carry moss-teal curtain glass + ivory-cream trim
                     string bid = m.d != null ? (m.d.bid ?? "") : "";
-                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", bid == "S" ? Hex32(0xF2, 0xEA, 0xDA) : Hex32(0xEE, 0xE6, 0xD6), 0.92f, 0.72f, 0.04f);
+                    m.mr.sharedMaterial = GetSkinMat(null, Hex32(0x9E, 0xA4, 0xAC), 0f, 0.66f, 0.04f);
                     if (m.go != null)
                         RetintTwinStageCore(m, bid);
                 }
@@ -5630,9 +5630,9 @@ namespace CityBlast
                         else if (isTwinStage)
                         {
                             if (k == "g7uPtCore" && bid == "T")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L40_T", style = 1, winScale = 0.96f, ledgeScale = 1.02f, accent = 0f, winCol = Hex32(0x23, 0x60, 0x5A), ledgeCol = Hex32(0xF8, 0xF2, 0xE4), accentCol = Hex32(0xD8, 0xB2, 0x6A) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L40_T", style = 7, winScale = 0.96f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x23, 0x60, 0x5A), ledgeCol = Hex32(0xF0, 0xEB, 0xDF), accentCol = Hex32(0x46, 0x5D, 0x58) };
                             else if (k == "g7uPtCore" && bid == "S")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L40_S", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x23, 0x60, 0x5A), ledgeCol = Hex32(0xFA, 0xF4, 0xE6), accentCol = Hex32(0xD8, 0xB2, 0x6A) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L40_S", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x23, 0x60, 0x5A), ledgeCol = Hex32(0xFA, 0xF4, 0xE6), accentCol = Hex32(0xC4, 0xA2, 0x62) };
                             else if (k == "a1mdC" || k == "concrete")
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L40_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x23, 0x60, 0x5A), ledgeCol = Hex32(0xF6, 0xEE, 0xDF), accentCol = Hex32(0xD8, 0xB2, 0x6A) };
                         }
@@ -5905,7 +5905,7 @@ namespace CityBlast
             return m;
         }
 
-        // Pick exterior vertical side faces deterministically; 4-sided glass curtain towers (L40_T/L40_S) keep 3 vertical facade faces so fallen rubble chunks never turn face-down into blank boxes
+        // Pick exterior vertical side faces deterministically; L40_T/L40_S keep their 2 outward vertical facade faces (moss-teal glass + cream trim) while inward/top fracture faces stay neutral grey concrete
         void ApplyFragFaceMask(Member fr, FragFacadeSpec spec)
         {
             if (fr == null || fr.mr == null || fr.d == null) return;
@@ -5917,7 +5917,7 @@ namespace CityBlast
             float wx = fr.half.x * 2f, wz = fr.half.z * 2f;
             int h = Mathf.Abs(Mathf.RoundToInt(fr.spawn.x * 37f + fr.spawn.y * 17f + fr.spawn.z * 53f)) % 10;
             if (spec.key == "L40_T" || spec.key == "L40_S")
-                mask = 15 & ~(1 << (h & 3));
+                mask = xBit | zBit;
             else if (wx < 1.15f && wz >= 1.15f) mask = xBit;
             else if (wz < 1.15f && wx >= 1.15f) mask = zBit;
             else if (h < 2) mask = (wx >= wz) ? zBit : xBit;

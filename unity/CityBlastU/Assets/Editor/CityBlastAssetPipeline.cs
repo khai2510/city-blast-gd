@@ -131,7 +131,7 @@ namespace CityBlast.EditorTools
             if (fileNameNoExt == "ui-pill-area" || fileNameNoExt == "ui-pill-cream" || fileNameNoExt == "ui-pill-hud-dark"
                 || fileNameNoExt == "ui-pill-hud-hard" || fileNameNoExt == "ui-pill-hud-boss"
                 || fileNameNoExt == "ui-bar-track-dark" || fileNameNoExt == "ui-bar-fill-white" || fileNameNoExt == "ui-pill-node-label"
-                || fileNameNoExt == "ui-btn-play-green" || fileNameNoExt == "ui-pill-dark-trans")
+                || fileNameNoExt == "ui-btn-play-green" || fileNameNoExt == "ui-pill-dark-trans" || fileNameNoExt == "ui-pill-soon-flat")
             {
                 float cap = Mathf.Min(Mathf.Round(h * 0.5f), Mathf.Floor(w * 0.45f));
                 return new Vector4(cap, 0, cap, 0);
