@@ -86,7 +86,7 @@ namespace CityBlast.EditorTools
 
                     float borderMix = borderPx > 0.1f ? Mathf.Clamp01(0.5f + dInner * 0.9f) : 0f;
                     Color c = Color.Lerp(fill, borderCol, borderMix);
-                    c.a = aOuter;
+                    c.a *= aOuter;
                     px[y * w + x] = c;
                 }
             }
@@ -155,6 +155,10 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-pill-dark-trans.png", MakeRoundedChrome(280, 84, 38f, 3.5f, 4f,
                 new Color(0.11f, 0.19f, 0.35f, 0.86f), new Color(0.07f, 0.13f, 0.25f, 0.88f), new Color(0.32f, 0.48f, 0.72f, 0.90f),
                 new Color(0.45f, 0.62f, 0.88f, 0.35f), new Color(0.04f, 0.08f, 0.16f, 0.88f), glossBand: false));
+            // U-250(1): Flat, muted, zero-gloss status pill for "New Levels Soon" past last level (distinct from glossy Play / Settings / Daily buttons)
+            Save(UiDir, "ui-pill-soon-flat.png", MakeRoundedChrome(280, 72, 34f, 2.0f, 0f,
+                new Color(0.16f, 0.24f, 0.38f, 0.78f), new Color(0.13f, 0.20f, 0.32f, 0.82f), new Color(0.60f, 0.72f, 0.88f, 0.48f),
+                Color.clear, Color.clear, glossBand: false));
 
             // 12. Dark-navy sleek progress bar track + PURE WHITE glossy fill
             Save(UiDir, "ui-bar-track-dark.png", MakeRoundedChrome(320, 64, 28f, 4.5f, 7f,
@@ -229,11 +233,11 @@ namespace CityBlast.EditorTools
 
         static void WriteHardBossChrome()
         {
-            // Hard (#7A2BC4 / #2A0B4D) & Boss (#FFB640 -> #FB8C18 / #7A3200) HUD LV pills and Map dome nodes
+            // Hard (#7A2BC4 / #2A0B4D) & Boss (U-250(2) red-orange #F2633D -> #CE2C19 / #6B1209 matching PreLevel Boss card) HUD LV pills and Map dome nodes
             Save(UiDir, "ui-pill-hud-hard.png", MakeRoundedChrome(240, 84, 38f, 4.5f, 7f,
                 Hex("#A86BF0"), Hex("#7A2BC4"), Hex("#2A0B4D"), Hex("#D9B8FF"), Hex("#4E1784"), glossBand: true));
             Save(UiDir, "ui-pill-hud-boss.png", MakeRoundedChrome(240, 84, 38f, 4.5f, 7f,
-                Hex("#FFB640"), Hex("#FB8C18"), Hex("#7A3200"), Hex("#FFF0A6"), Hex("#C45A04"), glossBand: true));
+                Hex("#F2633D"), Hex("#CE2C19"), Hex("#6B1209"), Hex("#FFA88A"), Hex("#991B0E"), glossBand: true));
 
             Save(UiDir, "ui-node-hard.png", MakeMapNode(168, Hex("#B57CF5"), Hex("#7A2BC4"), Hex("#DFC2FF"), Hex("#2A0B4D"), false));
             Save(UiDir, "ui-node-hard-cur.png", MakeMapNode(196, Hex("#B57CF5"), Hex("#7A2BC4"), Hex("#FFD93B"), Hex("#2A0B4D"), true));

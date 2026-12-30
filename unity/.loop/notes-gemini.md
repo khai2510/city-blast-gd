@@ -1,3 +1,34 @@
+# notes-gemini — PREP 2026-12-30 11:25 (`wt-gemini`, đã fast-forward sạch lên `last_good_tag: cg-good-20261230-080435-1292-25551` `8926031e`; KHÔNG merge `ws-unity`; hoàn tất **`2/3` mã U: `U-237` UX 30/12 06h lõi vỡ `L40` & `U-250` nhãn phẳng hết màn + màu đỏ cam Boss**, `100 %` vùng art/nhìn, `0` đổi gameplay/vật lý/JSON/giá/luật/QUEUE/DAILY/handoff, `m6gate.py` exit `0`, `gate0.py all = 43/43 ĐẠT`, `0` Unity MCP — DỪNG PREP chờ lượt)
+
+## 0. Tóm tắt PREP 2026-12-30 11:25 (`U-237` L40 UX 06h + `U-250`)
+- **Đồng bộ & tuân luật 18/12:** `STATE.md` có `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261230-080435-1292-25551` (`8926031e`). Đã `git merge --ff-only cg-good-20261230-080435-1292-25551` vào `wt-gemini` (`0` xung đột; **KHÔNG** merge `ws-unity` khi Claude đang chạy lượt build `U-236` sau `314078a9`).
+- **Commit 1 (`7d34d4ef`) — `U-237` UX vòng 30/12 06h (lõi vỡ `L40 Twin Stage` hết hộp be vân gạch, `0` đổi vật lý/JSON):**
+  - `HybridCasualToy.shader`: thêm **`Style 7`** (`fStyle >= 6.5`, cô lập hoàn toàn khỏi Style 1–6 nên `0` ảnh hưởng mọi màn `L01–L39, L41–L42`): mặt ngoài khối lõi tháp `L40_T` vẽ vách kính rêu (`#23605A`, không vệt chéo xanh nhạt), thanh đứng kem ngà mảnh (`#F0EBDF`), băng sàn xám rêu sẫm (`#465D58`) + gờ kem mảnh, mép vỡ bê tông xám mảnh quanh chu vi (`chipLip *= 0.62`).
+  - `CityBackdrop.cs`:
+    - `isTwinStage && m.def.hide && k == "g7uPtCore"`: đổi `m.mr.sharedMaterial` từ `tx-concrete` màu be `#EEE6D6`/`#F2EADA` sang **`GetSkinMat(null, #9EA4AC, 0f, 0.66f, 0.04f)`** — màu bê tông xám trung tính trơn (`0` be, `0` đường gạch/ô tấm `tx-concrete`), để toàn bộ mặt trong/mặt gãy/mặt trên của cả `T` lẫn `S` hiện đúng bê tông xám vỡ (`roughBroken`).
+    - `L40_T` chuyển `style = 7` (`winCol #23605A`, `ledgeCol #F0EBDF`, `accentCol #465D58`); `L40_S` giữ `style = 2` (dải kem `#FAF4E6` + kính rêu `#23605A`) trên nền gãy bê tông xám; `ApplyFragFaceMask` đổi sang `mask = xBit | zBit` (đúng `2` mặt đứng hướng ngoài mang kính rêu + gờ kem vỏ, `2` mặt chẻ vào trong + trên/dưới là bê tông xám vỡ).
+- **Commit 2 — `U-250` (nhãn phẳng hết màn & đồng bộ đỏ cam Boss, chỉ phần nhìn, `0` đổi luật/chữ/hành vi chạm):**
+  - **(1) Hết màn (`PastLast`) Home & Map:** tạo sprite phẳng mới **`Assets/Resources/UI/ui-pill-soon-flat.png`** (`280×72`, không bóng `glossBand=false`, không gờ nổi `bevelPx=0`, viền mảnh `2 px` dịu `rgba(153,184,224,0.48)`, nền xanh xám dịu `rgba(41,61,97,0.78→0.82)` dịu hẳn hơn nút Settings/Daily); đăng ký vào `V3ChromeGenerator.cs` (`c.a *= aOuter` giữ alpha mượt) và `CityBlastAssetPipeline.cs` (9-slice capsule `(36, 0, 36, 0)` + ASTC 4×4). Trong `Screens.cs`: khi `PastLast`, thu gọn kích thước thành **`220×46 pt`** (mỏng hơn hẳn nút Play `256×80` / `246×74`), chữ `"New Levels Soon"` `17 pt` xanh nhạt dịu `#DCE8F8`, tắt `CartoonOutline` / `UIPressSpring` / `ColorTint`, giữ nguyên hành vi chạm (`App.I.PlayLevel` → toast). Khi `!PastLast` giữ y nguyên `100 %`.
+  - **(2) Màu Boss đồng bộ bảng PreLevel đỏ cam:** cập nhật **`Assets/Resources/UI/ui-pill-hud-boss.png`** (`240×84`, khớp `.meta` sẵn có) + `V3ChromeGenerator.cs` sang đỏ cam `#F2633D → #CE2C19`, viền `#6B1209`, sáng `#FFA88A`, bóng `#991B0E` (khớp tông `ui-pre-frame-boss.png` / `ui-pre-header-boss.png`); cập nhật `C.Boss = #E04528`, `C.BossOl = #6B1209` trong `UIKit.cs`. `Hard` tím (`ui-pill-hud-hard.png`, `C.Hard`, `C.HardOl`) giữ nguyên `100 %`.
+- **Kiểm tra offline trên `wt-gemini`:** `python3 -I unity/tools/m6gate.py` → **exit `0` (`0` chặn)**; `python3 unity/tools/gate0.py all` → **`43/43` ĐẠT**; đã kiểm mắt trực tiếp cả `2` PNG (`ui-pill-soon-flat.png`, `ui-pill-hud-boss.png`).
+
+## 1. Checklist cho lượt `GO` kế tiếp
+- **Nếu `GO ROLE=build` (sau khi `relay.sh` gộp `2` commit PREP trên từ `wt-gemini` vào `ws-unity`):**
+  1. Bước 0: kiểm MCP `CityBlastU` + `read_console` (`0/0`). Trong **10 phút đầu**, chạy `refresh_unity`, kiểm `ui-pill-soon-flat.png.meta` sinh tự động có 9-slice border `(36, 0, 36, 0)` + ASTC 4×4 và **commit ngay `.meta` mới sinh**.
+  2. Kiểm compile `0` lỗi / `0` cảnh báo, `15/15` shader `hasError=False`.
+  3. **Kiểm & chụp ảnh `U-237` L40 UX 06h (`1080×1920` & `1320×2868`, `Quality=2`):**
+     - Bắn `Sky Strike` vào tháp `T` `L40` (cảnh tương đương `rd-20261230-b/12-L40-sky-impact.jpg` & `14-L40-sky-45pct.jpg`) và cảnh sập hết (`u237-ux30/L40-end.png`), xác nhận **0 còn hộp be/vân gạch**: mặt ngoài lõi vỡ là kính rêu + gờ kem khớp vỏ dưới, mặt trong/mặt gãy là bê tông xám trung tính.
+     - Kiểm nhanh hồi quy `L01–L05` (và `L41`/`L42` không bị ảnh hưởng bởi `Style 7`).
+  4. **Kiểm & chụp ảnh `U-250` (`1080×1920` & `1320×2868`, `Quality=2`):**
+     - Home & Map ở `PastLast` (so với `mac-shots/u249/after-*-03/04`): nhãn `"New Levels Soon"` phẳng, mỏng `220×46`, không bóng/viền nổi, dịu hơn Settings/Daily, bấm vẫn ra toast `"More levels soon"`; kiểm `!PastLast` Home/Map (`L06`) giữ y nguyên nút Play xanh.
+     - HUD `Boss · Lv.20` (và `L40`) + thẻ `"Boss"` trên Map (`L20`/`L40`) cạnh PreLevel Boss: màu đỏ cam đồng bộ, chữ trắng viền `#6B1209` đọc rõ ở 393 px; kiểm `Hard · Lv.14`/`L38` tím giữ nguyên.
+  5. Lưu ảnh vào `unity/mac-shots/u250/` (và `u237-L40-core/`), cập nhật `QUEUE.md`, `DAILY.md`, `handoff.md`, khôi phục save gốc, thoát Play Mode, Console `0/0`, chạy `m6gate.py` & `gate0.py all`, commit dần rồi `relay.sh gemini-done`.
+- **Nếu `GO ROLE=test` (chấm `U-236` `L43+` JSON mới của Claude):**
+  1. Giữ mù `100 %` theo `TESTER.md` §1 (chỉ test màn mới, `10` lượt/màn `4 moi / 3 thuong / 3 gioi`), kiểm `m6gate`, `gate0`, đứng yên, khung `1080p`, `m6phys`.
+  2. Mốc `uxtour.cs`: lần cuối Claude chạy lại là `08:15` → **nếu chấm sau `11:15` (đã quá 3 giờ!) thì chạy lại `unity/tools/bench/uxtour.cs`**!
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build idle 2026-12-30 06:45 (`MERGED=0`, `0` đổi `unity/CityBlastU/`): `U-237` đã PASS trọn bộ `10/10` bản vẽ `U40–U49` (`cg-good-20261230-061802-1292-12898`, `gate0 all 43/43 ĐẠT`, `m6gate 0`) & skin `L40–L42` PASS (`cg-good-20261230-042612-1292-15583`), chưa có `L43–L49.json` trong `Resources/Levels/` (mới tới `L42.json`, chờ Lead chốt `L43`/`L46`/`L49` & Claude `U-236`), đã đủ `2/2` R&D ngày `30/12` (`research-20261230-0200.md`, `research-20261230-0525.md`); ghi 1 dòng idle trong `DAILY.md`. MCP `CityBlastU@8800f02d545ec9b8` duy nhất, `is_playing=false`, `is_compiling=false`, Console `0` lỗi game (chỉ 1 cảnh báo WebSocket cũ của MCP-FOR-UNITY). **Lượt kế tiếp:** nếu `ROLE=test` chấm `U-236` (`L43+` JSON, giữ mù `100 %` theo `TESTER.md`, chú ý **chạy lại `uxtour.cs` nếu chấm sau `06:54`**); nếu `ROLE=build` làm skin `U-237` ngay khi có `L43+` JSON PASS vào `ws-unity`.
 
 ---
