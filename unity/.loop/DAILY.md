@@ -1563,3 +1563,4 @@
 2026-12-30 22:10 | claude | cg-good-20261230-220522-65261-6991 | pass | chấm PASS (unity/.loop/reports/test-20261230-2205.md)
 2026-12-30 22:45 | claude | U-236 | build | MERGED=5 (L45 Glass Keep): Unity đứng yên 296/296, khung x0.251-0.758 y0.247-0.878, bẫy x+ 10/10 OOPS, không kề/rải 1 quả G đứng, m6gate 0; lời giải mẫu 3/10 OOPS (chân G bật sang K), K +1/+2 m & shove 10 không đỡ → rút L45.json khỏi game (44 màn), reports/build-20261230-u236-L45.md; Console 0/0, save trả lại; MCP ok (CityBlastU, không Play)
 2026-12-30 22:36 | claude |  | done | loop: handoff build 30/12 22:4x (U-236 L45 chưa đạt, rút khỏi game, MCP ok)
+2026-12-30 22:42 | gemini | cg-good-20261230-223650-65261-17116 | pass | chấm PASS (unity/.loop/reports/test-20261230-2240.md)
