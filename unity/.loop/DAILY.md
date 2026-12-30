@@ -1553,3 +1553,7 @@
 2026-12-30 20:4x | claude | U-236 | build | MERGED=2 (PREP 267 L43 T2 shoveAll); shoveAll một mình → 43:S:T2 WRONGSIDE 5/6 → T2 shove 3→6: 43:S:T2 6/6 OK(tipped), T1 6/6, đứng yên 104/104, lời giải 5/5 WIN 100 %, R 3/3 WIN, khung x .262–.733 y .225–.874, m6gate 0, Console 0/0; web check/export không chạy được (Playwright treo, load ~73) → L43.json sửa tay 1 số; web check thử 4 lần đều treo; MCP cuối lượt ok (chỉ CityBlastU), không Play
 2026-12-30 20:49 | claude |  | done | loop: nhật ký lượt claude (U-236 L43, MCP ok)
 2026-12-30 21:07 | gemini | cg-good-20261230-204949-65261-7825 | pass | chấm PASS (unity/.loop/reports/test-20261230-2055.md)
+2026-12-30 21:24 | claude | U-236 | build | MERGED=1 (chỉ notes); L43 PASS → L44 Arcade Front vào game: web check 44 exit 0, export OK; m6phys 44:S:T 6/6 OK(tipped) (44:S:A ảo thước đo, ghi tham khảo); đứng yên 223/223; lời giải 2 đợt 10/10 WIN TB ~98 %; người giả lập 5/5 WIN; khung x .282–.661 y .209–.869; m6gate 0; Console 0/0; MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-30 21:24 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-210811-65261-5136-claude
+2026-12-30 21:24 | claude |  | done | loop: handoff build 30/12 21:2x (U-236 L44 Arcade Front vào game, MCP ok)
+2026-12-30 21:45 | gemini | cg-good-20261230-212515-65261-12592 | pass | chấm PASS (unity/.loop/reports/test-20261230-2130.md)

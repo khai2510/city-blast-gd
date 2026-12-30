@@ -1322,7 +1322,7 @@ const U43 = {
 // 3 m slate gable, green awnings P.awn) -> an empty street. At the opening view A hides all four T columns; wave 1 tips A onto the street
 // (one TNT on its front piers: both ends + the middle), wave 2 lays T over the rubble (two TNT on each z+ column).
 // A:z+ floor 0 = A's front piers, x ascending: [0] x- end. T:z+ floor 0 = T's z+ columns, x descending: [0] x+, [1] x-.
-// PREP 216: web only, no L44.json (L43 still NEEDS_REVIEW, slots go in order).
+// PREP 216: web only. Build 30/12 21:1x (L43 PASS): exported unchanged to L44.json; Unity m6phys 44:S:T 6/6 OK(tipped).
 const U44w1 = [['tnt', 'A:z+', 0, 0], ['tnt', 'A:z+', 0, 3], ['tnt', 'A:z+', 0, 5]];
 const U44w2 = [['tnt', 'T:z+', 0, 0], ['tnt', 'T:z+', 0, 0], ['tnt', 'T:z+', 0, 1], ['tnt', 'T:z+', 0, 1]];
 const U44 = {
