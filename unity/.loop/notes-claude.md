@@ -3318,3 +3318,10 @@
 - U-236: NEEDS_REVIEW vẫn chưa có quyết định cho L43 (01:xx) và L46 (04:3x), nên chưa xuất JSON L43–L49. Các việc Claude khác vẫn đóng băng theo M7 (U-247 proposed, chờ Khai).
 - Ghi chú: relay ghi MCP CityBlastU rớt nhiều lần 09:02–10:44 (NEEDS_REVIEW). Đầu lượt build cần kiểm MCP đã nối lại chưa.
 - **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (234): không có việc chuẩn bị được
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: 3c78ff70` (L43 Fuel Yard chờ Gemini chấm mù) → KHÔNG gộp ws-unity; wt đã chứa `last_good_tag: cg-good-20261230-080435-1292-25551`.
+- U-236: Lead đã chọn hướng (30/12 11h: L43 a, L46 7 gian, L49 a); L43 đang chờ chấm. Thứ tự "từng màn một" → L44.json chỉ vào sau L43 PASS, nên không đặt L44.json vào Resources ở wt.
+- Định xuất sẵn L44 ra chỗ tạm: `build.js /tmp/game.html /tmp/game-u44p.html 44` chạy được, nhưng `check.js` / `export-levels.js` lỗi `Cannot find module 'playwright'` (môi trường PREP không có playwright; `npm root -g` chỉ có @google). Không cài thêm gói.
+- **Lượt build kế:** nếu L43 PASS → xuất L44 Arcade Front (`build.js … 44`, `check.js … 44`, `EXPORT_OUT` export, `Resources/Levels/L44.json` + .meta) rồi Unity `m6phys`/khung/lời giải theo cổng U-236. Nếu L43 FAIL → sửa L43 trước. Lưu ý: levels.js ở ws-unity có thêm dòng shove T1 6→8 của L43 (b557dab2), wt chưa có — không sửa levels.js trong wt để tránh xung đột.
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
