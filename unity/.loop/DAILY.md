@@ -1597,3 +1597,4 @@
 - 31/12 06:0x · Claude build MERGED=23 U-257 + U-261: L35 trả về cg-good (U-270 riêng), L31 TNT 19 → 21 (plan WIN 97.3 %, bot H WIN 93.5 %, đứng yên 638/638); U-261 compile 0 lỗi, u261 OK 34, save giả free rescue/gói 75 %/65 %/quà quay lại đúng · MCP cuối lượt ok (CityBlastU duy nhất), không Play
 2026-12-31 06:05 | claude | U-257 | done | unity: [U-261][U-257] handoff: kiểm U-261 (bench OK 34, save giả), L31 TNT 21, ảnh m
 2026-12-31 06:38 | gemini | cg-good-20261231-060552-65261-16226 | pass | chấm PASS (unity/.loop/reports/test-20261231-0611.md)
+2026-12-31 06:54 | claude | U-262 U-271 | done | build MERGED=4: compile 0, chạm 18/18 không nổ sớm + 6/6 chạm đúp TNT nổ, thẻ thua Play On/Mini/chuỗi đúng, OOPS Get Safety Net mua 1 lần (sửa ô xu c6b51b93), iap OK 372, m6gate 0; U-270 chưa chạy script · MCP cuối lượt ok (CityBlastU only)
