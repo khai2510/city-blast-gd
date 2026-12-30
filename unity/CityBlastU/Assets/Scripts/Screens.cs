@@ -873,12 +873,12 @@ namespace CityBlast
             var playWrap = UI.Node("playWrap", col);
             UI.Place(playWrap, new Vector2(0.5f, 0), new Vector2(0, 118), new Vector2(262, 98), new Vector2(0.5f, 0));
             // U-131c batch 1: Home PLAY CTA breathing + press spring + diagonal sheen + instant non-blocking scene transition!
-            playWrap.gameObject.AddComponent<UIBreathe>();
+            var playBreathe = playWrap.gameObject.AddComponent<UIBreathe>();
 
             var playBtn = UI.Btn("play", playWrap, "ui-btn-play-green", null, 0, () => { Services.Haptics.Play("play_tap"); Motion.FlashTransition(); App.I.PlayLevel(Save.D.level); });   // U-109 / U-131c
             playImg = playBtn.targetGraphic as UnityEngine.UI.Image;
             UI.Place((RectTransform)playBtn.transform, new Vector2(0.5f, 0), Vector2.zero, new Vector2(256, 80), new Vector2(0.5f, 0));
-            UISheenSweep.Attach(playBtn.transform, 8f, 46f, 200f);
+            var playSheen = UISheenSweep.Attach(playBtn.transform, 8f, 46f, 200f);
 
             playLevelTxt = UI.Txt("lvl", playBtn.transform, "Level 1", 34, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#135E24"), 3.8f);
             playLevelTxt.font = UI.bodyBold;
@@ -965,15 +965,25 @@ namespace CityBlast
                     if (showChip && offerChipTimerTxt != null) offerChipTimerTxt.text = FormatCountdown(liveOfferSecs);
                 }
                 var li = App.I.Info(Save.D.level);
-                bool isBoss = li != null && li.boss;
-                bool isHard = li != null && li.hard && !isBoss;
-                playLevelTxt.text = PastLast ? "More Soon" : "Level " + n;   // U-228(6) / U-227 C7: no "Level 40" of a 39-level build
-                playTabTxt.text = isBoss ? "Boss" : isHard ? "Hard" : "Play";
-                playTabTxt.color = isBoss ? C.BossOl : isHard ? C.HardOl : C.Hex("#5E3104");
-                playImg.sprite = UI.S(isBoss ? "btn-boss" : isHard ? "btn-hard" : "ui-btn-play-green");
+                bool past = PastLast;
+                bool isBoss = !past && li != null && li.boss;
+                bool isHard = !past && li != null && li.hard && !isBoss;
+                playLevelTxt.text = past ? "New Levels Soon" : "Level " + n;   // U-249(1): calm blue status pill past last level
+                playLevelTxt.fontSize = past ? 23 : 34;
+                UI.Stretch(playLevelTxt.rectTransform, past ? 16f : 18f, past ? 10f : 12f, past ? 16f : 18f, past ? 10f : 8f);
+                playTab.gameObject.SetActive(!past);
+                if (!past)
+                {
+                    playTabTxt.text = isBoss ? "Boss" : isHard ? "Hard" : "Play";
+                    playTabTxt.color = isBoss ? C.BossOl : isHard ? C.HardOl : C.Hex("#5E3104");
+                }
+                playImg.sprite = UI.S(past ? "ui-pill-area" : isBoss ? "btn-boss" : isHard ? "btn-hard" : "ui-btn-play-green");
+                UI.FitSlice(playImg);
+                if (playBreathe != null) { playBreathe.enabled = !past; if (past) playWrap.localScale = Vector3.one; }
+                if (playSheen != null) playSheen.gameObject.SetActive(!past);
                 if (playOutline != null)
                 {
-                    playOutline.outlineColor = isBoss ? C.BossOl : isHard ? C.HardOl : C.Hex("#135E24");
+                    playOutline.outlineColor = past ? C.Hex("#122D5B") : isBoss ? C.BossOl : isHard ? C.HardOl : C.Hex("#135E24");
                     playLevelTxt.SetVerticesDirty();
                 }
                 if (playRewPill != null)
@@ -1643,20 +1653,20 @@ namespace CityBlast
             int startIdx = Mathf.Clamp(defaultStart + mapChapterOffset, 0, maxStart);
             int endIdx = Mathf.Min(totalLv - 1, startIdx + windowSize - 1);
 
-            // Exact S-curve asphalt road centerline coordinates on map-coastal-bg (y in [0.29..0.835], clear of Header & Bottom CTA even when slot 0 is current!)
+            // S-curve asphalt road centerline coordinates inside the safe nodesLayer (U-249(4): bottom margin 188 pt clears CTA top 180 pt on every aspect ratio)
             Vector2[] roadPts =
             {
-                new Vector2(-0.18f, 0.290f), // 0: Lower-left beach road (node + label cleanly above LEVEL button!)
-                new Vector2( 0.21f, 0.365f), // 1: Lower-right bend near Red Barn
-                new Vector2(-0.19f, 0.455f), // 2: Mid-left bend by Windmills
-                new Vector2( 0.16f, 0.545f), // 3: Center-right Stone Bridge & Lighthouse curve
+                new Vector2(-0.18f, 0.135f), // 0: Lower-left beach road (node + label cleanly above CTA button!)
+                new Vector2( 0.21f, 0.250f), // 1: Lower-right bend near Red Barn
+                new Vector2(-0.19f, 0.380f), // 2: Mid-left bend by Windmills
+                new Vector2( 0.16f, 0.510f), // 3: Center-right Stone Bridge & Lighthouse curve
                 new Vector2(-0.22f, 0.640f), // 4: Upper-left S-curve
-                new Vector2( 0.23f, 0.740f), // 5: Upper-right coastal cliff curve
-                new Vector2(-0.04f, 0.835f), // 6: Top-center harbor avenue (cleanly below CITY MAP ribbon!)
+                new Vector2( 0.23f, 0.770f), // 5: Upper-right coastal cliff curve
+                new Vector2(-0.04f, 0.900f), // 6: Top-center harbor avenue (cleanly below CITY MAP ribbon!)
             };
 
             var nodesLayer = UI.Node("nodes", col);
-            UI.Stretch(nodesLayer);
+            UI.Stretch(nodesLayer, 0f, 188f, 0f, 92f);
 
             for (int slot = 0; slot <= endIdx - startIdx && slot < roadPts.Length; slot++)
             {
@@ -1793,19 +1803,23 @@ namespace CityBlast
             // ---------------- FLOATING BOTTOM CTA: Optically centered [Play ▶] + "LEVEL N" floating cleanly above 3-Tab Dock! ----------------
             // same target as Home's PLAY: past the last level App.PlayLevel shows "More levels soon" (PORT-NOTES D1)
             int nx = Mathf.Max(0, Save.D.level);
+            bool mapPast = PastLast;
             var nxInfo = App.I.Info(nx);
-            bool nxBoss = nxInfo != null && nxInfo.boss;
-            bool nxHard = nxInfo != null && nxInfo.hard && !nxBoss;
-            var play = UI.Btn("play", col, nxBoss ? "btn-boss" : nxHard ? "btn-hard" : "ui-btn-play-green", null, 0, () => App.I.PlayLevel(nx));
+            bool nxBoss = !mapPast && nxInfo != null && nxInfo.boss;
+            bool nxHard = !mapPast && nxInfo != null && nxInfo.hard && !nxBoss;
+            var play = UI.Btn("play", col, mapPast ? "ui-pill-area" : nxBoss ? "btn-boss" : nxHard ? "btn-hard" : "ui-btn-play-green", null, 0, () => App.I.PlayLevel(nx));
             UI.Place((RectTransform)play.transform, new Vector2(0.5f, 0), new Vector2(0, 106), new Vector2(246, 74), new Vector2(0.5f, 0));
-            var ph2 = UI.Node("h", play.transform); UI.Stretch(ph2, 18f, 12f, 18f, 8f);
+            var ph2 = UI.Node("h", play.transform); UI.Stretch(ph2, 16f, mapPast ? 10f : 12f, 16f, mapPast ? 10f : 8f);
             var pl2 = ph2.gameObject.AddComponent<HorizontalLayoutGroup>();
             pl2.spacing = 8f; pl2.childAlignment = TextAnchor.MiddleCenter;
             pl2.childControlWidth = true; pl2.childControlHeight = false; pl2.childForceExpandWidth = false; pl2.childForceExpandHeight = false;
-            var pTri = UI.Img("tri", ph2, "ui-ic-white-playtri"); pTri.type = UnityEngine.UI.Image.Type.Simple; pTri.preserveAspect = true; pTri.raycastTarget = false;
-            var pTriLe = pTri.gameObject.AddComponent<LayoutElement>(); pTriLe.preferredWidth = 22f; pTriLe.preferredHeight = 24f;
-            var playT = UI.Txt("t", ph2, PastLast ? "More Soon" : "Level " + (nx + 1), 30, Color.white, true, TextAnchor.MiddleCenter,
-                nxBoss ? C.BossOl : nxHard ? C.HardOl : C.Hex("#135E24"), 3.6f);
+            if (!mapPast)
+            {
+                var pTri = UI.Img("tri", ph2, "ui-ic-white-playtri"); pTri.type = UnityEngine.UI.Image.Type.Simple; pTri.preserveAspect = true; pTri.raycastTarget = false;
+                var pTriLe = pTri.gameObject.AddComponent<LayoutElement>(); pTriLe.preferredWidth = 22f; pTriLe.preferredHeight = 24f;
+            }
+            var playT = UI.Txt("t", ph2, mapPast ? "New Levels Soon" : "Level " + (nx + 1), mapPast ? 22 : 30, Color.white, true, TextAnchor.MiddleCenter,
+                mapPast ? C.Hex("#122D5B") : nxBoss ? C.BossOl : nxHard ? C.HardOl : C.Hex("#135E24"), mapPast ? 3.2f : 3.6f);
             playT.font = UI.bodyBold;
             playT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             playT.rectTransform.sizeDelta = new Vector2(140, 40);

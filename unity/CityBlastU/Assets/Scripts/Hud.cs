@@ -23,7 +23,7 @@ namespace CityBlast
         RectTransform col;
         UnityEngine.UI.Text tntN, meterPct, coinN, tipT, captionT, boostCaptionT, targetTxt, placeHintT;
         CanvasGroup boostCaptionCg;
-        Coroutine boostCaptionCo;
+        Coroutine boostCaptionCo, captionCo;
         UnityEngine.UI.Text activeBoostPop;
         int activeBoostPopTotal;
         Coroutine activeBoostPopCo;
@@ -1487,15 +1487,24 @@ namespace CityBlast
             if (IsBoosterCaption(s))
             {
                 if (boostCaptionT == null) return;
+                // U-249(2): only one center callout visible at a time
+                if (captionCo != null) { UI.Stop(captionCo); captionCo = null; }
+                if (captionT != null) { captionT.text = ""; captionT.transform.localScale = Vector3.one; captionT.transform.localRotation = Quaternion.identity; }
                 if (boostCaptionCo != null) { UI.Stop(boostCaptionCo); boostCaptionCo = null; }
                 boostCaptionCo = UI.Run(BoostCaptionRun(s, meterTargetPct));
                 return;
             }
-            if (captionT != null) UI.Run(CaptionRun(s));
+            // U-249(2): while a booster callout ("STRIKE!"/"SMASH!"/"CLANG!") is active, do not draw "TIMBER!" over it (slow-mo & voice stay untouched)
+            if (boostCaptionCo != null) return;
+            if (captionT != null)
+            {
+                if (captionCo != null) { UI.Stop(captionCo); captionCo = null; }
+                captionCo = UI.Run(CaptionRun(s));
+            }
         }
 
-        // U-171(3) / U-201 / U-227 (UX v13 #2): Scale booster callout ("SMASH!" / "STRIKE!" / "CLANG!") size & intensity by actual % dealt
-        // (<5% stays compact & restrained; 5-14% medium; >=15% full vivid gold hero callout)
+        // U-171(3) / U-201 / U-227 / U-249(3): Scale booster callout ("SMASH!" / "STRIKE!" / "CLANG!") size & intensity by actual % dealt,
+        // and fade Text.color.a directly through CartoonOutline's overlap-compensated alpha so face & outline fade together without a dark silhouette
         IEnumerator BoostCaptionRun(string s, float basePct)
         {
             var ct = boostCaptionT;
@@ -1512,12 +1521,11 @@ namespace CityBlast
                 peakGain = Mathf.Max(0f, (live - basePct) * 100f);
             }
             float curScale = (isClang || peakGain < 5f) ? 0.58f : (peakGain < 15f ? 0.86f : 1.10f);
-            float curAlphaPeak = (isClang || peakGain < 5f) ? 0.84f : 1f;
             Color curCol = isClang ? C.Hex("#D8E2EE") : (peakGain < 5f ? C.Hex("#FFE09A") : (peakGain < 15f ? C.Timber : C.Hex("#FFF05A")));
             float curTilt = Save.D.rm ? 0f : ((isClang || peakGain < 5f) ? 0f : (peakGain < 15f ? -1.6f : -2.4f));
 
             ct.text = s; ct.color = curCol;
-            if (boostCaptionCg != null) boostCaptionCg.alpha = curAlphaPeak;
+            if (boostCaptionCg != null) boostCaptionCg.alpha = 1f;
             yield return UI.Tween(0.72f, x =>
             {
                 if (ct == null) return;
@@ -1527,22 +1535,20 @@ namespace CityBlast
                 if (g > peakGain) peakGain = g;
 
                 float tScale = (isClang || peakGain < 5f) ? 0.58f : (peakGain < 15f ? 0.86f : 1.10f);
-                float tAlpha = (isClang || peakGain < 5f) ? 0.84f : 1f;
                 Color tCol = isClang ? C.Hex("#D8E2EE") : (peakGain < 5f ? C.Hex("#FFE09A") : (peakGain < 15f ? C.Timber : C.Hex("#FFF05A")));
                 float tTilt = Save.D.rm ? 0f : ((isClang || peakGain < 5f) ? 0f : (peakGain < 15f ? -1.6f : -2.4f));
 
                 float k = 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime);
                 curScale = Mathf.Lerp(curScale, tScale, k);
-                curAlphaPeak = Mathf.Lerp(curAlphaPeak, tAlpha, k);
                 curCol = Color.Lerp(curCol, tCol, k);
                 curTilt = Mathf.Lerp(curTilt, tTilt, k);
 
                 float p = UI.PopIn(Mathf.Min(1f, x / 0.20f)) * curScale;
                 ct.transform.localScale = Vector3.one * p;
                 ct.transform.localRotation = Quaternion.Euler(0, 0, curTilt * (1f - x));
-                float a = (x < 0.74f ? 1f : Mathf.Clamp01(1f - (x - 0.74f) / 0.26f)) * curAlphaPeak;
-                ct.color = boostCaptionCg != null ? curCol : new Color(curCol.r, curCol.g, curCol.b, a);
-                if (boostCaptionCg != null) boostCaptionCg.alpha = a;
+                float a = x < 0.74f ? 1f : Mathf.Clamp01(1f - (x - 0.74f) / 0.26f);
+                ct.color = new Color(curCol.r, curCol.g, curCol.b, a);
+                if (boostCaptionCg != null) boostCaptionCg.alpha = 1f;
             });
             if (ct != null) { ct.text = ""; ct.transform.localScale = Vector3.one; ct.transform.localRotation = Quaternion.identity; }
             if (boostCaptionCg != null) boostCaptionCg.alpha = 1f;
@@ -1551,7 +1557,7 @@ namespace CityBlast
         IEnumerator CaptionRun(string s)
         {
             var ct = captionT;
-            if (ct == null) yield break;
+            if (ct == null) { captionCo = null; yield break; }
             ct.text = s; ct.color = C.Timber;
             yield return UI.Tween(0.95f, x =>
             {
@@ -1559,9 +1565,10 @@ namespace CityBlast
                 float p = UI.PopIn(Mathf.Min(1f, x / 0.46f));
                 ct.transform.localScale = Vector3.one * p;
                 ct.transform.localRotation = Quaternion.Euler(0, 0, Save.D.rm ? 0f : -2.6f * (1f - x));
-                ct.color = new Color(C.Timber.r, C.Timber.g, C.Timber.b, x < 0.72f ? 1f : 1f - (x - 0.72f) / 0.28f);
+                ct.color = new Color(C.Timber.r, C.Timber.g, C.Timber.b, x < 0.72f ? 1f : Mathf.Clamp01(1f - (x - 0.72f) / 0.28f));
             });
             if (ct != null) { ct.text = ""; ct.transform.localRotation = Quaternion.identity; }
+            captionCo = null;
         }
 
         void Update()
@@ -1694,6 +1701,9 @@ namespace CityBlast
         public void ClearFx()
         {
             if (boostCaptionCo != null) { UI.Stop(boostCaptionCo); boostCaptionCo = null; }
+            if (captionCo != null) { UI.Stop(captionCo); captionCo = null; }
+            if (boostCaptionT != null) boostCaptionT.text = "";
+            if (captionT != null) captionT.text = "";
             if (activeBoostPopCo != null) { UI.Stop(activeBoostPopCo); activeBoostPopCo = null; }
             activeBoostPop = null; activeBoostPopTotal = 0;
             for (int i = 0; i < fxCoros.Count; i++) UI.Stop(fxCoros[i]);

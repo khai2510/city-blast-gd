@@ -979,21 +979,22 @@ namespace CityBlast
             if (outVerts.Capacity < total) outVerts.Capacity = total;
 
             Color32 col32 = outlineColor;
+            float layerCount = Mathf.Max(1f, dirs.Length * 0.75f);
             if (shSteps == 2)
             {
                 Color32 shFar = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.55f));
                 Color32 shMid = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.85f));
-                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop, shFar);
-                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop * 0.5f, shMid);
+                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop, shFar, layerCount);
+                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop * 0.5f, shMid, layerCount);
             }
             else if (shSteps == 1)
             {
                 Color32 sh = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.65f));
-                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop, sh);
+                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop, sh, layerCount);
             }
             for (int d = 0; d < dirs.Length; d++)
             {
-                AppendOffset(outVerts, baseCount, dirs[d].x * thickness, dirs[d].y * thickness, col32);
+                AppendOffset(outVerts, baseCount, dirs[d].x * thickness, dirs[d].y * thickness, col32, layerCount);
             }
             // Original text on top
             for (int i = 0; i < baseCount; i++) outVerts.Add(verts[i]);
@@ -1002,7 +1003,7 @@ namespace CityBlast
             vh.AddUIVertexTriangleStream(outVerts);
         }
 
-        void AppendOffset(List<UIVertex> dst, int count, float dx, float dy, Color32 col)
+        void AppendOffset(List<UIVertex> dst, int count, float dx, float dy, Color32 col, float layerCount)
         {
             for (int i = 0; i < count; i++)
             {
@@ -1011,7 +1012,13 @@ namespace CityBlast
                 p.x += dx; p.y += dy;
                 v.position = p;
                 var c = col;
-                c.a = (byte)((c.a * v.color.a) / 255);
+                if (v.color.a < 255)
+                {
+                    // U-249(3): compensate for stacked outline passes so fading outlined text never turns into a dark silhouette
+                    float fa = v.color.a * (1f / 255f);
+                    float perLayer = fa <= 0.001f ? 0f : (1f - Mathf.Pow(1f - fa * fa, 1f / layerCount));
+                    c.a = (byte)Mathf.RoundToInt(c.a * perLayer);
+                }
                 v.color = c;
                 dst.Add(v);
             }
