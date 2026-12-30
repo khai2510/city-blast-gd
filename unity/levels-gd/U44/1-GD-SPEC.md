@@ -68,3 +68,9 @@ Khối lượng ước (chưa đo): T ≈ 60–65 %, A ≈ 35–40 %. Chỉ T đ
 | 6 | `m6gate` / perf | exit 0; ≤ 450 khối; `m6phys 44:S` OK(tipped) 6/6 |
 | 7 | màn cuối build | hết L43 → L44, hết L44 → "More levels soon" (nếu L44 là màn cuối của build) |
 Lệch dải: sửa kết cấu (cao A, khe, `nx`, `pierTnt`) trước, không bớt bom (luật 19/12). Console 0 lỗi; ảnh `mac-shots/`, dòng `runs.csv`.
+
+## 8. Build 30/12 21:1x (U-236, sau L43 PASS `cg-good-20261230-204949-65261-7825`)
+- Xuất nguyên bản web (không đổi `levels.js` ngoài chú thích) → `Resources/Levels/L44.json`. Web `check.js 44` exit 0: đứng yên 0, lời giải 21.5 → 97.1 %, 1 đợt sai 12 TNT 19.7 %.
+- Unity: `m6phys 44:S:T` **6/6 OK(tipped)** (footSlideAt10 ≤ 0.41, lean10 +0.17..0.18, shove `T w 0.29`). `44:S:A` (dãy nhà thấp 25 m, chỉ tham khảo): 2 "SLIDE" + 1 WRONGSIDE là ảo thước đo — cắt đầu +x làm khối chân ở đầu đó chết, tâm chân (chỉ tính khối sống) lùi −x 3–8 m trong khi `dxAll` −0.75..+0.06, maxTilt 6° (dãy nhà đứng yên). S là bài cho tháp; cổng L40–43 cũng đo toà nặng nhất.
+- Đứng yên 10 s 223/223 bond; lời giải 2 đợt **10/10 WIN** TB ~98 % (2/10 tháp đổ luôn ở đợt 1); 7 TNT một đợt 100 %; người giả lập (đợt 1 ngẫu nhiên 6–12 TNT tầng thấp, rồi nhắm chân tháp hoặc tiếp ngẫu nhiên) 5/5 WIN 99.5–100 %. Chỉ ngẫu nhiên đợt 1: ~25 % (tháp còn nguyên — đúng bài "dẹp mặt tiền rồi nổ tiếp").
+- Khung Plan 1080×1920: x 0.282–0.661, y 0.209–0.869. `m6gate` exit 0 (L44 lệch 0.52, không ⚠). Ảnh `mac-shots/u236-L44/`.
