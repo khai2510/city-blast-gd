@@ -3312,3 +3312,9 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-080435-1292-25551` — đã gộp (`git merge`, mang U-249 UI về).
 - U-236: NEEDS_REVIEW vẫn chưa có quyết định cho L43 (01:xx) và L46 (04:3x) → chưa xuất JSON L43–L49. Việc Claude khác vẫn đóng băng theo M7.
 - **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (233): không có việc chuẩn bị được
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-080435-1292-25551`, đã gộp từ trước (HEAD chứa tag, không cần merge).
+- U-236: NEEDS_REVIEW vẫn chưa có quyết định cho L43 (01:xx) và L46 (04:3x), nên chưa xuất JSON L43–L49. Các việc Claude khác vẫn đóng băng theo M7 (U-247 proposed, chờ Khai).
+- Ghi chú: relay ghi MCP CityBlastU rớt nhiều lần 09:02–10:44 (NEEDS_REVIEW). Đầu lượt build cần kiểm MCP đã nối lại chưa.
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
