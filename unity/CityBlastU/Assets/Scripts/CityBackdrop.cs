@@ -5563,17 +5563,17 @@ namespace CityBlast
                         }
                         else if (k == "concrete")
                         {
-                            // Gunmetal steel corner piers & cool concrete lobby trim + deep slate WindowGlass shopfront behind the red fuel tanks
-                            skin = GetSkinMat("tx-steel", Hex32(0x4E, 0x5B, 0x6A), 0.80f, 0.66f, 0.18f);
+                            // Medium gunmetal steel corner piers & cool concrete lobby trim + crystal-clear translucent showroom glass revealing the 11 red fuel tanks inside
+                            skin = GetSkinMat("tx-steel", Hex32(0x5E, 0x6D, 0x7C), 0.80f, 0.78f, 0.18f);
                             if (m.go != null)
                                 RetintFuelYardGround(m.go, m.mr);
                         }
                         else if (k == "a1mdC")
                         {
-                            // Heavy gunmetal steel transfer collar cleanly anchoring the podium to the cool concrete tower shaft
-                            skin = GetSkinMat("tx-steel", Hex32(0x47, 0x55, 0x69), 0.80f, 0.64f, 0.20f);
+                            // Crisp gunmetal steel transfer collar cleanly anchoring the lobby podium to the cool precast tower shaft
+                            skin = GetSkinMat("tx-steel", Hex32(0x56, 0x65, 0x75), 0.80f, 0.78f, 0.20f);
                             if (m.go != null)
-                                RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xDA, 0x83), 0.06f, Hex32(0x47, 0x55, 0x69), 0.64f, 0.20f, "tx-steel", 0.80f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xDA, 0x83), 0.06f, Hex32(0x56, 0x65, 0x75), 0.78f, 0.20f, "tx-steel", 0.80f);
                         }
                     }
 
@@ -5694,11 +5694,11 @@ namespace CityBlast
                         else if (isFuelYard)
                         {
                             if (k == "g7uPtCore" && bid == "T1")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L43_T1", style = 1, winScale = 0.96f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x38, 0x50, 0x68), ledgeCol = Hex32(0xD4, 0xDA, 0xE0), accentCol = Hex32(0x47, 0x55, 0x69) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L43_T1", style = 1, winScale = 0.96f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x50, 0x74, 0x92), ledgeCol = Hex32(0xD8, 0xDF, 0xE6), accentCol = Hex32(0x64, 0x74, 0x85) };
                             else if (k == "g7uPtCore" && bid == "T2")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L43_T2", style = 1, winScale = 0.96f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x2E, 0x47, 0x5C), ledgeCol = Hex32(0xDC, 0xE3, 0xEA), accentCol = Hex32(0x47, 0x55, 0x69) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L43_T2", style = 1, winScale = 0.96f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x46, 0x6A, 0x88), ledgeCol = Hex32(0xE0, 0xE7, 0xEE), accentCol = Hex32(0x64, 0x74, 0x85) };
                             else if (k == "a1mdC" || k == "concrete")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L43_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2E, 0x47, 0x5C), ledgeCol = Hex32(0xC8, 0xD1, 0xDA), accentCol = Hex32(0x47, 0x55, 0x69) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L43_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x46, 0x6A, 0x88), ledgeCol = Hex32(0xC8, 0xD1, 0xDA), accentCol = Hex32(0x5E, 0x6D, 0x7C) };
                         }
                     }
                 }
@@ -5862,6 +5862,7 @@ namespace CityBlast
                 {
                     var kr = mrs[r];
                     if (kr == null || kr == m.mr || !kr.enabled || kr.sharedMaterial == null) continue;
+                    if (kr.sharedMaterial.renderQueue >= 2900 || kr.sharedMaterial.color.a < 0.95f) continue;
                     string n = kr.gameObject.name;
                     if (n != "kd box" && n != "kd cyl" && n != "kd ibox") continue;
 
@@ -6500,19 +6501,21 @@ namespace CityBlast
             syncedDecorVis.Add(new SyncedDecorVis { host = m.mr, detail = root });
         }
 
-        // U-237: L43 Fuel Yard (U43/2-ART.md PA1) — cool industrial precast concrete + gunmetal steel corner frames/spandrels + safety-yellow catwalks + distinct T1 louver penthouse vs T2 twin silver roof tanks (0 colliders)
+        // U-237: L43 Fuel Yard (U43/2-ART.md PA1) — cool industrial precast concrete + gunmetal steel corner frames/spandrels + bright safety-yellow catwalks + distinct T1 louver penthouse vs T2 twin silver roof tanks (0 colliders)
         void RetintFuelYardCore(Member m, string bid)
         {
             bool isT1 = bid == "T1";
-            var matConcreteShaft = GetSkinMat("tx-concrete", isT1 ? Hex32(0xD4, 0xDA, 0xE0) : Hex32(0xDC, 0xE3, 0xEA), 0.92f, 0.72f, 0.04f);
-            var matConcreteLedge = GetSkinMat("tx-concrete", isT1 ? Hex32(0xC6, 0xCF, 0xD8) : Hex32(0xCE, 0xD7, 0xE0), 0.92f, 0.70f, 0.04f);
-            var matCornerSteel = GetSkinMat("tx-steel", Hex32(0x47, 0x55, 0x69), 0.80f, 0.62f, 0.22f);
-            var matBeltSteel = GetSkinMat("tx-steel", Hex32(0x55, 0x62, 0x70), 0.82f, 0.66f, 0.18f);
-            var matClampSilver = GetSkinMat("tx-steel", Hex32(0x94, 0xA3, 0xB8), 0.80f, 0.70f, 0.24f);
-            var matSafetyYellow = GetSkinMat("tx-steel", Hex32(0xE5, 0xB2, 0x3A), 0.25f, 0.76f, 0.22f);
-            var matRoofSlab = GetSkinMat("tx-concrete", Hex32(0xB8, 0xC2, 0xCC), 0.92f, 0.70f, 0.04f);
-            var matRoofPlinth = GetSkinMat("tx-concrete", Hex32(0x74, 0x80, 0x8E), 0.90f, 0.66f, 0.06f);
-            var matWindowGlass = GetSkinMat(null, isT1 ? Hex32(0x38, 0x50, 0x68) : Hex32(0x2E, 0x47, 0x5C), 0f, -1f, 0.24f);
+            var matConcreteShaft = GetSkinMat("tx-concrete", isT1 ? Hex32(0xD8, 0xDF, 0xE6) : Hex32(0xE0, 0xE7, 0xEE), 0.92f, 0.84f, 0.04f);
+            var matConcreteLedge = GetSkinMat("tx-concrete", isT1 ? Hex32(0xC8, 0xD1, 0xDA) : Hex32(0xD2, 0xDB, 0xE4), 0.92f, 0.82f, 0.04f);
+            var matCornerSteel = GetSkinMat("tx-steel", Hex32(0x58, 0x67, 0x76), 0.80f, 0.78f, 0.22f);
+            var matBeltSteel = GetSkinMat("tx-steel", Hex32(0x7C, 0x8A, 0x98), 0.82f, 0.80f, 0.16f);
+            var matPipeSteel = GetSkinMat("tx-steel", Hex32(0x6D, 0x7C, 0x8C), 0.80f, 0.78f, 0.22f);
+            var matDeckSteel = GetSkinMat("tx-steel", Hex32(0x5C, 0x6B, 0x7A), 0.80f, 0.76f, 0.18f);
+            var matClampSilver = GetSkinMat("tx-steel", Hex32(0xB0, 0xBC, 0xC8), 0.80f, 0.82f, 0.24f);
+            var matSafetyYellow = GetSkinMat(null, Hex32(0xFA, 0xC8, 0x36), 0f, 0.92f, 0.22f);
+            var matRoofSlab = GetSkinMat("tx-concrete", Hex32(0xC4, 0xCE, 0xD8), 0.92f, 0.80f, 0.04f);
+            var matRoofPlinth = GetSkinMat("tx-concrete", Hex32(0x82, 0x8E, 0x9C), 0.90f, 0.76f, 0.06f);
+            var matWindowGlass = GetWindowGlassMat(isT1 ? Hex32(0x58, 0x82, 0xA4) : Hex32(0x4E, 0x76, 0x98), true, true);
 
             var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
             for (int i = 0; i < mrs.Length; i++)
@@ -6527,7 +6530,8 @@ namespace CityBlast
                 if (ColorDiff(c, Hex32(0x90, 0x9C, 0xAC)) <= 0.04f)
                 {
                     bool isTallBay = n == "kd box" && ls.y > 4.0f && Mathf.Min(ls.x, ls.z) <= 0.12f;
-                    r.sharedMaterial = isTallBay ? matWindowGlass : matCornerSteel;
+                    bool isPipe = n == "kd icyl";
+                    r.sharedMaterial = isTallBay ? matWindowGlass : (isPipe ? matPipeSteel : matDeckSteel);
                 }
                 else if (ColorDiff(c, Hex32(0xE5, 0xE6, 0xE7)) <= 0.04f)
                 {
@@ -6545,7 +6549,7 @@ namespace CityBlast
                 }
                 else if (ColorDiff(c, Hex32(0xF3, 0xDA, 0x83)) <= 0.05f)
                 {
-                    // Replace repetitive pale-yellow floor bands w/ crisp gunmetal steel spandrels so safety-yellow catwalks pop cleanly
+                    // Clean medium architectural steel-concrete floor spandrels so safety-yellow catwalks pop cleanly without dark zebra banding
                     r.sharedMaterial = matBeltSteel;
                 }
                 else if (ColorDiff(c, Hex32(0xFB, 0xCE, 0x3B)) <= 0.05f)
@@ -6575,7 +6579,7 @@ namespace CityBlast
                     }
                     else
                     {
-                        r.sharedMaterial = matBeltSteel;
+                        r.sharedMaterial = matCornerSteel;
                     }
                 }
                 else if (ColorDiff(c, Hex32(0xDF, 0xDD, 0xD7)) <= 0.04f)
@@ -6592,12 +6596,27 @@ namespace CityBlast
             }
         }
 
+        Material GetClearShopGlassMat()
+        {
+            const string key = "shop_clear_l43";
+            if (glassMatCache.TryGetValue(key, out var cached) && cached != null) return cached;
+            var sh = Shader.Find("Sprites/Default");
+            var mat = new Material(sh)
+            {
+                mainTexture = Texture2D.whiteTexture,
+                color = new Color(0.62f, 0.85f, 0.98f, 0.20f),
+                renderQueue = 3000
+            };
+            glassMatCache[key] = mat;
+            return mat;
+        }
+
         void RetintFuelYardGround(GameObject blockGo, MeshRenderer mainMr)
         {
-            var matGlass = GetSkinMat(null, Hex32(0x2E, 0x47, 0x5C), 0f, -1f, 0.24f);
-            var matWall = GetSkinMat("tx-concrete", Hex32(0xD4, 0xDA, 0xE0), 0.92f, 0.72f, 0.04f);
-            var matMullion = GetSkinMat("tx-steel", Hex32(0x3E, 0x4B, 0x59), 0.80f, 0.64f, 0.20f);
-            var matTrim = GetSkinMat("tx-steel", Hex32(0x55, 0x62, 0x70), 0.80f, 0.64f, 0.18f);
+            var matShopGlass = GetClearShopGlassMat();
+            var matWall = GetSkinMat("tx-concrete", Hex32(0xD6, 0xDC, 0xE2), 0.92f, 0.84f, 0.04f);
+            var matMullion = GetSkinMat("tx-steel", Hex32(0x4F, 0x5D, 0x6B), 0.80f, 0.76f, 0.20f);
+            var matTrim = GetSkinMat("tx-steel", Hex32(0x64, 0x73, 0x82), 0.80f, 0.78f, 0.18f);
 
             var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
             for (int i = 0; i < mrs.Length; i++)
@@ -6608,7 +6627,12 @@ namespace CityBlast
                 string n = r.gameObject.name;
 
                 if (ColorDiff(c, Hex32(0x90, 0x9C, 0xAC)) <= 0.04f)
-                    r.sharedMaterial = matGlass;
+                {
+                    // Crystal-clear translucent lobby showroom glass so all 11 red fuel tanks inside T1 & T2 pop at 393 px (U-236/U-237)
+                    r.sharedMaterial = matShopGlass;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                }
                 else if (ColorDiff(c, Hex32(0xEB, 0xEE, 0xF1)) <= 0.04f)
                     r.sharedMaterial = n == "kd ibox" ? matMullion : matWall;
                 else if (ColorDiff(c, Hex32(0x9C, 0xA7, 0xB1)) <= 0.04f)
@@ -6624,10 +6648,10 @@ namespace CityBlast
             rt.SetParent(m.go.transform, false);
             rt.localPosition = localPos;
 
-            var matBody = GetSkinMat("tx-steel", Hex32(0x47, 0x55, 0x69), 0.80f, 0.64f, 0.22f);
-            var matLouver = GetSkinMat("tx-steel", Hex32(0x28, 0x34, 0x42), 0.84f, 0.56f, 0.16f);
-            var matCap = GetSkinMat("tx-steel", Hex32(0x94, 0xA3, 0xB8), 0.80f, 0.72f, 0.26f);
-            var matYellow = GetSkinMat("tx-steel", Hex32(0xE5, 0xB2, 0x3A), 0.25f, 0.76f, 0.22f);
+            var matBody = GetSkinMat("tx-steel", Hex32(0x58, 0x67, 0x76), 0.80f, 0.78f, 0.22f);
+            var matLouver = GetSkinMat("tx-steel", Hex32(0x36, 0x44, 0x54), 0.84f, 0.66f, 0.16f);
+            var matCap = GetSkinMat("tx-steel", Hex32(0xAE, 0xBA, 0xC6), 0.80f, 0.82f, 0.26f);
+            var matYellow = GetSkinMat(null, Hex32(0xFA, 0xC8, 0x36), 0f, 0.92f, 0.22f);
 
             // Boxy industrial louver penthouse strictly within the replaced kd cyl footprint & height (0 colliders)
             AddRoofBox(rt, "housing", new Vector3(0f, 0.05f, 0f), new Vector3(4.30f, 1.80f, 6.20f), matBody, true);
@@ -6649,10 +6673,10 @@ namespace CityBlast
             rt.SetParent(m.go.transform, false);
             rt.localPosition = localPos;
 
-            var matTank = GetSkinMat("tx-steel", Hex32(0xA6, 0xB2, 0xBE), 0.78f, 0.74f, 0.28f);
-            var matCradle = GetSkinMat("tx-steel", Hex32(0x47, 0x55, 0x69), 0.80f, 0.62f, 0.22f);
-            var matYellow = GetSkinMat("tx-steel", Hex32(0xE5, 0xB2, 0x3A), 0.25f, 0.76f, 0.22f);
-            var matDark = GetSkinMat("tx-steel", Hex32(0x33, 0x41, 0x55), 0.82f, 0.60f, 0.20f);
+            var matTank = GetSkinMat("tx-steel", Hex32(0xBC, 0xC8, 0xD4), 0.78f, 0.84f, 0.28f);
+            var matCradle = GetSkinMat("tx-steel", Hex32(0x58, 0x67, 0x76), 0.80f, 0.78f, 0.22f);
+            var matYellow = GetSkinMat(null, Hex32(0xFA, 0xC8, 0x36), 0f, 0.92f, 0.22f);
+            var matDark = GetSkinMat("tx-steel", Hex32(0x42, 0x51, 0x62), 0.82f, 0.72f, 0.20f);
 
             // Twin brushed-silver horizontal fuel tanks w/ safety-yellow hazard bands & steel cradles (strictly inside replaced kd cyl bounds, 0 colliders)
             float[] xs = { -1.32f, 1.32f };
@@ -6680,11 +6704,11 @@ namespace CityBlast
             // T2 base is anchor=true at Unity (+2.5, -0.25, +2.0); apron spans x_world [+7.7..+15.9], z_world [-2.4..+6.4] -> max corner r=17.14 m < 19 m pad, 0 colliders, ignored by CameraRig framing
             rt.localPosition = new Vector3(9.30f, 0.32f, 0f);
 
-            var matApron = GetSkinMat("tx-concrete", Hex32(0xC8, 0xD1, 0xDA), 0.92f, 0.72f, 0.04f);
-            var matJoint = GetSkinMat("tx-concrete", Hex32(0x8E, 0x99, 0xA6), 0.92f, 0.68f, 0.04f);
-            var matYellow = GetSkinMat("tx-steel", Hex32(0xE5, 0xB2, 0x3A), 0.25f, 0.76f, 0.18f);
-            var matDark = GetSkinMat("tx-steel", Hex32(0x3B, 0x47, 0x54), 0.82f, 0.62f, 0.18f);
-            var matPipe = GetSkinMat("tx-steel", Hex32(0x64, 0x74, 0x8B), 0.80f, 0.66f, 0.24f);
+            var matApron = GetSkinMat("tx-concrete", Hex32(0xCE, 0xD6, 0xDF), 0.92f, 0.80f, 0.04f);
+            var matJoint = GetSkinMat("tx-concrete", Hex32(0x96, 0xA1, 0xAE), 0.92f, 0.74f, 0.04f);
+            var matYellow = GetSkinMat(null, Hex32(0xFA, 0xC8, 0x36), 0f, 0.90f, 0.16f);
+            var matDark = GetSkinMat("tx-steel", Hex32(0x4A, 0x56, 0x64), 0.82f, 0.70f, 0.18f);
+            var matPipe = GetSkinMat("tx-steel", Hex32(0x6E, 0x7E, 0x90), 0.80f, 0.78f, 0.24f);
 
             AddRoofBox(rt, "slab", Vector3.zero, new Vector3(8.20f, 0.14f, 8.80f), matApron, false);
             AddRoofBox(rt, "joint_x", new Vector3(0f, 0.075f, 0f), new Vector3(8.00f, 0.02f, 0.08f), matJoint, false);

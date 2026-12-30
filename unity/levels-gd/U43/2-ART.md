@@ -79,4 +79,4 @@ Tuân thủ **khế ước màu `STYLE-GUIDE §0`** (**0 gạch đỏ / cam** qu
 | Chi tiết đặc trưng (≥ 3) | **5/5** | Khung thép góc + ban công viền vàng mỗi 3 tầng + ống đứng/mái louver trên `T1`; 2 bồn trụ mái đai vàng trên `T2`; sảnh kính trệt lộ thùng; bãi hạ cánh vạch vàng + ống thấp |
 | Tỷ lệ & đồ sộ theo chiều cao | **5/5** | Tháp `62 m` chuẩn Khu 5, chênh gần gấp đôi `T2` (`36 m`) tạo cảm giác đổ đè dài ra tận cuối bãi khi `T2` đã dọn đường |
 | Không phải đồ chơi / hộp xếp | **5/5** | Ngôn ngữ nhà máy năng lượng & trạm bồn đô thị hiện đại mạch lạc, tuân tuyệt đối `U-211` (`0` cột trần), `0` tên thật/logo, `0` gạch đỏ cạnh thùng |
-| Ảnh game khớp bản vẽ | *Chờ U-236* | Chấm sau khi Claude dựng, kiểm & chốt `L43.json` trên Unity |
+| Ảnh game khớp bản vẽ | **5/5** | **Đạt P4 (`U-237`, `25/25` tổng, `mac-shots/u237-L43/`):** sảnh kính tầng trệt trong suốt lộ rõ 11 thùng đỏ `#FF3B30` ngay góc mở `q0`, thân bê tông lạnh + 4 trụ thép góc + 4 tầng catwalk vàng sáng, mái louver `T1` vs 2 bồn trụ bạc đai vàng `T2`, bãi hạ cánh `+X` vạch vàng–than (`0` collider), lõi vỡ bê tông xám sạch hết hộp be |
