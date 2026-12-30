@@ -68,6 +68,7 @@ namespace CityBlast
         readonly List<UnityEngine.UI.Image> keepTagBg = new List<UnityEngine.UI.Image>();
         readonly List<UnityEngine.UI.Image> keepTagCore = new List<UnityEngine.UI.Image>();   // U-183(1)
         readonly List<UnityEngine.UI.Image> keepTagIc = new List<UnityEngine.UI.Image>();
+        readonly List<CanvasGroup> keepTagCg = new List<CanvasGroup>();   // U-267(b)
         readonly List<int> keepTagPct = new List<int>();   // U-183(1)
         readonly List<Vector3> keepRoofWorlds = new List<Vector3>(4);   // U-183(1)
         CityBackdrop cityBackdrop;
@@ -238,14 +239,24 @@ namespace CityBlast
             notch.anchorMin = notch.anchorMax = new Vector2(targetPct, 0.5f);
             notch.sizeDelta = new Vector2(9, 32);
 
-            var tTag = UI.Img("targetTag", notch, "ui-pill-dark-trans");
-            tTag.raycastTarget = false;
-            // U-227 (UX v13 #1): Show explicit "Goal 85%" right on level entry so first-time players see the win target before losing (cleanly inside meter right edge & 8 pt clear of keepR/tip)
-            UI.Place(tTag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -3), new Vector2(68, 18), new Vector2(0.5f, 1));
-            targetTxt = UI.Txt("targetLbl", tTag.transform, "Goal " + Mathf.RoundToInt(targetPct * 100) + "%", 11, C.Hex("#5BFF7A"), true, TextAnchor.MiddleCenter);
+            // U-268(b): Place goal % cleanly inside the progress bar right beside the green tick (0 protrusion below meter over tall L27/L30 towers)
+            var tTag = UI.Node("targetTag", meter);
+            if (targetPct <= 0.87f)
+            {
+                tTag.anchorMin = new Vector2(targetPct, 0f);
+                tTag.anchorMax = new Vector2(1f, 1f);
+                tTag.offsetMin = new Vector2(4f, 1f);
+                tTag.offsetMax = new Vector2(-3f, -1f);
+            }
+            else
+            {
+                UI.Place(tTag, new Vector2(targetPct, 0.5f), new Vector2(-6f, 0f), new Vector2(32f, 22f), new Vector2(1f, 0.5f));
+            }
+            targetTxt = UI.Txt("targetLbl", tTag, Mathf.RoundToInt(targetPct * 100) + "%", 11, C.Hex("#6CFF8A"), true, TextAnchor.MiddleCenter, C.Hex("#09162E"), 1.6f);
             targetTxt.font = UI.bodyBold;
-            targetTxt.resizeTextForBestFit = true; targetTxt.resizeTextMinSize = 9; targetTxt.resizeTextMaxSize = 11;
-            UI.Stretch(targetTxt.rectTransform, 4f, 1f, 4f, 1f);
+            targetTxt.raycastTarget = false;
+            targetTxt.resizeTextForBestFit = true; targetTxt.resizeTextMinSize = 8; targetTxt.resizeTextMaxSize = 11;
+            UI.Stretch(targetTxt.rectTransform, 1f, 1f, 1f, 1f);
 
             meterPct = UI.Txt("pct", meter, "0%", 15, Color.white, true, TextAnchor.MiddleCenter);
             meterPct.font = UI.bodyBold;
@@ -274,11 +285,11 @@ namespace CityBlast
             streakChipT.rectTransform.sizeDelta = new Vector2(18, 22);
             streakChipR.gameObject.SetActive(false);
 
-            // Compact lesson tip pill cleanly below 85% tag (y=-123 gives 8 CSS px gap below 85% bottom y=-115 — U-77a)
+            // Compact lesson tip pill cleanly below meter (y=-104 gives 12 CSS px gap below meter bottom y=-92 — U-268(b))
             var bub = UI.Img("tip", band, "ui-tip-warm");
             bub.raycastTarget = false;
             tip = bub.rectTransform;
-            UI.Place(tip, new Vector2(0.5f, 1), new Vector2(0, -123), new Vector2(286, 38), new Vector2(0.5f, 1));
+            UI.Place(tip, new Vector2(0.5f, 1), new Vector2(0, -104), new Vector2(286, 38), new Vector2(0.5f, 1));
             tipT = UI.Txt("t", tip, "", 13, C.Hex("#4B2D06"), true, TextAnchor.MiddleCenter);
             tipT.font = UI.bodyBold;
             tipT.resizeTextForBestFit = true; tipT.resizeTextMinSize = 11; tipT.resizeTextMaxSize = 14;
@@ -778,6 +789,7 @@ namespace CityBlast
             bool past = pct >= targetPct;
             meterFillImg.color = past ? C.Hex("#3AE868") : Color.Lerp(C.Hex("#FF6A1A"), C.Hex("#FFC82E"), Mathf.Clamp01(pct / Mathf.Max(0.1f, targetPct)));
             meterPct.text = UI.PctInt(pct) + "%";
+            if (targetTxt != null) targetTxt.color = past ? Color.white : C.Hex("#6CFF8A");
             if (past && !meterWasPast)
             {
                 meterWasPast = true;
@@ -888,7 +900,7 @@ namespace CityBlast
             tntTags.Clear(); tntTagBg.Clear(); tntTagT.Clear(); tntTagN.Clear();
             tntTagRaw.Clear(); tntTagPrevRaw.Clear(); tntTagPlaced.Clear(); tntTagHasPlaced.Clear(); tntTagActive.Clear(); tntTagTouch.Clear();
             tntTouchSeq = 0;
-            keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagCore.Clear(); keepTagIc.Clear(); keepTagPct.Clear(); retLines.Clear();
+            keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagCore.Clear(); keepTagIc.Clear(); keepTagCg.Clear(); keepTagPct.Clear(); retLines.Clear();
             keepTxt = null; keepBadNow = false; retBadNow = false; retShakeT = -1f;
             if (banCo != null) { UI.Stop(banCo); banCo = null; }
 
@@ -1075,8 +1087,10 @@ namespace CityBlast
                 ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
                 UI.Stretch(ic.rectTransform, 4.5f, 4.5f, 4.5f, 4.5f);
                 ic.enabled = false;
+                var cgTag = bg.gameObject.AddComponent<CanvasGroup>();
+                cgTag.blocksRaycasts = false; cgTag.interactable = false;
                 r.gameObject.SetActive(false);
-                keepTags.Add(r); keepTagN.Add(t); keepTagBg.Add(bg); keepTagCore.Add(core); keepTagIc.Add(ic); keepTagPct.Add(0);
+                keepTags.Add(r); keepTagN.Add(t); keepTagBg.Add(bg); keepTagCore.Add(core); keepTagIc.Add(ic); keepTagCg.Add(cgTag); keepTagPct.Add(0);
             }
             keepTagPct[i] = pct;
             var tag = keepTags[i];
@@ -1089,8 +1103,9 @@ namespace CityBlast
             // U-135 / U-183(1): pct <= 0 renders the compact white-rimmed blue shield over the roof during Plan; pct > 0 renders the orange damage % pill
             bool intro = pct <= 0;
             if (keepTagBg[i] != null) keepTagBg[i].color = intro ? Color.white : C.Orange;
-            if (keepTagCore[i] != null) keepTagCore[i].enabled = intro;
+            if (keepTagCore[i] != null) { keepTagCore[i].enabled = intro; if (intro) keepTagCore[i].color = C.Hex("#1E78FF"); }
             tag.sizeDelta = intro ? new Vector2(28f, 28f) : new Vector2(48f, 24f);
+            if (!intro) { tag.localScale = Vector3.one; if (i < keepTagCg.Count && keepTagCg[i] != null) keepTagCg[i].alpha = 1f; }
             if (keepTagIc[i] != null) keepTagIc[i].enabled = intro;
             if (keepTagN[i] != null)
             {
@@ -1673,10 +1688,20 @@ namespace CityBlast
                         if (s.z > 0f)
                         {
                             KeepTag(i, true, new Vector2(s.x, s.y), 0);
-                            if (!rm && i < keepTags.Count && keepTags[i] != null)
+                            if (i < keepTags.Count && keepTags[i] != null)
                             {
-                                float bob = 1.6f * Mathf.Sin(Time.unscaledTime * 2.8f + i * 0.9f);
-                                keepTags[i].anchoredPosition += new Vector2(0f, bob);
+                                // U-267(b): dim shield badge when the blue building is hidden behind a foreground tower so it does not look pasted onto the tower
+                                bool occ = cityBackdrop.IsKeepZoneOccluded(i, cam);
+                                if (i < keepTagCg.Count && keepTagCg[i] != null)
+                                    keepTagCg[i].alpha = occ ? 0.42f : 1f;
+                                if (i < keepTagCore.Count && keepTagCore[i] != null)
+                                    keepTagCore[i].color = occ ? C.Hex("#68B4FF") : C.Hex("#1E78FF");
+                                keepTags[i].localScale = occ ? Vector3.one * 0.88f : Vector3.one;
+                                if (!rm && !occ)
+                                {
+                                    float bob = 1.6f * Mathf.Sin(Time.unscaledTime * 2.8f + i * 0.9f);
+                                    keepTags[i].anchoredPosition += new Vector2(0f, bob);
+                                }
                             }
                         }
                         else if (i < keepTags.Count && keepTags[i] != null && keepTags[i].gameObject.activeSelf)
