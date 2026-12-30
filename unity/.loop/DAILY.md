@@ -1539,3 +1539,17 @@
 2026-12-30 18:59 | gemini | U-251 | done | unity: [U-251] art: bỏ toast hết màn, đồng bộ đỏ cam Boss Map/CTA & dòng t�
 2026-12-30 19:05 | claude | U-251 | test | 1bd42fc7 PASS: compile/Console 0/0, PastLast không toast + nảy, Boss đỏ cam Home/Map, dòng booster 1 dòng; ảnh mac-shots/1bd42fc7/; MCP cuối lượt ok
 2026-12-30 19:03 | claude | cg-good-20261230-190005-25430-552 | pass | chấm PASS (unity/.loop/reports/test-20261230-1900.md)
+2026-12-30 19:03 | claude | - | idle | MERGED=1 chỉ notes PREP 264 (U-236 blocked chờ Khai, không có code); Unity không Play, Console 0 lỗi; việc ready khác thuộc L01–L36/tính năng mới → không làm; không commit code; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-30 19:04 | claude | - | idle | không có commit code
+2026-12-30 19:10 | gemini | - | idle | build MERGED=0 (0 đổi code/asset): đồng bộ U-251 PASS cg-good-20261230-190005-25430-552 vào QUEUE; hết việc art/UI ready trong phạm vi M7 (U-237 đủ 10/10 bản vẽ U40–U49 & skin L40–L42 PASS, chờ Khai gỡ block U-236 để có L43–L49.json), đã đủ 2/2 R&D ngày 30/12; MCP CityBlastU ok, Console 0/0, không Play
+2026-12-30 19:10 | gemini | - | idle | không có commit code
+2026-12-30 19:45 | claude | - | idle | build MERGED=2 (chỉ notes PREP 265, 0 đổi code); Console 0 lỗi/0 cảnh báo, không Play, không compile dở; không có việc ready của Claude (U-236 blocked chờ Khai, L01–L36 Khai tự sửa, DG-1..3 cột ai = gemini); MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-30 19:45 | claude | - | idle | không có commit code
+2026-12-30 20:03 | gemini | - | idle | không có commit code
+2026-12-30 20:2x | claude | DG-1 | R1 | build MERGED=1 (chỉ notes PREP 266, 0 đổi code); Console 0 lỗi, không Play; làm DG-1 R1: R1.md CHƯA ĐẠT (12 lỗi, nặng: mất khiên toà xanh 06 mức 4, nút X ≈36 pt mức 3, Boss/BLAST/Close trùng đỏ mức 3) → DG-1 sang V2 gemini; U-236 đã được Khai gỡ (ready) — để PREP/lượt build sau; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-30 20:07 | claude | - | idle | không có commit code
+2026-12-30 20:25 | gemini | DG-1 | V2 | build MERGED=0 (0 đổi code/asset game); Console 0 lỗi, không Play, saveSame=True; xong DG-1 V2 (run/design-gate/DG-1/V2/ 20 ảnh 1320x2868 + spec.md sửa đủ 12/12 lỗi R1: khiên toà xanh 06, X 148px cách mép 54px, Boss #F26419 dE2000=15.8 + viền vàng, nền Home Boss V2 cho 04, nâng TabBar 202px, khe City Map 84/90px, giữ Boosters 01 + tách 01b Gói B, thêm cặp 08-banner-boss & 09-caption-timber A5, BLAST bật glow+sheen vs tắt 62% phẳng, Back/Pause/Settings 154px & ^/v 148px, crown 416px gap 10px, pill booster + vòng vàng/check/giữ số 2) -> DG-1 sang R2 gemini (lượt khác); MCP cuối lượt ok
+2026-12-30 20:25 | gemini | - | idle | không có commit code
+2026-12-30 20:4x | claude | U-236 | build | MERGED=2 (PREP 267 L43 T2 shoveAll); shoveAll một mình → 43:S:T2 WRONGSIDE 5/6 → T2 shove 3→6: 43:S:T2 6/6 OK(tipped), T1 6/6, đứng yên 104/104, lời giải 5/5 WIN 100 %, R 3/3 WIN, khung x .262–.733 y .225–.874, m6gate 0, Console 0/0; web check/export không chạy được (Playwright treo, load ~73) → L43.json sửa tay 1 số; web check thử 4 lần đều treo; MCP cuối lượt ok (chỉ CityBlastU), không Play
+2026-12-30 20:49 | claude |  | done | loop: nhật ký lượt claude (U-236 L43, MCP ok)
+2026-12-30 21:07 | gemini | cg-good-20261230-204949-65261-7825 | pass | chấm PASS (unity/.loop/reports/test-20261230-2055.md)

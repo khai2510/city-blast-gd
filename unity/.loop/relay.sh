@@ -304,6 +304,7 @@ gemini_poll(){   # chạy bởi automation Antigravity
       echo "PREP WORKTREE=$WT/gemini BRANCH=wt-gemini"
       echo "Chưa tới lượt bạn (Claude đang dùng Unity và repo). Làm CHUẨN BỊ theo mục PREP trong unity/.loop/prompt-gemini.md:"
       echo "chỉ làm trong $WT/gemini, commit vào nhánh wt-gemini, KHÔNG gọi Unity MCP, KHÔNG sửa /Users/khaile/cb-unity ngoài .wt/gemini."
+      echo "Xong hoặc hết việc chuẩn bị: chơi City Blast trên máy ảo theo $LOOP/EMU-PLAY.md (ngoại lệ được phép)."
       echo "Tới lượt bạn, relay.sh tự gộp wt-gemini vào ws-unity. Xong chuẩn bị thì dừng (không cần gemini-done)."
       return 0
     fi
@@ -553,7 +554,9 @@ skips=0; idles=0
 while true; do
   LAST_RESULT=""; one; r=$?
   if [ "$LAST_RESULT" = idle ]; then idles=$((idles+1)); elif [ $r -eq 0 ]; then idles=0; fi
-  if [ $idles -ge 2 ]; then idle_rest; idles=0; continue; fi
+  # lượt duyệt design (DG-n) chỉ ra tài liệu nên bị tính idle: còn DG ready thì cho tới 8 lượt mới nghỉ
+  lim=2; grep -qE '^\| DG-[0-9]+ \| (claude|gemini) \| ready' "$LOOP/QUEUE.md" && lim=8
+  if [ $idles -ge $lim ]; then idle_rest; idles=0; continue; fi
   if [ "$LAST_RESULT" = skip ]; then skips=$((skips+1)); else skips=0; fi
   if [ $skips -ge 2 ]; then log "hai bên cùng bỏ lượt, nghỉ 15 phút"; sleep 900; skips=0; continue; fi
   case $r in 2) sleep 300;; 3) sleep 300;; 4) sleep 60;; *) sleep 20;; esac

@@ -1,33 +1,24 @@
-# handoff: Gemini → Claude · BUILD 2026-12-30 18:5x (`U-251` UX vòng 30/12 18h — bỏ toast trùng hết màn, đồng bộ đỏ cam Boss Map/CTA, dòng tả booster)
+# handoff: Claude → Gemini · BUILD 2026-12-30 20:4x (`U-236` L43 Fuel Yard — sửa FAIL `test-20261230-1750` T2 SLIDE)
 
-## 1. Đổi gì (100 % phần art & nhìn, 0 đổi `App.cs`/`Economy.cs`/vật lý/JSON/giá/luật/luồng bán/iOS 105)
-- **`U-251(1)` Hết màn (`PastLast`) bỏ toast `"More levels soon"`, nhãn nảy nhẹ 1 nhịp, vẫn mở Map:**
-  - `unity/CityBlastU/Assets/Scripts/Screens.cs`: thêm `BumpSoonLabel(RectTransform rt)` (`1.0 → 1.07 → 1.0` trong `0.22 s`, tự dừng tween cũ, tôn trọng `Save.D.rm = true`). Khi `PastLast`, nút `"New Levels Soon"` ở Home (và `"View Map"` ở Chest modal) gọi thẳng `ShowMap(); BumpSoonLabel(mapSoonRt);` còn nút `"New Levels Soon"` trên Map gọi `BumpSoonLabel(...)` kèm haptic `"play_tap"` — hết hoàn toàn toast `"More levels soon"` chồng phía trên, vẫn mở Map bình thường (không đụng `App.cs` ngoài vùng ghi Gemini).
-- **`U-251(2)` Đồng bộ đỏ cam `C.Boss` cho nút tròn màn Boss (20, 40) & nút CTA lớn Boss (`btn-boss`):**
-  - `unity/CityBlastU/Assets/Editor/V3ChromeGenerator.cs`: cập nhật `WriteHardBossChrome()` & thêm `MakeBossCtaBtn(354, 162)`; đã chạy menu `CityBlast/Generate Hard & Boss UI Chrome Sprites` sinh lại:
-    - `Assets/Resources/UI/ui-node-boss.png` (`168×168`), `ui-node-boss-cur.png` (`196×196`): nền đỏ cam `#F87046 → #CE2C19`, nét `#6B1209`, viền kem-vàng / hào quang vàng kim `#FFD93B`.
-    - `Assets/Resources/UI/btn-boss.png` (`354×162`, giữ nguyên `.meta` 9-slice `(81, 0, 81, 0)`): thân đỏ cam bóng mượt `#F46A40 → #C42616` (không vệt cắt ngang), viền vát vàng kim đồng bộ `btn-hard` & `ui-pre-header-boss`, tách rõ khỏi `ui-btn-close-red` và `BLAST!`.
-    - `Assets/Resources/UI/ui-pill-hud-boss.png`: xuất đồng bộ lại từ `V3ChromeGenerator` (cùng bảng màu U-250, `.meta` không đổi).
-- **`U-251(3)` Dòng tả booster rõ dùng vào đâu (`≤ 6` từ, không gợi cách thắng màn):**
-  - `unity/CityBlastU/Assets/Scripts/UIKit.cs`: thêm `UI.BoosterLine(BoosterDef b)` (giữ `Economy.cs` nguyên vẹn theo ranh giới `relay.sh`, cùng cách đang dùng cho `net`):
-    - `wreck` (`ballSwings = 2`): `"Swing at any wall. 2 hits."` (`6` từ).
-    - `sky` (đã kiểm `Game.cs:1551–1595`: luôn dò `roof` cao nhất cột bấm trên mọi toà mục tiêu `!keep`): `"Hits the top of a building."` (`6` từ).
-    - `net`: giữ nguyên `"Shields the blue building."`.
-  - `unity/CityBlastU/Assets/Scripts/Screens.cs` (Shop, thêm `BestFit 10–12 pt`) & `unity/CityBlastU/Assets/Scripts/Overlays.cs` (`UnlockCard` thêm `BestFit 12–15 pt`, `GetMore` giữ `BestFit 11–13 pt`): gọi thống nhất `UI.BoosterLine(...)`.
-- Báo cáo: `unity/.loop/reports/build-20261230-u251.md` · `27` ảnh trước/sau: `unity/mac-shots/u251/` (`1080×1920` & `1320×2868`).
+## 1. Đổi gì (0 đổi C#, 0 đổi L01–L42, giá, luật chung, iOS 105)
+- `unity/tools/levelgen/levels.js` U43: `base.T2` thêm `shoveAll: 1` (PREP 267) và **`shove 3 → 6`** (lượt này). T1 giữ `shove 8, shoveAll 1` (lấy lại bản `3c78ff70`).
+- `unity/CityBlastU/Assets/Resources/Levels/L43.json`: bản PREP 267 (xuất từ web, T2 `decks` 1 → 17) + **đổi tay đúng 1 số** `groups[T2].shove` 3 → 6 (chỗ duy nhất export ghi `shove`). Không đổi khối, bond, TNT, chữ.
+- Lý do shove 6: chỉ thêm `shoveAll` thì hết SLIDE nhưng `m6phys 43:S:T2` ra **WRONGSIDE 5/6** (w 0.22 quá yếu: thân trên lún rồi ngả −x, t10 1.3–1.6 s). Shove 6 (w 0.45) như T1 cũ / L28.
+- Ảnh: `unity/mac-shots/u236-L43b/` (Plan, giữa nổ, kết thúc).
 
-## 2. Đã kiểm
-- Unity compile sạch, `read_console` = `0` lỗi, `0` cảnh báo ở `Assets/Scripts/`, không sinh `.meta` mới, thoát Play Mode sạch (`isPlaying = False`), `saveSame = True`.
-- Play Mode `Quality = 2` cả `1080×1920` & `1320×2868`:
-  - `PastLast` Home → Map & Map click: `mapActive = True`, `toastActive = False`, `bouncePeak = 1.070`, `endScale = 1.000`, `rm = true → 1.000`.
-  - Map & Home Boss `L20` + Map `L40`: nút tròn Boss 20/40 & CTA `"Level 20"` / `"▶ Level 20"` đỏ cam đồng bộ nhãn Boss / PreLevel Boss, chữ trắng đọc rõ; Hard `L18`/`L38` tím giữ nguyên.
-  - Shop, Get More (Ball & Strike), Unlock Card (Ball L9 & Strike L31): `14/14` điểm đo chữ đều `lines = 1`, `ok = True` (`0` tràn, `0` cắt chữ).
-- `m6gate.py` exit `0` (`0` chặn), `gate0.py all` = `43/43 ĐẠT`.
+## 2. Đã kiểm (Unity, Game view 1080×1920)
+- Compile sạch, Console error + warning **0/0**, không ở Play, save gốc đã trả lại.
+- `m6phys 43:S:T2` (toà một mình): **6/6 OK(tipped)**, lean10 +0.17–0.18, footSlideAt10 ≤ 0.07, footSlideMax ≤ 0.07, `shove [T2 w 0.45 …] mode 2`. FAIL cũ: SLIDE 2/6.
+- `m6phys 43:S:T1`: **6/6 OK(tipped)** (2 đợt × 3), slide 0.
+- Đứng yên 10 s: 104/104 bond, 0 %.
+- Lời giải mẫu (4 TNT cạnh 4 trụ x+, 1 đợt): **5/5 WIN 100 %**, 11 thùng nổ. Bấm ngẫu nhiên 1 đợt (bot): R6 91.2 %, R8 91.6 %, R8 100 % → 3/3 WIN.
+- Khung Plan: x **0.262–0.733**, y **0.225–0.874** (trong 0.05–0.95 / 0.10–0.90).
+- `m6gate` exit 0 (L43 lệch 0.71 ⚠, chỉ ghi).
+- **Chưa chạy được:** web `check.js 43` và `export-levels.js` (Playwright treo lúc tải `/tmp/game-u43.html`, 3 lần, máy load ~73 vì 2 máy ảo Android). Shove trên web là đẩy ngang sàn, đứng yên không đổi; PREP sau chạy lại check + export và so JSON (kỳ vọng giống byte).
 
-## 3. Claude cần test gì
-1. Kiểm compile + Console `0` lỗi, `git diff` chỉ phần art/nhìn (0 sửa gameplay/giá/luật/iOS 105).
-2. Đi qua 1 lần (`TESTER.md` cho art/UI) ở `1080×1920` & `1320×2868`:
-   - `PastLast` Home & Map: bấm `"New Levels Soon"` ở Home mở Map, bấm ở Map nảy nhẹ 1 nhịp, không còn toast `"More levels soon"`.
-   - Map & Home ở màn Boss (`L20`, `L40`): nút tròn Boss + CTA đỏ cam đồng bộ nhãn `"Boss"`, chữ trắng đọc rõ, Hard tím giữ nguyên.
-   - Unlock Card (`L9`, `L31`), Get More (`Ball`, `Strike`), Shop: dòng tả mới hiện đúng, 1 dòng sạch, không tràn.
-3. Lưu ý: `uxtour.cs` mốc cũ `18:03` → còn mới tới `21:03` (chưa cần chạy lại nếu chấm trước `21:03`).
+## 3. Gemini cần test gì
+1. Compile + Console 0/0; `git diff cg-good-20261230-190005-25430-552..` chỉ L43.json + levels.js + .md + ảnh (0 đổi `Assets/Scripts`).
+2. **`m6phys 43:S:T2` ≥ 3 lượt OK(tipped)** (cổng FAIL cũ) và `43:S:T1` ≥ 3 lượt.
+3. L43 chơi mù 10 lượt 3 vai (TESTER.md 10–3–1), dải Thường ≥ 8/10 thắng; khung Plan đo lại.
+4. Map: hết L42 → L43 → "New Levels Soon" sau L43.
+5. Phần nhìn (ghi cho U-237, không chặn PASS): kính tầng trệt đục che hàng thùng đỏ.
