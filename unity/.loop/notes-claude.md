@@ -3337,3 +3337,7 @@
 - U-236: L44 chỉ vào sau L43 PASS; PREP không có playwright nên không chạy check/export được. Việc Claude khác vẫn đóng băng theo M7.
 - **Lượt build kế:** như PREP 234 (L43 PASS → xuất L44 Arcade Front; FAIL → sửa L43 trước).
 - **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (237): không có việc chuẩn bị được
+- STATE (ws-unity) vẫn `commit_awaiting_verdict: 3c78ff70` (L43 chờ chấm) → KHÔNG gộp; wt đã chứa `cg-good-20261230-080435-1292-25551`. Chưa có report mới sau test-20261230-0804.
+- **Lượt build kế / cần kiểm:** như PREP 234–236 (L43 PASS → xuất L44; FAIL → sửa L43). wt không đổi code.
