@@ -1436,7 +1436,7 @@ namespace CityBlast
         // ---------------------------------------------------------------- U-102 + U-139 Option B: Lose / OOPS! / Live Fail Offer
         public class LoseCard { public RectTransform r; public UnityEngine.UI.Button rescue; public Action refresh; }
 
-        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome, Action onRetryNet = null, Action onDecline = null, string streakLine = null, string[] rescuePackIds = null, Action onRescueAd = null, string standLine = null, Action onSeeDown = null, Action onSeeUp = null, bool freeRescue = false, Action onRescueFree = null)
+        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome, Action onRetryNet = null, Action onDecline = null, string streakLine = null, string[] rescuePackIds = null, Action onRescueAd = null, string standLine = null, Action onSeeDown = null, Action onSeeUp = null, bool freeRescue = false, Action onRescueFree = null, int streakN = 0)
         {
             var lc = new LoseCard();
             freeRescue = freeRescue && onRescueFree != null;   // U-261 N1: the one free rescue of a player's life (OfferTiming.FreeRescue)
@@ -1459,7 +1459,12 @@ namespace CityBlast
             UI.Place(homeBg.rectTransform, new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(46, 46), new Vector2(0, 0.5f));
             var homeBtn = homeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             homeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            homeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); onHome?.Invoke(); });
+            Action<Action> streakGate = null;   // U-262(2): set below; Home in Step 1 also gives the streak up
+            homeBtn.onClick.AddListener(() =>
+            {
+                AudioMan.I.Sfx("tap", 0.6f);
+                if (streakGate != null) streakGate(() => onHome?.Invoke()); else onHome?.Invoke();
+            });
             var homeIc = UI.Img("ic", homeBg.transform, "ui-ic-white-home");
             homeIc.type = UnityEngine.UI.Image.Type.Simple; homeIc.preserveAspect = true; homeIc.raycastTarget = false;
             UI.Stretch(homeIc.rectTransform, 10f, 10f, 10f, 10f);
@@ -1732,7 +1737,7 @@ namespace CityBlast
                 for (int i = 0; i < activeOfferIds.Length; i++) if (Store.IsWaiting(activeOfferIds[i])) return true;
                 return false;
             };
-            bool hasInitialStep1 = !isOops && canRescue && (freeRescue || Save.D.coins >= Economy.RescueCost || (levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable()) || (Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden()));
+            bool hasInitialStep1 = !isOops && canRescue && (freeRescue || Save.D.coins >= Economy.RescueCost || CoinPackFor(Economy.RescueCost - Save.D.coins) != null || (levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable()) || (Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden()));
             inStep2 = !hasInitialStep1;
 
             // Optional U-133 streak keep reminder (shown in Step 1 only while continue is available)
@@ -1770,6 +1775,28 @@ namespace CityBlast
             s2Vlg.childForceExpandWidth = true;
             s2Vlg.childForceExpandHeight = false;
 
+            // U-262(2): turning the continue down while a win streak is on asks ONCE (per card) with the real count; the second
+            // tap goes through. No streak (streakN 0), OOPS or no rescue left: straight through as before
+            bool streakWarned = false;
+            streakGate = go =>
+            {
+                if (!inStep2 && streakN > 0 && !streakWarned && !isOops && canRescue && r != null)
+                {
+                    streakWarned = true;
+                    StreakWarn(r, streakN, go);
+                    return;
+                }
+                go();
+            };
+            Action declineStep = () =>
+            {
+                inStep2 = true;
+                step2PlayOn = false;
+                lastWalletCoins = Save.D.coins;
+                onDecline?.Invoke();
+                refreshRescueSlot?.Invoke();
+            };
+
             bool rvRescueBusy = false;
             var shownOfferIds = new HashSet<string>();   // U-147.11: fire offer_show at most once per viewed offer per card open
 
@@ -1781,10 +1808,12 @@ namespace CityBlast
                 for (int i = offerPager.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(offerPager.GetChild(i).gameObject);
 
                 bool afford = Save.D.coins >= Economy.RescueCost;
+                // U-262(1): Play On 900 is always there in Step 1; short of coins, a tap opens the smallest coin pack that covers it
+                bool playOnOk = afford || CoinPackFor(Economy.RescueCost - Save.D.coins) != null;
                 int addTnt = Economy.RescueTnt(levelN);
                 bool showFreeRv = levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable();
                 bool showOffer = Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden();
-                bool canShowStep1 = !inStep2 && !isOops && canRescue && (freeRescue || afford || showFreeRv || showOffer);
+                bool canShowStep1 = !inStep2 && !isOops && canRescue && (freeRescue || playOnOk || showFreeRv || showOffer);
                 if (!canShowStep1) inStep2 = true;
                 bool showStep2PlayOn = inStep2 && step2PlayOn && !isOops && canRescue && afford;
 
@@ -1855,6 +1884,29 @@ namespace CityBlast
                     rTxt.rectTransform.sizeDelta = new Vector2(144f, 30f);
                 };
 
+                // U-262(1): Play On with the coins -> rescue; short of coins -> the smallest coin pack covering the gap (chosen at the tap,
+                // the wallet may have changed), then the card refreshes and the same button rescues
+                Action playOnTap = () =>
+                {
+                    if (r == null) return;
+                    if (Save.D.coins >= Economy.RescueCost)
+                    {
+                        if (Hud.I != null) Hud.I.Hide(false);
+                        onRescue?.Invoke();
+                        return;
+                    }
+                    var p = CoinPackFor(Economy.RescueCost - Save.D.coins);
+                    if (p == null) { refreshRescueSlot?.Invoke(); return; }
+                    BuyInline(r, p.id, p.name, "+" + p.coins.ToString("N0") + " Coins (enough for +" + addTnt + " TNT Rescue!)", () =>
+                    {
+                        if (r == null) return;   // the card is gone: the coins are in the wallet
+                        noteWalletChange();
+                        UI.Toast("+" + p.coins.ToString("N0") + " Coins added");
+                        FlyCoinsDelta(r, loseCardRt ?? top, loseCoinRt, p.coins, addLoseCoins, 6, 0.02f);
+                        refreshRescueSlot?.Invoke();
+                    });
+                };
+
                 // One primary invitation in Step 1: Play On (coins) if affordable, else Free +N TNT (RV), else prompt for Special Offer below
                 var prompt = UI.Txt("addPrompt", rbWrap, "Add +" + addTnt + " TNT for this level!", 13, C.Hex("#5E6D86"), true, TextAnchor.MiddleCenter);
                 prompt.font = UI.bodyBold;
@@ -1889,16 +1941,12 @@ namespace CityBlast
                 }
                 else if (rvPrimary)
                 {
-                    rbWrapLe.preferredHeight = afford ? 128f : 82f;
+                    rbWrapLe.preferredHeight = playOnOk ? 128f : 82f;
                     buildFreeRvBtn(-24f, 288f, "ui-btn-green-rect", C.Hex("#135E24"));
                     lc.rescue = null;
-                    if (afford)
+                    if (playOnOk)
                     {
-                        var rb2 = UI.Btn("rescue", rbWrap, "ui-btn-gold-rect", null, 0, () =>
-                        {
-                            if (Hud.I != null) Hud.I.Hide(false);
-                            onRescue?.Invoke();
-                        });
+                        var rb2 = UI.Btn("rescue", rbWrap, "ui-btn-gold-rect", null, 0, () => playOnTap());
                         UI.Place((RectTransform)rb2.transform, new Vector2(0.5f, 1f), new Vector2(0f, -86f), new Vector2(220f, 40f), new Vector2(0.5f, 1f));
                         var row2 = UI.Node("row", rb2.transform); UI.Stretch(row2, 10f, 3f, 10f, 3f);
                         var h2 = row2.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -1911,17 +1959,13 @@ namespace CityBlast
                         var c2Le = c2.gameObject.AddComponent<LayoutElement>(); c2Le.preferredWidth = 18f; c2Le.preferredHeight = 18f;
                         var s2 = UI.Txt("t2", row2, Economy.RescueCost.ToString("N0"), 16, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7A4A06"), 2f); s2.font = UI.bodyBold;
                         s2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; s2.rectTransform.sizeDelta = new Vector2(40f, 26f);
-                        lc.rescue = rb2;
+                        lc.rescue = afford ? rb2 : null;
                     }
                 }
-                else if (afford)
+                else if (playOnOk)
                 {
                     rbWrapLe.preferredHeight = 82f;
-                    var rb = UI.Btn("rescue", rbWrap, "ui-btn-green-rect", null, 0, () =>
-                    {
-                        if (Hud.I != null) Hud.I.Hide(false);
-                        onRescue?.Invoke();
-                    });
+                    var rb = UI.Btn("rescue", rbWrap, "ui-btn-green-rect", null, 0, () => playOnTap());
                     UI.Place((RectTransform)rb.transform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(288, 56), new Vector2(0.5f, 1f));
                     UISheenSweep.Attach(rb.transform, 5f, 38f, 170f);
 
@@ -1946,7 +1990,7 @@ namespace CityBlast
                     var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 22f; ciLe.preferredHeight = 22f;
                     var t2 = UI.Txt("t2", ph2, Economy.RescueCost.ToString("N0"), 18, Color.white, true, TextAnchor.MiddleCenter); t2.font = UI.bodyBold;
                     t2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; t2.rectTransform.sizeDelta = new Vector2(40, 28);
-                    lc.rescue = rb;
+                    lc.rescue = afford ? rb : null;
                 }
                 else if (showFreeRv)
                 {
@@ -1960,12 +2004,8 @@ namespace CityBlast
                     // the small red X; same as the X (Step 2 = Try Again)
                     rbWrapLe.preferredHeight = 68f;   // U-230: 22 pt "Add +N TNT" prompt at top + 44 pt HIG button below (zero overlap)
                     lc.rescue = null;
-                    var noBtn = UI.Btn("rescueNo", rbWrap, null, null, 0, () =>
-                    {   // the X's own steps (closeXBtn listener) without its second tap sound
-                        inStep2 = true; step2PlayOn = false; lastWalletCoins = Save.D.coins;
-                        onDecline?.Invoke();
-                        refreshRescueSlot?.Invoke();
-                    });
+                    // the X's own steps (closeXBtn listener) without its second tap sound
+                    var noBtn = UI.Btn("rescueNo", rbWrap, null, null, 0, () => streakGate(declineStep));
                     ((UnityEngine.UI.Image)noBtn.targetGraphic).color = new Color(0, 0, 0, 0);
                     UI.Place((RectTransform)noBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(200f, 44f), new Vector2(0.5f, 1f));
                     var noTxt = UI.Txt("t", noBtn.transform, "No Thanks", 15, C.Hex("#425474"), true); noTxt.font = UI.bodyBold; UI.Stretch(noTxt.rectTransform);
@@ -2125,11 +2165,7 @@ namespace CityBlast
             closeXBtn.onClick.AddListener(() =>
             {
                 AudioMan.I.Sfx("tap", 0.6f);
-                inStep2 = true;
-                step2PlayOn = false;
-                lastWalletCoins = Save.D.coins;
-                onDecline?.Invoke();
-                refreshRescueSlot?.Invoke();
+                streakGate(declineStep);
             });
 
             // U-195: Plain everyday player language on Lose coaching tips (no structural jargon like "piers")
@@ -2680,6 +2716,47 @@ namespace CityBlast
             ((UnityEngine.UI.Image)close.targetGraphic).color = new Color(0, 0, 0, 0);
             close.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
             var ct2 = UI.Txt("t", close.transform, "Not Now", 15, C.Hex("#425474"), true); ct2.font = UI.bodyBold; UI.Stretch(ct2.rectTransform);
+        }
+
+        // U-262(2): "Lose your N-win streak?" over the lose card. Keep It closes it (the card stays on Continue); Give Up runs go
+        static void StreakWarn(RectTransform host, int n, Action go)
+        {
+            var r = UI.Full("streakWarn", host); r.SetAsLastSibling();
+            UI.Blocker(r, new Color(0.04f, 0.07f, 0.16f, 0.62f));
+            var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
+            UI.Panel("p", col, "ui-panel-clean", new Vector2(320, 236), 1.0f, out var inner, 24f, 22f, 20f);
+            var t1 = UI.Txt("t1", inner, "Lose your " + n + "-win streak?", 22, C.Ink, true, TextAnchor.MiddleCenter);
+            t1.font = UI.bodyBold; t1.resizeTextForBestFit = true; t1.resizeTextMinSize = 17; t1.resizeTextMaxSize = 22;
+            UI.Place(t1.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(272, 34), new Vector2(0.5f, 1));
+            var t2 = UI.Txt("t2", inner, "Continue this level to keep it.", 14, C.Body, false, TextAnchor.MiddleCenter);
+            t2.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UI.Place(t2.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -46), new Vector2(270, 34), new Vector2(0.5f, 1));
+            var keep = UI.Btn("keep", inner, "ui-btn-green-rect", "Keep It", 18, () =>
+            {
+                AudioMan.I.Sfx("tap", 0.6f);
+                if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+            }, Color.white, C.Hex("#135E24"));
+            var kt = keep.GetComponentInChildren<UnityEngine.UI.Text>();
+            if (kt != null) kt.font = UI.bodyBold;
+            UI.Place((RectTransform)keep.transform, new Vector2(0.5f, 0), new Vector2(0, 54), new Vector2(240, 52), new Vector2(0.5f, 0));
+            var no = UI.Btn("giveUp", inner, null, null, 0, () =>
+            {
+                AudioMan.I.Sfx("tap", 0.6f);
+                if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                go?.Invoke();
+            });
+            ((UnityEngine.UI.Image)no.targetGraphic).color = new Color(0, 0, 0, 0);
+            UI.Place((RectTransform)no.transform, new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(200, 44), new Vector2(0.5f, 0));
+            var nt = UI.Txt("t", no.transform, "Give Up Streak", 15, C.Hex("#425474"), true); nt.font = UI.bodyBold; UI.Stretch(nt.rectTransform);
+        }
+
+        // U-262(1): the smallest coin pack the store can sell that covers a shortfall; null when nothing is short or none covers it
+        internal static IapDef CoinPackFor(int shortfall)
+        {
+            if (shortfall <= 0) return null;
+            for (int i = 0; i < Iap.Coins.Length; i++)
+                if (Iap.Coins[i].coins >= shortfall && Store.Sellable(Iap.Coins[i].id)) return Iap.Coins[i];
+            return null;
         }
 
         // ---------------------------------------------------------------- U-145: Coin Shortage modal ("Need N more coins" -> smallest coin pack + claimable Daily Gift -> return to item)
