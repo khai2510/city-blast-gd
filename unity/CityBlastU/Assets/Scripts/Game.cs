@@ -57,7 +57,7 @@ namespace CityBlast
         Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching; Phase downPhase;
         float lastTapT = -9f; Vector2 lastTapPos;
         // tutorial
-        Tutor tutor; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lesson2WaitSwipe, lessonOnBlast;
+        Tutor tutor, seeRing; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lesson2WaitSwipe, lessonOnBlast;
         // U-23b (web intro.js 3): forced first use of a booster on its unlock level, after the Unlocked card
         string forceKey; float forceT; bool forcing; public int forceBlocked;
         // U-92: moment lessons (web intro.js inSwipe / inStep): "Swipe to turn" on plan, "Blast again!" after a wave that was not enough
@@ -190,6 +190,7 @@ namespace CityBlast
             if (preCullOn) { Camera.onPreCull -= PreCull; preCullOn = false; }
             foreach (var c in charges) { if (c.go != null) Destroy(c.go); if (c.ringGo != null) Destroy(c.ringGo); }
             if (tutor != null) Destroy(tutor.gameObject);
+            if (seeRing != null) Destroy(seeRing.gameObject);   // U-256
             if (moment != null) Destroy(moment.gameObject);   // U-92: leaving the level while it shows: not saved, shows again
             if (pauseR != null) Destroy(pauseR.gameObject);
             if (clearR != null) Destroy(clearR.gameObject);
@@ -1264,12 +1265,90 @@ namespace CityBlast
                 Save.Write();
                 if (prev > 0 && Services.Analytics != null) Services.Analytics.Event("streak_end", new Dictionary<string, object> { { "n", prev } });
             };
+            // U-256: not an OOPS and one building still mostly up -> the card says so, Hold to See rings that building
+            Bounds standB = new Bounds(); int nBuildings = 0; string standBid = null;
+            if (reason == null) standBid = StillStanding(out standB, out nBuildings);
+            string standLine = standBid == null ? null : (nBuildings > 1 ? "One building is still standing." : "The building is still standing.");
+            System.Action onSeeDown = null, onSeeUp = null;
+            if (standBid != null)
+            {
+                var sb = standB;
+                onSeeDown = () => ShowStandRing(sb);
+                onSeeUp = HideStandRing;
+            }
             lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue,
                 () => { onGiveUp(); App.I.PlayLevel(idx, true); },
                 () => { onGiveUp(); App.I.PlayLevel(idx + 1); },
                 () => { onGiveUp(); App.I.GoHome(0, true); },
                 () => { onGiveUp(); App.I.PlayLevel(idx, true, false, true); },
-                onGiveUp, streakLine, rescuePacks, RescueAd);
+                onGiveUp, streakLine, rescuePacks, RescueAd, standLine, onSeeDown, onSeeUp);
+        }
+
+        // U-256: the target building (bid) with the most standing mass, if at least half of its mass still stands
+        // (Sim.Standing and not brought down to the ground, as Sim.Score counts it). bb = box around its standing parts.
+        string StillStanding(out Bounds bb, out int nBuildings)
+        {
+            bb = new Bounds(); nBuildings = 0;
+            var tot = new Dictionary<string, float>();
+            var up = new Dictionary<string, float>();
+            foreach (var b in sim.blocks)
+            {
+                if (b.anchor || b.keep || b.prop) continue;
+                string id = RetBid(b); if (id.Length == 0) continue;
+                float t; tot.TryGetValue(id, out t); tot[id] = t + b.mass;
+                if (!StandPart(b)) continue;
+                float u; up.TryGetValue(id, out u); up[id] = u + b.mass;
+            }
+            nBuildings = tot.Count;
+            string best = null; float bestM = 0f;
+            foreach (var kv in up)
+                if (kv.Value >= 0.5f * tot[kv.Key] && kv.Value > bestM) { best = kv.Key; bestM = kv.Value; }
+            if (best == null) return null;
+            bool any = false;
+            foreach (var b in sim.blocks)
+            {
+                if (b.anchor || b.keep || b.prop || RetBid(b) != best || !StandPart(b)) continue;
+                var bx = new Bounds(b.P, b.half * 2f);   // standing => tilt small, so the axis box is close enough
+                if (!any) { bb = bx; any = true; } else bb.Encapsulate(bx);
+            }
+            return any ? best : null;
+        }
+
+        bool StandPart(Member b)
+        {
+            if (b.dead || !sim.Standing(b)) return false;
+            return !(b.spawn.y - b.P.y > sim.L.standDrop && b.P.y < sim.L.groundY);
+        }
+
+        // U-256: placeholder ring (Tutor, no dim, no hand) round the standing building for 1.5 s while Hold to See is held
+        void ShowStandRing(Bounds bb)
+        {
+            HideStandRing();
+            if (cam == null) return;
+            seeRing = Tutor.Make("", false);
+            seeRing.noHand = true; seeRing.life = 1.5f;
+            var c = cam; var box = bb;
+            seeRing.target = () =>
+            {
+                if (c == null) return null;
+                Vector2 lo = new Vector2(float.MaxValue, float.MaxValue), hi = new Vector2(float.MinValue, float.MinValue);
+                for (int i = 0; i < 8; i++)
+                {
+                    var w = new Vector3((i & 1) == 0 ? box.min.x : box.max.x, (i & 2) == 0 ? box.min.y : box.max.y, (i & 4) == 0 ? box.min.z : box.max.z);
+                    var s = c.WorldToScreenPoint(w);
+                    if (s.z <= 0f) return null;
+                    lo = Vector2.Min(lo, new Vector2(s.x, s.y)); hi = Vector2.Max(hi, new Vector2(s.x, s.y));
+                }
+                var half = (hi - lo) * 0.5f;
+                if (seeRing != null) seeRing.radius = Mathf.Clamp(Mathf.Max(half.x, half.y) / Mathf.Max(0.01f, UI.Scale) / 1.1f, 40f, 260f);
+                return (lo + hi) * 0.5f;
+            };
+        }
+
+        void HideStandRing()
+        {
+            if (seeRing != null) Destroy(seeRing.gameObject);
+            seeRing = null;
         }
 
         // U-129a / U-142: a purchase arrived (approved late) while a level is open — redraw HUD and open LoseCard
