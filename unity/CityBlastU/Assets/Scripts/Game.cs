@@ -1266,9 +1266,12 @@ namespace CityBlast
                 if (prev > 0 && Services.Analytics != null) Services.Analytics.Event("streak_end", new Dictionary<string, object> { { "n", prev } });
             };
             // U-256: not an OOPS and one building still mostly up -> the card says so, Hold to See rings that building
-            Bounds standB = new Bounds(); int nBuildings = 0; string standBid = null;
-            if (reason == null) standBid = StillStanding(out standB, out nBuildings);
-            string standLine = standBid == null ? null : (nBuildings > 1 ? "One building is still standing." : "The building is still standing.");
+            Bounds standB = new Bounds(); int nBuildings = 0, nStand = 0; string standBid = null;
+            if (reason == null) standBid = StillStanding(out standB, out nBuildings, out nStand);
+            // build 01:xx: L2 with 3 houses up said "One building ..." -> count them; the ring stays on the biggest one
+            string standLine = standBid == null ? null
+                : nStand > 1 ? nStand + " buildings are still standing."
+                : nBuildings > 1 ? "One building is still standing." : "The building is still standing.";
             System.Action onSeeDown = null, onSeeUp = null;
             if (standBid != null)
             {
@@ -1286,9 +1289,9 @@ namespace CityBlast
 
         // U-256: the target building (bid) with the most standing mass, if at least half of its mass still stands
         // (Sim.Standing and not brought down to the ground, as Sim.Score counts it). bb = box around its standing parts.
-        string StillStanding(out Bounds bb, out int nBuildings)
+        string StillStanding(out Bounds bb, out int nBuildings, out int nStand)
         {
-            bb = new Bounds(); nBuildings = 0;
+            bb = new Bounds(); nBuildings = 0; nStand = 0;
             var tot = new Dictionary<string, float>();
             var up = new Dictionary<string, float>();
             foreach (var b in sim.blocks)
@@ -1302,7 +1305,11 @@ namespace CityBlast
             nBuildings = tot.Count;
             string best = null; float bestM = 0f;
             foreach (var kv in up)
-                if (kv.Value >= 0.5f * tot[kv.Key] && kv.Value > bestM) { best = kv.Key; bestM = kv.Value; }
+            {
+                if (kv.Value < 0.5f * tot[kv.Key]) continue;
+                nStand++;
+                if (kv.Value > bestM) { best = kv.Key; bestM = kv.Value; }
+            }
             if (best == null) return null;
             bool any = false;
             foreach (var b in sim.blocks)
