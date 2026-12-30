@@ -1576,3 +1576,4 @@
 2026-12-31 00:12 | claude | 3d085302 | test | PASS U-263 art ic-tnt3/art-tnt3 (Sprite 512, ASTC 4x4/6x6, Console 0 lỗi, đúng vùng file); MCP ok (CityBlastU, không Play)
 2026-12-31 00:08 | claude | cg-good-20261231-000545-65261-23240 | pass | chấm PASS (unity/.loop/reports/test-20261231-0006.md)
 2026-12-31 00:3x | claude | U-256,U-257 | build | MERGED=7: U-256 thẻ thua nhà còn đứng + vòng Hold to See (sửa câu số nhiều fd29c46d), L1 hint 5/5 WIN, bot vai mới L1/L2 10/10 → không thêm TNT; U-257 L33 hard7/TNT 15/Shell Pier lời giải 98.9 % WIN, đứng yên 0; m6gate 0, Console 0 lỗi; MCP ok (CityBlastU, không Play)
+2026-12-31 00:30 | claude |  | done | loop: handoff U-256 + U-257 L33 cho Gemini
