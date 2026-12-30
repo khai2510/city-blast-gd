@@ -3492,3 +3492,15 @@
 - **Lượt build kiểm trong Unity (phiếu U45 §5/§7):** refresh_unity(force) + restart Play; Console 0/0; `m6phys 45:S` (G) ≥ 6/6 OK(tipped), đo w ≥ 0.26 (nhịp x 7.5 m); đứng yên 10 s 0 bond; lời giải 2 đợt 10/10 WIN TB ≥ 90, 0 OOPS; cặp bẫy x+ [z+]+[z−] ≥ 5/5 OOPS; rải 1 quả × 6 trụ → G đứng; khung Plan 1080×1920 (G 64 m + A + B + K) trong x 0.05–0.95 y 0.10–0.90; trụ G:5 (x+ z−) có chạm được ở 393 px không; `m6gate` exit 0; Map hết L44 → L45 → "New Levels Soon".
 - Lệnh web: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u45.html 45`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u45.html 45`; export cùng env + `EXPORT_OUT=/tmp/exp45b`.
 - Máy ảo (PREP 269): L11 thuong / L12 gioi / L13 moi đều WIN lượt 1 (99/94/99 %, dư 15/12/14 TNT) + ghi bù dòng L10 (đã thắng 99 % ở phiên trước, không log). 1 dòng bugs.md: "Saved in Piggy Bank +150" đứng yên ở mọi thẻ thắng L10–L13. Kế tiếp vòng 1 từ L14 (vai thuong). Đã trả máy.
+
+## 2026-12-30 PREP (271): U-236 L45 — nhà A dời vào giữa dưới tháp G, xuất lại, đưa lại vào game
+- STATE (ws-unity): `commit_awaiting_verdict: none` → đã gộp `cg-good-20261230-223650-65261-17116` (build 22:4x rút L45, không xung đột). Commit sửa dở của PREP 270 (`levels.js`) gộp ở `a974ce4e`.
+- **Chẩn đoán (từ `reports/build-20261230-u236-L45.md`):** G (x −11.5..3.5) ngã z+ lên A, nhưng A cũ chỉ nằm dưới nửa x− của G (x −11.5..−2.5) → nửa x− chạm mái A, nửa x+ rơi xuống đất → thân/chân G xoay và lăn +x sang K.
+- **Đổi gì:** `U45` A `x −7 → −4.5`, `hx 4.5 → 4.0` (x −8.5..−0.5, G chìa 3 m mỗi bên… x− 3 m / x+ 4 m). Web `check.js 45` exit 0, fails []: đứng yên 0 (drift 0.003), plan 99.9 %, far 17.3, occ45 web 4/6 y như PREP 269. Xuất lại `L45.json` (`7d30c60c`, `.meta` giữ guid `47edf83c`); so với bản 47edf83c chỉ khác `blocks` (A) + `links` (bond A), không đổi plan/TNT 30/keep/group G.
+- `play.cs` không đổi (đợt L45 `{0..5},{6..9}` và mode K/N/U đã có ở ws-unity).
+- **Lượt build kiểm trong Unity:** refresh_unity(force) + restart Play; Console 0/0; Map hết L44 → L45 → "New Levels Soon".
+  1. Lời giải mẫu (S) **10/10 WIN, 0 OOPS** — bài đã FAIL (3/10). Xem ảnh giữa đợt 1: chân G có còn bật +x không.
+  2. Bẫy K (x+ [z+]+[z−] 3+3) vẫn ≥ 5/5 OOPS (A dời +2.5 m không chạm phía K).
+  3. N/U: G đứng. Đứng yên 10 s 0 bond. Khung Plan 1080×1920 x 0.05–0.95 y 0.10–0.90. `m6phys 45:S` ≥ 6/6 tipped, footSlideMax < 1.5. `m6gate` exit 0. Chơi 3 lượt (TESTER §3).
+  - **Nếu vẫn OOPS:** (a) `gwall` G bỏ `x+` (chỉ `z+`) — mảnh kính x+ văng sang K; (b) `gh 10 → 8` hoặc `pw 2.0 → 2.4`; sửa ở `levels.js`, build/check/xuất lại như dưới (tối đa 2 vòng), không đạt thì `git rm` L45 lại như 22:4x.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u45.html 45`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u45.html 45`; xuất: cùng env + `EXPORT_OUT=/tmp/exp45d node unity/tools/export-levels.js /tmp/game-u45.html 45` (script ở `unity/tools/`, không phải `levelgen/`).
