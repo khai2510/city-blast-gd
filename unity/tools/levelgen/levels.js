@@ -1629,4 +1629,5 @@ const U45r = Object.assign({}, U45gc, {
 require('./levels-v2.js').VARIANTS.L45r = { 45: U45r };
 // PREP 289 (31/12): slot 45 = L45g (web gates of spec U264 §4 met: check.js 45 fails [], rest 0 links lost, sol 2 + 6 = 90.2 % 0 OOPS,
 //   3 + 3 and 6 + 6 on the glass in one wave = G stands 5 %, x+ trap = OOPS). Still no L45.json: the build turn exports and measures on Unity.
-module.exports[45] = U45g;
+// U-264 build turn (31/12, after PREP 298): slot 45 = L45r (B ns 3 / fh 5.2, glass pane 3.6 m; Lead 20:5x direction). Exported to L45.json.
+module.exports[45] = U45r;
