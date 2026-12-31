@@ -1675,3 +1675,4 @@
 - 2026-12-31 19:25 claude test 294bcdf9 (U-280) PASS: compile/Console sạch, iap OK 372 save same, đi qua 9 màn K1 × 1080/1320 + bấm Claim/Next/Skip/Got It/Area; 20 JPG mac-shots/294bcdf9/; MCP cuối lượt ok.
 2026-12-31 19:18 | claude | cg-good-20261231-190941-6750-20923 | pass | chấm PASS (unity/.loop/reports/test-20261231-1909.md)
 - 2026-12-31 19:3x claude build U-286 (MERGED=2 chỉ notes): vào thẳng L1–L3, L1 Tap BLAST, chạm đúp L3, thanh tiến độ thẻ thắng; compile/Console 0, m6gate 0, save Khai trả nguyên; mac-shots/u286/; MCP cuối lượt ok (chỉ CityBlastU, không Play, Console 0)
+2026-12-31 19:30 | claude |  | done | loop: handoff U-286 (Claude build 31/12 19:3x), QUEUE U-286 awaiting test + U-286g
