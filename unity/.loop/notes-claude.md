@@ -3766,3 +3766,21 @@
   5. Đạt → xuất đè `Resources/Levels/L45.json` (+ .meta), số màn 44 → 45 (kiểm Map/Home/"màn cuối" như U-236), Gemini vẽ kính trong suốt (`def.key` bắt đầu `g7uGcov`, alpha 0.30–0.40, ZWrite off, không đổ bóng) trước khi Khai xem.
   6. **L43g sau L45**, khi kính trong đã có: thêm `IntroDef { id = "glass", at = 43, how = "new", title = "Glass", mode = "noForce" }` (`Economy.cs`) + `NewCardFallbackLine` glass → null (không giảng) + art `card-glass` (Gemini) — CHƯA thêm trong PREP (L43 hiện chưa có kính, thẻ sẽ sai). L43 đã PASS → đổi slot 43 = U43g, xuất lại L43.json, đo lại 10 lượt TESTER (vai mới ≥ 9/10), m6phys `43:S:T1/T2` 6/6, khung (base T1 nới 4.7 m ở z+).
 - Máy ảo (PREP 289, bản 105, vòng 2, 2 lượt): L13 gioi WIN 99 % đợt 3 dư 9/24 (chạm lặp cùng chỗ = double-tap nổ sớm sau 5 TNT → vẫn 64 %; 3 TNT rời chân tháp phải = 0; chồng 4 + 3 hai góc → 99). L14 Hard moi LOSE 22 % (rải 12 + 8, tháp vòm đứng; thẻ Continue +3 TNT 900 xu; gợi ý "Spin the view — some legs are thinner.") — Hard đúng kiểu với người rải. Đã trả máy.
+
+## 2026-12-31 PREP (290): U-264 / U-236 L45 — biến thể web cho ba hướng Lead (17:4x), slot 45 vẫn L45g, chưa xuất JSON
+- STATE (ws-unity): `commit_awaiting_verdict: d68cc83c` → KHÔNG gộp (tag `cg-good-20261231-153619-64293-19369` đã có trong wt).
+- U-264 / U-236 vẫn "chờ Lead chọn (a)/(b)/(c)"; PREP chỉ dựng sẵn biến thể để lượt build đo ngay hướng được chọn. **`8190a74c`** (`levels.js`, sau L43g):
+  - **L45ga** = hướng (a): G thân 61 → 30 m (`hs 30, ns 4`), K (12, 1) → (14, 1) (góc xa 18.3 < pad 19.5).
+  - **L45gc** = hướng (c): bỏ K (`keeps`/`keep`/`keepMax` xoá), `ftip 'Glass first.'`.
+  - Hướng (b) (K sau lưng G, z−) **không đặt được**: base G tới z −11.2, K cách 6 m sẽ ở z ≈ −21, góc ≈ 24.6 m > pad 19.5 (dời cả cảnh +z thì A/dải đổ ra khỏi khung) → nếu Lead chọn (b) cần thu nhỏ cảnh, báo lại.
+- Web (`/tmp/u264p/game-L45g{a,c}.html`; `check.js 45`; `probe2.js` REP 2 giống hệt; kế hoạch `/tmp/u264p/plans.json`):
+| bản | khối / link | đứng yên | far / farT | lời giải S (3 đợt) | 3+3 lên kính 1 đợt | bẫy x+ (mở kính x+ rồi 3+3 trụ x+) |
+|---|---|---|---|---|---|---|
+| L45g (cũ, PREP 289) | 205 / 427 | 0 | 18.1 / 17.3 | 90.2 (K 31/31) | 5.1, G đứng | OOPS, K 19/31 |
+| L45ga | 193 / 403 | 0 (trôi 0.004) | 18.3 / 17.3 | 2.3 → 62.8 → **84.4** (kính 16/74 còn đứng, K 31/31) | **8.9, G 21/21 đứng** | 56.1, **K 31/31 nguyên** (bẫy hết là bẫy) |
+| L45gc | 173 / 374 | 0 (trôi 0.004) | 18.1 / 17.3 | 1.4 → 82.9 → **83.0** (B đã đổ ở đợt 2, kính 21/74 còn) | **5.0, G 33/33 đứng** | 77.3 (A/B đứng) |
+- Đọc số: (1) bài kính giữ ở cả hai (bom lên kính → G đứng). (2) Lời giải web hụt 85 chỉ vì kính còn đứng 10 m (phần cao trong điểm: G thấp 30 m → kính đứng phạt nặng hơn) — Unity L45g lời giải ra 91–100 % (kính vỡ nhiều hơn), nên chưa chỉnh; người chơi còn 18–20 TNT để dọn. (3) L45ga trên web: G 43 m ngã x+ không tới K ở (14, 1) → nhà xanh không còn chặn "đường dễ" (bài U-99 #05 mất), tức (a) trên web gần bằng (c) có K làm cảnh. Trên Unity phải đo lại vì mảnh văng rộng hơn web.
+- **Lượt build (Unity), CHỈ sau khi Lead chọn, một bản:**
+  1. Dựng ở thư mục ws-unity: `VARIANT=L45ga` (hoặc `L45gc`) `node unity/tools/levelgen/build.js /tmp/game.html /tmp/u264p/game-45.html 45`, rồi `EXPORT_OUT=/tmp/u264p/exp NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/u264p/game-45.html 45`. Mong ga 193 / 403, gc 173 / 374; gc: `keepName null`, 0 khối keep.
+  2. Đo như build 17:3x (`L45v.json` + `App.levels`/`App.data` reflection, driver `tools/bench/play.cs` mode S / G3 / G6): đứng yên 10 s 0 link mất; khung Plan 1080×1920 x 0.05–0.95 / y 0.10–0.90 (ga: K góc x 17.7); **lời giải mẫu 2 lô × 10: ga 20/20 WIN 0 OOPS; gc 20/20 WIN** (≥ 85 % trên Unity; nếu < 85 vì kính đứng → thêm đợt dọn kính vào `solW`, không đổi kính); G3 → G đứng; ga thêm bẫy x+ ×5 (ghi K hỏng bao nhiêu — 0 OOPS thì bẫy mất, báo Lead).
+  3. Bot mù `StartBlind("45", 4, "u264-45ga|gc")`: mong 3–5/12, thua 70–84 %. Đạt → xuất đè `L45.json`, đổi `module.exports[45]` sang bản đó, số màn 44 → 45 (Map/Home/"màn cuối" như U-236), Gemini vẽ kính trong suốt (`g7uGcov*`).
