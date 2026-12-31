@@ -144,7 +144,8 @@ namespace CityBlast
             Hud.I.SetTnt(stock); Hud.I.Meter(0, false); Hud.I.Coins(Save.D.coins, false);
             Hud.I.ShowBlast(true, false);   // U-77b (Khai 18/12): BLAST from L1
             RefreshChips();
-            Hud.I.Tip(levelIdx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);
+            // U-292(2): the L1-L3 top tip tells the answer, so it stays hidden until the player has lost that level once
+            Hud.I.Tip(levelIdx <= 1 && !string.IsNullOrEmpty(L.ftip) && Save.D.IntroDone("tipL" + (levelIdx + 1)) ? L.ftip : null);
             Hud.I.KeepRules(sim.keepCount > 0);   // U-135: show blue shield beside % bar on EVERY level with blue buildings
             Hud.I.StreakChip(Streak.Shown(Save.D.shop.streak));   // U-133
         }
@@ -443,7 +444,12 @@ namespace CityBlast
         {
             phase = Phase.Plan;
             if (keepGroups.Count > 0) keepIntroT = 1.5f;   // U-135: small shield over blue building roofs for 1.5 s
-            if (lesson1) { tutor = Tutor.Make("Tap to place TNT!", true); lessonStep = 0; var h = PlanHost(0); tutor.target = () => h != null && !h.dead ? (Vector2?)ScreenOf(h.P) : null; }
+            if (lesson1)
+            {
+                tutor = Tutor.Make("Tap to place TNT!", true); lessonStep = 0; var h = PlanHost(0);
+                LessonPoints();   // U-292(1)
+                tutor.target = () => h != null && !h.dead ? (Vector2?)ScreenOf(OnHost(h, lessonL0)) : null;
+            }
             if (lesson2)
             {
                 Hud.I.PopBlast();
@@ -465,6 +471,62 @@ namespace CityBlast
             var a = PlanHost(0); tutor.target = () => a != null && !a.dead ? (Vector2?)ScreenOf(a.P) : null;
         }
 
+        // U-292(1): the L1 "One more TNT!" ring must stand clear of the TNT just placed (>= 60 pt on screen, so the ring never
+        // holds the old TNT). L1's two plan spots are 10 pt apart on screen (tower post and the shed post beside it). The two
+        // rings stay on the plan's posts but move along them: the first up the tower post, the second down the shed post (each
+        // kept 1 m off its end), only as far as needed for 64 pt. L1 wins with the TNT anywhere on these posts (Unity 31/12:
+        // plan spots, +3/-1.2 m, +4/-1.5 m all 90-100 %). Points are kept in the post's own frame.
+        Vector3 lessonL0, lessonL1;
+        static Vector3 OnHost(Member h, Vector3 local) { return h.P + h.Q * local; }
+        void LessonPoints()
+        {
+            lessonL0 = lessonL1 = Vector3.zero;
+            var a = PlanHost(0); var b = PlanHost(1);
+            if (a == null) return;
+            Vector3 p0 = L.plan[0].Value, p1 = b != null ? L.plan[1].Value : Vector3.zero;
+            if (b != null && b != a)
+            {
+                Vector3 upA = a.Q * Vector3.up, upB = b.Q * Vector3.up;
+                float riseA = Mathf.Max(0f, a.half.y - 1f - Vector3.Dot(p0 - a.P, upA)), dropB = Mathf.Max(0f, b.half.y - 1f + Vector3.Dot(p1 - b.P, upB));
+                Vector3 q0 = p0, q1 = p1;
+                for (int i = 0; i <= 10; i++)
+                {
+                    q0 = p0 + upA * riseA * (i / 10f); q1 = p1 - upB * dropB * (i / 10f);
+                    if (Vector2.Distance(ScreenOf(q0), ScreenOf(q1)) >= 64f * UI.Scale) break;
+                }
+                p0 = q0; p1 = q1;
+                lessonL1 = Quaternion.Inverse(b.Q) * (p1 - b.P);
+            }
+            lessonL0 = Quaternion.Inverse(a.Q) * (p0 - a.P);
+        }
+
+        // The ring for the second TNT: the moved plan spot when it is clear of the TNT the player placed; else the nearest
+        // other ground post of the same building that is far enough away on screen and seen (a tap there lands on it).
+        Vector3 SecondLessonPoint(ref Member b, Charge first)
+        {
+            float minPx = 60f * UI.Scale;
+            if (first == null || b.d == null) return OnHost(b, lessonL1);
+            Vector2 f = ScreenOf(first.world);
+            if (Vector2.Distance(ScreenOf(OnHost(b, lessonL1)), f) >= minPx) return OnHost(b, lessonL1);
+            float floorY = float.MaxValue;
+            foreach (var m in sim.blocks) if (m.d != null && m.d.bid == b.d.bid && !m.anchor && !m.prop) floorY = Mathf.Min(floorY, m.P.y - m.half.y);
+            Member best = null; float bd = float.MaxValue;
+            foreach (var m in sim.blocks)
+            {
+                if (m == b || m.d == null || m.d.bid != b.d.bid || m.dead || m.anchor || m.keep || m.prop || m.rb == null || !sim.Standing(m)) continue;
+                if (m.P.y - m.half.y > floorY + 0.3f || m.half.y < Mathf.Max(m.half.x, m.half.z)) continue;   // ground posts only
+                var s = cam.WorldToScreenPoint(m.P);
+                if (s.z <= 0f || Vector2.Distance(new Vector2(s.x, s.y), f) < minPx) continue;
+                Member hit; Vector3 hp, hn; bool touched;
+                Aim(new Vector2(s.x, s.y), out hit, out hp, out hn, out touched);
+                if (hit != m) continue;   // hidden behind another part
+                float d = (m.P - b.P).sqrMagnitude;
+                if (d < bd) { bd = d; best = m; }
+            }
+            if (best == null) return OnHost(b, lessonL1);
+            b = best; return best.P;
+        }
+
         Member PlanHost(int k) { return k < L.plan.Count && L.plan[k].Key >= 0 && L.plan[k].Key < sim.blocks.Count ? sim.blocks[L.plan[k].Key] : null; }
         Vector2 ScreenOf(Vector3 w) { return cam.WorldToScreenPoint(w); }
 
@@ -481,8 +543,12 @@ namespace CityBlast
                     var b = PlanHost(1);
                     if (b != null && b != PlanHost(0) && !b.dead && stock > 0)
                     {
+                        var at = SecondLessonPoint(ref b, charges.Find(c => !c.fired));   // U-292(1)
+                        var loc = Quaternion.Inverse(b.Q) * (at - b.P);
                         lessonStep = 1; tutor.SetText("One more TNT!");
-                        tutor.target = () => b != null && !b.dead ? (Vector2?)ScreenOf(b.P) : null;
+                        tutor.target = () => b != null && !b.dead ? (Vector2?)ScreenOf(OnHost(b, loc)) : null;
+                        var t1 = charges.Find(c => !c.fired);
+                        tutor.labelBelow = t1 != null && ScreenOf(t1.world).y > ScreenOf(at).y;   // keep the words off the first TNT
                     }
                     else lessonStep = 2;
                 }
@@ -499,10 +565,11 @@ namespace CityBlast
                 var tnt = charges.FindLast(c => !c.fired);
                 if (tnt != null)
                 {
-                    if (moment != null) EndMoment(false);
+                    // U-292(3): the "Swipe to Turn" pill and its hand go at once (no 0.25 s fade under the new lesson)
+                    if (moment != null) { var mo = moment; EndMoment(false); if (mo != null) Destroy(mo.gameObject); }
                     swipeDef = null;
                     lessonDbl = false; Save.D.Intro("t2dbl").f = 1; Save.Write();
-                    tutor = Tutor.Make("Double-tap the TNT!", false); tutor.life = 4f;
+                    tutor = Tutor.Make("Double-tap the TNT!", false); tutor.life = 4f; tutor.Boxed();
                     tutor.target = () => tnt != null && !tnt.fired ? (Vector2?)ScreenOf(tnt.world) : null;
                 }
             }
@@ -1269,6 +1336,7 @@ namespace CityBlast
             phase = Phase.Done;
             HideOrphanCharges();
             App.I.NoteResult(levelIdx, false);   // U-23a
+            if (levelIdx <= 2) { Save.D.Intro("tipL" + (levelIdx + 1)).c = 1; Save.Write(); }   // U-292(2): the top tip shows from the next try
             Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "res", "lose" }, { "pct", pct }, { "waves", wave } });
             bool placeable = sim.blocks.Exists(b => !b.dead && !b.anchor && !b.keep && b.rb != null);
             bool canRescue = !rescued && reason == null && placeable;   // U-132: rescue offered every time TNT runs out (no 15% cap)
@@ -1785,7 +1853,7 @@ namespace CityBlast
             bool onCharge = m != null
                 ? charges.Exists(c => !c.fired && (c.host == m || Vector3.Distance(c.world, point) < 0.8f))
                 : charges.Exists(c => !c.fired && Vector2.Distance(ScreenOf(c.world), screen) < dpMax);
-            bool dbl = dblRaw && onCharge;
+            bool dbl = dblRaw && onCharge && !(lesson1 && lessonStep == 1);   // U-292(1): "One more TNT!" - the old TNT does not fire
             lastTapT = Time.unscaledTime; lastTapPos = screen;
             if (dbl && charges.Exists(c => !c.fired)) { lastTapT = -9f; Blast(); return; }
             // U-77b: in the L1 lesson a slow re-tap on a placed TNT (the double tap missed the window) never stacks a second

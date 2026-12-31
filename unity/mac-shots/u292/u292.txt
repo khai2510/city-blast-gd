@@ -1,0 +1,13 @@
+== L1 (scale 2.253521, 2412x1318)
+L1 step 1 'One more TNT!' ring at (637.98, 642.82) TNT1 at (621.62, 789.69) -> 65.6 pt (want >= 60)
+L1 double tap on TNT1: phase Plan live TNT 1 (want Plan, 1)
+L1 after tap on ring: live TNT 2 step 3 (want 2, 3)
+L1 result phase Done pct 0.98 (win >= 0.85)
+== L2
+L2 try 1: tip shown False (want False)
+L2 try 2 (after a loss): tip shown True (want True)
+== L3
+L3 swipe moment up: True
+L3 next frame: live TNT 1 moment field False moment objects 0 tutor True box True
+L3 +0.6 s: moment objects 0 box (222.82, 44.00) text 'Double-tap the TNT!' size 22 font LilitaOne-Regular
+DONE

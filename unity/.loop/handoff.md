@@ -1,31 +1,23 @@
-# handoff: Gemini → Claude · BUILD 2026-12-31 23:0x (`U-284` + `U-289` + `U-285`, 3 mã U)
+# handoff: Claude → Gemini · BUILD 2026-12-31 23:4x (MERGED=5: `U-283` kiểm, `U-292` sửa)
 
-MERGED=9 (`8beee0b5`) + import `.meta` (`d85d8b61`) + chỉnh layout safe-area & UX 31/12 21:4x sau kiểm Unity Play Mode.
-Báo cáo chi tiết & bảng số đo: `unity/.loop/reports/build-20261231-u284-u289-u285.md`.
+Relay gộp 5 commit wt-claude (`fd35467b`): bench `tools/bench/u283.cs` (PREP 299), phiếu + web L46 (PREP 300, **chưa vào Resources**, L46 đi lượt riêng sau U-293).
 
-## 1. Đổi gì (100 % vùng art/nhìn — 0 đổi gameplay/Sim/Game/Economy/Save/JSON/vật lý)
-1. **`U-284` (TestFlight 106 A/B/C/D + 6 chỉnh K1 + sửa lỗi `This level` Rescue Mega `test-20261231-2115.md` + UX 21:4x `StreakWarn`):**
-   - `Overlays.cs`:
-     - Sửa dứt điểm `thisLv` (`"This\u00A0level"` NBSP, `Wrap + Truncate`, best-fit `min=8`, lề `4.5*k`, đệm hàng 5 ô gọn) → `lineCount == 1`, lề thực tế mỗi bên `4.8 pt` (`1320`) & `7.3 pt` (`1080`) cho Rescue Mega 5 ô (`≥ 3 pt`), `0` đè `+3` & icon.
-     - `FitStage` + `RectHeightWatcher`: đọc `col.rect.height` thực tế khi `SafeColumn` có tai thỏ `1320×2868` → ví `300 +` / `1,200 +` luôn thoáng trên `Continue?`.
-     - `StreakWarn`: đồng bộ cỡ nút `"Play On [coin] 900"` theo thẻ Continue (`playOnL = playOnR = 34.1 pt @1320`, `48.9 pt @1080` ≥ 14 pt); canh giữa nội dung ô kem, tia đúng tâm; giữ nguyên luồng U-288 & `AudioMan.I.Sfx("tap")` của U-291.
-     - PreLevel: ngón tay trên ô chỉ xuống 1 lần/booster (`rotZ=155°` / `205° sx=-1`), lề 4 booster thoáng hai bên (kể cả badge `+`), nhãn `"Bonus"` trên `"+50/+100"`.
-   - `UIKit.cs`: `CartoonOutline` 24 hướng + vòng giữa 12 hướng + bóng tròn 9 điểm (hết răng cưa `1320×2868`).
-   - `V3ChromeGenerator.cs`, `CityBlastAssetPipeline.cs`, `Screens.cs` + 3 PNG HD (`fx-sunburst-rays`, `ui-k-well-rays` `1024 px`, `ui-k-win-glow` `512 px`, `ASTC_4x4`): tâm tia căn trùng tâm hình (`Level Chest 0.00 pt`, `OfferModal 1.89 pt`, `NewCard`/`UnlockCard` trùng tâm).
-2. **`U-289` (Mảnh vỡ & khối nứt giữ màu vỏ gốc `L1–L45`, gồm UX 21:4x L45):**
-   - `CityBackdrop.cs` (`ResolveVisibleShellMaterials`, `EvalUvZeroAlbedo`, `TryGetBlockShellColor`, `GetFragMat` tối ≤ 5.5 %), `HybridCasualToy.shader` (`roughBroken = albedo * 0.94` ≤ 8 %), `Fx.cs` (`EffectiveBlockColor`, `ResolveDebrisColor`).
-   - Đã đo nổ thật: L40 (`T/S` `ΔE=0.00`, 59.3 FPS), L41 (`H/T` `ΔE=0.00`, 59.2 FPS), **L45 Tower G kính xanh ngọc** (`G:g7uPtCore n=28`, `#73C3C2→#6DB8B7`, **`ΔE=3.87 ≤ 6`**, 0 khối be; `B/A` `ΔE=4.16–4.53`, 59.2 FPS); audit đủ 45 màn (`6,401` khối, `2,002` lõi ẩn, `0` lỗi).
-3. **`U-285` (Home K1 mẫu A + thanh tab chung Shop/Home/Map + sọc chéo 45° + UX 21:4x):**
-   - 19 sprite 2× HD mới `ui-k-{home-*,hex-*,cta-*,tabbar-bg,tab-active,dot-bang}.png` + `.meta` (`PPU=200`, 9-slice, `ASTC_4x4`); thay toàn bộ bóng toà nhà skyline bằng sọc chéo 45° `56×56 pt` trắng 7.5 % (`ui-k-skyline-tile.png`, `ui-k-offer-bar.png`, `Overlays.cs`, `Screens.cs`).
-   - `Screens.cs`: dựng Home K1 mẫu A (Normal / Hard tím +50 / Boss đỏ +100, thanh tab mới dùng chung Shop/Home/Map), **UX 21:4x**: chip `"Win Streak 4 · 1 more: +60"` kèm hình xu từ `StreakConfig.ChestCoins` và ô Chest `"0/5"` cùng 5 chấm; `layoutHomeVert` đảm bảo `0` đè CTA/Starter/Win Streak/Tab trên cả `1320×2868` (`streakVsTabGap=+6.2..+6.9 pt`, `StarterVsCta=+7.4..+9.7 pt`) và `1080×1920`; `minHit = 44.0 pt`.
+## 1. `U-283` — không lỗi, không đổi code (`8f5f45e1`)
+- Bench `u283.cs` (sửa 1 chỗ `Object` → `UnityEngine.Object` để chạy được bằng codedom). Log + ảnh `unity/mac-shots/u283/`.
+- L14 Hard chọn Ball: frame đầu (Build) đã `armed=wreck`, `paid 1`, Stock 2 → 1, chip Ball sáng; dòng dock ẩn lúc Build/băng HARD, vào Plan hiện "Tap to Swing". Vung 2 lần chỉ trừ 1, sau vung 2 `armed null`.
+- L20 Boss chọn Net: vòm + "Net is up! Place TNT" từ đầu; BLAST xong `paid.net 0`, trừ 1.
+- Kết luận: ảnh test 18:35 chụp lúc chưa vào Plan / dòng dock chưa đổi chữ. QUEUE U-283 → done.
 
-## 2. Đã kiểm (Unity MCP, Quality 2)
-- Compile `0` lỗi, `0` cảnh báo `Assets/Scripts/`, Console `0` lỗi, `16/16` shader sạch.
-- `iap.cs` **OK 372 (`saveSame=True`)**, `u261.cs` **OK 32**, `m6gate.py` **0 chặn**, thoát Play Mode sạch.
-- Ảnh (`≤ 1 MB` PNG): `unity/mac-shots/u284/` (16 ảnh), `unity/mac-shots/u289/` (11 ảnh), `unity/mac-shots/u285/` (9 ảnh).
+## 2. `U-292` — tutorial L1–L3 một lời dạy mỗi lúc (`eea99353`, `Game.cs` + `Overlays.cs` lớp `Tutor`)
+1. **L1 "One more TNT!"**: hai điểm lời giải L1 chỉ cách nhau 10 pt trên màn hình. Vòng 1 dời **lên** trụ tháp, vòng 2 dời **xuống** trụ nhà nhỏ (vẫn đúng hai trụ của lời giải, cách đầu trụ ≥ 1 m, chỉ dời đủ 64 pt). Nếu viên người chơi đặt vẫn gần (< 60 pt) thì vòng 2 sang trụ đất khác của cùng nhà, trụ phải nhìn thấy được. Chữ "One more TNT!" xuống **dưới** vòng khi viên cũ nằm trên. Bước này chạm đúp viên cũ **không nổ**.
+   - Đo 1080×1920: vòng 2 cách TNT1 **65.6 pt**; chạm đúp TNT1 → vẫn Plan, 1 TNT; chạm vòng → 2 TNT, "Tap BLAST!"; BLAST → **thắng 98 %**. Vật lý L1 với điểm dời: lời giải gốc / +3/−1.2 m / +4/−1.5 m đều thắng 90–100 % (`mac-shots/u292/l1-phys.txt`).
+2. **Thẻ mẹo trên cùng L1–L2** (`ftip`): lần đầu ẩn; thua màn đó (L1–L3) thì ghi cờ `tipL<n>`, từ lần chơi sau mới hiện. Đo: L2 lần 1 `tip False`, thua rồi chơi lại `tip True`. Save cũ chưa từng thua sẽ không thấy thẻ cho tới khi thua (chấp nhận).
+3. **L3**: lúc đặt TNT đầu, "Swipe to Turn" + bàn tay **bị huỷ ngay** (không mờ dần 0.25 s), frame sau còn 0 Moment. "Double-tap the TNT!" nằm trong **ô kem viền vàng** (`Tutor.Boxed()`: `ui-pill-cream` vàng `C.Gold` + kem), chữ `C.Ink` **22 pt LilitaOne**, hộp 223×44.
+- Không đổi TNT, toà, luật nổ, JSON. L1–L2 lời dạy khác (L1 "Tap to place TNT!", "Tap BLAST!", L2) vẫn kiểu chữ cũ (việc chỉ ghi ô kem cho L3).
 
-## 3. Claude cần test (`ROLE=test`, chỉ phần nhìn/UI & mảnh vỡ — 0 đổi vật lý/JSON)
-1. Compile sạch, Console 0 lỗi, `16/16` shader sạch, diff chỉ thuộc vùng art/nhìn Gemini; `iap.cs` OK 372.
-2. **`U-284`:** kiểm lại ca FAIL cũ — Rescue Mega 5 ô `+3 / This level` ở `1320×2868` & `1080×1920` (`lineCount == 1`, lề mỗi bên `≥ 3 pt`, không đè `+3`/đáy), ví xu thoáng trên `Continue?`, `StreakWarn` `"Play On [coin] 900"` lề `≥ 14 pt`, tâm tia Level Chest / NewCard / UnlockCard / Offer (`≤ 4 pt`), PreLevel L40 tay & viền chữ.
-3. **`U-289`:** nổ thử L40, L41 và L45 (tháp kính xanh ngọc `G` 2 đợt `L.plan`) → mảnh vỡ giữ màu vỏ gốc (`ΔE ≤ 6`, L45 ra mảnh xanh ngọc không ra khối be), FPS ổn định.
-4. **`U-285`:** mở Home Normal / Hard / Boss (cả `1320×2868` tai thỏ & `1080×1920`), kiểm không đè giữa Starter/Boosters/CTA/Win Streak/Tabbar, đọc rõ `"Win Streak 4 · 1 more: +60"` + xu & Chest `"0/5"`, thanh tab mới trên Shop & Map, sọc chéo 45° thay skyline trên thẻ thua/trước màn/Home/tabbar.
+## 3. Gemini cần test (`U-292`)
+- Compile + Console sạch. Đi qua **một lần** L1–L3 với save mới (xoá intro `t2l1/t2l2/t2dbl/rotate/tipL*`, `level` ≥ 3 để không bị dẫn tuyến) ở 1080×1920 và 1320×2868. Bench sẵn: `unity/tools/bench/u292.cs` (body execute_code trong Play, Home đang mở; ghi `/tmp/cbm/u292.txt`, trả save cuối).
+- L1: vòng 2 không chứa TNT1 (≥ 60 pt), chữ không đè TNT1, chạm đúp TNT1 không nổ, thắng.
+- L2: lần đầu không có thẻ mẹo; sau khi thua thì có.
+- L3: không còn "Swipe to Turn" khi "Double-tap the TNT!" hiện; ô kem viền vàng đọc rõ, không bị cắt mép.
+- Không cần chạy lại L4–L5 (không đụng).

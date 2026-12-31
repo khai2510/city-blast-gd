@@ -1,0 +1,14 @@
+== L14 pick wreck (stock 2)
+first frame  phase=Build armed=wreck paid.wreck=1 swings=2 netOn=False Stock=1 (start 2) chipLive=[wreck] hint="Tap to place TNT" hintOn=False dockMoment=False tutor=False flash=False
+first Plan   phase=Plan armed=wreck paid.wreck=1 swings=2 netOn=False Stock=1 (start 2) chipLive=[wreck] hint="Tap to place TNT" hintOn=False dockMoment=False tutor=False flash=False
+Plan + 2 s   phase=Plan armed=wreck paid.wreck=1 swings=2 netOn=False Stock=1 (start 2) chipLive=[wreck] hint="Tap to Swing" hintOn=True dockMoment=False tutor=False flash=False
+swing 1     phase=Booster armed=wreck paid.wreck=0 swings=1 netOn=False Stock=1 (start 2) chipLive=[wreck] hint="Tap to Swing" hintOn=False dockMoment=False tutor=False flash=False
+swing 2     phase=Booster armed=null paid.wreck=0 swings=0 netOn=False Stock=1 (start 2) chipLive=[] hint="Tap to Swing" hintOn=False dockMoment=False tutor=False flash=False
+after 2 swings phase=Plan armed=null paid.wreck=0 swings=0 netOn=False Stock=1 (start 2) chipLive=[] hint="Tap to place TNT" hintOn=True dockMoment=False tutor=False flash=False  -> spent 1 (want 1), armed null wanted
+== L20 pick net (stock 2)
+first frame  phase=Build armed=null paid.net=1 swings=0 netOn=True Stock=1 (start 2) chipLive=[net] hint="Tap to place TNT" hintOn=False dockMoment=False tutor=False flash=False
+first Plan   phase=Plan armed=null paid.net=1 swings=0 netOn=True Stock=1 (start 2) chipLive=[net] hint="Tap to place TNT" hintOn=False dockMoment=False tutor=False flash=False
+Plan + 2 s   phase=Plan armed=null paid.net=1 swings=0 netOn=True Stock=1 (start 2) chipLive=[net] hint="Net is up! Place TNT" hintOn=True dockMoment=False tutor=False flash=False
+placed True   phase=Plan armed=null paid.net=1 swings=0 netOn=True Stock=1 (start 2) chipLive=[net] hint="Net is up! Tap BLAST!" hintOn=True dockMoment=False tutor=False flash=False
+after BLAST  phase=Settle armed=null paid.net=0 swings=0 netOn=False Stock=1 (start 2) chipLive=[] hint="Tap to place TNT" hintOn=False dockMoment=False tutor=False flash=False dome=True  -> spent 1 (want 1)
+DONE

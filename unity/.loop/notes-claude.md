@@ -3932,3 +3932,8 @@
 - Ghi cho Lead: `2-ART.md` của U47 đã có (Gemini); màu trong `levels.js` U47 vẫn là bản PREP 222 (ngà / đồng-nâu / sa thạch) — đổi màu là việc art, PREP không đụng.
 - **L48, L49 (cùng PREP 301, chỉ đo web, không sửa `levels.js`):** `check.js 48` exit 0, 80 / 158, drift 0.013, plan 100, occ45 web 7/7, unity-old 6/7 (A:2 sau B — như PREP 224); `check.js 49` exit 0, 273 / 596, drift 0.027, plan 98.3, occ45 web 24/36. Xuất thử `/tmp/u236-48/exp/L48.json` (32 TNT, plan 12) và `/tmp/u236-49/exp/L49.json` (26 TNT, plan 8). Lưu ý: log export L48 ghi web plan `phase settle, final 0, result null` (bộ chạy plan của export dừng lúc còn settle; check.js cùng bản đo 100 %) → JSON vẫn đủ plan, lượt build đo lời giải bằng `bench/play.cs`, không dựa số web trong log export. L49 §0 còn NEEDS_REVIEW → không xuất vào game trước khi có trả lời. Thứ tự vẫn L46 → L47 → L48 → L49, mỗi màn sau PASS màn trước.
 - Máy ảo (PREP 301): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2026-12-31 23:4x BUILD (MERGED=5): U-283 done (không lỗi), U-292 nộp chấm (`eea99353`)
+- U-283: bench chạy được sau khi sửa `Object` mơ hồ (codedom); kết luận ảnh test chụp trước Plan. U-292: L1 vòng 2 dời dọc trụ (65.6 pt), thẻ mẹo theo cờ `tipL<n>` ghi lúc thua, L3 huỷ Moment ngay + `Tutor.Boxed()`.
+- Ghi chú: `Screen.width` trong `EditorApplication.update` báo cỡ cửa sổ editor (2412×1318), ảnh/camera vẫn 1080×1920 — đo bằng `Camera.main`/ảnh, không dùng Screen.
+- Kế tiếp theo QUEUE: U-293 (âm thanh lượt 2), rồi L46 (`/tmp/u236-46/`, PREP 300).
