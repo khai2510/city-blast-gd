@@ -1590,6 +1590,22 @@ const U43g = Object.assign({}, U43, {
   u42: Object.assign({}, U43.u42, { occInfo: U43.u42.occInfo + '; L43g: T1 z+ behind its glass lobby (by design)' })
 });
 require('./levels-v2.js').VARIANTS.L43g = { 43: U43g };
+// PREP 290 (31/12, web only; slot 45 stays U45g): the three Lead options of the Unity build 17:3x (G 61 m collapses in place on Unity,
+//   its debris lands on K: sample 1/10 WIN, 9/10 OOPS; K +3 / +6 m only 2-3/10). Measured on the web here, Unity numbers in the build turn.
+//   L45ga = option (a): G shaft 61 -> 30 m (ns 7 -> 4; ~43 m with the 10 m lobby + crown), K out to (14, 1) (far corner 18.3 < pad 19.5).
+//   L45gc = option (c): no blue building (K, keeps, keepMax gone): the glass is the lesson, no OOPS possible.
+//   Option (b) (K behind G, -z) does not fit: G's base reaches z -11.2, K 6 m behind it would stand at z ~-21 (corner ~24.6 m > pad 19.5).
+const U45ga = Object.assign({}, U45g, {
+  parts: U45gparts.map(p => p.id === 'G' ? Object.assign({}, p, { hs: 30.0, ns: 4 }) : p),
+  keeps: [Object.assign({}, U45g.keeps[0], { x: 14.0, z: 1.0 })]
+});
+require('./levels-v2.js').VARIANTS.L45ga = { 45: U45ga };
+const U45gc = Object.assign({}, U45g, {
+  ftip: 'Glass first.',
+  pattern: 'ground, concrete and glass, hard, glass lobby: a 64 m silver glass office tower on four thick concrete columns inside a clear glass lobby, a low office row in front and a corner block; break the glass, then both front columns together and it lies down over the offices'
+});
+delete U45gc.keeps; delete U45gc.keep; delete U45gc.keepMax;
+require('./levels-v2.js').VARIANTS.L45gc = { 45: U45gc };
 // PREP 289 (31/12): slot 45 = L45g (web gates of spec U264 §4 met: check.js 45 fails [], rest 0 links lost, sol 2 + 6 = 90.2 % 0 OOPS,
 //   3 + 3 and 6 + 6 on the glass in one wave = G stands 5 %, x+ trap = OOPS). Still no L45.json: the build turn exports and measures on Unity.
 module.exports[45] = U45g;
