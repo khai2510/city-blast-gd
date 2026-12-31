@@ -1,0 +1,100 @@
+// U-236 L47 tap driver (body of MCP execute_code, Play mode). Jobs /tmp/cbm/l47jobs.txt, one per line:
+//   probe                       -> ground piers of T, keep centre, faces seen from q0
+//   grid                        -> 6x4 Aim grid over each face of T ground storey (no place)
+//   tap <name> <spec> [/ <spec>]  spec = face,u,v,n;face,u,v,n...  face xp|xn|zp|zn (Unity axes), u 0..1 along the face, v height m, n taps
+//   plan <name>                 -> L.plan via Place (bench solution), one wave
+// Out /tmp/cbm/l47out.txt, DONE at the end.
+Application.runInBackground = true;
+var BF = System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public;
+var tG = typeof(CityBlast.Game); var fGame = typeof(CityBlast.App).GetField("game", BF);
+var mTap = tG.GetMethod("Tap", BF); var mAim = tG.GetMethod("Aim", BF); var mBlast = tG.GetMethod("Blast", BF); var mPlace = tG.GetMethod("Place", BF); var mEnd = tG.GetMethod("EndTutor", BF);
+var fWave = tG.GetField("wave", BF); var fStock = tG.GetField("stock", BF);
+string outp = "/tmp/cbm/l47out.txt"; System.IO.File.WriteAllText(outp, "");
+string jf = "/tmp/cbm/l47jobs.txt"; string jobTxt = System.IO.File.ReadAllText(jf); bool doneW = false; double tPoll = 0;
+var jobs = new List<string>(); foreach (var ln in System.IO.File.ReadAllLines(jf)) if (ln.Trim().Length > 0) jobs.Add(ln.Trim());
+System.Func<double> now = () => EditorApplication.timeSinceStartup;
+System.Action<string> W = (s) => System.IO.File.AppendAllText(outp, s + "\n");
+int k = 0, stage = 0, wv = 0, ti = 0; double t0 = 0, tLast = 0; List<string[]> taps = null; string[] waves = null; string head = "";
+Vector3 bmin = Vector3.zero, bmax = Vector3.zero; Vector3 tC0 = Vector3.zero;
+System.Func<CityBlast.Game, List<CityBlast.Member>> ground = (g) => { var r = new List<CityBlast.Member>(); foreach (var m in g.sim.blocks) if (!m.anchor && !m.keep && !m.prop && m.d != null && m.d.bid == "T" && m.d.p.y - m.half.y < 0.6f) r.Add(m); return r; };
+System.Func<CityBlast.Game, Vector3> tCen = (g) => { Vector3 s = Vector3.zero; int n = 0; foreach (var m in g.sim.blocks) if (!m.anchor && m.d != null && m.d.bid == "T") { s += m.P; n++; } return n > 0 ? s / n : s; };
+System.Func<CityBlast.Member, Vector3, float> boxDist = (m, p) => { var l = Quaternion.Inverse(m.Q) * (p - m.P); var d = new Vector3(Mathf.Max(0, Mathf.Abs(l.x) - m.half.x), Mathf.Max(0, Mathf.Abs(l.y) - m.half.y), Mathf.Max(0, Mathf.Abs(l.z) - m.half.z)); return d.magnitude; };
+System.Func<string, float, float, Vector3> facePt = (f, u, v) => {
+  if (f == "xp") return new Vector3(bmax.x + 0.05f, v, Mathf.Lerp(bmin.z, bmax.z, u));
+  if (f == "xn") return new Vector3(bmin.x - 0.05f, v, Mathf.Lerp(bmin.z, bmax.z, u));
+  if (f == "zp") return new Vector3(Mathf.Lerp(bmin.x, bmax.x, u), v, bmax.z + 0.05f);
+  return new Vector3(Mathf.Lerp(bmin.x, bmax.x, u), v, bmin.z - 0.05f); };
+System.Func<CityBlast.Game, Vector2, string> aimAt = (g, s) => {
+  var args = new object[]{ s, null, null, null, null }; mAim.Invoke(g, args); var m = args[1] as CityBlast.Member; var p = (Vector3)args[2];
+  if (m == null) return "none";
+  return "i" + m.i + (m.d != null ? m.d.bid : "?") + (m.d != null && m.d.p.y - m.half.y < 0.6f ? "g" : "") + " d" + boxDist(m, p).ToString("0.00") + " p(" + p.x.ToString("0.0") + "," + p.y.ToString("0.0") + "," + p.z.ToString("0.0") + ")"; };
+System.Func<CityBlast.Game, string> bld = (g) => { var tot = new SortedDictionary<string,int>(); var dn = new Dictionary<string,int>();
+  foreach (var b in g.sim.blocks) { if (b.anchor || b.prop || b.d == null) continue; string q = b.keep ? "KEEP" : b.d.bid; int v; tot.TryGetValue(q, out v); tot[q] = v+1; if (b.dead || b.spawn.y - b.P.y > 1.5f) { dn.TryGetValue(q, out v); dn[q] = v+1; } }
+  string s = ""; foreach (var kv in tot) { int v; dn.TryGetValue(kv.Key, out v); s += " " + kv.Key + ":" + v + "/" + kv.Value; } return s; };
+EditorApplication.CallbackFunction cb = null;
+cb = () => { try {
+  if (!EditorApplication.isPlaying) { EditorApplication.update -= cb; return; }
+  EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate();
+  if (k >= jobs.Count) { if (!doneW) { doneW = true; W("DONE"); }
+    if (now() - tPoll > 1) { tPoll = now(); var t = System.IO.File.ReadAllText(jf); if (t != jobTxt && t.EndsWith("\n")) { jobTxt = t; jobs.Clear(); foreach (var ln in t.Split('\n')) if (ln.Trim().Length > 0) jobs.Add(ln.Trim()); k = 0; stage = 0; doneW = false; System.IO.File.WriteAllText(outp, ""); } }
+    return; }
+  if (stage == 6) { if (now() - t0 > 0.7) { k++; stage = 0; } return; }
+  var pr = jobs[k].Split(new[]{' '}, 3, System.StringSplitOptions.RemoveEmptyEntries); string kind = pr[0];
+  if (stage == 0) { CityBlast.App.I.PlayLevel(46, true, true); t0 = now(); stage = 1; wv = 0; return; }
+  var g = fGame.GetValue(CityBlast.App.I) as CityBlast.Game;
+  if (g == null || g.levelIdx != 46 || g.L == null || g.phase != CityBlast.Game.Phase.Plan || now() - t0 < 2.5) {
+    if (stage == 1 && now() - t0 > 60) { W(jobs[k] + " NOLOAD"); k++; stage = 0; }
+    if (stage == 3) { if (g != null && g.phase == CityBlast.Game.Phase.Done) stage = 5; else if (now() - t0 > 90) { head += " TIMEOUT"; stage = 5; } else return; } else return; }
+  if (stage == 1) { // init geometry
+    if (mEnd != null) mEnd.Invoke(g, null);
+    var gr = ground(g); bmin = new Vector3(999,999,999); bmax = -bmin;
+    foreach (var m in gr) { bmin = Vector3.Min(bmin, m.P - m.half); bmax = Vector3.Max(bmax, m.P + m.half); }
+    tC0 = tCen(g); head = jobs[k];
+    if (kind == "probe") {
+      var cam = Camera.main; string s = "probe cam fwd " + cam.transform.forward.ToString("0.00") + " box " + bmin.ToString("0.0") + ".." + bmax.ToString("0.0") + " stock " + fStock.GetValue(g) + " target " + g.L.target + " keepMax " + g.L.keepMax;
+      foreach (var m in gr) s += "\n  i" + m.i + " " + m.d.key + " P" + m.P.ToString("0.0") + " half" + m.half.ToString("0.0") + " hp" + m.hp.ToString("0");
+      Vector3 kc = Vector3.zero; int kn = 0; foreach (var m in g.sim.blocks) if (m.keep) { kc += m.P; kn++; } if (kn > 0) s += "\n  keep centre " + (kc / kn).ToString("0.0") + " n" + kn;
+      s += "\n  T centre " + tC0.ToString("0.0");
+      for (int i = 0; i < g.L.plan.Count; i++) { var e = g.L.plan[i]; var m = g.sim.blocks[e.Key]; s += "\n  plan" + i + " i" + m.i + " " + m.d.bid + " at " + e.Value.ToString("0.0"); }
+      W(s); k++; stage = 0; return; }
+    if (kind == "grid") {
+      foreach (var f in new[]{"xp","xn","zp","zn"}) { string s = "grid " + f + ":";
+        var cam = Camera.main; var c0 = facePt(f, 0.5f, 3f); var nrm = f == "xp" ? Vector3.right : f == "xn" ? Vector3.left : f == "zp" ? Vector3.forward : Vector3.back;
+        s += " facing " + Vector3.Dot(nrm, -cam.transform.forward).ToString("0.00");
+        for (int iv = 0; iv < 4; iv++) for (int iu = 0; iu < 6; iu++) { float u = 0.06f + iu * 0.176f, v = 1f + iv * 2f; var sp = cam.WorldToScreenPoint(facePt(f, u, v));
+          s += "\n   u" + u.ToString("0.00") + " v" + v.ToString("0") + " sc(" + sp.x.ToString("0") + "," + sp.y.ToString("0") + ") " + aimAt(g, new Vector2(sp.x, sp.y)); }
+        W(s); }
+      k++; stage = 0; return; }
+    if (kind == "stand") { var cam = Camera.main; float x0=9,x1=-9,y0=9,y1=-9;
+      foreach (var m in g.sim.blocks) { if (m.anchor || m.go == null) continue; foreach (var r in m.go.GetComponentsInChildren<Renderer>()) { var b = r.bounds;
+        for (int c=0;c<8;c++){ var v = cam.WorldToViewportPoint(new Vector3((c&1)==0?b.min.x:b.max.x,(c&2)==0?b.min.y:b.max.y,(c&4)==0?b.min.z:b.max.z)); x0=Mathf.Min(x0,v.x);x1=Mathf.Max(x1,v.x);y0=Mathf.Min(y0,v.y);y1=Mathf.Max(y1,v.y);} } }
+      head += " cam" + cam.pixelWidth + "x" + cam.pixelHeight + " x" + x0.ToString("0.000") + ".." + x1.ToString("0.000") + " y" + y0.ToString("0.000") + ".." + y1.ToString("0.000") + " bonds0 " + g.sim.alivBonds + " stock " + fStock.GetValue(g) + " keepMax " + g.L.keepMax;
+      ScreenCapture.CaptureScreenshot("/tmp/cbm/l47p-open-" + cam.pixelWidth + ".png"); stage = 7; return; }
+    if (kind == "plan") { int placed = 0; for (int i = 0; i < g.L.plan.Count; i++) { var e = g.L.plan[i]; var m = g.sim.blocks[e.Key]; var pw = m.P + m.Q * (Quaternion.Inverse(m.d.q) * (e.Value - m.d.p)); var n = pw - m.P; n.y = 0;
+        if ((bool)mPlace.Invoke(g, new object[]{ m, pw, n.sqrMagnitude > 1e-6f ? n.normalized : Vector3.forward })) placed++; }
+      head += " p" + placed; mBlast.Invoke(g, null); t0 = now(); stage = 3; waves = new string[0]; return; }
+    // tap
+    waves = pr[2].Split('/'); wv = 0; stage = 2; ti = -1; taps = null; return; }
+  if (stage == 7) { if (g.sim.gameT < 10.2) return; W(head + " -> bonds " + g.sim.alivBonds + " score " + (g.sim.Score()*100).ToString("0.00") + " gameT " + g.sim.gameT.ToString("0.0") + bld(g)); k++; stage = 0; return; }
+  if (stage == 2) { // place taps of wave wv
+    if (taps == null) { taps = new List<string[]>(); foreach (var sp in waves[wv].Trim().Split(';')) { var a = sp.Split(','); int n = int.Parse(a[3]); for (int r = 0; r < n; r++) taps.Add(a); } ti = 0; tLast = 0; head += " |W" + (wv+1) + ":"; }
+    if (ti < taps.Count) { if (now() - tLast < 0.45) return; tLast = now(); var a = taps[ti]; var cam = Camera.main;
+      float fu = float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture), fv = float.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture); Vector3 wp;
+      if (a[0].StartsWith("B")) { string bid = a[0].Substring(1); Vector3 lo = new Vector3(999,999,999), hi = -lo; foreach (var m in g.sim.blocks) if (!m.anchor && !m.dead && m.d != null && m.d.bid == bid) { lo = Vector3.Min(lo, m.P - m.half); hi = Vector3.Max(hi, m.P + m.half); }
+        var cdir = -cam.transform.forward; cdir.y = 0; cdir.Normalize(); var ctr = (lo + hi) * 0.5f; var rgt = Vector3.Cross(Vector3.up, cdir);
+        wp = new Vector3(ctr.x, fv, ctr.z) + cdir * 1f + rgt * (fu - 0.5f) * (hi.x - lo.x); }
+      else wp = facePt(a[0], fu, fv);
+      var sp = cam.WorldToScreenPoint(wp);
+      int st0 = (int)fStock.GetValue(g); string am = aimAt(g, new Vector2(sp.x, sp.y)); mTap.Invoke(g, new object[]{ new Vector2(sp.x, sp.y) }); int st1 = (int)fStock.GetValue(g);
+      head += " [" + a[0] + a[1] + "/" + a[2] + " " + am + (st1 < st0 ? "" : " NOPLACE") + "]"; ti++; return; }
+    if (now() - tLast < 0.5) return;
+    mBlast.Invoke(g, null); t0 = now(); stage = 3; return; }
+  if (stage == 3) { // settled back in Plan (next wave)
+    var c = tCen(g); head += " => s" + (g.sim.Score()*100).ToString("0.0") + " k" + (g.sim.Collateral()*100).ToString("0.0") + " Tdx" + (c.x - tC0.x).ToString("0.0") + " Tdz" + (c.z - tC0.z).ToString("0.0") + " Tdy" + (c.y - tC0.y).ToString("0.0");
+    wv++; if (waves != null && wv < waves.Length) { taps = null; stage = 2; return; } stage = 5; }
+  if (stage == 5) { float s = g.sim.Score(), c = g.sim.Collateral(); var tc = tCen(g);
+    W((s >= g.L.target && c <= g.L.keepMax ? "WIN " : c > g.L.keepMax ? "OOPS " : "LOSE ") + (s*100).ToString("0.0") + " k" + (c*100).ToString("0.0") + " stock" + fStock.GetValue(g) + " Tdx" + (tc.x - tC0.x).ToString("0.0") + " Tdz" + (tc.z - tC0.z).ToString("0.0") + bld(g) + " || " + head);
+    ScreenCapture.CaptureScreenshot("/tmp/cbm/l47-" + k + "-end.png"); stage = 6; t0 = now(); return; }
+  } catch (System.Exception e) { W("ERR " + e); EditorApplication.update -= cb; } };
+EditorApplication.update += cb;
+return "on " + jobs.Count;

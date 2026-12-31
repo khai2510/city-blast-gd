@@ -1,0 +1,7 @@
+# L47p (build 01/01 03:1x) — bên dựng chơi mù 3 vai qua Game.Tap thật, Game view 1080x1920, q0, save sạch 26 TNT
+WIN 96.3 k0.0 stock16 wave2 | moi-1: W1 giữa mặt x+ x2 (i5 d0.00) + giữa mặt z- x2 (i3 d1.44) -> 0 % ; W2 x+ u0.2 x2 (i6) + x+ u0.8 x2 (i4) + z- u0.2 x2 (i3) -> T ngã +x (Tdx 8.1), thắng
+WIN 95.8 k0.0 stock20 wave1 | thuong-1: W1 x+ u0.3 x3 (i5 d0.70) + x+ u0.7 x3 (i4 d0.60) -> T ngã +x (Tdx 6.3), thắng đợt 1
+WIN 96.6 k0.0 stock20 wave1 | gioi-1: W1 x+ góc u0.06 x3 (i6) + giữa u0.5 x3 (i5) -> T ngã +x (Tdx 10.4), thắng đợt 1
+# Bản L47k sau PREP 307 (có trường, trước khi lùi) cùng driver: sol 3+3 góc 2/2 WIN; góc+giữa x3 (kiểu thuong-1 FAIL 0232) OOPS k13.9;
+#   moi-1 WIN; 2+2 góc 2/2 đứng 0 %; giữa x3 đứng; z- (phía trường) 3+3 OOPS k77.8; rải 1 quả/trụ 0 %; 2+2 rồi 2+2 WIN (T ngã -x);
+#   lời giải bench (L.plan, Place) 3/3 OOPS k61-86 -> 5 OOPS / 13 lượt > ngưỡng Lead 1/6 -> lùi bản không nhà xanh.
