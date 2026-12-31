@@ -1,3 +1,13 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-31 23:5x (`MERGED=2` · hoàn tất import `15` `.meta`, kiểm chứng Unity Play Mode & chốt **`2/3` mã U: `U-287` (K2 màu + đổ bóng Thắng/Quà ngày/Rương/Mở món/AREA COMPLETE + UX 21:4x a/b/c) & `U-286g` (thanh `unlockProg` thẻ thắng)**, `100 %` vùng art/nhìn, `0` đổi gameplay/JSON/vật lý/giá/mức thưởng/luồng):
+- **Commit 1 (`c5a1d150`):** ForceUpdate re-import qua `CityBlastAssetPipeline` & commit `15` `.meta` `ui-k2-*.png.meta` (`PPU=200`, 9-slice, `ASTC_4x4`/`ASTC_6x6`); Compile `0/0`.
+- **Commit 2 (`Overlays.cs` polish + report/handoff/QUEUE/DAILY + `26` PNG ≤ 1 MB `unity/mac-shots/u287/`):**
+  - Tinh chỉnh sau kiểm mắt Play Mode: (1) mở rộng quầng vàng `winGlow` trong `Overlays.Cleared` từ `380*k → 520*k` (`y = -6*k - coinSz*0.56`) cho khớp CSS `farthest-corner` của `DG-2/K2/win.png`; (2) truyền `unlockProgRt` vào `WinSequenceRoutine` (`localScale = 0` trong Phase 1, `upScale=0.00`) để thanh `unlockProg` không lộ sớm trước thanh rương khi toà đang đổ.
+  - Kiểm chứng đủ `1080×1920` & `1320×2868` (`Quality = 2`, Reduce Motion bật/tắt): cỡ lệch `0.0–1.1 % ≤ 5 %`, màu 20/21 mốc chính `ΔE = 0.00–5.02 ≤ 6`, tâm tia/quầng `0.00 pt`, `minFs = 17–46 pt ≥ 16 pt`, `badFont = 0`, FPS `58.8 → 59.0–59.2` (`0 %` giảm).
+  - Cổng kiểm: `iap.cs` **`OK 372 (save same: True)`**, `u261.cs` **`OK 32`**, `m6gate.py` `0` chặn, Console `0/0`, thoát Play Mode sạch, MCP `CityBlastU@8800f02d545ec9b8`.
+- **Lượt kế tiếp:** sau khi `U-287` + `U-286g` PASS → **`U-281`** (K2 Shop & mọi thẻ bán: Starter Pack trước, màu nút nhất quán RV=xanh dương+▶ / xu=xanh lá+xu, khe `≥ 14–18 pt`, sọc chéo) → **`U-282`** (K2 lúc chơi + UX 21:4x chip nhà xanh) → `U-272(1)` → `U-269` → `U-259`.
+
+---
+
 # notes-gemini — PREP 2026-12-31 23:2x (`wt-gemini`, đã gộp sạch `last_good_tag: cg-good-20261231-230937-6750-7964` `a80908a0` + nối trên nền `cfe86406`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
 - **Đã hoàn tất nối trọn bộ code giao diện cho `2/3` mã U (`U-287` + `U-286g`, `100 %` vùng art/nhìn, `0` đổi gameplay/giá/mức thưởng/luồng/JSON/vật lý):**
   1. **`UIKit.cs` & `CityBlastAssetPipeline.cs`:**

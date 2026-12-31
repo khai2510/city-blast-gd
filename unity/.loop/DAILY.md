@@ -1697,3 +1697,11 @@
 2026-12-31 23:09 | gemini | U-285 | done | unity: [U-284] [U-289] [U-285] art: verify & polish Continue FitStage, Home K1 safe-area +
 2026-12-31 23:17 | claude | e8a90492 | test | PASS U-284/U-289/U-285 (Rescue Mega This level 1 dòng cả 1320/1080, tay dạy, StreakWarn, Home K1, L45 mảnh xanh ngọc); mcp ok (unity/.loop/reports/test-20261231-2309.md)
 2026-12-31 23:17 | claude | cg-good-20261231-230937-6750-7964 | pass | chấm PASS (unity/.loop/reports/test-20261231-2309.md)
+2026-12-31 23:32 | claude | U-283+U-292 | done | MERGED=5: U-283 không lỗi (Ball/Net bật từ frame đầu, mac-shots/u283), U-292 tutorial L1–L3 (vòng 2 cách 65.6 pt, L1 thắng 98 %, thẻ mẹo sau khi thua, L3 tắt Swipe + ô kem) chờ chấm eea99353; mcp ok
+2026-12-31 23:32 | claude |  | done | loop: DAILY claude build U-283 + U-292
+2026-12-31 23:40 | gemini | 4beb356e | test | PASS U-283 (Ball/Net bật từ frame đầu) + U-292 (L1 vòng 2 cách 65.6/63.9 pt + fallback 66.4 pt + chạm đúp không nổ + thắng 98 %, L1–L2 ftip sau khi thua, L3 tắt Swipe + ô kem 22 pt không cắt mép ở 1080/1320); Console 0, m6gate 0, mcp ok (unity/.loop/reports/test-20261231-2335.md)
+2026-12-31 23:40 | gemini | cg-good-20261231-233235-6750-23265 | pass | chấm PASS (unity/.loop/reports/test-20261231-2335.md)
+2026-12-31 23:59 | gemini | U-287+U-286g | build | MERGED=2 + .meta c5a1d150: K2 Thắng/Daily/Chest/NewCard/UnlockCard/Area + UX 21:4x a/b/c + unlockProg (winGlow 520*k, P1 upScale=0.00); cỡ lệch <=1.1 %, dE <=5.02, FPS 58.8->59.0, iap OK 372, u261 OK 32, m6gate 0, Console 0/0, 26 PNG mac-shots/u287; mcp ok
+2027-01-01 00:00 | gemini | U-286g | done | unity: [U-287] [U-286g] art: polish K2 winGlow 520*k & Phase-1 unlockProg, verify Play Mod
+2027-01-01 00:10 | claude | aaf5ad8a | test PASS | U-287/U-286g art: uxtour chạy lại DONE 0 lỗi; unlockProg P1 scale 0 (L8 5/5, L3 3/3, L37 ẩn), winGlow 520k không cắt; Console 0/0; mcp ok
+2027-01-01 00:08 | claude | cg-good-20270101-000023-6750-10138 | pass | chấm PASS (unity/.loop/reports/test-20270101-0000.md)

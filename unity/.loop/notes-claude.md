@@ -3889,6 +3889,34 @@
   7. Phiếu `levels-gd/U45/1-GD-SPEC.md`: thêm mục "L45r (PREP 298)" ở lượt build (PREP không sửa để khỏi xung đột với revert).
 - Máy ảo (PREP 298): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
 
+## 2026-12-31 PREP (299): U-283 bench `tools/bench/u283.cs` (chưa sửa code game)
+- STATE (ws-unity): `commit_awaiting_verdict: d5f4dde8` (U-264 L45r, lượt riêng) → không gộp ws-unity; tag tốt `cg-good-20261231-213229-6750-27126` đã nằm trong wt → không gộp gì.
+- Việc ready đầu tiên của Claude không bị chặn: **U-283** (cần Unity). Đọc tĩnh lần 2 (sau PREP 295), luồng đúng trên giấy: `App.PlayRun` → `Overlays.PreLevel` (Hud.Hide(true); nút "play" gọi `Motion.FlashTransition()` rồi `done`) → `EndLevel` → `Game.Begin` (phase Build, `HudUp` → `Hud.Build` xoá `chipLive`, `RefreshChips`) → cùng frame `game.PrePaid(picks)` (Hard/Boss: `Intros.Due` rỗng nên không có nhánh thẻ) → `armed = "wreck"`, `ballSwings 2`, `paid.wreck 1`, Stock −1, `RefreshChips` → `Hud.ChipState(live)` → `chipLive` có wreck. Không chỗ nào xoá `armed`/`paid` trước lần vung đầu (chỉ `Chip()` bấm lại, `UseBoosterAt` sau 2 vung). `RefreshPlaceHint` ẩn dòng dock khi phase ≠ Plan (Build ~ tới 2.5 s), khi `Moment.ActiveDockHint` hoặc `tutor` → trong lúc Build chỉ thấy ô Ball sáng, không thấy chữ; khi vào Plan dòng = "Tap to Swing". Nghi ảnh test 18:35 chụp lúc lớp `sceneTransition` (FlashTransition) / thẻ chọn còn che hoặc trước khi Game mới dựng.
+- **Lượt build (U-283):** compile 0 (không đổi C#); Play, Home trên màn hình; chạy body `unity/tools/bench/u283.cs` bằng execute_code → chờ `/tmp/cbm/u283.txt` có `DONE`. Bench tự: cho 2 Ball / 2 Net (bseen 1), PlayLevel L14 (Hard) bấm `t-wreck` + `play`, ghi `armed/paid/ballSwings/netOn/Stock/chipLive/hint/hintOn/dockMoment/tutor/flash` ở frame đầu có Game, frame Plan đầu, Plan + 2 s (+ ảnh `/tmp/cbm/u283-<lv>-*.png`); vung 2 lần bằng `Game.Tap` (mong: Stock chỉ −1, `armed null` sau vung 2); L20 (Boss) bấm `t-net` + `play`, 1 TNT plan[0] + Blast (mong: `paid.net 1 → 0`, Stock −1 tổng, `dome True`). Trả save Khai (PlayerPrefs + Save.D) cuối bench.
+  - Nếu Plan + 2 s có `armed=wreck chipLive=[wreck] hint="Tap to Swing" hintOn=True` → kết luận "ảnh test chụp trước/che bởi chuyển cảnh", chép số + ảnh vào `mac-shots/u283/`, đóng việc (không sửa code).
+  - Nếu `armed` hoặc `chipLive` trống ở Plan → lỗi thật: tìm chỗ xoá (đặt Debug.Log tạm ở setter / `Hud.Build` gọi lại sau PrePaid), sửa không đổi luật/số; chạy lại bench.
+  - Lỗi tên field/type khi execute_code (bench viết không compile được ở PREP): sửa tên theo `Game.cs`/`Hud.cs`, không đổi logic.
+- Máy ảo (PREP 299): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
 ## 2026-12-31 22:0x BUILD (U-264 L45r, lượt riêng) — `2f11cf58`, `b532d712`, `fc62940b`
 - Slot 45 = U45r, L45.json xuất lại (trùng `/tmp/u264r/exp`), `.meta` GUID d6d9eae9. Unity: đứng yên 270/270, khung trong, m6phys G/A/B OK(stood), lời giải 6/6, mù 3/3 (moi 95.8 đợt 1 với 5 TNT → có thể dễ; ghi cho Lead, không tự sửa).
 - Bộ lái chạm thật (load / tap x y / blast / drag / shot / state qua `/tmp/cbm/cmd.txt`) viết tại chỗ trong execute_code, chưa lưu thành file bench.
+
+## 2026-12-31 PREP (300): U-236 L46 Night Market — dựng lại web + xuất thử JSON (chưa vào Resources)
+- STATE (ws-unity): `commit_awaiting_verdict: none`, PASS → gộp `cg-good-20261231-220134-6750-503` (xung đột chỉ ở notes-claude.md, giữ cả hai) `a8329a47`.
+- Việc ready đầu: **U-283** — bench `tools/bench/u283.cs` đã có từ PREP 299, cần Unity, PREP không làm thêm được. Việc kế: **U-236** — L45 PASS (`test-20261231-2205`, 8/10) → L46.
+- L46 (`levels.js` U46, không đổi từ PREP 220): `build.js /tmp/game.html /tmp/u236-46/game-46.html 46` + `check.js` (cần `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`) → exit 0, fails [], 343 / 728, đứng yên 0 (drift 0.004), plan 95.7, one 33.4 (C0), wrong 10.5, far 17.5 / farT 17.2. Xuất thử `EXPORT_OUT=/tmp/u236-46/exp node unity/tools/export-levels.js /tmp/u236-46/game-46.html 46` → `L46.json` 288 KB (stock 26, tier R, hard/boss false, keepName null, ftip "Start at the tall corner.", 1125 mảnh decor, plan 4 TNT). Phiếu U46: thêm dòng trạng thái PREP 300.
+- **Lượt build — làm U-283 trước (không đổi C#). L46 đi cùng lượt được nếu U-283 chỉ ra kết luận/tài liệu; nếu U-283 phải sửa code thì L46 để lượt riêng sau** (FAIL một việc sẽ kéo theo việc kia).
+  1. Ở thư mục ws-unity: `build.js /tmp/game.html /tmp/u236-46/game-46.html 46`, rồi `EXPORT_OUT=unity/CityBlastU/Assets/Resources/Levels … export-levels.js /tmp/u236-46/game-46.html 46` (hoặc chép `/tmp/u236-46/exp/L46.json` nếu `cmp` trùng). `.meta`: L46 chưa từng có trong git → để Unity tạo, commit cả `.meta`.
+  2. refresh_unity(force) + **restart Play** (App cache level); compile 0; App 46 màn; Home(lv=45) = "Level 46", Home(lv=46) = "New Levels Soon"; thắng L46 → nút "Home". HUD 26 TNT, không Hard/Net/nhà xanh.
+  3. Đứng yên 10 s 728/728 (C0 mái ngói nặng, gian 4 m × 24–26 m: xem có tự nghiêng); khung Plan 1080×1920 cả 7 gian trong x 0.05–0.95 y 0.10–0.90 (mũi B3/L3 gần camera: mép trái/phải/dưới); `m6phys 46:S` (C0, B1, L1) 0 SLIDE / 0 WRONGSIDE; `m6gate` 0; `gate0` U46.
+  4. Lời giải mẫu `bench/play.cs` (plan trong JSON: trụ góc [0] `C0:x+`, `L1:z+`, `B2:x+`, `L2:z+`) 10/10 WIN, TB ≥ 90, ≥ 7/10 thắng đợt 1, mỗi cánh đổ hết ≥ 9/10. PhysX khác web: spread web min 88.7 là sát → nếu dây chuyền đứt giữa cánh (gian bị tì vỡ tại chỗ) thì thứ tự sửa theo phiếu §5: `shove` 1.5 → 2.5, rồi xem lại khe; KHÔNG bớt bom.
+  5. Phê (§7 #6): đo thời gian mỗi cánh đổ hết sau cú nổ (≤ 3 s); fps/physAvg lúc sập (343 khối; L39 414 khối đang chạy được).
+  6. Tester mù TESTER.md 10 lượt 3 vai, Nghỉ: thắng lần đầu 8–9/10. Ghi số TNT dư khi thắng (26 bom, lời giải 4 → chắc dư nhiều; màn Nghỉ nên chấp nhận).
+  7. Phiếu U46: thêm mục "Unity (build)" với số đo; QUEUE U-236; ảnh `mac-shots/u236-46/`; dòng `metrics/runs.csv`.
+- Máy ảo (PREP 300): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2026-12-31 23:4x BUILD (MERGED=5): U-283 done (không lỗi), U-292 nộp chấm (`eea99353`)
+- U-283: bench chạy được sau khi sửa `Object` mơ hồ (codedom); kết luận ảnh test chụp trước Plan. U-292: L1 vòng 2 dời dọc trụ (65.6 pt), thẻ mẹo theo cờ `tipL<n>` ghi lúc thua, L3 huỷ Moment ngay + `Tutor.Boxed()`.
+- Ghi chú: `Screen.width` trong `EditorApplication.update` báo cỡ cửa sổ editor (2412×1318), ảnh/camera vẫn 1080×1920 — đo bằng `Camera.main`/ảnh, không dùng Screen.
+- Kế tiếp theo QUEUE: U-293 (âm thanh lượt 2), rồi L46 (`/tmp/u236-46/`, PREP 300).

@@ -563,11 +563,11 @@ namespace CityBlast
             csLe.minWidth = csLe.preferredWidth = 360f * k;
             csLe.minHeight = csLe.preferredHeight = stageH;
 
-            // Anchor K2 radial golden halo directly to coinHero visual center inside coinStage (0 pt offset at any aspect ratio)
+            // Anchor K2 radial golden halo directly to coinHero+reward visual center inside coinStage (520*k matches CSS farthest-corner glow(430,185) in mk2.py)
             float coinSz = (shortScr ? (hasUnlockProg ? 156f : 168f) : 186f) * k;
             var bgGlow = UI.Img("winGlow", coinStage, "ui-k2-win-glow");
             bgGlow.type = UnityEngine.UI.Image.Type.Simple; bgGlow.preserveAspect = true; bgGlow.raycastTarget = false;
-            UI.Place(bgGlow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f * k - coinSz * 0.45f), new Vector2(380f * k, 380f * k), new Vector2(0.5f, 0.5f));
+            UI.Place(bgGlow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f * k - coinSz * 0.56f), new Vector2(520f * k, 520f * k), new Vector2(0.5f, 0.5f));
 
             var coinHero = UI.Img("coinHero", coinStage, "ic-coin-stack");
             coinHero.type = UnityEngine.UI.Image.Type.Simple; coinHero.preserveAspect = true; coinHero.raycastTarget = false;
@@ -674,11 +674,13 @@ namespace CityBlast
             }
             // U-286g (K1/K2 styling): compact & lighter unlock progress pill below Chest Bar (never competes with hero gold chest bar).
             // Keeps exact node names: unlockProg / ic / track / fill / n and exact Intros.UnlockProgress calculation.
+            RectTransform unlockProgRt = null;
             if (hasUnlockProg)
             {
                 string upIc = UnlockIcon(upNext);
                 float upW = 296f * k, upH = (shortScr ? 42f : 46f) * k;
                 var upPill = UI.Img("unlockProg", bodyStack, "ui-k2-bar-track", new Color(0.18f, 0.44f, 0.92f, 0.86f));
+                unlockProgRt = upPill.rectTransform;
                 upPill.raycastTarget = false;
                 ApplyK1Slice(upPill, k);
                 upPill.rectTransform.sizeDelta = new Vector2(upW, upH);
@@ -830,7 +832,7 @@ namespace CityBlast
                 p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, claimWrap, (RectTransform)nextBtn.transform,
                 cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet,
                 chestOpen, chestPay, chestView, chestReplay || chestTo < 1 ? null : notchTarget, setChest,
-                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible, null, 0, markChestOpened, nextGuard));
+                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible, null, 0, markChestOpened, nextGuard, unlockProgRt));
             return r;
         }
 
@@ -1078,7 +1080,7 @@ namespace CityBlast
             RectTransform newNotch, Action<bool> setChest,
             bool isHard, bool isBoss, Func<bool> isSkip,
             int streakChestCoins = 0, RectTransform streakChestRt = null, Action<bool> setWinBackdropVisible = null,
-            RectTransform[] starRts = null, int celebStars = 0, Action markChestOpened = null, WinNextTapGuard nextGuard = null)
+            RectTransform[] starRts = null, int celebStars = 0, Action markChestOpened = null, WinNextTapGuard nextGuard = null, RectTransform unlockProgRt = null)
         {
             // Phase 1 (<= 0.28 s wall-clock, frame-rate independent, skippable on upper/mid tap):
             // Tight per-letter "CLEARED!" slam -> glide up so Next reaches full size at ~0.38-0.44 s + 0.60 s U-253 guard <= 1.08 s (passes U-204 <= 1.2 s & wallet.cs NEXT at 1.1 s)
@@ -1086,6 +1088,7 @@ namespace CityBlast
             {
                 if (coinStageRt != null) coinStageRt.localScale = Vector3.zero;
                 if (cardRt != null) cardRt.localScale = Vector3.zero;
+                if (unlockProgRt != null) unlockProgRt.localScale = Vector3.zero;
                 if (claimWrapRt != null) claimWrapRt.localScale = Vector3.zero;
                 if (nextBtnRt != null) nextBtnRt.localScale = Vector3.zero;
 
@@ -1164,6 +1167,7 @@ namespace CityBlast
                 if (starRts != null) for (int si = 0; si < starRts.Length; si++) if (starRts[si] != null) starRts[si].localScale = Vector3.one;
                 if (coinStageRt != null) coinStageRt.localScale = Vector3.one;
                 if (cardRt != null) cardRt.localScale = Vector3.one;
+                if (unlockProgRt != null) unlockProgRt.localScale = Vector3.one;
                 if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one;
                 if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one;
                 if (cn != null) cn.text = "+" + (getDisplayedTotal != null ? getDisplayedTotal() : totalCoins);
@@ -1177,6 +1181,7 @@ namespace CityBlast
             {
                 if (coinStageRt != null) coinStageRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01(x / 0.50f));
                 if (cardRt != null) cardRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.04f) / 0.50f));
+                if (unlockProgRt != null) unlockProgRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.06f) / 0.48f));
                 if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.06f) / 0.48f));
                 if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.08f) / 0.42f));
             }));
@@ -4334,6 +4339,7 @@ namespace CityBlast
         public Func<Vector2?> target;
         public bool dim = true; public float radius = 40f;
         public bool noHand;          // U-256: ring only (lose card "still standing" ring)
+        public bool labelBelow;      // U-292(1): the words go under the ring instead of over it
         public float life = -1f;     // U-256: > 0 = destroy itself after this many unscaled seconds
         Texture2D ringTex, standTex;
         Sprite standSpr;
@@ -4540,7 +4546,33 @@ namespace CityBlast
             t.SetPixels(px); t.Apply(); return t;
         }
 
-        public void SetText(string s) { label.text = s; }
+        public void SetText(string s) { label.text = s; if (box != null) FitBox(); }
+
+        // U-292(3): the lesson words in a cream box with a gold rim, dark ink text in the card font (no white outlined
+        // headline over the town). The box takes the label's place above the ring.
+        RectTransform box;
+        public void Boxed()
+        {
+            if (box != null || label == null) return;
+            box = UI.Node("box", transform);
+            var rim = UI.Img("rim", box, "ui-pill-cream", C.Gold); rim.raycastTarget = false; UI.Stretch(rim.rectTransform);
+            var bg = UI.Img("bg", box, "ui-pill-cream", Color.white); bg.raycastTarget = false; UI.Stretch(bg.rectTransform);
+            bg.rectTransform.offsetMin = new Vector2(3f, 3f); bg.rectTransform.offsetMax = new Vector2(-3f, -3f);
+            foreach (var fx in label.GetComponents<UnityEngine.UI.BaseMeshEffect>()) Destroy(fx);
+            label.rectTransform.SetParent(box, false);
+            label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            label.rectTransform.anchoredPosition = Vector2.zero;
+            label.color = C.Ink; label.fontSize = 22; label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            FitBox();
+        }
+
+        void FitBox()
+        {
+            label.font = UI.CardFontFor(label.text);
+            float w = Mathf.Clamp(label.preferredWidth + 36f, 140f, Mathf.Max(160f, UI.Size.x - 24f));
+            box.sizeDelta = new Vector2(w, 44f);
+            label.rectTransform.sizeDelta = new Vector2(w - 20f, 40f);
+        }
 
         void Update()
         {
@@ -4557,6 +4589,7 @@ namespace CityBlast
             var sp = target != null ? target() : null;
             bool on = sp.HasValue;
             ring.gameObject.SetActive(on); hand.gameObject.SetActive(on && !noHand); label.gameObject.SetActive(on);
+            if (box != null) box.gameObject.SetActive(on);
             if (dimImg != null) dimImg.gameObject.SetActive(on && dim);
             if (!on) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, sp.Value, null, out var p);
@@ -4576,10 +4609,12 @@ namespace CityBlast
             hand.localScale = new Vector3(nearRight ? -k : k, nearBottom ? -k : k, 1f);
 
             // Clamp tutorial label inside horizontal bounds so it never clips at 393 px width
-            float halfW = Mathf.Max(0f, size.x * 0.5f - 156f);
+            float halfW = Mathf.Max(0f, size.x * 0.5f - (box != null ? box.sizeDelta.x * 0.5f + 8f : 156f));
             float lx = Mathf.Clamp(p.x, -halfW, halfW);
             float ly = nearBottom ? p.y + R + 68f : p.y + R + 40f;
-            label.rectTransform.anchoredPosition = new Vector2(lx, ly);
+            if (labelBelow && !nearBottom) ly = p.y - R - 56f;   // U-292(1): words under the ring (an old TNT sits above it)
+            if (box != null) box.anchoredPosition = new Vector2(lx, ly);
+            else label.rectTransform.anchoredPosition = new Vector2(lx, ly);
 
             if (dimMat != null)
             {
