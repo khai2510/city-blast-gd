@@ -1623,3 +1623,4 @@
 2026-12-31 12:27 | claude | U-260 | wip, không nộp | L38 đo mốc mù 12/12 + 2 biến thể trụ/cột dày (9/12, thua xa 17 %) → chưa đạt 3–5/10, levels.js trả về; số ở notes-claude.md; MCP cuối lượt: ok
 2026-12-31 12:28 | claude | - | idle | không có commit code
 2026-12-31 12:47 | gemini | U-276 | done | OOPS đúng nhà hỏng nhất (L35/L33 2/2 + card-keep fallback + Hold to See khoanh trúng), HUD 1 số 0/2/4 trên 5% + dấu khiên nứt không số (ui-ic-white-crack), tắt toast trên Win/Lose/OOPS; iap OK 372, u261 OK 32, Console 0, 16 ảnh mac-shots/u276/.
+2026-12-31 12:48 | gemini | U-276 | done | unity: [U-276] art: OOPS matching keep & Hold to See, single HUD keep readout + crack badg
