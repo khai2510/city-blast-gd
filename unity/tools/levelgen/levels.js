@@ -1538,3 +1538,12 @@ require('./levels-v2.js').VARIANTS.L38hk = { 38: U38v({ base: U38hkbase, parts: 
 //          Plan 4 T + 3+3 H + 4+4 K = 18/26.
 const U38h1w1 = [].concat(U38tn('T', 4, 0), U38tn('H', 3, 0), U38tn('H', 3, 1), U38tn('K', 4, 0), U38tn('K', 4, 1));
 require('./levels-v2.js').VARIANTS.L38h1 = { 38: U38v({ base: U38hkbase, parts: U38.parts.map(p => p.id === 'H' ? Object.assign({}, p, { z: -2.5, pw: 1.4 }) : p.id === 'K' ? Object.assign({}, p, { pw: 1.5 }) : p) }, U38h1w1) };
+//   L38s (PREP 286, after the Unity build 14:2x: h1 / h2 lost FAR with T standing and won ~100 % as soon as T fell, gioi 11 TNT on T alone
+//        -> 91 %: on Unity T's fall drags H (h1 H z -2.5 sat 1 m off T's fall band z 2.5..12.5) and part of K). One lever: geometry.
+//        T as v3 (one x+ pier x4, falls +x along z 2.5..12.5). H and K both on -z, 7.5 m off T's band, and each falls onto open
+//        ground on its own: H (-6, -9) tips -z (its z- columns, x3 each), K (7, -8) tips +x (its x+ columns, x4 each). H x -10..-2 and
+//        K x 3.5..10.5 leave 5.5 m between them. TNT as h1: plan 4 + 3+3 + 4+4 = 18/26.
+const U38ts = (bid, side, n, i) => Array.from({ length: n }, () => ['tnt', bid + ':' + side, 0, i]);
+const U38sw1 = [].concat(U38ts('T', 'x+', 4, 0), U38ts('H', 'z-', 3, 0), U38ts('H', 'z-', 3, 1), U38ts('K', 'x+', 4, 0), U38ts('K', 'x+', 4, 1));
+const U38sparts = U38.parts.map(p => p.id === 'H' ? Object.assign({}, p, { x: -6.0, z: -9.0, pw: 1.4 }) : p.id === 'K' ? Object.assign({}, p, { x: 7.0, z: -8.0, pw: 1.5 }) : p);
+require('./levels-v2.js').VARIANTS.L38s = { 38: U38v({ base: U38hkbase, parts: U38sparts }, U38sw1) };
