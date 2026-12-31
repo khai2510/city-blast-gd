@@ -3901,3 +3901,16 @@
 ## 2026-12-31 22:0x BUILD (U-264 L45r, lượt riêng) — `2f11cf58`, `b532d712`, `fc62940b`
 - Slot 45 = U45r, L45.json xuất lại (trùng `/tmp/u264r/exp`), `.meta` GUID d6d9eae9. Unity: đứng yên 270/270, khung trong, m6phys G/A/B OK(stood), lời giải 6/6, mù 3/3 (moi 95.8 đợt 1 với 5 TNT → có thể dễ; ghi cho Lead, không tự sửa).
 - Bộ lái chạm thật (load / tap x y / blast / drag / shot / state qua `/tmp/cbm/cmd.txt`) viết tại chỗ trong execute_code, chưa lưu thành file bench.
+
+## 2026-12-31 PREP (300): U-236 L46 Night Market — dựng lại web + xuất thử JSON (chưa vào Resources)
+- STATE (ws-unity): `commit_awaiting_verdict: none`, PASS → gộp `cg-good-20261231-220134-6750-503` (xung đột chỉ ở notes-claude.md, giữ cả hai) `a8329a47`.
+- Việc ready đầu: **U-283** — bench `tools/bench/u283.cs` đã có từ PREP 299, cần Unity, PREP không làm thêm được. Việc kế: **U-236** — L45 PASS (`test-20261231-2205`, 8/10) → L46.
+- L46 (`levels.js` U46, không đổi từ PREP 220): `build.js /tmp/game.html /tmp/u236-46/game-46.html 46` + `check.js` (cần `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`) → exit 0, fails [], 343 / 728, đứng yên 0 (drift 0.004), plan 95.7, one 33.4 (C0), wrong 10.5, far 17.5 / farT 17.2. Xuất thử `EXPORT_OUT=/tmp/u236-46/exp node unity/tools/export-levels.js /tmp/u236-46/game-46.html 46` → `L46.json` 288 KB (stock 26, tier R, hard/boss false, keepName null, ftip "Start at the tall corner.", 1125 mảnh decor, plan 4 TNT). Phiếu U46: thêm dòng trạng thái PREP 300.
+- **Lượt build — làm U-283 trước (không đổi C#). L46 đi cùng lượt được nếu U-283 chỉ ra kết luận/tài liệu; nếu U-283 phải sửa code thì L46 để lượt riêng sau** (FAIL một việc sẽ kéo theo việc kia).
+  1. Ở thư mục ws-unity: `build.js /tmp/game.html /tmp/u236-46/game-46.html 46`, rồi `EXPORT_OUT=unity/CityBlastU/Assets/Resources/Levels … export-levels.js /tmp/u236-46/game-46.html 46` (hoặc chép `/tmp/u236-46/exp/L46.json` nếu `cmp` trùng). `.meta`: L46 chưa từng có trong git → để Unity tạo, commit cả `.meta`.
+  2. refresh_unity(force) + **restart Play** (App cache level); compile 0; App 46 màn; Home(lv=45) = "Level 46", Home(lv=46) = "New Levels Soon"; thắng L46 → nút "Home". HUD 26 TNT, không Hard/Net/nhà xanh.
+  3. Đứng yên 10 s 728/728 (C0 mái ngói nặng, gian 4 m × 24–26 m: xem có tự nghiêng); khung Plan 1080×1920 cả 7 gian trong x 0.05–0.95 y 0.10–0.90 (mũi B3/L3 gần camera: mép trái/phải/dưới); `m6phys 46:S` (C0, B1, L1) 0 SLIDE / 0 WRONGSIDE; `m6gate` 0; `gate0` U46.
+  4. Lời giải mẫu `bench/play.cs` (plan trong JSON: trụ góc [0] `C0:x+`, `L1:z+`, `B2:x+`, `L2:z+`) 10/10 WIN, TB ≥ 90, ≥ 7/10 thắng đợt 1, mỗi cánh đổ hết ≥ 9/10. PhysX khác web: spread web min 88.7 là sát → nếu dây chuyền đứt giữa cánh (gian bị tì vỡ tại chỗ) thì thứ tự sửa theo phiếu §5: `shove` 1.5 → 2.5, rồi xem lại khe; KHÔNG bớt bom.
+  5. Phê (§7 #6): đo thời gian mỗi cánh đổ hết sau cú nổ (≤ 3 s); fps/physAvg lúc sập (343 khối; L39 414 khối đang chạy được).
+  6. Tester mù TESTER.md 10 lượt 3 vai, Nghỉ: thắng lần đầu 8–9/10. Ghi số TNT dư khi thắng (26 bom, lời giải 4 → chắc dư nhiều; màn Nghỉ nên chấp nhận).
+  7. Phiếu U46: thêm mục "Unity (build)" với số đo; QUEUE U-236; ảnh `mac-shots/u236-46/`; dòng `metrics/runs.csv`.

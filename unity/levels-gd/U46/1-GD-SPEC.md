@@ -17,6 +17,8 @@ Dải Nghỉ (RULES §2): chơi mù thắng lần đầu **8–9/10**; luật L3
 
 **Trạng thái (30/12 PREP 220): đã dựng web, chưa JSON — NEEDS_REVIEW 9 → 7 gian.** Dựng 9 gian khe 1.0–1.8 m (§4) thì dây chuyền đứt sau 1 gian (gian bị đẩy vỡ tại chỗ, không ngã tiếp: lời giải 27.7 %; `shove 2.5` không đỡ) → dùng dự phòng (b) của §5: **7 gian (C0 + B1–B3 + L1–L3), khe 3.0 m**, xem **§4c** (thay §4 / lời giải §5 / số gian §3, §7). Gemini U-237 vẽ theo §4c (7 gian). Chưa `2-ART.md`. L43 còn NEEDS_REVIEW, L44/L45 chưa JSON: `L46.json` chỉ xuất sau.
 
+**Trạng thái (31/12 PREP 300): L45 PASS (`cg-good-20261231-220134-6750-503`) → tới lượt L46.** Code U46 không đổi từ PREP 220; dựng lại với `game.html` hiện tại: `check.js 46` exit 0, fails [], số y như §4c (343 / 728, plan 95.7, đứng yên 0, far 17.5). Đã xuất thử `/tmp/u236-46/exp/L46.json` (288 KB, stock 26, tier R, hard false, keepName null, plan 4 TNT web 95.7 %, 1125 mảnh decor). Chưa đặt vào `Resources/` (lượt build xuất + kiểm Unity, xem `notes-claude.md` PREP 300). 343 khối ≤ 450 (§7 #5; L39 414, L35 362 đang chạy).
+
 ## 1. Thẻ màn
 | Mục | Nội dung |
 |---|---|
