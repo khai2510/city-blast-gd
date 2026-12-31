@@ -184,7 +184,7 @@ namespace CityBlast
             if (!noPick && PreWants(idx, li))
             {
                 bool closed = false;
-                yield return Overlays.PreLevel(idx + 1, li.boss, p => picks = p, () => closed = true);
+                yield return Overlays.PreLevel(idx + 1, li.boss, p => picks = p, () => closed = true, data[idx].HasKeep);   // U-277
                 if (closed)
                 {
                     busy = false;

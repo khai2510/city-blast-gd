@@ -2972,12 +2972,15 @@ namespace CityBlast
         // Teach: the first unlocked + owned booster not yet taught gets the hand on its tile (0 words), once per booster.
         // onPlay gets the picked keys (spent by Game.PrePaid at the level start); ✕ calls onClose. Layout = logic skeleton:
         // the look (U-23 visual) is Gemini's.
-        public static IEnumerator PreLevel(int levelN, bool boss, Action<List<string>> onPlay, Action onClose)
+        // U-277: hasKeep false (no blue building on the level) = no Safety Net tile; the other tiles close up and centre.
+        public static IEnumerator PreLevel(int levelN, bool boss, Action<List<string>> onPlay, Action onClose, bool hasKeep = true)
         {
             bool done = false, closed = false;
             var picks = new List<string>();
+            var tiles = new List<BoosterDef>();
+            foreach (var b in Boosters.Pick) if (hasKeep || b.key != "net") tiles.Add(b);
             string teach = null;
-            foreach (var b in Boosters.Pick)   // U-263: +3 TNT is a tile here too
+            foreach (var b in tiles)   // U-263: +3 TNT is a tile here too
                 if (Boosters.Unlocked(b.key) && Boosters.Stock(b.key) > 0 && Save.D.Intro("pre_" + b.key).f == 0) { teach = b.key; break; }
             Action teachOff = () => { if (teach != null) { Save.D.Intro("pre_" + teach).f = 1; Save.Write(); teach = null; } };
 
@@ -2996,7 +2999,7 @@ namespace CityBlast
             UI.Place(tray.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -88f), new Vector2(298, 174), new Vector2(0.5f, 1f));
 
             bool anyUnlockedPre = false;
-            foreach (var b in Boosters.Pick) if (Boosters.Unlocked(b.key)) { anyUnlockedPre = true; break; }
+            foreach (var b in tiles) if (Boosters.Unlocked(b.key)) { anyUnlockedPre = true; break; }
             var sub = UI.Txt("sub", card.transform, anyUnlockedPre ? "Select Boosters:" : "Boosters unlock at Lv.9", 15, Color.white, true, TextAnchor.MiddleCenter, boss ? C.Hex("#4A0B06") : C.Hex("#26084D"), 2.4f);
             sub.font = UI.bodyBold; sub.raycastTarget = false;
             UI.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -95f), new Vector2(280, 22), new Vector2(0.5f, 1f));
@@ -3072,12 +3075,13 @@ namespace CityBlast
             {
                 if (row == null) return;
                 for (int i = row.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(row.GetChild(i).gameObject);
-                var all = Boosters.Pick;
+                var all = tiles;
+                if (!hasKeep) picks.Remove("net");   // U-277: never carry a Net pick into a level without a blue building
                 float tileY = -44f;
                 // U-263: four tiles (+3 TNT first) fit the 298 pt tray closer and a little smaller (3 tiles: 96 pt apart, full size)
-                bool four = all.Length > 3;
+                bool four = all.Count > 3;
                 float gap = four ? 74f : 96f, tsc = four ? 0.9f : 1f;
-                for (int i = 0; i < all.Length; i++)
+                for (int i = 0; i < all.Count; i++)
                 {
                     var b = all[i]; string k = b.key;
                     bool lck = !Boosters.Unlocked(k); int n = Boosters.Stock(k);
@@ -3087,7 +3091,7 @@ namespace CityBlast
                     // U-136(8): Locked tile shows faded booster icon + mini lock badge; unlocked unselected shows "+" badge; selected shows gold ring + check
                     // U-263: each tile sits in a slot node that carries the 4-tile scale (UIPressSpring springs the tile itself back to 1)
                     var slotN = UI.Node("s-" + k, row);
-                    UI.Place(slotN, new Vector2(0.5f, 1f), new Vector2((i - (all.Length - 1) * 0.5f) * gap, tileY), new Vector2(80, 80), new Vector2(0.5f, 0.5f));
+                    UI.Place(slotN, new Vector2(0.5f, 1f), new Vector2((i - (all.Count - 1) * 0.5f) * gap, tileY), new Vector2(80, 80), new Vector2(0.5f, 0.5f));
                     slotN.localScale = Vector3.one * tsc;
                     var tile = UI.RoundBtn("t-" + k, slotN, b.icon, lck ? 14f : 12f, 80f, () =>
                     {

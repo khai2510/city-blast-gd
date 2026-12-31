@@ -89,6 +89,17 @@ namespace CityBlast
         public List<KeyValuePair<int, Vector3>> plan = new List<KeyValuePair<int, Vector3>>();   // the level's own solution: host body, point
         public string webResult = "";   // what the web build scored with that plan (export time)
 
+        // U-277: the level has a blue building (same count as Sim.keepCount: keep blocks that are not anchors). No blue
+        // building = no Safety Net on the HUD, on the pre-level pick card or in the level's offers.
+        public bool HasKeep
+        {
+            get
+            {
+                for (int i = 0; i < blocks.Count; i++) if (blocks[i].keep && !blocks[i].anchor) return true;
+                return false;
+            }
+        }
+
         // U-258: play order. Position k (1-based, what the player sees as "Level k") plays file L{Order[k-1]}.json; the file number
         // is the level's slot (L.slot): CityBackdrop / Fx / keep sprite / best scores / analytics "slot" follow it, never the position.
         // null = every exported file in number order (the order of build 105). A listed slot without a file ends the path there
