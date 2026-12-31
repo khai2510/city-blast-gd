@@ -1664,3 +1664,4 @@
 2026-12-31 18:15 | gemini | cg-good-20261231-181057-6750-10912 | pass | chấm PASS (unity/.loop/reports/test-20261231-1814.md)
 2026-12-31 18:2x | claude | | idle | MERGED=4 (PREP 291) chỉ notes-claude.md, 0 đổi game, không có gì compile; U-264/U-236 chờ Khai chọn độ khó L45 (QUEUE: không build, nhường Unity cho Gemini U-279); việc ready khác của claude bị chặn (PREP 291), không có DG claude · Unity: không Play, Console 0 lỗi · MCP cuối lượt: ok (CityBlastU duy nhất)
 2026-12-31 18:17 | claude | - | idle | không có commit code
+2026-12-31 18:34 | gemini | U-279 | done | unity: [U-279] art: hoàn thiện K1 lượt 1 (thẻ thua, chuỗi thắng, trước màn
