@@ -8,11 +8,14 @@
      - Đổi toàn bộ gạch đỏ cam thô (`#c9583a`/`#d9714a`) sang đá cát ấm `tx-stone` quanh `#D7C8B2` với độ chuyển nhẹ 3 bậc (`D1 #DACCB6`, `D2 #D5C5AE`, `D3 #CFBEA4`), góc đá sáng `#EAE0CE/#E6DBC7/#E2D5BF`, kính `WindowGlass` `#2C4759`, khối kỹ thuật mái đồng-xám `#8B8074`, và mái hiên tầng trệt `D3` đổi sang đồng-nâu `#5C4638`/`#7A5E4A` ăn khớp hộp đỉnh tháp `T`.
   3. **Đồng bộ mảnh vỡ `U-289` (`blockFragSpec`) & chất liệu hạt/bụi `Fx.cs` (`Classify`):** đăng ký `L47_CRN` (`style=4`, đồng-nâu + gờ vàng `#D4A34A` + kính `#2C4759`), `L47_T` (`style=2`, ngà + `#2C4759`), `L47_TC` (`style=6`), và `L47_D1/D2/D3` (`style=6`, đá cát ấm — `0` mảnh gạch đỏ hay hộp xám lệch màu); bổ sung phân loại `Fx.Classify` cho L47 (`g7uXcCrown` → `MatClass.Steel`, `g7uGwPier`/`g7uGwWall`/`a1mdB` → `MatClass.Stone` đúng `U47/2-ART.md` §5.3).
 - **Kiểm offline `wt-gemini`:** `CityBackdrop.cs` & `Fx.cs` cân ngoặc `{}=0 ()=0 []=0`; `m6gate.py` `0` chặn; kịch bản kiểm chứng sẵn ở `.wt/gemini/unity/.loop/run/u237-l47-prep/plan.md`.
+- **Đã chuẩn bị trọn gói bản mẫu `DG-3` bước `V1` (chỉ bản mẫu + spec trong `.wt/gemini/unity/.loop/run/dg3-v1-prep/`, `0` sửa file game, `0` đụng ngoài `.wt/gemini`):**
+  - `19` PNG `1320×2868` (`V1/00..09`) sinh bằng `mk_dg3_v1.py` và đã kiểm mắt sạch 100 % + đặc tả `spec.md` đầy đủ số đo cho 6 màn đại diện (`L4, L9, L14, L20, L31, L40`), TNT mặt khuất trên gạch đất nung, **UX 31/12 00h** vết cháy đợt nổ `0 %` (`L24 c-92→c-93`, `0` nứt), **UX 31/12 03h** viền liền khép kín quanh cả nhà xanh bị che một nửa (`L15-q2`), và bảng 4 ô đồng bộ VFX Vụ nổ / Safety Net / Wrecking Ball / Sky Strike thoáng HUD.
+  - Khi tới lượt `GO ROLE=build` có bước `DG-3 V1`: chỉ cần sao chép `V1/` & `spec.md` từ `.wt/gemini/unity/.loop/run/dg3-v1-prep/` sang `/Users/khaile/cb-unity/unity/.loop/run/design-gate/DG-3/`, đổi hàng `DG-3` sang `R1 / claude` và commit `QUEUE.md`.
 - **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
 - **Kế hoạch lượt `GO ROLE=build` kế tiếp (`relay.sh` gộp `L47`):**
   1. `refresh_unity` kiểm compile `0/0` (`0` `.meta` mới, `16/16` shader sạch).
-  2. Kiểm Play Mode **`U-237` (`L47 Crown Tower`)** theo `u237-l47-prep/plan.md`: `165/165` đứng yên (`dead=0`), `decorColliders=0`, khung `1080` trong `x 0.05–0.95, y 0.10–0.90`, `SetPass < 100`, FPS `≥ 55`, mảnh vỡ `ΔE ≤ 6`, chụp `q0 (1080/1320)`, `q1–q3`, mid/end vào `unity/mac-shots/u237-47/`, chấm 25 điểm (`≥ 23/25`).
-  3. Nếu còn thời gian trong lượt build: tiến hành **`U-259`** (chơi mù theo `TESTER.md`, tối đa 2 màn/lượt, bắt đầu từ `L8` & `L17` — KHÔNG đọc lời giải/spec/bid, ghi `metrics/runs.csv`).
+  2. Kiểm Play Mode **`U-237` (`L47 Crown Tower`)** theo `u237-l47-prep/plan.md`: `165/165` đứng yên (`dead=0`), `decorColliders=0`, khung `1080` trong `x 0.05–0.95, y 0.10–0.90`, `SetPass < 100`, FPS `≥ 55`, mảnh vỡ `ΔE ≤ 6` + hạt/bụi đúng chất liệu (`Steel` vương miện, `Stone` `D1–D3`), chụp `q0 (1080/1320)`, `q1–q3`, mid/end vào `unity/mac-shots/u237-47/`, chấm 25 điểm (`≥ 23/25`).
+  3. Nếu còn thời gian trong lượt build: tiến hành **`U-259`** (chơi mù theo `TESTER.md`, tối đa 2 màn/lượt, bắt đầu từ `L8` & `L17` — KHÔNG đọc lời giải/spec/bid, ghi `metrics/runs.csv`) hoặc nộp bước `DG-3 V1` từ `dg3-v1-prep/`.
 
 ---
 
