@@ -762,15 +762,8 @@ namespace CityBlast
             if (b.def.armor > 0 && !pierce) amount *= 1 - b.def.armor;
             b.hp -= amount;
             if (b.hp <= 0) FailMember(b, cause);
-            else if (!b.damagedVis && b.d != null && b.hp < b.d.hp * 0.55f && b.mr != null)
-            {
-                b.damagedVis = true;
-                var mpb = new MaterialPropertyBlock();
-                b.mr.GetPropertyBlock(mpb);
-                Color baseCol = b.mr.sharedMaterial != null ? b.mr.sharedMaterial.color : b.color;
-                mpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.26f, 0.21f, 0.19f, 1f), 0.36f));
-                b.mr.SetPropertyBlock(mpb);
-            }
+            else if (!b.damagedVis && b.d != null && b.hp < b.d.hp * 0.55f)
+                b.damagedVis = true;   // U-290: no brown tint any more (the CityBackdrop cracks show the damage); keeps the base colour
         }
 
         public void FailMember(Member b, string cause)
@@ -940,7 +933,7 @@ namespace CityBlast
                 var o = new Vector3(-b.half.x + h.x * (2 * x + 1), -b.half.y + h.y * (2 * y + 1), -b.half.z + h.z * (2 * z + 1));
                 var r = Q * o; var pos = P + r;
                 var f = new Member { i = -1, d = b.d, def = b.def, frag = true, keep = b.keep, kg = b.kg, half = hs, spawn = pos, born = gameT,
-                    mass = b.def.density * 8f * hs.x * hs.y * hs.z, color = b.color * 0.85f };
+                    mass = b.def.density * 8f * hs.x * hs.y * hs.z, color = b.color };   // U-290: fragments keep the block colour (was * 0.85)
                 f.color.a = 1;
                 MakeBody(f, pos, Q, hs, false, b.def);
                 f.rb.linearVelocity = v + Vector3.Cross(w, r); f.rb.angularVelocity = w;
