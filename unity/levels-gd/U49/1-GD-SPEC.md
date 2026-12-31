@@ -4,7 +4,8 @@ Chặng: **bê tông + đá** (khu 5). Bậc: **Nghỉ (R)**: màn chốt lô, s
 Không bài học (thẻ README), không thẻ mới, không cơ chế mới, không toà xanh, không thùng. Dùng các kiểu đã có: `weak-tip pierTnt / shove` (nhà, như L39/L46) và `stiff-tip reach / pierTnt / shove / shoveAll` (tháp, như L41/L48 B).
 Dải Nghỉ (RULES §2): chơi mù thắng lần đầu **8–9/10**. Luật L3+: lời giải 10/10 thắng, TB ≥ 90 %, ≥ 7/10 thắng ngay đợt 1.
 
-**Trạng thái (30/12 build 06:0x): đã dựng web** theo phương án (a) 5 toà (`levels.js` U49, `g7uPilotis P.lant`; số ở §9). §0 vẫn NEEDS_REVIEW. **Lời giải đổi 5 → 8/26**: tháp phải cặp trụ x+ 3 + 3 (§9). Chưa có `2-ART.md` (Gemini U-237 vẽ theo `u237` §3.10 PA1 và **bố cục §4 của phiếu này**), chưa xuất JSON. L43 còn NEEDS_REVIEW nên `L49.json` chỉ xuất sau L43–L48.
+**Trạng thái (31/12 PREP 301):** web dựng lại (U49 không đổi): `check.js 49` exit 0, fails [], 273 / 596, drift 0.027, plan 98.3 (đợt 2), occ45 web 24/36 (như cũ); xuất thử `/tmp/u236-49/exp/L49.json` (245 KB, 26 TNT, plan 8). §0 vẫn NEEDS_REVIEW (30/12 05:4x) → chưa vào game tới khi Lead/Khai trả lời §0 và L46–L48 PASS.
+**Trạng thái cũ (30/12 build 06:0x): đã dựng web** theo phương án (a) 5 toà (`levels.js` U49, `g7uPilotis P.lant`; số ở §9). §0 vẫn NEEDS_REVIEW. **Lời giải đổi 5 → 8/26**: tháp phải cặp trụ x+ 3 + 3 (§9). Chưa có `2-ART.md` (Gemini U-237 vẽ theo `u237` §3.10 PA1 và **bố cục §4 của phiếu này**), chưa xuất JSON. L43 còn NEEDS_REVIEW nên `L49.json` chỉ xuất sau L43–L48.
 
 ## 0. Thẻ README không dựng đúng được: hai chỗ lệch, cần Lead
 Thẻ: "8–9 toà xoắn ốc, thấp ở ngoài, tháp 60 m ở tâm; **đẩy toà ngoài cùng là cả chuỗi chạy vào tâm**; tháp tâm ngã cuối".

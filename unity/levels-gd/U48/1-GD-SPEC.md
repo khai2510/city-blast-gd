@@ -8,7 +8,8 @@ Dải Khó (RULES §2): chơi mù thắng lần đầu **30–50 %**. Luật L3+
 
 Khác L38 (cùng bài L6 và #10 + #01, cách 10 màn): L38 là **một** tháp, một trụ, các toà thấp chỉ là chỗ để đè. L48 có **hai tháp cao ngang nhau**, hai kiểu chỗ cứng khác hẳn (một trụ bê tông đơn độc của A; **cặp** trụ dày kề nhau của B), và hai hướng ngã khác nhau. Khác L45 (cũng đế 3 × 2 trụ): L45 là cặp kề + nhà xanh (lái tránh), L48 không có nhà xanh; cái khó là trụ dày hơn (`pierTnt 4`, cặp = 8 quả) và phải giữ bom cho tháp kia.
 
-**Trạng thái (30/12 PREP 224): đã dựng web** (`levels.js` U48, `g7uBraced` đọc `P.pal` + `P.chev`; số ở §9). Chưa `2-ART.md` (Gemini U-237, gợi ý `reports/u237-20261229-L40-49-arch-ref.md` §3.9 PA1), chưa JSON, chưa Unity. L43 còn NEEDS_REVIEW (chờ Lead), L44–L47 chưa JSON: slot đi theo thứ tự, `L48.json` chỉ xuất sau L43–L47.
+**Trạng thái (31/12 PREP 301):** web dựng lại (U48 không đổi): `check.js 48` exit 0, fails [], 80 / 158, drift 0.013, plan 100 (đợt 1), occ45 web 7/7 + unity-old 6/7 (A:2 sau B, như cũ); xuất thử `/tmp/u236-48/exp/L48.json` (97 KB, 32 TNT, plan 12). Chưa vào game: sau L46, L47 PASS.
+**Trạng thái cũ (30/12 PREP 224): đã dựng web** (`levels.js` U48, `g7uBraced` đọc `P.pal` + `P.chev`; số ở §9). Chưa `2-ART.md` (Gemini U-237, gợi ý `reports/u237-20261229-L40-49-arch-ref.md` §3.9 PA1), chưa JSON, chưa Unity. L43 còn NEEDS_REVIEW (chờ Lead), L44–L47 chưa JSON: slot đi theo thứ tự, `L48.json` chỉ xuất sau L43–L47.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |

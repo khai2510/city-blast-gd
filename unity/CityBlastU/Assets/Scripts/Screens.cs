@@ -1651,7 +1651,7 @@ namespace CityBlast
             Save.Write();
             if (got.coins > 0) Economy.TrackCoins(got.coins, "daily_gift");
             if (Services.Analytics != null) Services.Analytics.Event("gift_claim", new Dictionary<string, object> { { "step", got.step }, { "coins", got.coins }, { "booster", got.booster ?? "" } });
-            AudioMan.I.Sfx("coin"); Services.Haptics.Play("upgrade");
+            AudioMan.I.Sfx("star"); AudioMan.I.Sfx("coin"); Services.Haptics.Play("upgrade");   // U-293: a gift opens with "star" (as the chest)
             if (I != null) I.Refresh();
             return got;
         }
@@ -2519,8 +2519,9 @@ namespace CityBlast
             closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
             UI.Stretch(closeIc.rectTransform, 10f, 10f, 10f, 10f);
 
-            ToggleRowLayout(panel.transform, "Sound", () => !Save.D.mute, v => Save.D.mute = !v, "ui-ic-white-sound");
-            ToggleRowLayout(panel.transform, "Music", () => Save.D.music, v => Save.D.music = v, "ui-ic-white-music");
+            // U-293: saved at once (was only on close: a kill with Settings open lost it)
+            ToggleRowLayout(panel.transform, "Sound", () => !Save.D.mute, v => { Save.D.mute = !v; Save.Write(); }, "ui-ic-white-sound");
+            ToggleRowLayout(panel.transform, "Music", () => Save.D.music, v => { Save.D.music = v; Save.Write(); }, "ui-ic-white-music");
             if (Application.isMobilePlatform)
                 ToggleRowLayout(panel.transform, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-motion");   // U-109
             // U-240(2): no "Confirm Boosters" row — nothing ever read Save.D.bconf (the field stays so old saves load)

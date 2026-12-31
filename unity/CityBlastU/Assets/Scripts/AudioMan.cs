@@ -13,6 +13,11 @@
 //   unless noted, and callers pass only what changes with force / count (stack, volley density, panes). To swap a pick: replace
 //   the file (or point the row at another), and adjust dB. A file that is missing falls back to the row's old clip with a warning
 //   in the Console (never silent). Music: one file (The Blueprint Plot, seamless loop), menu at -23 LUFS, play 3 dB lower.
+// U-293 (Khai 31/12, round 2: the mix while playing, files unchanged): a limiter on the master bus (AudioLimiter, on the
+//   listener: the mix peaks at <= -1 dBFS however many booms stack); the music ducks softly (down over DUCK_IN, back over
+//   DUCK_OUT, in dB, so it never drops all at once); a volley that runs out of boom voices drops its quietest, never the
+//   first (loudest) one; brick / wood / concrete / glass / steel breaks: at most MAT_N voices of one kind within MAT_WIN,
+//   each a little off the last one's pitch (a cycle, not one sample repeated); Sound off stops what is playing at once.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -25,14 +30,21 @@ namespace CityBlast
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; }
         AudioSource musA, musB, sfx, voice;   // sfx: stings only (not muffled by slow-mo)
         AudioLowPassFilter lp;
+        public AudioLimiter limiter;   // U-293: on the listener (the whole mix); bench meters
         const int NV = 16;
         readonly AudioSource[] pool = new AudioSource[NV];
         readonly AudioLowPassFilter[] poolLp = new AudioLowPassFilter[NV];
         readonly float[] poolPitch = new float[NV], poolT = new float[NV];
+        readonly bool[] poolKeep = new bool[NV];   // U-293: a full-volume boom (the first / last of a BLAST): taken last when the pool is full
         float slowPitch = 1f;
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         string musicNow;
         float fade = 1f, duckUntil, nextAmb, slowK = 1f, lastVoice = -99f;
+        // U-293: the duck, in dB: down to DUCK_DB over DUCK_IN, back over DUCK_OUT (was a 0.4 s linear move both ways)
+        const float DUCK_DB = -12.04f, DUCK_IN = 0.08f, DUCK_OUT = 0.6f;
+        float duckDb, musOn = 1f;
+        bool soundWas = true;
+        public float DuckDb { get { return duckDb; } }   // bench
         public bool quietTime;   // countdown / booms / slow-mo: no random one-shots
         const int SR = 44100;
 
@@ -104,6 +116,7 @@ namespace CityBlast
             // the listener on its own child: a filter on the listener's object would filter everything, the music low-pass
             // below must only touch the music sources on this object
             var lgo = new GameObject("listener"); lgo.transform.SetParent(transform, false); lgo.AddComponent<AudioListener>();
+            limiter = lgo.AddComponent<AudioLimiter>();   // U-293: the listener's filter = the master bus, music and effects alike
             musA = gameObject.AddComponent<AudioSource>(); musB = gameObject.AddComponent<AudioSource>();
             foreach (var m in new[] { musA, musB }) { m.loop = true; m.playOnAwake = false; m.volume = 0; }
             lp = gameObject.AddComponent<AudioLowPassFilter>(); lp.cutoffFrequency = 22000;
@@ -146,6 +159,7 @@ namespace CityBlast
         bool MusicOn { get { return Save.D.music; } }
 
         float musGain = 1f;   // gain of the row now playing (musA)
+        float musGNow = 1f;   // U-293: musGain reached over 0.8 s (menu -> play is the same song 3 dB lower: a glide, not a step)
         public void Music(string name)
         {
             if (musicNow == name) return;
@@ -155,7 +169,7 @@ namespace CityBlast
             musGain = g;
             if (musA.clip == c && musA.isPlaying) return;   // U-291: menu and play are one song: it goes on, only the level moves
             var t = musA; musA = musB; musB = t;   // musA = incoming
-            musA.clip = c; musA.volume = 0; musA.Play(); fade = 0;
+            musA.clip = c; musA.volume = 0; musA.Play(); fade = 0; musGNow = g;
         }
 
         public void Duck(float s) { duckUntil = Mathf.Max(duckUntil, Time.unscaledTime + s); }
@@ -165,11 +179,18 @@ namespace CityBlast
         {
             float dt = Time.unscaledDeltaTime;
             fade = Mathf.Min(1f, fade + dt / 0.8f);
-            float duck = Time.unscaledTime < duckUntil ? 0.25f : 1f;
-            float target = MusicOn ? duck * musGain : 0f;
-            musA.volume = Mathf.MoveTowards(musA.volume, target * fade, dt / 0.4f);
+            bool ducked = Time.unscaledTime < duckUntil;
+            duckDb = ducked ? Mathf.MoveTowards(duckDb, DUCK_DB, dt * (-DUCK_DB / DUCK_IN))
+                            : Mathf.MoveTowards(duckDb, 0f, dt * (-DUCK_DB / DUCK_OUT));
+            musOn = Mathf.MoveTowards(musOn, MusicOn ? 1f : 0f, dt / 0.15f);   // the Music switch: 0.15 s, no click
+            musGNow = Mathf.MoveTowards(musGNow, musGain, dt / 0.8f);
+            musA.volume = musGNow * fade * musOn * Mathf.Pow(10f, duckDb / 20f);
             musB.volume = Mathf.MoveTowards(musB.volume, 0f, dt / 0.8f);
             if (musB.volume <= 0 && musB.isPlaying) musB.Stop();
+            // U-293: Sound off takes effect at once (what is ringing stops too, not only what starts after)
+            bool son = SoundOn;
+            if (soundWas && !son) StopEffects();
+            soundWas = son;
             float k = Mathf.Clamp01(slowK);
             lp.cutoffFrequency = k >= 0.999f ? 22000f : 500f + 6000f * k * k;
             musA.pitch = musB.pitch = 0.9f + 0.1f * k;
@@ -205,6 +226,12 @@ namespace CityBlast
             if (name == "win" || name == "lose" || name == "oops") Duck(2.2f);
         }
 
+        void StopEffects()
+        {
+            for (int i = 0; i < NV; i++) if (pool[i].isPlaying) pool[i].Stop();
+            sfx.Stop(); voice.Stop();
+        }
+
         public void TimberVoice()
         {
             AudioClip c; float g;
@@ -232,11 +259,43 @@ namespace CityBlast
         {
             AudioClip c; float g;
             if (!SoundOn || !Get(name, out c, out g)) return;
-            Play(c, vol * g, jitter ? Random.Range(0.92f, 1.08f) : 1f, PanOf(at));
+            float pitch = jitter ? Random.Range(0.92f, 1.08f) : 1f;
+            string fam;
+            if (MAT.TryGetValue(name, out fam) && !MatVoice(fam, out pitch)) { limited++; return; }
+            Play(c, vol * g, pitch, PanOf(at), vol >= 0.999f && name.StartsWith("boom_", System.StringComparison.Ordinal));
+        }
+
+        // U-293: break sounds of one material. At most MAT_N starts of a kind within MAT_WIN (real time); each start takes the next
+        // step of a pitch cycle (+-7 % at most, no two neighbours closer than ~2.5 %) plus a little noise, so ten bricks in a row
+        // never sound like one sample on repeat
+        const int MAT_N = 3; const float MAT_WIN = 0.15f;
+        static readonly Dictionary<string, string> MAT = new Dictionary<string, string>
+        {
+            { "brick", "brick" }, { "brick_break", "brick" }, { "rubble", "rubble" },
+            { "wood", "wood" }, { "wood_knock", "wood" },
+            { "concrete", "concrete" }, { "pancake", "concrete" },
+            { "glass", "glass" }, { "steel", "steel" },
+        };
+        static readonly float[] MAT_PITCH = { 1f, 1.045f, 0.97f, 1.07f, 0.945f, 1.02f, 0.93f, 1.055f };
+        readonly Dictionary<string, float[]> matT = new Dictionary<string, float[]>();   // kind -> last MAT_N start times (ring)
+        readonly Dictionary<string, int> matI = new Dictionary<string, int>();           // kind -> starts so far
+        public int matDropped;   // bench: starts the MAT_N rule dropped (also counted in limited)
+
+        bool MatVoice(string fam, out float pitch)
+        {
+            pitch = 1f;
+            float now = Time.unscaledTime;
+            float[] t; if (!matT.TryGetValue(fam, out t)) { t = new float[MAT_N]; for (int i = 0; i < MAT_N; i++) t[i] = -99f; matT[fam] = t; }
+            int k; matI.TryGetValue(fam, out k);
+            if (now - t[k % MAT_N] < MAT_WIN) { matDropped++; return false; }   // the MAT_N-th start back is still inside the window
+            t[k % MAT_N] = now; matI[fam] = k + 1;
+            pitch = MAT_PITCH[k % MAT_PITCH.Length] * Random.Range(0.99f, 1.01f);
+            return true;
         }
 
         // U-126: the booms of a fast volley. At most BOOMS of them sound at once (a new one takes over the oldest), so 20-30 TNT in a
         // second neither clip nor push every other sound out of the pool. U-291: counted over the three boom clips together.
+        // U-293: the one that gives way is the quietest (oldest among equals): the first boom (full volume) rings out to its end.
         const int BOOMS = 5;
         public void Boom(string name, Vector3 at, float vol, float pitch)
         {
@@ -248,24 +307,31 @@ namespace CityBlast
             for (int i = 0; i < NV; i++)
             {
                 var pc = pool[i].clip;
-                if (pool[i].isPlaying && pc != null && (pc == c || pc == b1 || pc == b2 || pc == b3)) { n++; if (old < 0 || poolT[i] < poolT[old]) old = i; }
+                if (pool[i].isPlaying && pc != null && (pc == c || pc == b1 || pc == b2 || pc == b3))
+                {
+                    n++;
+                    if (old < 0 || pool[i].volume < pool[old].volume - 0.01f || (Mathf.Abs(pool[i].volume - pool[old].volume) <= 0.01f && poolT[i] < poolT[old])) old = i;
+                }
             }
             if (n >= BOOMS) pool[old].Stop();
-            Play(c, vol * g, pitch, PanOf(at));
+            Play(c, vol * g, pitch, PanOf(at), vol >= 0.999f);
         }
 
-        // one voice from the pool: a free one, else the one that started longest ago
-        void Play(AudioClip c, float vol, float pitch, float pan)
+        // one voice from the pool: a free one, else the one that started longest ago. U-293: a kept one (a full-volume boom) is
+        // taken only when every voice is kept
+        void Play(AudioClip c, float vol, float pitch, float pan, bool keep = false)
         {
-            int best = 0; float oldest = float.MaxValue;
+            int best = -1, bestK = 0; float oldest = float.MaxValue, oldestK = float.MaxValue;
             for (int i = 0; i < NV; i++)
             {
                 if (!pool[i].isPlaying) { best = i; break; }
-                if (poolT[i] < oldest) { oldest = poolT[i]; best = i; }
+                if (poolKeep[i]) { if (poolT[i] < oldestK) { oldestK = poolT[i]; bestK = i; } }
+                else if (poolT[i] < oldest) { oldest = poolT[i]; best = i; }
             }
+            if (best < 0) best = bestK;
             var s = pool[best];
             s.Stop(); s.clip = c; s.volume = Mathf.Clamp01(vol); s.panStereo = pan;
-            poolPitch[best] = pitch; s.pitch = pitch * slowPitch; poolT[best] = Time.unscaledTime;
+            poolPitch[best] = pitch; s.pitch = pitch * slowPitch; poolT[best] = Time.unscaledTime; poolKeep[best] = keep;
             s.Play();
         }
 

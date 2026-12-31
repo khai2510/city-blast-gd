@@ -2580,8 +2580,9 @@ namespace CityBlast
             closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
             UI.Stretch(closeIc.rectTransform, 10f, 10f, 10f, 10f);
 
-            Screens.ToggleRowLayout(p.transform, "Sound", () => !Save.D.mute, v => Save.D.mute = !v, "ui-ic-white-sound");
-            Screens.ToggleRowLayout(p.transform, "Music", () => Save.D.music, v => Save.D.music = v, "ui-ic-white-music");
+            // U-293: saved at once, so the choice outlives the app being closed from the pause card
+            Screens.ToggleRowLayout(p.transform, "Sound", () => !Save.D.mute, v => { Save.D.mute = !v; Save.Write(); }, "ui-ic-white-sound");
+            Screens.ToggleRowLayout(p.transform, "Music", () => Save.D.music, v => { Save.D.music = v; Save.Write(); }, "ui-ic-white-music");
             if (Application.isMobilePlatform)
                 Screens.ToggleRowLayout(p.transform, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-motion");   // U-109
             Screens.ToggleRowLayout(p.transform, "Reduce Motion", () => Save.D.rm, v => { Save.D.rm = v; App.I.ApplyReduceMotion(); }, "ui-ic-white-motion");
