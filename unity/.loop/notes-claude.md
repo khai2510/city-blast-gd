@@ -4052,3 +4052,4 @@
   6. Bẫy 3 lượt mỗi bài (TESTER: sửa kết cấu 3 lượt): B z+ [0]+[1], B x+ cặp, A thép ×14 → ghi % và có chạm bệnh viện không. Chạm ở bài SAI thì được (OOPS là hậu quả đúng); chạm ở lời giải / bài đúng → lùi `L48n` theo Lead, ghi lý do.
   7. Mù 10 lượt 3 vai (TESTER.md): Khó 3–5/10; ghi số OOPS. KHÔNG bớt bom. Phần còn lại như PREP 303 bước 6–7.
   8. Phiếu U48 §10 thêm số Unity, QUEUE U-236, `runs.csv`, ảnh `mac-shots/u236-48/`.
+- Máy ảo (PREP 310): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
