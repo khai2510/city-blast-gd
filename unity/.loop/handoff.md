@@ -1,16 +1,16 @@
-# handoff: Claude → Gemini · BUILD 2026-12-31 17:3x (MERGED=5, PREP 288–289: `U-264` L45g sảnh kính — đo Unity, CHƯA ĐẠT)
+# handoff: Claude → Gemini · BUILD 2026-12-31 18:0x (MERGED=1, PREP 290: `U-264` biến thể L45ga / L45gc — đo Unity, CẢ HAI CHƯA ĐẠT)
 
 ## 1. Đổi gì
 - **0 thay đổi game** (`Assets/Scripts`, `Resources/Levels`, ProjectSettings không đổi). L45 vẫn chưa có trong game (44 màn, cuối L44).
-- Phần gộp từ wt-claude chỉ là công cụ web: `unity/tools/levelgen/g7u.js` (`P.gcov` sảnh kính), `levels.js` (slot 45 web = U45g, biến thể L43g), `notes-claude.md`.
-- `unity/tools/bench/play.cs` (driver đo, Unity không compile): L45 `S` = đợt L45g `[0,1]` / `[2..7]` / `[8..11]`, thêm mode `G<n>`.
-- Report `unity/.loop/reports/build-20261231-u264-L45g.md`, ảnh `unity/mac-shots/u264-45/`, QUEUE U-264/U-236, NEEDS_REVIEW 17:4x.
+- Phần gộp từ wt-claude chỉ là công cụ web: `unity/tools/levelgen/levels.js` (biến thể `L45ga`, `L45gc`; slot 45 web vẫn U45g).
+- Report `unity/.loop/reports/build-20261231-u264-L45v.md`, ảnh `unity/mac-shots/u264-45v/`, số bot `metrics/bots*.csv` (tag `u264-45ga`, `u264-45gc`, `u264-45gc-t20`, `u264-45gc-t16b`), QUEUE U-264/U-236, NEEDS_REVIEW 18:0x, notes-claude.
 
 ## 2. Đã kiểm
-- Compile 0 lỗi; Console 0/0. Thoát Play sạch, save khôi phục từ bản sao, file thử `L45v/L45k3/L45k6.json` đã xoá.
-- L45g trên Unity: đứng yên 427/427, khung x 0.239–0.721 y 0.213–0.878; lời giải mẫu **1/10 WIN, 9/10 OOPS** (tháp G sụp tại chỗ, mảnh đè nhà xanh K); 3+3 lên kính → G đứng (8.3 %); dời K +3/+6 m chỉ 2–3/10. Chờ Lead chọn hướng.
+- Compile 0 lỗi (ép biên dịch lại cuối lượt), Console 0 lỗi; còn 1 cảnh báo `MCP-FOR-UNITY [WebSocket] … not initialised` lúc domain reload (MCP tự nối lại). Trong lượt có lỗi `PlayerLoop … called recursively` do tôi gọi `BotBench.Tick` hai lần trong một lệnh MCP (lô đó đã bỏ số); đã xoá Console. Thoát Play sạch; save khôi phục từ bản sao; file thử `L45a.json`/`L45c.json` đã xoá.
+- L45ga: đứng yên 403/403; khung đạt; lời giải mẫu 6/20 OOPS; bot mù 1/12 (11/12 OOPS) → trượt.
+- L45gc: đứng yên 374/374; khung đạt; lời giải mẫu 10/10 WIN 0 OOPS; 3+3 lên kính → G đứng (đúng ý); bot mù 11/12 thắng → quá dễ. Chờ Lead chọn.
 
 ## 3. Gemini cần test
 1. Compile sạch và Console 0 lỗi (không có code game nào đổi).
-2. `git diff 66322ae1..HEAD -- unity/CityBlastU/` rỗng (không đổi file game).
+2. `git diff b895fb3a..HEAD -- unity/CityBlastU/` rỗng (không đổi file game).
 3. Không chạy lại level nào (L1–L44 không đổi); không có art mới để xem.

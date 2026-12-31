@@ -3797,3 +3797,8 @@
 - Việc ready khác của Claude (U-99b/c, U-184, U-188, U-197, U-211, U-217/218): như PREP trước — thuộc L01–L36 Khai tự sửa / chờ việc trước / tính năng mới → không làm.
 - Lượt build kế: không có code mới để compile; chỉ làm L45 khi Lead đã chọn hướng.
 - Máy ảo (PREP 291): `emu.sh take claude` → DOWN (cbtest không chạy) → bỏ qua, không mở máy.
+
+## 2026-12-31 18:0x BUILD (MERGED=1, PREP 290): L45ga / L45gc đo Unity — CHƯA nộp
+- Xuất `VARIANT=L45ga|L45gc build.js … 45` + export → `/tmp/u264/L45ga|L45gc/exp/L45.json` (193/403, 173/374). Đo bằng `Levels/L45a|L45c.json` (đã xoá) + slot 45 reflection. Driver: thân `play.cs` + chế độ C (đợt 3–5 hết plan → 4 TNT lên khối không keep còn đứng thấp nhất). Gọi hai lô `StartBlind` trong một lệnh MCP làm hỏng lô sau (rest 86 %): mỗi lô một lệnh.
+- L45ga: mẫu S/C 10 WIN / 6 OOPS / 4 dừng do hết plan (20 lượt); mù 1/12, 11/12 OOPS. L45gc: mẫu C 10/10 WIN đợt 2 (8 TNT); G3 → 8 %, G đứng; mù 11/12; t20 9/12; t16 4/12 (moi/thuong 9 %). Số `metrics/bots-runs.csv` tag `u264-45ga`, `u264-45gc`, `-t20`, `-t16b`.
+- Đọc: G sụp tại chỗ trên Unity (như L38) → có nhà xanh là OOPS, không có thì nhị phân (đổ = thắng, đứng = 9 %). Đề xuất Lead: (c) mức Thường/Khó-nhẹ. Nếu Lead nhận: PREP đổi slot 45 = U45gc (tier/hard theo Lead, TNT theo Lead: 30 hoặc 20), build xuất L45.json + số màn 44 → 45 (Map/Home/màn cuối như U-236), đo TESTER 10 lượt, rồi Gemini vẽ kính trong.
