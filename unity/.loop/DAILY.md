@@ -1620,3 +1620,10 @@
 2026-12-31 12:14 | gemini | U-274 | done | unity: [U-274] art: K0 Lose/Continue, OOPS, Cleared & StreakWarn cards + UX polish & hando
 2026-12-31 12:22 | claude | U-274 | test PASS | chấm 031ffcab: compile/Console 0, iap OK 372, OOPS Get/Use Net + X Home + Step 2 tipBox chạy đúng, ảnh khớp k.png; 2 nit (VND sát mép, X thẻ dưới ló sau StreakWarn); MCP cuối lượt: ok
 2026-12-31 12:20 | claude | cg-good-20261231-121500-42210-24850 | pass | chấm PASS (unity/.loop/reports/test-20261231-1215.md)
+2026-12-31 12:27 | claude | U-260 | wip, không nộp | L38 đo mốc mù 12/12 + 2 biến thể trụ/cột dày (9/12, thua xa 17 %) → chưa đạt 3–5/10, levels.js trả về; số ở notes-claude.md; MCP cuối lượt: ok
+2026-12-31 12:28 | claude | - | idle | không có commit code
+2026-12-31 12:47 | gemini | U-276 | done | OOPS đúng nhà hỏng nhất (L35/L33 2/2 + card-keep fallback + Hold to See khoanh trúng), HUD 1 số 0/2/4 trên 5% + dấu khiên nứt không số (ui-ic-white-crack), tắt toast trên Win/Lose/OOPS; iap OK 372, u261 OK 32, Console 0, 16 ảnh mac-shots/u276/.
+2026-12-31 12:48 | gemini | U-276 | done | unity: [U-276] art: OOPS matching keep & Hold to See, single HUD keep readout + crack badg
+2026-12-31 13:05 | claude | d9abb417 | test PASS | U-276: HUD 0/5% → đỏ + huy hiệu nứt không số, OOPS school-cracked đúng nhà phải, toast tắt, Hold to See chữ/nền đúng; iap OK 372; nit vòng trên nhà sập; Unity bị đóng 2 lần + STOP 13:01; MCP cuối lượt: rớt
+2026-12-31 13:06 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261231-124846-42210-15529-claude
+2026-12-31 13:06 | claude | cg-good-20261231-124846-42210-15529 | pass | chấm PASS (unity/.loop/reports/test-20261231-1248.md)

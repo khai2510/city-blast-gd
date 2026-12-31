@@ -3678,6 +3678,17 @@
   5. m6gate 0.
 - Máy ảo (PREP 282, bản 105, vòng 2, 4 lượt): L13 gioi WIN 99 % đợt 1 dư 12/24 (4 TNT chân mỗi tháp; HUD bản 105 có ô Net bên trái dù L13 không có nhà xanh — đúng U-277, ảnh `c-p282-10`). L5 moi WIN 99 % đợt 2 dư 8/22 (silo đổ 67 % đợt 1, kho đỏ mất mái đứng trên chân). L6 thuong LOSE 78 % sau 3 đợt: tường tầng trệt bay hết, tháp và nhà gạch đứng trên cột (như L14); 4 TNT vào cột tháp không đổ, thêm 2 mới đổ. Gợi ý thẻ thua "Drop the tall tower onto the row." đúng chỗ. Đã trả máy.
 
+## 2026-12-31 12:2x BUILD (MERGED=0): U-260 L38 Braced Tower: đo mốc + 2 biến thể, CHƯA nộp (levels.js trả về cũ, L38.json không đổi)
+- Đường dựng: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/u260/game-<tag>.html 38` + `EXPORT_OUT=/tmp/u260/<tag> NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js …` (~25 s). Bản `ref` = `L38.json` đang có, trùng từng byte.
+- Đo Unity: chép JSON vào `Resources/Levels/L38v.json` (bỏ khi xong), `BotBench.levelRes = "Levels/L38v"; levelResSlot = 38; StartBlind("38", 4, tag)`, Tick(25) xong 12 lượt. Số trong `metrics/bots-runs.csv` tag `u260-base/a/b`.
+| bản | T trụ x+ | K cột | moi | thuong | gioi | thua |
+|---|---|---|---|---|---|---|
+| base (hiện tại) | pw 2.6, ptnt 4 | pw 1.2, pierTnt 3 | 4/4 (15 TNT) | 4/4 (22) | 4/4 (22) | — |
+| a | pw 3.2, ptnt 6 | pw 1.6, pierTnt 5 | 1/4 | 4/4 | 4/4 | 75.8, 16.7, 16.9 |
+| b | pw 3.0, ptnt 5 | pw 1.8, pierTnt 6 | 2/4 | 3/4 | 4/4 | 72.6, 17.3, 17.0 |
+- Cách bot thắng: đợt 1 ~11 TNT rải H/K (K đổ, 15–17 %), đợt 2 ~11 TNT: 5–6 vào trụ T + phần còn lại K → 96–100 %. Bot dồn 11 quả/đợt nên chỉ nâng số TNT/trụ thì thường/giỏi vẫn thắng, còn moi thì **thua xa 17 % (T còn đứng)**: sai dải "thua sát 70–84 %".
+- Hướng cho lượt sau (một đòn bẩy mỗi lần): giữ trụ T dễ tìm (ptnt 4–5, có thể dày hơn cho thấy "chỗ dồn bom"), làm phần sau khi T đổ còn thiếu: H không bị T đè hết (H phải có bom riêng) và/hoặc K hai cột cần 2 chồng; mục tiêu lời giải ~22–24/26 để rải thì hết bom ở 72–80 % (T đổ, K/H còn đứng). Cập nhật `sol` (U38w1 hiện là 4 T + 3 + 3 K) theo bản mới. Đã thử `pz` (biến thể /tmp/game-u38b/k4 có trước lượt này): `g7uBraced` không đọc `P.pz`, tức không có tác dụng.
+
 ## 2026-12-31 PREP (283–284): U-260 L38 — 4 biến thể để đo trên Unity (L38.json KHÔNG đổi, slot 38 vẫn v3)
 - STATE (ws-unity): `commit_awaiting_verdict: none` → đã gộp `cg-good-20261231-121500-42210-24850`. Lượt build 12:2x (`88f14d6a`, ở ws-unity) ghi `g7uBraced` không đọc `P.pz`: đúng, phần đọc `P.pz` nằm ở wt chưa commit; nay đã commit `4ecd7e70` (không `P.pz` = y như cũ, L48 không đổi).
 - **Biến thể** (`levels.js` cuối file, `VARIANT=<tên>`; bản web dựng ở `/tmp/u260c/game-<tên>.html`, probe `/tmp/u260c/tools/probe.js`):

@@ -353,6 +353,7 @@ namespace CityBlast
             bool lastLv = App.I != null && App.I.levels.Count > 0 && levelN >= App.I.levels.Count;
             MockAds.RecordWin();
 
+            UI.HideToast();   // U-276(3): clear any gameplay toast before Win card opens
             if (Hud.I != null) Hud.I.Hide(true);
             var r = UI.Full("cleared", UI.root); r.SetAsLastSibling();
             r.gameObject.AddComponent<ToastTopGuard>();
@@ -1292,9 +1293,96 @@ namespace CityBlast
             while (!done) yield return null;
         }
 
-        // U-171(1): Pick the OOPS blue-building illustration matching the level's actual keep building (school clock tower vs 3-story hospital)
+        // U-276(1): Inspect the active Sim to find the most-damaged protected building (by Sim.KeepHurt, fallback to moved/dead),
+        // classify its actual roof geometry (school clock spire vs hospital H-helipad vs generic card-keep), and return its world Bounds for Hold to See.
+        static bool FindWorstKeepGroup(int levelN, out Sim simOut, out int bestKg, out Bounds keepBounds)
+        {
+            simOut = null; bestKg = -1; keepBounds = new Bounds();
+            int slot = LevelData.SlotAt(levelN);
+            if (App.I == null) return false;
+            var g = App.I.GetComponentInChildren<Game>();
+            if (g == null || g.L == null || g.L.slot != slot || g.sim == null || g.sim.blocks == null || g.sim.keepCount <= 0) return false;
+            simOut = g.sim;
+
+            var tot = new Dictionary<int, int>();
+            var hurt = new Dictionary<int, int>();
+            var moved = new Dictionary<int, int>();
+            var boxes = new Dictionary<int, Bounds>();
+            foreach (var b in simOut.blocks)
+            {
+                if (b == null || !b.keep || b.anchor || b.kg < 0) continue;
+                int kg = b.kg;
+                tot.TryGetValue(kg, out int tc); tot[kg] = tc + 1;
+                if (simOut.KeepHurt(b)) { hurt.TryGetValue(kg, out int hc); hurt[kg] = hc + 1; }
+                if (b.dead || Vector3.Distance(b.P, b.spawn) > 0.35f) { moved.TryGetValue(kg, out int mc); moved[kg] = mc + 1; }
+                Vector3 pos = (!b.dead && b.go != null) ? b.P : b.spawn;
+                var bx = new Bounds(pos, b.half * 2f);
+                if (!boxes.TryGetValue(kg, out var acc)) boxes[kg] = bx;
+                else { acc.Encapsulate(bx); boxes[kg] = acc; }
+            }
+            if (tot.Count == 0) return false;
+
+            int bestH = 0; float bestHFrac = -1f;
+            foreach (var kv in tot)
+            {
+                hurt.TryGetValue(kv.Key, out int h);
+                float frac = h / (float)Mathf.Max(1, kv.Value);
+                if (h > bestH || (h > 0 && h == bestH && (frac > bestHFrac + 1e-4f || (Mathf.Abs(frac - bestHFrac) <= 1e-4f && (bestKg < 0 || kv.Key < bestKg)))))
+                {
+                    bestH = h; bestHFrac = frac; bestKg = kv.Key;
+                }
+            }
+            if (bestKg < 0)
+            {
+                int bestM = 0; float bestMFrac = -1f;
+                foreach (var kv in tot)
+                {
+                    moved.TryGetValue(kv.Key, out int m);
+                    float frac = m / (float)Mathf.Max(1, kv.Value);
+                    if (m > bestM || (m > 0 && m == bestM && (frac > bestMFrac + 1e-4f || (Mathf.Abs(frac - bestMFrac) <= 1e-4f && (bestKg < 0 || kv.Key < bestKg)))))
+                    {
+                        bestM = m; bestMFrac = frac; bestKg = kv.Key;
+                    }
+                }
+            }
+            if (bestKg < 0 && tot.Count == 1)
+            {
+                foreach (var kv in tot) { bestKg = kv.Key; break; }
+            }
+            if (bestKg < 0 || !boxes.TryGetValue(bestKg, out keepBounds)) return false;
+            return true;
+        }
+
+        // Classify a single keep building group from its actual kd geometry so multi-keep levels (L33, L35) always match the building that got hit.
+        static string KeepSpriteForGroup(Sim sim, int kg)
+        {
+            if (sim == null || sim.blocks == null || kg < 0) return null;
+            bool hasClockSpire = false, hasHelipad = false;
+            foreach (var b in sim.blocks)
+            {
+                if (b == null || !b.keep || b.anchor || b.kg != kg || b.d == null || b.d.kd == null) continue;
+                bool isCap = b.d.key == "kcap";
+                for (int i = 0; i < b.d.kd.Count; i++)
+                {
+                    var kd = b.d.kd[i];
+                    if (kd == null || string.IsNullOrEmpty(kd.g)) continue;
+                    if (kd.g == "cone" || kd.g == "dome") hasClockSpire = true;
+                    else if (isCap && kd.g == "cyl") hasHelipad = true;
+                }
+            }
+            if (hasClockSpire) return "card-keep-school";
+            if (hasHelipad) return "card-keep-hospital";
+            return "card-keep";
+        }
+
+        // U-171(1) + U-276(1): Pick the OOPS blue-building illustration matching the most-damaged keep building (fallback to generic card-keep)
         static string KeepSpriteForLevel(int levelN)
         {
+            if (FindWorstKeepGroup(levelN, out var sim, out int bestKg, out _))
+            {
+                string byGroup = KeepSpriteForGroup(sim, bestKg);
+                if (!string.IsNullOrEmpty(byGroup)) return byGroup;
+            }
             string kn = null;
             int slot = LevelData.SlotAt(levelN);   // U-258: levelN is the position; the keep belongs to the file
             if (App.I != null)
@@ -1309,7 +1397,9 @@ namespace CityBlast
             }
             if (!string.IsNullOrEmpty(kn) && kn.IndexOf("school", StringComparison.OrdinalIgnoreCase) >= 0)
                 return "card-keep-school";
-            return "card-keep-hospital";
+            if (!string.IsNullOrEmpty(kn) && kn.IndexOf("hospital", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "card-keep-hospital";
+            return "card-keep";
         }
 
         // U-139 + U-238: Cracked/tilted blue-building illustration for OOPS! Option B (graceful fallback to intact sprite)
@@ -1328,6 +1418,7 @@ namespace CityBlast
             var lc = new LoseCard();
             bool isOops = !string.IsNullOrEmpty(reason) && reason.IndexOf("OOPS", StringComparison.OrdinalIgnoreCase) >= 0;
 
+            UI.HideToast();   // U-276(3): clear any gameplay toast (e.g. "Didn't budge...") before Lose/OOPS opens
             if (Hud.I != null) Hud.I.Hide(true);
             var r = UI.Full("lose", UI.root); r.SetAsLastSibling(); lc.r = r;
             var dim = UI.Blocker(r, new Color(6f / 255f, 14f / 255f, 40f / 255f, 0.70f));
@@ -2025,9 +2116,9 @@ namespace CityBlast
 
             refreshRescueSlot();
 
-            // Clean floating "Hold to See" at bottom (matching k.png panels 1-3, >= 44 pt invisible hit area)
+            // Clean floating "Hold to See" at bottom (matching k.png panels 1-3, >= 44 pt invisible hit area; wide enough for single-line OOPS held prompt)
             var hold = UI.Rect("hold", col, new Color(0f, 0f, 0f, 0f));
-            UI.Place(hold.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(220f, 44f), new Vector2(0.5f, 0f));
+            UI.Place(hold.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(300f, 44f), new Vector2(0.5f, 0f));
             var ht = UI.CardTxt("t", hold.transform, "Hold to See", 22f, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A1A44"), 2.6f, 1.4f);
             UI.Stretch(ht.rectTransform);
             var hs = hold.gameObject.AddComponent<HoldToSee>();
@@ -2035,6 +2126,24 @@ namespace CityBlast
             hs.dim = dim;
             hs.label = ht;
             if (!isOops) { hs.onDown = onSeeDown; hs.onUp = onSeeUp; }
+            else if (FindWorstKeepGroup(levelN, out _, out _, out var oopsKeepBounds))
+            {
+                // U-276(1): Hold to See on OOPS circles the exact damaged blue building (e.g. right tower vs left hospital on L35)
+                Tutor oopsSeeRing = null;
+                var kb = oopsKeepBounds;
+                hs.onDown = () =>
+                {
+                    if (oopsSeeRing != null) { UnityEngine.Object.Destroy(oopsSeeRing.gameObject); oopsSeeRing = null; }
+                    oopsSeeRing = Tutor.Make("", false);
+                    oopsSeeRing.noHand = true;
+                    oopsSeeRing.life = 1.5f;
+                    oopsSeeRing.SetCustomTarget(kb);
+                };
+                hs.onUp = () =>
+                {
+                    if (oopsSeeRing != null) { UnityEngine.Object.Destroy(oopsSeeRing.gameObject); oopsSeeRing = null; }
+                };
+            }
             hs.held = isOops
                 ? "Keep Blue Building safe!"
                 : UI.PctInt(pct) + "% · Goal " + goalInt + "%";
@@ -3356,10 +3465,18 @@ namespace CityBlast
 
     public class HoldToSee : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler
     {
-        public GameObject card; public UnityEngine.UI.Image dim; public UnityEngine.UI.Text label; public string held; string idle = "HOLD TO SEE";
-        public Action onDown, onUp;   // U-256: ring the still-standing building while held
-        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(false); dim.color = new Color(0, 0, 0, 0); label.text = held; if (onDown != null) onDown(); }
-        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(true); dim.color = new Color(0.05f, 0.09f, 0.19f, 0.52f); label.text = idle; if (onUp != null) onUp(); }
+        public GameObject card; public UnityEngine.UI.Image dim; public UnityEngine.UI.Text label; public string held;
+        string idle; Color savedDim; bool hasSaved;
+        public Action onDown, onUp;   // U-256 / U-276(1): ring standing building or damaged keep building while held
+        void Capture()
+        {
+            if (hasSaved) return;
+            hasSaved = true;
+            idle = label != null ? label.text : "Hold to See";
+            savedDim = dim != null ? dim.color : new Color(6f / 255f, 14f / 255f, 40f / 255f, 0.70f);
+        }
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { Capture(); if (card != null) card.SetActive(false); if (dim != null) dim.color = new Color(0, 0, 0, 0); if (label != null) label.text = held; if (onDown != null) onDown(); }
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { Capture(); if (card != null) card.SetActive(true); if (dim != null) dim.color = savedDim; if (label != null) label.text = idle; if (onUp != null) onUp(); }
         void OnDestroy() { if (onUp != null) onUp(); }
     }
 
@@ -3568,7 +3685,7 @@ namespace CityBlast
         public float life = -1f;     // U-256: > 0 = destroy itself after this many unscaled seconds
         Texture2D ringTex, standTex;
         Sprite standSpr;
-        bool standInit;
+        bool standInit, customTarget;
         readonly List<Bounds> standBoxes = new List<Bounds>();
         readonly List<RectTransform> standRings = new List<RectTransform>();
         readonly List<Vector2> standCenters = new List<Vector2>();
@@ -3631,6 +3748,21 @@ namespace CityBlast
                     px[y * 128 + x] = c;
                 }
             t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-276(1): Set a single custom world-space Bounds target for Hold to See (e.g. the exact damaged blue building on OOPS)
+        public void SetCustomTarget(Bounds box)
+        {
+            standInit = true;
+            customTarget = true;
+            standBoxes.Clear();
+            standRings.Clear();
+            standBoxes.Add(box);
+            if (standTex == null) standTex = StandRingTex();
+            if (standSpr == null) standSpr = Sprite.Create(standTex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f));
+            var r0 = ring.GetComponent<UnityEngine.UI.Image>();
+            if (r0 != null) { if (r0.sprite != null && r0.sprite != standSpr) Destroy(r0.sprite); r0.sprite = standSpr; r0.color = Color.white; }
+            standRings.Add(ring);
         }
 
         // U-268(c): Collect every still-standing building (same >=50% mass criterion as Game.StillStanding) so marker count always matches the Lose card text
@@ -3706,7 +3838,7 @@ namespace CityBlast
                     hi = Vector2.Max(hi, new Vector2(s.x, s.y));
                 }
                 if (!ok) { standCenters.Add(Vector2.zero); standRadii.Add(-1f); continue; }
-                Vector2 mid = new Vector2((lo.x + hi.x) * 0.5f, Mathf.Lerp(lo.y, hi.y, 0.58f));
+                Vector2 mid = new Vector2((lo.x + hi.x) * 0.5f, Mathf.Lerp(lo.y, hi.y, customTarget ? 0.72f : 0.58f));
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, mid, null, out var p);
                 Vector2 half = (hi - lo) * 0.5f * invScale;
                 // Compact marker strictly inside each building's visible upper footprint so it never cuts across adjacent roofs

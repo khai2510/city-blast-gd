@@ -223,6 +223,7 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-ic-white-sound.png", MakeSpeakerIcon(96));
             Save(UiDir, "ui-ic-white-music.png", MakeMusicIcon(96));
             Save(UiDir, "ui-ic-white-shield.png", MakeShieldIcon(96));
+            Save(UiDir, "ui-ic-white-crack.png", MakeCrackIcon(96));
             Save(UiDir, "ui-ic-white-warn.png", MakeWarnIcon(96));
             Save(UiDir, "ui-ic-white-motion.png", MakeMotionIcon(96));
 
@@ -756,9 +757,52 @@ namespace CityBlast.EditorTools
         public static void GenerateU61bIcons()
         {
             Save(UiDir, "ui-ic-white-shield.png", MakeShieldIcon(96));
+            Save(UiDir, "ui-ic-white-crack.png", MakeCrackIcon(96));
             Save(UiDir, "ui-ic-white-warn.png", MakeWarnIcon(96));
             AssetDatabase.Refresh();
-            Debug.Log("[V3ChromeGenerator] Generated U-61b shield & warning icons!");
+            Debug.Log("[V3ChromeGenerator] Generated U-61b/U-276 shield, crack & warning icons!");
+        }
+
+        // U-276(2): Crisp cracked-shield icon (white shield split by a bold jagged fracture crack) for damaged blue-building roof tags (no numbers)
+        static Texture2D MakeCrackIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            float ShieldSd(float sx, float sy)
+            {
+                float ax = Mathf.Abs(sx);
+                float topY = 0.375f - 0.255f * ax;
+                float tBody = Mathf.Clamp01((0.285f - sy) / 0.680f);
+                float halfW = 0.345f * (1f - 0.10f * tBody - 0.90f * tBody * tBody);
+                float dTop = (sy - topY) * 0.96f;
+                float dSide = (ax - halfW) * (0.78f + 0.22f * (1f - tBody));
+                float dBot = -0.395f - sy;
+                return Mathf.Max(Mathf.Max(dTop, dSide), dBot) * n;
+            }
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = x - c0, dy = y - c0;
+                    float sx = dx / n, sy = dy / n;
+                    // Jagged zigzag crack path x_crack(sy) splitting the shield cleanly from top crest to bottom point
+                    float cx = sy > 0.12f ? Mathf.Lerp(0.055f, -0.025f, (sy - 0.12f) / 0.28f)
+                             : sy > -0.10f ? Mathf.Lerp(-0.070f, 0.055f, (sy + 0.10f) / 0.22f)
+                             : Mathf.Lerp(0.030f, -0.070f, (sy + 0.42f) / 0.32f);
+                    // Slight separation & tilt between left and right halves so the fracture pops even at 20 pt
+                    float sep = sx >= cx ? 0.026f : -0.026f;
+                    float tiltY = sx >= cx ? -0.014f : 0.010f;
+                    float dShield = ShieldSd(sx - sep, sy - tiltY);
+                    // Bold crisp zigzag fracture cutout + side splinter crack
+                    float dCrack = SdSegment(dx, dy, -0.025f * n, 0.40f * n, 0.060f * n, 0.12f * n) - 0.042f * n;
+                    dCrack = Mathf.Min(dCrack, SdSegment(dx, dy, 0.060f * n, 0.12f * n, -0.075f * n, -0.10f * n) - 0.040f * n);
+                    dCrack = Mathf.Min(dCrack, SdSegment(dx, dy, -0.075f * n, -0.10f * n, 0.035f * n, -0.40f * n) - 0.036f * n);
+                    dCrack = Mathf.Min(dCrack, SdSegment(dx, dy, 0.060f * n, 0.12f * n, 0.24f * n, 0.19f * n) - 0.024f * n);
+                    dCrack = Mathf.Min(dCrack, SdSegment(dx, dy, -0.075f * n, -0.10f * n, -0.22f * n, -0.05f * n) - 0.022f * n);
+                    float d = Mathf.Max(dShield, -dCrack);
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(d));
+                }
+            t.SetPixels(px); t.Apply(); return t;
         }
 
         static Texture2D MakeShieldIcon(int n)

@@ -74,7 +74,9 @@ namespace CityBlast
         CityBackdrop cityBackdrop;
         Color keepRingCol;
         string keepTxt;
-        bool keepBadNow, retBadNow;
+        float keepMaxDefault = 0.05f;
+        int keepToneNow = -1;
+        bool retBadNow;
         float retShakeT = -1f;
         Vector2 retPos;
         Color baseVignette, vignetteTarget;
@@ -166,6 +168,7 @@ namespace CityBlast
             flash.raycastTarget = false;
             flash.color = new Color(1, 0.96f, 0.84f, 0);
 
+            keepMaxDefault = L != null && L.keepMax > 0f ? L.keepMax : 0.05f;
             bool isBoss = L != null && L.boss;
             bool isHard = L != null && L.hard && !isBoss;
             baseVignette = isBoss
@@ -905,7 +908,7 @@ namespace CityBlast
             tntTagRaw.Clear(); tntTagPrevRaw.Clear(); tntTagPlaced.Clear(); tntTagHasPlaced.Clear(); tntTagActive.Clear(); tntTagTouch.Clear();
             tntTouchSeq = 0;
             keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagCore.Clear(); keepTagIc.Clear(); keepTagCg.Clear(); keepTagPct.Clear(); retLines.Clear();
-            keepTxt = null; keepBadNow = false; retBadNow = false; retShakeT = -1f;
+            keepTxt = null; keepToneNow = -1; retBadNow = false; retShakeT = -1f;
             if (banCo != null) { UI.Stop(banCo); banCo = null; }
 
             // web #hardBan: at 24 % from the top, the play column's width, a purple (Boss: orange) band that fades out at its
@@ -959,22 +962,27 @@ namespace CityBlast
             brT.rectTransform.sizeDelta = new Vector2(96f, 20f);
             ban.gameObject.SetActive(false);
 
-            // web #feelRules .k (Q8, Hard / Boss levels with protected buildings): a cream chip with the shield beside the
-            // meter's right end (meter.right + 8, centred on the meter), the number only once something is damaged
+            // web #feelRules .k (Q8) + U-276(2): single collateral readout "v/max%" (e.g. "0/5%", "2/5%", "4/5%") beside meter right end
             keepRingCol = isBoss ? C.Orange : C.Hard;
             keepRing = UI.Img("keepRules", band, "ui-pill-cream", keepRingCol);
             keepRing.raycastTarget = false;
             keepR = keepRing.rectTransform;
-            UI.Place(keepR, new Vector2(0.5f, 1), new Vector2(122f + 8f - 2.5f, -66f + 2.5f), new Vector2(31f, 31f), new Vector2(0, 1));
+            UI.Place(keepR, new Vector2(0.5f, 1), new Vector2(126f, -63.5f), new Vector2(58f, 31f), new Vector2(0, 1));
+            UI.FitSlice(keepRing);
             keepBg = UI.Img("bg", keepR, "ui-pill-cream");
             keepBg.raycastTarget = false;
             UI.Stretch(keepBg.rectTransform, 2.5f, 2.5f, 2.5f, 2.5f);
+            UI.FitSlice(keepBg);
             keepIc = UI.Img("ic", keepR, "ui-ic-white-shield", C.Ink);
             keepIc.type = UnityEngine.UI.Image.Type.Simple; keepIc.preserveAspect = true; keepIc.raycastTarget = false;
-            UI.Place(keepIc.rectTransform, new Vector2(0, 0.5f), new Vector2(7f, 0), new Vector2(17f, 17f), new Vector2(0, 0.5f));
-            keepN = UI.Txt("n", keepR, "", 12, C.Ink, false, TextAnchor.MiddleLeft);
+            UI.Place(keepIc.rectTransform, new Vector2(0, 0.5f), new Vector2(6f, 0), new Vector2(15f, 15f), new Vector2(0, 0.5f));
+            keepN = UI.Txt("n", keepR, "", 12, C.Ink, false, TextAnchor.MiddleCenter);
             keepN.font = UI.bodyBold; keepN.horizontalOverflow = HorizontalWrapMode.Overflow;
-            UI.Place(keepN.rectTransform, new Vector2(0, 0.5f), new Vector2(25f, 0), new Vector2(40f, 20f), new Vector2(0, 0.5f));
+            keepN.resizeTextForBestFit = true; keepN.resizeTextMinSize = 9; keepN.resizeTextMaxSize = 12;
+            keepN.rectTransform.anchorMin = new Vector2(0f, 0f);
+            keepN.rectTransform.anchorMax = new Vector2(1f, 1f);
+            keepN.rectTransform.offsetMin = new Vector2(21f, 2f);
+            keepN.rectTransform.offsetMax = new Vector2(-4f, -2f);
             keepR.gameObject.SetActive(false);
 
             // web .shield (ui2: only once hit): the per-building damage tags, under the HUD column
@@ -1044,42 +1052,46 @@ namespace CityBlast
         {
             if (keepR == null) return;
             keepR.gameObject.SetActive(on);
-            keepTxt = null; keepBadNow = false;
-            KeepLive(0f, 1f);
+            keepTxt = null; keepToneNow = -1;
+            KeepLive(0f, keepMaxDefault);
         }
 
-        // web q8Rules: "N%" only once a protected part is hurt; red past half the allowed share (the old #collat .bad test)
+        // U-276(2): single authoritative HUD collateral display "v/max%" (using L.keepMax); amber warning on light damage, red past half
         public void KeepLive(float cl, float km)
         {
             if (keepR == null || !keepR.gameObject.activeSelf) return;
-            int v = Mathf.RoundToInt(cl * 100f);
-            string t = v > 0 ? v + "%" : "";
-            bool bad = v > Mathf.RoundToInt(km * 100f) * 0.5f;
-            if (t == keepTxt && bad == keepBadNow) return;
-            keepTxt = t; keepBadNow = bad;
+            float effMax = km > 0f ? km : keepMaxDefault;
+            int maxV = Mathf.Max(1, Mathf.RoundToInt(effMax * 100f));
+            int v = cl > 0f ? Mathf.Max(1, Mathf.RoundToInt(cl * 100f)) : 0;
+            string t = v + "/" + maxV + "%";
+            int tone = v <= 0 ? 0 : (v > maxV * 0.5f ? 2 : 1);   // 0 = intact, 1 = warning (<= half), 2 = danger (> half)
+            if (t == keepTxt && tone == keepToneNow) return;
+            keepTxt = t; keepToneNow = tone;
             keepN.text = t;
-            keepR.sizeDelta = new Vector2(v > 0 ? 32f + 7f * t.Length : 31f, 31f);
+            keepR.sizeDelta = new Vector2(t.Length <= 4 ? 58f : 63f, 31f);
+            UI.FitSlice(keepRing);
+            UI.FitSlice(keepBg);
             var red = C.Hex("#A8161B");
-            keepRing.color = bad ? red : keepRingCol;
-            keepBg.color = bad ? C.Hex("#FFD5CC") : Color.white;
-            keepIc.color = bad ? red : C.Ink;
-            keepN.color = bad ? red : C.Ink;
+            var warn = C.Hex("#C8520A");
+            keepRing.color = tone == 2 ? red : (tone == 1 ? C.Orange : keepRingCol);
+            keepBg.color = tone == 2 ? C.Hex("#FFD5CC") : (tone == 1 ? C.Hex("#FFF2D6") : Color.white);
+            keepIc.color = tone == 2 ? red : (tone == 1 ? warn : C.Ink);
+            keepN.color = tone == 2 ? red : (tone == 1 ? C.Hex("#8A3400") : C.Ink);
         }
 
-        // web .shield under ui2: an orange "N%" pill over protected building i once hit; during Plan (pct <= 0) shows a compact
-        // white-rimmed blue shield badge over the roof (U-135 / U-183(1))
+        // web .shield under ui2 + U-276(2): compact white-rimmed blue shield during Plan (pct <= 0), or orange-red crack badge when hit (pct > 0, no number)
         public void KeepTag(int i, bool on, Vector2 screen, int pct)
         {
             if (tagLayer == null || i < 0) return;
             while (keepTags.Count <= i)
             {
-                var bg = UI.Img("keep" + keepTags.Count, tagLayer, "ui-pill-cream", C.Orange);
+                var bg = UI.Img("keep" + keepTags.Count, tagLayer, "ui-pill-cream", Color.white);
                 bg.raycastTarget = false;
                 var sh = bg.gameObject.AddComponent<Shadow>();
                 sh.effectColor = new Color(0.04f, 0.10f, 0.28f, 0.45f);
                 sh.effectDistance = new Vector2(0f, -2f);
                 var r = bg.rectTransform;
-                UI.Place(r, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48f, 24f));
+                UI.Place(r, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(28f, 28f));
                 var core = UI.Img("core", r, "ui-pill-cream", C.Hex("#1E78FF"));
                 core.raycastTarget = false;
                 UI.Stretch(core.rectTransform, 2.5f, 2.5f, 2.5f, 2.5f);
@@ -1087,6 +1099,7 @@ namespace CityBlast
                 var t = UI.Txt("n", r, "", 16, Color.white, false, TextAnchor.MiddleCenter);
                 t.font = UI.bodyBold;
                 UI.Stretch(t.rectTransform, 4f, 0f, 4f, 0f);
+                t.enabled = false;
                 var ic = UI.Img("ic", core.transform, "ui-ic-white-shield", Color.white);
                 ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
                 UI.Stretch(ic.rectTransform, 4.5f, 4.5f, 4.5f, 4.5f);
@@ -1104,19 +1117,23 @@ namespace CityBlast
             Vector2 p;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(tagLayer, screen, null, out p);
             tag.anchoredPosition = p;
-            // U-135 / U-183(1): pct <= 0 renders the compact white-rimmed blue shield over the roof during Plan; pct > 0 renders the orange damage % pill
+            // U-135 / U-183(1) / U-276(2): pct <= 0 renders the blue shield over the roof during Plan; pct > 0 renders an orange-red crack badge with NO number
             bool intro = pct <= 0;
-            if (keepTagBg[i] != null) keepTagBg[i].color = intro ? Color.white : C.Orange;
-            if (keepTagCore[i] != null) { keepTagCore[i].enabled = intro; if (intro) keepTagCore[i].color = C.Hex("#1E78FF"); }
-            tag.sizeDelta = intro ? new Vector2(28f, 28f) : new Vector2(48f, 24f);
-            if (!intro) { tag.localScale = Vector3.one; if (i < keepTagCg.Count && keepTagCg[i] != null) keepTagCg[i].alpha = 1f; }
-            if (keepTagIc[i] != null) keepTagIc[i].enabled = intro;
-            if (keepTagN[i] != null)
+            if (keepTagBg[i] != null) keepTagBg[i].color = Color.white;
+            if (keepTagCore[i] != null)
             {
-                keepTagN[i].enabled = !intro;
-                string s = pct + "%";
-                if (!intro && keepTagN[i].text != s) keepTagN[i].text = s;
+                keepTagCore[i].enabled = true;
+                keepTagCore[i].color = intro ? C.Hex("#1E78FF") : C.Hex("#E84522");
             }
+            tag.sizeDelta = intro ? new Vector2(28f, 28f) : new Vector2(30f, 30f);
+            if (!intro) { tag.localScale = Vector3.one; if (i < keepTagCg.Count && keepTagCg[i] != null) keepTagCg[i].alpha = 1f; }
+            if (keepTagIc[i] != null)
+            {
+                keepTagIc[i].enabled = true;
+                var wanted = UI.S(intro ? "ui-ic-white-shield" : "ui-ic-white-crack");
+                if (keepTagIc[i].sprite != wanted) keepTagIc[i].sprite = wanted;
+            }
+            if (keepTagN[i] != null) keepTagN[i].enabled = false;
         }
 
         // U-135(6) / U-181(2): "xN" by the picture that stands for N TNT — red when any TNT in cluster is visible, grey when fully occluded
