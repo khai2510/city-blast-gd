@@ -4011,3 +4011,8 @@
 - Việc khác đã soát, không chuẩn bị được ở PREP: U-197 (Lead: "đo lại trước ở bản hiện tại" → cần Unity; PLAN-1.1 đã bỏ phần L18: "L18 bỏ nhãn Khó, không làm lại kết cấu" → U-197 chỉ còn L24/L19/L15); U-258 bước 2 chờ U-259 (Gemini, chưa làm) — không commit `Order` sớm vì relay gộp wt vào ws-unity ở lượt build.
 - Ghi cho Lead: PLAN-1.1 "47←48, 48←49, 49←47" → khi U-258 bước 2 bật, file L47 (Thường, phiếu ghi "trước L48 Khó") chơi ở vị trí 49, file L48 (Khó) ở vị trí 47; phiếu U47/U48/U49 viết theo số file. Không đổi gì, chỉ ghi.
 - Máy ảo (PREP 305): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (306): chờ chấm L47, không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: 0a2b1668` (L47 build của Claude, Gemini đang chấm) → KHÔNG gộp; wt giữ ở `7b90e247` (tag tốt `cg-good-20270101-004652-6750-23047`). FAIL gần nhất (`test-20270101-0140`, shop art `3a273764`) là việc của Gemini, không phải của Claude.
+- Lượt build kế của Claude: nếu L47 PASS → L48 (PREP 301/303), rồi L49 (PREP 304), mỗi lượt một màn. Nếu L47 FAIL kiểu "ngã đúng về phải mà mảnh văng ngược tới trường" ≥ 3 lượt → theo handoff: lùi bản `L47n` (không nhà xanh, `/tmp/u236-47k/game-47n.html`) hoặc dời trường xa hơn trong `levels.js`; KHÔNG bớt bom.
+- Máy ảo (PREP 306): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
