@@ -78,9 +78,3 @@ Khối lượng ước (chưa đo): G ≈ 62 %, A ≈ 24 %, B ≈ 14 %. G + A đ
 | 6 | khung Plan Phone 1080×1920 | G 64 m + A + B + K trọn trong x 0.05–0.95, y 0.10–0.90 (U-89: CameraRig tính keep) |
 | 7 | `m6gate` / perf | exit 0; ≤ 450 khối; `m6phys 45:S` OK(tipped) 6/6 |
 Lệch dải: dễ quá (mù ≥ 6/10) → `pierTnt 3 → 4` (cặp = 8) hoặc khe G–K 3 → 2.5 (bẫy chắc hơn), **không bớt bom**; khó quá (mù ≤ 2/10, toàn OOPS) → dời K `x +1`. Có Net (booster từ L19, vòm bảo vệ trọn nhà): cặp bẫy x+ + Net có thể thắng — đường mua, cho phép; ghi số. Console 0 lỗi; ảnh `mac-shots/`, dòng `runs.csv`.
-
-## Bản vào game (Khai 31/12 19:2x, PREP 295): L45 = **L45gc, bậc Thường (N), 20 TNT, không nhà xanh**
-- Thay phiếu trên: bỏ K (nhà xanh), bỏ dải Khó và mục tiêu mù 3–5/12; bài học còn là **phá kính trước, rồi hai trụ trước cùng lúc** (`ftip 'Glass first.'`). Hình học, kế hoạch, bond y hệt biến thể `L45gc` (levels.js PREP 290); `levels.js` `U45n` = U45gc + `tier 'N'`, `charges/tntStart 20`.
-- Web (`check.js 45`): 173 khối / 374 link, đứng yên 0 link mất (trôi 0.004), far 18.1 / farT 17.3 < pad 19; lời giải 1.4 → 82.9 → 83.0 (hụt 85 trên web vì kính còn đứng — đã biết, Unity build 18:0x mẫu C 10/10 WIN đợt 2 với 8 TNT).
-- `L45.json` xuất PREP 295 (164 KB): khác bản đo 18:0x đúng 4 trường `stock/tntStart 20`, `tier N`, `hard false`.
-- Kiểm còn lại (lượt build): đứng yên, khung Plan, lời giải mẫu 10/10, tester mù TESTER.md 10–3–1 (Thường: không đòi 3–5/12).
