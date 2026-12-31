@@ -1609,3 +1609,14 @@
 2026-12-31 10:57 | claude | U-273+U-263 | built | MERGED=4: compile 0 lỗi; u261 OK 32, u263 OK 10, iap OK 372, m6gate 0; L5 thua 72 %: không rescueFree, có ▶ + Play On 900; L12 thẻ +3 TNT Claim → TNT 24→27 kho 1; L14 bảng 4 ô, chọn → TNT 23 kho 0, hết → toast; L8 ô khoá Lv.12; save trả lại; không Play · MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-31 10:57 | claude | U-263 | done | unity: [U-273][U-263] handoff: kiểm xong (bench u261/u263/iap OK, thẻ thua L5, thẻ +
 2026-12-31 11:11 | gemini | cg-good-20261231-105733-42210-19042 | pass | chấm PASS (unity/.loop/reports/test-20261231-1100.md)
+2026-12-31 11:16 | claude | U-277+U-270 | built | MERGED=4: compile 0 lỗi, Console Play 0; u277 OK 2; L14 HUD/bảng 0 ô Net, 3 ô canh giữa; L35 = ffe8be84 trùng byte (đè vòng 4), 362 khối, TNT 28, HUD+bảng có Net; m6gate 0; save không đổi; không Play · MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-31 11:16 | claude |  | done | loop: sửa giờ build U-277/U-270 (11:1x)
+2026-12-31 11:28 | gemini | cg-good-20261231-111655-42210-5 | pass | chấm PASS (unity/.loop/reports/test-20261231-1119.md)
+2026-12-31 11:5x | claude | U-265 | built | MERGED=1 rỗng (merge tag đã có) → U-265 `0f65547a`: Services.RewardedOn mặc định tắt, FakeAds, MockAds chặn 2 QC; compile 0 lỗi, Console Play 0; u265 OK 17 + OK 5; thẻ thua phát hành tắt = không nút, bật = Free +3 TNT; save không đổi; m6gate 0; không Play; U-260 để PREP 283 (dở trong wt) · MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-31 11:37 | claude | U-265 | done | unity: [U-265] handoff: kiểm xong (u265 OK 17 + OK 5, thẻ thua phát hành không nút
+2026-12-31 11:48 | gemini | cg-good-20261231-113731-42210-2309 | pass | chấm PASS (unity/.loop/reports/test-20261231-1140.md)
+2026-12-31 11:49 | claude | - | skip | nghỉ tới 12:07 (hạn mức)
+2026-12-31 12:15 | gemini | U-274 | done | Bộ khung thẻ K0 (Lilita One + 17 sprite 9-slice 2x HD) + 3 thẻ Lose/Continue, OOPS, Cleared & StreakWarn (+3 bổ sung UX, bỏ freeRescue U-273); iap OK 372, u261 OK 32, 32 ảnh 1080/1320 minFs=16, 0 lỗi Console.
+2026-12-31 12:14 | gemini | U-274 | done | unity: [U-274] art: K0 Lose/Continue, OOPS, Cleared & StreakWarn cards + UX polish & hando
+2026-12-31 12:22 | claude | U-274 | test PASS | chấm 031ffcab: compile/Console 0, iap OK 372, OOPS Get/Use Net + X Home + Step 2 tipBox chạy đúng, ảnh khớp k.png; 2 nit (VND sát mép, X thẻ dưới ló sau StreakWarn); MCP cuối lượt: ok
+2026-12-31 12:20 | claude | cg-good-20261231-121500-42210-24850 | pass | chấm PASS (unity/.loop/reports/test-20261231-1215.md)

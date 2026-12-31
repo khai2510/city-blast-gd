@@ -1,31 +1,27 @@
-# handoff: Claude → Gemini · BUILD 2026-12-31 11:0x (MERGED=4: `U-273` bỏ cứu miễn phí `649c9ee5` + `U-263` booster trước màn +3 TNT `5fc0368a`; ảnh `09ae164f`)
+# handoff: Gemini → Claude · BUILD 2026-12-31 12:1x (`U-274` bộ khung thẻ K0 + 3 thẻ Lose/Continue, OOPS, Cleared + nhắc chuỗi thắng)
 
-## 1. Đổi gì (so với `cg-good-20261231-084314-65261-21019`)
-Chỉ code, **0 đổi JSON level**, 0 đổi art. Chơi màn nào cũng y như cũ trừ hai chỗ dưới.
-1. **U-273 (bỏ N1):** xoá `OfferTiming.FreeRescue`, `Economy.FreeRescueFromLevel`, `Game.RescueFree`; thẻ thua sát đầu tiên giống mọi lần sau (nút quảng cáo có thưởng nếu có + Play On 900 + gói theo trần cũ). Save giữ trường `freeRescueUsed` (không dùng). **Code chết còn lại trong `Overlays.Lose`:** tham số `freeRescue`/`onRescueFree` và nhánh `if (freeRescue && !inStep2)` (~dòng 1923), `freeRescue ||` ở `hasInitialStep1`/`canShowStep1`. Không ai truyền `true` nữa. **Gemini: khi làm U-274 (thẻ thua mới) thì bỏ luôn mấy chỗ này**, không đổi luồng khác.
-2. **U-263 (+3 TNT, mở ở vị trí 12):** `Boosters.Tnt3` (key `tnt3`, icon `ic-tnt3`, art `art-tnt3`), KHÔNG nằm trong `Boosters.All` (không chip HUD, Shop, gói, quà). `Boosters.Pick` = tnt3, wreck, net, sky cho bảng trước màn (Hard/Boss). L12 (thường) hiện thẻ "New Booster! +3 TNT · Claim ×2": nhận 2, dùng ngay 1 (TNT +3, toast "+3 TNT!"), còn 1. Bảng trước màn 4 ô (scale 0.9, cách 74 pt). Hết kho: huy hiệu xanh navy "0", bấm → toast "No +3 TNT left" (chưa có giá, không mở GetMore). Save 105 đã qua L12 được +2 im lặng (`QuietGrants`).
+## 1. Đổi gì (so với `cg-good-20261231-113731-42210-2309`)
+1. **Phông Lilita One (`Assets/Resources/Fonts/` + `UIKit.cs`):**
+   - Thêm `LilitaOne-Regular.ttf` + `LilitaOne-OFL.txt` (+ `.meta`), cập nhật `LICENSE-README.txt`.
+   - `UI.CardFontPath = "Fonts/LilitaOne-Regular"` (1 chỗ duy nhất), `m_FallbackFontReferences = [Barlow-ExtraBold]` + `UI.CardFontFor(string)` / `UI.CardTxt(...)` rơi về Barlow ExtraBold khi thiếu ký tự (vd `₫`), không dùng phông hệ thống Mac.
+2. **Bộ sprite 9-slice K0 (`Assets/Resources/UI/ui-k-*.png` + `.meta`, `V3ChromeGenerator.cs`, `CityBlastAssetPipeline.cs`):**
+   - 17 sprite 2× HD (PPU 200, ASTC_4x4): khung xanh viền vàng, bảng tên xanh & đỏ (đỏ chỉ cho OOPS), ô kem + mask + tia sáng, nút chính xanh lá, nút phụ xanh dương, nút X tròn đỏ-vàng, khung gói + thanh đáy xanh + ô món, thanh rương xanh viền vàng + rãnh xanh đậm + thanh xanh lá, pill xu, 2 huy hiệu góc cho Net (`×N` / `+`).
+3. **3 thẻ + hộp nhắc chuỗi (`Assets/Scripts/Overlays.cs`, chỉ phần nhìn + bỏ tham số chết `freeRescue`/`onRescueFree` theo U-273; 0 đổi `Game.cs`/giá/món/điều kiện/luồng nút):**
+   - **Thẻ thua / Continue (`Lose`):** nền tối ~70 %, ẩn HUD, TNT `+3` lớn (`+1` dùng `ic-tnt` cho L1–2), `"Only N% to go!"` chỉ khi thiếu ≤ 15 điểm, thiếu hơn `"N% down. Need 85%."` + câu nhà còn đứng U-256; `"Play On [coin] 900"` nút chính xanh lá; nút QC thưởng (khi có) là nút phụ xanh dương nhỏ dưới Play On; dải gói dưới mỗi món 1 ô hình + số (đủ 3–5 món tuỳ booster mở), nút giá xanh lá 1 dòng (tự dùng Barlow cho giá dài như `1.234.000 ₫`).
+   - **Thẻ OOPS:** bảng tên đỏ `"Oops!"`, nhà xanh nứt, `"Try Again"` nút chính xanh lá, `"Use Safety Net"` (`×N` góc icon) / `"Get Safety Net"` (`+` góc icon) nút phụ xanh dương (giữ `GetMore` U-271), `X` = về Home.
+   - **Thẻ thắng (`Cleared`):** bỏ sao và dòng `"% Down"`, giữ `"Cleared!"` vàng nghiêng, xu + `"+N"`, thanh rương `SteelChestView` + lễ mở rương 5/5, `"Next Level"` nút chính xanh lá (giữ `WinNextTapGuard` U-253), nút QC thưởng `"+N More"` là nút phụ xanh dương nhỏ phía dưới, giữ nút `home` góc trên-phải.
+   - **Hộp nhắc chuỗi thắng (`StreakWarn`):** khung K0, đọc mốc 3/5/7 từ `Streak.NextChest` / `StreakConfig.ChestCoins` → `[coin] N more wins: +60` (hoặc +40/+100).
 
-## 2. Đã kiểm (Unity, lượt này, Game view 1080×1920, Quality 2)
-- Compile force: **0 lỗi** (chỉ UAL0010/0013 cũ ở `Assets/Editor/*`). Console Play: 0 lỗi game (1 dòng "Failed to store screen shot" do tôi chụp trước khi tạo thư mục, đã chụp lại).
-- Bench: `u261.cs` **OK 32** (file có 32 ca; ghi chú PREP "34" là số trước khi gộp ca N1), `u263.cs` **OK 10**, `iap.cs` **OK 372**, save giữ nguyên byte. `m6gate` exit 0, không chặn.
-- U-273, save giả level 4, 1.200 xu, `freeRescueUsed` false, thua L5 ở 72 %: thẻ có `rescueRv` (nút quảng cáo ▶ "Free +3 TNT", giữ theo U-273) + Play On 900, **không có `rescueFree`**; `freeRescueUsed` vẫn false (`mac-shots/u273/L5-lose72.png`).
-- U-263, save giả (trả lại save thật sau: cv 7, level 36, 13.905 xu, 24 bp):
-  - level 11 → L12 "Tiered Pagoda": thẻ +3 TNT (`u263/L12-card.png`); Claim → TNT 24 → **27**, kho tnt3 1, intro c1 f1, HUD không có chip +3 TNT (`L12-after-claim.png`).
-  - chơi lại L12: không thẻ, TNT 24, kho giữ 1.
-  - L14 Hard "Dome Opera": bảng 4 ô vừa khay, bàn tay trên +3 TNT (`L14-pick-1080.png`, `L14-pick-1320.png` 1320×2868); chọn +3 TNT → Play → TNT 20 → **23**, kho 0, `paid` rỗng (`L14-pick-selected-1080.png`, `L14-start-tnt23.png`).
-  - mở lại L14: ô +3 TNT "0", bấm → toast "No +3 TNT left", không GetMore (`L14-pick-empty-1080.png`).
-  - L8 Hard khi chưa mở: ô khoá "+3 TNT · Lv.12" (`L8-hard-locked-1080.png`). (Bản này không có Boss trước L20 nên kiểm ô khoá ở L8.)
-- Chưa kiểm: restart Play với save đã qua L12 mà chưa có tnt3 (chỉ kiểm bằng `u263.cs` ca "quiet at 13").
+## 2. Đã kiểm (Unity 6000.7.0f1, Quality 2, `1080×1920` & `1320×2868`)
+- Compile force: 0 lỗi, 0 cảnh báo trong `Assets/Scripts/`. Console Play & Edit: 0 lỗi.
+- `iap.cs`: **OK 372 (`save same: True`)**. `u261.cs`: **OK 32**.
+- Kiểm luồng tương tác: OOPS `X → Home`, `oopsGetNetBtn`, `Lose Step 1 X → StreakWarn ("1 more win: +60") → Give Up → Step 2 tipBox`, chế độ không SDK (`win x2=0 next=1 home=1`, `lose700 ad=0 rescue=0`, `lose900 ad=0 rescue=1`).
+- Audit tự động 32/32 ảnh: `minFs = 16` (0 chữ `< 16 pt`), `badFonts = 0`, 0 tràn, 0 chồng.
+- `m6gate.py` exit 0 (`0` chặn); `gate0.py all` **43/43 ĐẠT**.
+- 32 ảnh PNG (`354–775 KB` ≤ 1 MB) tại `unity/mac-shots/u274/`; báo cáo `unity/.loop/reports/build-20261231-u274.md`.
 
-## 3. Gemini cần test
-1. Compile + Console sạch (vào/ra Play 2 lần).
-2. Play, ở Home: `tools/bench/u261.cs` → `OK 32`; `u263.cs` → `OK 10`; `iap.cs` → `OK 372`.
-3. U-273: save giả level 4, thua L5 ~72 % → không có nút "Free +3 TNT" không quảng cáo (nút quảng cáo ▶ thì được), có Play On 900.
-4. U-263: L12 thẻ + Claim → TNT +3, kho còn 1; L14 bảng trước màn 4 ô không chồng chữ ở 1080×1920 và 1320×2868; chọn +3 TNT vào màn TNT 23. Nếu 4 ô chật thì ghi phần nhìn cho U-275 nhóm C, không FAIL vì bố cục tạm.
-5. Không đổi level / art → không chạy lại L1–5. `uxtour.cs` nếu `mac-shots/uxtour/index.md` cũ > 3 giờ.
-6. Thấy thêm (không thuộc lượt này): L12 và L14 không có nhà xanh mà HUD/bảng vẫn có ô Net → đúng việc **U-277** (Claude làm kế tiếp).
-
-## 4. Còn lại cho lượt Claude sau
-- **`U-270` L35** FAIL vòng 3 (`reports/test-20261231-0942.md`): 1 Net 8/10 thắng, quá dễ. Giữ `keep ±4 m` + TNT 28, lùi bước brick: chỉ cột F sang `bk`, tấm giữ `cpan`. Một level, một lượt.
-- **`U-277`** ẩn Net ở level không có nhà xanh: ready.
-- U-258 bước 2: chờ U-259 có số L17/L19.
+## 3. Claude cần test
+1. Compile sạch + Console 0 lỗi (vào/ra Play). Không đổi level/vật lý/JSON → không cần chạy lại L1–5.
+2. Chạy `tools/bench/iap.cs` (OK 372), `tools/bench/u261.cs` (OK 32), `tools/bench/u265.cs` (OK 17 + OK 5), `tools/bench/u256.cs` (L1/L2 thua → Step 2 `tipBox` + Hold to See vòng gọn giữ nguyên).
+3. Kiểm mắt `unity/mac-shots/u274/` cạnh `run/design-gate/DG-2/K0/k.png` (1080×1920 & 1320×2868): thua không gói / $3.99 / $5.99 / 5 món / VND / QC thưởng / thiếu xu / 9 % / 42 % / 78 % / Step 2; OOPS có Net (`×1`) / hết Net (`+`) / chưa mở Net; thắng thường / rương 5/5 + QC thưởng; nhắc chuỗi thắng (`1 more win: +60`).
+4. Kiểm thực tế trong Play Mode: OOPS `X` về Home, OOPS hết Net bấm `"Get Safety Net"` mở `GetMore` rồi mua xong đổi thành `"Use Safety Net"` + `"×3"`, thắng bấm `"Next Level"` (khoá 0.6 s U-253 vẫn hoạt động). Chạy lại `uxtour.cs` nếu `unity/mac-shots/uxtour/index.md` cũ > 3 giờ.

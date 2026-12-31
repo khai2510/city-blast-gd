@@ -34,14 +34,15 @@ namespace CityBlast
 
         public static Canvas canvas;
         public static RectTransform root;
-        public static Font head, body, bodyBold;
+        public const string CardFontPath = "Fonts/LilitaOne-Regular";   // U-274: single source of truth for card font (fallback -> Barlow ExtraBold)
+        public static Font head, body, bodyBold, cardFont;
         static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
         static MonoBehaviour runner;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            canvas = null; root = null; head = body = bodyBold = null;
+            canvas = null; root = null; head = body = bodyBold = cardFont = null;
             sprites.Clear(); runner = null;
             toastT = null; toastBg = null; toastC = null; toastTopCount = 0;
         }
@@ -93,9 +94,11 @@ namespace CityBlast
             head = Resources.Load<Font>("Fonts/BebasNeue");
             body = Resources.Load<Font>("Fonts/Barlow-Medium");
             bodyBold = Resources.Load<Font>("Fonts/Barlow-ExtraBold");
+            cardFont = Resources.Load<Font>(CardFontPath);
             if (head == null) head = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (body == null) body = head;
             if (bodyBold == null) bodyBold = body;
+            if (cardFont == null) cardFont = bodyBold;
 
             var g = new GameObject("UI", typeof(RectTransform));
             UnityEngine.Object.DontDestroyOnLoad(g);
@@ -192,6 +195,8 @@ namespace CityBlast
                     // Horizontal pills / ribbons / bars keep 1:1 round endcaps at any height
                     if (im.sprite.border.y <= 0.1f && im.sprite.border.w <= 0.1f)
                         r.gameObject.AddComponent<SlicedPillFitter>();
+                    else if (sprite.StartsWith("ui-k-"))
+                        im.pixelsPerUnitMultiplier = 1.0f;   // U-274: 2x HD K0 card kit (PPU 200 -> 1:1 exact logical corners)
                     else if (sprite.StartsWith("ui-"))
                         im.pixelsPerUnitMultiplier = 2.0f; // crisp rounded-rect/square corners (never over-rounded stadium circles!)
                 }
@@ -304,6 +309,39 @@ namespace CityBlast
                 co.outlineColor = outline.Value;
                 co.thickness = Mathf.Clamp(ol * 0.45f, 1.2f, Mathf.Max(2.2f, size * 0.055f));
                 co.shadowDrop = Mathf.Clamp(ol * 0.25f, 0.8f, 3.0f);
+            }
+            return t;
+        }
+
+        // U-274: Pick Lilita One when every non-whitespace glyph is supported (ignoring simple rich-text tags), else fall back to Barlow ExtraBold (never OS/Mac system fonts)
+        public static Font CardFontFor(string s)
+        {
+            if (cardFont == null) return bodyBold != null ? bodyBold : head;
+            if (string.IsNullOrEmpty(s)) return cardFont;
+            bool inTag = false;
+            for (int i = 0; i < s.Length; i++)
+            {
+                char ch = s[i];
+                if (ch == '<') { inTag = true; continue; }
+                if (ch == '>') { inTag = false; continue; }
+                if (inTag || char.IsWhiteSpace(ch)) continue;
+                if (!cardFont.HasCharacter(ch)) return bodyBold != null ? bodyBold : cardFont;
+            }
+            return cardFont;
+        }
+
+        // U-274: K0 card text helper with Lilita One (fallback Barlow ExtraBold) and crisp circular outline matching k.png
+        public static UnityEngine.UI.Text CardTxt(string name, Transform parent, string s, float size, Color col, TextAnchor a = TextAnchor.MiddleCenter, Color? outline = null, float strokePx = 0f, float dropPx = 0f)
+        {
+            var t = Txt(name, parent, s, Mathf.Max(16f, size), col, true, a, null, 0f);
+            t.font = CardFontFor(s);
+            t.supportRichText = true;
+            if (outline.HasValue && strokePx > 0.1f)
+            {
+                var co = t.gameObject.AddComponent<CartoonOutline>();
+                co.outlineColor = outline.Value;
+                co.thickness = strokePx;
+                co.shadowDrop = dropPx;
             }
             return t;
         }

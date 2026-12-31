@@ -11,6 +11,8 @@
 
 **2b. Dừng sớm khi chắc chắn trượt (Khai 31/12 09h).** Đếm số lượt không thắng (LOSE + OOPS). Khi số đó đã đủ để không thể đạt mục tiêu của level thì DỪNG, chấm FAIL ngay, không chơi cho đủ 10. Mục tiêu ≥ 9/10: dừng ở lượt không thắng thứ 2; ≥ 8/10 (hoặc 85 %, 8–9/10): thứ 3; ≥ 7/10: thứ 4. Để dừng được sớm, chơi xen vai: `moi`, `thuong`, `gioi`, rồi lặp lại. Vẫn ghi mọi lượt đã chơi vào `runs.csv`, report ghi "dừng sớm n lượt" và không quy ra phần trăm. Trước khi dừng, ghi vì sao thua (nhà nào còn đứng, nhà xanh nào vỡ) để bên dựng sửa được ngay. Chưa đủ số thua thì vẫn chơi đủ số lượt.
 
+**2b-2. Dừng sớm khi chắc chắn QUÁ DỄ.** Mục tiêu ghi trong QUEUE có mức trần (vd 3–5/10) thì dừng ngay khi số lượt thắng vượt trần (lượt thắng thứ 6), không chơi nốt và không chơi bộ thứ hai. Vẫn ghi mọi lượt đã chơi. Không có mức trần thì không áp dụng.
+
 **2c. Bên dựng chơi mù 3 lượt trước khi nộp (Khai 31/12 09h).** Level mới hoặc sửa kết cấu/bom/độ khó: 3 lượt, mỗi vai 1, không dùng lời giải. Không thắng từ 2/3 lượt trở lên thì sửa tiếp, KHÔNG nộp. 10 lượt đầy đủ là việc của bên chấm, bên dựng không chơi thay. Màn cố ý khó (Hard/Boss) theo mục tiêu ghi trong QUEUE.
 
 **3. Có sửa thì chơi lại theo loại sửa:**

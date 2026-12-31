@@ -1086,6 +1086,338 @@ namespace CityBlast.EditorTools
             Object.DestroyImmediate(src);
         }
 
+        // ===================================================================== U-274: K0 Card Kit (2x HD, PPU 200)
+        static float SdRoundedBoxAsym(float px, float py, float bx, float by, float rTop, float rBot)
+        {
+            float r = py >= 0f ? rTop : rBot;
+            float qx = Mathf.Abs(px) - bx + r;
+            float qy = Mathf.Abs(py) - by + r;
+            return Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f)) + Mathf.Min(Mathf.Max(qx, qy), 0f) - r;
+        }
+
+        static Color BlendOver(Color dst, Color src)
+        {
+            float oa = src.a + dst.a * (1f - src.a);
+            if (oa <= 1e-5f) return Color.clear;
+            return new Color(
+                (src.r * src.a + dst.r * dst.a * (1f - src.a)) / oa,
+                (src.g * src.a + dst.g * dst.a * (1f - src.a)) / oa,
+                (src.b * src.a + dst.b * dst.a * (1f - src.a)) / oa,
+                oa);
+        }
+
+        static Color GoldGrad(float ny)
+        {
+            // #ffe27a (top, ny=1) -> #f5a623 (ny=0.55) -> #d97a10 (bottom, ny=0)
+            Color top = Hex("#FFE27A"), mid = Hex("#F5A623"), bot = Hex("#D97A10");
+            return ny >= 0.55f ? Color.Lerp(mid, top, (ny - 0.55f) / 0.45f) : Color.Lerp(bot, mid, ny / 0.55f);
+        }
+
+        static Texture2D MakeK0GoldCard(int w, int h, float rTop, float rBot, float padX, float padTop, float padBot,
+            float strokePx, float rimPx, float innerStrokePx, Color innerStrokeCol,
+            Color fillTop, Color fillMid, float midStop, Color fillBot, float topGlossPx, float topGlossAlpha,
+            float shadowOffY, float shadowSpread, Color shadowCol)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f;
+            float bx = (w - padX * 2f) * 0.5f;
+            float by = (h - padTop - padBot) * 0.5f;
+            float cy = padBot + by;
+            Color outerCol = Hex("#7A3D05");
+
+            for (int y = 0; y < h; y++)
+            {
+                float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    Color outC = Color.clear;
+
+                    // Grounded bottom drop shadow
+                    if (shadowCol.a > 0.001f)
+                    {
+                        float ds = SdRoundedBoxAsym(rx, ry - shadowOffY, bx + shadowSpread, by + shadowSpread, rTop + shadowSpread, rBot + shadowSpread);
+                        float ashd = Mathf.Clamp01(0.5f - ds * 0.45f);
+                        if (ashd > 0.001f) outC = new Color(shadowCol.r, shadowCol.g, shadowCol.b, shadowCol.a * ashd);
+                    }
+
+                    float dOut = SdRoundedBoxAsym(rx, ry, bx, by, rTop, rBot);
+                    float aOut = SmoothAlpha(dOut);
+                    if (aOut > 0.001f)
+                    {
+                        float dRim = dOut + strokePx;
+                        float dInStroke = dRim + rimPx;
+                        float dFill = dInStroke + innerStrokePx;
+
+                        Color fill = ny >= midStop
+                            ? Color.Lerp(fillMid, fillTop, (ny - midStop) / Mathf.Max(0.01f, 1f - midStop))
+                            : Color.Lerp(fillBot, fillMid, ny / Mathf.Max(0.01f, midStop));
+
+                        if (topGlossPx > 0.5f && topGlossAlpha > 0.001f && dFill < 0f)
+                        {
+                            float topEdge = (cy + by) - strokePx - rimPx - innerStrokePx;
+                            float distTop = topEdge - y;
+                            if (distTop >= 0f && distTop < topGlossPx)
+                            {
+                                float g = 1f - Mathf.SmoothStep(topGlossPx * 0.55f, topGlossPx, distTop);
+                                fill = Color.Lerp(fill, Color.white, g * topGlossAlpha);
+                            }
+                        }
+
+                        Color c = fill;
+                        if (innerStrokePx > 0.1f)
+                            c = Color.Lerp(c, innerStrokeCol, Mathf.Clamp01(0.5f + dFill * 0.9f));
+                        Color gold = GoldGrad(ny);
+                        if (rimPx > 0.1f)
+                            c = Color.Lerp(c, gold, Mathf.Clamp01(0.5f + dInStroke * 0.9f));
+                        if (strokePx > 0.1f)
+                            c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+
+                        c.a = aOut;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * w + x] = outC;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK0WellCream(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float bx = w * 0.5f - 3f, by = h * 0.5f - 3f, r = 46f;
+            Color navy = Hex("#0F3F9E"), topC = Hex("#FFFAF0"), botC = Hex("#FFE9C9");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / (h - 1);
+                for (int x = 0; x < w; x++)
+                {
+                    float d = SdRoundedBox(x - cx, y - cy, bx, by, r);
+                    float a = SmoothAlpha(d);
+                    if (a <= 0.001f) { px[y * w + x] = Color.clear; continue; }
+                    float dWhite = d + 7.5f;
+                    float dFill = dWhite + 5.5f;
+                    Color c = Color.Lerp(botC, topC, ny);
+                    c = Color.Lerp(c, Color.white, Mathf.Clamp01(0.5f + dFill * 0.9f));
+                    c = Color.Lerp(c, navy, Mathf.Clamp01(0.5f + dWhite * 0.9f));
+                    c.a = a;
+                    px[y * w + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK0WellMask(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float bx = w * 0.5f - 14f, by = h * 0.5f - 14f, r = 36f;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float d = SdRoundedBox(x - cx, y - cy, bx, by, r);
+                    float a = SmoothAlpha(d);
+                    px[y * w + x] = a > 0.001f ? new Color(1f, 1f, 1f, a) : Color.clear;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK0WellRays(int sz)
+        {
+            var t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            var px = new Color[sz * sz];
+            float c = (sz - 1) * 0.5f, maxR = sz * 0.5f;
+            Color rayCol = Hex("#FFBE46");
+            for (int y = 0; y < sz; y++)
+                for (int x = 0; x < sz; x++)
+                {
+                    float dx = x - c, dy = y - c;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy) / maxR;
+                    if (r >= 0.99f) { px[y * sz + x] = Color.clear; continue; }
+                    float ang = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
+                    if (ang < 0f) ang += 360f;
+                    float m = ang % 24f;
+                    float edge = Mathf.Clamp(1.0f / Mathf.Max(0.08f, r * 3.0f), 0.35f, 3.0f);
+                    float beam = Mathf.Clamp01(Mathf.Min(m, 11f - m) / edge + 0.5f);
+                    float radial = Mathf.Clamp01(1f - r / 0.92f);
+                    radial = radial * radial * (3f - 2f * radial);
+                    float a = beam * radial;
+                    px[y * sz + x] = new Color(rayCol.r, rayCol.g, rayCol.b, a);
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK0CloseX(int sz)
+        {
+            var t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            var px = new Color[sz * sz];
+            float cx = (sz - 1) * 0.5f, cy = (sz - 1) * 0.5f + 5f;
+            float rOut = 58f, stroke = 6f, rim = 9.5f;
+            Color outerCol = Hex("#7A3D05"), hiRed = Hex("#FF8A7A"), midRed = Hex("#E02A22"), darkRed = Hex("#B51414");
+            for (int y = 0; y < sz; y++)
+                for (int x = 0; x < sz; x++)
+                {
+                    float dx = x - cx, dy = y - cy;
+                    Color outC = Color.clear;
+                    float ds = Mathf.Sqrt(dx * dx + (dy + 10f) * (dy + 10f)) - (rOut + 3f);
+                    float ash = Mathf.Clamp01(0.5f - ds * 0.45f);
+                    if (ash > 0.001f) outC = new Color(0f, 0f, 0f, 0.30f * ash);
+
+                    float d = Mathf.Sqrt(dx * dx + dy * dy) - rOut;
+                    float a = SmoothAlpha(d);
+                    if (a > 0.001f)
+                    {
+                        float dRim = d + stroke;
+                        float dFill = dRim + rim;
+                        float rFill = rOut - stroke - rim;
+                        float gx = (dx + rFill * 0.22f) / (rFill * 1.55f);
+                        float gy = (dy - rFill * 0.42f) / (rFill * 1.55f);
+                        float gr = Mathf.Clamp01(Mathf.Sqrt(gx * gx + gy * gy));
+                        Color fill = gr < 0.6f ? Color.Lerp(hiRed, midRed, gr / 0.6f) : Color.Lerp(midRed, darkRed, (gr - 0.6f) / 0.4f);
+
+                        // White X icon + subtle red shadow
+                        float segSh1 = SdSegment(dx, dy + 3f, -18f, -18f, 18f, 18f) - 7.2f;
+                        float segSh2 = SdSegment(dx, dy + 3f, -18f, 18f, 18f, -18f) - 7.2f;
+                        float xSh = SmoothAlpha(Mathf.Min(segSh1, segSh2));
+                        if (xSh > 0.001f) fill = Color.Lerp(fill, Hex("#7A0D0D"), xSh * 0.45f);
+
+                        float seg1 = SdSegment(dx, dy, -18f, -18f, 18f, 18f) - 7.2f;
+                        float seg2 = SdSegment(dx, dy, -18f, 18f, 18f, -18f) - 7.2f;
+                        float xA = SmoothAlpha(Mathf.Min(seg1, seg2));
+                        if (xA > 0.001f) fill = Color.Lerp(fill, Color.white, xA);
+
+                        float ny = Mathf.Clamp01((dy + rOut) / (2f * rOut));
+                        Color c = Color.Lerp(fill, GoldGrad(ny), Mathf.Clamp01(0.5f + dFill * 0.9f));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        c.a = a;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * sz + x] = outC;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK0OfferBar(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float bx = w * 0.5f - 1f, by = h * 0.5f - 1f;
+            Color topC = Hex("#2F7DF2"), botC = Hex("#1548B4"), sep = Hex("#1648A8");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / (h - 1);
+                for (int x = 0; x < w; x++)
+                {
+                    float d = SdRoundedBoxAsym(x - cx, y - cy, bx, by, 0f, 38f);
+                    float a = SmoothAlpha(d);
+                    if (a <= 0.001f) { px[y * w + x] = Color.clear; continue; }
+                    Color c = Color.Lerp(botC, topC, ny);
+                    if (y >= h - 3) c = Color.Lerp(c, sep, 0.55f);
+                    c.a = a;
+                    px[y * w + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK0OfferTile(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float bx = w * 0.5f - 2f, by = h * 0.5f - 2f, r = 32f;
+            Color topC = Hex("#F4DFBA"), botC = Hex("#ECD0A1"), rim = Hex("#E0BE89");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / (h - 1);
+                for (int x = 0; x < w; x++)
+                {
+                    float d = SdRoundedBox(x - cx, y - cy, bx, by, r);
+                    float a = SmoothAlpha(d);
+                    if (a <= 0.001f) { px[y * w + x] = Color.clear; continue; }
+                    Color c = Color.Lerp(botC, topC, ny);
+                    c = Color.Lerp(c, rim, Mathf.Clamp01(0.5f + (d + 3f) * 0.9f) * 0.5f);
+                    c.a = a;
+                    px[y * w + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        [MenuItem("CityBlast/Generate U-274 K0 Card Kit Sprites")]
+        public static void GenerateK0CardKit()
+        {
+            // 1. Main blue card frame with thick gold rim & asymmetric top/bottom corners
+            Save(UiDir, "ui-k-card-blue.png", MakeK0GoldCard(256, 320, 40f, 82f, 8f, 8f, 20f,
+                strokePx: 6f, rimPx: 14f, innerStrokePx: 6f, innerStrokeCol: Hex("#0F3F9E"),
+                fillTop: Hex("#3D92FF"), fillMid: Hex("#2C78EA"), midStop: 0.5f, fillBot: Hex("#1C5ED6"),
+                topGlossPx: 0f, topGlossAlpha: 0f, shadowOffY: -12f, shadowSpread: 0f, shadowCol: new Color(0f, 0f, 0f, 0.28f)));
+
+            // 2. Overlapping Header Plaques (Blue default, Red OOPS only)
+            Save(UiDir, "ui-k-header-blue.png", MakeK0GoldCard(320, 176, 42f, 42f, 10f, 8f, 22f,
+                strokePx: 6f, rimPx: 12f, innerStrokePx: 0f, innerStrokeCol: Color.clear,
+                fillTop: Hex("#2F7DF2"), fillMid: Hex("#2262D3"), midStop: 0.5f, fillBot: Hex("#1548B4"),
+                topGlossPx: 9f, topGlossAlpha: 0.28f, shadowOffY: -12f, shadowSpread: 3f, shadowCol: new Color(8f / 255f, 34f / 255f, 90f / 255f, 0.35f)));
+
+            Save(UiDir, "ui-k-header-red.png", MakeK0GoldCard(320, 176, 42f, 42f, 10f, 8f, 22f,
+                strokePx: 6f, rimPx: 12f, innerStrokePx: 0f, innerStrokeCol: Color.clear,
+                fillTop: Hex("#FF6A55"), fillMid: Hex("#E4463C"), midStop: 0.5f, fillBot: Hex("#C92222"),
+                topGlossPx: 9f, topGlossAlpha: 0.28f, shadowOffY: -12f, shadowSpread: 3f, shadowCol: new Color(8f / 255f, 34f / 255f, 90f / 255f, 0.35f)));
+
+            // 3. Cream well + interior mask + golden sunburst rays
+            Save(UiDir, "ui-k-well-cream.png", MakeK0WellCream(256, 256));
+            Save(UiDir, "ui-k-well-mask.png", MakeK0WellMask(256, 256));
+            Save(UiDir, "ui-k-well-rays.png", MakeK0WellRays(512));
+
+            // 4. Primary green & secondary blue gold-rimmed buttons
+            Save(UiDir, "ui-k-btn-green.png", MakeK0GoldCard(320, 168, 46f, 46f, 10f, 8f, 22f,
+                strokePx: 6f, rimPx: 11f, innerStrokePx: 0f, innerStrokeCol: Color.clear,
+                fillTop: Hex("#8BF04A"), fillMid: Hex("#3CC21D"), midStop: 0.52f, fillBot: Hex("#229A10"),
+                topGlossPx: 10f, topGlossAlpha: 0.45f, shadowOffY: -12f, shadowSpread: 3f, shadowCol: new Color(0f, 0f, 0f, 0.28f)));
+
+            Save(UiDir, "ui-k-btn-blue.png", MakeK0GoldCard(320, 168, 46f, 46f, 10f, 8f, 22f,
+                strokePx: 6f, rimPx: 11f, innerStrokePx: 0f, innerStrokeCol: Color.clear,
+                fillTop: Hex("#6FD0FF"), fillMid: Hex("#2A8DF0"), midStop: 0.50f, fillBot: Hex("#1767C9"),
+                topGlossPx: 10f, topGlossAlpha: 0.42f, shadowOffY: -12f, shadowSpread: 3f, shadowCol: new Color(0f, 0f, 0f, 0.28f)));
+
+            // 5. Circular red/gold X button
+            Save(UiDir, "ui-k-btn-x.png", MakeK0CloseX(144));
+
+            // 6. Offer banner frame, blue bottom bar, item tile, and Cleared chest bar frame
+            Save(UiDir, "ui-k-offer-frame.png", MakeK0GoldCard(256, 256, 52f, 52f, 10f, 8f, 22f,
+                strokePx: 6f, rimPx: 12f, innerStrokePx: 0f, innerStrokeCol: Color.clear,
+                fillTop: Hex("#FFF3DC"), fillMid: Hex("#FFF3DC"), midStop: 0.5f, fillBot: Hex("#FFF0D2"),
+                topGlossPx: 0f, topGlossAlpha: 0f, shadowOffY: -12f, shadowSpread: 2f, shadowCol: new Color(0f, 0f, 0f, 0.28f)));
+
+            Save(UiDir, "ui-k-offer-bar.png", MakeK0OfferBar(256, 140));
+            Save(UiDir, "ui-k-offer-tile.png", MakeK0OfferTile(160, 160));
+
+            Save(UiDir, "ui-k-chest-frame.png", MakeK0GoldCard(256, 176, 50f, 50f, 10f, 8f, 22f,
+                strokePx: 6f, rimPx: 12f, innerStrokePx: 0f, innerStrokeCol: Color.clear,
+                fillTop: Hex("#2F7DF2"), fillMid: Hex("#2262D3"), midStop: 0.5f, fillBot: Hex("#1548B4"),
+                topGlossPx: 8f, topGlossAlpha: 0.22f, shadowOffY: -12f, shadowSpread: 2f, shadowCol: new Color(0f, 0f, 0f, 0.28f)));
+
+            // 7. Chest bar recessed navy track + lime green fill + coin pill + corner badges
+            Save(UiDir, "ui-k-bar-track.png", MakeRoundedChrome(240, 72, 34f, 4f, 8f,
+                Hex("#08225C"), Hex("#0F368A"), Hex("#061947"), Hex("#061A4A"), Hex("#1A48AD"), glossBand: false));
+            Save(UiDir, "ui-k-bar-green.png", MakeRoundedChrome(240, 56, 26f, 0f, 6f,
+                Hex("#A4F55A"), Hex("#38B81A"), Color.clear, Hex("#D9FFB0"), Hex("#258A10"), glossBand: true));
+            Save(UiDir, "ui-k-coin-pill.png", MakeRoundedChrome(240, 84, 40f, 4f, 4f,
+                Hex("#FFF8E8"), Hex("#FFF2D4"), Hex("#D9A94C"), Color.white, Hex("#EBD5A7"), glossBand: false));
+            Save(UiDir, "ui-k-badge-navy.png", MakeRoundedChrome(96, 72, 34f, 5f, 4f,
+                Hex("#1A52B8"), Hex("#0D2F7A"), Hex("#FFE27A"), Hex("#4A85EE"), Hex("#092159"), glossBand: false));
+            Save(UiDir, "ui-k-badge-green.png", MakeRoundedChrome(96, 72, 34f, 5f, 4f,
+                Hex("#7AE842"), Hex("#259C12"), Color.white, Hex("#C8FF9E"), Hex("#1A780B"), glossBand: true));
+
+            AssetDatabase.Refresh();
+            Debug.Log("[V3ChromeGenerator] Generated U-274 K0 Card Kit sprites (17 PNGs) in Assets/Resources/UI/.");
+        }
+
         static Texture2D FloodFillCrop(Texture2D src, int x0, int y0, int w, int h, int maxOut, bool keepAspect)
         {
             var pix = src.GetPixels(x0, y0, w, h);

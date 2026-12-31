@@ -52,6 +52,31 @@ namespace CityBlast
         public void ShowInterstitial(string placement, int levelIdx) { Services.Log("int_show:" + placement + " (stub: nothing shown)"); }
     }
 
+    // U-265: a fake ad network for the bench (unity/tools/bench/u265.cs) and QA; game code never assigns it. It drives RewardedOnce
+    // the way a real SDK adapter must (one RewardedOnce per ShowRewarded call), including the event orders networks really send.
+    public sealed class FakeAds : IAds
+    {
+        public enum Mode { Complete, CloseEarly, NoFill, Error, DoubleReward, LateReward }
+        public Mode mode;
+        public int shows, interstitials;
+        public FakeAds(Mode mode) { this.mode = mode; }
+        public bool RewardedReady() { return mode != Mode.NoFill; }
+        public void ShowRewarded(string placement, Action<bool> done)
+        {
+            shows++;
+            var once = new RewardedOnce(done);
+            switch (mode)
+            {
+                case Mode.Complete: once.OnRewarded(); once.OnClosed(); break;
+                case Mode.CloseEarly: once.OnClosed(); break;                                          // closed mid-ad: false after the grace
+                case Mode.NoFill: case Mode.Error: once.OnFailed(); break;                             // failed to show
+                case Mode.DoubleReward: once.OnRewarded(); once.OnRewarded(); once.OnClosed(); once.OnClosed(); break;
+                case Mode.LateReward: once.OnClosed(); once.OnRewarded(); break;                       // reward after close, inside the grace
+            }
+        }
+        public void ShowInterstitial(string placement, int levelIdx) { interstitials++; }
+    }
+
     public class StubIAP : IIAP
     {
         public bool Ready { get { return false; } }
@@ -383,8 +408,13 @@ namespace CityBlast
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Services
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Ads = new StubAds(); iap = new StubIAP(); Analytics = new LogAnalytics(); Haptics = new WebHaptics(); log.Clear(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Ads = new StubAds(); RewardedOn = RewardedOnDefault; iap = new StubIAP(); Analytics = new LogAnalytics(); Haptics = new WebHaptics(); log.Clear(); }
         public static IAds Ads = new StubAds();
+        // U-265 (Khai QĐ 8): master switch for REAL rewarded ads, OFF in every build until Khai wires an SDK + account and turns it on.
+        // Off = MockAds never asks Services.Ads, so a release build shows no rewarded button even with an SDK adapter set. The Editor /
+        // CB_TEST_STORE mock modal does not depend on it (Store.Sandbox). Placements: lose_tnt (+3 TNT), win_x2, booster_chip / getmore (+1).
+        public const bool RewardedOnDefault = false;
+        public static bool RewardedOn = RewardedOnDefault;
         static IIAP iap = new StubIAP();
         // U-129b / U-142: late assignment of Services.IAP always auto-wires Store.Deliver and Store.Reject
         public static IIAP IAP { get { return iap; } set { iap = value ?? new StubIAP(); Store.BindProvider(iap); } }
