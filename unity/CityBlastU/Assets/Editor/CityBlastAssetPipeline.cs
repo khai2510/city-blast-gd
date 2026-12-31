@@ -70,7 +70,10 @@ namespace CityBlast.EditorTools
 
         static bool Is2xHdChrome(string fileNameNoExt, int w)
         {
-            if (fileNameNoExt.StartsWith("ui-k-") && fileNameNoExt != "ui-k-well-rays" && fileNameNoExt != "ui-k-skyline-tile" && fileNameNoExt != "ui-k-dim-bot") return true;
+            if (fileNameNoExt.StartsWith("ui-k-")
+                && fileNameNoExt != "ui-k-well-rays" && fileNameNoExt != "ui-k-skyline-tile" && fileNameNoExt != "ui-k-dim-bot"
+                && fileNameNoExt != "ui-k-gift-bg" && fileNameNoExt != "ui-k-gift-glow" && fileNameNoExt != "ui-k-win-glow"
+                && fileNameNoExt != "ui-k-fw-gold" && fileNameNoExt != "ui-k-fw-ice") return true;
             if (fileNameNoExt == "ui-panel-clean" || fileNameNoExt == "ui-panel-lose-b" || fileNameNoExt == "ui-card-shop" || fileNameNoExt == "ui-card-shop-gold" || fileNameNoExt == "ui-dock-gameplay")
                 return w >= 512;
             if (fileNameNoExt == "ui-sq-blue") return w >= 320;
@@ -114,10 +117,14 @@ namespace CityBlast.EditorTools
                 float cap = Mathf.Min(Mathf.Round(h * 0.5f), Mathf.Floor(w * 0.45f));
                 return new Vector4(cap, 0, cap, 0);
             }
+            if (fileNameNoExt == "ui-k-gift-tile-done" || fileNameNoExt == "ui-k-gift-tile-now" || fileNameNoExt == "ui-k-gift-tile-next")
+                return new Vector4(68, 68, 68, 68);
             if (fileNameNoExt == "ui-k-btn-x" || fileNameNoExt == "ui-k-well-rays" || fileNameNoExt == "ui-k-skyline-tile" || fileNameNoExt == "ui-k-dim-bot"
                 || fileNameNoExt == "ui-k-boost-on" || fileNameNoExt == "ui-k-boost-off" || fileNameNoExt == "ui-k-boost-empty" || fileNameNoExt == "ui-k-boost-lock"
                 || fileNameNoExt == "ui-k-badge-red" || fileNameNoExt == "ui-k-badge-plus" || fileNameNoExt == "ui-k-badge-zero"
-                || fileNameNoExt == "ui-k-bonus-hard" || fileNameNoExt == "ui-k-bonus-boss")
+                || fileNameNoExt == "ui-k-bonus-hard" || fileNameNoExt == "ui-k-bonus-boss"
+                || fileNameNoExt == "ui-k-gift-bg" || fileNameNoExt == "ui-k-gift-glow" || fileNameNoExt == "ui-k-check-circle"
+                || fileNameNoExt == "ui-k-win-glow" || fileNameNoExt == "ui-k-fw-gold" || fileNameNoExt == "ui-k-fw-ice")
                 return Vector4.zero;
 
             if (fileNameNoExt == "panel" || fileNameNoExt.StartsWith("panel-"))
