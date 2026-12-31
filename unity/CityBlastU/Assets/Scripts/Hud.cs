@@ -23,7 +23,7 @@ namespace CityBlast
         RectTransform col;
         UnityEngine.UI.Text tntN, meterPct, coinN, tipT, captionT, boostCaptionT, targetTxt, placeHintT;
         CanvasGroup boostCaptionCg;
-        Coroutine boostCaptionCo, captionCo;
+        Coroutine boostCaptionCo, captionCo, tntPulseCo;
         UnityEngine.UI.Text activeBoostPop;
         int activeBoostPopTotal;
         Coroutine activeBoostPopCo;
@@ -307,10 +307,10 @@ namespace CityBlast
             bot.anchoredPosition = Vector2.zero;
             bot.sizeDelta = new Vector2(0, 290);
 
-            // Taller concentric rounded-rect bottom dock (y=14, h=70: +1.2% screen height BLAST! & prominent TNT counter — U-117a)
+            // Taller concentric rounded-rect bottom dock (y=14, h=70; U-278(1): widened to 308pt + centered BLAST pivot so 2-digit TNT never clips)
             var dock = UI.Img("dock", bot, "ui-dock-gameplay");
             dockR = dock.rectTransform;
-            UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0, 14f), new Vector2(298f, 70f), new Vector2(0.5f, 0));
+            UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0, 14f), new Vector2(308f, 70f), new Vector2(0.5f, 0));
 
             var hintPill = UI.Img("placeHint", bot, "ui-pill-dark-trans", new Color(1f, 1f, 1f, 0.90f));
             hintPill.raycastTarget = false;
@@ -320,26 +320,26 @@ namespace CityBlast
             hintTxt.font = UI.bodyBold; UI.Stretch(hintTxt.rectTransform, 10f, 1f, 10f, 1f);
             placeHintT = hintTxt;
 
-            // Prominent recessed dark-navy pocket for [TNT N] on left of dock (U-117a: bold 28pt count w/ crisp outline)
+            // Prominent recessed dark-navy pocket for [TNT N] on left of dock (U-278(1): 108pt pocket, centered <=1.12x pulse keeps >=4pt clear of BLAST!)
             lastTnt = -1;
             var tPocket = UI.Img("tnt", dock.transform, "ui-bar-track-dark");
             tntCard = tPocket.rectTransform;
-            UI.Place(tntCard, new Vector2(0, 0.5f), new Vector2(6f, 0), new Vector2(100f, 58f), new Vector2(0, 0.5f));
+            UI.Place(tntCard, new Vector2(0, 0.5f), new Vector2(6f, 0), new Vector2(108f, 58f), new Vector2(0, 0.5f));
             var tIc = UI.Img("ic", tntCard, "ic-tnt");
             tIc.type = UnityEngine.UI.Image.Type.Simple; tIc.preserveAspect = true; tIc.raycastTarget = false;
             tntIconR = tIc.rectTransform;
-            UI.Place(tntIconR, new Vector2(0, 0.5f), new Vector2(6f, 0), new Vector2(36f, 36f), new Vector2(0, 0.5f));
-            tntN = UI.Txt("n", tntCard, "0", 28, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.8f);
+            UI.Place(tntIconR, new Vector2(0, 0.5f), new Vector2(22f, 0), new Vector2(34f, 34f), new Vector2(0.5f, 0.5f));
+            tntN = UI.Txt("n", tntCard, "0", 27, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.8f);
             tntN.font = UI.bodyBold;
             tntN.horizontalOverflow = HorizontalWrapMode.Overflow;
-            UI.Place(tntN.rectTransform, new Vector2(1, 0.5f), new Vector2(-4f, 0), new Vector2(52f, 46f), new Vector2(1, 0.5f));
+            UI.Place(tntN.rectTransform, new Vector2(0, 0.5f), new Vector2(71f, 0), new Vector2(56f, 46f), new Vector2(0.5f, 0.5f));
 
             // Warm outer breathing halo behind BLAST! button (active only when armed & !ReduceMotion — U-73 / U-77a / U-117a)
             blastGlowImg = UI.Img("blastGlow", dock.transform, "ui-glow-red-soft", new Color(1f, 0.90f, 0.55f, 0f));
             blastGlowImg.type = UnityEngine.UI.Image.Type.Simple;
             blastGlowImg.raycastTarget = false;
             blastGlowR = blastGlowImg.rectTransform;
-            UI.Place(blastGlowR, new Vector2(1, 0.5f), new Vector2(4f, 0), new Vector2(206f, 84f), new Vector2(1, 0.5f));
+            UI.Place(blastGlowR, new Vector2(1, 0.5f), new Vector2(-96f, 0), new Vector2(200f, 82f), new Vector2(0.5f, 0.5f));
             blastGlowR.gameObject.SetActive(false);
 
             blastBtn = UI.Btn("blast", dock.transform, "ui-btn-red-rect", "BLAST!", 26, () => { SetXraySuppress(true); onBlast?.Invoke(); }, Color.white, C.Hex("#6B0E0A"));
@@ -349,7 +349,7 @@ namespace CityBlast
             if (bLbl != null) { bLbl.font = UI.bodyBold; UI.Stretch(bLbl.rectTransform, 8f, 8f, 8f, 5f); }
             blastR = (RectTransform)blastBtn.transform;
             blastImg = blastBtn.targetGraphic as UnityEngine.UI.Image;
-            UI.Place(blastR, new Vector2(1, 0.5f), new Vector2(-6f, 0), new Vector2(182f, 58f), new Vector2(1, 0.5f));
+            UI.Place(blastR, new Vector2(1, 0.5f), new Vector2(-96f, 0), new Vector2(180f, 58f), new Vector2(0.5f, 0.5f));
             var cb = blastBtn.colors;
             cb.disabledColor = Color.white;
             blastBtn.colors = cb;
@@ -606,25 +606,26 @@ namespace CityBlast
             tntN.text = n.ToString();
             if (lastTnt >= 0 && n != lastTnt)
             {
-                // U-131c batch 2: snappy TNT counter punch + icon bounce + brief gold highlight when placing/removing bombs
-                UI.Bump(tntCard, 1.12f, 0.16f);
+                // U-278(1): pulse TNT count & icon cleanly <= 1.12x inside stationary pocket so 2-digit numbers always stay >= 4pt clear of BLAST!
                 if (!Save.D.rm)
                 {
+                    if (tntPulseCo != null) { UI.Stop(tntPulseCo); fxCoros.Remove(tntPulseCo); tntPulseCo = null; }
                     var nRt = tntN.rectTransform;
                     var iRt = tntIconR;
                     var ntRef = tntN;
                     Color flashCol = n < lastTnt ? C.Hex("#FFE259") : C.Hex("#7DFF8E");
-                    UI.Run(UI.Tween(0.20f, x =>
+                    tntPulseCo = UI.Run(UI.Tween(0.20f, x =>
                     {
                         float p = Mathf.Sin(x * Mathf.PI);
-                        if (nRt != null) nRt.localScale = Vector3.one * (1f + 0.30f * p);
+                        if (nRt != null) nRt.localScale = Vector3.one * (1f + 0.12f * p);
                         if (ntRef != null) ntRef.color = Color.Lerp(Color.white, flashCol, p);
                         if (iRt != null)
                         {
-                            iRt.localScale = Vector3.one * (1f + 0.22f * p);
-                            iRt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(x * Mathf.PI * 2f) * 10f * (1f - x));
+                            iRt.localScale = Vector3.one * (1f + 0.12f * p);
+                            iRt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(x * Mathf.PI * 2f) * 8f * (1f - x));
                         }
                     }));
+                    if (tntPulseCo != null) fxCoros.Add(tntPulseCo);
                 }
             }
             lastTnt = n;
@@ -644,8 +645,8 @@ namespace CityBlast
             }
             if (blastGlowR != null) blastGlowR.gameObject.SetActive(blastArmedVisual && !Save.D.rm);
             if (blastSheen != null) blastSheen.gameObject.SetActive(blastArmedVisual && !Save.D.rm);
-            if (blastArmedVisual && !wasArmed && !Save.D.rm && !blastPopActive) UI.Bump(blastR, 1.12f, 0.20f);
-            if (dockR != null) dockR.sizeDelta = new Vector2(visible ? 298f : 112f, 70f);
+            if (blastArmedVisual && !wasArmed && !Save.D.rm && !blastPopActive) UI.Bump(blastR, 1.08f, 0.20f);
+            if (dockR != null) dockR.sizeDelta = new Vector2(visible ? 308f : 120f, 70f);
             blastBtn.interactable = armed;
             RefreshPlaceHint();
             if (blastImg != null) blastImg.sprite = UI.S(armed ? "ui-btn-red-rect" : "ui-btn-red-dim");
@@ -670,7 +671,7 @@ namespace CityBlast
             blastPopActive = true;
             var r = blastR;
             var img = blastImg;
-            yield return UI.Tween(0.45f, x => { if (r != null) r.localScale = Vector3.one * (x < 0.6f ? Mathf.Lerp(0.4f, 1.15f, x / 0.6f) : Mathf.Lerp(1.15f, 1f, (x - 0.6f) / 0.4f)); });
+            yield return UI.Tween(0.45f, x => { if (r != null) r.localScale = Vector3.one * (x < 0.6f ? Mathf.Lerp(0.4f, 1.10f, x / 0.6f) : Mathf.Lerp(1.10f, 1f, (x - 0.6f) / 0.4f)); });
             for (int i = 0; i < 3; i++)
             {
                 if (img == null) { blastPopActive = false; yield break; }
@@ -691,7 +692,7 @@ namespace CityBlast
             {
                 float s = Mathf.Sin(x * Mathf.PI);
                 if (img != null) img.color = Color.Lerp(Color.white, C.Gold, s);
-                if (r != null) r.localScale = Vector3.one * (1f + 0.09f * s);
+                if (r != null) r.localScale = Vector3.one * (1f + 0.08f * s);
             });
             if (r != null) r.localScale = Vector3.one;
             if (img != null) img.color = Color.white;
@@ -1748,6 +1749,7 @@ namespace CityBlast
         {
             if (boostCaptionCo != null) { UI.Stop(boostCaptionCo); boostCaptionCo = null; }
             if (captionCo != null) { UI.Stop(captionCo); captionCo = null; }
+            if (tntPulseCo != null) { UI.Stop(tntPulseCo); tntPulseCo = null; }
             if (boostCaptionT != null) boostCaptionT.text = "";
             if (captionT != null) captionT.text = "";
             if (activeBoostPopCo != null) { UI.Stop(activeBoostPopCo); activeBoostPopCo = null; }
