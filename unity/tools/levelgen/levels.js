@@ -1547,3 +1547,7 @@ const U38ts = (bid, side, n, i) => Array.from({ length: n }, () => ['tnt', bid +
 const U38sw1 = [].concat(U38ts('T', 'x+', 4, 0), U38ts('H', 'z-', 3, 0), U38ts('H', 'z-', 3, 1), U38ts('K', 'x+', 4, 0), U38ts('K', 'x+', 4, 1));
 const U38sparts = U38.parts.map(p => p.id === 'H' ? Object.assign({}, p, { x: -6.0, z: -9.0, pw: 1.4 }) : p.id === 'K' ? Object.assign({}, p, { x: 7.0, z: -8.0, pw: 1.5 }) : p);
 require('./levels-v2.js').VARIANTS.L38s = { 38: U38v({ base: U38hkbase, parts: U38sparts }, U38sw1) };
+//   L38h2 (build 31/12 14:3x): L38h1 + H piers 4 TNT (3 -> 4), K piers 5 TNT (4 -> 5): T stays easy, H/K need a pile each. Plan 4 + 4+4 + 5+5 = 22/26.
+const U38h2base = Object.assign({}, U38hkbase, { H: Object.assign({}, U38hkbase.H, { pierTnt: 4 }), K: Object.assign({}, U38hkbase.K, { pierTnt: 5 }) });
+const U38h2w1 = [].concat(U38tn('T', 4, 0), U38tn('H', 4, 0), U38tn('H', 4, 1), U38tn('K', 5, 0), U38tn('K', 5, 1));
+require('./levels-v2.js').VARIANTS.L38h2 = { 38: U38v({ base: U38h2base, parts: U38.parts.map(p => p.id === 'H' ? Object.assign({}, p, { z: -2.5, pw: 1.4 }) : p.id === 'K' ? Object.assign({}, p, { pw: 1.5 }) : p) }, U38h2w1) };

@@ -3712,3 +3712,14 @@
 - U-260: biến thể L38h1/hk/p2/k4 đã sẵn (PREP 283–284, `4ecd7e70`/`4e6730ca`) → việc còn lại cần Unity (đo mù 12 lượt, xem mục PREP 283–284 ở trên). Lượt build Claude làm U-260 trước.
 - **`4f8f51a4` U-264 phiếu** `unity/levels-gd/U264/1-GD-SPEC.md`: kính = khối `glass` thật (hp 14) **cách lõi khe 3.0 m** (nổ không có che chắn: kính sát lõi thì vô dụng; bảng sát thương lên lõi theo khe/chồng ở §1), vẽ trong suốt (Gemini), chạm vào kính → TNT trên kính (U-122 đã đúng, không sửa luật chạm). Thùng đỏ cháy trong 3.7 m → L43 cần g 4.0 ở mặt z+ T1. L45: G 2×2 trụ (hết xoay sàn), K ra sau x+, sảnh kính 4 mặt. L50 Boss phiếu đủ mục. Rủi ro: L43 đã PASS → đề xuất thay bằng L44 cho Lead chọn (§6).
 - Bước kế (PREP, web): `g7uPilotis P.gcov` + bộ chọn `<bid>:gcov` + check "bom lên kính 1 đợt → lõi đứng" — làm sau khi U-260 có số Unity (một việc level mỗi lần).
+
+## 2026-12-31 14:2x BUILD (MERGED=3, chỉ tài liệu U-264): U-260 L38 đo Unity h1 / hk / h2 — CHƯA nộp (L38.json + slot 38 vẫn v3)
+- Cách đo như 12:2x, thêm: đặt `App.data[37]` = `LevelData.LoadRes("Levels/L38v")` (reflection) để camera mở màn đúng bản thử; `refresh_unity(force, assets)` trong Play đủ để nạp lại L38v. File thử đã xoá. Số ở `metrics/bots-runs.csv` tag `u260-h1/hk/h2`. Console 0/0, đứng yên 0 chết cả ba.
+| bản | moi | thuong | gioi | thua |
+|---|---|---|---|---|
+| h1 (T 1 trụ, H z −2.5 pw 1.4 ×3, K pw 1.5 ×4) | 2/4 | 3/4 | 4/4 | 16.6, 17.2, 17.2 (T đứng) |
+| hk (T 2 trụ pz 3.4) | 4/4 (2 lượt chỉ 3–4 TNT → 95 %) | 4/4 | 4/4 | — |
+| h2 (= h1, H ×4, K ×5; mới thêm vào levels.js) | 1/4 | 4/4 | 4/4 | 0.6, 8.6, 9.3 (moi rải đều, không gì đổ) |
+- Đọc số: trên Unity, T đổ là ~100 % (gioi 11 TNT đợt 1 → 91 %; thuong đợt 2 → 94–100 %) dù H đã dời khỏi đường đổ → H/K không tự giữ được phần còn lại; tăng TNT trụ H/K chỉ làm moi thua xa hơn, thuong/gioi không đổi. hk dễ hơn hẳn: 2 trụ pz 3.4 yếu hơn 1 trụ giữa (moi 3 TNT ở góc mở màn → 95 %) — bỏ hướng 2 trụ.
+- Kiểu thua có hai loại, cả hai sai dải: (a) T còn đứng 0–17 % (moi rải đều tầng trệt, không chồng 4 lên trụ x+); (b) không có ca 70–84 %.
+- Hướng cho lượt sau (một đòn bẩy, cần PREP web trước): (1) tách xa H/K khỏi T (không chỉ đổi z của H; đo xem cái gì kéo H/K đổ khi T ngã: va chạm hay link nền) để T đổ ≈ 60–65 % như web; (2) chỉ khi (1) đúng mới chỉnh TNT trụ H/K; (3) để moi tìm được trụ T: trụ x+ cần thấy rõ từ góc mở màn (moi "3v0=0" rồi xoay sang v3/v2). Nếu (1) không làm được trên Unity thì đề xuất Lead nhận L38 ở mức Thường/Khó-nhẹ (U-260 "Xong khi" không đạt bằng chỉnh số).
