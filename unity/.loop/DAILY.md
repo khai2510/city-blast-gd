@@ -1673,3 +1673,4 @@
 - 2026-12-31 19:08 gemini build U-280: K1 lượt 2 (Cleared!, Daily Gift toàn màn, Level Chest, UnlockCard, NewCard L15 card-keep-school, AREA COMPLETE); 14 màu ΔE≤4.06, cỡ lệch ≤4.8%; iap OK 372, u261 OK 32, m6gate 0, Console 0; 23 PNG mac-shots/u280/.
 2026-12-31 19:09 | gemini | U-280 | done | unity: [U-280] art: hoàn thiện K1 lượt 2 (thắng, quà ngày toàn màn, rương, m
 - 2026-12-31 19:25 claude test 294bcdf9 (U-280) PASS: compile/Console sạch, iap OK 372 save same, đi qua 9 màn K1 × 1080/1320 + bấm Claim/Next/Skip/Got It/Area; 20 JPG mac-shots/294bcdf9/; MCP cuối lượt ok.
+2026-12-31 19:18 | claude | cg-good-20261231-190941-6750-20923 | pass | chấm PASS (unity/.loop/reports/test-20261231-1909.md)
