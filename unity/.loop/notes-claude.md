@@ -3914,3 +3914,4 @@
   5. Phê (§7 #6): đo thời gian mỗi cánh đổ hết sau cú nổ (≤ 3 s); fps/physAvg lúc sập (343 khối; L39 414 khối đang chạy được).
   6. Tester mù TESTER.md 10 lượt 3 vai, Nghỉ: thắng lần đầu 8–9/10. Ghi số TNT dư khi thắng (26 bom, lời giải 4 → chắc dư nhiều; màn Nghỉ nên chấp nhận).
   7. Phiếu U46: thêm mục "Unity (build)" với số đo; QUEUE U-236; ảnh `mac-shots/u236-46/`; dòng `metrics/runs.csv`.
+- Máy ảo (PREP 300): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
