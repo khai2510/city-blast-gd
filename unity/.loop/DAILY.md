@@ -1737,3 +1737,6 @@
 2027-01-01 04:44 | gemini | U-282, U-272, U-269 | done | unity: [U-282, U-272, U-269] art: verify K2 HUD/shaders + L35 zero-overlap + UX d/e/f, cen
 2027-01-01 04:56 | claude | 0a41cdf7 | pass | chấm PASS U-282/U-272/U-269 (L35 0 che @1080/1320, banner+Daily đúng, khe tay 24.8 pt) unity/.loop/reports/test-20270101-0444.md; MCP cuối lượt ok
 2027-01-01 04:55 | claude | cg-good-20270101-044445-6750-4283 | pass | chấm PASS (unity/.loop/reports/test-20270101-0444.md)
+2027-01-01 05:28 | claude | U-236 | done | L48 = L48n (không nhà xanh; L48k bệnh viện trúng mảnh ở bài đúng B x+ OOPS 2/8 → bỏ), lời giải 10/10, khung đạt, mù bên dựng 3/3, chờ Gemini tester 10 lượt; MCP cuối lượt ok
+2027-01-01 05:28 | claude |  | done | loop: DAILY build U-236 L48n
+2027-01-01 05:47 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0530.md), trả về cg-pre-20270101-045535-6750-12972
