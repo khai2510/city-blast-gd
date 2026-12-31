@@ -1338,7 +1338,7 @@ namespace CityBlast.EditorTools
             float r = 72f;
             float strokePx = 6f, rimPx = 14f, innerStrokePx = 10f;
             Color outerCol = Hex("#6B3605");
-            Color goldTop = Hex("#FFD454"), goldMid = Hex("#FDB82C"), goldBot = Hex("#E59B14");
+            Color goldTop = Hex("#FDBE34"), goldMid = Hex("#FDB82C"), goldBot = Hex("#F4AE22");
 
             // Top-left radial specular oval sits safely inside left corner slice (never stretches horizontally)
             float specCx = -bx + 84f;
@@ -1641,8 +1641,8 @@ namespace CityBlast.EditorTools
             t.SetPixels(px); t.Apply(); return t;
         }
 
-        // K1 PreLevel square booster tile (bo in mk1.py: 104x104 @ 2x, r=28, 5px border, shadow 0 5px 0 rgba(0,0,0,0.25))
-        static Texture2D MakeK1BoostTile(int w, int h, Color fillTop, Color fillBot, Color borderCol)
+        // K1 PreLevel square booster tile (bo in mk1.py: 104x104 @ 2x, r=28, borderPx border, shadow 0 5px 0 rgba(0,0,0,0.25))
+        static Texture2D MakeK1BoostTile(int w, int h, Color fillTop, Color fillBot, Color borderCol, float borderPx = 10f)
         {
             var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
             var px = new Color[w * h];
@@ -1651,7 +1651,7 @@ namespace CityBlast.EditorTools
             float bx = (w - padX * 2f) * 0.5f;
             float by = (h - padTop - padBot) * 0.5f;
             float cy = padBot + by;
-            float r = 56f, borderPx = 10f;
+            float r = 56f;
             for (int y = 0; y < h; y++)
             {
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
@@ -1825,16 +1825,20 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-k-badge-green.png", MakeRoundedChrome(96, 72, 34f, 5f, 4f,
                 Hex("#7AE842"), Hex("#259C12"), Color.white, Hex("#C8FF9E"), Hex("#1A780B"), glossBand: true));
 
-            Save(UiDir, "ui-k-boost-on.png", MakeK1BoostTile(232, 240, Hex("#4FB4FF"), Hex("#1C74E0"), Hex("#FDB82C")));
-            Save(UiDir, "ui-k-boost-off.png", MakeK1BoostTile(232, 240, Hex("#4FB4FF"), Hex("#1C74E0"), Hex("#0D4EA6")));
-            Save(UiDir, "ui-k-boost-lock.png", MakeK1BoostTile(232, 240, Hex("#627CB8"), Hex("#3D558F"), Hex("#1E356B")));
+            // U-279 UX(3): 4 distinct PreLevel booster states: selected (vivid green border + checkmark), unselected (blue), empty (muted slate-blue), locked (cool dark slate)
+            Save(UiDir, "ui-k-boost-on.png", MakeK1BoostTile(232, 240, Hex("#54C4FF"), Hex("#1E7FE8"), Hex("#3CD81F"), borderPx: 14f));
+            Save(UiDir, "ui-k-boost-off.png", MakeK1BoostTile(232, 240, Hex("#4FB4FF"), Hex("#1C74E0"), Hex("#0D4EA6"), borderPx: 10f));
+            Save(UiDir, "ui-k-boost-empty.png", MakeK1BoostTile(232, 240, Hex("#8EA5C9"), Hex("#607AA6"), Hex("#455D88"), borderPx: 10f));
+            Save(UiDir, "ui-k-boost-lock.png", MakeK1BoostTile(232, 240, Hex("#627CB8"), Hex("#3D558F"), Hex("#1E356B"), borderPx: 10f));
             Save(UiDir, "ui-k-badge-red.png", MakeK1RoundBadge(96, Hex("#E3241C"), Color.white));
+            Save(UiDir, "ui-k-badge-plus.png", MakeK1RoundBadge(96, Hex("#36B012"), Color.white));
+            Save(UiDir, "ui-k-badge-zero.png", MakeK1RoundBadge(96, Hex("#637698"), Color.white));
             Save(UiDir, "ui-k-bonus-hard.png", MakeK1BonusTag(212, 228, Hex("#4A16A0")));
             Save(UiDir, "ui-k-bonus-boss.png", MakeK1BonusTag(212, 228, Hex("#8C161B")));
             Save(UiDir, "ui-k-dim-bot.png", MakeK1DimBottom(8, 128));
 
             AssetDatabase.Refresh();
-            Debug.Log("[V3ChromeGenerator] Generated U-279 K1 Card Kit sprites (28 PNGs) in Assets/Resources/UI/.");
+            Debug.Log("[V3ChromeGenerator] Generated U-279 K1 Card Kit sprites (31 PNGs) in Assets/Resources/UI/.");
         }
 
         static Texture2D FloodFillCrop(Texture2D src, int x0, int y0, int w, int h, int maxOut, bool keepAspect)

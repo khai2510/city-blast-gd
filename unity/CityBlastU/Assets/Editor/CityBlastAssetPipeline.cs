@@ -115,8 +115,9 @@ namespace CityBlast.EditorTools
                 return new Vector4(cap, 0, cap, 0);
             }
             if (fileNameNoExt == "ui-k-btn-x" || fileNameNoExt == "ui-k-well-rays" || fileNameNoExt == "ui-k-skyline-tile" || fileNameNoExt == "ui-k-dim-bot"
-                || fileNameNoExt == "ui-k-boost-on" || fileNameNoExt == "ui-k-boost-off" || fileNameNoExt == "ui-k-boost-lock"
-                || fileNameNoExt == "ui-k-badge-red" || fileNameNoExt == "ui-k-bonus-hard" || fileNameNoExt == "ui-k-bonus-boss")
+                || fileNameNoExt == "ui-k-boost-on" || fileNameNoExt == "ui-k-boost-off" || fileNameNoExt == "ui-k-boost-empty" || fileNameNoExt == "ui-k-boost-lock"
+                || fileNameNoExt == "ui-k-badge-red" || fileNameNoExt == "ui-k-badge-plus" || fileNameNoExt == "ui-k-badge-zero"
+                || fileNameNoExt == "ui-k-bonus-hard" || fileNameNoExt == "ui-k-bonus-boss")
                 return Vector4.zero;
 
             if (fileNameNoExt == "panel" || fileNameNoExt.StartsWith("panel-"))
