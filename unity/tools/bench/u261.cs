@@ -74,12 +74,12 @@ try {
   check("OOPS", CityBlast.OfferTiming.Rescue(ref s4, 34, 0.80f, true, true, true, true, 20, D0).Length.ToString(), "0");
   CityBlast.OfferTiming.NoteWin(ref s, 12);
   check("win ends row", s.nearN.ToString(), "0");
-  // N1 free rescue: from L5, near loss, once in a life
+  // U-273: N1 free rescue is gone (no method, no const); the first near loss is like every later one
+  check("no FreeRescue", (typeof(CityBlast.OfferTiming).GetMethod("FreeRescue") == null).ToString()
+    + (typeof(CityBlast.Economy).GetField("FreeRescueFromLevel") == null), "TrueTrue");
   var s5 = new CityBlast.OfferState();
-  check("free L4", CityBlast.OfferTiming.FreeRescue(ref s5, 4, 0.80f, false, true).ToString(), "False");
-  check("free L5 60%", CityBlast.OfferTiming.FreeRescue(ref s5, 5, 0.60f, false, true).ToString(), "False");
-  check("free L5 72%", CityBlast.OfferTiming.FreeRescue(ref s5, 5, 0.72f, false, true).ToString(), "True");
-  check("free again", CityBlast.OfferTiming.FreeRescue(ref s5, 6, 0.80f, false, true).ToString(), "False");
+  CityBlast.OfferTiming.NoteLoss(ref s5, 12, 0.75f, false);
+  check("first near loss L12 packs", CityBlast.OfferTiming.Rescue(ref s5, 12, 0.75f, false, true, true, true, 30, D0).Length.ToString() + " used" + s5.freeRescueUsed, "2 usedFalse");
   // Next via Home
   check("NextViaHome", "" + CityBlast.OfferConfig.NextViaHome(10) + CityBlast.OfferConfig.NextViaHome(20) + CityBlast.OfferConfig.NextViaHome(30) + CityBlast.OfferConfig.NextViaHome(11) + CityBlast.OfferConfig.NextViaHome(40), "TrueTrueTrueFalseFalse");
 } catch (Exception e) { bad++; outp.Append("EXC " + e + "\n"); }

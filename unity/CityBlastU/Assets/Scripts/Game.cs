@@ -1260,12 +1260,10 @@ namespace CityBlast
             bool canRescue = !rescued && reason == null && placeable;   // U-132: rescue offered every time TNT runs out (no 15% cap)
             bool beaten = levelIdx < Save.D.level;
             int idx = levelIdx;
-            // U-261: N3 near-loss row, N1 one free rescue in a life (then no pack on that card), packs only on a near loss with caps
+            // U-261: N3 near-loss row, packs only on a near loss with caps (U-273: no free rescue)
             GameClock.Read();
             OfferTiming.NoteLoss(ref Save.D.shop.offer, idx + 1, pct, reason != null);
-            bool freeRescue = OfferTiming.FreeRescue(ref Save.D.shop.offer, idx + 1, pct, reason != null, canRescue);
-            string[] rescuePacks = freeRescue ? new string[0]
-                : Store.SellableOnly(OfferTiming.Rescue(ref Save.D.shop.offer, idx + 1, pct, reason != null, canRescue, Store.CanSell, Boosters.Unlocked("wreck"), Save.D.shop.sess, GameClock.Day, L.slot));   // U-228: no pack the store can't sell
+            string[] rescuePacks = Store.SellableOnly(OfferTiming.Rescue(ref Save.D.shop.offer, idx + 1, pct, reason != null, canRescue, Store.CanSell, Boosters.Unlocked("wreck"), Save.D.shop.sess, GameClock.Day, L.slot));   // U-228: no pack the store can't sell
             Save.Write();
             string streakLine = Streak.LoseLine(Save.D.shop.streak, idx + 1, !beaten);
             System.Action onGiveUp = () =>
@@ -1294,8 +1292,8 @@ namespace CityBlast
                 () => { onGiveUp(); App.I.PlayLevel(idx + 1); },
                 () => { onGiveUp(); App.I.GoHome(0, true); },
                 () => { onGiveUp(); App.I.PlayLevel(idx, true, false, true); },
-                onGiveUp, streakLine, rescuePacks, RescueAd, standLine, onSeeDown, onSeeUp, freeRescue, RescueFree,
-                streakLine != null ? Save.D.shop.streak.count : 0);   // U-262(2): the real count for the give-up warning
+                onGiveUp, streakLine, rescuePacks, RescueAd, standLine, onSeeDown, onSeeUp,
+                streakN: streakLine != null ? Save.D.shop.streak.count : 0);   // U-262(2): the real count for the give-up warning
         }
 
         // U-256: the target building (bid) with the most standing mass, if at least half of its mass still stands
@@ -1380,9 +1378,8 @@ namespace CityBlast
 
         void Rescue() { DoRescue(false); }
         void RescueAd() { DoRescue(true); }   // U-147.11: free rewarded rescue does not debit/log coin_delta -900
-        void RescueFree() { DoRescue(true, "free"); }   // U-261 N1: the one free rescue of a player's life, no ad, no coins
 
-        void DoRescue(bool viaAd, string via = null)
+        void DoRescue(bool viaAd)
         {
             if (phase != Phase.Done || lose == null) return;   // U-129a: one rescue per Lose card, whoever calls
             if (!viaAd)
@@ -1391,7 +1388,7 @@ namespace CityBlast
                 Save.D.coins -= Economy.RescueCost; Save.Write();
                 Economy.TrackCoins(-Economy.RescueCost, "rescue", levelIdx + 1);
             }
-            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "wave", wave }, { "pct", pct }, { "via", via ?? (viaAd ? "ad" : "coins") } });
+            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "wave", wave }, { "pct", pct }, { "via", viaAd ? "ad" : "coins" } });
             int add = Economy.RescueTnt(levelIdx + 1);   // U-82: +3 TNT from L3, +1 at L1-2
             rescued = true; stock += add; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
