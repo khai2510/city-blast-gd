@@ -875,15 +875,17 @@ namespace CityBlast
             ApplyK1Slice(claimImg, k);
             UI.Stretch((RectTransform)claimBtn.transform);
 
-            // U-287 UX 21:4x(a): Explicitly show exact extra coin reward "▶ [coin] +N" (>= 20 pt) instead of ambiguous "▶ ×2"
-            var c2h = UI.Node("h", claimBtn.transform); UI.Stretch(c2h, 14f * k, 12f * k, 14f * k, 14f * k);
+            // U-287 UX 21:4x(a) + U-282 UX 01/01 03:4x(d): Unified 26-28pt visible movie/ad icon (ui-ic-white-play) + exact extra coin reward
+            var c2h = UI.Node("h", claimBtn.transform); UI.Stretch(c2h, 10f * k, 12f * k, 10f * k, 14f * k);
             var c2l = c2h.gameObject.AddComponent<HorizontalLayoutGroup>();
-            c2l.spacing = 5f * k; c2l.childAlignment = TextAnchor.MiddleCenter;
+            c2l.spacing = 4.5f * k; c2l.childAlignment = TextAnchor.MiddleCenter;
             c2l.childControlWidth = true; c2l.childControlHeight = false; c2l.childForceExpandWidth = false; c2l.childForceExpandHeight = false;
-            c2Ic = UI.Img("ic", c2h, "ui-ic-white-playtri"); c2Ic.type = UnityEngine.UI.Image.Type.Simple; c2Ic.preserveAspect = true; c2Ic.raycastTarget = false;
-            var c2IcLe = c2Ic.gameObject.AddComponent<LayoutElement>(); c2IcLe.preferredWidth = 22f * k; c2IcLe.preferredHeight = 22f * k;
+            float winPlaySz = Mathf.Clamp(39f * k, 38f, 39.5f);   // 96x96 movie rect (69.8% vis H) -> 26.5-27.6pt visible height
+            c2Ic = UI.Img("ic", c2h, "ui-ic-white-play"); c2Ic.type = UnityEngine.UI.Image.Type.Simple; c2Ic.preserveAspect = true; c2Ic.raycastTarget = false;
+            var c2IcLe = c2Ic.gameObject.AddComponent<LayoutElement>(); c2IcLe.preferredWidth = winPlaySz; c2IcLe.preferredHeight = winPlaySz;
+            var c2IcOl = c2Ic.gameObject.AddComponent<CartoonOutline>(); c2IcOl.outlineColor = C.Hex("#0A3A80"); c2IcOl.thickness = 1.6f * k; c2IcOl.shadowDrop = 1.0f * k;
             c2Coin = UI.Img("coinIc", c2h, "ic-coin-gold"); c2Coin.type = UnityEngine.UI.Image.Type.Simple; c2Coin.preserveAspect = true; c2Coin.raycastTarget = false;
-            var c2CoinLe = c2Coin.gameObject.AddComponent<LayoutElement>(); c2CoinLe.preferredWidth = 32f * k; c2CoinLe.preferredHeight = 32f * k;
+            var c2CoinLe = c2Coin.gameObject.AddComponent<LayoutElement>(); c2CoinLe.preferredWidth = 31f * k; c2CoinLe.preferredHeight = 31f * k;
             int x2Fs = Mathf.Max(22, Mathf.RoundToInt(30f * k));
             c2t = UI.CardTxt("t", c2h, "+" + x2Pay, x2Fs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 3.2f * k, 1.6f * k);
             c2t.resizeTextForBestFit = true; c2t.resizeTextMinSize = 20; c2t.resizeTextMaxSize = x2Fs;
@@ -2147,12 +2149,16 @@ namespace CityBlast
                     rvH.spacing = 8f * k; rvH.childAlignment = TextAnchor.MiddleCenter;
                     rvH.childControlWidth = true; rvH.childControlHeight = false;
                     rvH.childForceExpandWidth = false; rvH.childForceExpandHeight = false;
+                    // U-282 (UX 01/01 00:4x b + 03:4x d + UX 31/12 18:4x #4): unified 26-28pt visible movie/ad icon + K1 fused ic-tnt3 bundle
+                    float playSz = Mathf.Clamp(39f * k, 38f, 39.5f);   // 96x96 movie rect (69.8% vis H) -> 26.5-27.6pt visible height
                     var pIc = UI.Img("play", rvRow, "ui-ic-white-play"); pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
-                    var pLe = pIc.gameObject.AddComponent<LayoutElement>(); pLe.preferredWidth = 22f * k; pLe.preferredHeight = 22f * k;
-                    var ti2 = UI.Img("ti", rvRow, "ic-tnt"); ti2.type = UnityEngine.UI.Image.Type.Simple; ti2.preserveAspect = true; ti2.raycastTarget = false;
-                    var ti2Le = ti2.gameObject.AddComponent<LayoutElement>(); ti2Le.preferredWidth = 28f * k; ti2Le.preferredHeight = 28f * k;
+                    var pLe = pIc.gameObject.AddComponent<LayoutElement>(); pLe.preferredWidth = playSz; pLe.preferredHeight = playSz;
+                    var pOl = pIc.gameObject.AddComponent<CartoonOutline>(); pOl.outlineColor = olCol; pOl.thickness = 1.6f * k; pOl.shadowDrop = 1.0f * k;
+                    var ti2 = UI.Img("ti", rvRow, "ic-tnt3"); ti2.type = UnityEngine.UI.Image.Type.Simple; ti2.preserveAspect = true; ti2.raycastTarget = false;
+                    var ti2Le = ti2.gameObject.AddComponent<LayoutElement>(); ti2Le.preferredWidth = 34f * k; ti2Le.preferredHeight = 34f * k;
                     int rvFs = Mathf.Max(18, Mathf.RoundToInt((height < 90f * k ? 25f : 34f) * k));
                     var rTxt = UI.CardTxt("t", rvRow, "Free +" + addTnt + " TNT", rvFs, Color.white, TextAnchor.MiddleCenter, olCol, 2.8f * k, 1.4f * k);
+                    rTxt.resizeTextForBestFit = true; rTxt.resizeTextMinSize = 18; rTxt.resizeTextMaxSize = rvFs;
                     rTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
                     rTxt.rectTransform.sizeDelta = new Vector2(180f * k, 36f * k);
                 };
@@ -3261,8 +3267,11 @@ namespace CityBlast
                     rvl.spacing = 10f * k; rvl.childAlignment = TextAnchor.MiddleCenter;
                     rvl.childControlWidth = true; rvl.childControlHeight = false;
                     rvl.childForceExpandWidth = false; rvl.childForceExpandHeight = false;
+                    // U-282 (UX 01/01 03:4x d): unified 26-28pt visible movie/ad icon matching Win +N and Continue Free +3 TNT
+                    float gmPlaySz = Mathf.Clamp(39f * k, 38f, 39.5f);
                     var rpi = UI.Img("play", rvh, "ui-ic-white-play"); rpi.type = UnityEngine.UI.Image.Type.Simple; rpi.preserveAspect = true; rpi.raycastTarget = false;
-                    var rpiLe = rpi.gameObject.AddComponent<LayoutElement>(); rpiLe.preferredWidth = 24f * k; rpiLe.preferredHeight = 24f * k;
+                    var rpiLe = rpi.gameObject.AddComponent<LayoutElement>(); rpiLe.preferredWidth = gmPlaySz; rpiLe.preferredHeight = gmPlaySz;
+                    var rpiOl = rpi.gameObject.AddComponent<CartoonOutline>(); rpiOl.outlineColor = C.Hex("#0A3A80"); rpiOl.thickness = 1.6f * k; rpiOl.shadowDrop = 1.0f * k;
                     int rvFs = Mathf.Max(20, Mathf.RoundToInt(28f * k));
                     var rvt = UI.CardTxt("lbl", rvh, "Free +1", rvFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 3.0f * k, 1.4f * k);
                     rvt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -4620,7 +4629,10 @@ namespace CityBlast
             var handI = UI.Img("hand", r, "ic-hand");
             handI.type = UnityEngine.UI.Image.Type.Simple; handI.preserveAspect = true; handI.raycastTarget = false;
             t.hand = handI.rectTransform; t.hand.sizeDelta = new Vector2(68, 68); t.hand.pivot = new Vector2(0.2f, 0.85f);
-            t.label = UI.Txt("label", r, text, 28, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 4.5f);
+            // U-282 (UX 01/01 03:4x f): Rounded card font (Lilita One), gold-yellow with brown-red outline, 24 pt for tutorial callouts ("One more TNT!", etc.)
+            t.label = UI.CardTxt("label", r, text, 24, C.Hex("#FFE038"), TextAnchor.MiddleCenter, C.Hex("#7E1E06"), 3.4f, 1.8f);
+            t.label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            t.label.verticalOverflow = VerticalWrapMode.Overflow;
             t.label.rectTransform.sizeDelta = new Vector2(300, 42);
             return t;
         }
@@ -4811,7 +4823,7 @@ namespace CityBlast
             t.SetPixels(px); t.Apply(); return t;
         }
 
-        public void SetText(string s) { label.text = s; if (box != null) FitBox(); }
+        public void SetText(string s) { label.text = s; label.font = UI.CardFontFor(s); if (box != null) FitBox(); }
 
         // U-292(3): the lesson words in a cream box with a gold rim, dark ink text in the card font (no white outlined
         // headline over the town). The box takes the label's place above the ring.

@@ -75,9 +75,11 @@ Shader "CityBlast/CitySkyBand"
                     tex = tex2D(_MainTex, suv);
                     tex.a *= 1.0 - smoothstep(0.71, 0.74, v);
                     tex.rgb *= _Tint.rgb;
-                    // Seamless soft aerial mist blending distant park treeline into the horizon (U-36b: zero hard cut)
-                    half baseHaze = _HazeAmt * (1.0 - smoothstep(0.0, 0.28, bandV));
-                    fixed3 mistCol = lerp(_GroundMist.rgb, _SkyHor.rgb, smoothstep(0.04, 0.26, bandV));
+                    // U-282: Soften distant skyline saturation (~50%) & wash smoothly into airy pale-sky mist (matches DG-2/K2/play.png)
+                    float sLum = dot(tex.rgb, fixed3(0.299, 0.587, 0.114));
+                    tex.rgb = lerp(fixed3(sLum, sLum, sLum), tex.rgb, 0.42);
+                    half baseHaze = saturate(_HazeAmt * (1.0 - smoothstep(0.0, 0.42, bandV)) + 0.34);
+                    fixed3 mistCol = lerp(_GroundMist.rgb, _SkyHor.rgb, smoothstep(0.04, 0.34, bandV));
                     tex.rgb = lerp(tex.rgb, mistCol, baseHaze);
                 }
 

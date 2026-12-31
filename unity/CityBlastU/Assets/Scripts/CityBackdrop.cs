@@ -236,8 +236,8 @@ namespace CityBlast
             if (skySh != null)
             {
                 matSkyBand.SetFloat("_RepeatX", 6f);
-                matSkyBand.SetFloat("_HazeAmt", 0.24f);
-                matSkyBand.SetColor("_GroundMist", new Color32(0xAE, 0xD6, 0xC4, 255));
+                matSkyBand.SetFloat("_HazeAmt", 0.42f);
+                matSkyBand.SetColor("_GroundMist", new Color32(0xA4, 0xCE, 0xF5, 255));
             }
             var horSh = Shader.Find("CityBlast/HorizonMeadow");
             if (horSh == null) horSh = Resources.Load<Shader>("Shaders/HorizonMeadow");
@@ -299,9 +299,13 @@ namespace CityBlast
             }
 
             // 6) Safety Net booster 3D fence materials (web netMat #FF8A3D + postMat #2B2140, purely visual, zero colliders)
+            // U-282: Keep Safety Net fence vivid in foreground (_BackdropMode = 0) so backdrop desaturation/mist never washes it out
             matNetPost = MakeMat(new Color32(0x2B, 0x21, 0x40, 255), null, Vector2.one);
             matNetCap = MakeMat(new Color32(0xFF, 0xB8, 0x24, 255), null, Vector2.one);
             matNetBar = MakeMat(new Color32(0xFF, 0x7A, 0x28, 255), null, Vector2.one);
+            if (matNetPost.HasProperty("_BackdropMode")) matNetPost.SetFloat("_BackdropMode", 0f);
+            if (matNetCap.HasProperty("_BackdropMode")) matNetCap.SetFloat("_BackdropMode", 0f);
+            if (matNetBar.HasProperty("_BackdropMode")) matNetBar.SetFloat("_BackdropMode", 0f);
             netMeshTex = BuildSafetyNetTex();
             matNetMesh = new Material(Shader.Find("Sprites/Default")) { mainTexture = netMeshTex, color = Color.white, renderQueue = 3020 };
             matKeepZone = new Material(Shader.Find("Sprites/Default")) { mainTexture = Texture2D.whiteTexture, color = Color.white, renderQueue = 2990 };
@@ -1540,7 +1544,8 @@ namespace CityBlast
             float quadSpan = (curLotR + 3.0f) * 2f;
             var padMesh = BuildGroundQuad(quadSpan, quadSpan);
             if (matSandPad.HasProperty("_PadRadius")) matSandPad.SetFloat("_PadRadius", curLotR);
-            if (matSandPad.HasProperty("_ShadowRadius")) matSandPad.SetFloat("_ShadowRadius", Mathf.Max(6f, curFootR * 0.92f));
+            if (matSandPad.HasProperty("_ShadowRadius")) matSandPad.SetFloat("_ShadowRadius", Mathf.Max(6.5f, curFootR * 1.05f));
+            if (matSandPad.HasProperty("_ShadowStrength")) matSandPad.SetFloat("_ShadowStrength", 0.44f);
             AddMesh("OrganicSandPad", padMesh, new Vector3(0f, 0.008f, 0f), Vector3.one, matSandPad, false, true);
 
             // 3) U-190: 360-deg two-lane asphalt road grid + concrete sidewalks around the lot
@@ -2464,10 +2469,10 @@ namespace CityBlast
             float[] rs = { innerR, Mathf.Lerp(innerR, outerR, 0.24f), Mathf.Lerp(innerR, outerR, 0.58f), outerR };
             Color[] cs =
             {
-                new Color(0.51f, 0.74f, 0.44f, 0.00f),
-                new Color(0.55f, 0.77f, 0.50f, 0.52f),
-                new Color(0.62f, 0.80f, 0.64f, 0.86f),
-                new Color(0.69f, 0.84f, 0.77f, 0.98f),
+                new Color(0.62f, 0.69f, 0.51f, 0.00f),
+                new Color(0.64f, 0.72f, 0.58f, 0.52f),
+                new Color(0.66f, 0.77f, 0.74f, 0.86f),
+                new Color(0.66f, 0.81f, 0.92f, 0.98f),
             };
             int rings = rs.Length;
             var verts = new Vector3[rings * (segs + 1)];

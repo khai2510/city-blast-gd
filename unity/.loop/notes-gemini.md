@@ -15,6 +15,33 @@
 
 ---
 
+# notes-gemini — PREP 2027-01-01 04:0x (`wt-gemini` trên nền `cg-good-20270101-032245-6750-29205` `58e65209`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+- **Đã khôi phục sạch toàn bộ phần art/code `U-282` từ `20429dd8` (chỉ 7 file gốc không xung đột + gộp sạch phần `Overlays.cs` trên nền `HEAD` giữ nguyên 125 dòng mới của `U-292`/`U-269`), đồng thời sửa dứt điểm lỗi FAIL duy nhất (`test-20270101-0358.md`) + trọn 3 mục UX 01/01 03:4x `(d)`, `(e)`, `(f)` (`100 %` vùng art/nhìn, `0` đổi camera/vật lý/collider/JSON/giá/luồng, `0` `.meta` mới):**
+  1. **Sửa lỗi FAIL `L35` Sky Strike che nhà xanh `kg1` (`Hud.cs`, KHÔNG đổi camera):**
+     - Hạ `dock` từ `14*k → 8*k` (`dockTop = 96*k`), `placeHint` `108*k → 102*k`.
+     - Khi cột phải có `≥ 2` booster (`Ball` + `Sky Strike`, vd. L20/L31/L35/L40): neo sát trên dock (`rY = dockTop + 4`, `bGap = 9`, `rX = -10`, `lX = 10` CSS px) và giới hạn `bs = clamp(min(78*k, (230 - rY - (n-1)*bGap)/(n + 0.13)), 48, 78*k)` — bảo đảm cả khung lẫn đỉnh icon tràn (`1.12×bs`, lệch `+0.13×bs`) luôn nằm `≤ 230 CSS px` trên `botSafe` (gọn trong vùng keep-out `230–236 CSS px` của `CameraRig`, hở `+50..64 px` dưới chân `kg1` ở cả `1080×1920` lẫn `1320×2868`; vùng chạm `52.8–61.6 pt >> 44 pt`).
+     - Khi cột phải chỉ có `1` booster (`L9–L30` chuẩn `DG-2/K2/play.png`): giữ nguyên kích thước `78*k` (`17.7 %W`).
+     - Trong `Chip(...)`: co tỉ lệ đồng bộ icon tràn (`87.4*ck`), glow và badge số lượng (`≥ 26 pt`, chữ `≥ 16 pt`) theo `ck = bs / 78f`.
+  2. **UX 01/01 03:4x `(d)` — đồng nhất biểu tượng phim `26–28 pt` cho MỌI nút quảng cáo có thưởng (`ui-ic-white-play.png` + `Overlays.cs`):**
+     - Vẽ lại `ui-ic-white-play.png` (`96×96` giữ nguyên `.meta` `rect 96×96`, supersample 4× `BOX`, phần hình phim `89×67 px` = `69.8 %` chiều cao) để tại hộp `38–39.5 pt` (`Mathf.Clamp(39f * k, 38f, 39.5f)`), chiều cao biểu tượng nhìn thấy đạt đúng **`26.5–27.6 pt`** (`26–28 pt`) ở cả `1320×2868` & `1080×1920`.
+     - Áp đồng nhất `ui-ic-white-play` + `CartoonOutline` cho cả 3 nút RV: **thẻ Thắng `+N` (`claim2x`)**, **Continue `Free +3 TNT` (`buildFreeRvBtn`)**, và **Get More `Free +1` (`GetMore`)**.
+  3. **UX 01/01 03:4x `(e)` — TNT mặt khuất rõ trên gạch đỏ (`TntXray.shader`):**
+     - Ruột đỏ thẫm `_XrayColor = (0.88, 0.10, 0.09, 0.65)` (`~65 %` alpha, không còn hồng nhạt).
+     - Viền trắng sắc `~2 pt` (`_XrayRimPx = 5.5`, `_XrayRimColor = (1, 1, 1, 0.98)`, `d` kẹp `[0.032, 0.022]..[0.105, 0.072]`).
+     - Tách mặt nạ đai đen & dây dẫn (`isDarkBelt`) giữ màu than đen `(0.10, 0.11, 0.16)` ở `0.78` alpha nổi rõ trên gạch đỏ, vẫn trong mờ phân biệt ngay với bó TNT mặt trước.
+  4. **UX 01/01 03:4x `(f)` — phông tròn + vàng viền nâu đỏ cho mọi chữ callout & chữ dạy (`Hud.cs` + `Overlays.cs`):**
+     - `TIMBER!` (`Hud.cs` `captionR` + `captionCg`): chuyển từ `UI.Txt` (`BebasNeue` viền xanh) sang `UI.CelebrateTxt` (`Lilita One` 4 lớp vàng–cam viền nâu đỏ, `Mathf.Max(54f, 60f * k) ≥ 34 pt`) đồng bộ hoàn toàn với `SMASH!` / `STRIKE!` / `CLANG!` (`boostCaptionR`, `Mathf.Max(44f, 54f * k)` → kể cả `0.82×` vẫn `≥ 36 pt ≥ 34 pt`).
+     - Chữ dạy `Tutor` (`Overlays.cs` `Tutor.Make`: `"One more TNT!"`, `"Tap to place TNT!"`, `"Tap BLAST!"`): chuyển sang `UI.CardTxt` (`Lilita One`, vàng `#FFE038` viền nâu đỏ `#7E1E06`, đúng `24 pt`); giữ nguyên `Tutor.Boxed()` cho L3 `"Double-tap the TNT!"`.
+  5. **Kiểm offline `wt-gemini`:** `9/9` file C#/shader cân ngoặc `{}=0 ()=0 []=0`, `m6gate.py` `0` lỗi; đã bổ sung đo tự động `chip_overlap` (va chạm hộp 3D từng khối tính điểm & nhà xanh với `chip_wreck`/`chip_sky`/`chip_net` + icon) vào `unity/.loop/run/u282-prep/u282_bench_after.cs`.
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (`U-282` sau khi `relay.sh` gộp `wt-gemini`, ước ~15–20 phút):**
+  1. `refresh_unity` (re-import `ui-ic-white-play.png` & compile `0/0`, `0` `.meta` mới, `16/16` shader sạch kể cả `TntXray.shader`).
+  2. Chạy `u282_bench_after.cs` (lấy ảnh `"TRƯỚC"` có sẵn từ `git show 20429dd8:unity/mac-shots/u282/before-*.png` + `/tmp/cbm/u282-fps-before.txt` nếu còn, hoặc ghi lại số FPS mốc từ `20429dd8:unity/.loop/reports/build-20270101-u282.md`): kiểm **0 va chạm (`keepHits=0, scoreHits=0`)** trên **`L20`, `L35`, `L40`** ở cả `1080×1920` & `1320×2868`!
+  3. Chụp kiểm chứng bổ sung UX `(d)(e)(f)`: nút RV trên thẻ Thắng (`+120`), Continue (`Free +3 TNT`), Get More (`Free +1`); TNT mặt khuất trên gạch đỏ L14 (`L14-tnt-xray.png`); `TIMBER!`, `SMASH!`, `STRIKE!`, và L1 `"One more TNT!"`.
+  4. Chạy `iap.cs` (`OK 372`), `u261.cs` (`OK 32`), `m6gate.py` (`0`), Console `0/0`, thoát Play Mode sạch, cập nhật `QUEUE.md`/`handoff.md`/`reports/build-20270101-u282.md` và nộp `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — PREP 2027-01-01 03:0x (`wt-gemini`, đã fast-forward sạch lên `last_good_tag: cg-good-20270101-025902-6750-23210` (`e7e9011e` gồm `U-281` + `U-294` PASS + 17 `.meta` `U-282`); KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
 - **Đã chuẩn bị hoàn chỉnh 100 % mã, sprite hiệu chuẩn màu, và bộ đo kiểm tự động cho `U-282` (K2 lúc chơi + UX 01/01 00:4x `a/b/c` + UX 31/12 15:4x/18:4x/21:4x — `100 %` vùng art/nhìn, `0` đổi gameplay/vật lý/collider/JSON/camera/giá/luồng):**
   1. **Hiệu chuẩn màu 4 sprite HUD K2 (`ui-k2-hud-pause.png`, `ui-k2-hud-pill-{normal,hard,boss}.png`, đã có `.meta` sẵn trong `e7e9011e`, chưa dùng bởi bản "Trước"):** kéo `Pause body` (`ΔE 6.95 → 0.70`) và `Hard pill body` (`ΔE 10.07 → 1.64`) khớp chuẩn `DG-2/K2/mk2.py`. Toàn bộ **9/9 mốc màu HUD K2** đạt **`ΔE = 0.34–4.26 ≤ 6.0`**.

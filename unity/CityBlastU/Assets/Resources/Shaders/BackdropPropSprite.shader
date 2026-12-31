@@ -42,6 +42,7 @@ Shader "CityBlast/BackdropPropSprite"
                 float2 uv : TEXCOORD0;
                 fixed4 col : COLOR;
                 UNITY_FOG_COORDS(1)
+                float3 worldPos : TEXCOORD2;
             };
 
             v2f vert(appdata v)
@@ -60,6 +61,7 @@ Shader "CityBlast/BackdropPropSprite"
                 o.pos = UnityWorldToClipPos(worldP);
                 o.uv = v.uv;
                 o.col = v.color * _Tint;
+                o.worldPos = worldP;
                 UNITY_TRANSFER_FOG(o, o.pos);
                 return o;
             }
@@ -69,6 +71,12 @@ Shader "CityBlast/BackdropPropSprite"
                 fixed4 c = tex2D(_MainTex, i.uv);
                 clip(c.a - _Cutoff);
                 c.rgb *= i.col.rgb;
+                // U-282: Desaturate backdrop trees/props (~50%) & blend airy pale-sky mist by distance from demolition lot
+                float pLum = dot(c.rgb, fixed3(0.299, 0.587, 0.114));
+                c.rgb = lerp(fixed3(pLum, pLum, pLum), c.rgb, 0.42);
+                float distLot = length(i.worldPos.xz);
+                float mistK = saturate(smoothstep(20.0, 86.0, distLot) * 0.52 + 0.20);
+                c.rgb = lerp(c.rgb, fixed3(0.77, 0.87, 0.96), mistK);
                 UNITY_APPLY_FOG(i.fogCoord, c);
                 return c;
             }
