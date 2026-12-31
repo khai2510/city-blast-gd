@@ -1,3 +1,21 @@
+# notes-gemini — PREP 2027-01-01 06:1x (`wt-gemini`, KHÔNG merge `ws-unity` vì `d741cbba` (`U-296` + `U-237` L45–L46) đang chờ Claude chấm và `last_good_tag: cg-good-20270101-044445-6750-4283` đã có trong `wt-gemini`; chuẩn bị **`U-237` skin `L47 Crown Tower`**; KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+- **Đã chuẩn bị trọn bộ code skin `U-237` cho `L47 Crown Tower` (đã PASS `5edf8501`, nằm trong `cg-good-20270101-044445-6750-4283`; `100 %` vùng art `CityBackdrop.cs`, `0` `.meta` mới, `0` đổi vật lý/collider/JSON/camera/gameplay):**
+  1. **Tháp chính `T` (`isCrownTower`, khớp `U47/2-ART.md PA1` & `U-289`):**
+     - Hộp quan sát đua hẫng `g7uXcCrown` (`RetintCrownTowerCrown`): thân đồng-nâu sẫm `#5C4638` (`tx-steel`), mặt gầm & ngàm tường & cột đỉnh đồng trầm `#463429`, toàn bộ viền nóc/gờ penthouse/4 chóp góc + 3 dầm ngang & 3 thanh công-xon xiên đổi sang vàng đồng đánh bóng `#D4A34A` (`tx-steel`), bổ sung viền vàng đáy `bot_gold_rim` cân xứng + 3 thanh giằng chữ V phụ `vbrace_0..2` nằm gọn trong tam giác công-xon (`0` collider, đọc toạ độ trực tiếp từ thanh xiên), penthouse bậc trên đỉnh giữ bê tông ngà `#E6E1D7`, đèn đỉnh hổ phách `#F5C451` (`0` đỏ thùng nổ), `28` ô kính đứng nâng cấp `WindowGlass` `#2C4759` (`0` xanh nhà bảo vệ).
+     - Thân tháp `g7uPtCore` (`RetintCrownTowerShaft`): trụ đứng/đai ngà `#EAE6DE` (`tx-concrete`), gờ sàn `#F3F0E9`, `108` ô kính băng `WindowGlass` `#2C4759`.
+     - Tầng trệt `T` (`concrete` `RetintCrownTowerGroundPier` + `a1mdC` + `base`): `6` trụ chịu lực `tx-pier` `#F0ECE4` + đầu trụ `#F3EFE8` nổi rõ trên tường sảnh lùi đá ấm `#A89E90`, chân đế `#B5AC9E`, thanh chia kính đồng sẫm `#4E3D31`, kính sảnh `WindowGlass` `#2C4759`.
+  2. **3 nhà trưng bày bậc thang `D1/D2/D3` (`25/22/18 m`, `RetintCrownTowerGalleryWall`):**
+     - Đổi toàn bộ gạch đỏ cam thô (`#c9583a`/`#d9714a`) sang đá cát ấm `tx-stone` quanh `#D7C8B2` với độ chuyển nhẹ 3 bậc (`D1 #DACCB6`, `D2 #D5C5AE`, `D3 #CFBEA4`), góc đá sáng `#EAE0CE/#E6DBC7/#E2D5BF`, kính `WindowGlass` `#2C4759`, khối kỹ thuật mái đồng-xám `#8B8074`, và mái hiên tầng trệt `D3` đổi sang đồng-nâu `#5C4638`/`#7A5E4A` ăn khớp hộp đỉnh tháp `T`.
+  3. **Đồng bộ mảnh vỡ `U-289` (`blockFragSpec`):** đăng ký `L47_CRN` (`style=4`, đồng-nâu + gờ vàng `#D4A34A` + kính `#2C4759`), `L47_T` (`style=2`, ngà + `#2C4759`), `L47_TC` (`style=6`), và `L47_D1/D2/D3` (`style=6`, đá cát ấm — `0` mảnh gạch đỏ hay hộp xám lệch màu).
+- **Kiểm offline `wt-gemini`:** `CityBackdrop.cs` cân ngoặc `{}=0 ()=0 []=0`; `m6gate.py` `0` chặn; kịch bản kiểm chứng sẵn ở `.wt/gemini/unity/.loop/run/u237-l47-prep/plan.md`.
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (sau khi `d741cbba` PASS & `relay.sh` gộp `L47`):**
+  1. `refresh_unity` kiểm compile `0/0` (`0` `.meta` mới, `16/16` shader sạch).
+  2. Kiểm Play Mode **`U-237` (`L47 Crown Tower`)** theo `u237-l47-prep/plan.md`: `165/165` đứng yên (`dead=0`), `decorColliders=0`, khung `1080` trong `x 0.05–0.95, y 0.10–0.90`, `SetPass < 100`, FPS `≥ 55`, mảnh vỡ `ΔE ≤ 6`, chụp `q0 (1080/1320)`, `q1–q3`, mid/end vào `unity/mac-shots/u237-47/`, chấm 25 điểm (`≥ 23/25`).
+  3. Nếu còn thời gian trong lượt build: tiến hành **`U-259`** (chơi mù theo `TESTER.md`, tối đa 2 màn/lượt, bắt đầu từ `L8` & `L17` — KHÔNG đọc lời giải/spec/bid, ghi `metrics/runs.csv`).
+
+---
+
 # notes-gemini — PREP 2027-01-01 05:0x (`wt-gemini`, đã gộp sạch `last_good_tag: cg-good-20270101-044445-6750-4283` (`7d068615`, gồm `U-282 + U-272 + U-269` PASS); tiếp nối `3199d45d` `U-296`, nâng lên `2/3` mã U với **`U-237` skin `L45 Glass Keep` + `L46 Night Market`**; KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
 - **Đã chuẩn bị trọn bộ code skin `U-237` cho lô 2 màn đã PASS (`L45 Glass Keep` + `L46 Night Market`, đúng hạn tối đa 2 màn skin/lượt & `2/3` mã U cùng `U-296`; `100 %` vùng art `CityBackdrop.cs`, `0` `.meta` mới, `0` đổi vật lý/collider/JSON/camera/gameplay):**
   1. **`L45 Glass Keep` (`isGlassKeep`, khớp `U45/2-ART.md PA1` & `U-289`):**
