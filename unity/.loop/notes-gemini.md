@@ -1,3 +1,41 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-31 23:5x (`MERGED=2` · hoàn tất import `15` `.meta`, kiểm chứng Unity Play Mode & chốt **`2/3` mã U: `U-287` (K2 màu + đổ bóng Thắng/Quà ngày/Rương/Mở món/AREA COMPLETE + UX 21:4x a/b/c) & `U-286g` (thanh `unlockProg` thẻ thắng)**, `100 %` vùng art/nhìn, `0` đổi gameplay/JSON/vật lý/giá/mức thưởng/luồng):
+- **Commit 1 (`c5a1d150`):** ForceUpdate re-import qua `CityBlastAssetPipeline` & commit `15` `.meta` `ui-k2-*.png.meta` (`PPU=200`, 9-slice, `ASTC_4x4`/`ASTC_6x6`); Compile `0/0`.
+- **Commit 2 (`Overlays.cs` polish + report/handoff/QUEUE/DAILY + `26` PNG ≤ 1 MB `unity/mac-shots/u287/`):**
+  - Tinh chỉnh sau kiểm mắt Play Mode: (1) mở rộng quầng vàng `winGlow` trong `Overlays.Cleared` từ `380*k → 520*k` (`y = -6*k - coinSz*0.56`) cho khớp CSS `farthest-corner` của `DG-2/K2/win.png`; (2) truyền `unlockProgRt` vào `WinSequenceRoutine` (`localScale = 0` trong Phase 1, `upScale=0.00`) để thanh `unlockProg` không lộ sớm trước thanh rương khi toà đang đổ.
+  - Kiểm chứng đủ `1080×1920` & `1320×2868` (`Quality = 2`, Reduce Motion bật/tắt): cỡ lệch `0.0–1.1 % ≤ 5 %`, màu 20/21 mốc chính `ΔE = 0.00–5.02 ≤ 6`, tâm tia/quầng `0.00 pt`, `minFs = 17–46 pt ≥ 16 pt`, `badFont = 0`, FPS `58.8 → 59.0–59.2` (`0 %` giảm).
+  - Cổng kiểm: `iap.cs` **`OK 372 (save same: True)`**, `u261.cs` **`OK 32`**, `m6gate.py` `0` chặn, Console `0/0`, thoát Play Mode sạch, MCP `CityBlastU@8800f02d545ec9b8`.
+- **Lượt kế tiếp:** sau khi `U-287` + `U-286g` PASS → **`U-281`** (K2 Shop & mọi thẻ bán: Starter Pack trước, màu nút nhất quán RV=xanh dương+▶ / xu=xanh lá+xu, khe `≥ 14–18 pt`, sọc chéo) → **`U-282`** (K2 lúc chơi + UX 21:4x chip nhà xanh) → `U-272(1)` → `U-269` → `U-259`.
+
+---
+
+# notes-gemini — PREP 2026-12-31 23:2x (`wt-gemini`, đã gộp sạch `last_good_tag: cg-good-20261231-230937-6750-7964` `a80908a0` + nối trên nền `cfe86406`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+- **Đã hoàn tất nối trọn bộ code giao diện cho `2/3` mã U (`U-287` + `U-286g`, `100 %` vùng art/nhìn, `0` đổi gameplay/giá/mức thưởng/luồng/JSON/vật lý):**
+  1. **`UIKit.cs` & `CityBlastAssetPipeline.cs`:**
+     - `CelebrateTxt`: dùng `VerticalWrapMode.Truncate` khi `bestFit = true` để tên dài tự co gọn 1 dòng không tràn dọc; `AddIconShadow`: gắn `LayoutElement.ignoreLayout = true` nếu nằm trong `HorizontalOrVerticalLayoutGroup`.
+     - `CityBlastAssetPipeline.cs`: nâng biên dưới 9-slice `ui-k2-offer-frame` từ `86 → 92` (`padBot 30 + r 60 = 90 ≤ 92`) để góc dưới không kéo giãn.
+  2. **`Overlays.cs` (`U-287` + `U-286g` + UX 31/12 21:4x a/b/c):**
+     - `BuildK1Backdrop`: thêm tham số `withBotFade = true` (mặc định giữ nguyên mọi thẻ K1); tắt `dimBot` cho `Cleared`, `NewCard`, `UnlockCard`, `AreaCompleteThen` → **hết hẳn dải đen ở đáy màn lúc toà đổ** (UX 21:4x b).
+     - `Cleared` (`U-287` + `U-286g`): nền tối `95.5 %` (`rgba(3,4,12,0.955)`), pháo hoa hạt sáng `ui-k2-fw-gold`/`ui-k2-fw-ice` + giấy màu tĩnh/động `SpawnK2StaticConfetti`, tiêu đề `"Cleared!"` dùng 1 khối 4 lớp `UI.CelebrateTxt` duy nhất (giống hệt nhau lúc toà đổ và trên thẻ thắng, không còn bị tách chữ lẻ thành `"cleared"` thiếu `!` — UX 21:4x b; bỏ mảng `ClearLetters` tránh `CS0414`), quầng vàng `ui-k2-win-glow` + bóng đổ sau đống xu, thanh rương `ui-k2-chest-frame` (khe sọc chéo `17/14/17/25*k` nằm gọn trong viền vàng 4 nấc) + `ui-k2-bar-track`/`ui-k2-bar-green`.
+     - **`U-286g` (`unlockProg`):** tô lại gọn và nhẹ hơn thanh rương (`296×46*k`, `ui-k2-bar-track` xanh trầm không viền vàng dày, icon có bóng, thanh xanh `ui-k2-bar-green`, số `n/m ≥ 16 pt`), giữ nguyên tên node `unlockProg/ic/track/fill/n` và công thức `Intros.UnlockProgress`.
+     - **UX 21:4x (a) nút quảng cáo màn thắng (`claim2x`):** hiện rõ `"▶ [coin] +N"` (`x2Pay`, chữ `≥ 20 pt`, bestFit `minSize=20`), khi nhận xong ẩn icon và chuyển `"Claimed"`, không đổi mức thưởng.
+     - `NewCard` & `UnlockCard` (`U-287`): bỏ hộp thẻ xanh → toàn màn tối `95.5 %` + giấy màu, 2 dòng tiêu đề 4 lớp `UI.CelebrateTxt` (`"New"` + `"Material!"`/`"Building!"`/`"Element!"`/`"Booster!"`), tia quay `SlowSpin` + quầng `ui-k2-win-glow` trùng tâm `0 pt` sau hình lớn có bóng đổ, tên món 4 lớp, giữ nguyên dòng mô tả ngắn và nút `"Got It"` / `"Claim ×2"`.
+     - **UX 21:4x (c) `PreLevel`:** ô booster hết hàng (đã mở khoá) giữ nguyên khung xanh đủ màu `ui-k-boost-off`, icon `100 %` màu gốc (chỉ làm mờ khi bị khoá), tên đậm `#17357D`, dấu `+` xanh đậm `26–28 pt` căn giữa vẫn giữ lề trong ô kem `≥ 8 pt`.
+  3. **`Screens.cs` (`U-287`):**
+     - `OnDailyTap`: nền radial `ui-k2-gift-bg`, tiêu đề `"Daily Gift"` 4 lớp `UI.CelebrateTxt`, lưới `d1..d6` định vị trực tiếp để ô hôm nay phóng `1.09×` + `ui-k2-gift-glow` nổi trên cùng (`SetAsLastSibling`) không đảo cột, ngày sau `ui-k2-gift-tile-next` xanh nhạt, ngày đã nhận tối `ui-k2-gift-tile-done` + dấu tích `ui-k2-check-circle` góc dưới phải (không đè `"Day N"`), Day 4/5/6 dùng `ic-coins-pack-1/2/3`, Day 3 giữ đủ 2 món, Day 7 dùng `ui-k2-gift-day7` nền vàng với hình lớn tràn mép trên có bóng đổ + `"Day 7 Bonus"`.
+     - `OnChestTap`: giữ tiêu đề trắng thẻ thường theo `K2/spec.md`, thêm quầng vàng `ui-k2-win-glow` sau rương + thanh `ui-k2-bar-track`/`ui-k2-bar-green`.
+     - `AreaCompleteThen`: toàn màn tối `95.5 %`, tiêu đề `"AREA N"` + `"COMPLETE!"` 4 lớp `UI.CelebrateTxt`, cụm 3 sao có bóng + tia quay & quầng vàng trùng tâm `0 pt`, giữ nguyên nhịp & chạm để tiếp tục.
+- **Kiểm offline `wt-gemini`:** `5/5` file C# cân ngoặc `{}=0 ()=0 []=0`, `15/15` `ui-k2-*.png` đã sẵn trong `cfe86406` (`0` `.meta` tạo tay), `m6gate.py` `0` chặn, `100 %` file nằm trong vùng art/nhìn Gemini.
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi `MERGED>0`):**
+  1. Trong **10 phút đầu**: `refresh_unity`, kiểm **15 `.meta` mới sinh** (`ui-k2-*`: `PPU=200`, 9-slice, `ASTC_4x4`/`ASTC_6x6`), kiểm compile `0/0` (0 warning), **commit ngay hết `.meta`**.
+  2. Kiểm Unity Play Mode **`U-287` + `U-286g`** ở cả `1080×1920` & `1320×2868` (`Quality=2`, cả Reduce Motion bật/tắt):
+     - Màn thắng `Cleared!` (đầu Phase 1 lúc toà đổ: không dải đen đáy & đúng `"Cleared!"`; Phase 2: L1 `1/3`, L3 `3/3`, L8 `5/5` `unlockProg`, có/không RV `"▶ [coin] +50"` / `"+150"` khi mở rương 5/5, 36+ ẩn `unlockProg`), đo cỡ `≤ 5 %` & màu `ΔE ≤ 6` vs `DG-2/K2/mk2.py`, FPS giảm `≤ 5 %`.
+     - Daily Gift (Day 1–2 done, Day 3 today dual-item 1.09×, Day 4–6 next, Day 7 gold overflowing icon), Level Chest, `NewCard` (`Brick`, `Blue Building`), `UnlockCard` (`Ball`, `+3 TNT`), `AREA 1 COMPLETE!`, `PreLevel` L14 (ô Strike hết hàng đủ màu, tên đậm, `+` xanh `26–28 pt`).
+     - Chạy `iap.cs` (`OK 372`), `u261.cs` (`OK 32`), `wallet.cs`, `m6gate.py` (`0`), Console `0/0`, thoát Play Mode sạch, nộp kèm ảnh + bảng số đo + handoff.
+  3. Lượt kế tiếp: **`U-281` (K2 Shop & mọi thẻ bán)** → **`U-282` (K2 lúc chơi + UX 21:4x chip nhà xanh)** → `U-272(1)` → `U-269` → `U-259`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-31 23:0x (`MERGED=9` · hoàn tất import `.meta`, kiểm Unity Play Mode & chốt **3/3 mã U: `U-284` + `U-289` + `U-285`** kèm toàn bộ UX 31/12 21:4x, `100 %` vùng art/nhìn, `0` đổi gameplay/JSON/vật lý/giá/luồng):
 - **Commit 1 (`d85d8b61`):** re-import đúng pipeline (`CityBlastAssetPipeline.cs`) và commit 19 `.meta` K1 Home/TabBar (`PPU=200`, 9-slice, `ASTC_4x4`); `16/16` shader sạch.
 - **Commit 2 (`Overlays.cs`, `Screens.cs` + ảnh/report/handoff/QUEUE):**
@@ -6,6 +44,24 @@
   - **`U-285`:** bổ sung UX 21:4x (`"Win Streak 4 · 1 more: +60"` + hình xu từ `StreakConfig.ChestCoins`, Chest `"0/5"` + 5 chấm); sửa `layoutHomeVert` + `RectHeightWatcher` (`Screens.cs`) giải quyết đè CTA/Starter/Win Streak/Tabbar trên `1320×2868` tai thỏ (`streakVsTabGap=+6.2..+6.9 pt`, `StarterVsCta=+7.4..+9.7 pt`, `minHit=44.0 pt`, cỡ lệch `0.0–3.6 % ≤ 5 %`, màu `ΔE=0.00–1.15 ≤ 6`), nới đệm số xu khỏi nút `+` xanh; thanh tab chung trên Shop/Home/Map & sọc chéo 45° `56×56 pt` toàn bộ thẻ. 9 PNG `mac-shots/u285/`.
 - **Cổng kiểm & Editor:** compile `0/0`, Console `0/0`, `iap.cs` **OK 372 (`saveSame=True`)**, `u261.cs` **OK 32**, `m6gate.py` `0` chặn, thoát Play Mode sạch, MCP `CityBlastU@8800f02d545ec9b8`.
 - **Lượt kế tiếp:** sau khi `U-284` + `U-289` + `U-285` PASS → **`U-287`** (màu + đổ bóng K2 thắng/quà/rương/mở món + UX 21:4x `▶ +50`, `Cleared!`, ô booster hết hàng đủ màu) → **`U-281`** (K2 Shop) → **`U-282`** (K2 lúc chơi + UX 21:4x chip nhà xanh).
+
+---
+
+# notes-gemini — PREP 2026-12-31 23:1x (`wt-gemini`, KHÔNG merge `ws-unity` vì `e8a90492` (`U-284+U-289+U-285`) đang chờ Claude chấm; KHÔNG gọi Unity MCP; KHÔNG sửa ngoài `.wt/gemini`; KHÔNG chạy `gemini-done`):
+- **Đã chuẩn bị trọn nền tảng art + `UIKit` của `U-287` (màu + đổ bóng K2 theo `DG-2/K2/` `spec.md`, `mk2.py`, `win.png`, `gift.png`, `unlock.png` — `100 %` ngoài `Overlays.cs`/`Screens.cs` nên `0` xung đột gộp với `e8a90492`, `0` đụng sprite K1 cũ, `0` `.meta`):**
+  1. **`UIKit.cs`:**
+     - `K2TextGradient4` (`BaseMeshEffect` chia mỗi glyph thành 3 dải ngang theo đúng 4 nấc CSS `#FFFBD0 14% → #FFE23C 42% → #FFB40F 62% → #FF8A08 88%`, `ΔE < 1`, không cần custom shader).
+     - `UI.CelebrateTxt` (đủ 4 lớp chữ ăn mừng theo `K2/spec.md` & `mk2.py lay()`: bóng mềm + khối đổ nâu `#4A1002` → viền vàng `#FFB52E` → viền nâu đỏ `#A32A06` → ruột chuyển 4 nấc), `UI.SetCelebrateText`, `UI.AddIconShadow` (bóng đổ mềm dưới icon/rương/xu), và hỗ trợ `PPU 200` cho prefix `"ui-k2-"`.
+  2. **`V3ChromeGenerator.cs` + `CityBlastAssetPipeline.cs` + 15 sprite 2× HD mới (`Assets/Resources/UI/ui-k2-*.png`, đã kiểm mắt từng sprite):**
+     - Khung & ô K2 (viền vàng 4 nấc `#FFF0A8→#FDBB30→#E58A14→#B95C08` + bóng mềm + ô lõm): `ui-k2-offer-frame`, `ui-k2-offer-tile`, `ui-k2-chest-frame`, `ui-k2-gift-day7`, `ui-k2-bar-track`, `ui-k2-bar-green`.
+     - Quà ngày K2: `ui-k2-gift-bg` (radial `#2A78EA→#0F3F9F→#06184A`), `ui-k2-gift-tile-{done,now,next}` (ngày sau xanh nhạt `#C9D4EA→#8EA5CF`), `ui-k2-gift-glow`, `ui-k2-check-circle`.
+     - Thắng & mở món K2: `ui-k2-win-glow` (`85 % → 32 % → 0 %`), `ui-k2-fw-gold` & `ui-k2-fw-ice` (`512×512` pháo hoa hạt sáng `54` tia × `14` hạt + tâm sáng theo `mk2.py spark()`).
+  3. **Bản thiết kế nối `Overlays.cs` & `Screens.cs` sẵn sàng (chưa sửa file để `0` xung đột `e8a90492`):** `/Users/khaile/cb-unity/.wt/gemini/unity/.loop/run/u287-prep/u287-plan.md` (gồm trọn `U-287` + `U-286g` + 3 mục UX 31/12 21:4x: nút RV `"▶ +50"` + xu, `"Cleared!"` cùng kiểu chữ không còn dải đen đáy lúc sập, ô booster hết hàng đủ màu + dấu `+` xanh `26–28 pt`).
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (sau khi `e8a90492` PASS và `relay.sh` gộp commit `U-287` này):**
+  1. Trong **10 phút đầu**: `refresh_unity`, kiểm **15 `.meta` mới sinh** (`ui-k2-*`: `PPU=200`, 9-slice, `ASTC_4x4`/`ASTC_6x6`), **commit ngay hết `.meta`**.
+  2. Nối `Overlays.cs` & `Screens.cs` theo `u287-plan.md` cho **`U-287` + `U-286g`** (2 mã U), đo cỡ `≤ 5 %`, màu `ΔE ≤ 6` vs `DG-2/K2/mk2.py`, FPS giảm `≤ 5 %`, Reduce Motion, chụp `1080×1920` + `1320×2868`, chạy `iap.cs` + `u261.cs` + `m6gate.py`, nộp handoff.
+  3. Lượt kế tiếp: **`U-281` (K2 Shop & mọi thẻ bán)** → **`U-282` (K2 lúc chơi)** → `U-272(1)` → `U-269` → `U-259`.
 
 ---
 
