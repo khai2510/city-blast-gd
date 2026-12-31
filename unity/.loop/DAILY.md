@@ -1628,3 +1628,4 @@
 2026-12-31 13:06 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261231-124846-42210-15529-claude
 2026-12-31 13:06 | claude | cg-good-20261231-124846-42210-15529 | pass | chấm PASS (unity/.loop/reports/test-20261231-1248.md)
 2026-12-31 13:58 | claude | - | skip | build MERGED=4 (U-260 L38h1): đã dựng L38h1 (76 khối/140 link, web lời giải 18 TNT → 99.4 %, /tmp/u260/h1/L38.json) nhưng chưa đo được: Unity kẹt hộp thoại modal từ ~13:46, MCP không chạy lệnh → mcp-flag; L38.json/levels.js slot 38 không đổi; MCP cuối lượt: rớt (instance có trong danh sách nhưng không trả lời)
+2026-12-31 13:57 | claude |  | done | loop: claude bỏ lượt build (Unity kẹt hộp thoại modal, mcp-down)
