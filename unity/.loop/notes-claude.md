@@ -3956,3 +3956,9 @@
   5. Ghi bảng đỉnh/mức + danh sách sự kiện → âm vào report build, QUEUE U-293.
 - Rủi ro: (a) OnAudioFilterRead trên listener thêm DSP trên luồng audio — rất nhẹ (~100k phép/1024 mẫu) nhưng xem `Audio` trong Profiler nếu FPS tụt; (b) trễ 1.5 ms toàn bộ âm — không nghe ra; (c) nếu limiter làm nổ "dẹt" quá (min gain < −8 dB), hạ âm lượng `boom_follow` trong Boom (0.55 kr → 0.45 kr) thay vì nới trần.
 - Máy ảo (PREP 302): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 00:3x BUILD (MERGED=8): U-293 nộp chấm
+- Compile 0; bench u293 sửa (đặt bom → chờ 2.5 s → BLAST; lần đầu +19.6 dBFS là 12 tiếng `place` trùng pha do đặt 22 TNT trong 1 frame). BLAST: off +0.9…+5.5 → on −1.92…−1.97 dBFS, nén ≤ 5.8 dB.
+- Editor đang `audioMasterMute = True` → `GetOutputData` luôn 0; đo bằng đồng hồ `AudioLimiter` (trên luồng audio). Đừng bật tiếng lúc đêm.
+- Ball vung / Net / Strike: âm mới phát đúng lúc (bộ ghi giọng). Chưa nghe bằng tai.
+- Kế tiếp theo QUEUE: L46 (`/tmp/u236-46/`, PREP 300), lượt riêng.
