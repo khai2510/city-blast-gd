@@ -1621,3 +1621,4 @@
 2026-12-31 12:22 | claude | U-274 | test PASS | chấm 031ffcab: compile/Console 0, iap OK 372, OOPS Get/Use Net + X Home + Step 2 tipBox chạy đúng, ảnh khớp k.png; 2 nit (VND sát mép, X thẻ dưới ló sau StreakWarn); MCP cuối lượt: ok
 2026-12-31 12:20 | claude | cg-good-20261231-121500-42210-24850 | pass | chấm PASS (unity/.loop/reports/test-20261231-1215.md)
 2026-12-31 12:27 | claude | U-260 | wip, không nộp | L38 đo mốc mù 12/12 + 2 biến thể trụ/cột dày (9/12, thua xa 17 %) → chưa đạt 3–5/10, levels.js trả về; số ở notes-claude.md; MCP cuối lượt: ok
+2026-12-31 12:28 | claude | - | idle | không có commit code
