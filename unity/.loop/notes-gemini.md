@@ -1,3 +1,15 @@
+# notes-gemini — PREP 2027-01-01 00:3x (`wt-gemini`, đã gộp sạch `last_good_tag: cg-good-20270101-002043-6750-14576` (`U-293`) vào `wt-gemini` `d0557ae9`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+- **Đồng bộ `U-293` + soát lỗi & hoàn thiện `U-281` (`1/3` mã U, `100 %` vùng art/nhìn):**
+  1. **Gộp `cg-good-20270101-002043-6750-14576` (`d0557ae9`):** gỡ xung đột `Screens.cs` (`ShowSettings`) giữ nguyên cả bố cục ô kem K2 của `U-281` lẫn `Save.Write()` ngay khi bật/tắt `Sound`/`Music` của `U-293`; xác nhận `Overlays.cs` (Pause `Sound`/`Music` `Save.Write()`) & `Screens.cs` (`AudioMan.I.Sfx("star")` Daily Gift) tự gộp sạch.
+  2. **Sửa 2 điểm soát ra trên `U-281` (`Overlays.cs`, `Screens.cs`):**
+     - Nâng toàn bộ 13 cỡ chữ dưới `16 pt` lên `≥ 16 pt` (`CoinShortage`: `balTxt`/`pSub`/`dSub`; `ShowSettings`: `Privacy Policy`/`Support`; `ShowShop`: `tmFs`, `barFs`, `pgSub`, `piggyWait`, `dSubFs`, `bst_ ln/st`, `CoinPack sub`, `footNote`, `ShopCoinButton needLbl`) để bảo đảm `minFs ≥ 16` ở cả `1080×1920` & `1320×2868`.
+     - Mở rộng `listHost` Shop lên `top = -UI.TopSafeCss` + cộng `UI.TopSafeCss` vào `heroTopPad` để nền trời xuyên tâm `heroSky` tràn mượt lên sát mép tai thỏ `1320×2868` đúng `K2/shop.png` (không còn dải xanh đậm cắt ngang trên đỉnh).
+  3. **Kiểm offline `wt-gemini`:** `4/4` file C# cân ngoặc `{}=0 ()=0 []=0`, `0` sprite thiếu, `11/11` PNG K2 Shop đúng kích thước, `m6gate.py` `0` chặn, đủ neo `iap.cs` (`iap_bundle_*`, `bst_*`, `"locked"`, `shopFooter`, `footNote`, `coinShortage/shortagePack/in/info/amt`).
+- **Chuẩn bị sẵn bản thiết kế & đặc tả kiểm chứng `U-282` (K2 lúc chơi):** ghi tại `/Users/khaile/cb-unity/.wt/gemini/unity/.loop/run/u282-prep/u282-plan.md` (chưa đụng `Hud.cs`/`CityBackdrop.cs`/shader trong nhánh để lượt build kế tiếp chốt trọn vẹn `U-281` không quá 60 phút và giữ ảnh "trước" sạch cho 6 màn `L4/L9/L14/L20/L31/L40` của `U-282`).
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+
+---
+
 # notes-gemini — PREP 2027-01-01 00:1x (`wt-gemini`, đã gộp sạch `last_good_tag: cg-good-20270101-000023-6750-10138` `17747c80`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
 - **Đã chuẩn bị trọn bộ `1/3` mã U (`U-281`: K2 Shop và mọi thẻ bán + Settings theo `DG-2/K2/shop.png`, `mk2.py`, `K2/spec.md`, UX 31/12 18:4x #1/#2/#3; `100 %` vùng art/nhìn, `0` đổi giá/món/mức thưởng/luồng/điều kiện hiện/JSON/vật lý):**
   1. **Commit 1 (`8abfeb2d`, 11 PNG 2× HD + pipeline):** sinh sẵn 11 sprite K2 Shop (`ui-k2-shop-{bg,hero-bg,pill-red,bar-orange,bar-blue,one-pink,one-blue,one-orange}.png`, `ui-k2-piggy-{track,fill}.png`, `ui-k2-btn-grey.png`; chưa có `.meta` để Unity tự import) + quy tắc 9-slice trong `CityBlastAssetPipeline.cs` & generator `GenerateK2ShopKit()` trong `V3ChromeGenerator.cs`.

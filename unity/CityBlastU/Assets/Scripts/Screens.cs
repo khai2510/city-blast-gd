@@ -2713,7 +2713,7 @@ namespace CityBlast
                     var pb = UI.Btn("privacyPolicy", linkWrap, "ui-k2-btn-grey", null, 0, () => { AudioMan.I.Sfx("tap"); Application.OpenURL(PrivacyPolicyUrl); });
                     if (pb.targetGraphic is UnityEngine.UI.Image pIm) Overlays.ApplyK1Slice(pIm, k, 1.45f);
                     UI.Place((RectTransform)pb.transform, new Vector2(0.5f, 0.5f), new Vector2(-lx, 0f), new Vector2(lw, linkH));
-                    var pt = UI.CardTxt("t", pb.transform, "Privacy Policy", Mathf.Max(15, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#243047"), 2.0f * k, 1.0f * k);
+                    var pt = UI.CardTxt("t", pb.transform, "Privacy Policy", Mathf.Max(16, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#243047"), 2.0f * k, 1.0f * k);
                     pt.resizeTextForBestFit = true; pt.resizeTextMinSize = 12; pt.resizeTextMaxSize = pt.fontSize;
                     UI.Stretch(pt.rectTransform, 10f * k, 10f * k, 10f * k, 6f * k);
                 }
@@ -2722,7 +2722,7 @@ namespace CityBlast
                     var sb = UI.Btn("support", linkWrap, "ui-k2-btn-grey", null, 0, () => { AudioMan.I.Sfx("tap"); Application.OpenURL(SupportUrl); });
                     if (sb.targetGraphic is UnityEngine.UI.Image sIm) Overlays.ApplyK1Slice(sIm, k, 1.45f);
                     UI.Place((RectTransform)sb.transform, new Vector2(0.5f, 0.5f), new Vector2(lx, 0f), new Vector2(lw, linkH));
-                    var st = UI.CardTxt("t", sb.transform, "Support", Mathf.Max(15, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#243047"), 2.0f * k, 1.0f * k);
+                    var st = UI.CardTxt("t", sb.transform, "Support", Mathf.Max(16, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#243047"), 2.0f * k, 1.0f * k);
                     UI.Stretch(st.rectTransform, 10f * k, 10f * k, 10f * k, 6f * k);
                 }
             }
@@ -2894,15 +2894,15 @@ namespace CityBlast
 
             var col = UI.SafeColumn("col", shop, UI.MaxContentWidth);
 
-            // Scrollable content sits behind top wallet pill & clears shared K1 TabBar at bottom
+            // Scrollable content extends into top safe area so hero sky bleeds behind notch like K2/shop.png, and clears shared K1 TabBar at bottom
             float tabClear = 114f * ks;
             var listHost = UI.Node("listHost", col);
-            UI.Stretch(listHost, 0f, tabClear, 0f, 0f);
+            UI.Stretch(listHost, 0f, tabClear, 0f, -UI.TopSafeCss);
             int padX = Mathf.RoundToInt(14f * k);
             var shopScroll = UI.ScrollList("scroll", listHost, out var content, Mathf.Max(14f, 16f * k), new RectOffset(padX, padX, 0, Mathf.RoundToInt(36f * k)));
 
             // -------- HERO HEADER (K2/shop.png: radial sky + rays + hero builder + coin packs + red "Special Offers" pill) --------
-            float heroTopPad = shortScr ? 6f * k : Mathf.Max(8f * k, 40f * k - UI.TopSafeCss * 0.4f);
+            float heroTopPad = UI.TopSafeCss + (shortScr ? 6f : 12f) * k;
             float heroSkyH = (shortScr ? 236f : 264f) * k + heroTopPad;
             float heroTotalH = heroSkyH + 28f * k;
             var heroNode = UI.Node("shopHero", content);
@@ -2986,10 +2986,10 @@ namespace CityBlast
                     stTitle.resizeTextForBestFit = true; stTitle.resizeTextMinSize = 16; stTitle.resizeTextMaxSize = nmFs;
                     stTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f * k;
 
-                    int tmFs = Mathf.Max(14, Mathf.RoundToInt(16f * k));
+                    int tmFs = Mathf.Max(16, Mathf.RoundToInt(17f * k));
                     starterTimerTxt = UI.CardTxt("tm", stLeft, "Ends " + FormatCountdown(shopOfferSecs), tmFs, C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, nameOl, 2.0f * k, 0.9f * k);
-                    starterTimerTxt.resizeTextForBestFit = true; starterTimerTxt.resizeTextMinSize = 12; starterTimerTxt.resizeTextMaxSize = tmFs;
-                    starterTimerTxt.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
+                    starterTimerTxt.resizeTextForBestFit = true; starterTimerTxt.resizeTextMinSize = 13; starterTimerTxt.resizeTextMaxSize = tmFs;
+                    starterTimerTxt.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f * k;
 
                     var stBuy = Overlays.BuildK2PriceBtn(stBar.transform, "buy_" + od.id, priceStr, k, btnW, 64f * k, () => RequestIapPurchase(od.id, od.name, stSummary));
                     ((RectTransform)stBuy.transform).anchoredPosition = new Vector2(-8f * k, -1f * k);
@@ -3045,15 +3045,15 @@ namespace CityBlast
                 tlR.anchorMin = new Vector2(minFrac, 0f); tlR.anchorMax = new Vector2(minFrac, 1f);
                 tlR.pivot = new Vector2(0.5f, 0.5f); tlR.sizeDelta = new Vector2(2f, -6f * k); tlR.anchoredPosition = Vector2.zero;
 
-                int barFs = Mathf.Max(13, Mathf.RoundToInt(16f * k));
+                int barFs = Mathf.Max(16, Mathf.RoundToInt(17f * k));
                 var pgBarTxt = UI.CardTxt("barTxt", pgTrk.transform, piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0"), barFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#4A0A30"), 2.4f * k, 1.0f * k);
-                pgBarTxt.resizeTextForBestFit = true; pgBarTxt.resizeTextMinSize = 11; pgBarTxt.resizeTextMaxSize = barFs;
+                pgBarTxt.resizeTextForBestFit = true; pgBarTxt.resizeTextMinSize = 13; pgBarTxt.resizeTextMaxSize = barFs;
                 UI.Stretch(pgBarTxt.rectTransform, 6f * k, 1f * k, 6f * k, 1f * k);
 
                 string pgSubStr = piggy >= Economy.PiggyCap ? "Full! Ready to break" : (canBreak ? ("Min " + Economy.PiggyMin.ToString("N0") + " · Open now!") : ("Min " + Economy.PiggyMin.ToString("N0") + " to break"));
-                var pgSub = UI.CardTxt("sub", pgInfo, pgSubStr, Mathf.Max(13, Mathf.RoundToInt(14f * k)), C.Hex("#FFE88A"), TextAnchor.MiddleLeft, C.Hex("#4A0A30"), 1.8f * k, 0.8f * k);
-                pgSub.resizeTextForBestFit = true; pgSub.resizeTextMinSize = 11; pgSub.resizeTextMaxSize = pgSub.fontSize;
-                pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f * k;
+                var pgSub = UI.CardTxt("sub", pgInfo, pgSubStr, Mathf.Max(16, Mathf.RoundToInt(16f * k)), C.Hex("#FFE88A"), TextAnchor.MiddleLeft, C.Hex("#4A0A30"), 1.8f * k, 0.8f * k);
+                pgSub.resizeTextForBestFit = true; pgSub.resizeTextMinSize = 13; pgSub.resizeTextMaxSize = pgSub.fontSize;
+                pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
 
                 if (canBreak)
                 {
@@ -3061,7 +3061,7 @@ namespace CityBlast
                 }
                 else
                 {
-                    Overlays.BuildK2PriceBtn(pgIn, "piggyWait", "Min " + Economy.PiggyMin.ToString("N0"), k, pgBtnW, 56f * k, () => UI.Toast("Clear levels to fill (" + piggy.ToString("N0") + "/" + Economy.PiggyMin.ToString("N0") + ")"), "ui-k2-btn-grey", C.Hex("#243047"), Mathf.Max(14, Mathf.RoundToInt(18f * k)));
+                    Overlays.BuildK2PriceBtn(pgIn, "piggyWait", "Min " + Economy.PiggyMin.ToString("N0"), k, pgBtnW, 56f * k, () => UI.Toast("Clear levels to fill (" + piggy.ToString("N0") + "/" + Economy.PiggyMin.ToString("N0") + ")"), "ui-k2-btn-grey", C.Hex("#243047"), Mathf.Max(16, Mathf.RoundToInt(18f * k)));
                 }
             }
 
@@ -3137,9 +3137,9 @@ namespace CityBlast
                 dtx.resizeTextForBestFit = true; dtx.resizeTextMinSize = 16; dtx.resizeTextMaxSize = dFs;
                 dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
 
-                int dSubFs = Mathf.Max(14, Mathf.RoundToInt(16f * k));
+                int dSubFs = Mathf.Max(16, Mathf.RoundToInt(17f * k));
                 var dsub = UI.CardTxt("sub", dInfo, "Day " + nextDailyStep + "/7 · " + DailyRewardLabel(dailyPreview), dSubFs, C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.0f * k, 0.9f * k);
-                dsub.resizeTextForBestFit = true; dsub.resizeTextMinSize = 12; dsub.resizeTextMaxSize = dSubFs;
+                dsub.resizeTextForBestFit = true; dsub.resizeTextMinSize = 13; dsub.resizeTextMaxSize = dSubFs;
                 dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f * k;
 
                 Overlays.BuildK2PriceBtn(din, "claim", claimed ? "Claimed" : "Free", k, dBtnW, 60f * k, () => { OnDailyTap(); },
@@ -3228,12 +3228,13 @@ namespace CityBlast
                 nm.resizeTextForBestFit = true; nm.resizeTextMinSize = 15; nm.resizeTextMaxSize = nmFs;
                 nm.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f * k;
 
-                var ln = UI.CardTxt("ln", info, UI.BoosterLine(def), Mathf.Max(13, Mathf.RoundToInt(14f * k)), new Color(0.86f, 0.94f, 1f, 0.96f), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 1.6f * k, 0.7f * k);
-                ln.font = UI.bodyBold; ln.resizeTextForBestFit = true; ln.resizeTextMinSize = 11; ln.resizeTextMaxSize = ln.fontSize;
-                ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f * k;
+                var ln = UI.CardTxt("ln", info, UI.BoosterLine(def), Mathf.Max(16, Mathf.RoundToInt(16f * k)), new Color(0.86f, 0.94f, 1f, 0.96f), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 1.6f * k, 0.7f * k);
+                ln.font = UI.bodyBold; ln.resizeTextForBestFit = true; ln.resizeTextMinSize = 13; ln.resizeTextMaxSize = ln.fontSize;
+                ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
 
-                var st = UI.CardTxt("st", info, isUnlocked ? ("Owned: " + Boosters.Stock(def.key)) : ("Unlocks Lv." + def.unlockAt), Mathf.Max(14, Mathf.RoundToInt(15f * k)), isUnlocked ? C.Hex("#FFE27A") : new Color(0.76f, 0.84f, 0.96f, 0.90f), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 1.8f * k, 0.8f * k);
-                st.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f * k;
+                var st = UI.CardTxt("st", info, isUnlocked ? ("Owned: " + Boosters.Stock(def.key)) : ("Unlocks Lv." + def.unlockAt), Mathf.Max(16, Mathf.RoundToInt(16f * k)), isUnlocked ? C.Hex("#FFE27A") : new Color(0.76f, 0.84f, 0.96f, 0.90f), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 1.8f * k, 0.8f * k);
+                st.resizeTextForBestFit = true; st.resizeTextMinSize = 13; st.resizeTextMaxSize = st.fontSize;
+                st.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
 
                 var right = UI.Node("right", inner);
                 right.anchorMin = new Vector2(1f, 0f); right.anchorMax = new Vector2(1f, 1f);
@@ -3307,7 +3308,7 @@ namespace CityBlast
                     amt.resizeTextForBestFit = true; amt.resizeTextMinSize = 18; amt.resizeTextMaxSize = amtFs;
                     amt.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f * k;
 
-                    var sub = UI.CardTxt("sub", info, highlight ? "Coins · Best Value" : "Coins", Mathf.Max(15, Mathf.RoundToInt(17f * k)), C.Hex("#FFE27A"), TextAnchor.MiddleLeft, strokeCol, 2.0f * k, 0.9f * k);
+                    var sub = UI.CardTxt("sub", info, highlight ? "Coins · Best Value" : "Coins", Mathf.Max(16, Mathf.RoundToInt(17f * k)), C.Hex("#FFE27A"), TextAnchor.MiddleLeft, strokeCol, 2.0f * k, 0.9f * k);
                     sub.resizeTextForBestFit = true; sub.resizeTextMinSize = 13; sub.resizeTextMaxSize = sub.fontSize;
                     sub.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
 
@@ -3370,8 +3371,9 @@ namespace CityBlast
 
                 if (showFootNote)
                 {
-                    var footNote = UI.CardTxt("footNote", footWrap, "Sandbox Mock IAP · No real charge", Mathf.Max(12, Mathf.RoundToInt(13f * k)), new Color(0.86f, 0.92f, 1f, 0.90f), TextAnchor.MiddleCenter, C.Hex("#071C4C"), 1.6f * k, 0.7f * k);
-                    var fnLe = footNote.gameObject.AddComponent<LayoutElement>(); fnLe.preferredWidth = 340f * k; fnLe.preferredHeight = 20f * k;
+                    var footNote = UI.CardTxt("footNote", footWrap, "Sandbox Mock IAP · No real charge", Mathf.Max(16, Mathf.RoundToInt(16f * k)), new Color(0.86f, 0.92f, 1f, 0.90f), TextAnchor.MiddleCenter, C.Hex("#071C4C"), 1.6f * k, 0.7f * k);
+                    footNote.resizeTextForBestFit = true; footNote.resizeTextMinSize = 13; footNote.resizeTextMaxSize = footNote.fontSize;
+                    var fnLe = footNote.gameObject.AddComponent<LayoutElement>(); fnLe.preferredWidth = 340f * k; fnLe.preferredHeight = 22f * k;
                 }
             }
 
@@ -3491,10 +3493,10 @@ namespace CityBlast
             if (!afford)
             {
                 int need = Mathf.Max(1, cost - Save.D.coins);
-                var nt = UI.CardTxt("needLbl", parent, "Need " + need.ToString("N0"), Mathf.Max(12, Mathf.RoundToInt(14f * k)), C.Hex("#FFBEBA"), TextAnchor.MiddleCenter, C.Hex("#4A080A"), 1.8f * k, 0.8f * k);
+                var nt = UI.CardTxt("needLbl", parent, "Need " + need.ToString("N0"), Mathf.Max(16, Mathf.RoundToInt(16f * k)), C.Hex("#FFBEBA"), TextAnchor.MiddleCenter, C.Hex("#4A080A"), 1.8f * k, 0.8f * k);
                 nt.raycastTarget = false;
-                nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 10; nt.resizeTextMaxSize = nt.fontSize;
-                UI.Place(nt.rectTransform, new Vector2(1f, 0.5f), new Vector2(-4f * k, -26f * k), new Vector2(w, 20f * k), new Vector2(1f, 0.5f));
+                nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 12; nt.resizeTextMaxSize = nt.fontSize;
+                UI.Place(nt.rectTransform, new Vector2(1f, 0.5f), new Vector2(-4f * k, -26f * k), new Vector2(w, 22f * k), new Vector2(1f, 0.5f));
             }
         }
 

@@ -3430,10 +3430,10 @@ namespace CityBlast
             var balIc = UI.Img("ic", balRow, "ic-coin-gold"); balIc.type = UnityEngine.UI.Image.Type.Simple; balIc.preserveAspect = true; balIc.raycastTarget = false;
             var balIcLe = balIc.gameObject.AddComponent<LayoutElement>(); balIcLe.preferredWidth = 24f * k; balIcLe.preferredHeight = 24f * k;
             string balStr = Save.D.coins.ToString("N0") + " / " + cost.ToString("N0") + (string.IsNullOrEmpty(itemName) ? "" : (" for " + itemName));
-            int balFs = Mathf.Max(15, Mathf.RoundToInt(18f * k));
+            int balFs = Mathf.Max(16, Mathf.RoundToInt(18f * k));
             var balTxt = UI.CardTxt("t", balRow, balStr, balFs, C.Hex("#17357D"), TextAnchor.MiddleCenter);
             balTxt.font = UI.bodyBold;
-            balTxt.resizeTextForBestFit = true; balTxt.resizeTextMinSize = 12; balTxt.resizeTextMaxSize = balFs;
+            balTxt.resizeTextForBestFit = true; balTxt.resizeTextMinSize = 14; balTxt.resizeTextMaxSize = balFs;
             balTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             balTxt.rectTransform.sizeDelta = new Vector2(240f * k, 26f * k);
 
@@ -3460,9 +3460,9 @@ namespace CityBlast
                 var pAmt = UI.CardTxt("amt", pInfo, "+" + pickPack.coins.ToString("N0") + " Coins", amtFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.4f * k, 1.1f * k);
                 pAmt.resizeTextForBestFit = true; pAmt.resizeTextMinSize = 13; pAmt.resizeTextMaxSize = amtFs;
                 pAmt.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
-                var pSub = UI.CardTxt("sub", pInfo, pickPack.name, Mathf.Max(14, Mathf.RoundToInt(15f * k)), C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 1.6f * k, 0.8f * k);
-                pSub.resizeTextForBestFit = true; pSub.resizeTextMinSize = 11; pSub.resizeTextMaxSize = 15;
-                pSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f * k;
+                var pSub = UI.CardTxt("sub", pInfo, pickPack.name, Mathf.Max(16, Mathf.RoundToInt(16f * k)), C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 1.6f * k, 0.8f * k);
+                pSub.resizeTextForBestFit = true; pSub.resizeTextMinSize = 13; pSub.resizeTextMaxSize = pSub.fontSize;
+                pSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
 
                 string rewSummary = "+" + pickPack.coins.ToString("N0") + " Coins";
                 var buyBtn = BuildK2PriceBtn(pin, "buyCoinPack", priceStr, k, btnW, 60f * k, () =>
@@ -3504,9 +3504,9 @@ namespace CityBlast
                 dVlg.childForceExpandWidth = true; dVlg.childForceExpandHeight = false;
                 var dHead = UI.CardTxt("nm", dInfo, "Daily Gift", Mathf.Max(16, Mathf.RoundToInt(20f * k)), Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
                 dHead.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f * k;
-                var dSub = UI.CardTxt("sub", dInfo, "+" + dailyPrev.coins.ToString("N0") + " Coins · Day " + dailyStep + "/7", Mathf.Max(14, Mathf.RoundToInt(15f * k)), C.Hex("#FFE27A"), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 1.6f * k, 0.8f * k);
-                dSub.resizeTextForBestFit = true; dSub.resizeTextMinSize = 11; dSub.resizeTextMaxSize = 15;
-                dSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f * k;
+                var dSub = UI.CardTxt("sub", dInfo, "+" + dailyPrev.coins.ToString("N0") + " Coins · Day " + dailyStep + "/7", Mathf.Max(16, Mathf.RoundToInt(16f * k)), C.Hex("#FFE27A"), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 1.6f * k, 0.8f * k);
+                dSub.resizeTextForBestFit = true; dSub.resizeTextMinSize = 13; dSub.resizeTextMaxSize = dSub.fontSize;
+                dSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
 
                 BuildK2PriceBtn(din, "claimDailyShortage", "Free", k, dBtnW, 56f * k, () =>
                 {
