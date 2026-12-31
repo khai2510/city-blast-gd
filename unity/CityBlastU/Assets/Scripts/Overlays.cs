@@ -4054,6 +4054,7 @@ namespace CityBlast
             sessionStart = -1f;
             lastIntTime = -999f;
             lastRvTime = -999f;
+            rvBusySince = -1f;
             winsSinceInt = 0;
             intShownSession = 0;
             lastGameRef = null;
@@ -4062,7 +4063,13 @@ namespace CityBlast
         }
 
         public static bool AllowMockAds { get { return Store.Sandbox; } }
-        public static bool RealRewardedReady() { return Services.Ads != null && Services.Ads.RewardedReady(); }
+        // U-265: the real network is asked only when the master switch is on (Services.RewardedOn, OFF by default)
+        public static bool RealRewardedReady() { return Services.RewardedOn && Services.Ads != null && !(Services.Ads is StubAds) && Services.Ads.RewardedReady(); }
+        // U-265: one rewarded ad at a time (a double tap on a reward button opened two ads = two rewards); freed by the answer,
+        // or after RvBusyMaxSec if a network never answers
+        public const float RvBusyMaxSec = 90f;
+        static float rvBusySince = -1f;
+        public static bool RewardedBusy { get { return rvBusySince >= 0f && Time.realtimeSinceStartup - rvBusySince < RvBusyMaxSec; } }
         public static bool RewardedAvailable() { return RealRewardedReady() || AllowMockAds; }
         public static bool UsingRealAdsSdk() { return Services.Ads != null && !(Services.Ads is StubAds); }
 
@@ -4078,6 +4085,7 @@ namespace CityBlast
             lastIntTime = -999f;
             lastRvTime = -999f;
             winsSinceInt = Mathf.Max(0, initialWinsSinceInt);
+            rvBusySince = -1f;
             intShownSession = 0;
             lastIntDecision = "";
             freeBoosterUsed.Clear();
@@ -4124,8 +4132,10 @@ namespace CityBlast
         public static void ShowRewarded(string placement, string rewardDesc, Action<bool> done)
         {
             // U-129a: one answer per ad, whatever the network's SDK sends (a second "completed" paid twice)
+            if (RewardedBusy) { Services.Log("rv_busy:" + placement); return; }   // U-265: the open ad answers; this tap does nothing
             var answer = done; bool answered = false;
-            done = ok => { if (answered) return; answered = true; if (answer != null) answer(ok); };
+            rvBusySince = Time.realtimeSinceStartup;
+            done = ok => { if (answered) return; answered = true; rvBusySince = -1f; if (answer != null) answer(ok); };
             EnsureSession();
             Services.Log("rv_tap:" + placement);
             Services.Analytics.Event("ad_rv_tap", new Dictionary<string, object> { { "placement", placement }, { "mock", !RealRewardedReady() } });
