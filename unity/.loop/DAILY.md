@@ -1709,3 +1709,4 @@
 2027-01-01 00:20 | claude |  | done | loop: DAILY U-293 build
 2027-01-01 00:31 | gemini | cg-good-20270101-002043-6750-14576 | pass | chấm PASS (unity/.loop/reports/test-20270101-0025.md)
 2027-01-01 00:32 | gemini | - | skip | xung đột khi gộp wt-gemini vào ws-unity
+2027-01-01 00:46 | claude | U-236 | done | L46 Night Market vào game nộp chấm (lượt riêng): đứng yên 728/728, khung 1080×1920 x 0.065–0.935 y 0.335–0.741, m6phys 0 SLIDE, m6gate 0, lời giải 10/11 thắng đợt 1, mù bên dựng 3/3 (dư 18–21 TNT); Console 0/0; mcp ok
