@@ -8,6 +8,11 @@
 //   low-pass, so nothing overruns Unity's voice budget); break sounds go through the web's token buckets (Take, real time);
 //   a sound at a world point is panned by its screen x (web sndPan) with +-8 % pitch jitter; slow-mo k muffles the effects
 //   (low-pass 900 + 3000 (k - 0.1) Hz, Q 1.4) and pitches them by sqrt(k), as the web does.
+// U-291 (Khai 22/12 picks, levels 31/12, unity/.loop/run/audio-3112/levels.csv): every sound is ONE row of SOUNDS below (id, file in
+//   Resources/Audio, extra dB). The files are levelled so that at volume 1 they play at their levels.csv level, so a row's dB is 0
+//   unless noted, and callers pass only what changes with force / count (stack, volley density, panes). To swap a pick: replace
+//   the file (or point the row at another), and adjust dB. A file that is missing falls back to the row's old clip with a warning
+//   in the Console (never silent). Music: one file (The Blueprint Plot, seamless loop), menu at -23 LUFS, play 3 dB lower.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -31,6 +36,68 @@ namespace CityBlast
         public bool quietTime;   // countdown / booms / slow-mo: no random one-shots
         const int SR = 44100;
 
+        // ------------------------------------------------------------------ U-291: THE sound table
+        sealed class Snd
+        {
+            public readonly string id, file, old; public readonly float db;
+            public Snd(string id, string file, float db, string old) { this.id = id; this.file = file; this.db = db; this.old = old; }
+        }
+        // id, file (Resources/Audio, no extension), dB on top of the file's own level, old clip if the file is missing
+        static readonly Snd[] SOUNDS =
+        {
+            new Snd("tap", "sx2_tap", 0f, "sx_tap"),                   // -26  button
+            new Snd("coin", "sx2_coin", 0f, "sx_coin"),                // -25  coin flies in
+            new Snd("upgrade", "sx2_upgrade", 0f, "sx_upgrade"),       // -20  bought
+            new Snd("place", "sx2_place", 0f, "sx_place"),             // -21  TNT placed
+            new Snd("place_stack", "sx2_place_stack", 0f, "sx_place"), // -20  TNT stacked
+            new Snd("press", "sx2_press", 0f, "sx_press"),             // -20  BLAST pressed
+            new Snd("tick", "sx2_tick", 0f, "sx_tickHi"),              // -22  3-2-1
+            new Snd("boom_first", "sx2_boom_first", 0f, "sx_boom"),    // -13  first TNT of a BLAST
+            new Snd("boom_follow", "sx2_boom_follow", 0f, "sx_boom"),  // -17  the TNT after it
+            new Snd("boom_stack", "sx2_boom_stack", 0f, "sx_boom"),    // -12.5 a stack, a red barrel
+            new Snd("ball", "sx2_ball", 0f, "sx_clang"),               // -14.5 Wrecking Ball hit (sample A until Khai picks)
+            new Snd("sky", "sx2_sky", 0f, "sx_boom"),                  // -14  Sky Strike
+            new Snd("wood", "sx2_wood", 0f, "sx_snap"),                // -22  timber breaks
+            new Snd("wood_knock", "sx2_wood_knock", 0f, "sx_thud"),    // -24  timber lands
+            new Snd("brick", "sx2_brick", 0f, "sx_crack"),             // -22  brick breaks
+            new Snd("brick_break", "sx2_brick_break", 0f, "sx_crack"), // -20  brick pier snaps
+            new Snd("concrete", "sx2_concrete", 0f, "sx_crack"),       // -20  concrete breaks
+            new Snd("glass", "sx2_glass", 0f, "sx_glass"),             // -23
+            new Snd("steel", "sx2_steel", 0f, "sx_clang"),             // -22
+            new Snd("groan", "sx2_groan", 0f, "sx_groan"),             // -23  before the fall
+            new Snd("timber", "sx2_timber", 0f, "sx_timber"),          // -16  the fall
+            new Snd("pancake", "sx2_pancake", 0f, "sx_thud"),          // -20  a floor slams down
+            new Snd("rubble", "sx2_rubble", 0f, "sx_gravel"),          // -26  rubble settles
+            new Snd("voice", "sx2_voice", 0f, "timber-call"),          // -17  "Timber!" voice
+            new Snd("pass", "sx2_pass", 0f, null),                     // -17  past 85 %
+            new Snd("chime", "sx2_chime", -9f, null),                  // chime A (file -14.9): -23.9, with pass -16.2 (<= -16)
+            new Snd("win", "sx2_win", 0f, "win"),                      // -16
+            new Snd("oops", "sx2_oops", 0f, "lose"),                   // -17  hit the blue building (school bell)
+            new Snd("lose", "sx2_lose", 0f, "lose"),                   // -18
+            new Snd("star", "sx2_star", 0f, "sx_star"),                // -18  chest, gift
+            new Snd("new", "sx2_new", 0f, "new"),                      // -19  new material card
+            new Snd("unlock", "sx2_unlock", 0f, "unlock"),             // -19  new booster card
+            new Snd("hard", "sx2_hard", 0f, "hard"),                   // -18  Hard / Boss level
+            // not in levels.csv: kept at their old level
+            new Snd("protected", "sx_protected", 0f, null),            // tap on a blue building
+            new Snd("dust", "sx_dust", -4.4f, null),                   // wave ready (old volume 0.6)
+            new Snd("horn", "horn", 0f, null), new Snd("birds", "birds", 0f, null),   // city one-shots, random -28..-20 dB on top
+            // music: the same seamless loop for both
+            new Snd("menu", "mus_blueprint", 0f, null),                // -23 LUFS (whole song)
+            new Snd("play", "mus_blueprint", -3f, null),               // -26 LUFS
+        };
+        readonly Dictionary<string, float> gain = new Dictionary<string, float>();   // id -> linear gain of its row
+        readonly HashSet<string> warned = new HashSet<string>();
+        void Warn(string m) { if (warned.Add(m)) Debug.LogWarning("[AudioMan] " + m); }
+
+        bool Get(string id, out AudioClip c, out float g)
+        {
+            g = 1f;
+            if (clips.TryGetValue(id, out c) && c != null) { if (!gain.TryGetValue(id, out g)) g = 1f; return true; }
+            Warn(gain.ContainsKey(id) ? "no clip for '" + id + "' (file and old clip both missing)" : "unknown sound id '" + id + "'");
+            return false;
+        }
+
         void Awake()
         {
             I = this;
@@ -50,7 +117,8 @@ namespace CityBlast
                 poolLp[i] = g.AddComponent<AudioLowPassFilter>(); poolLp[i].cutoffFrequency = 22000f;
                 poolPitch[i] = 1f; poolT[i] = -99f;
             }
-            foreach (var n in new[] { "menu", "play", "win", "lose", "unlock", "new", "hard", "horn", "beep", "birds", "crane", "pigeon", "timber-call" })
+            // U-291: the old clips (Resources/Audio/<name>, else the synth ones) are only the fallbacks of SOUNDS
+            foreach (var n in new[] { "win", "lose", "unlock", "new", "hard", "timber-call" })
             { var a = Resources.Load<AudioClip>("Audio/" + n); if (a != null) clips[n] = a; }
             Synth();
             // U-85c: the web build's WebAudio set rendered to WAV (Resources/Audio/sx_*.wav) replaces the synth clips;
@@ -60,17 +128,32 @@ namespace CityBlast
                 if (!k.StartsWith("sx_", System.StringComparison.Ordinal)) continue;
                 var w = Resources.Load<AudioClip>("Audio/" + k); if (w != null) clips[k] = w;
             }
+            var byFile = new Dictionary<string, AudioClip>();
+            foreach (var r in SOUNDS)
+            {
+                AudioClip a;
+                if (!byFile.TryGetValue(r.file, out a)) { a = Resources.Load<AudioClip>("Audio/" + r.file); byFile[r.file] = a; }
+                if (a == null && r.old != null && clips.TryGetValue(r.old, out a) && a != null)
+                    Warn("missing Audio/" + r.file + " for '" + r.id + "', playing old '" + r.old + "'");
+                else if (a == null) Warn("missing Audio/" + r.file + " for '" + r.id + "': silent");
+                if (a != null) clips[r.id] = a;
+                gain[r.id] = Mathf.Pow(10f, r.db / 20f);
+            }
             nextAmb = Time.unscaledTime + Random.Range(6f, 18f);
         }
 
         bool SoundOn { get { return !Save.D.mute; } }
         bool MusicOn { get { return Save.D.music; } }
 
+        float musGain = 1f;   // gain of the row now playing (musA)
         public void Music(string name)
         {
             if (musicNow == name) return;
             musicNow = name;
-            if (!clips.TryGetValue(name, out var c)) return;
+            AudioClip c; float g;
+            if (!Get(name, out c, out g)) return;
+            musGain = g;
+            if (musA.clip == c && musA.isPlaying) return;   // U-291: menu and play are one song: it goes on, only the level moves
             var t = musA; musA = musB; musB = t;   // musA = incoming
             musA.clip = c; musA.volume = 0; musA.Play(); fade = 0;
         }
@@ -83,7 +166,7 @@ namespace CityBlast
             float dt = Time.unscaledDeltaTime;
             fade = Mathf.Min(1f, fade + dt / 0.8f);
             float duck = Time.unscaledTime < duckUntil ? 0.25f : 1f;
-            float target = MusicOn ? duck : 0f;
+            float target = MusicOn ? duck * musGain : 0f;
             musA.volume = Mathf.MoveTowards(musA.volume, target * fade, dt / 0.4f);
             musB.volume = Mathf.MoveTowards(musB.volume, 0f, dt / 0.8f);
             if (musB.volume <= 0 && musB.isPlaying) musB.Stop();
@@ -106,56 +189,69 @@ namespace CityBlast
                 nextAmb = Time.unscaledTime + Random.Range(6f, 18f);
                 if (SoundOn && !quietTime)
                 {
-                    var n = new[] { "horn", "beep", "birds", "crane", "pigeon" }[Random.Range(0, 5)];
-                    if (clips.TryGetValue(n, out var c)) Play(c, Mathf.Pow(10f, Random.Range(-28f, -20f) / 20f), Random.Range(0.92f, 1.08f), Random.Range(-0.6f, 0.6f));
+                    var n = Random.Range(0, 2) == 0 ? "horn" : "birds";   // U-291: no beep, crane, pigeon
+                    AudioClip c; float g;
+                    if (Get(n, out c, out g)) Play(c, g * Mathf.Pow(10f, Random.Range(-28f, -20f) / 20f), Random.Range(0.92f, 1.08f), Random.Range(-0.6f, 0.6f));
                 }
             }
         }
 
+        // win / lose / oops / unlock / new / hard: not muffled by slow-mo; win, lose and oops duck the music
         public void Sting(string name)
         {
-            if (!SoundOn || !clips.TryGetValue(name, out var c)) return;
-            float v = name == "win" || name == "lose" ? 0.85f : name == "hard" ? 0.9f : 0.7f;
-            sfx.PlayOneShot(c, v);
-            if (name == "win" || name == "lose") Duck(2.2f);
+            AudioClip c; float g;
+            if (!SoundOn || !Get(name, out c, out g)) return;
+            sfx.PlayOneShot(c, g);
+            if (name == "win" || name == "lose" || name == "oops") Duck(2.2f);
         }
 
         public void TimberVoice()
         {
-            if (!SoundOn || Time.unscaledTime - lastVoice < 6f || !clips.TryGetValue("timber-call", out var c)) return;
-            lastVoice = Time.unscaledTime; voice.PlayOneShot(c, 0.6f);
+            AudioClip c; float g;
+            if (!SoundOn || Time.unscaledTime - lastVoice < 6f || !Get("voice", out c, out g)) return;
+            lastVoice = Time.unscaledTime; voice.PlayOneShot(c, g);
         }
 
-        public void Sfx(string name, float vol = 1f)
+        public void Sfx(string name, float vol = 1f) { Sfx(name, vol, 1f); }
+
+        public void Sfx(string name, float vol, float pitch)
         {
-            if (!SoundOn || !clips.TryGetValue("sx_" + name, out var c)) return;
-            Play(c, vol, 1f, 0f);
+            AudioClip c; float g;
+            if (!SoundOn || !Get(name, out c, out g)) return;
+            Play(c, vol * g, pitch, 0f);
+        }
+
+        static float PanOf(Vector3 at)
+        {
+            var cam = Camera.main; if (cam == null) return 0f;
+            var v = cam.WorldToViewportPoint(at); return v.z > 0 ? Mathf.Clamp(v.x * 2f - 1f, -1f, 1f) : 0f;
         }
 
         // a sound at a world point: panned by where it is on screen (web sndPan), pitch +-8 % unless jitter is off
         public void Sfx(string name, float vol, Vector3 at, bool jitter = true)
         {
-            if (!SoundOn || !clips.TryGetValue("sx_" + name, out var c)) return;
-            float pan = 0f;
-            var cam = Camera.main;
-            if (cam != null) { var v = cam.WorldToViewportPoint(at); if (v.z > 0) pan = Mathf.Clamp(v.x * 2f - 1f, -1f, 1f); }
-            Play(c, vol, jitter ? Random.Range(0.92f, 1.08f) : 1f, pan);
+            AudioClip c; float g;
+            if (!SoundOn || !Get(name, out c, out g)) return;
+            Play(c, vol * g, jitter ? Random.Range(0.92f, 1.08f) : 1f, PanOf(at));
         }
 
         // U-126: the booms of a fast volley. At most BOOMS of them sound at once (a new one takes over the oldest), so 20-30 TNT in a
-        // second neither clip nor push every other sound out of the pool.
+        // second neither clip nor push every other sound out of the pool. U-291: counted over the three boom clips together.
         const int BOOMS = 5;
-        public void Boom(Vector3 at, float vol, float pitch)
+        public void Boom(string name, Vector3 at, float vol, float pitch)
         {
-            AudioClip c;
-            if (!SoundOn || !clips.TryGetValue("sx_boom", out c)) return;
+            AudioClip c; float g;
+            if (!SoundOn || !Get(name, out c, out g)) return;
+            AudioClip b1, b2, b3;
+            clips.TryGetValue("boom_first", out b1); clips.TryGetValue("boom_follow", out b2); clips.TryGetValue("boom_stack", out b3);
             int n = 0, old = -1;
             for (int i = 0; i < NV; i++)
-                if (pool[i].isPlaying && pool[i].clip == c) { n++; if (old < 0 || poolT[i] < poolT[old]) old = i; }
+            {
+                var pc = pool[i].clip;
+                if (pool[i].isPlaying && pc != null && (pc == c || pc == b1 || pc == b2 || pc == b3)) { n++; if (old < 0 || poolT[i] < poolT[old]) old = i; }
+            }
             if (n >= BOOMS) pool[old].Stop();
-            float pan = 0f; var cam = Camera.main;
-            if (cam != null) { var v = cam.WorldToViewportPoint(at); if (v.z > 0) pan = Mathf.Clamp(v.x * 2f - 1f, -1f, 1f); }
-            Play(c, vol, pitch, pan);
+            Play(c, vol * g, pitch, PanOf(at));
         }
 
         // one voice from the pool: a free one, else the one that started longest ago
@@ -179,7 +275,8 @@ namespace CityBlast
         {
             { "concrete", new[] { 4f, 2f } }, { "glass", new[] { 3f, 2f } }, { "steel", new[] { 2f, 1f } }, { "crate", new[] { 3f, 2f } },
             { "concrete_crack", new[] { 3f, 2f } }, { "beam_snap", new[] { 2f, 1f } }, { "glass_shatter", new[] { 3f, 2f } }, { "steel_clang", new[] { 2f, 1f } },
-            { "pancake", new[] { 5f, 2f } }, { "gravel", new[] { 1f, 1f } }, { "all", new[] { 8f, 3f } }
+            { "pancake", new[] { 5f, 2f } }, { "gravel", new[] { 1f, 1f } }, { "all", new[] { 8f, 3f } },
+            { "wood_knock", new[] { 3f, 2f } }   // U-291: timber landing (OnLand), like a crate
         };
         readonly Dictionary<string, float[]> tok = new Dictionary<string, float[]>();   // [tokens, last time]
         public int limited;   // sounds the buckets dropped (web AUD.stats.impactLimited)

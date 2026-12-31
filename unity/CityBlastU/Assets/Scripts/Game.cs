@@ -436,7 +436,7 @@ namespace CityBlast
         {
             retAt = screen; retBad = true;
             if (Hud.I != null) Hud.I.RetShake();
-            if (miss) { AudioMan.I.Sfx("tap", 0.4f); UI.Toast("Tap the building"); }
+            if (miss) { AudioMan.I.Sfx("tap"); UI.Toast("Tap the building"); }
         }
 
         void EnterPlan()
@@ -540,7 +540,7 @@ namespace CityBlast
         {
             foreach (var d in Intros.All)
                 if (d.how == "moment" && d.mode == "swipe" && !Save.D.IntroDone(d.id)) Intros.MomentDone(d.id);
-            if (moment != null && momDef != null && momDef.mode == "swipe") { AudioMan.I.Sfx("tap", 0.5f); EndMoment(false); }
+            if (moment != null && momDef != null && momDef.mode == "swipe") { AudioMan.I.Sfx("tap"); EndMoment(false); }
         }
 
         void ShowMoment(IntroDef d)
@@ -548,7 +548,7 @@ namespace CityBlast
             momDef = d; momT = 0; momGlowB = false; tntPulseT = 1.6f;
             moment = Moment.Make(d.title, d.mode == "swipe");
             if (d.mode != "swipe") moment.above = TntTop;
-            AudioMan.I.Sfx("tap", 0.4f);
+            AudioMan.I.Sfx("tap");
         }
 
         void EndMoment(bool save)
@@ -685,7 +685,7 @@ namespace CityBlast
             if (Fx.I != null) Fx.I.PlaceRing(head != null ? head.world : w, blastR);
             Hud.I.SetTnt(stock); Hud.I.Tip(null);
             // U-109 (web glue place) + U-203: the 2nd TNT of one stack is a stack, the 3rd+ a stack3; two TNT on two spots are two
-            AudioMan.I.Sfx("place"); Services.Haptics.Play(sn >= 3 ? "place_stack3" : sn == 2 ? "place_stack" : "place_tnt");
+            AudioMan.I.Sfx(sn >= 2 ? "place_stack" : "place"); Services.Haptics.Play(sn >= 3 ? "place_stack3" : sn == 2 ? "place_stack" : "place_tnt");
             Hud.I.ShowBlast(true, true);
             return true;
         }
@@ -897,7 +897,7 @@ namespace CityBlast
             Hud.I.Meter(pct, true); Hud.I.Coins(Save.D.coins, true);
             rig.collapseMode = true;
             // 3-2-1 (150 ms apart) with the fuse sparkling; U-61a: the digit shows (web startCountdown: cd.textContent = 3 - i)
-            for (int i = 0; i < 3; i++) { Hud.I.CountDigit(3 - i); AudioMan.I.Sfx(i == 2 ? "tickHi" : "tick"); foreach (var c in wv) if (Shown(c)) Fx.I.Fuse(FuseAt(c)); yield return new WaitForSecondsRealtime(0.15f); }
+            for (int i = 0; i < 3; i++) { Hud.I.CountDigit(3 - i); AudioMan.I.Sfx("tick", 1f, i == 2 ? 1f : 0.667f); foreach (var c in wv) if (Shown(c)) Fx.I.Fuse(FuseAt(c)); yield return new WaitForSecondsRealtime(0.15f); }
             HideToast();   // U-189: nor one that came up during the count
             Hud.I.CountDigit(0);   // timing kept as before (the web adds a 50 ms gap here; not ported, bench timing unchanged)
             waveStart.Clear(); foreach (var m in sim.blocks) if (m.rb != null && !m.anchor) waveStart[m] = m.P;
@@ -966,8 +966,11 @@ namespace CityBlast
                 }
                 if (first) Hud.I.Flash(0.35f); else AudioMan.I.Duck(1.5f);
                 if (last) Hud.I.Flash(0.25f);
-                if (!big) AudioMan.I.Sfx("boom", Mathf.Min(1f, (first ? 1f : 0.7f) * kr), at, false);
-                else AudioMan.I.Boom(at, first || last ? 1f : Mathf.Min(1f, 0.55f * kr), last ? 0.94f : 1f + Mathf.Min(0.2f, 0.015f * k));   // the run climbs a little, the last one is deep
+                // U-291: a stack -> boom_stack, the 1st (and a long volley's last) -> boom_first, the rest -> boom_follow; each file
+                // is levelled, so only a long volley's density (0.55 kr) is left as a volume
+                string bn = stack ? "boom_stack" : first || last ? "boom_first" : "boom_follow";
+                if (!big) AudioMan.I.Sfx(bn, 1f, at, false);
+                else AudioMan.I.Boom(bn, at, first || last ? 1f : Mathf.Min(1f, 0.55f * kr), last ? 0.94f : 1f + Mathf.Min(0.2f, 0.015f * k));   // the run climbs a little, the last one is deep
                 k++;
             },
             () => sim.Later(0.5f, () => { if (phase == Phase.Boom) { phase = Phase.Settle; stableT = 0; } }));
@@ -1013,18 +1016,18 @@ namespace CityBlast
         void CheckPass()
         {
             if (Volleying && Volley.plan != '0') return;   // U-126: no slow-mo before the last TNT
-            if (!passCrossed && pct >= L.target) { passCrossed = true; Hud.I.Flash(0.12f); slowPassLeft = 0.5f; Services.Haptics.Play("pass_cross"); passT = Time.unscaledTime; }
+            if (!passCrossed && pct >= L.target) { passCrossed = true; Hud.I.Flash(0.12f); slowPassLeft = 0.5f; Services.Haptics.Play("pass_cross"); passT = Time.unscaledTime; AudioMan.I.Sfx("pass"); AudioMan.I.Sfx("chime"); }   // U-291: pass + chime A, together <= -16
             if (passCrossed && !stamped && pct >= L.target && Time.unscaledTime - passT > 0.5f) { stamped = true; ffT = Time.unscaledTime + 0.5f; }
         }
 
-        // U-107: web blast() opt.cause "fuel": smaller, red with black smoke, its own soft sound, light rumble, no freeze, no
-        // screen flash. Unity has no "fuel_cookoff" sound yet: a quiet boom stands in (NEEDS_REVIEW in notes-claude.md).
+        // U-107: web blast() opt.cause "fuel": smaller, red with black smoke, light rumble, no freeze, no screen flash.
+        // U-291: the red barrel has the stack boom (levels.csv boom_stack "Nổ bom chồng, thùng đỏ").
         void OnFuel(Vector3 o, float R)
         {
             if (debris != null) debris.Spall(sim, o, R);
             if (Fx.I != null) Fx.I.Blast(o, R * 0.55f, 1, C.Hex("#3A3433"), 0.6f);
             if (rig != null) rig.SmallBoom(0.22f);
-            if (AudioMan.I != null) AudioMan.I.Sfx("boom", 0.45f, o, true);
+            if (AudioMan.I != null) AudioMan.I.Sfx("boom_stack", 1f, o, true);
             Services.Haptics.Play("fuel_cookoff");   // U-109: web snd("fuel_cookoff") -> fuel_cookoff
         }
 
@@ -1048,14 +1051,15 @@ namespace CityBlast
             var A = AudioMan.I; if (A == null || b.prop) return;
             var at = b.P;
             BreakHaptic(b, cause);
-            if (cause == "crush") { if (A.Take("pancake")) A.Sfx("thud", 0.5f, at); else A.limited++; return; }
-            if (b.def.glass) { A.MatSfx("glass_shatter", "glass", 0.45f, at); return; }
+            if (cause == "crush") { if (A.Take("pancake")) A.Sfx("pancake", 1f, at); else A.limited++; return; }
+            if (b.def.glass) { A.MatSfx("glass_shatter", "glass", 1f, at); return; }
             string s = SndOf(b.def);
-            if (s == "wood") A.MatSfx("beam_snap", "snap", 0.45f, at);
-            else if (s == "metal") A.MatSfx("steel_clang", "clang", 0.5f, at);
-            else if (s == "grit") { A.MatSfx("concrete_crack", "crack", 0.45f, at); if (A.Take("gravel")) A.Sfx("gravel", 0.4f, at); }
-            else if (s == "thud" && IsBeam(b)) { if (A.Take("concrete") && A.Take("all")) A.Sfx("thud", 0.6f, at); else A.limited++; }
-            else A.MatSfx(s == null && IsBeam(b) ? "beam_snap" : "concrete_crack", s == null && IsBeam(b) ? "snap" : "crack", 0.45f, at);
+            // U-291: brick -> brick (a pier, taller than wide: brick_break) + rubble; concrete -> concrete; timber -> wood
+            if (s == "wood") A.MatSfx("beam_snap", "wood", 1f, at);
+            else if (s == "metal") A.MatSfx("steel_clang", "steel", 1f, at);
+            else if (s == "grit") { A.MatSfx("concrete_crack", IsPier(b) ? "brick_break" : "brick", 1f, at); if (A.Take("gravel")) A.Sfx("rubble", 1f, at); }
+            else if (s == "thud" && IsBeam(b)) { if (A.Take("concrete") && A.Take("all")) A.Sfx("concrete", 1f, at); else A.limited++; }
+            else A.MatSfx(s == null && IsBeam(b) ? "beam_snap" : "concrete_crack", s == null && IsBeam(b) ? "wood" : "concrete", 1f, at);
         }
 
         // U-109 (web glue snd / mat / pancake, only while it comes down): the break sound's haptic (beam_snap -> mat_wood,
@@ -1071,6 +1075,13 @@ namespace CityBlast
             else if (s == "metal") Services.Haptics.Play("mat_steel");
             else if (s == "thud" && IsBeam(b)) { }
             else Services.Haptics.Play("mat_brick");
+        }
+
+        // U-291: a brick pier / column (taller than wide, or a column key): its own snap sound
+        static bool IsPier(Member b)
+        {
+            var k = b.def.key;
+            return k == "colm" || (k != null && k.Contains("pier")) || b.half.y > Mathf.Max(b.half.x, b.half.z);
         }
 
         // web isBeam: a slab / truss / steel key, or a member thinner in y than in x and z
@@ -1109,11 +1120,12 @@ namespace CityBlast
         {
             Fx.I.Landing(b.P);
             if (debris != null) debris.Knock(b, SndOf(b.def));   // U-78
+            if (!b.prop && AudioMan.I != null && SndOf(b.def) == "wood") AudioMan.I.MatSfx("wood_knock", "wood_knock", 1f, b.P);   // U-291
             // debris coins: visual only (the wallet changes by the level reward), at most 12 per attempt, one per 250 ms
             if (coinsShown < 12 && Time.unscaledTime - lastCoinT > 0.25f && !b.keep)
             {
                 coinsShown++; lastCoinT = Time.unscaledTime;
-                Hud.I.FlyCoin(ScreenOf(b.P), Hud.I.CoinPill, () => { AudioMan.I.Sfx("coin", 0.5f); Hud.I.CoinBump(); Services.Haptics.Play("coin_tick"); });
+                Hud.I.FlyCoin(ScreenOf(b.P), Hud.I.CoinPill, () => { AudioMan.I.Sfx("coin"); Hud.I.CoinBump(); Services.Haptics.Play("coin_tick"); });
             }
         }
 
@@ -1157,7 +1169,7 @@ namespace CityBlast
             planLive = true; planLiveT0 = sim.gameT; planTgtT = -1f;   // U-186: keep scoring all through Plan
             wave++; phase = Phase.Plan; rig.collapseMode = false;
             Fx.I.SettleCloud(new Vector3(L.padX, 0, L.padZ), 4f);
-            AudioMan.I.Sfx("dust", 0.6f); Services.Haptics.Play("wave_ready");   // U-109: web hg("play", "wave_ready")
+            AudioMan.I.Sfx("dust"); Services.Haptics.Play("wave_ready");   // U-109: web hg("play", "wave_ready")
             Hud.I.ShowBlast(true, charges.Exists(c => !c.fired));
             // U-92 (web inStepDue): a TNT blast that was not enough, TNT left -> "Blast again!" (its pill replaces the toast)
             stepDef = charges.Exists(c => c.fired) && (stock > 0 || charges.Exists(c => !c.fired)) ? Intros.MomentDue(levelIdx + 1, L.hard || L.boss, "wave") : null;
@@ -1627,7 +1639,7 @@ namespace CityBlast
                     {   // the first block: the feel of the old single hit (caption, sound, shake, chips)
                         contact = true; sim.Loosen(pos, 7.5f, 0.55f); sim.WakeTarget(); lastBlastT = sim.gameT;
                         hitStop = 0.08f; slowPassLeft = Mathf.Max(slowPassLeft, 0.32f);
-                        Hud.I.Caption(clang ? "CLANG!" : "SMASH!"); AudioMan.I.Sfx(clang ? "clang" : "boom", 0.8f); rig.Boom(0.8f, 1);
+                        Hud.I.Caption(clang ? "CLANG!" : "SMASH!"); AudioMan.I.Sfx("ball"); rig.Boom(0.8f, 1);
                         Services.Haptics.Play(clang ? "ball_impact_steel" : "ball_impact");   // U-109
                         if (Fx.I != null) { Fx.I.Chips(pos, C.Hex("#E8CFA6"), 1.6f); Fx.I.SettleCloud(pos, 2.5f); }
                         chipT = 0f;
@@ -1699,7 +1711,7 @@ namespace CityBlast
             else if (SkyHardBurst == 1) sim.Blast(top - Vector3.up * depth);
             sim.Loosen(top, 7f, 0.55f); sim.Drive(top + Vector3.up, Vector3.down, 11000f, 7f);
             Fx.I.Blast(top, 4.4f, 1, C.Hex("#E8CFA6")); rig.Boom(1f, 1); Hud.I.Flash(0.35f);
-            Hud.I.Caption("STRIKE!"); AudioMan.I.Sfx("boom"); Services.Haptics.Play("sky_impact");   // U-109
+            Hud.I.Caption("STRIKE!"); AudioMan.I.Sfx("sky"); Services.Haptics.Play("sky_impact");   // U-109
             sim.WakeTarget(); lastBlastT = sim.gameT;
             stableT = 0; dudChecked = true; swinging = false;
         }
@@ -1784,7 +1796,7 @@ namespace CityBlast
         }
 
         // U-122: a tap that did nothing is still answered: the dull tap sound and the light "invalid" tick
-        void DullTap() { AudioMan.I.Sfx("tap", 0.4f); Services.Haptics.Play("invalid"); }
+        void DullTap() { AudioMan.I.Sfx("tap"); Services.Haptics.Play("invalid"); }
 
         // U-94a: the second tap on empty ground within 4 s says what to do. Not in a lesson (it has its own words), not with no TNT
         // left, not for a double tap (that one resets the view).
@@ -1798,7 +1810,7 @@ namespace CityBlast
             float now = Time.unscaledTime;
             if (missN == 0 || now - missT > 4f) { missN = 1; missT = now; return; }
             missN = 0;
-            if (!onBuilding) AudioMan.I.Sfx("tap", 0.4f);
+            if (!onBuilding) AudioMan.I.Sfx("tap");
             UI.Toast("Tap the building");
         }
 
