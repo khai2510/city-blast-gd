@@ -19,7 +19,7 @@ namespace CityBlast
     {
         public static Screens I;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { I = null; shopEdgeFadeTopSpr = null; shopEdgeFadeBotSpr = null; homeDotSpr = null; }
+        static void ResetStatics() { I = null; homeDotSpr = null; }
 
         RectTransform home, map, settings, shop, iapModal, offerModal, dailyModal, chestModal, shopCoinPill, mapSoonRt;
         Coroutine soonBumpCo;
