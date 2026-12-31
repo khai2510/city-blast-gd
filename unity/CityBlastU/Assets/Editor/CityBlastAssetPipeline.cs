@@ -70,6 +70,7 @@ namespace CityBlast.EditorTools
 
         static bool Is2xHdChrome(string fileNameNoExt, int w)
         {
+            if (fileNameNoExt.StartsWith("ui-k-") && fileNameNoExt != "ui-k-well-rays") return true;
             if (fileNameNoExt == "ui-panel-clean" || fileNameNoExt == "ui-panel-lose-b" || fileNameNoExt == "ui-card-shop" || fileNameNoExt == "ui-card-shop-gold" || fileNameNoExt == "ui-dock-gameplay")
                 return w >= 512;
             if (fileNameNoExt == "ui-sq-blue") return w >= 320;
@@ -95,6 +96,24 @@ namespace CityBlast.EditorTools
         // Exact 9-slice borders in source texture pixels: Vector4(left, bottom, right, top)
         public static Vector4 GetSpriteBorder(string fileNameNoExt, int w, int h)
         {
+            // U-274 K0 Card Kit (2x HD, PPU 200)
+            if (fileNameNoExt == "ui-k-card-blue") return new Vector4(68, 108, 68, 68);
+            if (fileNameNoExt == "ui-k-header-blue" || fileNameNoExt == "ui-k-header-red") return new Vector4(64, 72, 64, 60);
+            if (fileNameNoExt == "ui-k-well-cream") return new Vector4(62, 62, 62, 62);
+            if (fileNameNoExt == "ui-k-well-mask") return new Vector4(54, 54, 54, 54);
+            if (fileNameNoExt == "ui-k-btn-green" || fileNameNoExt == "ui-k-btn-blue") return new Vector4(68, 76, 68, 64);
+            if (fileNameNoExt == "ui-k-offer-frame") return new Vector4(68, 76, 68, 68);
+            if (fileNameNoExt == "ui-k-offer-bar") return new Vector4(56, 56, 56, 16);
+            if (fileNameNoExt == "ui-k-offer-tile") return new Vector4(40, 40, 40, 40);
+            if (fileNameNoExt == "ui-k-chest-frame") return new Vector4(68, 76, 68, 68);
+            if (fileNameNoExt == "ui-k-bar-track" || fileNameNoExt == "ui-k-bar-green" || fileNameNoExt == "ui-k-coin-pill"
+                || fileNameNoExt == "ui-k-badge-navy" || fileNameNoExt == "ui-k-badge-green")
+            {
+                float cap = Mathf.Min(Mathf.Round(h * 0.5f), Mathf.Floor(w * 0.45f));
+                return new Vector4(cap, 0, cap, 0);
+            }
+            if (fileNameNoExt == "ui-k-btn-x" || fileNameNoExt == "ui-k-well-rays") return Vector4.zero;
+
             if (fileNameNoExt == "panel" || fileNameNoExt.StartsWith("panel-"))
                 return new Vector4(72, 72, 72, 72);
 
