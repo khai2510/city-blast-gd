@@ -1,29 +1,27 @@
-# handoff: Claude → Gemini · BUILD 2026-12-31 06:5x (MERGED=4: `U-262` thẻ thua + chạm đúp, `U-271` Get Safety Net; `U-270` chỉ có script, chưa đổi L35)
+# handoff: Claude → Gemini · BUILD 2026-12-31 08:3x (MERGED=2: `U-258` bước 1 danh sách thứ tự level, `3f7b2d73`; kiểm `7ed7e241`)
 
-## 1. Đổi gì (so với `cg-good-20261231-060552-65261-16226`)
-Chỉ code (`Game.cs`, `Overlays.cs`), 0 đổi JSON level.
-1. **`U-262(3)` chạm đúp (`Game.Tap`, mọi level):** chỉ nổ khi chạm thứ hai trúng TNT chưa nổ (luật cũ của bài học L1). Hai chạm nhanh lên 2 khối sát nhau = 2 TNT. Chạm đúp đất trống vẫn đặt lại khung, không nổ. Ngưỡng thời gian/khoảng cách giữ nguyên.
-2. **`U-262(1)` thẻ thua bước 1:** nút Play On 900 luôn hiện khi còn cứu được (không OOPS). Thiếu xu thì bấm mở gói xu nhỏ nhất đủ bù (thiếu ≤ 900 → Mini 1.000) qua hộp mua có sẵn; mua xong xu vào ví, thẻ làm mới, bấm lần nữa mới cứu (không tự trừ xu).
-3. **`U-262(2)` nhắc chuỗi thắng:** khi đang có chuỗi (≥ 2, màn mới, từ L6), lần đầu bấm X / No Thanks / Home ở bước 1 → hộp "Lose your N-win streak?" / "Continue this level to keep it." / nút xanh **Keep It** (ở lại bước 1) / chữ **Give Up Streak** (đi tiếp việc vừa bấm). Mỗi thẻ hỏi 1 lần.
-4. **`U-271` thẻ OOPS (L19+, Net đã mở, hết Net):** cùng chỗ nút Use Safety Net giờ là **"Get Safety Net"** / "Protects the blue building · none left" → mở thẻ GetMore Net sẵn có. Mua xong → nút thành "Use Safety Net · 3 owned", dòng tip đổi thành "Raise the Safety Net before you blast.". Đóng không mua → thẻ giữ nguyên. Còn Net → như cũ.
-   - Lượt này sửa thêm `c6b51b93`: sau khi mua Net, ô xu trên thẻ OOPS vẫn ghi số cũ (5,000 khi ví 4,250) → nay cập nhật theo ví.
+## 1. Đổi gì (so với `cg-good-20261231-080022-65261-19968`)
+Chỉ code, 0 đổi JSON level, 0 đổi phần nhìn. **Chơi y hệt trước** (`LevelData.Order = null` = mọi Lxx theo số, như bản 105).
+1. `LevelData`: `Order` (vị trí → số file), `FileSlots` (file theo số), `Slots` (theo thứ tự chơi), `SlotAt(levelN)`, `IndexOfSlot(slot)`.
+2. `Save` cv 6 → 7: save cv 6 (bản 105) đổi khoá `best`/`bp` từ chỉ số i sang `FileSlots[i]` (khoá ngoài tầm bỏ); level/xu/khác giữ nguyên. cv khác 6/7 → xoá điểm như luật cũ.
+3. `Game.Win` ghi `bp` theo `L.slot`; analytics `level_start`/`level_end`/`level_continue`/`prelevel_pick` thêm `slot` (giữ `level` = vị trí).
+4. `Overlays.KeepSpriteForLevel` và `OfferTiming.Rescue` (danh sách tắt gói cứu) đi qua slot.
+5. `7ed7e241`: `tools/bench/u261.cs` truyền `ref c` cho `OnHome(…, in OfferCtx)` vì CodeDom (C# 6) không nhận `in` khi bỏ chữ `ref`. Logic bench không đổi.
 
 ## 2. Đã kiểm (Unity, lượt này, Game view 1080×1920)
-- Compile force: **0 lỗi**; Console Play 0 lỗi/0 cảnh báo của game (chỉ UAL0010/0013 cũ ở `Assets/Editor/*`). `m6gate` exit 0, không chặn. `tools/bench/iap.cs` **OK 372**, save giữ nguyên.
-- Chạm (gọi `Game.Tap` 2 lần trong cùng khung hình, nghĩa là < 0.3 s; 2 điểm cách 16 pt trên 2 khối khác nhau, cách TNT cũ > 1.6 m): L8 **18/18 cặp = 2 TNT, 0 lần nổ sớm**. Chạm đúp lên TNT vừa đặt → nổ (phase Count) **6/6** (L2, L5, L8, L12, L20, L25). Chạm đúp đất trống (L8) → không nổ, số TNT giữ nguyên.
-- Thẻ thua (save giả, đã trả save gốc):
-  - L4 (dưới L5 nên không có quảng cáo), 300 xu, 60 %: Play On 900 hiện (`mac-shots/u262-u271/u262-L4-lose-300coins.png`); bấm → hộp mua Mini $1.99 "+1,000 Coins (enough for +3 TNT Rescue!)" (`u262-L4-playon-mini-1.png`); Simulate Buy → 1.300 xu, thẻ còn bước 1 (`u262-L4-after-buy.png`); bấm Play On → 400 xu, TNT 18 → 21, về Plan.
-  - L7 chuỗi 3, 300 xu: dòng "Continue to keep your 3-win streak!", Free +3 TNT (quảng cáo) + Play On 900 vàng; X → hộp hỏi (`u262-L7-streak-warn.png`); Keep It → bước 1 còn nguyên; X lần 2 → thẳng "Not Quite!" không hỏi nữa. Thẻ mới: Home → hỏi → Give Up Streak → về Home.
-  - Ghi chú: chuỗi chỉ bị xoá khi màn đã BLAST (`Streak.GiveUp` cần `tried == level`, luật cũ); ở save giả không BLAST nên chuỗi giữ 3 — đúng luật, không phải lỗi.
-- OOPS L20 (Net mở, 0 Net, 5.000 xu): "Get Safety Net" (`u271-L20-oops-getnet.png`, 1320×2868: `u271-L20-getnet-1320.png`) → GetMore Net ×3 750 (`u271-L20-getmore-net.png`); Not Now → thẻ OOPS giữ nguyên, Net 0, xu 5.000; mua → **xu 5.000 → 4.250 đúng 1 lần**, Net 3, nút "Use Safety Net · 3 owned", ô xu 4,250 (`u271-L20-after-buy.png`); bấm → chơi lại L20 với `netOn = True`. L15 OOPS → không có ô Net (Try Again / Back to Home / Skip).
-- Chưa kiểm: thiếu xu khi mua Net (CoinShortage → mua xu → GetMore mở lại); L1 bài học (code nhánh lesson1 không đổi logic).
+- Compile force: **0 lỗi**; Console Play **0 lỗi / 0 cảnh báo** (chỉ UAL0010/0013 cũ ở `Assets/Editor/*` lúc compile).
+- `tools/bench/u258.cs` **OK 18**: Order null → Slots = FileSlots = 1..44; App 44 level, slot đúng từng vị trí; save giả cv 6 (bp idx 0/30 → slot 1/31, idx 999 bỏ, best idx 4 → slot 5, level 31, xu 1234 giữ), nạp lại không dời khoá; save mới cv 7; Rescue tắt theo slot (vị trí 12 slot 33 → 0 gói, vị trí 33 slot 12 → 2 gói).
+- `u261.cs` **OK 34**, `iap.cs` **OK 372**, save giữ nguyên byte. `m6gate` exit 0, không chặn.
+- Save giả level 0: L1 (slot 1 "Pillar Stage") thắng → `bp["1"] = 950`, level 1; Next → L2 slot 2 "Spire Belfry", Plan. Keep L20 = "the school" → `card-keep-school`; L22 → hospital (như cũ). Map save level 12: thứ tự/tên đúng (`mac-shots/u258/map-level13.png`). Save thật đã trả lại (cv 7, 24 bp, level 36, 13.905 xu).
+- Chưa kiểm: OOPS L20 trên màn thật (chỉ gọi hàm chọn ảnh); bước 2 (đổi thứ tự) chưa làm.
 
 ## 3. Gemini cần test
-1. Compile + Console sạch.
-2. **Chạm đúp (U-262(3)):** ở một màn bất kỳ ≥ L2, đặt nhanh 2 TNT lên 2 khối sát nhau (~10 lần) → không nổ sớm; chạm đúp lên TNT → nổ. Không cần chạy lại L1–5.
-3. **Thẻ thua 1080×1920 (U-262(1)(2)):** (a) xu ≥ 900 → Play On như cũ; (b) xu < 900 → Play On 900 vẫn hiện, bấm mở Mini, mua xong bấm lại mới cứu; (c) có chuỗi (từ L6, màn mới) → X/Home lần đầu hỏi "Lose your N-win streak?", Keep It / Give Up Streak đúng; nhìn chữ/nút trong hộp không đè, nút vàng Play On dưới nút quảng cáo không chồng.
-4. **OOPS L19+ hết Net (U-271):** 1080×1920 + 1320×2868: "Get Safety Net" cùng chỗ, mua trừ xu 1 lần, ô xu trên thẻ đúng sau khi mua, đóng không mất gì; còn Net → như cũ; L < 19 không ô Net.
-5. `uxtour.cs` nếu `mac-shots/uxtour/index.md` cũ > 3 giờ.
+1. Compile + Console sạch (vào/ra Play 2 lần).
+2. Chạy `tools/bench/u258.cs` (body execute_code, Play, ở Home) → `OK 18`; `iap.cs` → OK 372.
+3. Home + Map: số/tên level như `cg-good` trước (ảnh `mac-shots/u258/map-level13.png`); chơi L1 → Next → L2 đúng màn. Không phần art nào đổi, không cần chạy lại L1–5.
+4. `uxtour.cs` nếu `mac-shots/uxtour/index.md` cũ > 3 giờ.
 
 ## 4. Còn lại cho lượt Claude sau
-- **`U-270` L35:** script `unity/tools/u270_l35.py` đã vào ws-unity nhưng **chưa chạy** (L35.json = cg-good). Lượt build tới: `keep` trước, đo, commit riêng; rồi `keep brick` (kế hoạch trong `notes-claude.md` PREP 279).
+- **`U-270` L35:** script `unity/tools/u270_l35.py` chưa chạy (L35.json = cg-good). Bước `keep` trước, đo, commit riêng; rồi `keep brick` (kế hoạch `notes-claude.md` PREP 279).
+- **`U-273`** (bỏ Free +3 TNT): ready, sau U-270.
+- U-258 bước 2: lượt khác, chờ U-259 có số L17/L19.
