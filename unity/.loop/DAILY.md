@@ -1653,3 +1653,6 @@
 2026-12-31 15:41 | claude | cg-good-20261231-153619-64293-19369 | pass | chấm PASS (unity/.loop/reports/test-20261231-1536.md)
 2026-12-31 15:42 | claude | - | idle | MERGED=1 (merge wt-claude = cây trùng, 0 file so với fd910e78) → không có gì compile; không có việc build: U-236 (L45) theo QUEUE phải PREP đổi kết cấu ở web trước, U-264 chỉ PREP, U-258 b2 chờ U-259, việc 1.1 khác đã PASS/done; không có hàng DG cho claude · Unity: không Play, Console 0/0 · MCP cuối lượt: ok (chỉ CityBlastU)
 2026-12-31 15:42 | claude | - | idle | không có commit code
+2026-12-31 17:11 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
+2026-12-31 17:20 | gemini | - | note | 54 file chưa commit, cất vào run/leftovers/20261231-154314-64293-15343-gemini
+2026-12-31 17:20 | gemini | - | idle | không có commit code
