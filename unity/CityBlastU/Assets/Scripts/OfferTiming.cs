@@ -2,7 +2,8 @@
 // what comes back and saves OfferState. What a pack costs and gives stays in Economy.cs (Iap). Wiring: unity/docs/offers-wiring.md.
 // Ceilings: nothing is offered in L1-8, one card at most opens by itself per arrival on Home, one timed offer lives at a time,
 // no pack opens by itself on the way out of a lost level, and nothing is offered (no clock starts) while the store can't sell.
-// U-261: player groups N1-N7 and their ceilings (run/plan-3010/monet/report.md §3): see PackPopOk, Rescue, FreeRescue, OnSession.
+// U-261: player groups N1-N7 and their ceilings (run/plan-3010/monet/report.md §3): see PackPopOk, Rescue, OnSession.
+// U-273: no free rescue any more (N1 dropped); a first near loss shows Play On 900 like every later one.
 using System;
 
 namespace CityBlast
@@ -26,7 +27,6 @@ namespace CityBlast
         public const int BigPayerGapSec = Economy.BigPayerGapSec;
         public const int BackAfterDays = Economy.BackAfterDays, BackEveryDays = Economy.BackEveryDays;
         public const float NearLossPct = Economy.NearLossPct;
-        public const int FreeRescueFromLevel = Economy.FreeRescueFromLevel;
         public const int LosePacksPerSession = Economy.LosePacksPerSession, LosePacksPerDay = Economy.LosePacksPerDay;
         public static readonly int[] RescueOffLevels = Economy.RescuePackOffLevels;
         // each one once in a player's life, in this order; the next waits until the one before is bought or has ended
@@ -56,7 +56,7 @@ namespace CityBlast
         public int firstDay, lastSeenDay;          // GameClock.Day of the first session / last session or Home arrival
         public int popSess, popDay, popsToday;     // packs that opened by themselves: session of the last one, count on popDay
         public int backDay, noSellSess;            // N7: day of the last return gift; the session it came in sells nothing
-        public bool freeRescueUsed;                // N1: the one free rescue has been offered
+        public bool freeRescueUsed;                // U-261 N1, gone in U-273 (no free rescue): kept so old saves still read, not used
         public int loseLv, nearN;                  // N3: level of the last loss, near losses in a row on it
         public int losePackSess, losePackSessN, losePackDay, losePackDayN;   // Lose card packs shown per session / day
     }
@@ -204,7 +204,7 @@ namespace CityBlast
             return s.loseLv == level && s.nearN >= 2 ? new[] { p[1], p[0] } : new[] { p[0], p[1] };
         }
 
-        // U-261 N3: every loss, before Rescue / FreeRescue: near losses in a row on one level
+        // U-261 N3: every loss, before Rescue: near losses in a row on one level
         public static void NoteLoss(ref OfferState s, int level, float pct, bool oops)
         {
             if (s.loseLv != level) { s.loseLv = level; s.nearN = 0; }
@@ -213,14 +213,6 @@ namespace CityBlast
 
         // U-261: a win ends the row of near losses on that level
         public static void NoteWin(ref OfferState s, int level) { if (s.loseLv == level) { s.loseLv = 0; s.nearN = 0; } }
-
-        // U-261 N1: one free rescue in a player's life, at the first near loss from FreeRescueFromLevel. Spent when offered.
-        public static bool FreeRescue(ref OfferState s, int level, float pct, bool oops, bool canRescue)
-        {
-            if (s.freeRescueUsed || oops || !canRescue || level < OfferConfig.FreeRescueFromLevel || pct < OfferConfig.NearLossPct) return false;
-            s.freeRescueUsed = true;
-            return true;
-        }
 
         // U-261 N7: once per app start (App.Start, after GameClock.Read). true = away BackAfterDays+ days: give the return gift;
         // this session then sells nothing by itself. beaten = Save.D.level (no gift before the first level is beaten).

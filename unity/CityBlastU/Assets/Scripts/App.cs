@@ -212,15 +212,26 @@ namespace CityBlast
             game.Begin(idx, L, rig, retry, cards.Count > 0);
             if (cards.Count > 0)
             {
-                bool unlocked = false;
+                bool unlocked = false, tnt3Now = false;
                 yield return null;   // the build frame is long: the 0.6 s starts when the building is on screen
                 yield return new WaitForSecondsRealtime(0.6f);
                 foreach (var d in cards)
                 {
-                    if (d.how == "unlock") { yield return Overlays.UnlockCard(Boosters.Get(d.id)); unlocked = true; }
+                    if (d.how == "unlock")
+                    {
+                        var bd = Boosters.Get(d.id);
+                        yield return Overlays.UnlockCard(bd);
+                        if (bd == Boosters.Tnt3) tnt3Now = true; else unlocked = true;   // U-263: no HUD chip to point at
+                    }
                     else { yield return Overlays.NewCard(d.title, d.line); var m = Save.D.Intro(d.id); m.c = 1; if (d.mode == "noForce") m.f = 1; Save.Write(); }
                 }
                 if (game != null) game.IntroDone(unlocked);
+                // U-263: the claim is the forced first use: 2 given, 1 used on this level at once (+3 TNT now), 1 left
+                if (tnt3Now && game != null)
+                {
+                    game.PrePaid(new List<string> { Boosters.Tnt3.key });
+                    var mt = Save.D.Intro(Boosters.Tnt3.key); mt.f = 1; Save.Write();
+                }
             }
             if (picks != null && picks.Count > 0) game.PrePaid(picks);
             if (armNet && game != null) game.ArmNet();   // U-135: OOPS "Use Safety Net" toggle arms Net, deducted on BLAST
