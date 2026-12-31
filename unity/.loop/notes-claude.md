@@ -4003,3 +4003,11 @@
   7. Mù TESTER.md 10 lượt 3 vai (moi 4, thuong 3, gioi 3): Nghỉ 8–9/10. Ghi số lượt người chơi dồn ≥ 3 quả vào một trụ tháp (web: tháp đứng). < 8/10 → nhà trong `pierTnt 1 + brittle 1` hoặc `gn 2` (phiếu §9), không bớt bom; > 9/10 → giữ (màn Nghỉ kết lô, §8).
   8. Phiếu U49 mục Unity có số; QUEUE U-236; ảnh `mac-shots/u236-49/`; dòng `metrics/runs.csv`.
 - Máy ảo (PREP 304): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (305): không có việc code mới; L47k sẵn sàng build
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20270101-004652-6750-23047` (L46 PASS, `test-20270101-0050`: mù 10/10, 0 OOPS, dư trung vị 18 TNT — trên dải Nghỉ 8–9/10, Gemini gợi ý 18–20 TNT: chỉ ghi để Lead quyết, KHÔNG bớt bom). Gộp tag đó vào wt (sạch, `13bdb2b1`).
+- Lượt build kế của Claude = **L47 = L47k** theo đúng 7 bước PREP 303 (`levels.js` vẫn `module.exports[47] = U47k`; `/tmp/u236-47k/exp/L47.json` + `game-47k.html` / `game-47n.html` còn). Sau đó L48 (PREP 301/303), L49 (PREP 304); `/tmp/u236-48/exp/L48.json`, `/tmp/u236-49/exp/L49.json` còn.
+- Lượt build L46 PASS → lượt build L47 sửa dòng QUEUE U-236 ("L46 PASS 00:50, mù 10/10 dư 18") — PREP không ghi QUEUE để khỏi xung đột.
+- Việc khác đã soát, không chuẩn bị được ở PREP: U-197 (Lead: "đo lại trước ở bản hiện tại" → cần Unity; PLAN-1.1 đã bỏ phần L18: "L18 bỏ nhãn Khó, không làm lại kết cấu" → U-197 chỉ còn L24/L19/L15); U-258 bước 2 chờ U-259 (Gemini, chưa làm) — không commit `Order` sớm vì relay gộp wt vào ws-unity ở lượt build.
+- Ghi cho Lead: PLAN-1.1 "47←48, 48←49, 49←47" → khi U-258 bước 2 bật, file L47 (Thường, phiếu ghi "trước L48 Khó") chơi ở vị trí 49, file L48 (Khó) ở vị trí 47; phiếu U47/U48/U49 viết theo số file. Không đổi gì, chỉ ghi.
+- Máy ảo (PREP 305): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
