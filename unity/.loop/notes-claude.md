@@ -3635,3 +3635,23 @@
   4. Rủi ro: nếu tập file bản 105 khác tập file bây giờ ở giữa dãy (không phải chỉ thêm cuối) thì ánh xạ chỉ số → slot lệch. Hiện L01–L44 liền nhau, 105 có L01–L36+ → không lệch.
 - Ghi cho U-261: L32/L36 đã PASS (0450) → có thể bỏ khỏi `RescuePackOffLevels` (việc U-261, chưa đổi ở đây).
 - Máy ảo (PREP 280, bản 105, vòng 2): L38 Hard moi WIN 97 % ngay đợt 1, chỉ 7/26 TNT (3 chân tháp đen + 2+2 hai tháp nhỏ; tháp đen đổ đè đường sau-phải) → khớp U-260 "quá dễ"; L39 thuong WIN 99 % đợt 2 dư 8/26 (đợt 1 31 %: 5 toà trước). Đã trả máy.
+
+## 2026-12-31 PREP (281): U-273 bỏ cứu miễn phí + U-263 booster trước màn +3 TNT (code, chưa compile)
+- STATE (ws-unity): `commit_awaiting_verdict: ffe8be84` (U-270 L35 chờ Gemini chấm) → KHÔNG gộp ws-unity; đã gộp `cg-good-20261231-084314-65261-21019` (fast-forward). U-270 đang chấm → làm U-273 (handoff ghi ready), rồi U-263 (ready, "sau U-262" — U-262 done).
+- **`649c9ee5` U-273:** xoá `OfferTiming.FreeRescue`, `Economy.FreeRescueFromLevel`/`OfferConfig.FreeRescueFromLevel`, `Game.RescueFree`, tham số `via` của `DoRescue` (chỉ "free" dùng). `Game.Lose` không còn tính free; gói cứu luôn đi qua `OfferTiming.Rescue` (trần cũ). Gọi `Overlays.Lose(..., onSeeUp, streakN: …)` (named arg) → `freeRescue` = false mặc định. Save giữ `freeRescueUsed` (không dùng).
+  - **CỐ Ý không sửa `Overlays.cs`** (Gemini U-274 đang làm lại thẻ thua, tránh xung đột): nhánh "Free +N TNT" và 2 tham số `freeRescue`/`onRescueFree` của `Overlays.Lose` giờ là code chết. Sau khi U-274 PASS: xoá 2 tham số + nhánh `if (freeRescue && !inStep2)` (~dòng 1923) và `freeRescue ||` ở `hasInitialStep1`/`canShowStep1` — hoặc ghi cho Gemini bỏ luôn khi dựng thẻ mới.
+  - Bench `u261.cs`: ca N1 thay bằng "no FreeRescue" (reflection: không còn method/const) + "first near loss L12 packs" = `2 usedFalse`. Tổng vẫn 34 → mong `OK 34`.
+- **`5fc0368a` U-263 (+3 TNT, mở ở vị trí 12):**
+  - `Boosters.Tnt3` (key `tnt3`, icon `ic-tnt3`, art `art-tnt3` — Gemini đã vẽ ở `198b6df9`), `unlockAt 12`, **không nằm trong `Boosters.All`** (nên không có chip HUD, Shop, Bundle, gói, quà ngày, quà quay lại, Daily Gift). `Boosters.Pick` = [tnt3, wreck, net, sky] cho bảng trước màn; `Boosters.Get` tìm trong Pick. `Economy.PreTnt = 3`.
+  - `Intros`: `tnt3` at 12 `unlock` → L12 (Thường) hiện thẻ "New Booster! +3 TNT", "Claim ×2" (+2, bseen). `App.PlayRun`: claim xong → `game.PrePaid(["tnt3"])` ngay (stock +3, HUD, toast "+3 TNT!", kho 2 → 1), `Intro("tnt3").f = 1`. Không HUD rebuild/FindForced cho tnt3. L12 JSON không đổi (màn mở không tăng khó). Thử lại L12 (retry) không hiện thẻ nữa.
+  - `Game.PrePaid`: `tnt3` trừ 1 kho, `stock += PreTnt`, không ghi `paid`. Analytics `prelevel_pick` có `tnt3` (cả ở L12 lúc tự dùng).
+  - `Overlays.PreLevel` (chỉ Hard/Boss như cũ, `App.PreWants` không đổi): 4 ô, +3 TNT bên trái; mỗi ô nằm trong node `s-<key>` scale 0.9, cách 74 pt (3 ô thì như cũ 96 pt/1.0 — hiện luôn 4). `lvPill` 80 pt khi 4 ô. Hết kho tnt3: badge xanh navy "0", bấm → toast "No +3 TNT left" (KHÔNG mở GetMore: giá chưa duyệt). Bàn tay dạy `pre_tnt3` lần đầu có kho.
+  - `QuietGrants` đi qua Pick → save 105 đã qua L12 được +2 tnt3 im lặng lúc mở app.
+  - "Next: +3 TNT at Lv.12" (TryNextUnlock) tự có ở L9–11.
+- **Lượt build kiểm (Unity):**
+  1. Compile 0 lỗi / Console 0 (C# 6: named arg `streakN:` OK; `Boosters.Pick` khởi tạo sau `All` — đúng thứ tự khai báo static).
+  2. Play → `tools/bench/u261.cs` → `OK 34`; `tools/bench/u263.cs` → `OK 10` (tự trả save); `tools/bench/iap.cs` OK; `u258.cs` OK 18.
+  3. U-273: save giả level 4, thua L5 ở ~72 % → thẻ thua KHÔNG có "Free +3 TNT", có Play On 900 (U-262). Ảnh 1080×1920.
+  4. U-263 (save giả, backup PlayerPrefs trước, trả sau): (a) level 11 (đã thắng L11) → Play L12: thẻ +3 TNT, Claim ×2 → HUD TNT = L12.tnt + 3, toast, `bst.tnt3` = 1; (b) thắng/thua L12, chơi lại L12 → không thẻ, TNT như cũ; (c) L14 Hard: bảng trước màn 4 ô vừa khay 298 pt (ảnh 1080×1920 + 1320×2868: không chồng chữ "Ball"/"Tap to Use"/"Net · Lv.19"), bàn tay trên ô +3 TNT; chọn → vào màn TNT +3, kho 0; (d) mở lại L14 bảng: ô +3 TNT "0", bấm → toast, không GetMore; (e) L10 Boss (tnt3 chưa mở): ô khoá "+3 TNT · Lv.12"; (f) save level 20 chưa có tnt3 → restart Play → kho tnt3 = 2 (quiet). Shop/HUD trong màn không có +3 TNT.
+  5. Ô 4 tile chỉ là bố cục tạm: nếu chật thì ghi cho Gemini chỉnh phần nhìn (không đổi logic).
+  6. m6gate 0.
