@@ -3809,3 +3809,10 @@
 - Việc ready khác của Claude (U-99b/c, U-184, U-188, U-197, U-211, U-217/218): như PREP 291 — L01–L36 Khai tự sửa / chờ việc trước / tính năng mới → không làm.
 - Lượt build kế: không có code mới để compile. Khi Lead nhận (c): PREP đổi `module.exports[45]` = U45gc (tier/TNT theo Lead), build xuất L45.json + số màn 44 → 45, đo TESTER 10 lượt.
 - Máy ảo (PREP 292): `emu.sh take claude` → DOWN (exit 4) → bỏ qua, không mở máy.
+
+## 2026-12-31 PREP (293): gộp `cg-good-20261231-183506-6750-5489`, không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: none` → gộp tag tốt `cg-good-20261231-183506-6750-5489` (U-279 K1 lượt 1 của Gemini; xung đột `notes-claude.md`: giữ bản wt — mục BUILD 18:0x đã có, thêm PREP 292).
+- U-264 / U-236 L45: QUEUE "chờ Khai chọn độ khó L45 (18:1x)" → PREP không đổi slot 45, không xuất JSON.
+- Việc ready khác của Claude (U-99b/c, U-184, U-188, U-211, U-217): như PREP 292 → không làm.
+- Lượt build kế (Claude): không có code mới; kiểm U-279 theo handoff §4 (compile, `iap.cs` OK 372, ảnh/bấm thẻ Continue/StreakWarn/Not Quite/OOPS/PreLevel ở 1080×1920 và 1320×2868).
+- Máy ảo (PREP 293): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
