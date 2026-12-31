@@ -1724,3 +1724,4 @@
 2027-01-01 02:58 | gemini | U-294 | done | unity: [U-281] [U-294] art: fixed K2 Shop top header bar, polish, report, shots & handoff
 2027-01-01 03:06 | claude | U-281 | done | test 9d9405d5 PASS: dải đầu Shop cố định đã sửa (gap 0 ở 1320 và 1080), iap OK 372, m6gate 0 chặn; MCP cuối lượt ok
 2027-01-01 03:03 | claude | cg-good-20270101-025902-6750-23210 | pass | chấm PASS (unity/.loop/reports/test-20270101-0259.md)
+2027-01-01 03:22 | claude | U-236 | done | build L47 = L47p (không nhà xanh, Lead 02:5x): L47k sau PREP 307 vẫn 5 OOPS/13 trên Unity → U47 gốc + tháp 2x3 trụ; chạm x+ 24/24 vào trụ, lời giải 9/9 WIN TB 98.8, mù bên dựng 3/3, 0 OOPS; m6gate 0, gate0 ĐẠT; MCP cuối lượt ok
