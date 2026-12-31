@@ -3955,3 +3955,4 @@
   4. Nghe 1 lượt L8 + một màn có Ball/Strike/Net (L14 Hard chọn Ball, L20 Boss chọn Net): ba âm mới không chói/không lạc; thấy sai → đổi id/âm lượng ở 3 dòng `U-293` trong `Game.cs`.
   5. Ghi bảng đỉnh/mức + danh sách sự kiện → âm vào report build, QUEUE U-293.
 - Rủi ro: (a) OnAudioFilterRead trên listener thêm DSP trên luồng audio — rất nhẹ (~100k phép/1024 mẫu) nhưng xem `Audio` trong Profiler nếu FPS tụt; (b) trễ 1.5 ms toàn bộ âm — không nghe ra; (c) nếu limiter làm nổ "dẹt" quá (min gain < −8 dB), hạ âm lượng `boom_follow` trong Boom (0.55 kr → 0.45 kr) thay vì nới trần.
+- Máy ảo (PREP 302): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
