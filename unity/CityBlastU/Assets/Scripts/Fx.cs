@@ -1944,9 +1944,11 @@ namespace CityBlast
             return MatClass.Concrete;
         }
 
-        // U-75: read the block's actual rendered material color (including CityBackdrop L1-5 skins) so debris never mismatches building color
+        // U-75 / U-289: read the block's resolved visible exterior shell color so debris matches the exact intact building color
         static Color EffectiveBlockColor(Member b, Color fallback)
         {
+            if (b != null && b.d != null && CityBackdrop.I != null && CityBackdrop.I.TryGetBlockShellColor(b.d, out var shellCol))
+                return shellCol;
             if (b != null && b.mr != null && b.mr.sharedMaterial != null)
             {
                 Color mc = b.mr.sharedMaterial.color;
@@ -1961,18 +1963,10 @@ namespace CityBlast
         {
             var prof = Profiles[(int)mc];
             if (!blockCol.HasValue) return prof.debrisCol;
-            float blend;
-            switch (mc)
-            {
-                case MatClass.Brick: blend = 0.58f; break;
-                case MatClass.Glass: blend = 0.72f; break;
-                case MatClass.RoofTile: blend = 0.16f; break;
-                case MatClass.Timber: blend = 0.20f; break;
-                case MatClass.Concrete:
-                case MatClass.Rc: blend = 0.42f; break;
-                default: blend = 0.25f; break;
-            }
-            return Color.Lerp(blockCol.Value, prof.debrisCol, blend);
+            // U-289: Small debris particles preserve the parent block's visible shell color (no brick/concrete preset shift)
+            if (mc == MatClass.Glass)
+                return Color.Lerp(blockCol.Value, prof.debrisCol, 0.10f);
+            return blockCol.Value;
         }
 
         Member FindNearestMember(Vector3 p, float maxDist, bool preferLanded)

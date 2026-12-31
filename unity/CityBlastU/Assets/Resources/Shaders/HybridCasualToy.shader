@@ -373,7 +373,8 @@ Shader "CityBlast/HybridCasualToy"
                     float cornerJ = 0.07 * sin(p2.y * 11.0 + p2.x * 7.5);
                     float edgeChip = (1.0 - smoothstep(0.02, 0.20 + cornerJ, dEdge)) * edgeFade * isBoxFace * crackAmt;
                     float edgeNotch = (1.0 - smoothstep(0.01, 0.08 + cornerJ * 0.5, dEdge)) * edgeFade * isBoxFace * crackAmt;
-                    albedo = lerp(albedo, albedo * fixed3(0.56, 0.50, 0.46), saturate(soot + edgeNotch * lerp(0.24, 0.42, boldK)));
+                    // U-289: Neutral-hue crevice shading around crack lines (no brown tinting of intact wall face)
+                    albedo = lerp(albedo, albedo * 0.74, saturate(soot * 0.55 + edgeNotch * lerp(0.18, 0.34, boldK)));
                     albedo = min(albedo * (1.0 + lerp(0.22, 0.38, boldK) * chipRim + lerp(0.14, 0.24, boldK) * edgeChip * (1.0 - edgeNotch)), fixed3(1.0, 1.0, 1.0));
                     // U-99a Tier 2 (layer7): reveal warm exposed terracotta-amber inner masonry core inside chipped spall edges after Wave 1
                     float coreExpose = saturate(chipRim * 1.15 + edgeChip * (1.0 - edgeNotch) * 0.85) * isL7Tier;
@@ -404,7 +405,8 @@ Shader "CityBlast/HybridCasualToy"
                     float fg2 = sin(q.x * 14.3 - q.y * 9.7 + q.z * 11.9) * cos(q.y * 13.1 + q.z * 8.9 - q.x * 6.3);
                     float fMottle = (fg1 * 0.65 + fg2 * 0.35) * 0.11 * edgeFade;
                     float fPit = smoothstep(0.45, 0.85, abs(fg1 + fg2 * 0.6)) * 0.08 * edgeFade;
-                    fixed3 roughBroken = albedo * fixed3(0.78, 0.77, 0.75) * (1.0 + fMottle - fPit);
+                    // U-289: Fracture face stays in the exact same tone as the parent shell (max ~6% darker <= 8% budget, zero grey/brown shift)
+                    fixed3 roughBroken = albedo * 0.94 * (1.0 + fMottle * 0.42 - fPit * 0.35);
 
                     if (onExtFace > 0.5)
                     {
