@@ -57,7 +57,7 @@ namespace CityBlast
         Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching; Phase downPhase;
         float lastTapT = -9f; Vector2 lastTapPos;
         // tutorial
-        Tutor tutor, seeRing; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lesson2WaitSwipe, lessonOnBlast;
+        Tutor tutor, seeRing; int lessonStep; float idleT; bool lesson1, lesson2, lesson2WaitSwipe, lessonDbl;
         // U-23b (web intro.js 3): forced first use of a booster on its unlock level, after the Unlocked card
         string forceKey; float forceT; bool forcing; public int forceBlocked;
         // U-92: moment lessons (web intro.js inSwipe / inStep): "Swipe to turn" on plan, "Blast again!" after a wave that was not enough
@@ -128,6 +128,7 @@ namespace CityBlast
             if (L.hard || L.boss) AudioMan.I.Sting("hard");
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
+            lessonDbl = idx == 2 && Save.D.Intro("t2dbl").f == 0;   // U-286
             lesson2WaitSwipe = false;
             forceT = 0; forcing = false; forceBlocked = 0; missN = 0; rvBoosterUsed = false;
             planLive = false; loseWaitT = -1f;   // U-186
@@ -486,22 +487,19 @@ namespace CityBlast
                     else lessonStep = 2;
                 }
                 if (placed >= 2 && lessonStep == 1) lessonStep = 2;
-                if (lessonStep == 2) { lessonStep = 3; tutor.dim = false; lessonT = 0; lessonOnBlast = true; }
-                if (lessonStep == 3)
+                // U-286 (Khai 31/12): L1 teaches one chain only, place -> BLAST. A double tap still fires here; its lesson is on L3.
+                if (lessonStep == 2) { lessonStep = 3; tutor.dim = false; tutor.SetText("Tap BLAST!"); tutor.target = BlastScreen; Hud.I.GlowBlast(); }
+            }
+            // U-286: the double-tap lesson, once, on L3: after the first TNT is placed, a ring on it for a few seconds (no dim,
+            // never blocks: taps, turns, more TNT and BLAST all work as usual)
+            if (lessonDbl && tutor == null && moment == null && phase == Phase.Plan)
+            {
+                var tnt = charges.FindLast(c => !c.fired);
+                if (tnt != null)
                 {
-                    lessonT += udt;
-                    bool onBlast = Mathf.Repeat(lessonT, 3.2f) >= 1.6f;
-                    if (onBlast != lessonOnBlast)
-                    {
-                        lessonOnBlast = onBlast;
-                        if (onBlast) { tutor.SetText("Or tap BLAST!"); tutor.target = BlastScreen; Hud.I.GlowBlast(); }
-                        else
-                        {
-                            var tnt = charges.FindLast(c => !c.fired);
-                            tutor.SetText("Double-tap the TNT!");
-                            tutor.target = () => tnt != null && !tnt.fired ? (Vector2?)ScreenOf(tnt.world) : null;
-                        }
-                    }
+                    lessonDbl = false; Save.D.Intro("t2dbl").f = 1; Save.Write();
+                    tutor = Tutor.Make("Double-tap the TNT!", false); tutor.life = 4f;
+                    tutor.target = () => tnt != null && !tnt.fired ? (Vector2?)ScreenOf(tnt.world) : null;
                 }
             }
             if (lesson2 && tutor != null)
@@ -2079,7 +2077,7 @@ namespace CityBlast
         void PlacePlan()
         {
             if (phase != Phase.Plan || wave != 1 || charges.Count > 0) return;
-            EndTutor(); lesson1 = lesson2 = lesson2WaitSwipe = false; if (moment != null) EndMoment(false); forceKey = null;   // bench: no forced booster use (web: never in the harness)
+            EndTutor(); lesson1 = lesson2 = lesson2WaitSwipe = lessonDbl = false; if (moment != null) EndMoment(false); forceKey = null;   // bench: no forced booster use (web: never in the harness)
             stock = Mathf.Max(stock, L.plan.Count);
             foreach (var kv in L.plan)
             {
