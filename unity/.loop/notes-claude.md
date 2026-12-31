@@ -3656,3 +3656,23 @@
   5. Ô 4 tile chỉ là bố cục tạm: nếu chật thì ghi cho Gemini chỉnh phần nhìn (không đổi logic).
   6. m6gate 0.
 - Máy ảo (PREP 281, bản 105, vòng 2, L14 Dome Opera Hard 20 TNT, 3 lượt, không booster): gioi LOSE 22 % (xoay 90°, dồn chân tháp), moi LOSE 75 % (thua sát: rải thân tháp → vỏ bong lộ lõi, đợt 2 bốn TNT vào lõi → tháp + vòm sập), thuong LOSE 14 %. Ba nhà trước mất tường tầng trệt vẫn đứng trên cột. Lõi tháp chịu lực chỉ thấy sau khi vỏ bong → kết quả lệch theo may (14–75 %). Ca 75 % đúng chỗ +3 TNT (U-263) có ích; hai ca 14–22 % thì +3 TNT không cứu được. Thẻ thua không có gói (máy ảo không bán). Sau 2 thua bảng trước màn hiện lại (đúng `failN ≥ 2`). Đã trả máy.
+
+## 2026-12-31 PREP (282): U-270 vòng 4 (L35) + U-277 ẩn Net (code, chưa compile)
+- STATE (ws-unity): `commit_awaiting_verdict: 5eb2b655` (U-273/U-263 chờ Gemini chấm) → KHÔNG gộp. wt đã có `cg-good-20261231-084314-65261-21019`.
+- **`002e218d` U-270 L35 vòng 4** (chấm FAIL `test-20261231-0942`: keep+brick 1 Net 8/10, 0 Net 5/7, 0/17 thua vì thiếu %, F sập 5–6 TNT): `u270_l35.py keep bkcol` = nền `fe184e69` + 87 khối nhà xanh x ±4 m + chỉ 48 cột F `concrete → bk`; 48 tấm F giữ `cpan` (hp 60). So với bản FAIL `ffe8be84`: khác đúng 48 tấm (bkw → cpan) + không còn vật liệu `bkw`; 362 khối / 815 link, TNT 28, target 0.85, keepMax 0.05, hard7 như cũ. F = 26.6 % khối lượng tính điểm (bản FAIL 25.4 %, gốc 29.0 %). JSON đã commit thẳng (L35 ở wt = ws-unity = cg-good trước khi sửa → không xung đột).
+- **Lượt build U-270** (một level, commit riêng; Gemini chấm):
+  1. refresh_unity(force) + restart Play. Console 0/0; HUD 28; đứng yên 10 s 815/815; khung Plan 1080×1920 (bản FAIL: all x 0.079..0.934 y 0.270..0.700).
+  2. Cột F đỏ, tấm kem: nhìn ở Plan vẫn thấy F khác A/R. 3 TNT chân F → F còn bao nhiêu % (bản FAIL: 5–6 TNT là sập hết; mong ~7–9).
+  3. Chơi mù 3 lượt (TESTER §3) trước khi nộp; Gemini chơi 10 lượt 3 vai × (0 Net, 1 Net): 1 Net 3–5/10, gioi ≥ moi, thua chủ yếu thiếu %; m6phys/m6gate.
+  4. Vẫn quá dễ → bước sau (chưa làm): giữ cpan cho cột góc F hoặc bỏ bk hẳn rồi thử TNT 26, hỏi Lead trước khi đổi TNT.
+- **`19e4573a` U-277 ẩn Safety Net ở level không có nhà xanh:**
+  - `LevelData.HasKeep` (khối keep không anchor, đúng luật `Sim.keepCount`). Level có: 15, 17, 19, 20, 26, 28, 30, 33, 35, 40 (đúng QUEUE).
+  - `Hud.Build`: level không keep → không dựng chip Net. `bi` vẫn đếm Net nên Ball (phải dưới) và Strike (phải trên) giữ chỗ, ô trái trống; `CameraRig.CurrentChipMask` đọc `chips` → hasLeft false đúng hình. `ChipState("net")` tự bỏ qua khi không có chip.
+  - `Overlays.PreLevel(..., bool hasKeep = true)`: bỏ ô Net (cả ô khoá "Net · Lv.19"), các ô còn lại dùng `(i - (n-1)/2)·gap` → canh giữa; 3 ô thì gap 96 / scale 1 (như trước U-263), 4 ô 74 / 0.9. `picks.Remove("net")` mỗi lần render; bàn tay dạy và "Select Boosters" chỉ xét ô còn lại. `App.PlayRun` truyền `data[idx].HasKeep`. `Game.PrePaid` vốn bỏ Net khi `keepCount == 0`.
+  - (3) gói mời: Net lẻ chỉ được gợi ở chip HUD hết hàng (GetMore), ô bảng trước màn và ô OOPS (U-271, chỉ khi OOPS = có nhà xanh) → cả ba đã hết ở level không keep. Gói cứu thẻ thua (mọi booster đã mở) giữ nguyên theo "không đổi món trong gói". Không đổi giá/kho/Shop/L19/thẻ mở/OOPS.
+- **Lượt build U-277** (sau U-270, hoặc cùng lượt nếu Lead cho; code tách khỏi JSON):
+  1. Compile 0 lỗi / Console 0 (C# 6: chỉ property + List, không cú pháp mới).
+  2. Play → MCP execute_code `unity/tools/bench/u277.cs` → `OK 2` (HasKeep đúng danh sách). `iap.cs`, `u261.cs`, `u263.cs` vẫn OK.
+  3. Save giả level 40 (Net, Ball, Strike đã mở, có kho; backup PlayerPrefs, trả sau): L14, L31, L36–L39: HUD 0 chip Net (Ball phải dưới, Strike phải trên nếu đã mở), bảng trước màn Hard (L14, L38…) 3 ô +3 TNT/Ball/Strike canh giữa; ảnh 1080×1920 + 1320×2868. L19, L20, L35: chip Net như cũ, bật được, bảng có 4 ô; Net trừ kho đúng 1 khi BLAST. Kho Net trước/sau không đổi ở level không keep.
+  4. Khung camera L31/L36 có thể rộng hơn chút do không còn chip trái (CameraRig keep-out) — đo, ghi số, không FAIL nếu vẫn trong 0.05–0.95 / 0.10–0.90.
+  5. m6gate 0.
