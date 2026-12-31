@@ -1868,7 +1868,7 @@ namespace CityBlast
             if (m.def != null)
             {
                 string dk = m.def.key ?? "";
-                if (dk == "g7uBkCore" || dk == "g7uCsCore" || dk == "g7uGwPier" || dk == "g7uGwWall" || dk == "bk" || dk == "bkw" || dk == "a1mdB" || dk == "g7uPtCore")
+                if (dk == "g7uBkCore" || dk == "g7uCsCore" || dk == "g7uGwPier" || dk == "g7uGwWall" || dk == "bk" || dk == "bkw" || dk == "a1mdB" || dk == "g7uPtCore" || dk == "g7uXcCrown")
                 {
                     if (simRef == null) RefreshSceneRefs();
                     if (simRef != null && simRef.L != null && simRef.L.name != null)
@@ -1892,6 +1892,12 @@ namespace CityBlast
                             && simRef.L.name.IndexOf("Arcade Front", System.StringComparison.OrdinalIgnoreCase) >= 0
                             && (dk == "bk" || dk == "bkw" || dk == "a1mdB"))
                             return MatClass.Stone;
+                        if (simRef.L.slot == 47
+                            && simRef.L.name.IndexOf("Crown Tower", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            if (dk == "g7uXcCrown") return MatClass.Steel;
+                            if (dk == "g7uGwPier" || dk == "g7uGwWall" || dk == "a1mdB") return MatClass.Stone;
+                        }
                         if (((simRef.L.slot == 26
                             && simRef.L.name.IndexOf("Harbour", System.StringComparison.OrdinalIgnoreCase) >= 0)
                             || (simRef.L.slot == 27
