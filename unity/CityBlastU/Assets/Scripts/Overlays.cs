@@ -34,34 +34,12 @@ namespace CityBlast
             return pagerDotSpr;
         }
 
-        // Helper: next upcoming material/booster unlock within 3 levels (U-96e / U-102)
-        static bool TryNextUnlock(int levelN, out string label, out string iconSprite)
+        // the icon of a booster / new material opening (U-96e / U-102 art; U-286 win-card progress bar)
+        static string UnlockIcon(IntroDef d)
         {
-            label = null; iconSprite = null;
-            int bestAt = int.MaxValue;
-            IntroDef best = null;
-            foreach (var d in Intros.All)
-            {
-                if (d.at <= levelN || d.at > levelN + 3) continue;
-                if (d.how != "unlock" && d.how != "new") continue;
-                if (Save.D.IntroDone(d.id)) continue;
-                if (d.at < bestAt) { bestAt = d.at; best = d; }
-            }
-            if (best == null) return false;
-            if (best.how == "unlock")
-            {
-                var b = Boosters.Get(best.id);
-                string nm = b != null ? b.name : best.id;
-                label = "Next: " + nm + " at Lv." + best.at;
-                iconSprite = b != null ? b.icon : "ic-boosts";
-            }
-            else
-            {
-                string nm = !string.IsNullOrEmpty(best.title) ? best.title : best.id;
-                label = "Next: " + nm + " at Lv." + best.at;
-                iconSprite = NewCardArt(nm);
-            }
-            return true;
+            if (d.how == "unlock") { var b = Boosters.Get(d.id); return b != null ? b.icon : "ic-boosts"; }
+            string ic = NewCardArt(!string.IsNullOrEmpty(d.title) ? d.title : d.id);
+            return ic == "card-keep" ? "card-keep-school" : ic;
         }
 
         // U-204: Self-contained coin-fountain scatter + bounce into pile + curved flight to wallet (with wallet pop & sparkle hit!)
@@ -693,22 +671,31 @@ namespace CityBlast
                 var scT = UI.CardTxt("t", scRow.transform, streakChestStep + "-Win Streak +" + streakChestCoins, Mathf.Max(16, Mathf.RoundToInt(18f * k)), C.Hex("#FFE27A"), TextAnchor.MiddleCenter, C.HardOl, 2.0f, 1.0f);
                 UI.Stretch(scT.rectTransform, 12f * k, 2f, 12f * k, 2f);
             }
-            if (TryNextUnlock(levelN, out string nextLbl, out string nextIc))
+            // U-286 (Khai 31/12): progress to the next booster / material, after every win while something is left to open
+            // (replaces the "Next: ... at Lv.N" pill shown only 3 levels ahead). Logic frame only, smaller than the chest bar;
+            // Gemini paints it to K1. Names: unlockProg / ic / track / fill / n.
+            IntroDef upNext; int upDone, upTotal;
+            if (Intros.UnlockProgress(Save.D.level, out upNext, out upDone, out upTotal))
             {
-                var nuPill = UI.Img("nextUnlock", bodyStack, "ui-pill-hud-dark");
-                nuPill.rectTransform.sizeDelta = new Vector2(320f * k, 34f * k);
-                var nuLe = nuPill.gameObject.AddComponent<LayoutElement>();
-                nuLe.minWidth = nuLe.preferredWidth = 320f * k; nuLe.preferredHeight = 34f * k;
-                var nuRow = UI.Node("row", nuPill.transform); UI.Stretch(nuRow, 12f * k, 2f, 12f * k, 2f);
-                var nuH = nuRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                nuH.spacing = 6f * k; nuH.childAlignment = TextAnchor.MiddleCenter;
-                nuH.childControlWidth = true; nuH.childControlHeight = false;
-                nuH.childForceExpandWidth = false; nuH.childForceExpandHeight = false;
-                var ni = UI.Img("ic", nuRow, nextIc == "card-keep" ? "card-keep-school" : nextIc); ni.type = UnityEngine.UI.Image.Type.Simple; ni.preserveAspect = true; ni.raycastTarget = false;
-                var niLe = ni.gameObject.AddComponent<LayoutElement>(); niLe.preferredWidth = 22f * k; niLe.preferredHeight = 22f * k;
-                var nt2 = UI.CardTxt("t", nuRow, nextLbl, Mathf.Max(16, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, C.Ink, 1.8f, 0.8f);
-                nt2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                nt2.rectTransform.sizeDelta = new Vector2(200f * k, 24f * k);
+                string upIc = UnlockIcon(upNext);
+                float upW = 300f * k, upH = 38f * k;
+                var upPill = UI.Img("unlockProg", bodyStack, "ui-pill-hud-dark");
+                upPill.raycastTarget = false;
+                upPill.rectTransform.sizeDelta = new Vector2(upW, upH);
+                var upLe = upPill.gameObject.AddComponent<LayoutElement>();
+                upLe.minWidth = upLe.preferredWidth = upW; upLe.minHeight = upLe.preferredHeight = upH;
+                var upI = UI.Img("ic", upPill.transform, upIc); upI.type = UnityEngine.UI.Image.Type.Simple; upI.preserveAspect = true; upI.raycastTarget = false;
+                UI.Place(upI.rectTransform, new Vector2(0f, 0.5f), new Vector2(8f * k, 0f), new Vector2(30f * k, 30f * k), new Vector2(0f, 0.5f));
+                var upTrack = UI.Rect("track", upPill.transform, C.Hex("#0A2358"));
+                upTrack.raycastTarget = false;
+                upTrack.rectTransform.anchorMin = new Vector2(0f, 0.5f); upTrack.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+                upTrack.rectTransform.offsetMin = new Vector2(46f * k, -7f * k); upTrack.rectTransform.offsetMax = new Vector2(-64f * k, 7f * k);
+                var upFill = UI.Rect("fill", upTrack.transform, C.Hex("#5BD62A"));
+                upFill.raycastTarget = false;
+                upFill.rectTransform.anchorMin = Vector2.zero; upFill.rectTransform.anchorMax = new Vector2((float)upDone / upTotal, 1f);
+                upFill.rectTransform.offsetMin = upFill.rectTransform.offsetMax = Vector2.zero;
+                var upN = UI.CardTxt("n", upPill.transform, upDone + "/" + upTotal, Mathf.Max(16, Mathf.RoundToInt(18f * k)), Color.white, TextAnchor.MiddleCenter, C.Ink, 1.8f, 0.8f);
+                UI.Place(upN.rectTransform, new Vector2(1f, 0.5f), new Vector2(-8f * k, 0f), new Vector2(54f * k, 30f * k), new Vector2(1f, 0.5f));
             }
 
             // Bottom Action Row: K1 twin equal buttons (Next 196*k x 94*k | ▶ ×2 196*k x 94*k) when RV ready, or single centered 324*k x 98*k Next button when no RV

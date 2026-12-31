@@ -221,6 +221,26 @@ namespace CityBlast
             new IntroDef { id = "steel",    at = 36, how = "new", title = "Steel", mode = "noForce" },
         };
 
+        // U-286: progress to the next thing that opens (booster or new material, the card shown on Play of level next.at),
+        // counted from the previous step (or level 1) after `beaten` levels won. Full (done == total) = its card comes on the
+        // next level. False when nothing is left to open.
+        public static bool UnlockProgress(int beaten, out IntroDef next, out int done, out int total)
+        {
+            next = null; done = total = 0;
+            int prevAt = 1;
+            foreach (var d in All)
+            {
+                if (d.how != "unlock" && d.how != "new") continue;
+                if (d.at <= beaten) { if (d.at > prevAt) prevAt = d.at; continue; }
+                if (Save.D.IntroDone(d.id)) continue;
+                if (next == null || d.at < next.at) next = d;
+            }
+            if (next == null) return false;
+            total = Mathf.Max(1, next.at - prevAt);
+            done = Mathf.Clamp(beaten - prevAt + 1, 0, total);
+            return true;
+        }
+
         // cards due when the player presses Play on level n (1-based); Hard levels never show cards
         public static List<IntroDef> Due(int n, bool hard)
         {

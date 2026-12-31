@@ -122,21 +122,29 @@ namespace CityBlast
             return g;
         }
 
+        // U-286 (Khai 31/12): until L3 is won the app opens straight into the level being played (no Home stop, no daily gift,
+        // pack or welcome-back card on the way); the first Home arrival after that shows them as before.
+        public const int DirectPlayUntil = 3;
+        public bool DirectStart { get { return Save.D.level < DirectPlayUntil && Save.D.level < levels.Count; } }
+
         IEnumerator Start()
         {
-            Screens.I.ShowHome();
+            bool direct = DirectStart;
+            if (!direct) Screens.I.ShowHome();
             yield return Screens.I.Studio();
-            BackGift();
+            BackGift(direct);
+            if (direct) { PlayLevel(Save.D.level); yield break; }
             Screens.I.CheckHomeOffer(false);   // U-132 / U-133: at most one auto-open card per Home arrival
         }
 
         // U-261 N7: away BackAfterDays+ days -> 200 coins + 1 of the first unlocked booster, and this session sells nothing by
-        // itself (OfferTiming.PackPopOk). Also notes the first / last day seen.
-        void BackGift()
+        // itself (OfferTiming.PackPopOk). Also notes the first / last day seen. U-286: noGift = the session opened straight
+        // into L1-L3 (days are still noted, nothing is given or shown).
+        void BackGift(bool noGift = false)
         {
             GameClock.Read();
             bool back = OfferTiming.OnSession(ref Save.D.shop.offer, GameClock.Day, Save.D.shop.sess, Save.D.level);
-            if (!back) { Save.Write(); return; }
+            if (!back || noGift) { Save.Write(); return; }
             Save.D.coins += Economy.BackGiftCoins;
             string line = "+" + Economy.BackGiftCoins + " Coins";
             foreach (var b in Boosters.All)

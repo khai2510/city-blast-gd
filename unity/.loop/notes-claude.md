@@ -3823,3 +3823,7 @@
 - Việc ready khác của Claude (U-99b/c, U-184, U-188, U-211, U-217/218): như PREP 293 → không làm.
 - Lượt build kế (Claude): không có code mới để compile. Góp ý report 19:09 (`WinNextTapGuard` để 2 `onClick` cùng frame gọi `onNext` 2 lần, có từ U-253) chưa có mã U → không sửa trong PREP.
 - Máy ảo (PREP 294): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2026-12-31 19:3x BUILD (MERGED=2, chỉ notes PREP 293): U-286 hướng dẫn người mới — nộp chấm
+- `03177638` + `f29248c8`: vào thẳng L1–L3 khi `Save.D.level < 3` (`App.DirectStart`), L1 chỉ "Tap BLAST!", bài chạm đúp `t2dbl` ở L3 (nhường nhắc vuốt xoay), thanh `unlockProg` trên thẻ thắng (`Intros.UnlockProgress`). Ảnh `mac-shots/u286/`. Gemini tô thanh = U-286g (sau PASS).
+- Kế: U-264 L45 = L45gc (Khai 19:2x: không nhà xanh, 20 TNT, Thường) → PREP đổi `module.exports[45]`, build xuất L45.json + số màn 44 → 45; rồi U-288, U-283.
