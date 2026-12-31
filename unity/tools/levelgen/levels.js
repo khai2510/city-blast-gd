@@ -1547,6 +1547,12 @@ const U38ts = (bid, side, n, i) => Array.from({ length: n }, () => ['tnt', bid +
 const U38sw1 = [].concat(U38ts('T', 'x+', 4, 0), U38ts('H', 'z-', 3, 0), U38ts('H', 'z-', 3, 1), U38ts('K', 'x+', 4, 0), U38ts('K', 'x+', 4, 1));
 const U38sparts = U38.parts.map(p => p.id === 'H' ? Object.assign({}, p, { x: -6.0, z: -9.0, pw: 1.4 }) : p.id === 'K' ? Object.assign({}, p, { x: 7.0, z: -8.0, pw: 1.5 }) : p);
 require('./levels-v2.js').VARIANTS.L38s = { 38: U38v({ base: U38hkbase, parts: U38sparts }, U38sw1) };
+//        Web (PREP 287): stand 0 (drift 0.007), far 18.3 / farT 17.3, plan 99.4; T x4 alone 63.4 (H 17/17, K 21/21 untouched), x3 0;
+//        T+H 72.6, T+K 74.8, H alone 9.3, K alone 8.0, H 2+2 0, K 3+3 0. Blind web moi 0/4 (0 %), thuong 4/4 (26), gioi 0/4 (72.9).
+//        NB the Unity 14:2x rows also say thuong's wave 1 (11 TNT) already brings H AND K down (17 % = their mass share, T standing):
+//        on Unity H/K are softer than their pierTnt, so if L38s still wins 22/26 there, measure L38s3 next.
+//   (L38s3 tried in PREP 287 and dropped: H gx 3 / K gz 3, pierTnt 3: on the web H and K still tip with 2 of 3 face columns gone
+//        (H 3+3 9.6, K 3+3 8.2 = the full face's numbers), gioi got easier (4/4 on 22). A third column is not a lever.)
 //   L38h2 (build 31/12 14:3x): L38h1 + H piers 4 TNT (3 -> 4), K piers 5 TNT (4 -> 5): T stays easy, H/K need a pile each. Plan 4 + 4+4 + 5+5 = 22/26.
 const U38h2base = Object.assign({}, U38hkbase, { H: Object.assign({}, U38hkbase.H, { pierTnt: 4 }), K: Object.assign({}, U38hkbase.K, { pierTnt: 5 }) });
 const U38h2w1 = [].concat(U38tn('T', 4, 0), U38tn('H', 4, 0), U38tn('H', 4, 1), U38tn('K', 5, 0), U38tn('K', 5, 1));
