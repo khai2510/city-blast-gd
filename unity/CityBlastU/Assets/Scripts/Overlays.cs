@@ -2977,7 +2977,7 @@ namespace CityBlast
             bool done = false, closed = false;
             var picks = new List<string>();
             string teach = null;
-            foreach (var b in Boosters.All)
+            foreach (var b in Boosters.Pick)   // U-263: +3 TNT is a tile here too
                 if (Boosters.Unlocked(b.key) && Boosters.Stock(b.key) > 0 && Save.D.Intro("pre_" + b.key).f == 0) { teach = b.key; break; }
             Action teachOff = () => { if (teach != null) { Save.D.Intro("pre_" + teach).f = 1; Save.Write(); teach = null; } };
 
@@ -2996,7 +2996,7 @@ namespace CityBlast
             UI.Place(tray.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -88f), new Vector2(298, 174), new Vector2(0.5f, 1f));
 
             bool anyUnlockedPre = false;
-            foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) { anyUnlockedPre = true; break; }
+            foreach (var b in Boosters.Pick) if (Boosters.Unlocked(b.key)) { anyUnlockedPre = true; break; }
             var sub = UI.Txt("sub", card.transform, anyUnlockedPre ? "Select Boosters:" : "Boosters unlock at Lv.9", 15, Color.white, true, TextAnchor.MiddleCenter, boss ? C.Hex("#4A0B06") : C.Hex("#26084D"), 2.4f);
             sub.font = UI.bodyBold; sub.raycastTarget = false;
             UI.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -95f), new Vector2(280, 22), new Vector2(0.5f, 1f));
@@ -3072,8 +3072,11 @@ namespace CityBlast
             {
                 if (row == null) return;
                 for (int i = row.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(row.GetChild(i).gameObject);
-                var all = Boosters.All;
+                var all = Boosters.Pick;
                 float tileY = -44f;
+                // U-263: four tiles (+3 TNT first) fit the 298 pt tray closer and a little smaller (3 tiles: 96 pt apart, full size)
+                bool four = all.Length > 3;
+                float gap = four ? 74f : 96f, tsc = four ? 0.9f : 1f;
                 for (int i = 0; i < all.Length; i++)
                 {
                     var b = all[i]; string k = b.key;
@@ -3082,15 +3085,24 @@ namespace CityBlast
                     bool sel = picks.Contains(k);
                     string bgSp = lck ? "ui-node-lock" : "btn-round";
                     // U-136(8): Locked tile shows faded booster icon + mini lock badge; unlocked unselected shows "+" badge; selected shows gold ring + check
-                    var tile = UI.RoundBtn("t-" + k, row, b.icon, lck ? 14f : 12f, 80f, () =>
+                    // U-263: each tile sits in a slot node that carries the 4-tile scale (UIPressSpring springs the tile itself back to 1)
+                    var slotN = UI.Node("s-" + k, row);
+                    UI.Place(slotN, new Vector2(0.5f, 1f), new Vector2((i - (all.Length - 1) * 0.5f) * gap, tileY), new Vector2(80, 80), new Vector2(0.5f, 0.5f));
+                    slotN.localScale = Vector3.one * tsc;
+                    var tile = UI.RoundBtn("t-" + k, slotN, b.icon, lck ? 14f : 12f, 80f, () =>
                     {
                         teachOff();
                         if (Boosters.Unlocked(k) == false) { UI.Toast("Unlocks at Lv." + b.unlockAt); render(); return; }
-                        if (Boosters.Stock(k) <= 0) { GetMore(b, render); render(); return; }
+                        if (Boosters.Stock(k) <= 0)
+                        {
+                            // U-263: no retail price for +3 TNT yet (Khai): only say it is out
+                            if (k == Boosters.Tnt3.key) UI.Toast("No +3 TNT left"); else GetMore(b, render);
+                            render(); return;
+                        }
                         if (picks.Contains(k)) picks.Remove(k); else picks.Add(k);
                         render();
                     }, bgSp);
-                    UI.Place((RectTransform)tile.transform, new Vector2(0.5f, 1f), new Vector2((i - 1) * 96f, tileY), new Vector2(80, 80), new Vector2(0.5f, 0.5f));
+                    UI.Place((RectTransform)tile.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(80, 80), new Vector2(0.5f, 0.5f));
                     var bg = tile.targetGraphic as UnityEngine.UI.Image;
                     // U-136(7) / U-227: Consistent short booster label under every PreLevel tile (Ball / Net / Strike) so locked pills never crowd edges
                     string shortNm = !string.IsNullOrEmpty(b.shortName) ? b.shortName : (k == "wreck" ? "Ball" : k == "net" ? "Net" : k == "sky" ? "Strike" : k);
@@ -3104,7 +3116,7 @@ namespace CityBlast
                         UI.Place(miniLock.rectTransform, new Vector2(1f, 1f), new Vector2(4f, 4f), new Vector2(28f, 28f), new Vector2(1f, 1f));
                         var lvPill = UI.Img("lvPill", tile.transform, "ui-pill-node-label");
                         lvPill.raycastTarget = false;
-                        UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(92, 22), new Vector2(0.5f, 1f));
+                        UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(four ? 80 : 92, 22), new Vector2(0.5f, 1f));
                         UI.FitSlice(lvPill);
                         var lv = UI.Txt("lv", lvPill.transform, shortNm.Replace(" ", "\u00A0") + "\u00A0·\u00A0Lv." + b.unlockAt, 11, C.Hex("#3A4A68"), true, TextAnchor.MiddleCenter);
                         lv.font = UI.bodyBold;
@@ -3156,10 +3168,11 @@ namespace CityBlast
                         UI.Place(tapHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -19f), new Vector2(88, 15), new Vector2(0.5f, 1f));
                     }
 
-                    var badge = UI.Img("n", tile.transform, n > 0 ? "ui-badge-stock-navy" : "ui-badge-stock-green");
+                    bool noBuy = k == Boosters.Tnt3.key;   // U-263: nothing to buy -> "0", not the green "+"
+                    var badge = UI.Img("n", tile.transform, n > 0 || noBuy ? "ui-badge-stock-navy" : "ui-badge-stock-green");
                     badge.type = UnityEngine.UI.Image.Type.Simple; badge.preserveAspect = true; badge.raycastTarget = false;
                     UI.Place(badge.rectTransform, new Vector2(1, 1), new Vector2(5, 5), new Vector2(30, 30), new Vector2(1, 1));
-                    var nt = UI.Txt("t", badge.transform, n > 0 ? n.ToString() : "+", 16, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2f);
+                    var nt = UI.Txt("t", badge.transform, n > 0 || noBuy ? n.ToString() : "+", 16, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2f);
                     nt.font = UI.bodyBold;
                     UI.Stretch(nt.rectTransform, 1f, 1f, 1f, 1f);
                     if (k == teach)

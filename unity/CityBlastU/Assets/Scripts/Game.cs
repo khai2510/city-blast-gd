@@ -1530,6 +1530,14 @@ namespace CityBlast
             {
                 if (!Boosters.Unlocked(k) || Boosters.Stock(k) <= 0) continue;
                 if (k == "net" && sim.keepCount == 0) continue;
+                if (k == Boosters.Tnt3.key)
+                {
+                    // U-263: used up at the start (no credit in paid): the level's TNT goes up by PreTnt
+                    Boosters.Add(k, -1);
+                    stock += Economy.PreTnt; Hud.I.SetTnt(stock);
+                    UI.Toast("+" + Economy.PreTnt + " TNT!");
+                    continue;
+                }
                 Boosters.Add(k, -1);
                 int c; paid.TryGetValue(k, out c); paid[k] = c + 1;
                 if (k == "wreck") { wreck = true; armed = "wreck"; ballSwings = 2; }

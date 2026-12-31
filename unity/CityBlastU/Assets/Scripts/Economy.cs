@@ -41,6 +41,7 @@ namespace CityBlast
         // Rescue (Lose card, once per try): 900 coins, +3 TNT from L3 (buildings on the ground, 15+ TNT), +1 TNT at L1-2
         public const int RescueCost = 900;
         public static int RescueTnt(int levelN) { return levelN >= 3 ? 3 : 1; }
+        public const int PreTnt = 3;   // U-263: the +3 TNT pre-level booster (Boosters.Tnt3) adds this many at the level start
 
         // U-137: Booster Bundle (+2 of each unlocked booster) scales with 1 / 2 / 3 unlocked boosters so it always beats single packs
         // (1 booster: 2 Ball = 500 vs ~600 retail; 2 boosters: 950 vs ~1,100; 3 boosters: 1,450 vs ~1,700)
@@ -172,8 +173,21 @@ namespace CityBlast
             new BoosterDef { key = "net",   name = "Safety Net",    shortName = "Net",    line = "Catches flying rubble.", icon = "ic-net",  art = "art-net",   unlockAt = 19, packN = 3, packCost = 750 },
             new BoosterDef { key = "sky",   name = "Sky Strike",    shortName = "Strike", line = "Drop it from the sky.",  icon = "ic-sky",  art = "art-sky",   unlockAt = 31, packN = 3, packCost = 900 },
         };
+        // U-263 (PLAN-1.1, opens at 12): +3 TNT, the one pre-level booster. Picked on the Hard / Boss pick card, it adds
+        // Economy.PreTnt to the level's TNT at the start. NOT in All (no HUD chip, Shop, packs, gifts, Daily Gift); same save
+        // keys (bst / bseen). No retail price yet (Khai): out of stock only says so, nothing to buy.
+        public static readonly BoosterDef Tnt3 = new BoosterDef { key = "tnt3", name = "+3 TNT", shortName = "+3 TNT", line = "Start the level with 3 more TNT.", icon = "ic-tnt3", art = "art-tnt3", unlockAt = 12, packN = 0, packCost = 0 };
+        // the pick card's tiles, left to right: the pre-level booster first, then the in-level ones
+        public static readonly BoosterDef[] Pick = MakePick();
+        static BoosterDef[] MakePick()
+        {
+            var r = new BoosterDef[All.Length + 1];
+            r[0] = Tnt3;
+            for (int i = 0; i < All.Length; i++) r[i + 1] = All[i];
+            return r;
+        }
         public const int INTRO_FREE = 2;
-        public static BoosterDef Get(string k) { foreach (var b in All) if (b.key == k) return b; return null; }
+        public static BoosterDef Get(string k) { foreach (var b in Pick) if (b.key == k) return b; return null; }
         public static bool Unlocked(string k) { return SaveData.Get(Save.D.bseen, k) != 0; }
         public static int Stock(string k) { return SaveData.Get(Save.D.bst, k); }
         public static void Add(string k, int n) { SaveData.Set(Save.D.bst, k, Mathf.Max(0, Stock(k) + n)); Save.Write(); }
@@ -195,6 +209,7 @@ namespace CityBlast
             new IntroDef { id = "dbltap",   at = 1,  how = "hand" },
             new IntroDef { id = "blast",    at = 1,  how = "hand" },   // U-77b (Khai 18/12): BLAST is in the L1 lesson, no "New: BLAST" card at L2
             new IntroDef { id = "wreck",    at = 9,  how = "unlock" },
+            new IntroDef { id = "tnt3",     at = 12, how = "unlock" },   // U-263: card gives 2, the first one is used on L12 at once (App.PlayRun)
             new IntroDef { id = "steps",    at = 10, how = "moment", title = "Blast again!", mode = "wave", upto = 14 },   // web L11-15 (lv..upto)
             new IntroDef { id = "brick",    at = 4,  how = "new", title = "Brick", mode = "place" },   // Khai 17/12: brick opens at 4 (EASY-PACK SLOTS-50; web build: 11)
             new IntroDef { id = "keep",     at = 15, how = "new", title = "Blue Building", mode = "look" },
@@ -229,10 +244,10 @@ namespace CityBlast
         }
         public static void MomentDone(string id) { var m = Save.D.Intro(id); if (m.f == 0) { m.f = 1; Save.Write(); } }
 
-        // a player past a booster's level without its card gets it quietly (+2, no card)
+        // a player past a booster's level without its card gets it quietly (+2, no card). U-263: +3 TNT too (a 105 save past L12)
         public static void QuietGrants(int n)
         {
-            foreach (var b in Boosters.All)
+            foreach (var b in Boosters.Pick)
                 if (n > b.unlockAt && !Boosters.Unlocked(b.key)) { SaveData.Set(Save.D.bseen, b.key, 1); Boosters.Add(b.key, Boosters.INTRO_FREE); var m = Save.D.Intro(b.key); m.c = 1; m.f = 1; }
             Save.Write();
         }
