@@ -1608,4 +1608,11 @@ delete U45gc.keeps; delete U45gc.keep; delete U45gc.keepMax;
 require('./levels-v2.js').VARIANTS.L45gc = { 45: U45gc };
 // PREP 289 (31/12): slot 45 = L45g (web gates of spec U264 §4 met: check.js 45 fails [], rest 0 links lost, sol 2 + 6 = 90.2 % 0 OOPS,
 //   3 + 3 and 6 + 6 on the glass in one wave = G stands 5 %, x+ trap = OOPS). Still no L45.json: the build turn exports and measures on Unity.
-module.exports[45] = U45g;
+// PREP 295 (31/12, Khai 19:2x): slot 45 = L45gc as a NORMAL level: no blue building, 20 TNT (was 30), tier N, no blind 3-5/12 goal.
+//   Geometry / plan / bonds exactly U45gc (Unity build 18:0x: sample C 10/10 WIN in wave 2 with 8 TNT, glass 3 + 3 = 8 %, G stands).
+const U45n = Object.assign({}, U45gc, {
+  tier: 'N', charges: { tnt: 20 }, tntStart: 20,
+  pattern: 'ground, concrete and glass, normal, glass lobby: a 64 m silver glass office tower on four thick concrete columns inside a clear glass lobby, a low office row in front and a corner block; break the glass, then both front columns together and it lies down over the offices'
+});
+require('./levels-v2.js').VARIANTS.L45n = { 45: U45n };
+module.exports[45] = U45n;
