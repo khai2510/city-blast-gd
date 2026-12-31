@@ -22,7 +22,8 @@ System.Func<float, string> db = v => v <= 1e-6f ? "-inf" : (20f * Mathf.Log10(v)
 var A = CityBlast.AudioMan.I; var Lm = A.limiter;
 Wr("u293 outputSampleRate " + AudioSettings.outputSampleRate + " limiter " + (Lm != null));
 var buf = new float[1024];
-int li = 0, run = 0, stage = 0; double t0 = now(), tB = 0; int frames = 0;
+Wr("editor audio muted (GetOutputData reads 0 then) " + EditorUtility.audioMasterMute);
+int li = 0, run = 0, stage = 0, placedN = 0; double t0 = now(), tB = 0; int frames = 0;
 float gopk = 0; int maxV = 0, mat0 = 0, lim0 = 0; double duckIn = -1, duckOut = -1; bool wasDucked = false;
 System.Func<int> voices = () => { int n = 0; foreach (var s in (AudioSource[])fPool.GetValue(A)) if (s != null && s.isPlaying) n++; return n; };
 System.Func<CityBlast.Game> game = () => fGame.GetValue(CityBlast.App.I) as CityBlast.Game;
@@ -50,9 +51,14 @@ cb = () => {
     if (g == null || g.levelIdx != LV[li] - 1 || g.sim == null || g.phase != CityBlast.Game.Phase.Plan) { if (dt > 60) { Wr("L" + LV[li] + " NOLOAD"); li++; next(0); } return; }
     if (dt < 2.5) return;
     if (mEnd != null) mEnd.Invoke(g, null);
-    int placed = placeAll(g);
-    Lm.on = run == 1; Lm.ResetMeters(); gopk = 0; maxV = 0; mat0 = A.matDropped; lim0 = A.limited; duckIn = -1; duckOut = -1; wasDucked = false; frames = 0;
+    Lm.on = run == 1; Lm.ResetMeters(); int placed = placeAll(g); placedN = placed; next(3); return; }
+  // build 01/01: the bench puts every TNT in ONE frame, so 12+ "place" sounds start on the same sample (in phase, +19.6 dBFS):
+  //   a player cannot do that. Wait for them to ring out, then meter the BLAST alone.
+  if (stage == 3) {
+    if (dt < 2.5) return; int placed = placedN;
     Wr("L" + LV[li] + " run " + (run == 1 ? "on" : "off") + " placed " + placed + " TNT (plan " + g.L.plan.Count + ")");
+    Wr("  (bench only: all placed in one frame, place sounds peak in " + db(Lm.peakIn) + " out " + db(Lm.peakOut) + " dBFS)");
+    Lm.on = run == 1; Lm.ResetMeters(); gopk = 0; maxV = 0; mat0 = A.matDropped; lim0 = A.limited; duckIn = -1; duckOut = -1; wasDucked = false; frames = 0;
     mBlast.Invoke(g, null); tB = now(); next(2); return; }
   if (stage == 2) {
     frames++;
