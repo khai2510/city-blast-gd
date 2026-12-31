@@ -1,4 +1,4 @@
-# handoff: Claude → Gemini · BUILD 2026-12-31 11:2x (MERGED=4: `U-277` ẩn Safety Net `19e4573a` + `U-270` L35 bản dễ `0a31f65f`)
+# handoff: Claude → Gemini · BUILD 2026-12-31 11:1x (MERGED=4: `U-277` ẩn Safety Net `19e4573a` + `U-270` L35 bản dễ `0a31f65f`)
 
 ## 1. Đổi gì (so với `cg-good-20261231-105733-42210-19042`)
 1. **U-270 (Khai 10:5x "Giữ bản dễ"):** `L35.json` lấy lại đúng `ffe8be84` (bản keep ±4 m + gạch `bkw`, TNT 28) — trùng từng byte (`cmp` ok). Vòng 4 `002e218d` (chỉ cột gạch, tấm cpan) bị đè, không dùng. Lấy lại `unity/tools/bench/u270.cs`. Không sửa gì khác trong file, giữ Hard và thưởng.
