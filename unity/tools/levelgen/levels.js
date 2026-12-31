@@ -1560,3 +1560,36 @@ require('./levels-v2.js').VARIANTS.L38h2 = { 38: U38v({ base: U38h2base, parts: 
 //   L38s2 (build 31/12 15:1x): L38s geometry + h2 pile sizes (H piers 4, K piers 5). Plan 4 + 4+4 + 5+5 = 22/26. Unity numbers in notes-claude.md.
 const U38s2w1 = [].concat(U38ts('T', 'x+', 4, 0), U38ts('H', 'z-', 4, 0), U38ts('H', 'z-', 4, 1), U38ts('K', 'x+', 5, 0), U38ts('K', 'x+', 5, 1));
 require('./levels-v2.js').VARIANTS.L38s2 = { 38: U38v({ base: U38h2base, parts: U38sparts }, U38s2w1) };
+// ---- U-264 L45g (PREP 288, web only; L45 is out of the game since build 30/12 23h, no L45.json): spec unity/levels-gd/U264 §4.
+//   G 2 x 2 columns (gx 3 -> 2, pw 2.0 -> 2.4, pierTnt 3): the lesson pair is the whole z+ row, so the deck falls straight (+z, over A)
+//   and does not spin (the L45b OOPS root: an uneven z+ pair turned the deck 14-36 deg and pushed the far x+ column into K). K moves out
+//   past G's x+ end (web x 11, z -2: still in the +x fall band of the trap, no longer level with the far column row). A glass lobby
+//   P.gcov round all four faces (g 3.0, 10 m = gh, glass roof): wave 1 opens the glass (1 TNT on the z+ pane in front of each z+
+//   column), wave 2 piles 3 + 3 on the two z+ columns, wave 3 mops up B. B moves 0.5 m +x / +z (its base clear of G's wider base), then
+//   the whole scene moves (+1, +3) so the glass corner and B stay inside 17.7 m of the origin (check.js farT): G (-3, -3), A (-3.5, 8.5),
+//   B (-12.5, 7.5), K (12, 1).
+//   G:z+ floor 99 = the z+ glass panes, x ascending (12 panes of 1.75 m from x -10.5): [2] / [9] stand in front of the columns at -6.3 / +6.3.
+const U45gw0 = [['tnt', 'G:z+', 99, 2], ['tnt', 'G:z+', 99, 9]];
+const U45gw1 = [0, 0, 0, 1, 1, 1].map(i => ['tnt', 'G:z+', 0, i]);
+const U45gmv = p => Object.assign({}, p, { x: p.x + 1, z: p.z + 3 });
+const U45gparts = U45.parts.map(p => p.id === 'G' ? Object.assign({}, p, { gx: 2, pw: 2.4, gcov: { g: 3.0 } }) : p.id === 'B' ? Object.assign({}, p, { x: -13.5, z: 4.5 }) : p).map(U45gmv);
+const U45g = Object.assign({}, U45, {
+  pattern: 'ground, concrete and glass, hard, glass lobby + blue building: a 64 m silver glass office tower on four thick concrete columns inside a clear glass lobby, a small blue clinic past its right end, a low office row in front and a corner block; break the glass, then both front columns together and it lies down over the offices, clear of the clinic',
+  parts: U45gparts, keeps: [Object.assign({}, U45.keeps[0], { x: 12.0, z: 1.0 })],
+  sol: U45gw0.concat(U45gw1, U45w2), solW: [U45gw0, U45gw1, U45w2],
+  u42: { legs: ['G'], wrong: ['G'], other: true, multi: { w1min: 0, w1max: 20 }, occInfo: 'L45g: the z+ columns behind the glass lobby (by design: break the glass first)' }
+});
+require('./levels-v2.js').VARIANTS.L45g = { 45: U45g };
+// ---- U-264 L43g (PREP 288, web only; L43.json and slot 43 unchanged): the glass TEACH, spec unity/levels-gd/U264 §3 (Lead picks L43 or
+//   L44, §6). T1 gets a glass lobby on its z+ face only (g 4.0: glass -> drum edge 4.2 m > the 3.7 m a TNT lights a drum, so a TNT on the
+//   glass neither lights the z+ drums nor hurts a column; h = gh 8 m, not the spec's 6: a 6 m roof leaves the top 1-2 m of the z+ columns
+//   open to a tap from the front). The x+ faces (the drum rows) stay as they are: the old sample (4 TNT by the x+ drums) still wins.
+//   T1:z+ floor 99 = its glass panes, x ascending (6 panes of 1.67 m over the 10 m face).
+const U43g = Object.assign({}, U43, {
+  parts: U43.parts.map(p => p.id === 'T1' ? Object.assign({}, p, { gcov: { g: 4.0, faces: ['z+'] } }) : p),
+  u42: Object.assign({}, U43.u42, { occInfo: U43.u42.occInfo + '; L43g: T1 z+ behind its glass lobby (by design)' })
+});
+require('./levels-v2.js').VARIANTS.L43g = { 43: U43g };
+// PREP 289 (31/12): slot 45 = L45g (web gates of spec U264 §4 met: check.js 45 fails [], rest 0 links lost, sol 2 + 6 = 90.2 % 0 OOPS,
+//   3 + 3 and 6 + 6 on the glass in one wave = G stands 5 %, x+ trap = OOPS). Still no L45.json: the build turn exports and measures on Unity.
+module.exports[45] = U45g;

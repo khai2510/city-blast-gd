@@ -7,7 +7,7 @@
 (function(){
   if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined") { console.error("g7u: A1 / M14 missing"); return; }
   var H = A1.h, kd = l6KdAdd, api = M14.api, mem = H.mem, kq = H.kq, bar = H.bar;
-  var bgSet = function(n0, g){ for(var q = n0; q < blocks.length; q++) if(!blocks[q].anchor) blocks[q].bg = g; };
+  var bgSet = function(n0, g){ for(var q = n0; q < blocks.length; q++) if(!blocks[q].anchor && !blocks[q].bgFix) blocks[q].bg = g; };   // U-264: b.bgFix keeps its own group (the P.gcov glass)
   // palette: unity/levels-gd/U1/2-ART.md §3 (timber only: no blue / purple target colours)
   var K = { post:0x6A3626, postD:0x4E2519, deck:0xA46D42, wall:0xD8B07A, wall2:0xE0BC88, roof:0x4B6276, roofD:0x3E5265, tile:0x52697D,
     glass:0x5E7B8C, gold:0xE5B234, stone:0xB9B7B2, stoneD:0x8E9299, ink:0x2B2140, red:0xB8322A, lit:0xFFD98A, warm:0xFFF1C4, cream:0xF0E3C4 };
@@ -1322,13 +1322,55 @@
   var CORE_PT = 0.16, conD = (MEMBERS.concrete && MEMBERS.concrete.density) || 2400;
   MEMBERS.g7uPtCore = Object.assign({}, MEMBERS.concrete || MEMBERS.bk || MEMBERS.wwall, { density:conD*CORE_PT, hide:true, shatter:3.5 });
   MATS.g7uPtCore = MATS.concrete || MATS.bk;
+  // ---- U-264 (spec unity/levels-gd/U264/1-GD-SPEC.md, PREP 288): a GLASS LOBBY round the ground storey of a g7uPilotis tower,
+  // P.gcov = { g, h, faces, pane, t, roof, bg, col, fr } (P.gcov: 1 = all defaults). Each face in `faces` (default all four) is a row of
+  // standing glass panes (MEMBERS.g7uGcov: the glass material, hp 14, glass bond; light, density 500, so a pane left standing costs ~0.1 %
+  // of the score) whose OUTER face is g m off the column faces (default 3.0: a TNT on the glass does ~0.2 TNT to a column, spec §1 table;
+  // a blast has no shielding, the gap is the shield), h high (default gh), standing on the tower's base (bonded to it: the base reaches
+  // out under it, gcovE), each pane bonded to its neighbours and the corner panes to the next face. A flat glass roof (MEMBERS.g7uGcovR,
+  // 0.15 m) over the gap on each face, bonded to the wall tops only, 0.05 m clear of the tower, so the ~30 deg look down cannot reach a
+  // column over the wall. Never bonded to the tower (own bond group `bg`, default bg0 + 7, kept by bgSet through b.bgFix): the tower does
+  // not hang on the glass, the glass carries no load. Floor tag GCF (99): "<bid>:z+" floor 99 = the z+ wall panes x ascending, "<bid>:x+"
+  // floor 99 = the x+ panes z descending (so a sol opens the glass with ['tnt', 'G:z+', 99, i]); floor-0 selectors and the base rule (the
+  // lowest floor's uprights) never see the glass. A face not in `faces` stays as before (its neighbours' ends are open there).
+  // Unity: the panes are drawn clear later (Gemini, key prefix g7uGcov); until then they draw as opaque glass.
+  var GCF = 99, GCFACES = ["x+", "x-", "z+", "z-"];
+  MEMBERS.g7uGcov = Object.assign({}, MEMBERS.glass, { density:500 }); MATS.g7uGcov = MATS.glass || MATS.concrete;
+  MEMBERS.g7uGcovR = Object.assign({}, MEMBERS.g7uGcov); MATS.g7uGcovR = MATS.g7uGcov;
+  function gcovO(P){ var o = P.gcov; if(!o) return null; if(typeof o !== "object") o = {};
+    return { g:o.g != null ? o.g : 3.0, h:o.h || P.gh || 7.0, faces:o.faces || GCFACES, pane:o.pane || 1.8, t:o.t || 0.2, roof:o.roof !== 0,
+      bg:o.bg || (P.bg0 || 261) + 7, col:o.col || 0xA9DDE3, fr:o.fr || 0xE4ECF0 }; }
+  // how far the base reaches out past each column face: g + 0.7 under a glass face, 0.7 elsewhere (= the old sx + 1.4)
+  function gcovE(P){ var o = gcovO(P), e = {}; GCFACES.forEach(function(f){ e[f] = o && o.faces.indexOf(f) >= 0 ? o.g + 0.7 : 0.7; }); return e; }
+  function gcovLobby(P, hx, hz){ var o = gcovO(P), out = []; if(!o) return out;
+    var g = o.g, h = o.h, t = o.t, tr = 0.15, cl = 0.05, has = function(f){ return o.faces.indexOf(f) >= 0; };
+    var fix = function(b, f){ b.bg = b.bgFix = o.bg; b.gcov = f; out.push(b); return b; };
+    o.faces.forEach(function(f){ var n = FN[f]; if(!n) return; var X = !!n[0], s = X ? n[0] : n[1], e = (X ? hx : hz) + g, lo, hi, rlo, rhi;   // e = the outer face line
+      // along the face: a z wall runs over the x walls (corners closed), an x wall runs up to the z walls' inner faces, an x roof up to the z roofs
+      if(X){ lo = has("z-") ? -(hz + g - t) : -hz; hi = has("z+") ? hz + g - t : hz; rlo = has("z-") ? -(hz + cl) : -hz; rhi = has("z+") ? hz + cl : hz; }
+      else { lo = has("x-") ? -(hx + g) : -hx; hi = has("x+") ? hx + g : hx; rlo = lo; rhi = hi; }
+      var np = Math.max(1, Math.round((hi - lo)/o.pane)), w = (hi - lo)/np, c = s*(e - t/2);
+      for(var i = 0; i < np; i++){ var u = lo + (i + 0.5)*w;
+        var b = fix(mem("g7uGcov", X ? c : u, h/2, X ? u : c, X ? t : w, h, X ? w : t, GCF, null, null, o.col), f);
+        [-1, 1].forEach(function(k){ var um = u + k*(w/2 - 0.04); kd(b, "box", o.fr, X ? c : um, h/2, X ? um : c, X ? t + 0.04 : 0.08, h, X ? 0.08 : t + 0.04); });   // mullions
+        kd(b, "box", o.fr, X ? c : u, h - 0.06, X ? u : c, X ? t + 0.04 : w, 0.12, X ? w : t + 0.04);                                               // head
+        kd(b, "box", o.fr, X ? c : u, 0.08, X ? u : c, X ? t + 0.04 : w, 0.16, X ? w : t + 0.04); }                                                 // sill
+      if(!o.roof) return;
+      var d0 = (X ? hx : hz) + cl, rd = e - d0, rc = s*(d0 + rd/2), nr = Math.max(1, Math.round((rhi - rlo)/o.pane)), wr = (rhi - rlo)/nr;
+      for(var j = 0; j < nr; j++){ var ur = rlo + (j + 0.5)*wr;
+        var r = fix(mem("g7uGcovR", X ? rc : ur, h + tr/2, X ? ur : rc, X ? rd : wr, tr, X ? wr : rd, GCF, null, null, o.col), f + "r");
+        kd(r, "box", o.fr, X ? s*(e - 0.05) : ur, h + tr + 0.03, X ? ur : s*(e - 0.05), X ? 0.1 : wr, 0.06, X ? wr : 0.1); } });             // outer edge rail
+    return out; }
   V5_PARTS.g7uPilotis = function(P){
     var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.lift ? K30 : P.band ? K29 : P.ind ? K28 : P.xch ? K27 : P.tram ? K25 : P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
     // U-236 L41 (P.pal): colour override of the style palette (decor only; the P.band dress and crown read it through BANDK)
     if(P.pal) KP = Object.assign({}, KP, P.pal); BANDK = P.pal && P.band ? KP : null;
     // U-83 L23 (P.curt): P.gx x P.gz ground columns (default 2 x 3), the same grid of core columns per section, deck split P.split
     var nxc = P.gx || 2, nzc = P.gz || 3, sx = 2*hx, sz = 2*hz, cx = sx/nxc, cz = sz/nzc, sh = (H0 - gh)/ns, chp = P.chp || 8;
-    var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", KP.colD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
+    // U-264 (P.gcov): the base reaches out under the glass lobby (gcovE: 0.7 m on a face without glass = the old sx + 1.4)
+    var ge = gcovE(P), bw = P.gcov ? sx + ge["x-"] + ge["x+"] : sx + 1.4, bd = P.gcov ? sz + ge["z-"] + ge["z+"] : sz + 1.4;   // no gcov: the old numbers bit for bit
+    var bcx = P.gcov ? (ge["x+"] - ge["x-"])/2 : 0, bcz = P.gcov ? (ge["z+"] - ge["z-"])/2 : 0;
+    var base = addBlock(bcx, -0.25, bcz, bw, 0.5, bd, "base", {anchor:true}); kd(base, "box", KP.colD, bcx, 0.1, bcz, P.gcov ? bw - 0.2 : sx + 1.2, 0.2, P.gcov ? bd - 0.2 : sz + 1.2);
     var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:nxc, nz:nzc, pw:P.pw || 1.4, mw:P.pw || 1.4, fl:0, MT:api.mat("concrete"), mat:"concrete", skin:"open",
       split:P.split || [1, 1], dk:1.0, tp:KP.col, td:KP.colT });
     g.piers.forEach(function(p){ kd(p, "box", KP.colT, p.spawn.x, gh - 1.25, p.spawn.z, 2*p.half[0] + 0.3, 0.5, 2*p.half[2] + 0.3);          // column head
@@ -1338,6 +1380,7 @@
     if(P.civic) civicGround(g, sx, sz, gh, P);   // U-83 L24: walled z+ / z- / x+ ground faces (decor), the dark recessed lobby behind the bare x- row, the stone steps S
     if(P.office) officeLobby(g, sx, sz, gh);
     if(P.gwall) groundWall(g, KP, gh, P.gwall);   // U-200 / U-211: walled ground storey (decor on the columns)
+    if(P.gcov) gcovLobby(P, hx, hz);   // U-264: the glass lobby (own bond group, floor GCF)
     var y = gh, secs = [], XF = P.xfer, sx0 = sx, sz0 = sz;
     // U-236 L40 (P.xfer = { k, y, h, dk, pw, tnt, inset, uh, frame }): the lower stage is sections 0..k-1 from gh to XF.y, the upper
     // stage sections k..ns-1 from XF.y + XF.h to H0 (each stage its own section height)
