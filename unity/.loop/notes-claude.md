@@ -3869,3 +3869,22 @@
 - Relay gộp cả U-264 (`c4c6a0ac`, `5f59dedc`) dù QUEUE (Lead 20:5x) bắt L45 đi lượt riêng sau U-291 + U-288 và đổi hướng sửa (hạ B 25–30 %, bớt kính mặt trước) → revert `93141ad1` + `9e87db2a` trên ws-unity. Khi tag tốt có 2 revert này vào wt, PREP làm lại L45 từ `c4c6a0ac` (revert-the-revert `9e87db2a` rồi sửa B/kính; KHÔNG lấy lại `5f59dedc`).
 - U-291 kiểm: SOUNDS 39/39 đúng file, 0 cảnh báo missing, mức sau import ≤ 0.17 dB, nhạc lặp/Home→Play/công tắc đúng, L3 WIN + L15 OOPS log âm (`mac-shots/u291/`). U-288: 4 ca 1080 (`mac-shots/u288-2112/`), `iap.cs` OK 372.
 - Ghi nhận: pass + chime có thể vang trước thẻ OOPS khi nhà xanh đổ cùng đợt (hành vi pass cũ, chỉ thêm âm) — chưa có mã U.
+
+## 2026-12-31 PREP (298): U-264 L45r làm lại theo hướng Lead 20:5x (`f59d0393`) — LƯỢT RIÊNG, sau khi U-291 + U-288 có phán quyết
+- STATE (ws-unity): `commit_awaiting_verdict: e5fb1a5b` (U-291 + U-288) → không gộp ws-unity; tag tốt `cg-good-20261231-195000-6750-20912` đã nằm trong wt → không gộp gì.
+- ws-unity đã revert `c4c6a0ac` + `5f59dedc` (`9e87db2a`, `93141ad1`): không còn L45.json, `levels.js` hết U45n, slot 45 = U45g. Để relay gộp **không xung đột** (sửa L45.json trong wt = modify/delete; sửa đuôi U45n = đè lên hunk revert), PREP này **chỉ thêm một khối tự đứng `U45r` + `VARIANTS.L45r`** ngay sau dòng `VARIANTS.L45gc` (cách hunk revert 2 dòng). `git merge-tree ws-unity HEAD` sạch; `node --check` bản gộp OK; bản gộp: slot 45 vẫn `U45g`, chưa có L45.json → lượt build làm 2 việc dưới.
+- **L45r** = L45gc (Khai 19:2x: Thường, 20 TNT, không nhà xanh) + đúng 2 đổi Lead:
+  1. B thấp hơn: `ns 4 → 3`, `fh 5.5 → 5.2` (22 → 15.6 m, −29 % cao và khối; 36 → 27 khối). Thua 82.0 / 83.7 % của report là G + A sập, B còn đứng: phần chiều cao (0.4 × 22/61) mất 14.4 điểm. Nay G + A sập, B đứng = 0.6 × (1 − 0.0432) + 0.4 × (1 − 15.6/61) = **87.2 %** (từ JSON xuất).
+  2. Kính ít tấm, tấm to: `gcov.pane 1.8 → 3.6` (74 → 38 tấm kể cả mái). TNT vỡ mọi tấm kính có điểm gần nhất ≤ ~3.7 m (260 × 2.2 × (1 − d/3.8)^1.1 ≥ hp 14) → 1 quả = tấm của nó + 2 tấm bên (~10.8 m). Mặt x+ (bên phải góc mở màn, 14.6 m) còn 4 tấm: 1 quả ở tấm giữa lộ cả 2 trụ x+, 2 quả mở hết; mặt z+ 6 tấm 3.5 m. Kính vẫn che mọi trụ (ftip "Glass first." giữ).
+  - Lời giải: `G:z+` floor 99 [1] / [4] (tấm trước 2 trụ z+), rồi 3 + 3 hai trụ z+, rồi dọn B (thường bỏ qua).
+- Web (`/tmp/u264r/`): `check.js 45` exit 0, fails [] — 128 khối / 270 link (trước 173 / 374), đứng yên 0 link (trôi 0.003), far 18.1 / farT 17.3 < 19, lời giải **4.8 → 86.5 %** (bản c4c6a0ac 1.4 → 82.9 → 83.0). Bot mù web 6/vai (chỉ để so, cùng hạt): gioi bản gốc 0/6 (83.0), chỉ hạ B 0/6 (84.1), **L45r 6/6 (85.7)**; moi / thuong 0/6 ở cả 3 bản (bot web yếu, Unity 18:0x mù 11/12 với L45gc 30 TNT).
+- JSON đã xuất sẵn: `/tmp/u264r/exp/L45.json` (126 KB, 128/270, stock 20, tier N, hard false, keepName null, 38 tấm `g7uGcov*` glass true).
+- **Lượt build (U-264, LƯỢT RIÊNG — không đi cùng việc khác):**
+  1. Sau khi relay gộp: `levels.js` dòng cuối `module.exports[45] = U45g;` → `module.exports[45] = U45r;` (thêm 1 dòng chú thích PREP 298). Dựng ở thư mục ws-unity: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/u264r/game-45s.html 45` + `EXPORT_OUT=unity/CityBlastU/Assets/Resources/Levels NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/u264r/game-45s.html 45` (hoặc chép `/tmp/u264r/exp/L45.json` nếu `cmp` trùng). `.meta`: `git show c4c6a0ac:unity/CityBlastU/Assets/Resources/Levels/L45.json.meta > …/L45.json.meta` (GUID `d6d9eae9…`).
+  2. refresh_unity(force) + **restart Play** (App cache level); compile 0; Map/Home 45 màn, L44 thắng → Next vào L45 (HUD 20 TNT, không Hard, không Net).
+  3. Đứng yên 10 s 270/270; khung Plan 1080×1920 x 0.05–0.95 y 0.10–0.90; `m6phys 45:S` (B thấp hơn: xem OK(tipped)/stood, 0 SLIDE); `m6gate` 0.
+  4. Kính: đặt 1 TNT lên tấm x+ giữa ở góc mở màn → đếm tấm vỡ + chụp ảnh thấy 2 trụ x+; 1 + 1 trên z+ [1]/[4] → trụ z+ lộ. Tấm 3.6 × 10 m đứng yên không đổ khi chưa nổ (trong bước 3).
+  5. Lời giải mẫu `bench/play.cs` mode C 10/10 WIN; ca "G + A sập, B đứng" đo % thật (mong ~87).
+  6. Tester mù TESTER.md 10 lượt 3 vai (Thường ≥ 8/10). Thua do B → B thêm `fh 5.2 → 4.8`; thua do G đứng sau kính → ghi tấm còn đứng, NEEDS_REVIEW (không tự cộng TNT: Khai chốt 20).
+  7. Phiếu `levels-gd/U45/1-GD-SPEC.md`: thêm mục "L45r (PREP 298)" ở lượt build (PREP không sửa để khỏi xung đột với revert).
+- Máy ảo (PREP 298): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.

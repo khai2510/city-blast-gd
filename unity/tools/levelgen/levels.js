@@ -1606,6 +1606,27 @@ const U45gc = Object.assign({}, U45g, {
 });
 delete U45gc.keeps; delete U45gc.keep; delete U45gc.keepMax;
 require('./levels-v2.js').VARIANTS.L45gc = { 45: U45gc };
+// ---- U-264 L45r (PREP 298, 31/12, Lead 20:5x after FAIL test-20261231-2025: blind 4 WIN / 3 LOSE in 7). Self-contained on purpose:
+//   the build turn 21:2x reverted c4c6a0ac / 5f59dedc on ws-unity (U45n below is gone there), so this block only needs U45gc.
+//   From L45gc as Khai approved 19:2x: NORMAL, no blue building, 20 TNT (no more bombs). Two changes, nothing else:
+//   1. B (corner brick block, outside G's fall band) one storey lower and a little shorter: ns 4 -> 3, fh 5.5 -> 5.2 (22 -> 15.6 m, -29 %
+//      height and mass). The losses at 82.0 / 83.7 % were G + A down, B (6.0 % of the mass) standing: the height term (0.4 x standing /
+//      tallest = 22 / 61) cost 14.4 points. Now G + A down with B standing = 0.6 x 0.957 + 0.4 x (1 - 15.6 / 61) ~= 87 % (>= 86).
+//   2. Fewer, wider glass panes (pane 1.8 -> 3.6 m, all four faces, 74 -> ~40 pieces): a TNT breaks every pane whose nearest point is
+//      within ~3.7 m (260 x 2.2 x (1 - d / 3.8)^1.1 >= hp 14), i.e. its own pane and both neighbours = ~10.8 m of wall (was ~8.8 m). The
+//      x+ face (the right of the opening view, 14.6 m) is 4 panes: one TNT on an inner pane shows both x+ columns, two anywhere open it
+//      all; the z+ face (21 m) is 6 panes, two TNT open it. Glass still in front of every column (the lesson 'Glass first.' stays), but
+//      3-4 TNT always leave the columns in plain sight (blind gioi-1 spent 3 on the right glass and its next 7 TNT found no column).
+//   Plan unchanged: 1 + 1 on the z+ glass in front of the columns, 3 + 3 on the two z+ columns, B mop-up (now skipped most of the time).
+const U45rparts = U45gc.parts.map(p => p.id === 'B' ? Object.assign({}, p, { ns: 3, fh: 5.2 })
+  : p.id === 'G' ? Object.assign({}, p, { gcov: Object.assign({}, p.gcov, { pane: 3.6 }) }) : p);
+const U45rw0 = [['tnt', 'G:z+', 99, 1], ['tnt', 'G:z+', 99, 4]];   // 6 z+ panes of 3.5 m from x -10.5: [1] / [4] in front of the columns
+const U45r = Object.assign({}, U45gc, {
+  tier: 'N', charges: { tnt: 20 }, tntStart: 20, parts: U45rparts,
+  sol: U45rw0.concat(U45gw1, U45w2), solW: [U45rw0, U45gw1, U45w2],
+  pattern: 'ground, concrete and glass, normal, glass lobby: a 64 m silver glass office tower on four thick concrete columns inside a clear glass lobby, a low office row in front and a small corner block; break the glass, then both front columns together and it lies down over the offices'
+});
+require('./levels-v2.js').VARIANTS.L45r = { 45: U45r };
 // PREP 289 (31/12): slot 45 = L45g (web gates of spec U264 §4 met: check.js 45 fails [], rest 0 links lost, sol 2 + 6 = 90.2 % 0 OOPS,
 //   3 + 3 and 6 + 6 on the glass in one wave = G stands 5 %, x+ trap = OOPS). Still no L45.json: the build turn exports and measures on Unity.
 module.exports[45] = U45g;
