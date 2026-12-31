@@ -6008,10 +6008,40 @@ namespace CityBlast
             public Color bestCol;
             public Material bestMat;
             public float bestSingleArea;
+            public bool bestNoUv;
+        }
+
+        // U-289: Exact UV(0,0) sRGB pixel of every UI/tx-*.png texture (used when procedural kd meshes have uvCount == 0 so Unity samples (0,0) as a flat multiplier)
+        static readonly Dictionary<string, Color> TexUvZero = new Dictionary<string, Color>
+        {
+            { "tx-brick",      new Color(0.9137f, 0.8431f, 0.7412f, 1f) },
+            { "tx-concrete",   new Color(0.7725f, 0.7490f, 0.7020f, 1f) },
+            { "tx-dirt",       new Color(0.9529f, 0.8353f, 0.6039f, 1f) },
+            { "tx-glass",      new Color(0.7255f, 0.7961f, 0.8510f, 1f) },
+            { "tx-grass",      new Color(0.5294f, 0.7647f, 0.2314f, 1f) },
+            { "tx-pier",       new Color(0.2157f, 0.2431f, 0.2863f, 1f) },
+            { "tx-road",       new Color(0.2510f, 0.2863f, 0.3529f, 1f) },
+            { "tx-steel",      new Color(0.2902f, 0.3529f, 0.4196f, 1f) },
+            { "tx-stone",      new Color(0.3216f, 0.3608f, 0.4078f, 1f) },
+            { "tx-target-win", new Color(0.8118f, 0.7922f, 0.7451f, 1f) },
+            { "tx-wood",       new Color(0.5804f, 0.3490f, 0.1608f, 1f) },
+        };
+
+        static Color EvalUvZeroAlbedo(Material mat, Color tint)
+        {
+            if (mat == null || mat.mainTexture == null) return tint;
+            if (!TexUvZero.TryGetValue(mat.mainTexture.name, out var p00)) return tint;
+            float rawTexLum = p00.r * 0.299f + p00.g * 0.587f + p00.b * 0.114f;
+            float normGrain = Mathf.Clamp01((rawTexLum - 0.30f) * 1.05f + 0.58f);
+            float desat = mat.HasProperty("_TexDesat") ? mat.GetFloat("_TexDesat") : 0f;
+            float tr = Mathf.Lerp(p00.r, normGrain, desat);
+            float tg = Mathf.Lerp(p00.g, normGrain, desat);
+            float tb = Mathf.Lerp(p00.b, normGrain, desat);
+            return new Color(Mathf.Clamp01(tint.r * tr), Mathf.Clamp01(tint.g * tg), Mathf.Clamp01(tint.b * tb), tint.a);
         }
 
         // U-289: Resolve each block's true visible wall color/material from its non-glass exterior shell (kd) so fragments and debris
-        // match what the player saw on the intact building (fixes hidden-core & clad-block color jumps across L1-L44, esp. L40/L41).
+        // match what the player saw on the intact building (fixes hidden-core, clad-block & uv-less kd texture/color jumps across L1-L44, esp. L40/L41).
         void ResolveVisibleShellMaterials(Sim sim)
         {
             blockShellColorByData.Clear();
@@ -6051,21 +6081,30 @@ namespace CityBlast
                         continue;
 
                     Vector3 ms = Vector3.one;
+                    bool noUv = false;
                     var mf = kr.GetComponent<MeshFilter>();
-                    if (mf != null && mf.sharedMesh != null) ms = mf.sharedMesh.bounds.size;
+                    if (mf != null && mf.sharedMesh != null)
+                    {
+                        ms = mf.sharedMesh.bounds.size;
+                        var uvs = mf.sharedMesh.uv;
+                        noUv = uvs == null || uvs.Length == 0;
+                    }
                     Vector3 ls = kr.transform.lossyScale;
                     float sx = Mathf.Abs(ms.x * ls.x), sy = Mathf.Abs(ms.y * ls.y), sz = Mathf.Abs(ms.z * ls.z);
                     float area = 2f * (sx * sy + sy * sz + sx * sz);
                     if (area < 0.05f) continue;
 
-                    int qr = Mathf.Clamp(Mathf.RoundToInt(c.r * 255f / 16f), 0, 15);
-                    int qg = Mathf.Clamp(Mathf.RoundToInt(c.g * 255f / 16f), 0, 15);
-                    int qb = Mathf.Clamp(Mathf.RoundToInt(c.b * 255f / 16f), 0, 15);
+                    // When kd mesh has no UVs, HybridCasualToy samples UV(0,0) as a flat color multiplier — compute exact rendered albedo
+                    Color effCol = noUv ? EvalUvZeroAlbedo(mat, c) : c;
+
+                    int qr = Mathf.Clamp(Mathf.RoundToInt(effCol.r * 255f / 16f), 0, 15);
+                    int qg = Mathf.Clamp(Mathf.RoundToInt(effCol.g * 255f / 16f), 0, 15);
+                    int qb = Mathf.Clamp(Mathf.RoundToInt(effCol.b * 255f / 16f), 0, 15);
                     int bKey = (qr << 8) | (qg << 4) | qb;
 
                     if (!buckets.TryGetValue(bKey, out var bk))
                     {
-                        bk = new ShellColorBucket { area = area, bestCol = c, bestMat = mat, bestSingleArea = area };
+                        bk = new ShellColorBucket { area = area, bestCol = effCol, bestMat = mat, bestSingleArea = area, bestNoUv = noUv };
                     }
                     else
                     {
@@ -6073,8 +6112,9 @@ namespace CityBlast
                         if (area > bk.bestSingleArea)
                         {
                             bk.bestSingleArea = area;
-                            bk.bestCol = c;
+                            bk.bestCol = effCol;
                             bk.bestMat = mat;
+                            bk.bestNoUv = noUv;
                         }
                     }
                     buckets[bKey] = bk;
@@ -6089,7 +6129,7 @@ namespace CityBlast
                     // Hidden cores always adopt their dominant exterior wall; visible cores adopt cladding only when one wall color truly wraps the block (>= 80% of core surface, so window frames/trims never override walls)
                     if (win.bestMat != null && (coreHidden || win.area >= coreArea * 0.80f))
                     {
-                        Material shellMat = GetCachedShellMat(win.bestMat, win.bestCol);
+                        Material shellMat = GetCachedShellMat(win.bestMat, win.bestCol, win.bestNoUv);
                         blockMatByData[m.d] = shellMat;
                         blockShellColorByData[m.d] = win.bestCol;
                         continue;
@@ -6100,18 +6140,23 @@ namespace CityBlast
             }
         }
 
-        Material GetCachedShellMat(Material templateMat, Color col)
+        Material GetCachedShellMat(Material templateMat, Color col, bool stripTex = false)
         {
             int qr = Mathf.Clamp(Mathf.RoundToInt(col.r * 255f / 4f) * 4, 0, 255);
             int qg = Mathf.Clamp(Mathf.RoundToInt(col.g * 255f / 4f) * 4, 0, 255);
             int qb = Mathf.Clamp(Mathf.RoundToInt(col.b * 255f / 4f) * 4, 0, 255);
-            int qDesat = templateMat.HasProperty("_TexDesat") ? Mathf.RoundToInt(templateMat.GetFloat("_TexDesat") * 10f) : 0;
+            int qDesat = stripTex ? 0 : (templateMat.HasProperty("_TexDesat") ? Mathf.RoundToInt(templateMat.GetFloat("_TexDesat") * 10f) : 0);
             int qHemi  = templateMat.HasProperty("_HemiStrength") ? Mathf.RoundToInt(templateMat.GetFloat("_HemiStrength") * 20f) : 13;
             int qSpec  = templateMat.HasProperty("_SpecStrength") ? Mathf.RoundToInt(templateMat.GetFloat("_SpecStrength") * 20f) : 2;
-            string texId = templateMat.mainTexture != null ? templateMat.mainTexture.name : "plain";
+            string texId = stripTex ? "flat" : (templateMat.mainTexture != null ? templateMat.mainTexture.name : "plain");
             string key = "sh_" + texId + "_" + qr + "_" + qg + "_" + qb + "_" + qDesat + "_" + qHemi + "_" + qSpec;
             if (shellFragMatCache.TryGetValue(key, out var cached) && cached != null) return cached;
             var m = new Material(templateMat) { color = col, enableInstancing = true };
+            if (stripTex)
+            {
+                m.mainTexture = null;
+                if (m.HasProperty("_TexDesat")) m.SetFloat("_TexDesat", 0f);
+            }
             shellFragMatCache[key] = m;
             return m;
         }
