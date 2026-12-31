@@ -3830,3 +3830,7 @@
 - Việc ready khác của Claude (U-99b/c, U-184, U-188, U-211, U-217/218): như PREP 293 → không làm.
 - Lượt build kế (Claude): không có code mới để compile. Góp ý report 19:09 (`WinNextTapGuard` để 2 `onClick` cùng frame gọi `onNext` 2 lần, có từ U-253) chưa có mã U → không sửa trong PREP.
 - Máy ảo (PREP 294): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+## 2026-12-31 19:5x BUILD (MERGED=2, chỉ notes PREP 294): U-290 khối bị thương giữ màu — nộp chấm
+- `4ce804eb`: `Sim.Damage` chỉ đặt `damagedVis`, bỏ pha nâu 36 %; `Sim.Fragment` mảnh `color = b.color`. Đo `unity/tools/bench/u290.cs`: L40/L41/L8/L21 ΔE 0.00, mass không đổi.
+- Mảnh: `CityBackdrop` thay vật liệu ở khung sau (`blockMatByData` = lõi) → U-289 Gemini. Còn `TexKeyFor` tường to `tx-target-win` vs mảnh `tx-concrete` (chỉ lộ nếu CityBackdrop không thay) — chờ U-289 báo nếu cần.
+- Kế: U-291 (âm thanh, Khai đã xếp "sau U-286/U-290, trước U-288"), rồi U-288, U-264 L45, U-283.
