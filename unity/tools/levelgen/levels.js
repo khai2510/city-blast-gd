@@ -1631,3 +1631,21 @@ require('./levels-v2.js').VARIANTS.L45r = { 45: U45r };
 //   3 + 3 and 6 + 6 on the glass in one wave = G stands 5 %, x+ trap = OOPS). Still no L45.json: the build turn exports and measures on Unity.
 // U-264 build turn (31/12, after PREP 298): slot 45 = L45r (B ns 3 / fh 5.2, glass pane 3.6 m; Lead 20:5x direction). Exported to L45.json.
 module.exports[45] = U45r;
+// ---- U-236 L47k (PREP 303, 01/01, trial; slot 47 stays U47 until the Lead picks): Lead 31/12 22:4x "at least one of L46-L48 has a blue
+//   building", and L46 (rest) / L47 / L48 (exports at /tmp/u236-4x) have none. L47 = the L26 pattern (a tower that must fall +x on a row,
+//   a blue building in its empty z+ yard): the z+ trap (a) turns from a near miss (~84 %) into an OOPS; plan / D row / stock unchanged.
+const U47k = Object.assign({}, U47, {
+  keepMax: 0.05,
+  keeps: [{ kind: 'keep6', x: -12.0, z: 11.0, floors: 3, cx: 3, cz: 2, name: 'the school', role: 'school', type: 'school', fixType: 'school' }],
+  keep: { name: 'the school', sides: [], type: 'school', role: 'school', full: 1 },
+  pad: { dx: -0.5, dz: 1.5, r: 20 },   // the school's far corner (-15.7, 13.3) is 20.6 m from (0, 0); targets (farT) unchanged
+  u42: Object.assign({}, U47.u42, { occInfo: 'L47k: the two x- columns of T hide behind its own shaft, one z+ column behind the school (by design: the wrong face; the lesson pair x+ shows)' }),
+  pattern: 'ground, concrete and stone, normal, blue building: a slim 64 m ivory tower with a heavy bronze top jutting out one side, three sandstone show houses in a slanting row on that side, a small blue school in the empty yard on its front; blast the legs under the heavy side and it sweeps the row, never onto the school'
+});
+require('./levels-v2.js').VARIANTS.L47k = { 47: U47k };
+// PREP 303 web (game.html 30/12): check.js 47 exit 0, fails [], 188 / 381, drift 0.012, plan 96.1 (wave 1), far 19.2 / farT 17.5 (pad r 20),
+//   occ45 web 3/4 (T:2 = the x- z+ column behind the school: the wrong face) / unity-old 4/4; spread 20 avg 92.2 min 85.4, 20/20 win,
+//   0 school hits (U47 same tool: 93.5 / 85.9); z+ 3 + 3 = OOPS 68.5 % (school 78 %); x- 3 + 3 = 69.8 % no OOPS (as U47).
+//   Slot 47 = L47k; the way back (no blue building) is VARIANT=L47n.
+require('./levels-v2.js').VARIANTS.L47n = { 47: U47 };
+module.exports[47] = U47k;
