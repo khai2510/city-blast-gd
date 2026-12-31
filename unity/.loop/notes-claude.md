@@ -3790,3 +3790,10 @@
   2. Đo như build 17:3x (`L45v.json` + `App.levels`/`App.data` reflection, driver `tools/bench/play.cs` mode S / G3 / G6): đứng yên 10 s 0 link mất; khung Plan 1080×1920 x 0.05–0.95 / y 0.10–0.90 (ga: K góc x 17.7); **lời giải mẫu 2 lô × 10: ga 20/20 WIN 0 OOPS; gc 20/20 WIN** (≥ 85 % trên Unity; nếu < 85 vì kính đứng → thêm đợt dọn kính vào `solW`, không đổi kính); G3 → G đứng; ga thêm bẫy x+ ×5 (ghi K hỏng bao nhiêu — 0 OOPS thì bẫy mất, báo Lead).
   3. Bot mù `StartBlind("45", 4, "u264-45ga|gc")`: mong 3–5/12, thua 70–84 %. Đạt → xuất đè `L45.json`, đổi `module.exports[45]` sang bản đó, số màn 44 → 45 (Map/Home/"màn cuối" như U-236), Gemini vẽ kính trong suốt (`g7uGcov*`).
 - Máy ảo (PREP 290): `emu.sh take claude` → DOWN (cbtest không chạy) → bỏ qua, không mở máy.
+
+## 2026-12-31 PREP (291): gộp `cg-good-20261231-174650-64293-12473`, không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: 59e355c3` → không gộp ws-unity; đã gộp tag tốt `cg-good-20261231-174650-64293-12473` (xung đột `notes-claude.md`: giữ cả mục BUILD 17:3x của ws-unity và mục PREP 290, BUILD đặt trước).
+- U-264 / U-236 vẫn "chờ Lead chọn (a)/(b)/(c)" (NEEDS_REVIEW 17:4x chưa có trả lời). Biến thể web L45ga/L45gc đã có từ PREP 290 (`8190a74c`); kế hoạch kiểm Unity giữ nguyên như mục PREP 290 ở trên. Phiếu L50 đã nằm trong `levels-gd/U264/1-GD-SPEC.md`.
+- Việc ready khác của Claude (U-99b/c, U-184, U-188, U-197, U-211, U-217/218): như PREP trước — thuộc L01–L36 Khai tự sửa / chờ việc trước / tính năng mới → không làm.
+- Lượt build kế: không có code mới để compile; chỉ làm L45 khi Lead đã chọn hướng.
+- Máy ảo (PREP 291): `emu.sh take claude` → DOWN (cbtest không chạy) → bỏ qua, không mở máy.
