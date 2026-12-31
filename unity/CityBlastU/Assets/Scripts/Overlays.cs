@@ -1410,14 +1410,15 @@ namespace CityBlast
         static string KeepSpriteForLevel(int levelN)
         {
             string kn = null;
+            int slot = LevelData.SlotAt(levelN);   // U-258: levelN is the position; the keep belongs to the file
             if (App.I != null)
             {
                 var g = App.I.GetComponentInChildren<Game>();
-                if (g != null && g.L != null && g.L.slot == levelN) kn = g.L.keepName;
+                if (g != null && g.L != null && g.L.slot == slot) kn = g.L.keepName;
             }
             if (string.IsNullOrEmpty(kn))
             {
-                var ld = LevelData.Load(levelN);
+                var ld = LevelData.Load(slot);
                 if (ld != null) kn = ld.keepName;
             }
             if (!string.IsNullOrEmpty(kn) && kn.IndexOf("school", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -2027,7 +2028,7 @@ namespace CityBlast
                     if (shownOfferIds.Add(fo.id))
                     {
                         Economy.TrackOfferView(fo.id, "lose", levelN);
-                        if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", fo.id }, { "trigger", "lose" }, { "level", levelN }, { "pct", pct } });
+                        if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", fo.id }, { "trigger", "lose" }, { "level", levelN }, { "slot", LevelData.SlotAt(levelN) }, { "pct", pct } });
                     }
 
                     var bIn = UI.Node("bIn", offerBanner.transform); UI.Stretch(bIn, 8f, 8f, 8f, 8f);   // U-230: keeps 144 pt info width beside 92 pt price button

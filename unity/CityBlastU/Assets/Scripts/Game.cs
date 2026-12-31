@@ -133,7 +133,7 @@ namespace CityBlast
             planLive = false; loseWaitT = -1f;   // U-186
             FindForced();
             swipeDef = Intros.MomentDue(idx + 1, L.hard || L.boss, "swipe"); stepDef = null; momDef = null; momWait = 0; turnCheckT = -1f;
-            Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "retry", retry } });
+            Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "slot", L.slot }, { "retry", retry } });
         }
 
         void HudUp()
@@ -1236,10 +1236,10 @@ namespace CityBlast
             }
             if (firstWin && Streak.Shown(Save.D.shop.streak) > 0 && Services.Analytics != null)
                 Services.Analytics.Event("streak_win", new Dictionary<string, object> { { "n", Save.D.shop.streak.count } });
-            int best = SaveData.Get(Save.D.bp, levelIdx.ToString()); SaveData.Set(Save.D.bp, levelIdx.ToString(), Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));
+            string bk = L.slot.ToString(); int best = SaveData.Get(Save.D.bp, bk); SaveData.Set(Save.D.bp, bk, Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));   // U-258: per slot
             Save.Write();
             AudioMan.I.Sting("win");
-            Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "win" }, { "pct", pct }, { "waves", wave } });
+            Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "res", "win" }, { "pct", pct }, { "waves", wave } });
             Hud.I.Coins(Save.D.coins, true);
             int nextIdx = levelIdx + 1;
             // U-261 (PLAN-1.1 Bán hàng): the first win of L10 / L20 / L30 sends Next through Home once, where "AREA N COMPLETE!"
@@ -1255,7 +1255,7 @@ namespace CityBlast
             phase = Phase.Done;
             HideOrphanCharges();
             App.I.NoteResult(levelIdx, false);   // U-23a
-            Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "lose" }, { "pct", pct }, { "waves", wave } });
+            Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "res", "lose" }, { "pct", pct }, { "waves", wave } });
             bool placeable = sim.blocks.Exists(b => !b.dead && !b.anchor && !b.keep && b.rb != null);
             bool canRescue = !rescued && reason == null && placeable;   // U-132: rescue offered every time TNT runs out (no 15% cap)
             bool beaten = levelIdx < Save.D.level;
@@ -1265,7 +1265,7 @@ namespace CityBlast
             OfferTiming.NoteLoss(ref Save.D.shop.offer, idx + 1, pct, reason != null);
             bool freeRescue = OfferTiming.FreeRescue(ref Save.D.shop.offer, idx + 1, pct, reason != null, canRescue);
             string[] rescuePacks = freeRescue ? new string[0]
-                : Store.SellableOnly(OfferTiming.Rescue(ref Save.D.shop.offer, idx + 1, pct, reason != null, canRescue, Store.CanSell, Boosters.Unlocked("wreck"), Save.D.shop.sess, GameClock.Day));   // U-228: no pack the store can't sell
+                : Store.SellableOnly(OfferTiming.Rescue(ref Save.D.shop.offer, idx + 1, pct, reason != null, canRescue, Store.CanSell, Boosters.Unlocked("wreck"), Save.D.shop.sess, GameClock.Day, L.slot));   // U-228: no pack the store can't sell
             Save.Write();
             string streakLine = Streak.LoseLine(Save.D.shop.streak, idx + 1, !beaten);
             System.Action onGiveUp = () =>
@@ -1391,7 +1391,7 @@ namespace CityBlast
                 Save.D.coins -= Economy.RescueCost; Save.Write();
                 Economy.TrackCoins(-Economy.RescueCost, "rescue", levelIdx + 1);
             }
-            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "wave", wave }, { "pct", pct }, { "via", via ?? (viaAd ? "ad" : "coins") } });
+            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "wave", wave }, { "pct", pct }, { "via", via ?? (viaAd ? "ad" : "coins") } });
             int add = Economy.RescueTnt(levelIdx + 1);   // U-82: +3 TNT from L3, +1 at L1-2
             rescued = true; stock += add; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
@@ -1540,7 +1540,7 @@ namespace CityBlast
             }
             if (!wreck && paid.ContainsKey("sky")) armed = "sky";
             RefreshChips();   // U-77h / U-147.7
-            Services.Analytics.Event("prelevel_pick", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "picks", string.Join("+", picks.ToArray()) } });
+            Services.Analytics.Event("prelevel_pick", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "picks", string.Join("+", picks.ToArray()) } });
         }
 
         void UseBoosterAt(Member m, Vector3 point, Vector2 screen)

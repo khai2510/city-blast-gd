@@ -3618,3 +3618,20 @@
 - `Overlays.Lose`, thẻ OOPS (bước 2): ô nút Net giờ hiện khi `isOops && levelN >= 19 && Boosters.Unlocked("net")` (`showOopsNetSlot`), dựng bằng `buildNet()`: còn Net → y như cũ ("Use Safety Net", "· N owned", gọi `onRetryNet`); hết Net → cùng chỗ, cùng nút teal 292×58, chữ **"Get Safety Net"** / "Protects the blue building · none left", bấm → `GetMore(Boosters.Get("net"), …)` có sẵn (giá/gói không đổi, CoinShortage như cũ). Mua xong → `buildNet()` dựng lại thành "Use Safety Net" + dòng tip "Raise the Safety Net…"; đóng không mua → thẻ OOPS giữ nguyên. Try Again xanh vẫn là nút chính. Không tự mở, không tự mua.
 - **Lượt build kiểm:** compile 0; ảnh 1080×1920 + 1320×2868 thẻ OOPS L19+: (a) Net 0 → "Get Safety Net"; (b) bấm → GetMore Net, mua (xu ≥ giá) → xu trừ đúng 1 lần (`TrackCoins` 1 dòng), thẻ thành "Use Safety Net · 3 owned", bấm → chơi lại có Net; (c) GetMore đóng X → thẻ còn nguyên, Net 0, chuỗi không mất; (d) còn Net → như cũ; (e) L < 19 → không ô Net. Thiếu xu → CoinShortage → mua xu → GetMore mở lại → mua → nút thành Use.
 - Máy ảo (PREP 279, bản 105, vòng 2): L31 thuong WIN 98 % đợt 2 dư 5/19 (đợt 1 65 %: hàng trước đổ thì 2 tháp xám sau lộ ra — với vai thường F/G sau vòm không làm kẹt; U-257 dời F/G vẫn nên đo khung). L37 gioi WIN 96 % đợt 3 dư 4/24: đợt 1 bảy TNT dọc tầng trệt kính → 0 %, không vỡ, không vết cháy (1 dòng bugs.md, cùng kiểu DG-3); chồng ×3 hai góc → tháp ngã trái ra khỏi bãi. Đã trả máy.
+
+## 2026-12-31 PREP (280): U-258 bước 1 — danh sách thứ tự level, khoá điểm theo slot (code, chưa compile)
+- STATE (ws-unity): `commit_awaiting_verdict: 96a1e419` (U-262/U-271 chờ chấm) → KHÔNG gộp. U-257: L33/L32/L36/L34/L31 đã ĐẠT (test-0406/0450/0611), L35 tách sang U-270 (script sẵn, chạy ở lượt build) → U-258 bước 1 không còn phải chờ. Dòng QUEUE U-257 cũ ("đang ở bước L35") nên đổi thành done khi Lead rà.
+- **Đổi gì (chơi y hệt trước, `Order = null`):**
+  - `LevelData`: `Order` (vị trí → số file; null = mọi Lxx theo số, đúng thứ tự bản 105; slot thiếu file thì đường dừng ở đó), `FileSlots` (file theo số), `Slots` (theo thứ tự chơi, App nạp như cũ), `SlotAt(levelN)`, `IndexOfSlot(slot)`. Không đổi tên JSON; CityBackdrop/Fx vốn chọn theo `L.slot` → không đụng.
+  - `Save`: `cv` 6 → 7. Save cv 6 (bản 105): `best`/`bp` khoá chỉ số i → khoá `FileSlots[i]` (khoá ngoài tầm bỏ); `level`/xu/khác giữ nguyên. cv khác 6/7 → xoá điểm như luật cũ.
+  - `Game.Win`: `bp` ghi theo `L.slot`. Analytics `level_start`/`level_end` (thắng, thua)/`level_continue`/`prelevel_pick` + `offer_show` (thẻ thua) thêm `slot` (giữ `level` = vị trí).
+  - `Overlays.KeepSpriteForLevel`: levelN (vị trí) → `LevelData.SlotAt` rồi mới so `g.L.slot` / `LevelData.Load`.
+  - `OfferTiming.Rescue(..., int slot = 0)`: danh sách tắt gói cứu (`RescuePackOffLevels`, tên file) so theo slot khi có; Game truyền `L.slot`. Bench u261 cũ không truyền → như cũ.
+  - Không đổi: mốc theo vị trí (lesson L1/L2, Intros/booster mở, gói từ L9, quảng cáo, khu 10 màn, Streak, OfferTiming). Bench/m6gate vẫn mở theo vị trí (`PlayLevel(n-1)`), giống slot khi Order null; bước 2 cần `IndexOfSlot`.
+- **Lượt build kiểm:**
+  1. Compile 0 lỗi (C# 6; `System.Array` viết đủ vì LevelData không `using System`). Console 0/0.
+  2. Play → MCP execute_code `unity/tools/bench/u258.cs` → `OK 18` (save giả cv 6: bp idx 0/30 → slot 1/31, ngoài tầm bỏ, level/xu giữ, nạp lại không dời khoá; Rescue theo slot). Bench tự trả save gốc.
+  3. `tools/bench/iap.cs`, `tools/bench/u261.cs` vẫn OK; chơi L1 → L2 qua Next, Home map đúng tên/thứ tự; OOPS L20 vẫn ảnh keep đúng (hospital/school); m6gate 0.
+  4. Rủi ro: nếu tập file bản 105 khác tập file bây giờ ở giữa dãy (không phải chỉ thêm cuối) thì ánh xạ chỉ số → slot lệch. Hiện L01–L44 liền nhau, 105 có L01–L36+ → không lệch.
+- Ghi cho U-261: L32/L36 đã PASS (0450) → có thể bỏ khỏi `RescuePackOffLevels` (việc U-261, chưa đổi ở đây).
+- Máy ảo (PREP 280, bản 105, vòng 2): L38 Hard moi WIN 97 % ngay đợt 1, chỉ 7/26 TNT (3 chân tháp đen + 2+2 hai tháp nhỏ; tháp đen đổ đè đường sau-phải) → khớp U-260 "quá dễ"; L39 thuong WIN 99 % đợt 2 dư 8/26 (đợt 1 31 %: 5 toà trước). Đã trả máy.

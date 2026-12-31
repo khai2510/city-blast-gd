@@ -24,11 +24,11 @@ namespace CityBlast
     [Serializable]
     public class SaveData
     {
-        public int cv = 6;
-        public int level;            // 0-based index of the next unbeaten level
+        public int cv = 7;
+        public int level;            // 0-based index of the next unbeaten level (position in LevelData.Slots, not a file number)
         public int coins;
         public Upg upg = new Upg();
-        public List<KV> best = new List<KV>(), bp = new List<KV>();   // best % (x10) per level index, best passing %
+        public List<KV> best = new List<KV>(), bp = new List<KV>();   // best % (x10) per level slot (file number; cv 6 = per index), best passing %
         public bool mute, rm, zh, bconf;
         public bool music = true;
         public bool vib = true;      // web: localStorage blastRush.haptics.v1 {enabled}
@@ -61,12 +61,26 @@ namespace CityBlast
             if (!string.IsNullOrEmpty(s)) { try { d = JsonUtility.FromJson<SaveData>(s); } catch (Exception e) { Debug.LogWarning("save: unreadable, fresh start (" + e.Message + ")"); } }
             D = d ?? new SaveData();
             if (d != null && !s.Contains("\"tutv\"")) D.tutv = 0;   // saves from before tutv existed relearn the lessons
-            if (D.cv != 6) { D.best.Clear(); D.bp.Clear(); D.cv = 6; }
+            if (D.cv == 6) { SlotKeys(D.best); SlotKeys(D.bp); D.cv = 7; }   // U-258: build 105 saves keep their scores
+            else if (D.cv != 7) { D.best.Clear(); D.bp.Clear(); D.cv = 7; }
             if (D.tutv < TUT_V) { D.intro.RemoveAll(m => m.id == "t2l1" || m.id == "t2l2" || m.id == "blast"); D.tutv = TUT_V; }
             OfferTiming.Migrate(ref D.shop.offer, D.shop.starter, D.shop.starterT);
             DailyGift7.Migrate(ref D.shop.gift, D.shop.foDay);
             D.shop.sess++;
             Write();
+        }
+
+        // U-258: cv 6 keyed best/bp by 0-based level index in file-number order (the only order up to build 105): index i -> file
+        // FileSlots[i]. Keys out of range (no such file any more) are dropped.
+        static void SlotKeys(List<KV> l)
+        {
+            var files = LevelData.FileSlots; var r = new List<KV>();
+            foreach (var e in l)
+            {
+                int i; if (!int.TryParse(e.k, out i) || i < 0 || i >= files.Length) continue;
+                SaveData.Set(r, files[i].ToString(), Math.Max(SaveData.Get(r, files[i].ToString()), e.v));
+            }
+            l.Clear(); l.AddRange(r);
         }
 
         public static void Write() { PlayerPrefs.SetString(Key, JsonUtility.ToJson(D)); PlayerPrefs.Save(); }
