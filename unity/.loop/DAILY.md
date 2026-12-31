@@ -1614,3 +1614,4 @@
 2026-12-31 11:28 | gemini | cg-good-20261231-111655-42210-5 | pass | chấm PASS (unity/.loop/reports/test-20261231-1119.md)
 2026-12-31 11:5x | claude | U-265 | built | MERGED=1 rỗng (merge tag đã có) → U-265 `0f65547a`: Services.RewardedOn mặc định tắt, FakeAds, MockAds chặn 2 QC; compile 0 lỗi, Console Play 0; u265 OK 17 + OK 5; thẻ thua phát hành tắt = không nút, bật = Free +3 TNT; save không đổi; m6gate 0; không Play; U-260 để PREP 283 (dở trong wt) · MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-31 11:37 | claude | U-265 | done | unity: [U-265] handoff: kiểm xong (u265 OK 17 + OK 5, thẻ thua phát hành không nút
+2026-12-31 11:48 | gemini | cg-good-20261231-113731-42210-2309 | pass | chấm PASS (unity/.loop/reports/test-20261231-1140.md)
