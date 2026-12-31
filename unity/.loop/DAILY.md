@@ -1716,3 +1716,7 @@
 2027-01-01 01:39 | gemini | U-294 | done | unity: [U-281] [U-294] art: polish K2 Shop & CoinShortage, add report, shots & handoff
 2027-01-01 01:46 | claude | U-281 | test | chấm 3a273764 FAIL: Shop bỏ dải đầu, ví + chữ Shop đè thẻ/nút giá khi cuộn (1080+1320); U-294 đạt; iap OK 372, m6gate 0, Console 0; mcp ok (unity/.loop/reports/test-20270101-0140.md)
 2027-01-01 01:46 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0140.md), trả về cg-pre-20270101-011135-6750-5704
+2027-01-01 02:26 | claude | U-236 | done | L47 (L47k nhà xanh) vào slot 47: bản PREP 10/10 OOPS (luật ngã T không chạy) → reach 1.5 + shove 8 shoveAll + trường z 16; lời giải 12/12 WIN 0 OOPS, bẫy z+ 5/5 OOPS, mù bên dựng 2/3 (thuong OOPS mảnh lõi); mcp ok (unity/.loop/reports/build-20270101-u236-L47.md)
+2027-01-01 02:27 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20270101-014702-6750-26889-claude
+2027-01-01 02:27 | claude |  | done | loop: handoff L47 (U-236) cho Gemini, DAILY, notes
+2027-01-01 02:44 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0232.md), trả về cg-pre-20270101-014702-6750-26889
