@@ -1,0 +1,87 @@
+loaded L45 phase Plan wave 1 stock 20 score 0.0 k0.0 target 85 bonds 270 A:0/27 B:0/27 G:0/71
+shot L45r-plan
+state L45 phase Plan wave 1 stock 20 score 0.0 k0.0 target 85 bonds 270 A:0/27 B:0/27 G:0/71
+shot L45r-stand10
+loaded L45 phase Plan wave 1 stock 20 score 0.0 k0.0 target 85 bonds 270 A:0/27 B:0/27 G:0/71
+state L45 phase Plan wave 1 stock 20 score 0.0 k0.0 target 85 bonds 270 A:0/27 B:0/27 G:0/71
+shot L45r-w1-placed
+blast
+settled L45 phase Plan wave 2 stock 18 score 4.8 k0.0 target 85 bonds 170 A:27/27 B:2/27 G:14/71
+shot L45r-w1-after
+state L45 phase Plan wave 2 stock 18 score 4.8 k0.0 target 85 bonds 170 A:27/27 B:2/27 G:14/71
+loaded L45 phase Plan wave 1 stock 20 score 0.0 k0.0 target 85 bonds 270 A:0/27 B:0/27 G:0/71
+tap 600 1380 placed stock 19
+tap 700 1350 placed stock 18
+tap 780 1310 placed stock 17
+tap 560 1150 placed stock 16
+tap 700 1120 placed stock 15
+shot b1-moi-w1p
+blast
+settled L45 phase Done wave 1 stock 15 score 95.8 k0.0 target 85 bonds 0 A:27/27 B:20/27 G:69/71
+shot b1-moi-w1
+state L45 phase Done wave 1 stock 15 score 96.0 k0.0 target 85 bonds 0 A:27/27 B:21/27 G:69/71
+loaded L45 phase Plan wave 1 stock 20 score 0.0 k0.0 target 85 bonds 270 A:0/27 B:0/27 G:0/71
+tap 590 1290 placed stock 19
+tap 690 1420 placed stock 18
+tap 770 1370 placed stock 17
+blast
+settled L45 phase Plan wave 2 stock 17 score 0.5 k0.0 target 85 bonds 235 A:0/27 B:0/27 G:13/71
+shot b2-thuong-w1
+state L45 phase Plan wave 2 stock 17 score 0.5 k0.0 target 85 bonds 235 A:0/27 B:0/27 G:13/71
+tap 590 1360 placed stock 16
+tap 595 1320 placed stock 15
+tap 720 1350 placed stock 14
+tap 722 1310 placed stock 13
+shot b2-thuong-w2p
+blast
+settled L45 phase Plan wave 3 stock 13 score 0.5 k0.0 target 85 bonds 233 A:0/27 B:0/27 G:13/71
+shot b2-thuong-w2
+state L45 phase Plan wave 3 stock 13 score 0.5 k0.0 target 85 bonds 233 A:0/27 B:0/27 G:13/71
+tap 642 1375 placed stock 12
+tap 645 1340 placed stock 11
+tap 720 1335 placed stock 10
+tap 722 1300 placed stock 9
+blast
+settled L45 phase Plan wave 4 stock 9 score 82.8 k0.0 target 85 bonds 100 A:0/27 B:0/27 G:69/71
+shot b2-thuong-w3
+state L45 phase Plan wave 4 stock 9 score 82.8 k0.0 target 85 bonds 100 A:0/27 B:0/27 G:69/71
+tap 450 1430 placed stock 8
+tap 505 1400 placed stock 7
+tap 340 1360 placed stock 6
+tap 345 1300 placed stock 5
+blast
+settled L45 phase Done wave 4 stock 5 score 93.4 k0.0 target 85 bonds 0 A:27/27 B:27/27 G:70/71
+shot b2-thuong-w4
+state L45 phase Done wave 4 stock 5 score 93.4 k0.0 target 85 bonds 0 A:27/27 B:27/27 G:70/71
+loaded L45 phase Plan wave 1 stock 20 score 0.0 k0.0 target 85 bonds 270 A:0/27 B:0/27 G:0/71
+drag 300
+shot b3-gioi-rot
+drag -300
+tap 690 1360 placed stock 19
+blast
+settled L45 phase Plan wave 2 stock 19 score 0.3 k0.0 target 85 bonds 244 A:0/27 B:0/27 G:10/71
+shot b3-gioi-w1
+state L45 phase Plan wave 2 stock 19 score 0.3 k0.0 target 85 bonds 244 A:0/27 B:0/27 G:10/71
+tap 642 1380 placed stock 18
+tap 645 1345 placed stock 17
+tap 640 1310 placed stock 16
+tap 745 1330 placed stock 15
+blast
+settled L45 phase Plan wave 3 stock 15 score 2.5 k0.0 target 85 bonds 232 A:0/27 B:0/27 G:15/71
+shot b3-gioi-w2
+state L45 phase Plan wave 3 stock 15 score 2.5 k0.0 target 85 bonds 232 A:0/27 B:0/27 G:15/71
+tap 735 1360 placed stock 14
+tap 735 1325 placed stock 13
+tap 738 1295 placed stock 12
+blast
+settled L45 phase Plan wave 4 stock 12 score 82.1 k0.0 target 85 bonds 74 A:10/27 B:0/27 G:65/71
+shot b3-gioi-w3
+state L45 phase Plan wave 4 stock 12 score 82.1 k0.0 target 85 bonds 74 A:10/27 B:0/27 G:65/71
+tap 450 1430 placed stock 11
+tap 500 1300 placed stock 10
+tap 340 1360 placed stock 9
+tap 345 1250 placed stock 8
+blast
+settled L45 phase Done wave 4 stock 8 score 86.1 k0.0 target 85 bonds 22 A:25/27 B:15/27 G:67/71
+shot b3-gioi-w4
+state L45 phase Done wave 4 stock 8 score 86.1 k0.0 target 85 bonds 22 A:25/27 B:15/27 G:67/71

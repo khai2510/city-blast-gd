@@ -1,0 +1,7 @@
+45:S S bid G H 61.0 ground 24 lost(+x) 6 upper 46 othersRemoved 54
+45:S S OK(stood) lean10 0.00 maxTilt 0 t10 - footSlideAt10 - footSlideMax 0.08 dxAll 0.00 dead 5/46 drop 0.0
+45:S:B S bid B H 15.6 ground 8 lost(+x) 3 upper 19 othersRemoved 98
+45:S:B S OK(stood) lean10 0.00 maxTilt 0 t10 - footSlideAt10 - footSlideMax 0.01 dxAll 0.00 dead 0/19 drop 0.0
+45:S:A S bid A H 15.0 ground 8 lost(+x) 3 upper 19 othersRemoved 98
+45:S:A S OK(stood) lean10 0.00 maxTilt 0 t10 - footSlideAt10 - footSlideMax 0.01 dxAll 0.00 dead 0/19 drop 0.0
+DONE

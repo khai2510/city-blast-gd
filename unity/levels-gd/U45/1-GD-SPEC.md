@@ -78,3 +78,13 @@ Khối lượng ước (chưa đo): G ≈ 62 %, A ≈ 24 %, B ≈ 14 %. G + A đ
 | 6 | khung Plan Phone 1080×1920 | G 64 m + A + B + K trọn trong x 0.05–0.95, y 0.10–0.90 (U-89: CameraRig tính keep) |
 | 7 | `m6gate` / perf | exit 0; ≤ 450 khối; `m6phys 45:S` OK(tipped) 6/6 |
 Lệch dải: dễ quá (mù ≥ 6/10) → `pierTnt 3 → 4` (cặp = 8) hoặc khe G–K 3 → 2.5 (bẫy chắc hơn), **không bớt bom**; khó quá (mù ≤ 2/10, toàn OOPS) → dời K `x +1`. Có Net (booster từ L19, vòm bảo vệ trọn nhà): cặp bẫy x+ + Net có thể thắng — đường mua, cho phép; ghi số. Console 0 lỗi; ảnh `mac-shots/`, dòng `runs.csv`.
+
+## 8. L45r (PREP 298 + lượt build 31/12 22:0x) — bản nộp sau FAIL `test-20261231-2025`
+Hướng Lead 20:5x, từ L45gc (Khai 19:2x: Thường, 20 TNT, không nhà xanh). KHÔNG dùng bản dời B +2 m (`5f59dedc`).
+- B thấp hơn: `ns 4 → 3`, `fh 5.5 → 5.2` (22 → 15.6 m, 36 → 27 khối).
+- Kính ít tấm, tấm to: `gcov.pane 1.8 → 3.6` (74 → 38 tấm kể cả mái).
+- Lời giải: 1 + 1 kính z+ (sau dãy A ở góc mở màn), 3 + 3 hai trụ z+, rồi dọn B. 128 khối / 270 link.
+- Unity (build 22:0x, ảnh `unity/mac-shots/u264r/`): đứng yên 10 s 270/270; khung Plan 1080×1920 G x 0.359–0.763 y 0.223–0.876, A x 0.333–0.509, B x 0.281–0.384 (trong 0.05–0.95 / 0.10–0.90); `m6phys 45:S` G/B/A OK(stood), 0 SLIDE; `m6gate` không chặn (cân đối 0.72 ⚠ chỉ ghi).
+- Lời giải mẫu 6/6 WIN (100 / 91.4 / 96.6 / 100 / 100 / 92.1), 2 đợt; đợt 1 (2 TNT kính z+) phá luôn dãy A 27/27 (A đứng trước kính z+).
+- Bên dựng mù 3 lượt (TESTER 2c): `moi` WIN 95.8 % đợt 1 (5 TNT: 3 kính x+ + 2 thân tháp); `thuong` WIN 93.4 % đợt 4 (15 TNT; sau khi G đổ còn 82.8 % vì A + B đứng, dọn 4 TNT); `gioi` WIN 86.1 % đợt 4 (12 TNT; G đổ = 82.1 %, dọn A/B).
+- Kính: 1 TNT giữa mặt x+ (gioi) chỉ mở được trụ x+ gần (`concrete#4`), trụ x+ xa (#3) còn sau kính → phải thêm 1 quả; 3 TNT trên mặt x+ (thuong) mở cả hai.
