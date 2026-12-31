@@ -366,7 +366,7 @@ namespace CityBlast
                 lt.font = CardFontFor(s);
                 lt.supportRichText = false;
                 lt.horizontalOverflow = bestFit ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
-                lt.verticalOverflow = VerticalWrapMode.Overflow;
+                lt.verticalOverflow = bestFit ? VerticalWrapMode.Truncate : VerticalWrapMode.Overflow;
                 if (bestFit) { lt.resizeTextForBestFit = true; lt.resizeTextMinSize = Mathf.Max(16, minFit); lt.resizeTextMaxSize = Mathf.RoundToInt(fs); }
                 Stretch(lt.rectTransform);
                 lt.rectTransform.offsetMin += off;
@@ -442,6 +442,8 @@ namespace CityBlast
             sr.sizeDelta = ir.sizeDelta;
             sr.localEulerAngles = ir.localEulerAngles;
             sr.localScale = ir.localScale;
+            if (icon.transform.parent.GetComponent<HorizontalOrVerticalLayoutGroup>() != null)
+                sh.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             sr.SetSiblingIndex(ir.GetSiblingIndex());
             return sh;
         }

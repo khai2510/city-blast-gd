@@ -111,7 +111,7 @@ namespace CityBlast.EditorTools
         public static Vector4 GetSpriteBorder(string fileNameNoExt, int w, int h)
         {
             // U-287 K2 Shading & Celebration Kit (2x HD, PPU 200; matches DG-2/K2/mk2.py)
-            if (fileNameNoExt == "ui-k2-offer-frame") return new Vector4(78, 86, 78, 76);
+            if (fileNameNoExt == "ui-k2-offer-frame") return new Vector4(78, 92, 78, 76);
             if (fileNameNoExt == "ui-k2-offer-tile") return new Vector4(42, 42, 42, 42);
             if (fileNameNoExt == "ui-k2-chest-frame") return new Vector4(78, 86, 78, 76);
             if (fileNameNoExt == "ui-k2-gift-day7") return new Vector4(78, 86, 78, 76);
