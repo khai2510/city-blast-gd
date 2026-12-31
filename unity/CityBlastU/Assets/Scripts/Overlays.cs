@@ -1880,7 +1880,14 @@ namespace CityBlast
                 if (!inStep2 && streakN > 0 && !streakWarned && !isOops && canRescue && r != null)
                 {
                     streakWarned = true;
-                    StreakWarn(r, streakN, go, loseStage != null ? loseStage.gameObject : null, holdGo);
+                    // U-288(1): same path as the Continue card's green Play On when the wallet covers it (playOnTap's afford branch)
+                    Action streakPlayOn = onRescue == null ? (Action)null : () =>
+                    {
+                        if (r == null) return;
+                        if (Hud.I != null) Hud.I.Hide(false);
+                        onRescue.Invoke();
+                    };
+                    StreakWarn(r, streakN, go, loseStage != null ? loseStage.gameObject : null, holdGo, streakPlayOn);
                     return;
                 }
                 go();
@@ -2051,8 +2058,44 @@ namespace CityBlast
                     });
                 };
 
+                // U-288(2) (Khai 31/12 19:2x): short of coins AND a rewarded ad ready (step 1 only) -> "Free +N TNT" is the big green
+                // button on top, a smaller blue "Play On [coin] 900" (still buys the covering pack inline) under it. Enough coins or no
+                // ad -> the layout below as before. Price, TNT and rescue count unchanged.
+                bool rvFirst = playOnOk && !afford && showFreeRv && !inStep2;
+                if (rvFirst)
+                {
+                    int shortfallR = Mathf.Max(0, Economy.RescueCost - Save.D.coins);
+                    float smallW = 308f * k, smallH = (shortScr && showOfferNow ? 60f : 70f) * k, gapR = 6f * k, needH = 26f * k;
+                    rbWrapLe.preferredHeight = priBtnH + gapR + smallH + needH;
+                    buildFreeRvBtn(0f, priBtnW, priBtnH, "ui-k-btn-green", C.Hex("#0F5A06"));
+                    var rbS = UI.Btn("rescue", rbWrap, "ui-k-btn-blue", null, 0, () => playOnTap());
+                    if (rbS.targetGraphic is UnityEngine.UI.Image rbSIm) ApplyK1Slice(rbSIm, k, 1.38f);
+                    UI.Place((RectTransform)rbS.transform, new Vector2(0.5f, 1f), new Vector2(0f, -(priBtnH + gapR)), new Vector2(smallW, smallH), new Vector2(0.5f, 1f));
+                    var rowS = UI.Node("row", rbS.transform); UI.Stretch(rowS, 16f * k, 14f * k, 16f * k, 6f * k);
+                    var hlgS = rowS.gameObject.AddComponent<HorizontalLayoutGroup>();
+                    hlgS.spacing = 8f * k; hlgS.childAlignment = TextAnchor.MiddleCenter;
+                    hlgS.childControlWidth = true; hlgS.childControlHeight = false;
+                    hlgS.childForceExpandWidth = false; hlgS.childForceExpandHeight = false;
+                    int sFs = Mathf.Max(18, Mathf.RoundToInt(28f * k));
+                    var s1 = UI.CardTxt("t1", rowS, "Play On", sFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 2.8f * k, 1.4f * k);
+                    s1.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                    s1.rectTransform.sizeDelta = new Vector2(100f * k, 36f * k);
+                    var sc = UI.Img("c", rowS, "ic-coin-gold"); sc.type = UnityEngine.UI.Image.Type.Simple; sc.preserveAspect = true; sc.raycastTarget = false;
+                    var scLe = sc.gameObject.AddComponent<LayoutElement>(); scLe.preferredWidth = 34f * k; scLe.preferredHeight = 34f * k;
+                    var s2 = UI.CardTxt("t2", rowS, Economy.RescueCost.ToString("N0"), sFs, C.Hex("#FF4A4A"), TextAnchor.MiddleCenter, C.Hex("#640808"), 2.8f * k, 1.4f * k);
+                    s2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                    s2.rectTransform.sizeDelta = new Vector2(56f * k, 36f * k);
+                    if (shortfallR > 0)
+                    {
+                        int ndFsR = Mathf.Max(16, Mathf.RoundToInt(20f * k));
+                        var needR = UI.CardTxt("needMore", rbWrap, "Need " + shortfallR.ToString("N0") + " more", ndFsR, C.Hex("#FFE2DE"), TextAnchor.MiddleCenter, C.Hex("#640808"), 2.4f * k, 1.0f * k);
+                        needR.raycastTarget = false;
+                        UI.Place(needR.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -(priBtnH + gapR + smallH - 2f * k)), new Vector2(priBtnW, needH), new Vector2(0.5f, 1f));
+                    }
+                    lc.rescue = null;
+                }
                 // U-279 + U-278(2): Primary green "Play On [coin] 900" (exact K1 324x98*k visible = 22.3% screen width, 43*k font, 54*k coin)
-                if (playOnOk)
+                else if (playOnOk)
                 {
                     int shortfall = Mathf.Max(0, Economy.RescueCost - Save.D.coins);
                     bool shortCoins = !afford && shortfall > 0;
@@ -2914,7 +2957,7 @@ namespace CityBlast
         }
 
         // U-262(2) + U-274 UX (3) + U-278(3) + U-279: K1 streak loss warning ("Lose Your Streak?" + "N wins in a row" + reward + "Go Back" / "Give Up Streak"; hides underlying card so no X peeks behind)
-        static void StreakWarn(RectTransform host, int n, Action go, GameObject hideStage = null, GameObject hideHold = null)
+        static void StreakWarn(RectTransform host, int n, Action go, GameObject hideStage = null, GameObject hideHold = null, Action onPlayOn = null)
         {
             if (hideStage != null) hideStage.SetActive(false);
             if (hideHold != null) hideHold.SetActive(false);
@@ -3005,18 +3048,47 @@ namespace CityBlast
             float priBtnW = 342f * k, priBtnH = 118f * k;
             var keepWrap = UI.Node("keepWrap", card.transform);
             keepWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = priBtnH;
+            // U-288(1) (Khai 31/12 19:2x): enough coins -> the green button is "Play On [coin] 900" and continues right away through the
+            // Continue card's own path (onPlayOn = onRescue: Game.DoRescue debits 900 once and drops the Lose card, so a double tap is a
+            // no-op). Short of coins (or no onPlayOn) -> "Keep Playing" as before: back to the Continue card.
+            bool playOn = onPlayOn != null && Save.D.coins >= Economy.RescueCost;
+            bool keepUsed = false;
             var keep = UI.Btn("keep", keepWrap, "ui-k-btn-green", null, 0, () =>
             {
+                if (keepUsed) return;
+                keepUsed = true;
                 AudioMan.I.Sfx("tap", 0.6f);
                 if (r != null) UnityEngine.Object.Destroy(r.gameObject);
                 restoreBehind();
+                if (playOn && Save.D.coins >= Economy.RescueCost) onPlayOn();
             });
             if (keep.targetGraphic is UnityEngine.UI.Image kIm) ApplyK1Slice(kIm, k);
             UI.Place((RectTransform)keep.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(priBtnW, priBtnH));
             int keepFs = Mathf.Max(26, Mathf.RoundToInt(40f * k));
-            var kt = UI.CardTxt("t", keep.transform, "Keep Playing", keepFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.0f * k, 2.0f * k);
-            kt.resizeTextForBestFit = true; kt.resizeTextMinSize = 22; kt.resizeTextMaxSize = keepFs;
-            UI.Stretch(kt.rectTransform, 20f * k, 16f * k, 20f * k, 8f * k);
+            if (playOn)
+            {
+                var kRow = UI.Node("row", keep.transform); UI.Stretch(kRow, 18f * k, 16f * k, 18f * k, 8f * k);
+                var kHlg = kRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+                kHlg.spacing = 10f * k; kHlg.childAlignment = TextAnchor.MiddleCenter;
+                kHlg.childControlWidth = true; kHlg.childControlHeight = false;
+                kHlg.childForceExpandWidth = false; kHlg.childForceExpandHeight = false;
+                int poFs = Mathf.Max(26, Mathf.RoundToInt(43f * k));
+                var po1 = UI.CardTxt("t1", kRow, "Play On", poFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.0f * k);
+                po1.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                po1.rectTransform.sizeDelta = new Vector2(140f * k, 54f * k);
+                var poC = UI.Img("c", kRow, "ic-coin-gold"); poC.type = UnityEngine.UI.Image.Type.Simple; poC.preserveAspect = true; poC.raycastTarget = false;
+                var poCLe = poC.gameObject.AddComponent<LayoutElement>(); poCLe.preferredWidth = 54f * k; poCLe.preferredHeight = 54f * k;
+                var po2 = UI.CardTxt("t2", kRow, Economy.RescueCost.ToString("N0"), poFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.0f * k);
+                po2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                po2.rectTransform.sizeDelta = new Vector2(74f * k, 54f * k);
+                UISheenSweep.Attach(keep.transform, 10f * k, 44f * k, 180f * k);
+            }
+            else
+            {
+                var kt = UI.CardTxt("t", keep.transform, "Keep Playing", keepFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.0f * k, 2.0f * k);
+                kt.resizeTextForBestFit = true; kt.resizeTextMinSize = 22; kt.resizeTextMaxSize = keepFs;
+                UI.Stretch(kt.rectTransform, 20f * k, 16f * k, 20f * k, 8f * k);
+            }
 
             var noWrap = UI.Node("giveUpWrap", card.transform);
             noWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f * k;
