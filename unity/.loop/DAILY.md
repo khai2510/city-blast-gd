@@ -1606,3 +1606,4 @@
 2026-12-31 09:34 | claude | U-270 | built | MERGED=0: L35 keep (nhà xanh x ±4 m, 52ea9fd1) + brick (vỏ F gạch, 52336391); khung x0.079..0.934 y0.270..0.700, đứng yên 815/815, HUD 28, m6gate 0, Console 0/0; mù 6 lượt: 1 Net 1/3 (thua 81.4/81.6), 0 Net 1/3, OOPS 1/6; save trả lại; không Play · MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-31 09:34 | claude | U-270 | done | unity: [U-270] handoff: L35 keep+brick kiểm xong (mù 6 lượt 2/6, OOPS 1/6), Gemini c
 2026-12-31 10:49 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261231-0942.md), trả về cg-pre-20261231-091930-42210-32268
+2026-12-31 10:57 | claude | U-273+U-263 | built | MERGED=4: compile 0 lỗi; u261 OK 32, u263 OK 10, iap OK 372, m6gate 0; L5 thua 72 %: không rescueFree, có ▶ + Play On 900; L12 thẻ +3 TNT Claim → TNT 24→27 kho 1; L14 bảng 4 ô, chọn → TNT 23 kho 0, hết → toast; L8 ô khoá Lv.12; save trả lại; không Play · MCP cuối lượt ok (CityBlastU duy nhất)
