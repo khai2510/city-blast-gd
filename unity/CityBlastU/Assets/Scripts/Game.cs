@@ -492,11 +492,15 @@ namespace CityBlast
             }
             // U-286: the double-tap lesson, once, on L3: after the first TNT is placed, a ring on it for a few seconds (no dim,
             // never blocks: taps, turns, more TNT and BLAST all work as usual)
-            if (lessonDbl && tutor == null && moment == null && phase == Phase.Plan)
+            // The L3 "Swipe to turn" reminder (not done on L2) gives way to it: one hint on screen at a time; the reminder stays
+            // due for the next try (not marked done).
+            if (lessonDbl && tutor == null && phase == Phase.Plan && (moment == null || (momDef != null && momDef.mode == "swipe")))
             {
                 var tnt = charges.FindLast(c => !c.fired);
                 if (tnt != null)
                 {
+                    if (moment != null) EndMoment(false);
+                    swipeDef = null;
                     lessonDbl = false; Save.D.Intro("t2dbl").f = 1; Save.Write();
                     tutor = Tutor.Make("Double-tap the TNT!", false); tutor.life = 4f;
                     tutor.target = () => tnt != null && !tnt.fired ? (Vector2?)ScreenOf(tnt.world) : null;
