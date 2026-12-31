@@ -89,20 +89,43 @@ namespace CityBlast
         public List<KeyValuePair<int, Vector3>> plan = new List<KeyValuePair<int, Vector3>>();   // the level's own solution: host body, point
         public string webResult = "";   // what the web build scored with that plan (export time)
 
-        // every exported level in Resources/Levels (Lxx.json), in slot order: adding a level = exporting it, no code change
-        static int[] slots;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { slots = null; }
+        // U-258: play order. Position k (1-based, what the player sees as "Level k") plays file L{Order[k-1]}.json; the file number
+        // is the level's slot (L.slot): CityBackdrop / Fx / keep sprite / best scores / analytics "slot" follow it, never the position.
+        // null = every exported file in number order (the order of build 105). A listed slot without a file ends the path there
+        // (later positions not built yet). Never rename the JSON files.
+        static readonly int[] Order = null;
+
+        // every exported level in Resources/Levels (Lxx.json), in number order: adding a level = exporting it, no code change
+        static int[] slots, fileSlots;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { slots = null; fileSlots = null; }
+        public static int[] FileSlots
+        {
+            get
+            {
+                if (fileSlots != null) return fileSlots;
+                var l = new List<int>();
+                foreach (var t in Resources.LoadAll<TextAsset>("Levels"))
+                    if (t.name.Length > 1 && t.name[0] == 'L' && int.TryParse(t.name.Substring(1), out var n)) l.Add(n);
+                l.Sort(); fileSlots = l.ToArray(); return fileSlots;
+            }
+        }
+        // the levels in play order (index = position - 1)
         public static int[] Slots
         {
             get
             {
                 if (slots != null) return slots;
-                var l = new List<int>();
-                foreach (var t in Resources.LoadAll<TextAsset>("Levels"))
-                    if (t.name.Length > 1 && t.name[0] == 'L' && int.TryParse(t.name.Substring(1), out var n)) l.Add(n);
-                l.Sort(); slots = l.ToArray(); return slots;
+                var files = FileSlots;
+                if (Order == null) { slots = (int[])files.Clone(); return slots; }
+                var have = new HashSet<int>(files); var l = new List<int>();
+                foreach (var s in Order) { if (!have.Contains(s)) break; if (!l.Contains(s)) l.Add(s); }
+                slots = l.ToArray(); return slots;
             }
         }
+        // slot played at 1-based position levelN (levelN itself when out of range: old callers keep working)
+        public static int SlotAt(int levelN) { var s = Slots; return levelN >= 1 && levelN <= s.Length ? s[levelN - 1] : levelN; }
+        // 0-based index of a slot in play order, -1 if not on the path
+        public static int IndexOfSlot(int slot) { return System.Array.IndexOf(Slots, slot); }
 
         static Vector3 V(object o) { var a = o as List<object>; return new Vector3((float)(double)a[0], (float)(double)a[1], -(float)(double)a[2]); }
         static Quaternion Q(object o) { var a = o as List<object>; return new Quaternion(-(float)(double)a[0], -(float)(double)a[1], (float)(double)a[2], (float)(double)a[3]); }

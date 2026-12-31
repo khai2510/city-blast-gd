@@ -191,10 +191,10 @@ namespace CityBlast
         // U-261: only on a near loss (N3, pct >= NearLossPct), not on a level still being made fair (RescuePackOffLevels), at most
         // LosePacksPerSession / LosePacksPerDay cards with packs (counted here: call once per Lose card). From the second near loss
         // in a row on one level the bigger pack is the first page. canRescue = a rescue can still be taken in this try.
-        public static string[] Rescue(ref OfferState s, int level, float pct, bool oops, bool canRescue, bool canSell, bool ballOpen, int sess, int day)
+        public static string[] Rescue(ref OfferState s, int level, float pct, bool oops, bool canRescue, bool canSell, bool ballOpen, int sess, int day, int slot = 0)
         {
             if (level < OfferConfig.FromLevel || oops || !canRescue || !canSell || !ballOpen) return new string[0];
-            if (pct < OfferConfig.NearLossPct || Array.IndexOf(OfferConfig.RescueOffLevels, level) >= 0) return new string[0];
+            if (pct < OfferConfig.NearLossPct || Array.IndexOf(OfferConfig.RescueOffLevels, slot > 0 ? slot : level) >= 0) return new string[0];   // U-258: the list names files (slot)
             if (sess != 0 && s.noSellSess == sess) return new string[0];   // N7: the session of a return gift sells nothing
             if (s.losePackSess != sess) { s.losePackSess = sess; s.losePackSessN = 0; }
             if (s.losePackDay != day) { s.losePackDay = day; s.losePackDayN = 0; }
