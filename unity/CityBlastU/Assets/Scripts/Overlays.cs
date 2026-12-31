@@ -563,11 +563,11 @@ namespace CityBlast
             csLe.minWidth = csLe.preferredWidth = 360f * k;
             csLe.minHeight = csLe.preferredHeight = stageH;
 
-            // Anchor K2 radial golden halo directly to coinHero visual center inside coinStage (0 pt offset at any aspect ratio)
+            // Anchor K2 radial golden halo directly to coinHero+reward visual center inside coinStage (520*k matches CSS farthest-corner glow(430,185) in mk2.py)
             float coinSz = (shortScr ? (hasUnlockProg ? 156f : 168f) : 186f) * k;
             var bgGlow = UI.Img("winGlow", coinStage, "ui-k2-win-glow");
             bgGlow.type = UnityEngine.UI.Image.Type.Simple; bgGlow.preserveAspect = true; bgGlow.raycastTarget = false;
-            UI.Place(bgGlow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f * k - coinSz * 0.45f), new Vector2(380f * k, 380f * k), new Vector2(0.5f, 0.5f));
+            UI.Place(bgGlow.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f * k - coinSz * 0.56f), new Vector2(520f * k, 520f * k), new Vector2(0.5f, 0.5f));
 
             var coinHero = UI.Img("coinHero", coinStage, "ic-coin-stack");
             coinHero.type = UnityEngine.UI.Image.Type.Simple; coinHero.preserveAspect = true; coinHero.raycastTarget = false;
@@ -674,11 +674,13 @@ namespace CityBlast
             }
             // U-286g (K1/K2 styling): compact & lighter unlock progress pill below Chest Bar (never competes with hero gold chest bar).
             // Keeps exact node names: unlockProg / ic / track / fill / n and exact Intros.UnlockProgress calculation.
+            RectTransform unlockProgRt = null;
             if (hasUnlockProg)
             {
                 string upIc = UnlockIcon(upNext);
                 float upW = 296f * k, upH = (shortScr ? 42f : 46f) * k;
                 var upPill = UI.Img("unlockProg", bodyStack, "ui-k2-bar-track", new Color(0.18f, 0.44f, 0.92f, 0.86f));
+                unlockProgRt = upPill.rectTransform;
                 upPill.raycastTarget = false;
                 ApplyK1Slice(upPill, k);
                 upPill.rectTransform.sizeDelta = new Vector2(upW, upH);
@@ -830,7 +832,7 @@ namespace CityBlast
                 p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, claimWrap, (RectTransform)nextBtn.transform,
                 cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet,
                 chestOpen, chestPay, chestView, chestReplay || chestTo < 1 ? null : notchTarget, setChest,
-                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible, null, 0, markChestOpened, nextGuard));
+                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible, null, 0, markChestOpened, nextGuard, unlockProgRt));
             return r;
         }
 
@@ -1078,7 +1080,7 @@ namespace CityBlast
             RectTransform newNotch, Action<bool> setChest,
             bool isHard, bool isBoss, Func<bool> isSkip,
             int streakChestCoins = 0, RectTransform streakChestRt = null, Action<bool> setWinBackdropVisible = null,
-            RectTransform[] starRts = null, int celebStars = 0, Action markChestOpened = null, WinNextTapGuard nextGuard = null)
+            RectTransform[] starRts = null, int celebStars = 0, Action markChestOpened = null, WinNextTapGuard nextGuard = null, RectTransform unlockProgRt = null)
         {
             // Phase 1 (<= 0.28 s wall-clock, frame-rate independent, skippable on upper/mid tap):
             // Tight per-letter "CLEARED!" slam -> glide up so Next reaches full size at ~0.38-0.44 s + 0.60 s U-253 guard <= 1.08 s (passes U-204 <= 1.2 s & wallet.cs NEXT at 1.1 s)
@@ -1086,6 +1088,7 @@ namespace CityBlast
             {
                 if (coinStageRt != null) coinStageRt.localScale = Vector3.zero;
                 if (cardRt != null) cardRt.localScale = Vector3.zero;
+                if (unlockProgRt != null) unlockProgRt.localScale = Vector3.zero;
                 if (claimWrapRt != null) claimWrapRt.localScale = Vector3.zero;
                 if (nextBtnRt != null) nextBtnRt.localScale = Vector3.zero;
 
@@ -1164,6 +1167,7 @@ namespace CityBlast
                 if (starRts != null) for (int si = 0; si < starRts.Length; si++) if (starRts[si] != null) starRts[si].localScale = Vector3.one;
                 if (coinStageRt != null) coinStageRt.localScale = Vector3.one;
                 if (cardRt != null) cardRt.localScale = Vector3.one;
+                if (unlockProgRt != null) unlockProgRt.localScale = Vector3.one;
                 if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one;
                 if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one;
                 if (cn != null) cn.text = "+" + (getDisplayedTotal != null ? getDisplayedTotal() : totalCoins);
@@ -1177,6 +1181,7 @@ namespace CityBlast
             {
                 if (coinStageRt != null) coinStageRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01(x / 0.50f));
                 if (cardRt != null) cardRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.04f) / 0.50f));
+                if (unlockProgRt != null) unlockProgRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.06f) / 0.48f));
                 if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.06f) / 0.48f));
                 if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.08f) / 0.42f));
             }));
