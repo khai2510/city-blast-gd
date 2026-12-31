@@ -1703,3 +1703,4 @@
 2026-12-31 23:40 | gemini | cg-good-20261231-233235-6750-23265 | pass | chấm PASS (unity/.loop/reports/test-20261231-2335.md)
 2026-12-31 23:59 | gemini | U-287+U-286g | build | MERGED=2 + .meta c5a1d150: K2 Thắng/Daily/Chest/NewCard/UnlockCard/Area + UX 21:4x a/b/c + unlockProg (winGlow 520*k, P1 upScale=0.00); cỡ lệch <=1.1 %, dE <=5.02, FPS 58.8->59.0, iap OK 372, u261 OK 32, m6gate 0, Console 0/0, 26 PNG mac-shots/u287; mcp ok
 2027-01-01 00:00 | gemini | U-286g | done | unity: [U-287] [U-286g] art: polish K2 winGlow 520*k & Phase-1 unlockProg, verify Play Mod
+2027-01-01 00:10 | claude | aaf5ad8a | test PASS | U-287/U-286g art: uxtour chạy lại DONE 0 lỗi; unlockProg P1 scale 0 (L8 5/5, L3 3/3, L37 ẩn), winGlow 520k không cắt; Console 0/0; mcp ok
