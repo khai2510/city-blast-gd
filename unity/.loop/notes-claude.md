@@ -4032,3 +4032,8 @@
   7. Mù bên dựng 3 lượt (moi/thuong/gioi) qua `Game.Tap`, có xoay q3: ghi OOPS kiểu (a)/(b). Kiểu (b) còn → KHÔNG nộp; thử (i) `pierTnt 3 → 2.6` chỉ cho T (cả ba trụ x+ vẫn cần ×3 ở mặt, hp = per × 2.2 ≈ 541; ×2 sát trụ 520 vẫn không cắt) hoặc (ii) shove 8 → 10; ghi số. Không bớt bom.
   8. Phiếu U47 mục Unity, QUEUE U-236, `runs.csv`, ảnh `mac-shots/u236-47b/`, handoff ghi rõ cho Gemini: lần này kiểm lại đúng 2 bài chạm của `test-20270101-0232`.
 - Máy ảo (PREP 307): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (308): chờ chấm L47p, không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: 5edf8501` (build L47 = L47p của Claude: U47 gốc + sửa tháp PREP 307, `0a8edf53`) → KHÔNG gộp; `last_good_tag` mới `cg-good-20270101-025902-6750-23210` sẽ gộp ở PREP sau khi hết chờ chấm. wt giữ ở `9e4fb84a`.
+- Lượt build kế của Claude: L47 PASS → L48 (PREP 301/303, `/tmp/u236-48/exp/L48.json`), rồi L49 (PREP 304, `/tmp/u236-49/exp/L49.json`), một màn một lượt. L47 FAIL → đọc report mới; L47p đã bỏ nhà xanh, nên hướng còn lại là dời trường xa hơn trong `levels.js` hoặc `pierTnt`/shove theo bước 7 PREP 307; KHÔNG bớt bom.
+- Máy ảo (PREP 308): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
