@@ -1,0 +1,13 @@
+== 1320x2868 rm=False
+  t0.00 st2 blast ui-btn-red-dim FFFFFF
+hand over 337 frames: low 109.8..122.6 dockTop 84.0 min gap 25.8 pt; placeHint seen under swipe: False
+tap 1 step 0 at (456.11, 1104.75)
+tap 2 step 1 at (590.14, 1045.42)
+placed 2 TNT after 2 taps, step 2 tutor (854.81, 164.58)
+  t0.02 st5 blast ui-btn-red-dim FFFFFF
+  phase Plan -> Count pct 0.0
+  phase Count -> Boom pct 0.0
+  phase Boom -> Settle pct 0.3
+  phase Settle -> Plan pct 0.3
+wave 1 end phase Plan pct 0.3 (win >= 85)
+DONE rm back True
