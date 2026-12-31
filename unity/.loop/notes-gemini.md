@@ -1,3 +1,26 @@
+# notes-gemini — PREP 2026-12-31 21:5x (`wt-gemini`, đã sẵn trên `last_good_tag: cg-good-20261231-213229-6750-27126` gồm `U-291` + `U-288`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+- **Đã hoàn tất ghép đủ đúng 3 mã U (`U-284` + `U-289` + `U-285` = giới hạn tối đa 3 việc PREP) trên nền `cg-good-20261231-213229-6750-27126` (`100 %` vùng art/nhìn, `0` xung đột `U-288`/`U-291`):**
+  1. **Lấy lại trọn bộ commit code lượt `808d5402` theo lệnh Lead (`QUEUE.md` U-284/U-289):**
+     - `cherry-pick a4422c70`: 3 `.meta` `ASTC_4x4` cho `fx-sunburst-rays`, `ui-k-well-rays`, `ui-k-win-glow`.
+     - `cherry-pick 4bc3674c`: `U-289` khớp màu vỏ `kd` không UV cho mảnh vỡ `L40/L41/L1–L44` (`CityBackdrop.cs`).
+     - `cherry-pick caf8ddce`: `U-284` `Overlays.cs` (tay chỉ xuống PreLevel 1 lần/booster, lề 4 booster, tâm tia, 6 chỉnh K1) — gộp sạch `0` xung đột với `U-288` (`rvFirst`, `StreakWarn Play On 900`) & `U-291` (`AudioMan.I.Sfx("tap")`).
+  2. **Sửa lỗi duy nhất gây FAIL `test-20261231-2115.md` (`U-284` mục 2 + 6 `This level` trên Rescue Mega & mọi ô `This level`):**
+     - Nguyên nhân gốc: `UI.CardTxt` mặc định `verticalOverflow = Overflow` + `resizeTextMinSize = 13` (tại `13 pt` `Barlow-ExtraBold`, `"This level"` rộng `55.1 pt > 50.1 pt` của ô 5 món ở `1320×2868` nên bị xuống 2 dòng `lineCount = 2`, đè `+3` và tràn đáy; ở `1080×1920` rộng `57.7 pt` chỉ còn lề ~`1.3 pt`).
+     - Cách sửa trong `Overlays.cs` (`packTiles` dùng chung cho cả `Rescue Pack` & `Rescue Mega`): dùng `"This\u00A0level"` (NBSP `gid=219` trong `Barlow-ExtraBold`), `HorizontalWrapMode.Wrap` + `VerticalWrapMode.Truncate` + `resizeTextForBestFit = true` (`minSize = 8`, `maxSize = subFs`), đệm ngang `4.5f * k` mỗi bên (`≥ 3.6 pt` sau `stageTargetScale`), thu gọn đệm/khe hàng 5 ô (`tPad = 6f * k`, `spacing = 5f * k`) → ô rộng `70.4 * k` (`62.9 pt` cục bộ ở `1320`, `12 pt = 50.9 pt` → `lineCount == 1`, lề mỗi bên `≥ 5.4 pt`), chừa khe đứng `2f * k` giữa `This level`, `+3` và icon; đặt thêm `VerticalWrapMode.Truncate` cho `tlLbl` (`"1,500"`).
+     - Đồng bộ co ~9 % nút `"Play On [coin] 900"` của `StreakWarn` (`U-288`) cho khớp nút Continue (`U-284(1)`), giữ nguyên `100 %` logic `U-288`.
+  3. **Hoàn tất 4 dòng lát sọc chéo `56×56 pt` của `U-285` trong `Overlays.cs`** (`AttachK1Skyline` & `AttachK1BarSkyline`: `tileW = 56f * k; tileH = 56f * k;`).
+- **Kiểm offline `wt-gemini`:** `m6gate.py` `0` chặn, `7/7` file C# ngoặc cân `0/0`, `0` sót `AudioMan.I.Sfx("tap", 0.x)`, `35/35` file sửa nằm gọn trong vùng art/nhìn Gemini.
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi `MERGED>0`):**
+  1. Trong **10 phút đầu**: `refresh_unity`, kiểm **19 `.meta` mới sinh** của `U-285` (`PPU=200`, 9-slice, `ASTC_4x4`) và re-import 3 PNG HD + 2 PNG sọc chéo, **commit ngay hết `.meta`**.
+  2. Kiểm Unity Play Mode **`U-284` + `U-289`** (cả `1080×1920` & `1320×2868`, `Quality=2`):
+     - **Ưu tiên 1:** đo trực tiếp `thisLv.cachedTextGenerator.lineCount == 1`, `rect` trong ô, lề trái/phải thực tế `≥ 3 pt` cho CẢ `Rescue Pack` (3 ô) và `Rescue Mega` (5 ô, thiếu xu 300 + RV `U-288`) ở `1080×1920` & `1320×2868`; kiểm cả `StreakWarn` đủ xu (`Play On 900`) & thiếu xu (`Keep Playing`) (mục 4), tâm tia `≤ 4 pt` ở Level Chest/NewCard/UnlockCard/Cleared/Offer (mục D), PreLevel 1–4 booster + tay L40 (A/B/C/5).
+     - **`U-289`:** kiểm nổ thật `L40` & `L41` (`≥ 5` mảnh/toà `ΔE ≤ 6`), 4 pha ảnh & `L1–L44`, FPS giảm `≤ 5 %`.
+  3. Kiểm Unity Play Mode **`U-285`** (`1080×1920` & `1320×2868`): Home Thường / Hard / Boss (có & không Starter + No Ads), thanh tab chung trên Shop/Home/Map, thẻ thua & trước màn với sọc chéo `45°` `56×56 pt`; đo cỡ lệch `≤ 5 %`, màu `ΔE ≤ 6` vs `DG-1/K1-home/mk.py`, vùng chạm `≥ 44 pt`.
+  4. Chạy `iap.cs` (`OK 372`), `u261.cs`, `wallet.cs`, `m6gate.py` (`0`), Console `0/0`, thoát Play Mode sạch, nộp kèm bảng số đo + ảnh & handoff đầy đủ.
+
+---
+
 # notes-gemini — PREP 2026-12-31 21:2x (`wt-gemini`, giữ sạch trên `96e65103` — KHÔNG merge `ws-unity` vì `808d5402` (`U-284` + `U-289`) đang chờ Claude chấm; KHÔNG gọi Unity MCP; KHÔNG sửa ngoài `.wt/gemini`; KHÔNG chạy `gemini-done`):
 - **Đã chuẩn bị trọn phần art + code `U-285` (Home kiểu K1 mẫu A + thanh tab chung Shop/Home/Map + thay toàn bộ bóng toà nhà skyline bằng sọc chéo 45° 56×56 pt trắng 7.5 %; `0` xung đột với `808d5402`, `100 %` vùng art/nhìn):**
   1. **Hoạ tiết sọc chéo 45° (`V3ChromeGenerator.cs`, `ui-k-skyline-tile.png` `112×112` & `ui-k-offer-bar.png` `780×148` ghi đè sẵn `.meta`):** thay `SkylineHit` bằng `DiagonalStripeAlpha` (ô lặp `56×56 pt` @2× = `112×112 px`, sọc ngang `28 pt` = `56 px`, trắng `7.5 %`, mép lặp liền 2 chiều).

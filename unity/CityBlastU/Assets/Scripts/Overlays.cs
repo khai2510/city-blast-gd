@@ -305,8 +305,8 @@ namespace CityBlast
             var tex = Resources.Load<Texture2D>("UI/ui-k-skyline-tile");
             if (tex != null) raw.texture = tex;
             var tiler = tileGo.gameObject.AddComponent<K1SkylineTiler>();
-            tiler.tileW = 120f * k;
-            tiler.tileH = 90f * k;
+            tiler.tileW = 56f * k;
+            tiler.tileH = 56f * k;
             tiler.RefreshNow();
         }
 
@@ -328,8 +328,8 @@ namespace CityBlast
             var tex = Resources.Load<Texture2D>("UI/ui-k-skyline-tile");
             if (tex != null) raw.texture = tex;
             var tiler = tileGo.gameObject.AddComponent<K1SkylineTiler>();
-            tiler.tileW = 120f * k;
-            tiler.tileH = 90f * k;
+            tiler.tileW = 56f * k;
+            tiler.tileH = 56f * k;
             tiler.RefreshNow();
         }
 
@@ -2199,19 +2199,19 @@ namespace CityBlast
                     tilesRow.offsetMin = new Vector2(0f, barH);
                     tilesRow.offsetMax = Vector2.zero;
                     var tHlg = tilesRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                    int tPad = Mathf.RoundToInt(8f * k);
+                    int tPad = Mathf.RoundToInt((packTiles.Count >= 5 ? 6f : 8f) * k);
                     tHlg.padding = new RectOffset(tPad, tPad, Mathf.RoundToInt(6f * k), Mathf.RoundToInt(6f * k));
-                    tHlg.spacing = (packTiles.Count >= 4 ? 6f : 8f) * k;
+                    tHlg.spacing = (packTiles.Count >= 5 ? 5f : (packTiles.Count == 4 ? 6f : 8f)) * k;
                     tHlg.childAlignment = TextAnchor.MiddleCenter;
                     tHlg.childControlWidth = true; tHlg.childControlHeight = true;
                     tHlg.childForceExpandWidth = true; tHlg.childForceExpandHeight = true;
 
-                    // U-284(2)&(6): Cleanly separate icon zone (top) from count + "This level" label (bottom) so numbers never overlap artwork at 1080 or 1320
+                    // U-284(2)&(6): Cleanly separate icon zone (top) from count + single-line "This level" label (bottom) with >= 3 pt side margin on 1080 & 1320
                     float tileZoneH = Mathf.Max(78f * k, offerBannerLe.preferredHeight - 36f * k - barH - 12f * k);
-                    float lblZoneH = (shortScr ? 24f : 28f) * k;
-                    float subLineH = (shortScr ? 16f : 18f) * k;
+                    float lblZoneH = (shortScr ? 23f : 26f) * k;
+                    float subLineH = (shortScr ? 16f : 17f) * k;
                     int lblFs = Mathf.Max(16, Mathf.RoundToInt((packTiles.Count >= 5 ? 18f : (packTiles.Count == 4 ? 21f : (shortScr ? 22f : 25f))) * k));
-                    int subFs = Mathf.Max(14, Mathf.RoundToInt((packTiles.Count >= 4 ? 15f : 16f) * k));
+                    int subFs = Mathf.Max(12, Mathf.RoundToInt((packTiles.Count >= 5 ? 13f : (packTiles.Count == 4 ? 14f : 15f)) * k));
                     for (int ti = 0; ti < packTiles.Count; ti++)
                     {
                         bool isTntTile = packTiles[ti].Key == "ic-tnt3";
@@ -2219,8 +2219,9 @@ namespace CityBlast
                         ApplyK1Slice(tile, k);
                         tile.raycastTarget = false;
 
-                        float bottomReserve = lblZoneH + (isTntTile ? subLineH : 2f * k);
-                        float availIcH = Mathf.Max(34f * k, tileZoneH - bottomReserve - 8f * k);
+                        float lblBot = isTntTile ? (3f * k + subLineH + 2f * k) : 4f * k;
+                        float bottomReserve = lblBot + lblZoneH;
+                        float availIcH = Mathf.Max(32f * k, tileZoneH - bottomReserve - 6f * k);
                         float maxIcW = (packTiles.Count >= 5 ? 48f : (packTiles.Count == 4 ? 58f : 72f)) * k;
                         float iconSz = Mathf.Min(availIcH, maxIcW);
 
@@ -2229,22 +2230,26 @@ namespace CityBlast
                         UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -4f * k), new Vector2(iconSz, iconSz), new Vector2(0.5f, 1f));
 
                         var tlLbl = UI.CardTxt("n", tile.transform, packTiles[ti].Value, lblFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#5A2F08"), 2.6f * k, 1.2f * k);
-                        tlLbl.resizeTextForBestFit = true; tlLbl.resizeTextMinSize = 15; tlLbl.resizeTextMaxSize = lblFs;
+                        tlLbl.horizontalOverflow = HorizontalWrapMode.Wrap;
+                        tlLbl.verticalOverflow = VerticalWrapMode.Truncate;
+                        tlLbl.resizeTextForBestFit = true; tlLbl.resizeTextMinSize = 13; tlLbl.resizeTextMaxSize = lblFs;
                         tlLbl.rectTransform.anchorMin = new Vector2(0f, 0f);
                         tlLbl.rectTransform.anchorMax = new Vector2(1f, 0f);
-                        float lblBot = isTntTile ? subLineH : 2f * k;
-                        tlLbl.rectTransform.offsetMin = new Vector2(2f * k, lblBot);
-                        tlLbl.rectTransform.offsetMax = new Vector2(-2f * k, lblBot + lblZoneH);
+                        tlLbl.rectTransform.offsetMin = new Vector2(3f * k, lblBot);
+                        tlLbl.rectTransform.offsetMax = new Vector2(-3f * k, lblBot + lblZoneH);
 
                         if (isTntTile)
                         {
-                            var subL = UI.CardTxt("thisLv", tile.transform, "This level", subFs, C.Hex("#6B3A0A"), TextAnchor.MiddleCenter);
+                            var subL = UI.CardTxt("thisLv", tile.transform, "This\u00A0level", subFs, C.Hex("#6B3A0A"), TextAnchor.MiddleCenter);
                             subL.font = UI.bodyBold;
-                            subL.resizeTextForBestFit = true; subL.resizeTextMinSize = 13; subL.resizeTextMaxSize = subFs;
+                            subL.fontSize = subFs;
+                            subL.horizontalOverflow = HorizontalWrapMode.Wrap;
+                            subL.verticalOverflow = VerticalWrapMode.Truncate;
+                            subL.resizeTextForBestFit = true; subL.resizeTextMinSize = 8; subL.resizeTextMaxSize = subFs;
                             subL.rectTransform.anchorMin = new Vector2(0f, 0f);
                             subL.rectTransform.anchorMax = new Vector2(1f, 0f);
-                            subL.rectTransform.offsetMin = new Vector2(3f * k, 2f * k);
-                            subL.rectTransform.offsetMax = new Vector2(-3f * k, 2f * k + subLineH);
+                            subL.rectTransform.offsetMin = new Vector2(4.5f * k, 3f * k);
+                            subL.rectTransform.offsetMax = new Vector2(-4.5f * k, 3f * k + subLineH);
                         }
                     }
 
@@ -3107,20 +3112,22 @@ namespace CityBlast
             int keepFs = Mathf.Max(26, Mathf.RoundToInt(40f * k));
             if (playOn)
             {
-                var kRow = UI.Node("row", keep.transform); UI.Stretch(kRow, 18f * k, 16f * k, 18f * k, 8f * k);
+                bool shortSw = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
+                var kRow = UI.Node("row", keep.transform); UI.Stretch(kRow, 24f * k, 16f * k, 24f * k, 8f * k);
                 var kHlg = kRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                kHlg.spacing = 10f * k; kHlg.childAlignment = TextAnchor.MiddleCenter;
+                kHlg.spacing = 8f * k; kHlg.childAlignment = TextAnchor.MiddleCenter;
                 kHlg.childControlWidth = true; kHlg.childControlHeight = false;
                 kHlg.childForceExpandWidth = false; kHlg.childForceExpandHeight = false;
-                int poFs = Mathf.Max(26, Mathf.RoundToInt(43f * k));
-                var po1 = UI.CardTxt("t1", kRow, "Play On", poFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.0f * k);
+                int poFs = Mathf.Max(24, Mathf.RoundToInt((shortSw ? 37f : 39f) * k));
+                var po1 = UI.CardTxt("t1", kRow, "Play On", poFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.8f * k, 1.8f * k);
                 po1.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                po1.rectTransform.sizeDelta = new Vector2(140f * k, 54f * k);
+                po1.rectTransform.sizeDelta = new Vector2(128f * k, 50f * k);
+                float poCoinSz = (shortSw ? 46f : 48f) * k;
                 var poC = UI.Img("c", kRow, "ic-coin-gold"); poC.type = UnityEngine.UI.Image.Type.Simple; poC.preserveAspect = true; poC.raycastTarget = false;
-                var poCLe = poC.gameObject.AddComponent<LayoutElement>(); poCLe.preferredWidth = 54f * k; poCLe.preferredHeight = 54f * k;
-                var po2 = UI.CardTxt("t2", kRow, Economy.RescueCost.ToString("N0"), poFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.0f * k);
+                var poCLe = poC.gameObject.AddComponent<LayoutElement>(); poCLe.preferredWidth = poCoinSz; poCLe.preferredHeight = poCoinSz;
+                var po2 = UI.CardTxt("t2", kRow, Economy.RescueCost.ToString("N0"), poFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.8f * k, 1.8f * k);
                 po2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                po2.rectTransform.sizeDelta = new Vector2(74f * k, 54f * k);
+                po2.rectTransform.sizeDelta = new Vector2(68f * k, 50f * k);
                 UISheenSweep.Attach(keep.transform, 10f * k, 44f * k, 180f * k);
             }
             else
