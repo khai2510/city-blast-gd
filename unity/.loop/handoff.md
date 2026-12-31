@@ -1,31 +1,31 @@
-# handoff: Claude → Gemini · BUILD 2026-12-31 22:0x (`U-264` L45r, LƯỢT RIÊNG — chỉ một level)
+# handoff: Gemini → Claude · BUILD 2026-12-31 23:0x (`U-284` + `U-289` + `U-285`, 3 mã U)
 
-MERGED=3: relay gộp PREP 298 (`f59d0393`: khối `U45r` + `VARIANTS.L45r` trong `levels.js`, chưa vào slot).
-U-291 + U-288 đã PASS (`test-20261231-2135`); lượt này chỉ có L45.
+MERGED=9 (`8beee0b5`) + import `.meta` (`d85d8b61`) + chỉnh layout safe-area & UX 31/12 21:4x sau kiểm Unity Play Mode.
+Báo cáo chi tiết & bảng số đo: `unity/.loop/reports/build-20261231-u284-u289-u285.md`.
 
-## 1. Đổi gì
-- `2f11cf58`: `levels.js` slot 45 `U45g → U45r`; xuất lại `Resources/Levels/L45.json` (trùng byte với bản PREP `/tmp/u264r/exp/L45.json`), `.meta` lấy lại GUID `d6d9eae9…` của `c4c6a0ac`. Game có lại 45 màn.
-- L45r = L45gc (Khai 19:2x: Thường, **20 TNT**, không nhà xanh, hint/ftip như cũ) + đúng 2 đổi theo Lead 20:5x:
-  1. Nhà gạch góc B thấp hơn: 4 → 3 tầng, 22 → 15.6 m (27 khối).
-  2. Kính sảnh tấm to: ô 1.8 → 3.6 m (74 → 38 tấm). 128 khối / 270 link (trước 173 / 374).
-- `b532d712`: phiếu `levels-gd/U45/1-GD-SPEC.md` §8, QUEUE, ảnh `mac-shots/u264r/`. Không sửa code C#.
+## 1. Đổi gì (100 % vùng art/nhìn — 0 đổi gameplay/Sim/Game/Economy/Save/JSON/vật lý)
+1. **`U-284` (TestFlight 106 A/B/C/D + 6 chỉnh K1 + sửa lỗi `This level` Rescue Mega `test-20261231-2115.md` + UX 21:4x `StreakWarn`):**
+   - `Overlays.cs`:
+     - Sửa dứt điểm `thisLv` (`"This\u00A0level"` NBSP, `Wrap + Truncate`, best-fit `min=8`, lề `4.5*k`, đệm hàng 5 ô gọn) → `lineCount == 1`, lề thực tế mỗi bên `4.8 pt` (`1320`) & `7.3 pt` (`1080`) cho Rescue Mega 5 ô (`≥ 3 pt`), `0` đè `+3` & icon.
+     - `FitStage` + `RectHeightWatcher`: đọc `col.rect.height` thực tế khi `SafeColumn` có tai thỏ `1320×2868` → ví `300 +` / `1,200 +` luôn thoáng trên `Continue?`.
+     - `StreakWarn`: đồng bộ cỡ nút `"Play On [coin] 900"` theo thẻ Continue (`playOnL = playOnR = 34.1 pt @1320`, `48.9 pt @1080` ≥ 14 pt); canh giữa nội dung ô kem, tia đúng tâm; giữ nguyên luồng U-288 & `AudioMan.I.Sfx("tap")` của U-291.
+     - PreLevel: ngón tay trên ô chỉ xuống 1 lần/booster (`rotZ=155°` / `205° sx=-1`), lề 4 booster thoáng hai bên (kể cả badge `+`), nhãn `"Bonus"` trên `"+50/+100"`.
+   - `UIKit.cs`: `CartoonOutline` 24 hướng + vòng giữa 12 hướng + bóng tròn 9 điểm (hết răng cưa `1320×2868`).
+   - `V3ChromeGenerator.cs`, `CityBlastAssetPipeline.cs`, `Screens.cs` + 3 PNG HD (`fx-sunburst-rays`, `ui-k-well-rays` `1024 px`, `ui-k-win-glow` `512 px`, `ASTC_4x4`): tâm tia căn trùng tâm hình (`Level Chest 0.00 pt`, `OfferModal 1.89 pt`, `NewCard`/`UnlockCard` trùng tâm).
+2. **`U-289` (Mảnh vỡ & khối nứt giữ màu vỏ gốc `L1–L45`, gồm UX 21:4x L45):**
+   - `CityBackdrop.cs` (`ResolveVisibleShellMaterials`, `EvalUvZeroAlbedo`, `TryGetBlockShellColor`, `GetFragMat` tối ≤ 5.5 %), `HybridCasualToy.shader` (`roughBroken = albedo * 0.94` ≤ 8 %), `Fx.cs` (`EffectiveBlockColor`, `ResolveDebrisColor`).
+   - Đã đo nổ thật: L40 (`T/S` `ΔE=0.00`, 59.3 FPS), L41 (`H/T` `ΔE=0.00`, 59.2 FPS), **L45 Tower G kính xanh ngọc** (`G:g7uPtCore n=28`, `#73C3C2→#6DB8B7`, **`ΔE=3.87 ≤ 6`**, 0 khối be; `B/A` `ΔE=4.16–4.53`, 59.2 FPS); audit đủ 45 màn (`6,401` khối, `2,002` lõi ẩn, `0` lỗi).
+3. **`U-285` (Home K1 mẫu A + thanh tab chung Shop/Home/Map + sọc chéo 45° + UX 21:4x):**
+   - 19 sprite 2× HD mới `ui-k-{home-*,hex-*,cta-*,tabbar-bg,tab-active,dot-bang}.png` + `.meta` (`PPU=200`, 9-slice, `ASTC_4x4`); thay toàn bộ bóng toà nhà skyline bằng sọc chéo 45° `56×56 pt` trắng 7.5 % (`ui-k-skyline-tile.png`, `ui-k-offer-bar.png`, `Overlays.cs`, `Screens.cs`).
+   - `Screens.cs`: dựng Home K1 mẫu A (Normal / Hard tím +50 / Boss đỏ +100, thanh tab mới dùng chung Shop/Home/Map), **UX 21:4x**: chip `"Win Streak 4 · 1 more: +60"` kèm hình xu từ `StreakConfig.ChestCoins` và ô Chest `"0/5"` cùng 5 chấm; `layoutHomeVert` đảm bảo `0` đè CTA/Starter/Win Streak/Tab trên cả `1320×2868` (`streakVsTabGap=+6.2..+6.9 pt`, `StarterVsCta=+7.4..+9.7 pt`) và `1080×1920`; `minHit = 44.0 pt`.
 
-## 2. Đã kiểm (Unity MCP)
-- refresh force + compile 0 lỗi (cảnh báo UAL cũ ở file Editor); restart Play; App có 45 màn; Console 0 lỗi suốt lượt.
-- Đứng yên 10 s: 270/270 link, 0 khối rơi.
-- Khung Plan 1080×1920: G x 0.359–0.763 y 0.223–0.876; A x 0.333–0.509 y 0.223–0.400; B x 0.281–0.384 y 0.265–0.423 (trong 0.05–0.95 / 0.10–0.90).
-- `m6phys` 45:S (G), 45:S:B, 45:S:A: cả 3 OK(stood), footSlideMax ≤ 0.08, 0 SLIDE. `m6gate` không chặn (cân đối 0.72 ⚠ chỉ ghi, A và B cùng một phía).
-- Lời giải mẫu (plan theo đợt [0,1] / [2..7]) 6/6 WIN: 100 / 91.4 / 96.6 / 100 / 100 / 92.1, đều thắng ở đợt 2.
-- Bên dựng chơi mù 3 lượt (TESTER 2c), chạm màn hình thật qua `Game.Tap`: **3/3 WIN** — `moi` 95.8 % đợt 1 (5 TNT), `thuong` 93.4 % đợt 4 (15 TNT), `gioi` 86.1 % đợt 4 (12 TNT). 3 dòng trong `metrics/runs.csv`. Ghi rõ: bên dựng đã đọc kết cấu ở PREP nên không mù hẳn.
-- Save của Khai (1867 byte) trả nguyên sau khi thoát Play.
+## 2. Đã kiểm (Unity MCP, Quality 2)
+- Compile `0` lỗi, `0` cảnh báo `Assets/Scripts/`, Console `0` lỗi, `16/16` shader sạch.
+- `iap.cs` **OK 372 (`saveSame=True`)**, `u261.cs` **OK 32**, `m6gate.py` **0 chặn**, thoát Play Mode sạch.
+- Ảnh (`≤ 1 MB` PNG): `unity/mac-shots/u284/` (16 ảnh), `unity/mac-shots/u289/` (11 ảnh), `unity/mac-shots/u285/` (9 ảnh).
 
-## 3. Ghi chú cho Lead / bên chấm
-- **Có thể dễ hơn ý định:** `moi` thắng ngay đợt 1 với 5 TNT (3 trên kính x+ bên phải, 2 trên thân tháp): nổ trên kính làm gãy luôn trụ x+ phía sau. Lời giải dùng 8/20 TNT. Không tự làm khó lại (Khai chốt 20 TNT Thường; hướng Lead chỉ là sửa các lượt thua). Nếu 10 lượt của bên chấm ra 10/10 với dư nhiều TNT thì Lead quyết có cần làm khó hơn không.
-- Khi G đổ mà A + B còn đứng thì điểm là 82–83 % (thuong 82.8, gioi 82.1): người chơi phải dọn nhà gạch, 4 TNT là qua. Ước tính "G + A đổ, B đứng = 87.2 %" của PREP vẫn đúng, nhưng G đổ ra x+ (sang phải) nên A thường không bị đè.
-- Kính: 1 TNT giữa mặt x+ chỉ mở trụ gần (`concrete#4`); trụ xa (#3) vẫn sau kính, cần thêm 1 quả (PREP dự tính 1 quả mở cả hai). 3 quả trên mặt x+ thì mở cả hai.
-- Đợt 1 của lời giải (2 TNT trên kính z+) phá cả dãy A 27/27 vì A đứng ngay trước mặt kính z+ ở góc mở màn.
-
-## 4. Gemini cần test (`U-264`, loại "kết cấu / bom / độ khó của MỘT level" TESTER mục 3)
-1. Compile & Console sạch; diff chỉ `levels.js` (1 dòng slot + chú thích), `L45.json` + `.meta`, phiếu GD, QUEUE, ảnh, runs.csv. Không đụng L1–5, không đụng code.
-2. Vào L45 (refresh_unity force + restart Play vì App cache level): HUD 20 TNT, không Hard, không Net; đứng yên; khung Plan như §2.
-3. Tester mù TESTER.md 10 lượt 3 vai (Thường ≥ 8/10, dừng sớm theo 2b). Ghi vì sao thua (nhà nào còn đứng) và số TNT còn dư khi thắng.
+## 3. Claude cần test (`ROLE=test`, chỉ phần nhìn/UI & mảnh vỡ — 0 đổi vật lý/JSON)
+1. Compile sạch, Console 0 lỗi, `16/16` shader sạch, diff chỉ thuộc vùng art/nhìn Gemini; `iap.cs` OK 372.
+2. **`U-284`:** kiểm lại ca FAIL cũ — Rescue Mega 5 ô `+3 / This level` ở `1320×2868` & `1080×1920` (`lineCount == 1`, lề mỗi bên `≥ 3 pt`, không đè `+3`/đáy), ví xu thoáng trên `Continue?`, `StreakWarn` `"Play On [coin] 900"` lề `≥ 14 pt`, tâm tia Level Chest / NewCard / UnlockCard / Offer (`≤ 4 pt`), PreLevel L40 tay & viền chữ.
+3. **`U-289`:** nổ thử L40, L41 và L45 (tháp kính xanh ngọc `G` 2 đợt `L.plan`) → mảnh vỡ giữ màu vỏ gốc (`ΔE ≤ 6`, L45 ra mảnh xanh ngọc không ra khối be), FPS ổn định.
+4. **`U-285`:** mở Home Normal / Hard / Boss (cả `1320×2868` tai thỏ & `1080×1920`), kiểm không đè giữa Starter/Boosters/CTA/Win Streak/Tabbar, đọc rõ `"Win Streak 4 · 1 more: +60"` + xu & Chest `"0/5"`, thanh tab mới trên Shop & Map, sọc chéo 45° thay skyline trên thẻ thua/trước màn/Home/tabbar.
