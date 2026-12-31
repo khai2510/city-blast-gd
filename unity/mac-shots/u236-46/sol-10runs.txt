@@ -1,0 +1,9 @@
+# L46 lời giải mẫu (plan 4 TNT, một đợt; bench play.cs mode P), Game view 1320x2868, 01/01 00:3x
+46:F stand 10 s: bonds 728/728, 0 khối rơi, khung x0.065..0.935 y0.367..0.702
+P1 WIN 99.4 w1 | P2 WIN 99.5 w1 | P3 WIN 99.5 w1 | P4 WIN 99.9 w1 | P5 LOSE* 65.4 sau đợt 1 (L3 16/48, 6 cánh khác 48/48)
+P6 WIN 99.5 w1 | P7 WIN 99.8 w1 | P8 WIN 99.6 w1 | P9 WIN 99.4 w1 | P10 WIN 99.4 w1
+* driver P chỉ chơi đợt 1; còn 22 TNT cho cánh L3 ở đợt 2.
+# Game view 1080x1920 (Phone):
+46:F:L46-1080 cam1080x1920 x0.065..0.935 y0.335..0.741 b728 -> stand bonds 728 score 0.00 fuel 0 gameT 10.0 B1:0/48 B2:0/48 B3:0/48 C0:0/48 L1:0/48 L2:0/48 L3:0/48
+46:P:L46-1080p WIN 99.4 k0.0 w1 f0 B1:48/48 B2:48/48 B3:48/48 C0:48/48 L1:48/48 L2:48/48 L3:48/48 || cam1080x1920 x0.065..0.935 y0.335..0.741 b728 p4 t8.7
+DONE

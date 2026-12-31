@@ -1,0 +1,51 @@
+ready
+loaded L46 phase Plan wave 1 stock 26 score 0.0 k0.0 target 85 B1:0/48 B2:0/48 B3:0/48 C0:0/48 L1:0/48 L2:0/48 L3:0/48
+shot b1-open
+tap 533 1045 placed stock 25
+tap 171 1195 placed stock 24
+tap 917 1195 placed stock 23
+tap 640 1067 placed stock 22
+shot b1-w1p
+blast
+settled L46 phase Plan wave 2 stock 22 score 47.8 k0.0 target 85 B1:48/48 B2:0/48 B3:48/48 C0:48/48 L1:48/48 L2:1/48 L3:48/48 t9.7
+shot b1-w1
+tap 299 1131 placed stock 21
+tap 779 1131 placed stock 20
+tap 299 1045 placed stock 19
+tap 779 1045 placed stock 18
+blast
+settled L46 phase Done wave 2 stock 18 score 100.0 k0.0 target 85 B1:48/48 B2:48/48 B3:48/48 C0:48/48 L1:48/48 L2:48/48 L3:48/48 t5.5
+shot b1-w2
+loaded L46 phase Plan wave 1 stock 26 score 0.0 k0.0 target 85 B1:0/48 B2:0/48 B3:0/48 C0:0/48 L1:0/48 L2:0/48 L3:0/48
+tap 533 1000 placed stock 25
+tap 520 1080 placed stock 24
+tap 600 1000 placed stock 23
+blast
+settled L46 phase Plan wave 2 stock 23 score 19.5 k0.0 target 85 B1:48/48 B2:1/48 B3:0/48 C0:48/48 L1:4/48 L2:0/48 L3:0/48 t6.4
+shot b2-w1
+tap 427 1067 placed stock 22
+tap 747 1067 placed stock 21
+tap 171 1195 placed stock 20
+tap 917 1195 placed stock 19
+blast
+settled L46 phase Done wave 2 stock 19 score 99.7 k0.0 target 85 B1:48/48 B2:48/48 B3:48/48 C0:48/48 L1:48/48 L2:45/48 L3:48/48 t7.8
+shot b2-w2
+loaded L46 phase Plan wave 1 stock 26 score 0.0 k0.0 target 85 B1:0/48 B2:0/48 B3:0/48 C0:0/48 L1:0/48 L2:0/48 L3:0/48
+turn 300
+shot b3-turn
+turn -300
+shot b3-back
+tap 533 1045 placed stock 25
+tap 575 1090 placed stock 24
+blast
+settled L46 phase Plan wave 2 stock 24 score 41.1 k0.0 target 85 B1:48/48 B2:0/48 B3:0/48 C0:48/48 L1:48/48 L2:46/48 L3:0/48 t10.8
+shot b3-w1
+tap 747 1109 placed stock 23
+tap 171 1195 placed stock 22
+blast
+settled L46 phase Plan wave 3 stock 22 score 61.9 k0.0 target 85 B1:48/48 B2:48/48 B3:0/48 C0:48/48 L1:48/48 L2:48/48 L3:48/48 t7.3
+shot b3-w2
+tap 905 1170 placed stock 21
+blast
+settled L46 phase Done wave 3 stock 21 score 99.9 k0.0 target 85 B1:48/48 B2:48/48 B3:48/48 C0:48/48 L1:48/48 L2:48/48 L3:48/48 t4.9
+shot b3-w3
