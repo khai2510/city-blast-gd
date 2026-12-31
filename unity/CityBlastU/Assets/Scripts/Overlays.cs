@@ -1803,6 +1803,9 @@ namespace CityBlast
             int goalInt = Mathf.RoundToInt(Config.PASS * 100);
             int shortPct = goalInt - targetInt;
             bool isNearShort = shortPct > 0 && shortPct <= 15;
+            // U-269: near-loss (>=70%, non-OOPS) with no whole building >=50% up -> replace coaching ftip & mark 1-3 heaviest standing remnants on Hold to See
+            bool isNearRemnant = !isOops && string.IsNullOrEmpty(standLine) && targetInt >= 70;
+            List<Bounds> remnantBoxes = isNearRemnant ? FindTopStandingPartClusters(3) : null;
             // U-274 UX (1): "Only N% to go!" ONLY when short <= 15 points; further -> "N% down. Need 85%."
             string progressRich = isNearShort
                 ? "Only <color=#E02A22>" + shortPct + "%</color> to go!"
@@ -1904,10 +1907,12 @@ namespace CityBlast
 
             // Step 2 tipBox inside the cream well (kept exact name "tipBox" for u256.cs!)
             GameObject step2TipGo = null;
-            if (!isOops && (!string.IsNullOrEmpty(standLine) || !string.IsNullOrEmpty(ftip)))
+            if (!isOops && (!string.IsNullOrEmpty(standLine) || isNearRemnant || !string.IsNullOrEmpty(ftip)))
             {
-                bool isStandMsg = !string.IsNullOrEmpty(standLine);
-                string plainTip = isStandMsg ? standLine : PlainLoseTip(ftip);
+                bool isStandMsg = !string.IsNullOrEmpty(standLine) || isNearRemnant;
+                string plainTip = !string.IsNullOrEmpty(standLine) ? standLine
+                    : isNearRemnant ? "A few pieces are still up."
+                    : PlainLoseTip(ftip);
                 var tipWrap = UI.Node("tipBox", wellContent);
                 var tipHlg = tipWrap.gameObject.AddComponent<HorizontalLayoutGroup>();
                 tipHlg.padding = new RectOffset(Mathf.RoundToInt(8f * k), Mathf.RoundToInt(8f * k), 2, 2);
@@ -2097,7 +2102,7 @@ namespace CityBlast
                         mainHeadRef.gameObject.SetActive(showMainHead);
                         if (showMainHead)
                         {
-                            bool standSub = inStep2 && !string.IsNullOrEmpty(standLine);
+                            bool standSub = inStep2 && (!string.IsNullOrEmpty(standLine) || isNearRemnant);
                             int mFs = Mathf.Max(16, Mathf.RoundToInt((standSub ? 19f : 29f) * k));
                             mainHeadRef.fontSize = mFs;
                             mainHeadRef.resizeTextMinSize = 16;
@@ -2574,7 +2579,31 @@ namespace CityBlast
             hs.dim = dim;
             hs.dimExtra = dimBotGo;
             hs.label = ht;
-            if (!isOops) { hs.onDown = onSeeDown; hs.onUp = onSeeUp; }
+            if (!isOops)
+            {
+                if (onSeeDown != null)
+                {
+                    hs.onDown = onSeeDown; hs.onUp = onSeeUp;
+                }
+                else if (isNearRemnant && remnantBoxes != null && remnantBoxes.Count > 0)
+                {
+                    // U-269: Hold to See on near-flat loss (>=70%, no building >=50% up) rings 1-3 heaviest standing part clusters for 1.5 s
+                    Tutor remnantSeeRing = null;
+                    var rBoxes = remnantBoxes;
+                    hs.onDown = () =>
+                    {
+                        if (remnantSeeRing != null) { UnityEngine.Object.Destroy(remnantSeeRing.gameObject); remnantSeeRing = null; }
+                        remnantSeeRing = Tutor.Make("", false);
+                        remnantSeeRing.noHand = true;
+                        remnantSeeRing.life = 1.5f;
+                        remnantSeeRing.SetCustomTargets(rBoxes, 0.54f);
+                    };
+                    hs.onUp = () =>
+                    {
+                        if (remnantSeeRing != null) { UnityEngine.Object.Destroy(remnantSeeRing.gameObject); remnantSeeRing = null; }
+                    };
+                }
+            }
             else if (FindWorstKeepGroup(levelN, out _, out _, out var oopsKeepBounds))
             {
                 // U-276(1): Hold to See on OOPS circles the exact damaged blue building (e.g. right tower vs left hospital on L35)
@@ -2602,6 +2631,71 @@ namespace CityBlast
             else if (loseStage != null) loseStage.localScale = Vector3.one * stageTargetScale;
             AudioMan.I.Sting(isOops ? "oops" : "lose"); Services.Haptics.Play(isOops ? "lose_rule" : "lose");
             return lc;
+        }
+
+        // U-269: Group remaining standing target parts (same StandPart criterion as Game.StandPart) into spatial clusters
+        // and return world Bounds of the 1-3 heaviest clusters for Hold to See on near-flat losses (>=70%, no building >=50% up).
+        static List<Bounds> FindTopStandingPartClusters(int maxClusters = 3)
+        {
+            var result = new List<Bounds>();
+            var sim = UnityEngine.Object.FindAnyObjectByType<Sim>();
+            if (sim == null || sim.blocks == null || sim.L == null) return result;
+
+            var parts = new List<Member>();
+            foreach (var b in sim.blocks)
+            {
+                if (b == null || b.anchor || b.keep || b.prop || b.dead) continue;
+                if (!sim.Standing(b)) continue;
+                if (b.spawn.y - b.P.y > sim.L.standDrop && b.P.y < sim.L.groundY) continue;
+                parts.Add(b);
+            }
+            int n = parts.Count;
+            if (n == 0) return result;
+
+            const float padXZ = 1.8f;
+            const float padY = 1.5f;
+            var visited = new bool[n];
+            var queue = new Queue<int>();
+            var clusters = new List<(float mass, Bounds bounds)>();
+            for (int i = 0; i < n; i++)
+            {
+                if (visited[i]) continue;
+                visited[i] = true;
+                queue.Clear();
+                queue.Enqueue(i);
+                float massSum = 0f;
+                bool any = false;
+                Bounds acc = new Bounds();
+                while (queue.Count > 0)
+                {
+                    int cur = queue.Dequeue();
+                    var a = parts[cur];
+                    massSum += Mathf.Max(0.01f, a.mass);
+                    var bx = new Bounds(a.P, a.half * 2f);
+                    if (!any) { acc = bx; any = true; } else acc.Encapsulate(bx);
+                    for (int j = 0; j < n; j++)
+                    {
+                        if (visited[j]) continue;
+                        var b = parts[j];
+                        if (Mathf.Abs(a.P.x - b.P.x) <= a.half.x + b.half.x + padXZ
+                            && Mathf.Abs(a.P.y - b.P.y) <= a.half.y + b.half.y + padY
+                            && Mathf.Abs(a.P.z - b.P.z) <= a.half.z + b.half.z + padXZ)
+                        {
+                            visited[j] = true;
+                            queue.Enqueue(j);
+                        }
+                    }
+                }
+                if (any) clusters.Add((massSum, acc));
+            }
+            clusters.Sort((x, y) =>
+            {
+                int cmp = y.mass.CompareTo(x.mass);
+                return cmp != 0 ? cmp : y.bounds.center.y.CompareTo(x.bounds.center.y);
+            });
+            int take = Mathf.Min(Mathf.Max(1, maxClusters), clusters.Count);
+            for (int i = 0; i < take; i++) result.Add(clusters[i].bounds);
+            return result;
         }
 
         // U-195: Replace technical architectural jargon ("piers") in level coaching tips with everyday player words (visual-only)
@@ -4498,6 +4592,7 @@ namespace CityBlast
         Texture2D ringTex, standTex;
         Sprite standSpr;
         bool standInit, customTarget;
+        float customAnchorY = 0.72f;
         readonly List<Bounds> standBoxes = new List<Bounds>();
         readonly List<RectTransform> standRings = new List<RectTransform>();
         readonly List<Vector2> standCenters = new List<Vector2>();
@@ -4565,16 +4660,32 @@ namespace CityBlast
         // U-276(1): Set a single custom world-space Bounds target for Hold to See (e.g. the exact damaged blue building on OOPS)
         public void SetCustomTarget(Bounds box)
         {
+            SetCustomTargets(new List<Bounds> { box }, 0.72f);
+        }
+
+        // U-269: Set 1-N custom world-space Bounds targets using the exact U-268(c) compact gold-and-navy ring style
+        public void SetCustomTargets(List<Bounds> boxes, float anchorY = 0.54f)
+        {
             standInit = true;
             customTarget = true;
+            customAnchorY = anchorY;
+            for (int i = 1; i < standRings.Count; i++)
+                if (standRings[i] != null) Destroy(standRings[i].gameObject);
             standBoxes.Clear();
             standRings.Clear();
-            standBoxes.Add(box);
+            if (boxes == null || boxes.Count == 0) return;
+            for (int i = 0; i < boxes.Count; i++) standBoxes.Add(boxes[i]);
             if (standTex == null) standTex = StandRingTex();
             if (standSpr == null) standSpr = Sprite.Create(standTex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f));
             var r0 = ring.GetComponent<UnityEngine.UI.Image>();
             if (r0 != null) { if (r0.sprite != null && r0.sprite != standSpr) Destroy(r0.sprite); r0.sprite = standSpr; r0.color = Color.white; }
             standRings.Add(ring);
+            for (int i = 1; i < standBoxes.Count; i++)
+            {
+                var im = UI.Img("standRing" + i, transform, null, Color.white);
+                im.sprite = standSpr; im.raycastTarget = false;
+                standRings.Add(im.rectTransform);
+            }
         }
 
         // U-268(c): Collect every still-standing building (same >=50% mass criterion as Game.StillStanding) so marker count always matches the Lose card text
@@ -4650,7 +4761,7 @@ namespace CityBlast
                     hi = Vector2.Max(hi, new Vector2(s.x, s.y));
                 }
                 if (!ok) { standCenters.Add(Vector2.zero); standRadii.Add(-1f); continue; }
-                Vector2 mid = new Vector2((lo.x + hi.x) * 0.5f, Mathf.Lerp(lo.y, hi.y, customTarget ? 0.72f : 0.58f));
+                Vector2 mid = new Vector2((lo.x + hi.x) * 0.5f, Mathf.Lerp(lo.y, hi.y, customTarget ? customAnchorY : 0.58f));
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, mid, null, out var p);
                 Vector2 half = (hi - lo) * 0.5f * invScale;
                 // Compact marker strictly inside each building's visible upper footprint so it never cuts across adjacent roofs
