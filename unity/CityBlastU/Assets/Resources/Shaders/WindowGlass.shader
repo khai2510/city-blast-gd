@@ -154,6 +154,16 @@ Shader "CityBlast/WindowGlass"
                 // Gentle sunlit exposure lift so dark facades still read clearly as reflective glass at 393 px
                 col = saturate(col * lerp(0.84, 1.06, ndotl * shadow * 0.5 + 0.5));
 
+                // U-282: Soften batched backdrop house windows (_UseUV > 0.5) with matching airy sky mist (hero windows stay vivid!)
+                if (_UseUV > 0.5)
+                {
+                    float wLum = dot(col, fixed3(0.299, 0.587, 0.114));
+                    col = lerp(fixed3(wLum, wLum, wLum), col, 0.36);
+                    float distLot = length(i.worldPos.xz);
+                    float mistK = saturate(smoothstep(20.0, 88.0, distLot) * 0.52 + 0.28);
+                    col = lerp(col, fixed3(0.77, 0.87, 0.96), mistK);
+                }
+
                 UNITY_APPLY_FOG(i.fogCoord, col);
                 return fixed4(col, 1.0);
             }

@@ -875,15 +875,17 @@ namespace CityBlast
             ApplyK1Slice(claimImg, k);
             UI.Stretch((RectTransform)claimBtn.transform);
 
-            // U-287 UX 21:4x(a): Explicitly show exact extra coin reward "▶ [coin] +N" (>= 20 pt) instead of ambiguous "▶ ×2"
-            var c2h = UI.Node("h", claimBtn.transform); UI.Stretch(c2h, 14f * k, 12f * k, 14f * k, 14f * k);
+            // U-287 UX 21:4x(a) + U-282 UX 01/01 03:4x(d): Unified 26-28pt visible movie/ad icon (ui-ic-white-play) + exact extra coin reward
+            var c2h = UI.Node("h", claimBtn.transform); UI.Stretch(c2h, 10f * k, 12f * k, 10f * k, 14f * k);
             var c2l = c2h.gameObject.AddComponent<HorizontalLayoutGroup>();
-            c2l.spacing = 5f * k; c2l.childAlignment = TextAnchor.MiddleCenter;
+            c2l.spacing = 4.5f * k; c2l.childAlignment = TextAnchor.MiddleCenter;
             c2l.childControlWidth = true; c2l.childControlHeight = false; c2l.childForceExpandWidth = false; c2l.childForceExpandHeight = false;
-            c2Ic = UI.Img("ic", c2h, "ui-ic-white-playtri"); c2Ic.type = UnityEngine.UI.Image.Type.Simple; c2Ic.preserveAspect = true; c2Ic.raycastTarget = false;
-            var c2IcLe = c2Ic.gameObject.AddComponent<LayoutElement>(); c2IcLe.preferredWidth = 22f * k; c2IcLe.preferredHeight = 22f * k;
+            float winPlaySz = Mathf.Clamp(39f * k, 38f, 39.5f);   // 96x96 movie rect (69.8% vis H) -> 26.5-27.6pt visible height
+            c2Ic = UI.Img("ic", c2h, "ui-ic-white-play"); c2Ic.type = UnityEngine.UI.Image.Type.Simple; c2Ic.preserveAspect = true; c2Ic.raycastTarget = false;
+            var c2IcLe = c2Ic.gameObject.AddComponent<LayoutElement>(); c2IcLe.preferredWidth = winPlaySz; c2IcLe.preferredHeight = winPlaySz;
+            var c2IcOl = c2Ic.gameObject.AddComponent<CartoonOutline>(); c2IcOl.outlineColor = C.Hex("#0A3A80"); c2IcOl.thickness = 1.6f * k; c2IcOl.shadowDrop = 1.0f * k;
             c2Coin = UI.Img("coinIc", c2h, "ic-coin-gold"); c2Coin.type = UnityEngine.UI.Image.Type.Simple; c2Coin.preserveAspect = true; c2Coin.raycastTarget = false;
-            var c2CoinLe = c2Coin.gameObject.AddComponent<LayoutElement>(); c2CoinLe.preferredWidth = 32f * k; c2CoinLe.preferredHeight = 32f * k;
+            var c2CoinLe = c2Coin.gameObject.AddComponent<LayoutElement>(); c2CoinLe.preferredWidth = 31f * k; c2CoinLe.preferredHeight = 31f * k;
             int x2Fs = Mathf.Max(22, Mathf.RoundToInt(30f * k));
             c2t = UI.CardTxt("t", c2h, "+" + x2Pay, x2Fs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 3.2f * k, 1.6f * k);
             c2t.resizeTextForBestFit = true; c2t.resizeTextMinSize = 20; c2t.resizeTextMaxSize = x2Fs;
@@ -1803,6 +1805,9 @@ namespace CityBlast
             int goalInt = Mathf.RoundToInt(Config.PASS * 100);
             int shortPct = goalInt - targetInt;
             bool isNearShort = shortPct > 0 && shortPct <= 15;
+            // U-269: near-loss (>=70%, non-OOPS) with no whole building >=50% up -> replace coaching ftip & mark 1-3 heaviest standing remnants on Hold to See
+            bool isNearRemnant = !isOops && string.IsNullOrEmpty(standLine) && targetInt >= 70;
+            List<Bounds> remnantBoxes = isNearRemnant ? FindTopStandingPartClusters(3) : null;
             // U-274 UX (1): "Only N% to go!" ONLY when short <= 15 points; further -> "N% down. Need 85%."
             string progressRich = isNearShort
                 ? "Only <color=#E02A22>" + shortPct + "%</color> to go!"
@@ -1904,10 +1909,12 @@ namespace CityBlast
 
             // Step 2 tipBox inside the cream well (kept exact name "tipBox" for u256.cs!)
             GameObject step2TipGo = null;
-            if (!isOops && (!string.IsNullOrEmpty(standLine) || !string.IsNullOrEmpty(ftip)))
+            if (!isOops && (!string.IsNullOrEmpty(standLine) || isNearRemnant || !string.IsNullOrEmpty(ftip)))
             {
-                bool isStandMsg = !string.IsNullOrEmpty(standLine);
-                string plainTip = isStandMsg ? standLine : PlainLoseTip(ftip);
+                bool isStandMsg = !string.IsNullOrEmpty(standLine) || isNearRemnant;
+                string plainTip = !string.IsNullOrEmpty(standLine) ? standLine
+                    : isNearRemnant ? "A few pieces are still up."
+                    : PlainLoseTip(ftip);
                 var tipWrap = UI.Node("tipBox", wellContent);
                 var tipHlg = tipWrap.gameObject.AddComponent<HorizontalLayoutGroup>();
                 tipHlg.padding = new RectOffset(Mathf.RoundToInt(8f * k), Mathf.RoundToInt(8f * k), 2, 2);
@@ -2097,7 +2104,7 @@ namespace CityBlast
                         mainHeadRef.gameObject.SetActive(showMainHead);
                         if (showMainHead)
                         {
-                            bool standSub = inStep2 && !string.IsNullOrEmpty(standLine);
+                            bool standSub = inStep2 && (!string.IsNullOrEmpty(standLine) || isNearRemnant);
                             int mFs = Mathf.Max(16, Mathf.RoundToInt((standSub ? 19f : 29f) * k));
                             mainHeadRef.fontSize = mFs;
                             mainHeadRef.resizeTextMinSize = 16;
@@ -2142,12 +2149,16 @@ namespace CityBlast
                     rvH.spacing = 8f * k; rvH.childAlignment = TextAnchor.MiddleCenter;
                     rvH.childControlWidth = true; rvH.childControlHeight = false;
                     rvH.childForceExpandWidth = false; rvH.childForceExpandHeight = false;
+                    // U-282 (UX 01/01 00:4x b + 03:4x d + UX 31/12 18:4x #4): unified 26-28pt visible movie/ad icon + K1 fused ic-tnt3 bundle
+                    float playSz = Mathf.Clamp(39f * k, 38f, 39.5f);   // 96x96 movie rect (69.8% vis H) -> 26.5-27.6pt visible height
                     var pIc = UI.Img("play", rvRow, "ui-ic-white-play"); pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
-                    var pLe = pIc.gameObject.AddComponent<LayoutElement>(); pLe.preferredWidth = 22f * k; pLe.preferredHeight = 22f * k;
-                    var ti2 = UI.Img("ti", rvRow, "ic-tnt"); ti2.type = UnityEngine.UI.Image.Type.Simple; ti2.preserveAspect = true; ti2.raycastTarget = false;
-                    var ti2Le = ti2.gameObject.AddComponent<LayoutElement>(); ti2Le.preferredWidth = 28f * k; ti2Le.preferredHeight = 28f * k;
+                    var pLe = pIc.gameObject.AddComponent<LayoutElement>(); pLe.preferredWidth = playSz; pLe.preferredHeight = playSz;
+                    var pOl = pIc.gameObject.AddComponent<CartoonOutline>(); pOl.outlineColor = olCol; pOl.thickness = 1.6f * k; pOl.shadowDrop = 1.0f * k;
+                    var ti2 = UI.Img("ti", rvRow, "ic-tnt3"); ti2.type = UnityEngine.UI.Image.Type.Simple; ti2.preserveAspect = true; ti2.raycastTarget = false;
+                    var ti2Le = ti2.gameObject.AddComponent<LayoutElement>(); ti2Le.preferredWidth = 34f * k; ti2Le.preferredHeight = 34f * k;
                     int rvFs = Mathf.Max(18, Mathf.RoundToInt((height < 90f * k ? 25f : 34f) * k));
                     var rTxt = UI.CardTxt("t", rvRow, "Free +" + addTnt + " TNT", rvFs, Color.white, TextAnchor.MiddleCenter, olCol, 2.8f * k, 1.4f * k);
+                    rTxt.resizeTextForBestFit = true; rTxt.resizeTextMinSize = 18; rTxt.resizeTextMaxSize = rvFs;
                     rTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
                     rTxt.rectTransform.sizeDelta = new Vector2(180f * k, 36f * k);
                 };
@@ -2574,7 +2585,31 @@ namespace CityBlast
             hs.dim = dim;
             hs.dimExtra = dimBotGo;
             hs.label = ht;
-            if (!isOops) { hs.onDown = onSeeDown; hs.onUp = onSeeUp; }
+            if (!isOops)
+            {
+                if (onSeeDown != null)
+                {
+                    hs.onDown = onSeeDown; hs.onUp = onSeeUp;
+                }
+                else if (isNearRemnant && remnantBoxes != null && remnantBoxes.Count > 0)
+                {
+                    // U-269: Hold to See on near-flat loss (>=70%, no building >=50% up) rings 1-3 heaviest standing part clusters for 1.5 s
+                    Tutor remnantSeeRing = null;
+                    var rBoxes = remnantBoxes;
+                    hs.onDown = () =>
+                    {
+                        if (remnantSeeRing != null) { UnityEngine.Object.Destroy(remnantSeeRing.gameObject); remnantSeeRing = null; }
+                        remnantSeeRing = Tutor.Make("", false);
+                        remnantSeeRing.noHand = true;
+                        remnantSeeRing.life = 1.5f;
+                        remnantSeeRing.SetCustomTargets(rBoxes, 0.54f);
+                    };
+                    hs.onUp = () =>
+                    {
+                        if (remnantSeeRing != null) { UnityEngine.Object.Destroy(remnantSeeRing.gameObject); remnantSeeRing = null; }
+                    };
+                }
+            }
             else if (FindWorstKeepGroup(levelN, out _, out _, out var oopsKeepBounds))
             {
                 // U-276(1): Hold to See on OOPS circles the exact damaged blue building (e.g. right tower vs left hospital on L35)
@@ -2602,6 +2637,71 @@ namespace CityBlast
             else if (loseStage != null) loseStage.localScale = Vector3.one * stageTargetScale;
             AudioMan.I.Sting(isOops ? "oops" : "lose"); Services.Haptics.Play(isOops ? "lose_rule" : "lose");
             return lc;
+        }
+
+        // U-269: Group remaining standing target parts (same StandPart criterion as Game.StandPart) into spatial clusters
+        // and return world Bounds of the 1-3 heaviest clusters for Hold to See on near-flat losses (>=70%, no building >=50% up).
+        static List<Bounds> FindTopStandingPartClusters(int maxClusters = 3)
+        {
+            var result = new List<Bounds>();
+            var sim = UnityEngine.Object.FindAnyObjectByType<Sim>();
+            if (sim == null || sim.blocks == null || sim.L == null) return result;
+
+            var parts = new List<Member>();
+            foreach (var b in sim.blocks)
+            {
+                if (b == null || b.anchor || b.keep || b.prop || b.dead) continue;
+                if (!sim.Standing(b)) continue;
+                if (b.spawn.y - b.P.y > sim.L.standDrop && b.P.y < sim.L.groundY) continue;
+                parts.Add(b);
+            }
+            int n = parts.Count;
+            if (n == 0) return result;
+
+            const float padXZ = 1.8f;
+            const float padY = 1.5f;
+            var visited = new bool[n];
+            var queue = new Queue<int>();
+            var clusters = new List<(float mass, Bounds bounds)>();
+            for (int i = 0; i < n; i++)
+            {
+                if (visited[i]) continue;
+                visited[i] = true;
+                queue.Clear();
+                queue.Enqueue(i);
+                float massSum = 0f;
+                bool any = false;
+                Bounds acc = new Bounds();
+                while (queue.Count > 0)
+                {
+                    int cur = queue.Dequeue();
+                    var a = parts[cur];
+                    massSum += Mathf.Max(0.01f, a.mass);
+                    var bx = new Bounds(a.P, a.half * 2f);
+                    if (!any) { acc = bx; any = true; } else acc.Encapsulate(bx);
+                    for (int j = 0; j < n; j++)
+                    {
+                        if (visited[j]) continue;
+                        var b = parts[j];
+                        if (Mathf.Abs(a.P.x - b.P.x) <= a.half.x + b.half.x + padXZ
+                            && Mathf.Abs(a.P.y - b.P.y) <= a.half.y + b.half.y + padY
+                            && Mathf.Abs(a.P.z - b.P.z) <= a.half.z + b.half.z + padXZ)
+                        {
+                            visited[j] = true;
+                            queue.Enqueue(j);
+                        }
+                    }
+                }
+                if (any) clusters.Add((massSum, acc));
+            }
+            clusters.Sort((x, y) =>
+            {
+                int cmp = y.mass.CompareTo(x.mass);
+                return cmp != 0 ? cmp : y.bounds.center.y.CompareTo(x.bounds.center.y);
+            });
+            int take = Mathf.Min(Mathf.Max(1, maxClusters), clusters.Count);
+            for (int i = 0; i < take; i++) result.Add(clusters[i].bounds);
+            return result;
         }
 
         // U-195: Replace technical architectural jargon ("piers") in level coaching tips with everyday player words (visual-only)
@@ -3167,8 +3267,11 @@ namespace CityBlast
                     rvl.spacing = 10f * k; rvl.childAlignment = TextAnchor.MiddleCenter;
                     rvl.childControlWidth = true; rvl.childControlHeight = false;
                     rvl.childForceExpandWidth = false; rvl.childForceExpandHeight = false;
+                    // U-282 (UX 01/01 03:4x d): unified 26-28pt visible movie/ad icon matching Win +N and Continue Free +3 TNT
+                    float gmPlaySz = Mathf.Clamp(39f * k, 38f, 39.5f);
                     var rpi = UI.Img("play", rvh, "ui-ic-white-play"); rpi.type = UnityEngine.UI.Image.Type.Simple; rpi.preserveAspect = true; rpi.raycastTarget = false;
-                    var rpiLe = rpi.gameObject.AddComponent<LayoutElement>(); rpiLe.preferredWidth = 24f * k; rpiLe.preferredHeight = 24f * k;
+                    var rpiLe = rpi.gameObject.AddComponent<LayoutElement>(); rpiLe.preferredWidth = gmPlaySz; rpiLe.preferredHeight = gmPlaySz;
+                    var rpiOl = rpi.gameObject.AddComponent<CartoonOutline>(); rpiOl.outlineColor = C.Hex("#0A3A80"); rpiOl.thickness = 1.6f * k; rpiOl.shadowDrop = 1.0f * k;
                     int rvFs = Mathf.Max(20, Mathf.RoundToInt(28f * k));
                     var rvt = UI.CardTxt("lbl", rvh, "Free +1", rvFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 3.0f * k, 1.4f * k);
                     rvt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -4427,10 +4530,9 @@ namespace CityBlast
                 m.ptr = pWrap;
             }
 
-            // U-295: swipe pill 190 -> 218 over the safe bottom. The hand's fingertip (pivot) rides the track (pill - 41..46);
-            // its 64 pt box, turned up to 10 deg at the ends of the swing, reaches 108.3 pt under the pill: lowest edge
-            // 218 - 108.3 = 109.7, 25.7 pt over the dock top (14 + 70 = 84) -- the hand never touches the dock (>= 24 pt).
-            pillWrap.anchoredPosition = new Vector2(0f, swipe ? -0.5f * size.y + UI.BotSafeCss + 218f : -0.5f * size.y + 108f);
+            // U-295 + U-282: swipe pill >= 218 over safe bottom, lifted automatically with K2 dock top (96*k) so swinging hand stays >= 24 pt above dock at both 1080 and 1320.
+            float swipePillY = 218f + Mathf.Max(0f, 96f * Overlays.K1Scale() - 84f);
+            pillWrap.anchoredPosition = new Vector2(0f, swipe ? -0.5f * size.y + UI.BotSafeCss + swipePillY : -0.5f * size.y + 108f);
             if (m.track != null) m.track.anchoredPosition = pillWrap.anchoredPosition + new Vector2(0f, -46f);
             pillWrap.localScale = Save.D.rm ? Vector3.one : Vector3.zero;
             m.Update();
@@ -4512,6 +4614,7 @@ namespace CityBlast
         Texture2D ringTex, standTex;
         Sprite standSpr;
         bool standInit, customTarget;
+        float customAnchorY = 0.72f;
         readonly List<Bounds> standBoxes = new List<Bounds>();
         readonly List<RectTransform> standRings = new List<RectTransform>();
         readonly List<Vector2> standCenters = new List<Vector2>();
@@ -4539,7 +4642,10 @@ namespace CityBlast
             var handI = UI.Img("hand", r, "ic-hand");
             handI.type = UnityEngine.UI.Image.Type.Simple; handI.preserveAspect = true; handI.raycastTarget = false;
             t.hand = handI.rectTransform; t.hand.sizeDelta = new Vector2(68, 68); t.hand.pivot = new Vector2(0.2f, 0.85f);
-            t.label = UI.Txt("label", r, text, 28, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 4.5f);
+            // U-282 (UX 01/01 03:4x f): Rounded card font (Lilita One), gold-yellow with brown-red outline, 24 pt for tutorial callouts ("One more TNT!", etc.)
+            t.label = UI.CardTxt("label", r, text, 24, C.Hex("#FFE038"), TextAnchor.MiddleCenter, C.Hex("#7E1E06"), 3.4f, 1.8f);
+            t.label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            t.label.verticalOverflow = VerticalWrapMode.Overflow;
             t.label.rectTransform.sizeDelta = new Vector2(300, 42);
             return t;
         }
@@ -4579,16 +4685,32 @@ namespace CityBlast
         // U-276(1): Set a single custom world-space Bounds target for Hold to See (e.g. the exact damaged blue building on OOPS)
         public void SetCustomTarget(Bounds box)
         {
+            SetCustomTargets(new List<Bounds> { box }, 0.72f);
+        }
+
+        // U-269: Set 1-N custom world-space Bounds targets using the exact U-268(c) compact gold-and-navy ring style
+        public void SetCustomTargets(List<Bounds> boxes, float anchorY = 0.54f)
+        {
             standInit = true;
             customTarget = true;
+            customAnchorY = anchorY;
+            for (int i = 1; i < standRings.Count; i++)
+                if (standRings[i] != null) Destroy(standRings[i].gameObject);
             standBoxes.Clear();
             standRings.Clear();
-            standBoxes.Add(box);
+            if (boxes == null || boxes.Count == 0) return;
+            for (int i = 0; i < boxes.Count; i++) standBoxes.Add(boxes[i]);
             if (standTex == null) standTex = StandRingTex();
             if (standSpr == null) standSpr = Sprite.Create(standTex, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f));
             var r0 = ring.GetComponent<UnityEngine.UI.Image>();
             if (r0 != null) { if (r0.sprite != null && r0.sprite != standSpr) Destroy(r0.sprite); r0.sprite = standSpr; r0.color = Color.white; }
             standRings.Add(ring);
+            for (int i = 1; i < standBoxes.Count; i++)
+            {
+                var im = UI.Img("standRing" + i, transform, null, Color.white);
+                im.sprite = standSpr; im.raycastTarget = false;
+                standRings.Add(im.rectTransform);
+            }
         }
 
         // U-268(c): Collect every still-standing building (same >=50% mass criterion as Game.StillStanding) so marker count always matches the Lose card text
@@ -4664,7 +4786,7 @@ namespace CityBlast
                     hi = Vector2.Max(hi, new Vector2(s.x, s.y));
                 }
                 if (!ok) { standCenters.Add(Vector2.zero); standRadii.Add(-1f); continue; }
-                Vector2 mid = new Vector2((lo.x + hi.x) * 0.5f, Mathf.Lerp(lo.y, hi.y, customTarget ? 0.72f : 0.58f));
+                Vector2 mid = new Vector2((lo.x + hi.x) * 0.5f, Mathf.Lerp(lo.y, hi.y, customTarget ? customAnchorY : 0.58f));
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, mid, null, out var p);
                 Vector2 half = (hi - lo) * 0.5f * invScale;
                 // Compact marker strictly inside each building's visible upper footprint so it never cuts across adjacent roofs
@@ -4714,7 +4836,7 @@ namespace CityBlast
             t.SetPixels(px); t.Apply(); return t;
         }
 
-        public void SetText(string s) { label.text = s; if (box != null) FitBox(); }
+        public void SetText(string s) { label.text = s; label.font = UI.CardFontFor(s); if (box != null) FitBox(); }
 
         // U-292(3): the lesson words in a cream box with a gold rim, dark ink text in the card font (no white outlined
         // headline over the town). The box takes the label's place above the ring.

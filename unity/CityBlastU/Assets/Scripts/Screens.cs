@@ -147,6 +147,8 @@ namespace CityBlast
 
         bool AutoCardOk { get { return HomeVisible && (App.I == null || !App.I.InLevel); } }
 
+        Coroutine waitDailyAfterToastCo;   // U-272(1): defer auto Daily Gift until Welcome Back toast finishes
+
         void ShowHomePick(OfferPick pick)
         {
             if (!AutoCardOk) return;   // U-228(6): Home was left while "AREA N COMPLETE!" ran; the pack waits on the chip / in the Shop
@@ -154,9 +156,29 @@ namespace CityBlast
                 ShowOfferModal(pick, "home");
             else if (pick.kind == OfferKind.DailyGift)
             {
+                if (UI.BackGiftToastActive)
+                {
+                    if (waitDailyAfterToastCo != null) StopCoroutine(waitDailyAfterToastCo);
+                    waitDailyAfterToastCo = StartCoroutine(WaitBackGiftToastThenDaily());
+                    return;
+                }
                 if (Services.Analytics != null) Services.Analytics.Event("gift_show", new Dictionary<string, object> { { "step", DailyGift7.NextStep(Save.D.shop.gift) } });
                 OnDailyTap();
             }
+        }
+
+        // U-272(1): Wait for the Welcome Back gift toast to close before auto-opening Daily Gift on Home
+        IEnumerator WaitBackGiftToastThenDaily()
+        {
+            while (UI.BackGiftToastActive)
+            {
+                if (!AutoCardOk) { waitDailyAfterToastCo = null; yield break; }
+                yield return null;
+            }
+            waitDailyAfterToastCo = null;
+            if (!AutoCardOk || dailyModal != null || offerModal != null) yield break;
+            if (Services.Analytics != null) Services.Analytics.Event("gift_show", new Dictionary<string, object> { { "step", DailyGift7.NextStep(Save.D.shop.gift) } });
+            OnDailyTap();
         }
 
         public const float AreaCompleteSecs = 1.2f;
@@ -955,6 +977,7 @@ namespace CityBlast
 
         public void HideAll()
         {
+            if (waitDailyAfterToastCo != null) { StopCoroutine(waitDailyAfterToastCo); waitDailyAfterToastCo = null; }
             shopShownOfferId = null;
             if (chestModal != null) { chestModal.gameObject.SetActive(false); Destroy(chestModal.gameObject); chestModal = null; }   // never left open over the next screen
             // U-222: the Home cards (pack offer, its "AREA N COMPLETE!" lead-in, daily gift) live on UI.root, not under Home, so a
@@ -972,6 +995,9 @@ namespace CityBlast
         // U-228(6) / U-251(1): every level of the build won; flat "New Levels Soon" label opens Map with a gentle 1-beat bounce (no duplicate toast)
         static bool PastLast { get { return App.I != null && App.I.levels.Count > 0 && Save.D.level >= App.I.levels.Count; } }
         public RectTransform HomeCoinPill;
+        // U-272(1): exact Home sky-gap anchor below CITY BLAST! logo and clear width between left/right hex rails
+        public float HomeLogoBottomCss { get; private set; }
+        public float HomeBannerClearWidthCss { get; private set; }
 
         void BumpSoonLabel(RectTransform rt)
         {
@@ -1337,6 +1363,9 @@ namespace CityBlast
                 float curLogoY = curTopOff + (compactH ? 66f : 78f) * ks;
                 logoStage.anchoredPosition = new Vector2(0f, -curLogoY);
                 logoStage.sizeDelta = new Vector2(248f * ks, curLogoH);
+                float colW = col.rect.width > 100f ? col.rect.width : Mathf.Min(UI.Size.x, UI.MaxContentWidth);
+                HomeLogoBottomCss = topSafe + curLogoY + curLogoH;
+                HomeBannerClearWidthCss = Mathf.Max(160f * ks, colW - 224f * ks);
 
                 bool hasStreak = playStreakPill != null && playStreakPill.gameObject.activeSelf;
                 float activeTabTopInCol = 158f * ks;   // TabBar active pill always rises 158*ks above inner bottom (= col bottom)
