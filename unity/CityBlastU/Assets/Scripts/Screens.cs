@@ -894,10 +894,6 @@ namespace CityBlast
             var areaBtn = areaPill.gameObject.AddComponent<UnityEngine.UI.Button>();
             areaBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             areaBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); ShowMap(); });
-            areaText = UI.Txt("t", areaPill.transform, "Area 1 · 1/10", 15, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 3.0f);
-            areaText.font = UI.bodyBold;
-            areaText.resizeTextForBestFit = true; areaText.resizeTextMinSize = 12; areaText.resizeTextMaxSize = 15;
-            UI.Stretch(areaText.rectTransform, 20f, 4f, 8f, 2f);
 
             int areaFs = Mathf.Max(14, Mathf.RoundToInt(16f * ks));
             areaText = UI.CardTxt("t", areaPill.transform, "Area 1 · 1/10", areaFs, C.Hex("#5A3510"), TextAnchor.MiddleCenter);
@@ -1318,6 +1314,7 @@ namespace CityBlast
             hit.color = new Color(0, 0, 0, 0);
             var btn = root.gameObject.AddComponent<UnityEngine.UI.Button>();
             btn.navigation = new Navigation { mode = Navigation.Mode.None };
+            btn.gameObject.AddComponent<UIPressSpring>();
             btn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); Services.Haptics.Play("ui_tap"); onClick?.Invoke(); });
 
             var hex = UI.Img("hex", root, amber ? "ui-k-hex-amber" : "ui-k-hex-blue");
