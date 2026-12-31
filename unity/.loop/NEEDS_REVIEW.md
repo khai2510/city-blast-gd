@@ -430,3 +430,4 @@
 - 2026-12-31 13:59 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
 - 2026-12-31 14:01 relay: MCP CityBlastU rớt sau lượt gemini, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
 - 2026-12-31 14:04 relay: MCP CityBlastU rớt sau lượt gemini, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
+- 2026-12-31 15:1x | claude | U-260 L38: 6 biến thể / 72 lượt bot mù trên Unity, không bản nào ra dải 'thua 70–84 %': tháp T sụp đứng tại chỗ (không ngã như web), mảnh đè cả H/K → đổ T là thắng, không đổ T thì ≤ 17 %. Lead chọn: (A) đổi kết cấu chân T để T ngã nguyên khối, hay (B) nhận L38 mức Khó-nhẹ, bỏ 'Xong khi' 3–5/10 (đề xuất B; số ở notes-claude.md 31/12 15:1x, ảnh mac-shots/u260s/).
