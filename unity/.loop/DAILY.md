@@ -1699,3 +1699,4 @@
 2026-12-31 23:17 | claude | cg-good-20261231-230937-6750-7964 | pass | chấm PASS (unity/.loop/reports/test-20261231-2309.md)
 2026-12-31 23:32 | claude | U-283+U-292 | done | MERGED=5: U-283 không lỗi (Ball/Net bật từ frame đầu, mac-shots/u283), U-292 tutorial L1–L3 (vòng 2 cách 65.6 pt, L1 thắng 98 %, thẻ mẹo sau khi thua, L3 tắt Swipe + ô kem) chờ chấm eea99353; mcp ok
 2026-12-31 23:32 | claude |  | done | loop: DAILY claude build U-283 + U-292
+2026-12-31 23:40 | gemini | 4beb356e | test | PASS U-283 (Ball/Net bật từ frame đầu) + U-292 (L1 vòng 2 cách 65.6/63.9 pt + fallback 66.4 pt + chạm đúp không nổ + thắng 98 %, L1–L2 ftip sau khi thua, L3 tắt Swipe + ô kem 22 pt không cắt mép ở 1080/1320); Console 0, m6gate 0, mcp ok (unity/.loop/reports/test-20261231-2335.md)
