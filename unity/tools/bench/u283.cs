@@ -20,7 +20,7 @@ var jobs = new List<string> { "14:wreck", "20:net" };
 int k = 0, stage = 0, swings = 0, stock0 = 0; double t0 = 0, tPlan = 0; bool sawFirst = false, sawPlan = false, saw2 = false;
 System.Func<double> now = () => EditorApplication.timeSinceStartup;
 System.Action<string> W = s => System.IO.File.AppendAllText(outp, s + "\n");
-System.Func<string, UnityEngine.UI.Button> btn = n => { foreach (var b in Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)) if (b.name == n && b.gameObject.activeInHierarchy && b.interactable) return b; return null; };
+System.Func<string, UnityEngine.UI.Button> btn = n => { foreach (var b in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)) if (b.name == n && b.gameObject.activeInHierarchy && b.interactable) return b; return null; };
 System.Func<CityBlast.Game, string, string> snap = (g, key) => {
   var paid = fPaid.GetValue(g) as Dictionary<string,int>; int pc = 0; if (paid != null) paid.TryGetValue(key, out pc);
   var live = fLive.GetValue(CityBlast.Hud.I) as HashSet<string>; var ht = fHint.GetValue(CityBlast.Hud.I) as UnityEngine.UI.Text; var hr = fHintR.GetValue(CityBlast.Hud.I) as RectTransform;
