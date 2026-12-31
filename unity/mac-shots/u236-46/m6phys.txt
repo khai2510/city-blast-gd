@@ -1,0 +1,7 @@
+46:S:C0 S bid C0 H 24.5 ground 16 lost(+x) 5 upper 32 othersRemoved 288
+46:S:C0 S OK(tipped) lean10 0.12 topDx 0.00 footDx 0.00 maxTilt 103 t10 2.93 footSlideAt10 0.00 footSlideMax 0.01 foot 9 hf 2.4 comAt10 1.45 rigidAt10 1.49 shift 13.01 dxAll 5.59 dead 32/32 dx 9.20 dz -9.20 drop 13.0 shove [C0 flat share 0.03 v 1.5] mode 2
+46:S:B1 S bid B1 H 26.0 ground 16 lost(+x) 5 upper 32 othersRemoved 288
+46:S:B1 S OK(tipped) lean10 0.04 topDx -0.36 footDx 0.00 maxTilt 109 t10 1.30 footSlideAt10 0.00 footSlideMax 0.30 foot 9 hf 2.7 comAt10 0.64 rigidAt10 1.59 shift 2.70 dxAll 0.73 dead 31/32 dx -0.36 dz 2.68 drop 12.3 shove [B1 flat share 0.03 v 1.5] mode 2
+46:S:L1 S bid L1 H 26.0 ground 16 lost(+x) 5 upper 32 othersRemoved 288
+46:S:L1 S OK(stood) lean10 0.00 topDx 0.01 footDx 0.00 maxTilt 0 t10 - footSlideAt10 - footSlideMax 0.00 foot 9 hf 2.7 comAt10 - rigidAt10 1.60 shift 0.01 dxAll 0.01 dead 0/32 dx 0.01 dz 0.00 drop 0.1 shove [L1 flat share 0.03 v 1.5] mode 2
+DONE

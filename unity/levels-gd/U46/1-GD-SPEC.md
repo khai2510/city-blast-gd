@@ -97,5 +97,14 @@ Trang trí quanh lô (ngoài bãi, không vật lý): xe đẩy hàng rong, ô d
 | 7 | màn cuối build | nếu L46 là màn cuối build: hết L45 → L46, hết L46 → "More Soon" |
 Lệch dải: sửa kết cấu (shove, khe, cao gian mũi) trước, không bớt bom (luật 19/12). Console 0 lỗi; ảnh `mac-shots/`, dòng `runs.csv`.
 
+### 7b. Unity (build 01/01 00:4x, `42e7e570`)
+- `Resources/Levels/L46.json` = bản xuất PREP 300 (trùng byte), `.meta` GUID `2a5fc99f…`. App 46 màn; Home(lv=45) "Level 46", Home(lv=46) "New Levels Soon"; thắng L46 → nút "Home". HUD 26 TNT, không Hard/Net.
+- #1 đứng yên 10 s: 728/728 bond, 0 khối rơi.
+- #2 lời giải mẫu (plan 4 TNT, một đợt, `bench/play.cs` P): 9/10 thắng ngay đợt 1 (99.4–99.9 %), 1/10 cánh L3 đứng (65.4 % sau đợt 1, còn 22 TNT). Cánh: 6 cánh 10/10, L3 9/10 (đạt ≥ 9/10).
+- #3 bên dựng mù 3 lượt (2c): 3/3 WIN — `moi` 100 % đợt 2 (8 TNT), `thuong` 99.7 % đợt 2 (7 TNT), `gioi` 99.9 % đợt 3 (5 TNT). 10 lượt là việc bên chấm.
+- #4 khung Plan 1080×1920: x 0.065–0.935, y 0.335–0.741 (đạt; mép trái/phải sát 0.065/0.935 là hai mũi cung). 1320×2868: x 0.065–0.935 y 0.367–0.702.
+- `m6phys` 46:S C0 OK(tipped) / B1 OK(tipped) / L1 OK(stood), footSlideMax ≤ 0.30, 0 SLIDE / 0 WRONGSIDE. `m6gate` 0 chặn (lệch 0.29). `gate0` U46 ĐẠT.
+- #6 phê: chưa đo riêng từng cánh; từ BLAST tới hết đợt 8.7–9.1 s (gồm ngòi + lắng). Ảnh `mac-shots/u236-46/`.
+
 ## 8. Điểm mở
 - Bot mù web ở L39 (thuong/gioi 0–1/4) thua vì dồn 3–4 quả/trụ vào toà to nhất rồi toà đổ ra phố trống. L46 bỏ che khuất (mọi gian lộ) nhưng mặt to nhất vẫn quay ra quảng trường trống. Unity mù L39 đạt 10/10 dù web bot thua — chỉ lấy Unity làm chuẩn. Nếu Unity mù < 8/10: (a) gian thấp hơn / `pierTnt 1` giữ, `shove` lên để gian nào cũng đổ trọn từ 1 quả; (b) thêm mái che quầy thấp (≤ 4 m, có điểm, khối nhẹ) dưới quảng trường để gian ngã vào sân vẫn đè được thứ gì đó — chỉ khi Lead duyệt (đổi ý "quảng trường thoáng" của art).
