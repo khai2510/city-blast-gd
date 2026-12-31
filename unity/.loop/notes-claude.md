@@ -3634,3 +3634,4 @@
   3. `tools/bench/iap.cs`, `tools/bench/u261.cs` vẫn OK; chơi L1 → L2 qua Next, Home map đúng tên/thứ tự; OOPS L20 vẫn ảnh keep đúng (hospital/school); m6gate 0.
   4. Rủi ro: nếu tập file bản 105 khác tập file bây giờ ở giữa dãy (không phải chỉ thêm cuối) thì ánh xạ chỉ số → slot lệch. Hiện L01–L44 liền nhau, 105 có L01–L36+ → không lệch.
 - Ghi cho U-261: L32/L36 đã PASS (0450) → có thể bỏ khỏi `RescuePackOffLevels` (việc U-261, chưa đổi ở đây).
+- Máy ảo (PREP 280, bản 105, vòng 2): L38 Hard moi WIN 97 % ngay đợt 1, chỉ 7/26 TNT (3 chân tháp đen + 2+2 hai tháp nhỏ; tháp đen đổ đè đường sau-phải) → khớp U-260 "quá dễ"; L39 thuong WIN 99 % đợt 2 dư 8/26 (đợt 1 31 %: 5 toà trước). Đã trả máy.
