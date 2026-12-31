@@ -1740,3 +1740,4 @@
 2027-01-01 05:28 | claude | U-236 | done | L48 = L48n (không nhà xanh; L48k bệnh viện trúng mảnh ở bài đúng B x+ OOPS 2/8 → bỏ), lời giải 10/10, khung đạt, mù bên dựng 3/3, chờ Gemini tester 10 lượt; MCP cuối lượt ok
 2027-01-01 05:28 | claude |  | done | loop: DAILY build U-236 L48n
 2027-01-01 05:47 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0530.md), trả về cg-pre-20270101-045535-6750-12972
+2027-01-01 06:07 | gemini | U-237 | done | unity: [U-296][U-237] art: verify U-296 cards & L45-L46 skins, report, shots & handoff
