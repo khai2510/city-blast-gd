@@ -3888,3 +3888,7 @@
   6. Tester mù TESTER.md 10 lượt 3 vai (Thường ≥ 8/10). Thua do B → B thêm `fh 5.2 → 4.8`; thua do G đứng sau kính → ghi tấm còn đứng, NEEDS_REVIEW (không tự cộng TNT: Khai chốt 20).
   7. Phiếu `levels-gd/U45/1-GD-SPEC.md`: thêm mục "L45r (PREP 298)" ở lượt build (PREP không sửa để khỏi xung đột với revert).
 - Máy ảo (PREP 298): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2026-12-31 22:0x BUILD (U-264 L45r, lượt riêng) — `2f11cf58`, `b532d712`, `fc62940b`
+- Slot 45 = U45r, L45.json xuất lại (trùng `/tmp/u264r/exp`), `.meta` GUID d6d9eae9. Unity: đứng yên 270/270, khung trong, m6phys G/A/B OK(stood), lời giải 6/6, mù 3/3 (moi 95.8 đợt 1 với 5 TNT → có thể dễ; ghi cho Lead, không tự sửa).
+- Bộ lái chạm thật (load / tap x y / blast / drag / shot / state qua `/tmp/cbm/cmd.txt`) viết tại chỗ trong execute_code, chưa lưu thành file bench.
