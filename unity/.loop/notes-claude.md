@@ -3962,3 +3962,28 @@
 - Editor đang `audioMasterMute = True` → `GetOutputData` luôn 0; đo bằng đồng hồ `AudioLimiter` (trên luồng audio). Đừng bật tiếng lúc đêm.
 - Ball vung / Net / Strike: âm mới phát đúng lúc (bộ ghi giọng). Chưa nghe bằng tai.
 - Kế tiếp theo QUEUE: L46 (`/tmp/u236-46/`, PREP 300), lượt riêng.
+
+## 2027-01-01 PREP (303): U-236 L47 → L47k (thêm nhà xanh theo Lead), kế hoạch kiểm L48
+- STATE (ws-unity): `commit_awaiting_verdict: b789e2c1` (U-293 build của Claude) → KHÔNG gộp ws-unity; gộp tag tốt `cg-good-20270101-000023-6750-10138` (Gemini U-287 + U-286g, sạch, không xung đột).
+- Việc ready: U-293 đang chờ chấm; U-236 L46 (PREP 300) và L47 (PREP 301) đã chuẩn bị. Soát lại lệnh Lead 31/12 22:4x: "ít nhất một trong L46–L48 có nhà xanh" — cả ba bản xuất thử ở `/tmp/u236-4x/exp` đều `keepName null` (L46 Nghỉ, L47 phiếu cũ ghi "không toà xanh vì L45 vừa dùng" — nhưng L45 cuối cùng = L45r KHÔNG nhà xanh; L48 Khó #06 hai cụm). → chọn L47 (mẫu L26: tháp phải ngã +x lên dãy, nhà xanh ở bãi trống z+).
+- Đổi (`levels.js`, chỉ web/levelgen): `U47k` = U47 + `keeps [keep6 'the school' x −12 z 11 floors 3 cx 3 cz 2]` + `keepMax 0.05` + pad `(−0.5, 1.5) r 20` (góc xa của trường 20.6 m từ gốc; farT các đích không đổi 17.5) + occInfo. `module.exports[47] = U47k`; `VARIANT=L47n` = U47 cũ (build trùng byte `/tmp/u236-47/game-47.html`). Không đổi U46/U48, không đổi code Unity.
+- Web (`/tmp/u236-47k/`): `check.js 47` exit 0, fails [], 188 / 381, drift 0.012, plan 96.1 (đợt 1), far 19.2, occ45 web 3/4 (T:2 = trụ x− z+ (−15.5, 3.5) khuất sau trường: mặt sai, chỉ ghi) / unity-old 4/4. Spread 20 (bản sửa `/tmp/p47k-tool/spreadk.js` có cờ chạm nhà xanh): TB 92.2 min 85.4, 20/20 thắng, 0 lượt chạm trường (U47 cùng công cụ: 93.5 / 85.9). Bẫy (`/tmp/p47k-tool/probe.js`): z+ 3 + 3 → **OOPS** 68.5 % (trường hỏng 78 %); x+ [0] ×3 + z+ [0] ×3 (trụ x− z+) → OOPS 69.4 %; x− 3 + 3 → 69.8 % không OOPS (như U47). Ghi chú: trên web U47 cũ bẫy z+ cũng chỉ 69.8 % (phiếu ước 84 %).
+- Xuất thử `EXPORT_OUT=/tmp/u236-47k/exp … export-levels.js /tmp/u236-47k/game-47k.html 47` → `L47.json` 185 KB (188 khối, 37 khối keep, keepName "the school", tier N, 26 TNT, plan 10 = 3 + 3 `T:x+` [i 4] / [i 3] + 4 dọn D3). Thẻ thua / Hold to See chọn `card-keep-school` theo keepName (Overlays.KeepSpriteForLevel), không cần sửa code.
+- **Lượt build L47 (vẫn CHỈ sau L46 PASS) — thay bước 1–6 của PREP 301 như sau:**
+  1. Ở ws-unity: `build.js /tmp/game.html /tmp/u236-47/game-47.html 47` (giờ ra L47k), `EXPORT_OUT=unity/CityBlastU/Assets/Resources/Levels … export-levels.js … 47`; `cmp` với `/tmp/u236-47k/exp/L47.json`. `.meta` để Unity tạo.
+  2. refresh_unity(force) + restart Play; HUD 26 TNT, **có ô Net** (U-277: có keep), bảng trước màn có ô Net; không Hard.
+  3. Đứng yên 10 s 188/188 (trường 37 khối không lún/không nứt); khung Plan 1080×1920: T 64 m + D1–D3 + **trường** trong x 0.05–0.95 y 0.10–0.90 (trường ở gần camera, phía dưới-trái: xem mép dưới; tràn thì dời trường `x −12 → −11` trước, không hạ tháp).
+  4. Lời giải `bench/play.cs` 10/10 WIN, TB ≥ 90, **0 OOPS** (rủi ro chính như L26 20–21/12: lõi T nảy ngược về phía trường; có OOPS → trường `z 11 → 12.5` + pad dz 2, hoặc `shove 3 → 5 + shoveAll` (L26 dùng 8)); T chạm D3 ≥ 7/10.
+  5. Bẫy: z+ 3 + 3 5 lượt → mong OOPS ≥ 4/5; x− 3 + 3 5 lượt → ghi %. 1 quả/trụ → T đứng, không OOPS.
+  6. Tester mù TESTER.md 10 lượt 3 vai; Thường ≈ 8/10. **Khó quá (≤ 6/10) vì OOPS** → lùi `VARIANT=L47n` (bản không nhà xanh, đã đo PREP 301) rồi ghi NEEDS_REVIEW cho Lead "L46–L48 không màn nào có nhà xanh"; khó quá vì lý do khác → như PREP 301 mục 6. KHÔNG bớt bom.
+  7. Phiếu U47 mục Unity có số; QUEUE U-236 ghi "L47 = L47k (nhà xanh, Lead 22:4x)".
+- **Lượt build L48 (sau L47 PASS; phiếu `U48/1-GD-SPEC.md` §5/§7 đã đủ bài, dưới đây là thứ tự Unity):**
+  1. `build.js … 48` + export như L47; `cmp` với `/tmp/u236-48/exp/L48.json` (97 KB, 80 khối, 32 TNT, tier H, hard true, plan 12 = 4 ở A [i 2] + 4 B [i 42] + 4 B [i 40]). Log export ghi plan `phase settle` (xem PREP 301) → đo lời giải bằng `bench/play.cs`, không dựa log.
+  2. restart Play; App 48 màn; băng HARD; HUD 32 TNT, không ô Net (không keep).
+  3. Đứng yên 10 s 80/80 (A như L38: khung thép + 1 trụ; B 6 trụ `pw 2.6`); khung Plan: A 62 + B 58 trong x 0.05–0.95 y 0.10–0.90 (tràn y → B `hs 58 → 55`, không dời toà).
+  4. `m6phys 48:S` B OK(tipped) 6/6 (`shove 7 + shoveAll`); `m6gate` 0; gate0 U48.
+  5. Lời giải 10/10 WIN TB ≥ 90; 2 đợt (A 4 rồi B 4 + 4) đợt 2 ≥ 95.
+  6. Bẫy 5 lượt mỗi bài: A trụ ×3 → A đứng; B 3 + 3 → B đứng; B không kề (z+ [x−] + [x+]) → B đứng (`reach 1.1 → 1.0` nếu đổ); thép A 14 → ghi % và hướng ngã (web −x, Unity L38 +x).
+  7. Mù 10 lượt 3 vai: Khó 3–5/10; ghi số thua ≈ 30 % (bỏ một cụm) và số thua vì đốt thép. Lệch dải: §7 phiếu (dễ → `pierTnt 4 → 5` + `pw 3.0`; khó → `ftnt 14 → 11` hoặc NEEDS_REVIEW). KHÔNG bớt bom.
+- L49: §0 vẫn NEEDS_REVIEW → không xuất.
+- Máy ảo (PREP 303): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
