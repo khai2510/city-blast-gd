@@ -1,0 +1,32 @@
+== 1080x1920 job wait (L2)
+  t 0.01 moment=True swipeCnt=1 placeHint=False tutor=False blast=ui-btn-red-dim col FFFFFF
+  @0.5 s handLow 119.6 dockTop 84.0 gap 35.6 pt (want >= 24)
+  @3 s handLow 119.6 dockTop 84.0 gap 35.6 pt (want >= 24)
+  @5.5 s handLow 119.6 dockTop 84.0 gap 35.6 pt (want >= 24)
+  t 5.84 moment=False swipeCnt=1 placeHint=False tutor=True blast=ui-btn-red-dim col FFFFFF
+  t 6.09 moment=False swipeCnt=0 placeHint=False tutor=True blast=ui-btn-red-dim col FFFFFF
+  @7 s dockTop 84.0 (no moment)
+  @11 s dockTop 84.0 (no moment)
+== 1080x1920 job turn (L2)
+  t 0.00 moment=True swipeCnt=1 placeHint=False tutor=False blast=ui-btn-red-dim col FFFFFF
+  @0.5 s handLow 119.6 dockTop 84.0 gap 35.6 pt (want >= 24)
+  t 2.00 Turned()
+  t 2.02 moment=False swipeCnt=1 placeHint=False tutor=True blast=ui-btn-red-dim col FFFFFF
+  t 2.26 moment=False swipeCnt=0 placeHint=False tutor=True blast=ui-btn-red-dim col FFFFFF
+  @3 s dockTop 84.0 (no moment)
+  @5.5 s dockTop 84.0 (no moment)
+  @7 s dockTop 84.0 (no moment)
+  @11 s dockTop 84.0 (no moment)
+== 1080x1920 job L3 (L3)
+  t 0.01 moment=False swipeCnt=0 placeHint=True tutor=False blast=ui-btn-red-dim col FFFFFF
+  @0.5 s dockTop 84.0 (no moment)
+  t 0.71 moment=True swipeCnt=1 placeHint=True tutor=False blast=ui-btn-red-dim col FFFFFF
+  t 0.72 moment=True swipeCnt=1 placeHint=False tutor=False blast=ui-btn-red-dim col FFFFFF
+  @3 s handLow 119.6 dockTop 84.0 gap 35.6 pt (want >= 24)
+  @5.5 s handLow 119.6 dockTop 84.0 gap 35.6 pt (want >= 24)
+  @7 s handLow 119.6 dockTop 84.0 gap 35.6 pt (want >= 24)
+  t 10.72 moment=False swipeCnt=1 placeHint=False tutor=False blast=ui-btn-red-dim col FFFFFF
+  t 10.97 moment=False swipeCnt=0 placeHint=False tutor=False blast=ui-btn-red-dim col FFFFFF
+  t 10.99 moment=False swipeCnt=0 placeHint=True tutor=False blast=ui-btn-red-dim col FFFFFF
+  @11 s dockTop 84.0 (no moment)
+DONE 1080x1920

@@ -604,7 +604,7 @@ namespace CityBlast
             if (placeHintR == null || placeHintT == null) return;
             bool inPlan = activeGame == null || activeGame.phase == Game.Phase.Plan;
             bool tutorUp = UI.root != null && UI.root.Find("tutor") != null;
-            if (!inPlan || Moment.ActiveDockHint || tutorUp)
+            if (!inPlan || Moment.ActiveDockHint || Moment.ActiveSwipeHint || tutorUp)   // U-295: not under "Swipe to Turn"
             {
                 if (placeHintR.gameObject.activeSelf) placeHintR.gameObject.SetActive(false);
                 return;
