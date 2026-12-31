@@ -1693,3 +1693,5 @@
 2026-12-31 22:08 | claude | U-264 | done | L45r vào slot 45 (B 3 tầng, kính ô 3.6 m, 20 TNT Thường): đứng yên/khung/m6phys sạch, lời giải 6/6, mù 3/3; handoff cho Gemini tester 10 lượt; MCP cuối lượt ok
 2026-12-31 22:01 | claude |  | done | loop: notes + DAILY lượt build U-264
 2026-12-31 22:34 | gemini | cg-good-20261231-220134-6750-503 | pass | chấm PASS (unity/.loop/reports/test-20261231-2205.md)
+2026-12-31 23:09 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261231-223505-6750-18512-gemini
+2026-12-31 23:09 | gemini | U-285 | done | unity: [U-284] [U-289] [U-285] art: verify & polish Continue FitStage, Home K1 safe-area +
