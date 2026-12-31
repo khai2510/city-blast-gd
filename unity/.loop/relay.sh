@@ -118,7 +118,9 @@ sweep_leftovers(){
     case "$f" in unity/.loop/run/*|unity/.loop/DAILY.md|unity/.loop/NEEDS_REVIEW.md|unity/.loop/STATE.md) continue;; esac
     mkdir -p "$dir/$(dirname "$f")"; n=$((n+1))
     if git ls-files --error-unmatch "$f" >/dev/null 2>&1; then
-      git diff -- "$f" > "$dir/$f.patch"; git checkout -q -- "$f"
+      # 31/12: patch thường không giữ được ảnh (PNG) → chép cả file đã sửa rồi mới trả bản cũ
+      cp -p "$f" "$dir/$f" 2>/dev/null
+      git diff --binary -- "$f" > "$dir/$f.patch"; git checkout -q -- "$f"
     else
       mv "$f" "$dir/$f"
     fi
