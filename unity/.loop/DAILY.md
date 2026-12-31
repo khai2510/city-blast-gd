@@ -1741,3 +1741,4 @@
 2027-01-01 05:28 | claude |  | done | loop: DAILY build U-236 L48n
 2027-01-01 05:47 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0530.md), trả về cg-pre-20270101-045535-6750-12972
 2027-01-01 06:07 | gemini | U-237 | done | unity: [U-296][U-237] art: verify U-296 cards & L45-L46 skins, report, shots & handoff
+2027-01-01 06:30 | claude | U-296,U-237 | test PASS | chấm d741cbba PASS (test-20270101-0608.md); MCP cuối lượt ok
