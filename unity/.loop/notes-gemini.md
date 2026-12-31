@@ -1,3 +1,32 @@
+# notes-gemini — PREP 2027-01-01 00:1x (`wt-gemini`, đã gộp sạch `last_good_tag: cg-good-20270101-000023-6750-10138` `17747c80`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+- **Đã chuẩn bị trọn bộ `1/3` mã U (`U-281`: K2 Shop và mọi thẻ bán + Settings theo `DG-2/K2/shop.png`, `mk2.py`, `K2/spec.md`, UX 31/12 18:4x #1/#2/#3; `100 %` vùng art/nhìn, `0` đổi giá/món/mức thưởng/luồng/điều kiện hiện/JSON/vật lý):**
+  1. **Commit 1 (`8abfeb2d`, 11 PNG 2× HD + pipeline):** sinh sẵn 11 sprite K2 Shop (`ui-k2-shop-{bg,hero-bg,pill-red,bar-orange,bar-blue,one-pink,one-blue,one-orange}.png`, `ui-k2-piggy-{track,fill}.png`, `ui-k2-btn-grey.png`; chưa có `.meta` để Unity tự import) + quy tắc 9-slice trong `CityBlastAssetPipeline.cs` & generator `GenerateK2ShopKit()` trong `V3ChromeGenerator.cs`.
+  2. **Commit 2 (`Overlays.cs` + `Screens.cs`):**
+     - **`Overlays.cs`:**
+       - Thêm helper K2 dùng chung: `AttachK2Stripes` (sọc chéo 45° `56×56 pt`), `BuildK2ItemTile` (ô kem lõm `ui-k2-offer-tile` + bóng đổ icon + số dưới), `BuildK2PriceBtn` (nút K1/K2 chừa lề VND `≥ 10*k` mỗi bên); chỉnh `AttachK1BarSkyline` cho đúng thứ tự `(left, bottom, right, top)` của `UI.Stretch`.
+       - **`GetMore` (UX 31/12 18:4x #1):** chuyển sang khung K1/K2 (`ui-k-card-blue` + sọc chéo + `ui-k-header-blue` + `ui-k-btn-x` + `BuildK0Well` + ví xu góc trên trái); sửa đúng nghĩa màu nút: **trả xu = XANH LÁ (`ui-k-btn-green`) + hình xu** (thiếu xu thì chữ đỏ + `"Need N more"`), **xem quảng cáo = XANH DƯƠNG (`ui-k-btn-blue`) + ▶ `"Free +1"`**.
+       - **`CoinShortage` (thiếu xu):** chuyển sang khung K1/K2 + thẻ gói xu `ui-k2-shop-one-orange` + thẻ Daily Gift `ui-k2-shop-one-blue`; giữ nguyên 100 % đường dẫn `coinShortage / ... / shortagePack / in / info / amt` (`"+2,800 Coins"`) để `iap.cs` đạt `372/372`.
+     - **`Screens.cs`:**
+       - **`ShowOfferModal` (Starter / Builder / Master / Piggy — UX 31/12 18:4x #2):** nền tối 88 %, ẩn HUD Home (`HideBackdropHudForModal`), ví xu K1 góc trên trái, khung `ui-k-card-blue` + sọc chéo, mỗi món một ô `ui-k2-offer-tile` có hình + bóng đổ + số (`BuildK2TileRow`, bỏ dòng liệt kê chữ), Piggy dùng thanh `ui-k2-piggy-track`/`fill` + vạch `Min 1,500`, đồng hồ hạn thật `offerModalTimerTxt`, nút mua xanh lá lớn VND-safe.
+       - **`ShowSettings` + `ToggleRowLayout` + `ConfirmRestart`:** chuyển trọn bộ sang khung K1/K2 (`ui-k-card-blue`, `ui-k-header-blue`/`red`, `BuildK0Well`, hàng công tắc `ui-k2-offer-tile`, nút xanh `Done`, nút xanh dương `Restore Purchases`, nút xám `Privacy Policy`/`Support`, link `Reset Progress`).
+       - **`ShowShop` + `BuildIapBundleRow` + `ShopCoinButton` + `ShopLockButton`:**
+         - Nền `ui-k2-shop-bg` (`#1A55BF→#081D52`) + sọc chéo 45° toàn màn; thanh cố định trên cùng (không chặn kéo): ví xu K1 góc trái + chữ `"Shop"` góc phải (`K2/spec.md`).
+         - Khối mở đầu Hero (`shopHero`): trời xuyên tâm `ui-k2-shop-hero-bg` + tia sáng 30 % cắt trong `RectMask2D` + `offer-master-hero` + `ic-coins-pack-5/6` có bóng đổ + bảng đỏ viền vàng `"Special Offers"` (`ui-k2-shop-pill-red`).
+         - Khe giữa các thẻ: `Mathf.Max(14f, 16f * k)` (`≥ 14–18 pt`, UX 31/12 18:4x #3).
+         - Đủ mọi mục theo `K2/spec.md` & thứ tự `shop.png`: Starter/Builder/Master (`ui-k2-offer-frame` + ô món + dải cam `ui-k2-shop-bar-orange` cho Starter / xanh cho Builder/Master + sọc chéo + `starterTimerTxt`), Piggy Bank (`ui-k2-shop-one-pink` + thanh tiến độ `piggy/5,000` + vạch `Min 1,500` + trạng thái), Remove Ads (`ui-k2-shop-one-blue` + `"Forever"` vàng), Daily Gift (`ui-k2-shop-one-orange`), Bundles (`iap_bundle_small`, `iap_bundle_mega`, `bundleDeal`), Boosters (`bst_wreck/net/sky`, nút trả xu **XANH LÁ + xu** đúng UX #1), Coin Packs (lưới 2 cột `ui-k2-offer-frame` + thẻ `Best Value` ngang `ui-k2-shop-one-orange`), `Restore Purchases` (`shopFooter` + `footNote` giữ đúng guard `Store.CanRestore`), thanh tab chung K1 `TabBar(shop, 0)`.
+         - Bảo toàn tên nút `"locked"` và đúng 1 `Button` trên `iap_bundle_small`, `iap_bundle_mega`, `bst_wreck`, `bst_net`, `bst_sky` cho `iap.cs`.
+- **Kiểm offline `wt-gemini`:** `4/4` file C# cân ngoặc `{}=0 ()=0 []=0`, `0` sprite thiếu, `m6gate.py` `0` chặn, `100 %` file nằm trong vùng art/nhìn Gemini.
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi `MERGED>0`):**
+  1. Trong **10 phút đầu**: `refresh_unity`, kiểm **11 `.meta` mới sinh** (`ui-k2-shop-*`, `ui-k2-piggy-*`, `ui-k2-btn-grey`: `PPU=200`, 9-slice, `ASTC_4x4`), kiểm compile `0/0` (0 warning), **commit ngay hết `.meta`**.
+  2. Kiểm Unity Play Mode **`U-281`** ở cả `1080×1920` & `1320×2868` (gồm cả giá VND dài `1.234.000 ₫`):
+     - **Shop:** đầu trang (Hero + Special Offers + Starter Pack cam + Piggy Bank hồng + Remove Ads xanh + Daily Gift), cuộn giữa (Bundles + Booster Bundle + Boosters nút xanh lá/xu + thiếu xu), cuộn đáy (Coin Packs 2 cột + Best Value + Restore Purchases), so đặt cạnh `DG-2/K2/shop.png`, đo cỡ `≤ 5 %` & màu `ΔE ≤ 6` so với `mk2.py`.
+     - **Popups:** Starter Pack (và Builder/Master/Piggy modal), Get More (đủ xu / thiếu xu / có RV xanh dương ▶ / đã dùng RV), CoinShortage (`shortagePack` + Daily Gift), Settings + ConfirmRestart.
+     - Chạy **`iap.cs` (`OK 372, save same: True`)**, **`u261.cs` (`OK 32`)**, `m6gate.py` (`0`), Console `0/0`, thoát Play Mode sạch, nộp kèm ảnh + bảng số đo + handoff.
+  3. Lượt kế tiếp sau `U-281`: **`U-282`** (K2 lúc chơi + UX 21:4x chip nhà xanh) → `U-272(1)` → `U-269` → `U-259`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-31 23:5x (`MERGED=2` · hoàn tất import `15` `.meta`, kiểm chứng Unity Play Mode & chốt **`2/3` mã U: `U-287` (K2 màu + đổ bóng Thắng/Quà ngày/Rương/Mở món/AREA COMPLETE + UX 21:4x a/b/c) & `U-286g` (thanh `unlockProg` thẻ thắng)**, `100 %` vùng art/nhìn, `0` đổi gameplay/JSON/vật lý/giá/mức thưởng/luồng):
 - **Commit 1 (`c5a1d150`):** ForceUpdate re-import qua `CityBlastAssetPipeline` & commit `15` `.meta` `ui-k2-*.png.meta` (`PPU=200`, 9-slice, `ASTC_4x4`/`ASTC_6x6`); Compile `0/0`.
 - **Commit 2 (`Overlays.cs` polish + report/handoff/QUEUE/DAILY + `26` PNG ≤ 1 MB `unity/mac-shots/u287/`):**

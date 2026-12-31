@@ -276,6 +276,80 @@ namespace CityBlast
             ShowHomePick(pick);
         }
 
+        struct ShopItemTile
+        {
+            public string icon;
+            public string label;
+        }
+
+        static List<ShopItemTile> BuildPackItemTiles(IapDef d)
+        {
+            var list = new List<ShopItemTile>();
+            if (d == null) return list;
+            if (d.id == Iap.Piggy.id)
+            {
+                list.Add(new ShopItemTile { icon = "ic-piggy", label = SyncPiggyBank().ToString("N0") });
+                return list;
+            }
+            if (d.noAds)
+            {
+                list.Add(new ShopItemTile { icon = "ui-ic-no-ads", label = "Forever" });
+                return list;
+            }
+            if (d.coins > 0) list.Add(new ShopItemTile { icon = "ic-coin-stack", label = d.coins.ToString("N0") });
+            if (d.tnt > 0) list.Add(new ShopItemTile { icon = "ic-tnt3", label = "+" + d.tnt });
+            if (d.ball > 0 && d.boosterEach == 0) list.Add(new ShopItemTile { icon = "ic-ball", label = "×" + d.ball });
+            if (d.boosterEach > 0)
+            {
+                foreach (var b in Boosters.All)
+                    if (Boosters.Unlocked(b.key))
+                        list.Add(new ShopItemTile { icon = b.icon, label = "×" + d.boosterEach });
+            }
+            return list;
+        }
+
+        static RectTransform BuildK2TileRow(Transform parent, List<ShopItemTile> items, float k, float rowH, float spacingPt = 10f)
+        {
+            var row = UI.Node("tiles", parent);
+            row.sizeDelta = new Vector2(0f, rowH);
+            var rle = row.gameObject.AddComponent<LayoutElement>();
+            rle.preferredHeight = rowH; rle.minHeight = rowH;
+            var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hl.spacing = spacingPt * k;
+            hl.childAlignment = TextAnchor.MiddleCenter;
+            hl.childControlWidth = true; hl.childControlHeight = true;
+            hl.childForceExpandWidth = true; hl.childForceExpandHeight = true;
+
+            int count = items != null ? items.Count : 0;
+            int lblFs = Mathf.Max(16, Mathf.RoundToInt((count >= 4 ? 21f : 26f) * k));
+            float icMax = Mathf.Clamp(rowH * (count >= 4 ? 0.56f : 0.62f), 40f * k, 72f * k);
+            for (int i = 0; i < count; i++)
+            {
+                var it = items[i];
+                var tile = UI.Img("tl" + i, row, "ui-k2-offer-tile");
+                tile.raycastTarget = false;
+                Overlays.ApplyK1Slice(tile, k);
+                var tle = tile.gameObject.AddComponent<LayoutElement>();
+                tle.minWidth = 0f; tle.preferredWidth = 0f; tle.flexibleWidth = 1f;
+
+                var ic = UI.Img("ic", tile.transform, it.icon);
+                ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
+                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f * k), new Vector2(icMax, icMax), new Vector2(0.5f, 1f));
+                UI.AddIconShadow(ic, -4f * k, 0.40f);
+
+                var tx = UI.CardTxt("t", tile.transform, it.label, lblFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#5A2F08"), 3.2f * k, 1.5f * k);
+                tx.raycastTarget = false;
+                tx.resizeTextForBestFit = true; tx.resizeTextMinSize = 14; tx.resizeTextMaxSize = lblFs;
+                tx.rectTransform.anchorMin = new Vector2(0f, 0f);
+                tx.rectTransform.anchorMax = new Vector2(1f, 0f);
+                tx.rectTransform.pivot = new Vector2(0.5f, 0f);
+                tx.rectTransform.offsetMin = new Vector2(4f * k, 4f * k);
+                tx.rectTransform.offsetMax = new Vector2(-4f * k, 34f * k);
+            }
+            return row;
+        }
+
+        // U-281 (UX 31/12 18:4x #2): Starter / Builder / Master / Piggy offer modal in unified K1/K2 card frame, 88% dark backdrop, 1 recessed K2 tile per item
         void ShowOfferModal(OfferPick pick, string trigger)
         {
             var d = Iap.Get(pick.id);
@@ -285,16 +359,40 @@ namespace CityBlast
             if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", d.id }, { "trigger", trigger }, { "level", Save.D.level + 1 }, { "secs_left", pick.secsLeft } });
             Economy.TrackOfferView(d.id, trigger, Save.D.level + 1);
 
+            float k = Overlays.K1Scale();
+            bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
+            bool isPiggy = d.id == Iap.Piggy.id;
+            string summary = isPiggy
+                ? "Break your full Piggy Bank for +" + SyncPiggyBank().ToString("N0") + " Coins!"
+                : PackItemsLine(d);
+
             offerModal = UI.Full("offerModal", UI.root);
             offerModal.SetAsLastSibling();
-            UI.Blocker(offerModal, new Color(0.05f, 0.08f, 0.18f, 0.72f));
+            var cleanup = HideBackdropHudForModal(offerModal.gameObject);
+            Overlays.BuildK1Backdrop(offerModal, k, out _, 0.88f);
             var col = UI.SafeColumn("col", offerModal, UI.MaxContentWidth);
 
-            var panel = UI.Img("panel", col, "ui-panel-clean");
-            UI.Place(panel.rectTransform, new Vector2(0.5f, 0.50f), Vector2.zero, new Vector2(332, 300));
+            Action closeOffer = () =>
+            {
+                offerModalTimerTxt = null; offerModalId = null; offerModalSecs = 0;
+                if (cleanup != null) cleanup.RestoreNow();
+                if (offerModal != null) { Destroy(offerModal.gameObject); offerModal = null; }
+            };
+
+            float coinTopY = shortScr ? 12f * k : Mathf.Max(14f, 54f * k - UI.TopSafeCss);
+            var top = UI.Node("top", col);
+            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
+            top.anchoredPosition = new Vector2(0, -coinTopY); top.sizeDelta = new Vector2(0, 52f * k);
+            Overlays.BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(20f * k, 0f), out _, showPlus: false, onPlus: null, k: k);
+
+            var panel = UI.Img("panel", col, "ui-k-card-blue");
+            Overlays.ApplyK1Slice(panel, k);
+            Overlays.AttachK1Skyline(panel, k);
+            float cardW = 396f * k;
+            UI.Place(panel.rectTransform, new Vector2(0.5f, 0.48f), Vector2.zero, new Vector2(cardW, 460f * k));
             var vlg = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(22, 22, 54, 22);
-            vlg.spacing = 10f;
+            vlg.padding = new RectOffset(Mathf.RoundToInt(24f * k), Mathf.RoundToInt(24f * k), Mathf.RoundToInt(70f * k), Mathf.RoundToInt(32f * k));
+            vlg.spacing = (shortScr ? 14f : 18f) * k;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true; vlg.childControlHeight = true;
             vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
@@ -302,75 +400,122 @@ namespace CityBlast
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var rib = Ribbon(panel.transform, d.name, Vector2.zero, 256f, 68f, false, OfferRibbonSprite(d.id), OfferRibbonOutline(d.id));
-            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
-            rib.pivot = new Vector2(0.5f, 0.5f);
-            rib.anchoredPosition = new Vector2(0, 4f);
+            // Arched K1 header plaque
+            var header = UI.Img("ribbon", panel.transform, "ui-k-header-blue");
+            header.type = UnityEngine.UI.Image.Type.Simple;
+            header.raycastTarget = false;
+            header.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 44f * k), new Vector2(424f * k, 118f * k), new Vector2(0.5f, 1f));
+            int hFs = Mathf.Max(26, Mathf.RoundToInt(42f * k));
+            var hTxt = UI.CardTxt("t", header.transform, d.name, hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.2f * k, 2.0f * k);
+            hTxt.resizeTextForBestFit = true; hTxt.resizeTextMinSize = 22; hTxt.resizeTextMaxSize = hFs;
+            UI.Stretch(hTxt.rectTransform, 32f * k, 24f * k, 32f * k, 14f * k);
 
-            var closeX = UI.Img("close", panel.transform, "ui-btn-close-red");
+            // K1 red/gold Close X button (>= 44 pt hit target)
+            float xSz = Mathf.Max(48f, 64f * k);
+            var closeX = UI.Img("close", panel.transform, "ui-k-btn-x");
             closeX.type = UnityEngine.UI.Image.Type.Simple; closeX.preserveAspect = true;
             closeX.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeX.rectTransform, new Vector2(1f, 1f), new Vector2(10f, 10f), new Vector2(44f, 44f), new Vector2(1f, 1f));   // U-230: Apple HIG >= 44 pt
+            UI.Place(closeX.rectTransform, new Vector2(1f, 1f), new Vector2(12f * k, 40f * k), new Vector2(xSz, xSz), new Vector2(1f, 1f));
             var closeBtn = closeX.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.onClick.AddListener(() =>
             {
                 AudioMan.I.Sfx("tap");
                 if (Services.Analytics != null) Services.Analytics.Event("offer_close", new Dictionary<string, object> { { "id", d.id }, { "trigger", trigger } });
-                offerModalTimerTxt = null; offerModalId = null; offerModalSecs = 0;
-                if (offerModal != null) { Destroy(offerModal.gameObject); offerModal = null; }
+                closeOffer();
             });
-            var cIc = UI.Img("x", closeX.transform, "ui-ic-white-x");
-            cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
-            UI.Stretch(cIc.rectTransform, 10f, 10f, 10f, 10f);
 
-            // U-144 / U-120b Style A / U-239(2): Distinct illustrated hero art & ribbon color for Starter / Builder / Master / Piggy offers
-            var heroWrap = UI.Node("offerHero", panel.transform);
-            heroWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 136f;
-            var rays = UI.Img("rays", heroWrap, "fx-sunburst-rays", OfferRayTint(d.id));
-            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
-            // U-284(D): Center rays directly behind heroArt at (0, 2)
-            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(210f, 210f));
-            rays.gameObject.AddComponent<SlowSpin>();
-            string heroSpr = OfferHeroSprite(d.id);
-            var heroArt = UI.Img("heroArt", heroWrap, heroSpr);
+            // Cream well with centered hero art + 1 recessed K2 tile per granted item
+            var well = Overlays.BuildK0Well(panel.transform, out var wellContent, raysOffsetY: (isPiggy ? 22f : 56f) * k, withRays: true, k: k);
+            var wVlg = wellContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            wVlg.padding = new RectOffset(Mathf.RoundToInt(10f * k), Mathf.RoundToInt(10f * k), Mathf.RoundToInt(8f * k), Mathf.RoundToInt(10f * k));
+            wVlg.spacing = 10f * k;
+            wVlg.childAlignment = TextAnchor.UpperCenter;
+            wVlg.childControlWidth = true; wVlg.childControlHeight = true;
+            wVlg.childForceExpandWidth = true; wVlg.childForceExpandHeight = false;
+
+            float heroH = (isPiggy ? 132f : (shortScr ? 112f : 126f)) * k;
+            var heroWrap = UI.Node("offerHero", wellContent);
+            heroWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = heroH;
+            var heroArt = UI.Img("heroArt", heroWrap, OfferHeroSprite(d.id));
             heroArt.type = UnityEngine.UI.Image.Type.Simple; heroArt.preserveAspect = true; heroArt.raycastTarget = false;
-            UI.Place(heroArt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(138f, 134f));
-            var hFloat = heroArt.gameObject.AddComponent<UIIdleFloat>(); hFloat.amplitude = 3.0f; hFloat.period = 2.8f;
+            float artSz = isPiggy ? 128f * k : heroH;
+            UI.Place(heroArt.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(artSz * 1.18f, artSz));
+            UI.AddIconShadow(heroArt, -7f * k, 0.44f);
+            var hFloat = heroArt.gameObject.AddComponent<UIIdleFloat>(); hFloat.amplitude = 2.6f * k; hFloat.period = 2.8f;
 
-            // U-234(1): name each granted item using Iap.ItemsLine so copy always matches Store.Grant
-            string summary = d.id == Iap.Piggy.id
-                ? "Break your full Piggy Bank for +" + SyncPiggyBank().ToString("N0") + " Coins!"
-                : PackItemsLine(d);
+            if (isPiggy)
+            {
+                int piggy = SyncPiggyBank();
+                var pAmt = UI.CardTxt("pigAmt", wellContent, "+" + piggy.ToString("N0") + " Coins", Mathf.Max(22, Mathf.RoundToInt(30f * k)), C.Hex("#17357D"), TextAnchor.MiddleCenter);
+                pAmt.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f * k;
 
-            var box = UI.Img("box", panel.transform, "ui-tip-warm");
-            box.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
-            var bt = UI.Txt("t", box.transform, summary, 14, C.Hex("#5E3808"), true, TextAnchor.MiddleCenter);
-            bt.font = UI.bodyBold; bt.horizontalOverflow = HorizontalWrapMode.Wrap;
-            UI.Stretch(bt.rectTransform, 12f, 6f, 12f, 6f);
+                var pTrack = UI.Img("pigTrack", wellContent, "ui-k2-piggy-track");
+                pTrack.raycastTarget = false;
+                Overlays.ApplyK1Slice(pTrack, k);
+                pTrack.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f * k;
+                var pFillHost = UI.Node("fillHost", pTrack.transform);
+                UI.Stretch(pFillHost, 5f * k, 5f * k, 5f * k, 5f * k);
+                var pFill = UI.Img("fill", pFillHost, "ui-k2-piggy-fill");
+                pFill.raycastTarget = false;
+                Overlays.ApplyK1Slice(pFill, k);
+                pFill.rectTransform.anchorMin = Vector2.zero;
+                pFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01((float)piggy / Economy.PiggyCap), 1f);
+                pFill.rectTransform.offsetMin = Vector2.zero; pFill.rectTransform.offsetMax = Vector2.zero;
+                float pMinFrac = Mathf.Clamp01((float)Economy.PiggyMin / Economy.PiggyCap);
+                var pTick = UI.Rect("minTick", pTrack.transform, new Color(1f, 0.98f, 0.88f, 0.92f));
+                pTick.raycastTarget = false;
+                var ptR = pTick.rectTransform;
+                ptR.anchorMin = new Vector2(pMinFrac, 0f); ptR.anchorMax = new Vector2(pMinFrac, 1f);
+                ptR.pivot = new Vector2(0.5f, 0.5f); ptR.sizeDelta = new Vector2(2f, -6f * k); ptR.anchoredPosition = Vector2.zero;
+                var pBarTxt = UI.CardTxt("t", pTrack.transform, piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0"), Mathf.Max(16, Mathf.RoundToInt(20f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#4A0A30"), 2.8f * k, 1.2f * k);
+                UI.Stretch(pBarTxt.rectTransform, 8f * k, 2f * k, 8f * k, 2f * k);
+            }
+            else
+            {
+                var tiles = BuildPackItemTiles(d);
+                BuildK2TileRow(wellContent, tiles, k, (shortScr ? 100f : 112f) * k, spacingPt: 8f);
+            }
 
             if (pick.kind == OfferKind.Timed && pick.secsLeft > 0)
             {
-                var tm = UI.Txt("tm", panel.transform, "Limited Time · " + FormatCountdown(pick.secsLeft), 13, C.Hex("#B53B08"), true, TextAnchor.MiddleCenter);
-                tm.font = UI.bodyBold; tm.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
+                int tmFs = Mathf.Max(16, Mathf.RoundToInt(18f * k));
+                var tm = UI.CardTxt("tm", wellContent, "Limited Time · " + FormatCountdown(pick.secsLeft), tmFs, C.Hex("#B84404"), TextAnchor.MiddleCenter);
+                tm.resizeTextForBestFit = true; tm.resizeTextMinSize = 15; tm.resizeTextMaxSize = tmFs;
+                tm.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f * k;
                 offerModalTimerTxt = tm;
                 offerModalId = d.id;
                 offerModalSecs = pick.secsLeft;
                 offerModalRefT = Time.realtimeSinceStartup;
             }
 
-            var buy = UI.Btn("buyOffer", panel.transform, "ui-btn-green-rect", Store.Price(d.id), 20, () =>
+            var wellCsf = well.gameObject.AddComponent<ContentSizeFitter>();
+            wellCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            wellCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var wellV = well.gameObject.AddComponent<VerticalLayoutGroup>();
+            wellV.padding = new RectOffset(Mathf.RoundToInt(8f * k), Mathf.RoundToInt(8f * k), Mathf.RoundToInt(10f * k), Mathf.RoundToInt(12f * k));
+            wellV.childControlWidth = true; wellV.childControlHeight = true;
+            wellV.childForceExpandWidth = true; wellV.childForceExpandHeight = false;
+
+            float buyH = (shortScr ? 98f : 112f) * k;
+            var buyWrap = UI.Node("buyWrap", panel.transform);
+            buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = buyH;
+            var buy = UI.Btn("buyOffer", buyWrap, "ui-k-btn-green", null, 0, () =>
             {
-                offerModalTimerTxt = null; offerModalId = null; offerModalSecs = 0;
-                if (offerModal != null) { Destroy(offerModal.gameObject); offerModal = null; }
+                closeOffer();
                 RequestIapPurchase(d.id, d.name, summary);
-            }, Color.white, C.Hex("#135E24"));
-            buy.gameObject.AddComponent<LayoutElement>().preferredHeight = 54f;
-            if (buy.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text buyT) { buyT.font = UI.bodyBold; UI.Stretch(buyT.rectTransform, 8f, 8f, 8f, 4f); FitPrice(buyT); }
-            UISheenSweep.Attach(buy.transform, 5f, 38f, 175f);
+            });
+            if (buy.targetGraphic is UnityEngine.UI.Image buyIm) Overlays.ApplyK1Slice(buyIm, k);
+            UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(336f * k, buyH));
+            int prFs = Mathf.Max(26, Mathf.RoundToInt(40f * k));
+            var buyT = UI.CardTxt("t", buy.transform, Store.Price(d.id), prFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.0f * k);
+            UI.Stretch(buyT.rectTransform, 22f * k, 16f * k, 22f * k, 8f * k);
+            FitPrice(buyT);
+            UISheenSweep.Attach(buy.transform, 10f * k, 42f * k, 180f * k);
+
             if (!Save.D.rm)
-                UI.Run(UI.Tween(Motion.PopIn, x => { if (panel != null) panel.transform.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, Motion.OutBack(x)); }));
+                UI.Run(UI.Tween(Motion.PopIn, x => { if (panel != null) panel.transform.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, Motion.OutBack(x)); }));
         }
 
         // U-234(1): list exact granted items like Lose card ("1,500 Coins + 2 Ball + 2 Net") via Iap.ItemsLine
@@ -387,34 +532,13 @@ namespace CityBlast
             return "ic-coins-pack-" + tier;
         }
 
-        // U-239(2): Distinct hero art, ribbon sprite, outline & sunburst tint for Starter / Builder / Master / Piggy offers
+        // U-239(2): Distinct hero art for Starter / Builder / Master / Piggy offers
         static string OfferHeroSprite(string id)
         {
             if (id == Iap.Piggy.id) return "ic-piggy";
             if (id == Iap.Progress1.id) return "offer-builder-hero";
             if (id == Iap.Progress2.id) return "offer-master-hero";
             return "offer-starter-hero";
-        }
-
-        static string OfferRibbonSprite(string id)
-        {
-            if (id == Iap.Progress1.id) return "ui-ribbon-builder-teal";
-            if (id == Iap.Progress2.id) return "ui-ribbon-master-purple";
-            return "ui-ribbon-wide";
-        }
-
-        static Color OfferRibbonOutline(string id)
-        {
-            if (id == Iap.Progress1.id) return C.Hex("#0B4F4A");
-            if (id == Iap.Progress2.id) return C.Hex("#3E126B");
-            return C.Hex("#6E2D04");
-        }
-
-        static Color OfferRayTint(string id)
-        {
-            if (id == Iap.Progress1.id) return new Color(0.52f, 0.96f, 0.92f, 0.90f);
-            if (id == Iap.Progress2.id) return new Color(0.86f, 0.62f, 1.00f, 0.90f);
-            return new Color(1f, 0.90f, 0.44f, 0.90f);
         }
 
         static string FormatCountdown(long secs)
@@ -2475,116 +2599,144 @@ namespace CityBlast
         // Upgrades tab removed per modern hybrid-casual economy; redirect any legacy call cleanly to Shop.
         public void ShowUpgrades() { ShowShop(); }
 
-        // ---------------------------------------------------------------- Settings (Tight UX-safe modal with Close X + Red Danger Reset!)
+        // ---------------------------------------------------------------- U-281: Settings in unified K1/K2 card frame
         public void ShowSettings(Action onClose)
         {
             if (settings != null) Destroy(settings.gameObject);
-            settings = UI.Full("settings", UI.root);
-            // Richer scrim (0.72) so Home logo behind never competes visually with SETTINGS ribbon
-            UI.Blocker(settings, new Color(0.05f, 0.08f, 0.18f, 0.72f));
+            float k = Overlays.K1Scale();
+            bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
 
+            settings = UI.Full("settings", UI.root);
+            settings.SetAsLastSibling();
+            var cleanup = HideBackdropHudForModal(settings.gameObject);
+            Overlays.BuildK1Backdrop(settings, k, out _, 0.88f);
             var col = UI.SafeColumn("col", settings, UI.MaxContentWidth);
 
-            var panel = UI.Img("panel", col, "ui-panel-clean");
-            UI.Place(panel.rectTransform, new Vector2(0.5f, 0.48f), Vector2.zero, new Vector2(336, 360));
+            Action closeSettings = () =>
+            {
+                if (cleanup != null) cleanup.RestoreNow();
+                if (settings != null) { Destroy(settings.gameObject); settings = null; }
+                Save.Write(); onClose?.Invoke(); Refresh();
+            };
+
+            var panel = UI.Img("panel", col, "ui-k-card-blue");
+            Overlays.ApplyK1Slice(panel, k);
+            Overlays.AttachK1Skyline(panel, k);
+            UI.Place(panel.rectTransform, new Vector2(0.5f, 0.49f), Vector2.zero, new Vector2(396f * k, 460f * k));
 
             var vlg = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(22, 22, 54, 14);
-            vlg.spacing = 10f;
+            vlg.padding = new RectOffset(Mathf.RoundToInt(22f * k), Mathf.RoundToInt(22f * k), Mathf.RoundToInt(68f * k), Mathf.RoundToInt(24f * k));
+            vlg.spacing = (shortScr ? 10f : 12f) * k;
             vlg.childAlignment = TextAnchor.UpperCenter;
-            vlg.childControlWidth = true;
-            vlg.childControlHeight = true;
-            vlg.childForceExpandWidth = true;
-            vlg.childForceExpandHeight = false;
+            vlg.childControlWidth = true; vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
 
             var csf = panel.gameObject.AddComponent<ContentSizeFitter>();
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            // Narrower SETTINGS ribbon (222px) so top-right red Close X sits cleanly clear of the ribbon tail!
-            var rib = Ribbon(panel.transform, "Settings", Vector2.zero, 222f, 66f);
-            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
-            rib.pivot = new Vector2(0.5f, 0.5f);
-            rib.anchoredPosition = new Vector2(0, 4f);
+            var header = UI.Img("ribbon", panel.transform, "ui-k-header-blue");
+            header.type = UnityEngine.UI.Image.Type.Simple; header.raycastTarget = false;
+            header.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 44f * k), new Vector2(424f * k, 118f * k), new Vector2(0.5f, 1f));
+            int hFs = Mathf.Max(26, Mathf.RoundToInt(42f * k));
+            var hTxt = UI.CardTxt("t", header.transform, "Settings", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.2f * k, 2.0f * k);
+            UI.Stretch(hTxt.rectTransform, 32f * k, 24f * k, 32f * k, 14f * k);
 
-            var closeBg = UI.Img("closeX", panel.transform, "ui-btn-close-red");
+            float xSz = Mathf.Max(48f, 64f * k);
+            var closeBg = UI.Img("closeX", panel.transform, "ui-k-btn-x");
             closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
             closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(44, 44), new Vector2(1, 1));
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(14f * k, 42f * k), new Vector2(xSz, xSz), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); Destroy(settings.gameObject); settings = null; Save.Write(); onClose?.Invoke(); Refresh(); });
-            var closeIc = UI.Img("ic", closeBg.transform, "ui-ic-white-x");
-            closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
-            UI.Stretch(closeIc.rectTransform, 10f, 10f, 10f, 10f);
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); closeSettings(); });
 
-            ToggleRowLayout(panel.transform, "Sound", () => !Save.D.mute, v => Save.D.mute = !v, "ui-ic-white-sound");
-            ToggleRowLayout(panel.transform, "Music", () => Save.D.music, v => Save.D.music = v, "ui-ic-white-music");
+            // Cream well holding toggle rows
+            var well = Overlays.BuildK0Well(panel.transform, out var wellContent, raysOffsetY: 0f, withRays: false, k: k);
+            var wellV = well.gameObject.AddComponent<VerticalLayoutGroup>();
+            wellV.padding = new RectOffset(Mathf.RoundToInt(10f * k), Mathf.RoundToInt(10f * k), Mathf.RoundToInt(10f * k), Mathf.RoundToInt(12f * k));
+            wellV.childControlWidth = true; wellV.childControlHeight = true;
+            wellV.childForceExpandWidth = true; wellV.childForceExpandHeight = false;
+            var wellCsf = well.gameObject.AddComponent<ContentSizeFitter>();
+            wellCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            wellCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var togVlg = wellContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            togVlg.spacing = 8f * k;
+            togVlg.childAlignment = TextAnchor.UpperCenter;
+            togVlg.childControlWidth = true; togVlg.childControlHeight = true;
+            togVlg.childForceExpandWidth = true; togVlg.childForceExpandHeight = false;
+
+            ToggleRowLayout(wellContent, "Sound", () => !Save.D.mute, v => Save.D.mute = !v, "ui-ic-white-sound");
+            ToggleRowLayout(wellContent, "Music", () => Save.D.music, v => Save.D.music = v, "ui-ic-white-music");
             if (Application.isMobilePlatform)
-                ToggleRowLayout(panel.transform, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-motion");   // U-109
+                ToggleRowLayout(wellContent, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-motion");   // U-109
             // U-240(2): no "Confirm Boosters" row — nothing ever read Save.D.bconf (the field stays so old saves load)
-            ToggleRowLayout(panel.transform, "Reduce Motion", () => Save.D.rm, v => { Save.D.rm = v; App.I.ApplyReduceMotion(); }, "ui-ic-white-motion");
+            ToggleRowLayout(wellContent, "Reduce Motion", () => Save.D.rm, v => { Save.D.rm = v; App.I.ApplyReduceMotion(); }, "ui-ic-white-motion");
 
-            // Primary glossy DONE button cleanly positioned first with +3px optical label lift!
-            var spTop = UI.Node("spTop", panel.transform);
-            spTop.gameObject.AddComponent<LayoutElement>().preferredHeight = 6f;
-
+            float doneH = (shortScr ? 82f : 92f) * k;
             var doneWrap = UI.Node("doneWrap", panel.transform);
-            doneWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 62f;
-            var done = UI.Btn("done", doneWrap, "ui-btn-green-rect", "Done", 24, () =>
-            {
-                Destroy(settings.gameObject); settings = null; Save.Write(); onClose?.Invoke(); Refresh();
-            }, Color.white, C.Hex("#135E24"));
-            var doneTxt = done.GetComponentInChildren<UnityEngine.UI.Text>();
-            if (doneTxt != null) { doneTxt.font = UI.bodyBold; UI.Stretch(doneTxt.rectTransform, 10f, 10f, 10f, 4f); }
-            UI.Place((RectTransform)done.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(214, 58));
-
-            var div = UI.Rect("div", panel.transform, new Color(0.75f, 0.78f, 0.85f, 0.55f));
-            div.gameObject.AddComponent<LayoutElement>().preferredHeight = 1.5f;
+            doneWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = doneH;
+            var done = UI.Btn("done", doneWrap, "ui-k-btn-green", null, 0, () => { AudioMan.I.Sfx("tap"); closeSettings(); });
+            if (done.targetGraphic is UnityEngine.UI.Image dIm) Overlays.ApplyK1Slice(dIm, k);
+            UI.Place((RectTransform)done.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(332f * k, doneH));
+            var doneTxt = UI.CardTxt("t", done.transform, "Done", Mathf.Max(24, Mathf.RoundToInt(36f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.8f * k, 1.8f * k);
+            UI.Stretch(doneTxt.rectTransform, 14f * k, 14f * k, 14f * k, 6f * k);
 
             // U-228 (Apple 3.1.1): Restore Purchases in Settings too, wherever a store can answer it
             if (Store.CanRestore)
             {
+                float restH = Mathf.Max(48f, 54f * k);
                 var restWrap = UI.Node("restoreWrap", panel.transform);
-                restWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
-                var rest = UI.Btn("restorePurchases", restWrap, "ui-pill-ice", "Restore Purchases", 14, () => { AudioMan.I.Sfx("tap"); Store.Restore(); }, C.Ink, Color.clear);
-                if (rest.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text restT) restT.font = UI.bodyBold;
-                UI.Place((RectTransform)rest.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 44));   // U-230: Apple HIG >= 44 pt
+                restWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = restH;
+                var rest = UI.Btn("restorePurchases", restWrap, "ui-k-btn-blue", null, 0, () => { AudioMan.I.Sfx("tap"); Store.Restore(); });
+                if (rest.targetGraphic is UnityEngine.UI.Image rIm) Overlays.ApplyK1Slice(rIm, k, 1.45f);
+                UI.Place((RectTransform)rest.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f * k, restH));
+                var restT = UI.CardTxt("t", rest.transform, "Restore Purchases", Mathf.Max(16, Mathf.RoundToInt(20f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 2.4f * k, 1.1f * k);
+                UI.Stretch(restT.rectTransform, 12f * k, 10f * k, 12f * k, 6f * k);
             }
 
             // U-229 (App Store 1.0): Privacy Policy / Support links; placed above Reset Progress so Reset sits separated at the bottom
             bool hasPrivacy = !string.IsNullOrEmpty(PrivacyPolicyUrl), hasSupport = !string.IsNullOrEmpty(SupportUrl);
             if (hasPrivacy || hasSupport)
             {
+                float linkH = Mathf.Max(46f, 50f * k);
                 var linkWrap = UI.Node("linksWrap", panel.transform);
-                linkWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
+                linkWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = linkH;
                 bool both = hasPrivacy && hasSupport;
+                float lw = both ? 148f * k : 300f * k;
+                float lx = both ? 78f * k : 0f;
                 if (hasPrivacy)
                 {
-                    var pb = UI.Btn("privacyPolicy", linkWrap, "ui-pill-ice", "Privacy Policy", 13, () => Application.OpenURL(PrivacyPolicyUrl), C.Ink, Color.clear);
-                    var pt = pb.GetComponentInChildren<UnityEngine.UI.Text>(); if (pt != null) pt.font = UI.bodyBold;
-                    UI.Place((RectTransform)pb.transform, new Vector2(0.5f, 0.5f), new Vector2(both ? -61f : 0f, 0f), new Vector2(both ? 114f : 236f, 44f));
+                    var pb = UI.Btn("privacyPolicy", linkWrap, "ui-k2-btn-grey", null, 0, () => { AudioMan.I.Sfx("tap"); Application.OpenURL(PrivacyPolicyUrl); });
+                    if (pb.targetGraphic is UnityEngine.UI.Image pIm) Overlays.ApplyK1Slice(pIm, k, 1.45f);
+                    UI.Place((RectTransform)pb.transform, new Vector2(0.5f, 0.5f), new Vector2(-lx, 0f), new Vector2(lw, linkH));
+                    var pt = UI.CardTxt("t", pb.transform, "Privacy Policy", Mathf.Max(15, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#243047"), 2.0f * k, 1.0f * k);
+                    pt.resizeTextForBestFit = true; pt.resizeTextMinSize = 12; pt.resizeTextMaxSize = pt.fontSize;
+                    UI.Stretch(pt.rectTransform, 10f * k, 10f * k, 10f * k, 6f * k);
                 }
                 if (hasSupport)
                 {
-                    var sb = UI.Btn("support", linkWrap, "ui-pill-ice", "Support", 13, () => Application.OpenURL(SupportUrl), C.Ink, Color.clear);
-                    var st = sb.GetComponentInChildren<UnityEngine.UI.Text>(); if (st != null) st.font = UI.bodyBold;
-                    UI.Place((RectTransform)sb.transform, new Vector2(0.5f, 0.5f), new Vector2(both ? 61f : 0f, 0f), new Vector2(both ? 114f : 236f, 44f));
+                    var sb = UI.Btn("support", linkWrap, "ui-k2-btn-grey", null, 0, () => { AudioMan.I.Sfx("tap"); Application.OpenURL(SupportUrl); });
+                    if (sb.targetGraphic is UnityEngine.UI.Image sIm) Overlays.ApplyK1Slice(sIm, k, 1.45f);
+                    UI.Place((RectTransform)sb.transform, new Vector2(0.5f, 0.5f), new Vector2(lx, 0f), new Vector2(lw, linkH));
+                    var st = UI.CardTxt("t", sb.transform, "Support", Mathf.Max(15, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#243047"), 2.0f * k, 1.0f * k);
+                    UI.Stretch(st.rectTransform, 10f * k, 10f * k, 10f * k, 6f * k);
                 }
             }
 
             // U-234(2): subtle bottom text link for Reset Progress (no red frame, below Privacy/Support, separated from Restore, >= 44 pt hit target)
             var restartWrap = UI.Node("restartWrap", panel.transform);
             restartWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
-            var restart = UI.Btn("restartAll", restartWrap, null, "Reset Progress", 13, () => ConfirmRestart(panel.transform), C.Hex("#9B4745"), Color.clear);
+            var restart = UI.Btn("restartAll", restartWrap, null, null, 0, () => { AudioMan.I.Sfx("tap"); ConfirmRestart(panel.transform); });
             if (restart.targetGraphic is UnityEngine.UI.Image rBg) rBg.color = Color.clear;
-            if (restart.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text rt)
-            {
-                rt.font = UI.body; rt.fontStyle = FontStyle.Normal;
-                UI.Stretch(rt.rectTransform, 8f, 2f, 8f, 2f);
-            }
-            UI.Place((RectTransform)restart.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 44));
+            UI.Place((RectTransform)restart.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(220f * k, 44f));
+            var rt = UI.CardTxt("t", restart.transform, "Reset Progress", Mathf.Max(16, Mathf.RoundToInt(18f * k)), C.Hex("#FFB0AC"), TextAnchor.MiddleCenter, C.Hex("#3A0A10"), 1.8f * k, 0.8f * k);
+            UI.Stretch(rt.rectTransform, 8f, 2f, 8f, 2f);
+
+            if (!Save.D.rm)
+                UI.Run(UI.Tween(Motion.PopIn, x => { if (panel != null) panel.transform.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, Motion.OutBack(x)); }));
         }
 
         // U-229: URLs chốt bởi Khai 29/12; "" = the button is hidden (Settings)
@@ -2593,29 +2745,32 @@ namespace CityBlast
 
         public static void ToggleRowLayout(Transform parent, string label, Func<bool> get, Action<bool> set, string iconName = null)
         {
-            var row = UI.Img("row " + label, parent, "ui-pill-ice");
+            float k = Overlays.K1Scale();
+            var row = UI.Img("row " + label, parent, "ui-k2-offer-tile");
+            Overlays.ApplyK1Slice(row, k);
             var le = row.gameObject.AddComponent<LayoutElement>();
-            le.preferredHeight = 48f; le.minHeight = 48f;
+            float rowH = Mathf.Max(48f, 54f * k);
+            le.preferredHeight = rowH; le.minHeight = rowH;
 
-            float textLeft = 16f;
+            float textLeft = 16f * k;
             if (!string.IsNullOrEmpty(iconName))
             {
-                var ic = UI.Img("ic", row.transform, iconName, C.Hex("#254A8A"));
+                var ic = UI.Img("ic", row.transform, iconName, C.Hex("#1C4FAE"));
                 ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
-                UI.Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(20, 20), new Vector2(0, 0.5f));
-                textLeft = 42f;
+                UI.Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(14f * k, 0f), new Vector2(24f * k, 24f * k), new Vector2(0, 0.5f));
+                textLeft = 46f * k;
             }
 
-            var t = UI.Txt("t", row.transform, label, 15, C.Ink, true, TextAnchor.MiddleLeft);
-            t.font = UI.bodyBold;
-            UI.Stretch(t.rectTransform, textLeft, 4f, 82f, 4f);
+            int lblFs = Mathf.Max(16, Mathf.RoundToInt(20f * k));
+            var t = UI.CardTxt("t", row.transform, label, lblFs, C.Hex("#17357D"), TextAnchor.MiddleLeft);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 14; t.resizeTextMaxSize = lblFs;
+            UI.Stretch(t.rectTransform, textLeft, 4f * k, 86f * k, 4f * k);
 
             bool cur = get();
             var tog = UI.Img("tog", row.transform, cur ? "tog-on" : "tog-off");
             tog.type = UnityEngine.UI.Image.Type.Simple; tog.preserveAspect = true; tog.raycastTarget = false;
-            // Crisp slate contrast for OFF switch so it never fades into the ice-blue row!
-            tog.color = cur ? Color.white : C.Hex("#94A3B8");
-            UI.Place(tog.rectTransform, new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(58, 28), new Vector2(1, 0.5f));
+            tog.color = cur ? Color.white : C.Hex("#889BB8");
+            UI.Place(tog.rectTransform, new Vector2(1, 0.5f), new Vector2(-12f * k, 0f), new Vector2(62f * k, 30f * k), new Vector2(1, 0.5f));
 
             var b = row.gameObject.AddComponent<UnityEngine.UI.Button>();
             b.targetGraphic = row;
@@ -2624,7 +2779,7 @@ namespace CityBlast
             {
                 bool v = !get(); set(v); Save.Write();
                 tog.sprite = UI.S(v ? "tog-on" : "tog-off");
-                tog.color = v ? Color.white : C.Hex("#94A3B8");
+                tog.color = v ? Color.white : C.Hex("#889BB8");
                 AudioMan.I.Sfx("tap"); Services.Haptics.Play("ui_tap");
             });
         }
@@ -2637,30 +2792,75 @@ namespace CityBlast
 
         void ConfirmRestart(Transform panel)
         {
+            float k = Overlays.K1Scale();
             var r = UI.Full("confirm", settings);
-            UI.Blocker(r, new Color(0.04f, 0.07f, 0.16f, 0.62f));
-            // U-234(2): warn explicitly that purchased coins and boosters are lost and can't be restored
-            var p = UI.Panel("p", r, "ui-panel-clean", new Vector2(320, 276), 1.0f, out var inner, 24f, 22f, 20f);
-            var t1 = UI.Txt("t1", inner, "Reset All Progress?", 22, C.Ink, true, TextAnchor.MiddleCenter);
-            t1.font = UI.bodyBold;
-            UI.Place(t1.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(272, 34), new Vector2(0.5f, 1));
-            var t2 = UI.Txt("t2", inner, "Levels, Coins, and Boosters will reset.", 14, C.Body, false, TextAnchor.MiddleCenter);
-            t2.horizontalOverflow = HorizontalWrapMode.Wrap;
-            UI.Place(t2.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -46), new Vector2(270, 34), new Vector2(0.5f, 1));
-            var t3 = UI.Txt("t3", inner, "Purchased coins and boosters will be lost and can't be restored.", 13, C.Hex("#A82A26"), true, TextAnchor.MiddleCenter);
-            t3.font = UI.bodyBold; t3.horizontalOverflow = HorizontalWrapMode.Wrap; t3.lineSpacing = 1.08f;
-            UI.Place(t3.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(270, 56), new Vector2(0.5f, 1));
+            r.SetAsLastSibling();
+            UI.Blocker(r, new Color(3f / 255f, 4f / 255f, 12f / 255f, 0.80f));
+            var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
-            // Fixed UX hazard: CANCEL = neutral ice-blue, destructive RESTART = CRIMSON RED!
-            var cancel = UI.Btn("cancel", inner, "ui-pill-ice", "Cancel", 18, () => Destroy(r.gameObject), C.Ink, Color.clear);
-            if (cancel.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text ct2) ct2.font = UI.bodyBold;
-            UI.Place((RectTransform)cancel.transform, new Vector2(0.5f, 0), new Vector2(-68, 6), new Vector2(124, 52), new Vector2(0.5f, 0));
-            var ok = UI.Btn("restart", inner, "ui-btn-red-rect", "Reset", 18, () => { Save.Restart(); Destroy(settings.gameObject); settings = null; ShowHome(); }, Color.white, C.Hex("#6B0E0A"));
-            if (ok.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text okT) { okT.font = UI.bodyBold; UI.Stretch(okT.rectTransform, 6f, 8f, 6f, 4f); }
-            UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0), new Vector2(68, 6), new Vector2(124, 52), new Vector2(0.5f, 0));
+            var card = UI.Img("p", col, "ui-k-card-blue");
+            Overlays.ApplyK1Slice(card, k);
+            Overlays.AttachK1Skyline(card, k);
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(388f * k, 380f * k));
+            var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(Mathf.RoundToInt(24f * k), Mathf.RoundToInt(24f * k), Mathf.RoundToInt(68f * k), Mathf.RoundToInt(28f * k));
+            vlg.spacing = 14f * k;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true; vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
+            var csf = card.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var header = UI.Img("ribbon", card.transform, "ui-k-header-red");
+            header.type = UnityEngine.UI.Image.Type.Simple; header.raycastTarget = false;
+            header.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 44f * k), new Vector2(416f * k, 114f * k), new Vector2(0.5f, 1f));
+            int hFs = Mathf.Max(24, Mathf.RoundToInt(36f * k));
+            var hTxt = UI.CardTxt("t", header.transform, "Reset Progress?", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#6E0B08"), 3.8f * k, 1.8f * k);
+            hTxt.resizeTextForBestFit = true; hTxt.resizeTextMinSize = 20; hTxt.resizeTextMaxSize = hFs;
+            UI.Stretch(hTxt.rectTransform, 28f * k, 22f * k, 28f * k, 12f * k);
+
+            // U-234(2): warn explicitly that purchased coins and boosters are lost and can't be restored
+            var well = Overlays.BuildK0Well(card.transform, out var wellContent, raysOffsetY: 0f, withRays: false, k: k);
+            var wV = well.gameObject.AddComponent<VerticalLayoutGroup>();
+            wV.padding = new RectOffset(Mathf.RoundToInt(14f * k), Mathf.RoundToInt(14f * k), Mathf.RoundToInt(14f * k), Mathf.RoundToInt(14f * k));
+            wV.childControlWidth = true; wV.childControlHeight = true;
+            wV.childForceExpandWidth = true; wV.childForceExpandHeight = false;
+            var wCsf = well.gameObject.AddComponent<ContentSizeFitter>();
+            wCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            wCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var cVlg = wellContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            cVlg.spacing = 8f * k; cVlg.childAlignment = TextAnchor.MiddleCenter;
+            cVlg.childControlWidth = true; cVlg.childControlHeight = true;
+            cVlg.childForceExpandWidth = true; cVlg.childForceExpandHeight = false;
+
+            var t2 = UI.CardTxt("t2", wellContent, "Levels, Coins, and Boosters will reset.", Mathf.Max(16, Mathf.RoundToInt(19f * k)), C.Hex("#17357D"), TextAnchor.MiddleCenter);
+            t2.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t2.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f * k;
+
+            var t3 = UI.CardTxt("t3", wellContent, "Purchased coins and boosters will be lost and can't be restored.", Mathf.Max(16, Mathf.RoundToInt(17f * k)), C.Hex("#C81E14"), TextAnchor.MiddleCenter);
+            t3.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t3.gameObject.AddComponent<LayoutElement>().preferredHeight = 62f * k;
+
+            var btnRow = UI.Node("btns", card.transform);
+            btnRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 76f * k;
+            var bh = btnRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            bh.spacing = 14f * k; bh.childControlWidth = true; bh.childControlHeight = true;
+            bh.childForceExpandWidth = true; bh.childForceExpandHeight = true;
+
+            var cancel = UI.Btn("cancel", btnRow, "ui-k-btn-blue", null, 0, () => { AudioMan.I.Sfx("tap"); Destroy(r.gameObject); });
+            if (cancel.targetGraphic is UnityEngine.UI.Image cIm) Overlays.ApplyK1Slice(cIm, k, 1.35f);
+            var ct2 = UI.CardTxt("t", cancel.transform, "Cancel", Mathf.Max(20, Mathf.RoundToInt(26f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 3.0f * k, 1.4f * k);
+            UI.Stretch(ct2.rectTransform, 10f * k, 12f * k, 10f * k, 6f * k);
+
+            var ok = UI.Btn("restart", btnRow, "ui-btn-red-rect", null, 0, () => { AudioMan.I.Sfx("tap"); Save.Restart(); Destroy(settings.gameObject); settings = null; ShowHome(); });
+            var okT = UI.CardTxt("t", ok.transform, "Reset", Mathf.Max(20, Mathf.RoundToInt(26f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#6B0E0A"), 3.0f * k, 1.4f * k);
+            UI.Stretch(okT.rectTransform, 10f * k, 10f * k, 10f * k, 6f * k);
         }
 
-        // ---------------------------------------------------------------- Shop (U-102 Step 5: Unity IAP Catalog + Special Offers + Bundles + Boosters + 2x3 Coin Packs + Restore!)
+        // ---------------------------------------------------------------- U-281: K2 Shop (matching DG-2/K2/shop.png, mk2.py S2, spec.md & iap.cs contract)
         public void ShowShop() { ShowShop(null); }
 
         public void ShowShop(string focusCardName)
@@ -2673,56 +2873,84 @@ namespace CityBlast
             if (shop != null) { shop.name = "_oldShop"; shop.gameObject.SetActive(false); Destroy(shop.gameObject); }
             starterTimerTxt = null;
 
+            float k = Overlays.K1Scale();
+            float ks = HomeK1Scale(out _);
+            bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
+
             shop = UI.Full("shop", UI.root);
-            var bg = UI.Img("bg", shop, "ui-shop-bg");
+            // Fullscreen K2 royal-blue vertical gradient (#1A55BF -> #081D52) + 45-deg diagonal stripes
+            var bg = UI.Img("bg", shop, "ui-k2-shop-bg");
             bg.type = UnityEngine.UI.Image.Type.Simple;
             UI.Stretch(bg.rectTransform);
+            var bgStripes = UI.Node("bgStripes", shop);
+            UI.Stretch(bgStripes);
+            var bgRaw = bgStripes.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+            bgRaw.raycastTarget = false;
+            var stripeTex = Resources.Load<Texture2D>("UI/ui-k-skyline-tile");
+            if (stripeTex != null) bgRaw.texture = stripeTex;
+            var bgTiler = bgStripes.gameObject.AddComponent<K1SkylineTiler>();
+            bgTiler.tileW = 56f * k; bgTiler.tileH = 56f * k; bgTiler.RefreshNow();
+
             var col = UI.SafeColumn("col", shop, UI.MaxContentWidth);
 
-            var top = UI.Node("top", col);
-            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
-            top.anchoredPosition = new Vector2(0, -26); top.sizeDelta = new Vector2(0, 70);
-            // U-144(2): Shift & slim SHOP ribbon left so its tail never touches the wallet coin pill
-            Ribbon(top, "Shop", new Vector2(-46f, 2f), 148f, 60f);
-            shopCoins = BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-12, 0), out shopCoinPill, showPlus: false, onPlus: null);
-
+            // Scrollable content sits behind top wallet pill & clears shared K1 TabBar at bottom
+            float tabClear = 114f * ks;
             var listHost = UI.Node("listHost", col);
-            // U-227 / U-285: Clear shared K1 TabBar top edge cleanly on all aspect ratios
-            UI.Stretch(listHost, 0, 110, 0, 102);
-            var shopScroll = UI.ScrollList("scroll", listHost, out var content, 12f, new RectOffset(14, 14, 12, 36));
-            AddScrollEdgeFade(listHost, topEdge: true, 16f, C.Hex("#6AC5FA"));
+            UI.Stretch(listHost, 0f, tabClear, 0f, 0f);
+            int padX = Mathf.RoundToInt(14f * k);
+            var shopScroll = UI.ScrollList("scroll", listHost, out var content, Mathf.Max(14f, 16f * k), new RectOffset(padX, padX, 0, Mathf.RoundToInt(36f * k)));
 
-            // -------- SECTION 1: DAILY & SPECIAL OFFERS --------
-            ShopSectionHeader(content, "Special Offers");
+            // -------- HERO HEADER (K2/shop.png: radial sky + rays + hero builder + coin packs + red "Special Offers" pill) --------
+            float heroTopPad = shortScr ? 6f * k : Mathf.Max(8f * k, 40f * k - UI.TopSafeCss * 0.4f);
+            float heroSkyH = (shortScr ? 236f : 264f) * k + heroTopPad;
+            float heroTotalH = heroSkyH + 28f * k;
+            var heroNode = UI.Node("shopHero", content);
+            heroNode.gameObject.AddComponent<LayoutElement>().preferredHeight = heroTotalH;
 
-            // 1a) DAILY FREE GIFT (retention anchor)
-            var dailyCard = UI.Img("dailyDeal", content, "ui-card-shop-gold");
-            dailyCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 94f;
-            var din = UI.Node("inner", dailyCard.transform); UI.Stretch(din, 14f, 12f, 14f, 12f);
-            var dicTile = UI.Img("dicTile", din, "ui-tile-gold");
-            UI.Place(dicTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66, 66), new Vector2(0, 0.5f));
-            var dic = UI.Img("ic", dicTile.transform, "ic-daily"); dic.type = UnityEngine.UI.Image.Type.Simple; dic.preserveAspect = true; dic.raycastTarget = false;
-            UI.Stretch(dic.rectTransform, 6f, 6f, 6f, 6f);
-            var dInfo = UI.Node("dInfo", din); UI.Stretch(dInfo, 76f, 10f, 110f, 10f);
-            var dVlg = dInfo.gameObject.AddComponent<VerticalLayoutGroup>();
-            dVlg.spacing = 4f; dVlg.childAlignment = TextAnchor.MiddleLeft;
-            dVlg.childControlWidth = true; dVlg.childControlHeight = true; dVlg.childForceExpandWidth = true; dVlg.childForceExpandHeight = false;
-            GameClock.Read();
-            int nextDailyStep = DailyGift7.NextStep(Save.D.shop.gift);
-            var dailyPreview = DailyGift7.Preview(nextDailyStep, PickDailyBooster());
-            var dtx = UI.Txt("tx", dInfo, "Daily Gift · Day " + nextDailyStep + "/7", 16, C.Ink, true, TextAnchor.MiddleLeft); dtx.font = UI.bodyBold; dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
-            var dsub = UI.Txt("sub", dInfo, DailyRewardLabel(dailyPreview) + " today!", 13, C.Hex("#A85504"), true, TextAnchor.MiddleLeft); dsub.font = UI.bodyBold; dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
-            bool claimed = !DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day);
-            var dbt = UI.Btn("claim", din, claimed ? "ui-btn-red-dim" : "ui-btn-green-rect", null, 0, () => { OnDailyTap(); });
-            UI.Place((RectTransform)dbt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 48), new Vector2(1, 0.5f));
-            var dbtTxt = UI.Txt("t", dbt.transform, claimed ? "Claimed" : "Free", 18, Color.white, true, TextAnchor.MiddleCenter, claimed ? C.Hex("#242E40") : C.Hex("#135E24"), 2.4f);
-            dbtTxt.font = UI.bodyBold; UI.Stretch(dbtTxt.rectTransform, 6f, 7f, 6f, 4f);
+            var heroSky = UI.Img("heroSky", heroNode, "ui-k2-shop-hero-bg");
+            heroSky.type = UnityEngine.UI.Image.Type.Simple;
+            heroSky.raycastTarget = false;
+            heroSky.rectTransform.anchorMin = new Vector2(0f, 0f);
+            heroSky.rectTransform.anchorMax = new Vector2(1f, 1f);
+            heroSky.rectTransform.pivot = new Vector2(0.5f, 1f);
+            heroSky.rectTransform.offsetMin = new Vector2(-padX - 4f, 28f * k);
+            heroSky.rectTransform.offsetMax = new Vector2(padX + 4f, 0f);
+            heroSky.gameObject.AddComponent<RectMask2D>();
+
+            var heroRays = UI.Img("rays", heroSky.transform, "ui-k-well-rays", new Color(1f, 1f, 1f, 0.30f));
+            heroRays.type = UnityEngine.UI.Image.Type.Simple; heroRays.preserveAspect = true; heroRays.raycastTarget = false;
+            UI.Place(heroRays.rectTransform, new Vector2(0.5f, 0.24f), Vector2.zero, new Vector2(880f * k, 880f * k));
+
+            var heroLeftCoins = UI.Img("heroCoinsL", heroSky.transform, "ic-coins-pack-5");
+            heroLeftCoins.type = UnityEngine.UI.Image.Type.Simple; heroLeftCoins.preserveAspect = true; heroLeftCoins.raycastTarget = false;
+            UI.Place(heroLeftCoins.rectTransform, new Vector2(0f, 0f), new Vector2(12f * k, 6f * k), new Vector2(122f * k, 112f * k), new Vector2(0f, 0f));
+            UI.AddIconShadow(heroLeftCoins, -5f * k, 0.44f);
+
+            var heroRightCoins = UI.Img("heroCoinsR", heroSky.transform, "ic-coins-pack-6");
+            heroRightCoins.type = UnityEngine.UI.Image.Type.Simple; heroRightCoins.preserveAspect = true; heroRightCoins.raycastTarget = false;
+            UI.Place(heroRightCoins.rectTransform, new Vector2(1f, 0f), new Vector2(-10f * k, 6f * k), new Vector2(128f * k, 116f * k), new Vector2(1f, 0f));
+            UI.AddIconShadow(heroRightCoins, -5f * k, 0.44f);
+
+            var heroChar = UI.Img("heroChar", heroSky.transform, "offer-master-hero");
+            heroChar.type = UnityEngine.UI.Image.Type.Simple; heroChar.preserveAspect = true; heroChar.raycastTarget = false;
+            float hcW = (shortScr ? 196f : 214f) * k;
+            UI.Place(heroChar.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 4f * k), new Vector2(hcW, hcW * 0.96f), new Vector2(0.5f, 0f));
+            UI.AddIconShadow(heroChar, -7f * k, 0.46f);
+
+            var offersPill = UI.Img("sec_Special Offers", heroNode, "ui-k2-shop-pill-red");
+            offersPill.raycastTarget = false;
+            Overlays.ApplyK1Slice(offersPill, k);
+            UI.Place(offersPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -2f * k), new Vector2(256f * k, 66f * k), new Vector2(0.5f, 0f));
+            int pillFs = Mathf.Max(20, Mathf.RoundToInt(27f * k));
+            var offersTxt = UI.CardTxt("t", offersPill.transform, "Special Offers", pillFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#6E0B08"), 3.2f * k, 1.5f * k);
+            UI.Stretch(offersTxt.rectTransform, 18f * k, 20f * k, 18f * k, 10f * k);
 
             int unlockedBoosterCount = 0;
             foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) unlockedBoosterCount++;
             if (!shopWasOpen && Services.Analytics != null) Services.Analytics.Event("shop_view", new Dictionary<string, object> { { "level", Save.D.level + 1 }, { "coins", Save.D.coins }, { "boosters_open", unlockedBoosterCount } });
 
-            // 1b) ACTIVE TIMED OFFER (U-132: Starter after L9, Builder Offer after L20, Master Offer after L30 — 48 h real timer)
+            // -------- SECTION 1: SPECIAL OFFERS (Starter/Timed -> Piggy Bank -> Remove Ads -> Daily Gift) --------
+            // 1a) ACTIVE TIMED OFFER (Starter after L9, Builder after L20, Master after L30 — 48 h real timer)
             var shopOffer = OfferTiming.Open(ref Save.D.shop.offer, OfferNow(false));
             Save.Write();
             if (shopOffer.kind == OfferKind.Timed && shopOffer.secsLeft > 0 && Store.Sellable(shopOffer.id))   // U-228
@@ -2737,307 +2965,282 @@ namespace CityBlast
                     }
                     shopOfferSecs = shopOffer.secsLeft; shopOfferRefT = Time.realtimeSinceStartup;
                     string stSummary = PackItemsLine(od);
-                    var stCard = UI.Img("iap_" + od.id, content, "ui-card-shop-gold");
-                    // U-144(1) / U-234(1): Taller Starter card + 2-3 line item list height so ENDS timer pill has clean clearance
-                    stCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 136f;
-                    var stIn = UI.Node("inner", stCard.transform); UI.Stretch(stIn, 14f, 12f, 14f, 12f);
+                    bool isStarter = od.id == Iap.Starter.id;
+                    string barSpr = isStarter ? "ui-k2-shop-bar-orange" : "ui-k2-shop-bar-blue";
+                    Color nameOl = isStarter ? C.Hex("#6E2D04") : C.Hex("#0A2358");
 
-                    var stTile = UI.Img("tile", stIn, "ui-tile-gold");
-                    UI.Place(stTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(74, 74), new Vector2(0, 0.5f));
-                    var stHero = UI.Img("hero", stTile.transform, OfferHeroSprite(od.id)); stHero.type = UnityEngine.UI.Image.Type.Simple; stHero.preserveAspect = true; stHero.raycastTarget = false;
-                    UI.Stretch(stHero.rectTransform, 3f, 3f, 3f, 3f);
-                    var stFloat = stHero.gameObject.AddComponent<UIIdleFloat>(); stFloat.amplitude = 2.4f; stFloat.period = 2.8f;
+                    BuildK2BundleShell(content, "iap_" + od.id, BuildPackItemTiles(od), barSpr, k, out var stBar, tileRowH: 112f * k, barH: 82f * k);
+                    string priceStr = Store.Price(od.id);
+                    float btnW = (priceStr != null && priceStr.Length > 7 ? 156f : 140f) * k;
 
-                    var stInfo = UI.Node("info", stIn); UI.Stretch(stInfo, 84f, 2f, 112f, 2f);
-                    var stV = stInfo.gameObject.AddComponent<VerticalLayoutGroup>();
-                    stV.spacing = 4f; stV.childAlignment = TextAnchor.MiddleLeft;
-                    stV.childControlWidth = true; stV.childControlHeight = true; stV.childForceExpandWidth = true; stV.childForceExpandHeight = false;
-                    var stTitle = UI.Txt("nm", stInfo, od.name, 16, C.Ink, true, TextAnchor.MiddleLeft); stTitle.font = UI.bodyBold; stTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                    var stDesc = UI.Txt("ln", stInfo, stSummary, 12, C.Hex("#7D4204"), true, TextAnchor.UpperLeft); stDesc.font = UI.bodyBold; stDesc.horizontalOverflow = HorizontalWrapMode.Wrap; stDesc.lineSpacing = 1.05f;
-                    stDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
-                    var stGap = UI.Node("gap", stInfo); stGap.gameObject.AddComponent<LayoutElement>().preferredHeight = 6f;
-                    var stTimerPill = UI.Img("timerPill", stInfo, "ui-pill-dark-trans");
-                    var stTpLe = stTimerPill.gameObject.AddComponent<LayoutElement>(); stTpLe.preferredHeight = 20f; stTpLe.preferredWidth = 112f;
-                    starterTimerTxt = UI.Txt("tm", stTimerPill.transform, "Ends " + FormatCountdown(shopOfferSecs), 11, C.Gold, true, TextAnchor.MiddleCenter);
-                    starterTimerTxt.font = UI.bodyBold; UI.Stretch(starterTimerTxt.rectTransform, 6f, 1f, 6f, 1f);
+                    var stLeft = UI.Node("info", stBar.transform);
+                    UI.Stretch(stLeft, 14f * k, 6f * k, btnW + 14f * k, 6f * k);
+                    var stV = stLeft.gameObject.AddComponent<VerticalLayoutGroup>();
+                    stV.spacing = 2f * k; stV.childAlignment = TextAnchor.MiddleLeft;
+                    stV.childControlWidth = true; stV.childControlHeight = true;
+                    stV.childForceExpandWidth = true; stV.childForceExpandHeight = false;
 
-                    ShopBadge(stCard.transform, "Limited " + od.hours + "h");
-                    ShopPriceButton(stIn, "buy_" + od.id, Store.Price(od.id), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(od.id, od.name, stSummary));
-                    var stBuyTr = stIn.Find("buy_" + od.id);
-                    if (stBuyTr != null) UISheenSweep.Attach(stBuyTr, 4f, 28f, 86f);
+                    int nmFs = Mathf.Max(18, Mathf.RoundToInt(26f * k));
+                    var stTitle = UI.CardTxt("nm", stLeft, od.name, nmFs, Color.white, TextAnchor.MiddleLeft, nameOl, 3.0f * k, 1.4f * k);
+                    stTitle.resizeTextForBestFit = true; stTitle.resizeTextMinSize = 16; stTitle.resizeTextMaxSize = nmFs;
+                    stTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f * k;
+
+                    int tmFs = Mathf.Max(14, Mathf.RoundToInt(16f * k));
+                    starterTimerTxt = UI.CardTxt("tm", stLeft, "Ends " + FormatCountdown(shopOfferSecs), tmFs, C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, nameOl, 2.0f * k, 0.9f * k);
+                    starterTimerTxt.resizeTextForBestFit = true; starterTimerTxt.resizeTextMinSize = 12; starterTimerTxt.resizeTextMaxSize = tmFs;
+                    starterTimerTxt.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
+
+                    var stBuy = Overlays.BuildK2PriceBtn(stBar.transform, "buy_" + od.id, priceStr, k, btnW, 64f * k, () => RequestIapPurchase(od.id, od.name, stSummary));
+                    ((RectTransform)stBuy.transform).anchoredPosition = new Vector2(-8f * k, -1f * k);
+                    UISheenSweep.Attach(stBuy.transform, 6f * k, 32f * k, 96f * k);
                 }
             }
 
-            // 1c) REMOVE ADS ($7.99 Non-Consumable); U-228: only with ads to remove and a store that sells it (or already owned)
-            if (Save.D.shop.noAds || Store.NoAdsForSale)
-            {
-                bool ownedNoAds = Save.D.shop.noAds;
-                var naCard = UI.Img("iap_noads", content, "ui-card-shop");
-                naCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 96f;
-                var naIn = UI.Node("inner", naCard.transform); UI.Stretch(naIn, 14f, 12f, 14f, 12f);
-
-                var naTile = UI.Img("tile", naIn, "ui-sq-blue");
-                UI.Place(naTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66, 66), new Vector2(0, 0.5f));
-                // U-144(6): Remove Ads uses crossed-out video screen icon (shield is reserved exclusively for protected blue buildings)
-                var naIc = UI.Img("ic", naTile.transform, "ui-ic-no-ads"); naIc.type = UnityEngine.UI.Image.Type.Simple; naIc.preserveAspect = true; naIc.raycastTarget = false;
-                UI.Stretch(naIc.rectTransform, 10f, 10f, 10f, 10f);
-
-                var naInfo = UI.Node("info", naIn); UI.Stretch(naInfo, 76f, 8f, 112f, 8f);
-                var naV = naInfo.gameObject.AddComponent<VerticalLayoutGroup>();
-                naV.spacing = 4f; naV.childAlignment = TextAnchor.MiddleLeft;
-                naV.childControlWidth = true; naV.childControlHeight = true; naV.childForceExpandWidth = true; naV.childForceExpandHeight = false;
-                var naTitle = UI.Txt("nm", naInfo, "Remove Ads", 16, C.Ink, true, TextAnchor.MiddleLeft); naTitle.font = UI.bodyBold; naTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                var naDesc = UI.Txt("ln", naInfo, ownedNoAds ? "Active" : "No pop-up ads forever", 12, C.Body, false, TextAnchor.MiddleLeft); naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
-
-                if (ownedNoAds)
-                {
-                    var own = UI.Img("owned", naIn, "ui-pill-ice");
-                    UI.Place(own.rectTransform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 44), new Vector2(1, 0.5f));
-                    var owt = UI.Txt("t", own.transform, "Owned", 16, C.Hex("#135E24"), true, TextAnchor.MiddleCenter); owt.font = UI.bodyBold; UI.Stretch(owt.rectTransform);
-                }
-                else
-                {
-                    ShopPriceButton(naIn, "buyNoAds", Store.Price(Iap.NoAds.id), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(Iap.NoAds.id, "Remove Ads", "Removes all automatic interstitial ads forever (Non-Consumable)."));
-                }
-            }
-
-            // 1d) PIGGY BANK ($2.99, U-146 — passive coin savings from cleared levels, no fake discount); U-228: only if sellable
+            // 1b) PIGGY BANK ($2.99, K2 pink single-item card matching shop.png; real saved/cap + Min 1,500 threshold)
             if (Store.Sellable(Iap.Piggy.id))
             {
                 int piggy = SyncPiggyBank();
                 bool canBreak = piggy >= Economy.PiggyMin;
-                var pgCard = UI.Img("iap_piggy", content, "ui-card-shop-gold");
-                pgCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 114f;
-                var pgIn = UI.Node("inner", pgCard.transform); UI.Stretch(pgIn, 14f, 10f, 14f, 10f);
+                var pgCard = UI.Img("iap_piggy", content, "ui-k2-shop-one-pink");
+                Overlays.ApplyK1Slice(pgCard, k);
+                Overlays.AttachK2Stripes(pgCard.transform, k, 19f * k, 26f * k, 19f * k, 16f * k);
+                pgCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 148f * k;
+                var pgIn = UI.Node("inner", pgCard.transform); UI.Stretch(pgIn, 24f * k, 30f * k, 24f * k, 20f * k);
 
-                var pgTile = UI.Img("tile", pgIn, "ui-tile-gold");
-                UI.Place(pgTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66, 66), new Vector2(0, 0.5f));
-                // U-156(5): Dedicated Piggy Bank icon instead of reusing coin-stack art
-                var pgIc = UI.Img("ic", pgTile.transform, "ic-piggy"); pgIc.type = UnityEngine.UI.Image.Type.Simple; pgIc.preserveAspect = true; pgIc.raycastTarget = false;
-                UI.Stretch(pgIc.rectTransform, 4f, 4f, 4f, 4f);
+                var pgTile = Overlays.BuildK2ItemTile(pgIn, "tile", "ic-piggy", null, k, iconSz: 78f * k);
+                UI.Place(pgTile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(96f * k, 90f * k), new Vector2(0f, 0.5f));
 
-                var pgInfo = UI.Node("info", pgIn); UI.Stretch(pgInfo, 76f, 4f, 112f, 4f);
+                string pgPrice = Store.Price(Iap.Piggy.id);
+                float pgBtnW = (canBreak && pgPrice != null && pgPrice.Length > 7 ? 138f : 122f) * k;
+                var pgInfo = UI.Node("info", pgIn); UI.Stretch(pgInfo, 104f * k, 0f, pgBtnW + 8f * k, 0f);
                 var pgV = pgInfo.gameObject.AddComponent<VerticalLayoutGroup>();
-                pgV.spacing = 2f; pgV.childAlignment = TextAnchor.MiddleLeft;
-                pgV.childControlWidth = true; pgV.childControlHeight = true; pgV.childForceExpandWidth = true; pgV.childForceExpandHeight = false;
-                var pgTitle = UI.Txt("nm", pgInfo, "Piggy Bank", 16, C.Ink, true, TextAnchor.MiddleLeft); pgTitle.font = UI.bodyBold; pgTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                // U-144(5): State exact coins received on break ("Break it: get 2,850 coins"); FULL! only at 5,000
-                string pgLine = canBreak ? ("Break it: get " + piggy.ToString("N0") + " coins") : (piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0") + " Coins saved");
-                var pgSub = UI.Txt("sub", pgInfo, pgLine, 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); pgSub.font = UI.bodyBold; pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+                pgV.spacing = 4f * k; pgV.childAlignment = TextAnchor.MiddleLeft;
+                pgV.childControlWidth = true; pgV.childControlHeight = true;
+                pgV.childForceExpandWidth = true; pgV.childForceExpandHeight = false;
 
-                // U-181(1) / U-191 / U-227 (UX v13 #4): "2,850 / 5,000" above the bar, white 30% tick inside the bar, and crisp "Min 1,500" label directly under the tick
-                var pgBarWrap = UI.Node("barWrap", pgInfo);
-                pgBarWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
+                int pgTitleFs = Mathf.Max(18, Mathf.RoundToInt(24f * k));
+                var pgTitle = UI.CardTxt("nm", pgInfo, "Piggy Bank", pgTitleFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#4A0A30"), 3.0f * k, 1.4f * k);
+                pgTitle.resizeTextForBestFit = true; pgTitle.resizeTextMinSize = 16; pgTitle.resizeTextMaxSize = pgTitleFs;
+                pgTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
 
-                var pgBarTxt = UI.Txt("barTxt", pgBarWrap, piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0"), 11, C.Ink, true, TextAnchor.MiddleCenter);
-                pgBarTxt.font = UI.bodyBold;
-                pgBarTxt.raycastTarget = false;
-                pgBarTxt.resizeTextForBestFit = true; pgBarTxt.resizeTextMinSize = 9; pgBarTxt.resizeTextMaxSize = 11;
-                var pgBtR = pgBarTxt.rectTransform;
-                pgBtR.anchorMin = new Vector2(0f, 0.64f); pgBtR.anchorMax = new Vector2(1f, 1f);
-                pgBtR.offsetMin = new Vector2(2f, 0f); pgBtR.offsetMax = new Vector2(-2f, 0f);
+                // Dark plum bar + golden gradient fill + white Min 1,500 tick + real count / cap
+                var pgTrk = UI.Img("trk", pgInfo, "ui-k2-piggy-track");
+                pgTrk.raycastTarget = false;
+                Overlays.ApplyK1Slice(pgTrk, k);
+                pgTrk.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f * k;
+                var pgFillHost = UI.Node("fillHost", pgTrk.transform);
+                UI.Stretch(pgFillHost, 4f * k, 4f * k, 4f * k, 4f * k);
+                var pgFill = UI.Img("fl", pgFillHost, "ui-k2-piggy-fill");
+                pgFill.raycastTarget = false;
+                Overlays.ApplyK1Slice(pgFill, k);
+                pgFill.rectTransform.anchorMin = Vector2.zero;
+                pgFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01((float)piggy / Economy.PiggyCap), 1f);
+                pgFill.rectTransform.offsetMin = Vector2.zero; pgFill.rectTransform.offsetMax = Vector2.zero;
 
-                var pgTrk = UI.Img("trk", pgBarWrap, "ui-bar-track-dark");
-                var pgTrkR = pgTrk.rectTransform;
-                pgTrkR.anchorMin = new Vector2(0f, 0.30f); pgTrkR.anchorMax = new Vector2(1f, 0.62f);
-                pgTrkR.offsetMin = Vector2.zero; pgTrkR.offsetMax = Vector2.zero;
-                var pgFill = UI.Img("fl", pgTrk.transform, "ui-bar-fill-white", canBreak ? C.Hex("#26E09B") : C.Gold);
-                var pgFr = pgFill.rectTransform; pgFr.anchorMin = Vector2.zero; pgFr.anchorMax = new Vector2(Mathf.Clamp01((float)piggy / Economy.PiggyCap), 1f);
-                pgFr.offsetMin = new Vector2(2.5f, 2.5f); pgFr.offsetMax = new Vector2(-2.5f, -2.5f);
-
-                // Vertical threshold tick at Economy.PiggyMin (1,500 / 5,000 = 30%), completely below the text row
                 float minFrac = Mathf.Clamp01((float)Economy.PiggyMin / Economy.PiggyCap);
-                var tickShadow = UI.Rect("minTickSh", pgTrk.transform, new Color(0.06f, 0.10f, 0.18f, 0.72f));
-                tickShadow.raycastTarget = false;
-                var tsR = tickShadow.rectTransform;
-                tsR.anchorMin = new Vector2(minFrac, 0f); tsR.anchorMax = new Vector2(minFrac, 1f);
-                tsR.pivot = new Vector2(0.5f, 0.5f); tsR.sizeDelta = new Vector2(4f, -4f); tsR.anchoredPosition = Vector2.zero;
-                var tickLine = UI.Rect("minTick", pgTrk.transform, new Color(1f, 0.98f, 0.88f, 0.96f));
+                var tickLine = UI.Rect("minTick", pgTrk.transform, new Color(1f, 0.98f, 0.88f, 0.92f));
                 tickLine.raycastTarget = false;
                 var tlR = tickLine.rectTransform;
                 tlR.anchorMin = new Vector2(minFrac, 0f); tlR.anchorMax = new Vector2(minFrac, 1f);
-                tlR.pivot = new Vector2(0.5f, 0.5f); tlR.sizeDelta = new Vector2(2f, -4f); tlR.anchoredPosition = Vector2.zero;
+                tlR.pivot = new Vector2(0.5f, 0.5f); tlR.sizeDelta = new Vector2(2f, -6f * k); tlR.anchoredPosition = Vector2.zero;
 
-                var minLbl = UI.Txt("minTickLbl", pgBarWrap, "Min " + Economy.PiggyMin.ToString("N0"), 9, canBreak ? C.Hex("#156B45") : C.Hex("#7D4204"), true, TextAnchor.MiddleCenter);
-                minLbl.font = UI.bodyBold;
-                minLbl.raycastTarget = false;
-                minLbl.horizontalOverflow = HorizontalWrapMode.Overflow;
-                var mlR = minLbl.rectTransform;
-                mlR.anchorMin = new Vector2(minFrac, 0f); mlR.anchorMax = new Vector2(minFrac, 0.30f);
-                mlR.pivot = new Vector2(0.5f, 0.5f);
-                mlR.sizeDelta = new Vector2(64f, 0f);
-                mlR.anchoredPosition = Vector2.zero;
+                int barFs = Mathf.Max(13, Mathf.RoundToInt(16f * k));
+                var pgBarTxt = UI.CardTxt("barTxt", pgTrk.transform, piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0"), barFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#4A0A30"), 2.4f * k, 1.0f * k);
+                pgBarTxt.resizeTextForBestFit = true; pgBarTxt.resizeTextMinSize = 11; pgBarTxt.resizeTextMaxSize = barFs;
+                UI.Stretch(pgBarTxt.rectTransform, 6f * k, 1f * k, 6f * k, 1f * k);
+
+                string pgSubStr = piggy >= Economy.PiggyCap ? "Full! Ready to break" : (canBreak ? ("Min " + Economy.PiggyMin.ToString("N0") + " · Open now!") : ("Min " + Economy.PiggyMin.ToString("N0") + " to break"));
+                var pgSub = UI.CardTxt("sub", pgInfo, pgSubStr, Mathf.Max(13, Mathf.RoundToInt(14f * k)), C.Hex("#FFE88A"), TextAnchor.MiddleLeft, C.Hex("#4A0A30"), 1.8f * k, 0.8f * k);
+                pgSub.resizeTextForBestFit = true; pgSub.resizeTextMinSize = 11; pgSub.resizeTextMaxSize = pgSub.fontSize;
+                pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f * k;
 
                 if (canBreak)
                 {
-                    ShopBadge(pgCard.transform, piggy >= Economy.PiggyCap ? "Full!" : "Open Now");
-                    ShopPriceButton(pgIn, "buyPiggy", Store.Price(Iap.Piggy.id), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(Iap.Piggy.id, "Piggy Bank", "Break bank for +" + SyncPiggyBank().ToString("N0") + " saved Coins!"));
+                    Overlays.BuildK2PriceBtn(pgIn, "buyPiggy", pgPrice, k, pgBtnW, 60f * k, () => RequestIapPurchase(Iap.Piggy.id, "Piggy Bank", "Break bank for +" + SyncPiggyBank().ToString("N0") + " saved Coins!"));
                 }
                 else
                 {
-                    var lockBtn = UI.Btn("piggyWait", pgIn, "ui-btn-red-dim", null, 0, () => UI.Toast("Clear levels to fill (" + piggy.ToString("N0") + "/" + Economy.PiggyMin.ToString("N0") + ")"));
-                    UI.Place((RectTransform)lockBtn.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 48), new Vector2(1, 0.5f));
-                    var lt = UI.Txt("t", lockBtn.transform, "Min " + Economy.PiggyMin.ToString("N0"), 14, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#242E40"), 2.0f);
-                    lt.font = UI.bodyBold; UI.Stretch(lt.rectTransform, 6f, 6f, 6f, 4f);
+                    Overlays.BuildK2PriceBtn(pgIn, "piggyWait", "Min " + Economy.PiggyMin.ToString("N0"), k, pgBtnW, 56f * k, () => UI.Toast("Clear levels to fill (" + piggy.ToString("N0") + "/" + Economy.PiggyMin.ToString("N0") + ")"), "ui-k2-btn-grey", C.Hex("#243047"), Mathf.Max(14, Mathf.RoundToInt(18f * k)));
                 }
+            }
+
+            // 1c) REMOVE ADS ($7.99, K2 blue single-item card matching shop.png)
+            if (Save.D.shop.noAds || Store.NoAdsForSale)
+            {
+                bool ownedNoAds = Save.D.shop.noAds;
+                var naCard = UI.Img("iap_noads", content, "ui-k2-shop-one-blue");
+                Overlays.ApplyK1Slice(naCard, k);
+                Overlays.AttachK2Stripes(naCard.transform, k, 19f * k, 26f * k, 19f * k, 16f * k);
+                naCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 140f * k;
+                var naIn = UI.Node("inner", naCard.transform); UI.Stretch(naIn, 24f * k, 30f * k, 24f * k, 20f * k);
+
+                var naTile = Overlays.BuildK2ItemTile(naIn, "tile", "ui-ic-no-ads", null, k, iconSz: 74f * k);
+                UI.Place(naTile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(96f * k, 88f * k), new Vector2(0f, 0.5f));
+
+                string naPrice = Store.Price(Iap.NoAds.id);
+                float naBtnW = (!ownedNoAds && naPrice != null && naPrice.Length > 7 ? 138f : 122f) * k;
+                var naInfo = UI.Node("info", naIn); UI.Stretch(naInfo, 104f * k, 4f * k, naBtnW + 8f * k, 4f * k);
+                var naV = naInfo.gameObject.AddComponent<VerticalLayoutGroup>();
+                naV.spacing = 4f * k; naV.childAlignment = TextAnchor.MiddleLeft;
+                naV.childControlWidth = true; naV.childControlHeight = true;
+                naV.childForceExpandWidth = true; naV.childForceExpandHeight = false;
+
+                int naFs = Mathf.Max(18, Mathf.RoundToInt(24f * k));
+                var naTitle = UI.CardTxt("nm", naInfo, "Remove Ads", naFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.0f * k, 1.4f * k);
+                naTitle.resizeTextForBestFit = true; naTitle.resizeTextMinSize = 16; naTitle.resizeTextMaxSize = naFs;
+                naTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f * k;
+
+                int naSubFs = Mathf.Max(16, Mathf.RoundToInt(19f * k));
+                var naDesc = UI.CardTxt("ln", naInfo, ownedNoAds ? "Active" : "Forever", naSubFs, C.Hex("#FFE27A"), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
+                naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f * k;
+
+                if (ownedNoAds)
+                {
+                    var own = UI.Img("owned", naIn, "ui-k2-bar-green");
+                    Overlays.ApplyK1Slice(own, k);
+                    UI.Place(own.rectTransform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(110f * k, 46f * k), new Vector2(1f, 0.5f));
+                    var owt = UI.CardTxt("t", own.transform, "Owned", Mathf.Max(16, Mathf.RoundToInt(20f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 2.4f * k, 1.1f * k);
+                    UI.Stretch(owt.rectTransform, 6f * k, 2f * k, 6f * k, 2f * k);
+                }
+                else
+                {
+                    Overlays.BuildK2PriceBtn(naIn, "buyNoAds", naPrice, k, naBtnW, 60f * k, () => RequestIapPurchase(Iap.NoAds.id, "Remove Ads", "Removes all automatic interstitial ads forever (Non-Consumable)."));
+                }
+            }
+
+            // 1d) DAILY FREE GIFT (K2 orange single-item card; kept per K2/spec.md)
+            {
+                GameClock.Read();
+                int nextDailyStep = DailyGift7.NextStep(Save.D.shop.gift);
+                var dailyPreview = DailyGift7.Preview(nextDailyStep, PickDailyBooster());
+                bool claimed = !DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day);
+
+                var dailyCard = UI.Img("dailyDeal", content, "ui-k2-shop-one-orange");
+                Overlays.ApplyK1Slice(dailyCard, k);
+                Overlays.AttachK2Stripes(dailyCard.transform, k, 19f * k, 26f * k, 19f * k, 16f * k);
+                dailyCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 140f * k;
+                var din = UI.Node("inner", dailyCard.transform); UI.Stretch(din, 24f * k, 30f * k, 24f * k, 20f * k);
+
+                var dicTile = Overlays.BuildK2ItemTile(din, "dicTile", "ic-daily", null, k, iconSz: 74f * k);
+                UI.Place(dicTile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(96f * k, 88f * k), new Vector2(0f, 0.5f));
+
+                float dBtnW = 122f * k;
+                var dInfo = UI.Node("dInfo", din); UI.Stretch(dInfo, 104f * k, 4f * k, dBtnW + 8f * k, 4f * k);
+                var dVlg = dInfo.gameObject.AddComponent<VerticalLayoutGroup>();
+                dVlg.spacing = 4f * k; dVlg.childAlignment = TextAnchor.MiddleLeft;
+                dVlg.childControlWidth = true; dVlg.childControlHeight = true;
+                dVlg.childForceExpandWidth = true; dVlg.childForceExpandHeight = false;
+
+                int dFs = Mathf.Max(18, Mathf.RoundToInt(23f * k));
+                var dtx = UI.CardTxt("tx", dInfo, "Daily Gift", dFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.8f * k, 1.3f * k);
+                dtx.resizeTextForBestFit = true; dtx.resizeTextMinSize = 16; dtx.resizeTextMaxSize = dFs;
+                dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
+
+                int dSubFs = Mathf.Max(14, Mathf.RoundToInt(16f * k));
+                var dsub = UI.CardTxt("sub", dInfo, "Day " + nextDailyStep + "/7 · " + DailyRewardLabel(dailyPreview), dSubFs, C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.0f * k, 0.9f * k);
+                dsub.resizeTextForBestFit = true; dsub.resizeTextMinSize = 12; dsub.resizeTextMaxSize = dSubFs;
+                dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f * k;
+
+                Overlays.BuildK2PriceBtn(din, "claim", claimed ? "Claimed" : "Free", k, dBtnW, 60f * k, () => { OnDailyTap(); },
+                    claimed ? "ui-k2-btn-grey" : "ui-k-btn-green",
+                    claimed ? C.Hex("#243047") : C.Hex("#0F5A06"),
+                    Mathf.Max(16, Mathf.RoundToInt((claimed ? 20f : 26f) * k)));
             }
 
             // -------- SECTION 2: BUNDLES (Soft IAP + Coin Bundle) --------
-            ShopSectionHeader(content, "Bundles");
+            ShopSectionHeader(content, "Bundles", k);
 
-            // 2a) Soft IAP Demolition Pack ($4.99); U-136(6): no POPULAR / BEST VALUE on bundles
-            BuildIapBundleRow(content, Iap.BundleSmall, "Demolition Pack", unlockedBoosterCount, null);
-            // 2b) Soft IAP Mega Demolition Pack ($7.99)
-            BuildIapBundleRow(content, Iap.BundleMega, "Mega Pack", unlockedBoosterCount, null);
+            BuildIapBundleRow(content, Iap.BundleSmall, "Demolition Pack", unlockedBoosterCount, k);
+            BuildIapBundleRow(content, Iap.BundleMega, "Mega Pack", unlockedBoosterCount, k);
 
-            // 2c) Existing Coin Booster Bundle (1,450 Coins — U-82 preserved 100%)
-            var bunCard = UI.Img("bundleDeal", content, "ui-card-shop-gold");
-            bunCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 104f;
-            var bin = UI.Node("inner", bunCard.transform); UI.Stretch(bin, 14f, 12f, 14f, 12f);
-            var bicTile = UI.Img("bicTile", bin, "ui-tile-gold");
-            UI.Place(bicTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(68, 68), new Vector2(0, 0.5f));
-            // U-156(1): Only draw boosters that are actually unlocked (never show locked Sky Strike before Lv.31)
+            // 2c) Existing Coin Booster Bundle (1,450 / 950 / 500 Coins — UX 31/12 18:4x #1: pay coins = GREEN + coin icon)
             {
-                var openBstIcons = new List<string>();
-                foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) openBstIcons.Add(b.icon);
-                if (openBstIcons.Count == 0)
+                var bunTiles = new List<ShopItemTile>();
+                foreach (var b in Boosters.All)
+                    if (Boosters.Unlocked(b.key))
+                        bunTiles.Add(new ShopItemTile { icon = b.icon, label = "×" + Economy.BundleN });
+                if (bunTiles.Count == 0)
+                    bunTiles.Add(new ShopItemTile { icon = "ic-lock", label = "Lv." + Boosters.All[0].unlockAt });
+
+                string bunItems = Iap.ItemsLine(new IapDef { boosterEach = Economy.BundleN });
+                BuildK2BundleShell(content, "bundleDeal", bunTiles, "ui-k2-shop-bar-blue", k, out var bBar, tileRowH: 106f * k, barH: 80f * k);
+                int bunCost = Economy.BundlePrice(Mathf.Max(1, unlockedBoosterCount));
+                float bBtnW = 140f * k;
+
+                var bTitle = UI.CardTxt("nm", bBar.transform, "Booster Bundle", Mathf.Max(18, Mathf.RoundToInt(24f * k)), Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.0f * k, 1.4f * k);
+                bTitle.resizeTextForBestFit = true; bTitle.resizeTextMinSize = 15; bTitle.resizeTextMaxSize = bTitle.fontSize;
+                bTitle.rectTransform.anchorMin = new Vector2(0f, 0f); bTitle.rectTransform.anchorMax = new Vector2(1f, 1f);
+                bTitle.rectTransform.offsetMin = new Vector2(14f * k, 4f * k); bTitle.rectTransform.offsetMax = new Vector2(-(bBtnW + 14f * k), -4f * k);
+
+                if (unlockedBoosterCount == 0)
                 {
-                    var lk = UI.Img("lk", bicTile.transform, "ic-lock"); lk.type = UnityEngine.UI.Image.Type.Simple; lk.preserveAspect = true; lk.raycastTarget = false;
-                    UI.Place(lk.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(36, 36));
-                }
-                else if (openBstIcons.Count == 1)
-                {
-                    var bI1 = UI.Img("i1", bicTile.transform, openBstIcons[0]); bI1.type = UnityEngine.UI.Image.Type.Simple; bI1.preserveAspect = true; bI1.raycastTarget = false;
-                    UI.Place(bI1.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48, 48));
-                }
-                else if (openBstIcons.Count == 2)
-                {
-                    var bI1 = UI.Img("i1", bicTile.transform, openBstIcons[0]); bI1.type = UnityEngine.UI.Image.Type.Simple; bI1.preserveAspect = true; bI1.raycastTarget = false;
-                    UI.Place(bI1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-13, -5), new Vector2(36, 36));
-                    var bI2 = UI.Img("i2", bicTile.transform, openBstIcons[1]); bI2.type = UnityEngine.UI.Image.Type.Simple; bI2.preserveAspect = true; bI2.raycastTarget = false;
-                    UI.Place(bI2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(13, 6), new Vector2(36, 36));
+                    ShopLockButton(bBar.transform, Boosters.All[0].unlockAt, k, bBtnW);
                 }
                 else
                 {
-                    var bI1 = UI.Img("i1", bicTile.transform, openBstIcons[0]); bI1.type = UnityEngine.UI.Image.Type.Simple; bI1.preserveAspect = true; bI1.raycastTarget = false;
-                    UI.Place(bI1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-14, -10), new Vector2(34, 34));
-                    var bI2 = UI.Img("i2", bicTile.transform, openBstIcons[1]); bI2.type = UnityEngine.UI.Image.Type.Simple; bI2.preserveAspect = true; bI2.raycastTarget = false;
-                    UI.Place(bI2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, -10), new Vector2(34, 34));
-                    var bI3 = UI.Img("i3", bicTile.transform, openBstIcons[2]); bI3.type = UnityEngine.UI.Image.Type.Simple; bI3.preserveAspect = true; bI3.raycastTarget = false;
-                    UI.Place(bI3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 12), new Vector2(38, 38));
-                }
-            }
-
-            // U-230: give 2-line bundle subtitle dedicated vertical room so it never touches the title
-            var bInfo = UI.Node("bInfo", bin); UI.Stretch(bInfo, 78f, 4f, 110f, 4f);
-            var bVlg = bInfo.gameObject.AddComponent<VerticalLayoutGroup>();
-            bVlg.spacing = 4f; bVlg.childAlignment = TextAnchor.MiddleLeft;
-            bVlg.childControlWidth = true; bVlg.childControlHeight = true; bVlg.childForceExpandWidth = true; bVlg.childForceExpandHeight = false;
-            string bunItems = Iap.ItemsLine(new IapDef { boosterEach = Economy.BundleN });
-            var bTitle = UI.Txt("nm", bInfo, "Booster Bundle", 16, C.Ink, true, TextAnchor.MiddleLeft); bTitle.font = UI.bodyBold; bTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
-            var bDesc = UI.Txt("ln", bInfo, unlockedBoosterCount > 0 ? bunItems : "Unlocks at Lv." + Boosters.All[0].unlockAt, 13, C.Hex("#7D4204"), true, TextAnchor.UpperLeft);
-            bDesc.font = UI.bodyBold; bDesc.horizontalOverflow = HorizontalWrapMode.Wrap; bDesc.lineSpacing = 1.02f;
-            bDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
-
-            ShopBadge(bunCard.transform, "Coin Deal");
-            int bunCost = Economy.BundlePrice(Mathf.Max(1, unlockedBoosterCount));   // U-137: 500 / 950 / 1,450 by 1 / 2 / 3 unlocked boosters
-            if (unlockedBoosterCount == 0)
-            {
-                // U-145: Only locked items use grey button
-                ShopLockButton(bin, Boosters.All[0].unlockAt);
-            }
-            else
-            {
-                bool affordBun = Save.D.coins >= bunCost;
-                // U-145 / U-196(2) / U-227 (UX v13 #3): Unified blue coin-purchase button (bright blue when affordable, muted slate-blue + "Need N" when short; green reserved for $ IAP / Play)
-                var bbt = UI.Btn("buyBun", bin, affordBun ? "ui-sq-blue" : "ui-btn-teal-rect", null, 0, () =>
-                {
-                    if (Save.D.coins < bunCost)
+                    ShopCoinButton(bBar.transform, "buyBun", bunCost, k, bBtnW, () =>
                     {
-                        AudioMan.I.Sfx("tap");
-                        Overlays.CoinShortage(bunCost, "Booster Bundle", () => ShowShop("bundleDeal"));
-                        return;
-                    }
-                    Save.D.coins -= bunCost;
-                    foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) Boosters.Add(b.key, Economy.BundleN);
-                    Economy.TrackCoins(-bunCost, "booster_bundle");
-                    AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: " + bunItems + "!");
-                    ShowShop("bundleDeal");
-                });
-                UI.Place((RectTransform)bbt.transform, new Vector2(1, 0.5f), affordBun ? Vector2.zero : new Vector2(0f, 8f), new Vector2(104, affordBun ? 50 : 44), new Vector2(1, 0.5f));
-                if (!affordBun && bbt.targetGraphic is UnityEngine.UI.Image bbtBg)
-                    bbtBg.color = new Color(0.58f, 0.60f, 0.82f, 1f);
-                var bbh = UI.Node("c", bbt.transform); UI.Stretch(bbh, 8f, affordBun ? 8f : 6f, 8f, 4f);
-                var bbl = bbh.gameObject.AddComponent<HorizontalLayoutGroup>();
-                bbl.spacing = 5f; bbl.childAlignment = TextAnchor.MiddleCenter;
-                bbl.childControlWidth = true; bbl.childControlHeight = false; bbl.childForceExpandWidth = false; bbl.childForceExpandHeight = false;
-                var bci = UI.Img("ci", bbh, "ic-coin-gold"); bci.type = UnityEngine.UI.Image.Type.Simple; bci.preserveAspect = true; bci.raycastTarget = false;
-                var bciLe = bci.gameObject.AddComponent<LayoutElement>(); bciLe.preferredWidth = affordBun ? 22f : 20f; bciLe.preferredHeight = affordBun ? 22f : 20f;
-                var bct = UI.Txt("ct", bbh, bunCost.ToString("N0"), affordBun ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, affordBun ? C.Hex("#0E3268") : C.Hex("#1E3148"), 2.2f); bct.font = UI.bodyBold;
-                bct.resizeTextForBestFit = true; bct.resizeTextMinSize = 13; bct.resizeTextMaxSize = affordBun ? 19 : 18;
-                bct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; bct.rectTransform.sizeDelta = new Vector2(54, 26);
-                if (!affordBun)
-                {
-                    int needBun = Mathf.Max(1, bunCost - Save.D.coins);
-                    var needPill = UI.Img("needPill", bin, "ui-pill-ice");
-                    needPill.raycastTarget = false;
-                    UI.Place(needPill.rectTransform, new Vector2(1, 0.5f), new Vector2(0f, -24f), new Vector2(104f, 18f), new Vector2(1, 0.5f));
-                    var nt = UI.Txt("t", needPill.transform, "Need " + needBun.ToString("N0"), 11, C.Hex("#2F466B"), true, TextAnchor.MiddleCenter);
-                    nt.font = UI.bodyBold; nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 9; nt.resizeTextMaxSize = 11;
-                    UI.Stretch(nt.rectTransform, 4f, 1f, 4f, 1f);
+                        if (Save.D.coins < bunCost)
+                        {
+                            AudioMan.I.Sfx("tap");
+                            Overlays.CoinShortage(bunCost, "Booster Bundle", () => ShowShop("bundleDeal"));
+                            return;
+                        }
+                        Save.D.coins -= bunCost;
+                        foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) Boosters.Add(b.key, Economy.BundleN);
+                        Economy.TrackCoins(-bunCost, "booster_bundle");
+                        AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: " + bunItems + "!");
+                        ShowShop("bundleDeal");
+                    });
                 }
             }
 
-            // -------- SECTION 3: BOOSTERS (Coins) --------
-            ShopSectionHeader(content, "Boosters");
+            // -------- SECTION 3: BOOSTERS (Coins — UX 31/12 18:4x #1: pay coins = GREEN + coin icon; 1 Button per bst_* for iap.cs!) --------
+            ShopSectionHeader(content, "Boosters", k);
 
             foreach (var b in Boosters.All)
             {
                 var def = b;
                 bool isUnlocked = Boosters.Unlocked(def.key);
-                var row = UI.Img("bst_" + def.key, content, "ui-card-shop");
+                var row = UI.Img("bst_" + def.key, content, "ui-k2-shop-one-blue");
+                Overlays.ApplyK1Slice(row, k);
+                Overlays.AttachK2Stripes(row.transform, k, 19f * k, 26f * k, 19f * k, 16f * k);
                 var rle = row.gameObject.AddComponent<LayoutElement>();
-                rle.preferredHeight = 104f; rle.minHeight = 104f;
+                rle.preferredHeight = 144f * k; rle.minHeight = 144f * k;
 
                 var inner = UI.Node("inner", row.transform);
-                UI.Stretch(inner, 14f, 12f, 14f, 12f);
+                UI.Stretch(inner, 24f * k, 30f * k, 24f * k, 20f * k);
 
-                var icTile = UI.Img("icTile", inner, "ui-pill-ice");
-                UI.Place(icTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(68, 68), new Vector2(0, 0.5f));
-                var ic = UI.Img("ic", icTile.transform, def.icon);
-                ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
-                UI.Stretch(ic.rectTransform, 6f, 6f, 6f, 6f);
-                var qtyBg = UI.Img("qty", icTile.transform, "ui-badge-stock-navy");
-                qtyBg.type = UnityEngine.UI.Image.Type.Simple; qtyBg.preserveAspect = true; qtyBg.raycastTarget = false;
-                UI.Place(qtyBg.rectTransform, new Vector2(1, 0), new Vector2(4, -4), new Vector2(24, 24), new Vector2(1, 0));
-                var qtyT = UI.Txt("t", qtyBg.transform, "×" + def.packN, 11, Color.white, true, TextAnchor.MiddleCenter); qtyT.font = UI.bodyBold; UI.Stretch(qtyT.rectTransform);
+                var icTile = Overlays.BuildK2ItemTile(inner, "icTile", def.icon, "×" + def.packN, k, iconSz: 58f * k, labelFs: Mathf.Max(16, Mathf.RoundToInt(22f * k)));
+                UI.Place(icTile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(96f * k, 90f * k), new Vector2(0f, 0.5f));
 
+                float bstBtnW = 128f * k;
                 var info = UI.Node("info", inner);
-                UI.Stretch(info, 78f, 2f, 112f, 2f);
+                UI.Stretch(info, 104f * k, 0f, bstBtnW + 8f * k, 0f);
                 var iVlg = info.gameObject.AddComponent<VerticalLayoutGroup>();
-                iVlg.spacing = 4f; iVlg.childAlignment = TextAnchor.MiddleLeft;
-                iVlg.childControlWidth = true; iVlg.childControlHeight = true; iVlg.childForceExpandWidth = false; iVlg.childForceExpandHeight = false;
+                iVlg.spacing = 3f * k; iVlg.childAlignment = TextAnchor.MiddleLeft;
+                iVlg.childControlWidth = true; iVlg.childControlHeight = true;
+                iVlg.childForceExpandWidth = true; iVlg.childForceExpandHeight = false;
 
-                var nm = UI.Txt("nm", info, def.name, 16, C.Ink, true, TextAnchor.MiddleLeft);
-                nm.font = UI.bodyBold; nm.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                string bLine = UI.BoosterLine(def);
-                var ln = UI.Txt("ln", info, bLine, 12, C.Body, false, TextAnchor.MiddleLeft);
-                ln.resizeTextForBestFit = true; ln.resizeTextMinSize = 10; ln.resizeTextMaxSize = 12;
-                ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+                int nmFs = Mathf.Max(17, Mathf.RoundToInt(22f * k));
+                var nm = UI.CardTxt("nm", info, def.name, nmFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.8f * k, 1.3f * k);
+                nm.resizeTextForBestFit = true; nm.resizeTextMinSize = 15; nm.resizeTextMaxSize = nmFs;
+                nm.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f * k;
 
-                var ownPill = UI.Img("ownPill", info, "ui-pill-ice");
-                var opLe = ownPill.gameObject.AddComponent<LayoutElement>(); opLe.preferredHeight = 22f; opLe.preferredWidth = isUnlocked ? 88f : 112f;
-                var st = UI.Txt("st", ownPill.transform, isUnlocked ? ("Owned: " + Boosters.Stock(def.key)) : ("Unlocks Lv." + def.unlockAt), 11, isUnlocked ? C.Hex("#133D7A") : C.Hex("#6B7280"), true, TextAnchor.MiddleCenter);
-                st.font = UI.bodyBold; UI.Stretch(st.rectTransform, 6f, 1f, 6f, 1f);
+                var ln = UI.CardTxt("ln", info, UI.BoosterLine(def), Mathf.Max(13, Mathf.RoundToInt(14f * k)), new Color(0.86f, 0.94f, 1f, 0.96f), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 1.6f * k, 0.7f * k);
+                ln.font = UI.bodyBold; ln.resizeTextForBestFit = true; ln.resizeTextMinSize = 11; ln.resizeTextMaxSize = ln.fontSize;
+                ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f * k;
+
+                var st = UI.CardTxt("st", info, isUnlocked ? ("Owned: " + Boosters.Stock(def.key)) : ("Unlocks Lv." + def.unlockAt), Mathf.Max(14, Mathf.RoundToInt(15f * k)), isUnlocked ? C.Hex("#FFE27A") : new Color(0.76f, 0.84f, 0.96f, 0.90f), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 1.8f * k, 0.8f * k);
+                st.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f * k;
 
                 var right = UI.Node("right", inner);
-                right.anchorMin = new Vector2(1, 0); right.anchorMax = new Vector2(1, 1); right.pivot = new Vector2(1, 0.5f); right.sizeDelta = new Vector2(106f, 0f);
+                right.anchorMin = new Vector2(1f, 0f); right.anchorMax = new Vector2(1f, 1f);
+                right.pivot = new Vector2(1f, 0.5f); right.sizeDelta = new Vector2(bstBtnW, 0f);
 
-                if (!isUnlocked) { ShopLockButton(right, def.unlockAt); continue; }   // U-129a: not sold before its level (buying one used to open it early)
+                if (!isUnlocked) { ShopLockButton(right, def.unlockAt, k, bstBtnW); continue; }   // U-129a: not sold before its level
 
-                bool afford = Save.D.coins >= def.packCost;
-                // U-145 / U-196(2) / U-227 (UX v13 #3): Unified blue coin-purchase button (bright blue when affordable, muted slate-blue + "Need N" when short; matches Booster Bundle & GetMore)
-                var bt = UI.Btn("buy", right, afford ? "ui-sq-blue" : "ui-btn-teal-rect", null, 0, () =>
+                ShopCoinButton(right, "buy", def.packCost, k, bstBtnW, () =>
                 {
                     if (Save.D.coins < def.packCost)
                     {
@@ -3052,83 +3255,62 @@ namespace CityBlast
                     UI.Toast("+" + def.packN + " " + def.name + "!");
                     ShowShop("bst_" + def.key);
                 });
-                UI.Place((RectTransform)bt.transform, new Vector2(0.5f, 0.5f), afford ? Vector2.zero : new Vector2(0f, 8f), new Vector2(104, afford ? 50 : 44));
-                if (!afford && bt.targetGraphic is UnityEngine.UI.Image btBg)
-                    btBg.color = new Color(0.58f, 0.60f, 0.82f, 1f);
-                var bh = UI.Node("c", bt.transform); UI.Stretch(bh, 8f, afford ? 8f : 6f, 8f, 4f);
-                var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
-                hlg.spacing = 5f; hlg.childAlignment = TextAnchor.MiddleCenter;
-                hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
-                var ci = UI.Img("ci", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
-                var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = afford ? 22f : 20f; ciLe.preferredHeight = afford ? 22f : 20f;
-                var ct = UI.Txt("ct", bh, def.packCost.ToString("N0"), afford ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#0E3268") : C.Hex("#1E3148"), 2.2f); ct.font = UI.bodyBold;
-                ct.resizeTextForBestFit = true; ct.resizeTextMinSize = 13; ct.resizeTextMaxSize = afford ? 19 : 18;
-                ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(54, 26);
-                if (!afford)
-                {
-                    int needBst = Mathf.Max(1, def.packCost - Save.D.coins);
-                    var needPill = UI.Img("needPill", right, "ui-pill-ice");
-                    needPill.raycastTarget = false;
-                    UI.Place(needPill.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -24f), new Vector2(104f, 18f));
-                    var nt = UI.Txt("t", needPill.transform, "Need " + needBst.ToString("N0"), 11, C.Hex("#2F466B"), true, TextAnchor.MiddleCenter);
-                    nt.font = UI.bodyBold; nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 9; nt.resizeTextMaxSize = 11;
-                    UI.Stretch(nt.rectTransform, 4f, 1f, 4f, 1f);
-                }
             }
 
-            // -------- SECTION 4: COIN PACKS (2x3 Hybrid-Casual Grid matching Economy.Iap.Coins) --------
-            // U-228: only the packs the store can sell (none in a release build without IAP: no header, no "—" prices)
+            // -------- SECTION 4: COIN PACKS (K2 2-column cards + full-width Best Value solo card) --------
             var coinIdx = new List<int>();
             for (int i = 0; i < Iap.Coins.Length; i++) if (Store.Sellable(Iap.Coins[i].id)) coinIdx.Add(i);
-            if (coinIdx.Count > 0) ShopSectionHeader(content, "Coin Packs");
+            if (coinIdx.Count > 0) ShopSectionHeader(content, "Coin Packs", k);
             else if (Store.Waiting)   // U-240(4): the store has no prices yet: one line, not an empty Shop (redrawn when it answers)
             {
-                ShopSectionHeader(content, "Coin Packs");
-                var wait = UI.Txt("storeWait", content, Store.WaitLine, 15, C.Ink, true, TextAnchor.MiddleCenter);   // no outline: it squeezed the spaces at 14 px
-                wait.font = UI.bodyBold; wait.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
+                ShopSectionHeader(content, "Coin Packs", k);
+                var wait = UI.CardTxt("storeWait", content, Store.WaitLine, Mathf.Max(16, Mathf.RoundToInt(18f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.2f * k, 1.0f * k);
+                wait.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f * k;
             }
 
             for (int rowIdx = 0; rowIdx < coinIdx.Count; rowIdx += 2)
             {
                 bool soloRow = rowIdx + 1 >= coinIdx.Count;
                 var gridRow = UI.Node("coinRow_" + rowIdx, content);
-                gridRow.gameObject.AddComponent<LayoutElement>().preferredHeight = soloRow ? 106f : 148f;
+                gridRow.gameObject.AddComponent<LayoutElement>().preferredHeight = (soloRow ? 144f : 206f) * k;
                 var gh = gridRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                gh.spacing = 10f; gh.childAlignment = TextAnchor.MiddleCenter;
+                gh.spacing = 14f * k; gh.childAlignment = TextAnchor.MiddleCenter;
                 gh.childControlWidth = true; gh.childControlHeight = true;
                 gh.childForceExpandWidth = true; gh.childForceExpandHeight = true;
 
                 if (soloRow)
                 {
-                    // U-234(3): lone last coin pack (100,000 Best Value) spans full row width as a clean horizontal hero card
                     int idx = coinIdx[rowIdx];
                     var def = Iap.Coins[idx];
                     bool highlight = idx == Iap.Coins.Length - 1;
-                    var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-card-shop-gold" : "ui-card-shop");
+                    var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-k2-shop-one-orange" : "ui-k2-shop-one-blue");
+                    Overlays.ApplyK1Slice(card, k);
+                    Overlays.AttachK2Stripes(card.transform, k, 19f * k, 26f * k, 19f * k, 16f * k);
                     var cle = card.GetComponent<LayoutElement>() ?? card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
 
-                    var cin = UI.Node("inner", card.transform); UI.Stretch(cin, 14f, 12f, 14f, 12f);
-                    var tile = UI.Img("tile", cin, "ui-tile-gold");
-                    UI.Place(tile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(72, 72), new Vector2(0, 0.5f));
-                    var cIc = UI.Img("ic", tile.transform, CoinPackSprite(idx));   // U-239(1): escalating star-coin tier art
-                    cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
-                    UI.Place(cIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(62, 62));
+                    var cin = UI.Node("inner", card.transform); UI.Stretch(cin, 24f * k, 30f * k, 24f * k, 20f * k);
+                    var tile = Overlays.BuildK2ItemTile(cin, "tile", CoinPackSprite(idx), null, k, iconSz: 76f * k);
+                    UI.Place(tile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(96f * k, 88f * k), new Vector2(0f, 0.5f));
 
-                    var info = UI.Node("info", cin); UI.Stretch(info, 84f, 4f, 134f, 4f);
+                    string cPrice = Store.Price(def.id);
+                    float cBtnW = (cPrice != null && cPrice.Length > 7 ? 146f : 130f) * k;
+                    Color strokeCol = highlight ? C.Hex("#6E2D04") : C.Hex("#0A2358");
+                    var info = UI.Node("info", cin); UI.Stretch(info, 104f * k, 4f * k, cBtnW + 8f * k, 4f * k);
                     var iv = info.gameObject.AddComponent<VerticalLayoutGroup>();
-                    iv.spacing = 2f; iv.childAlignment = TextAnchor.MiddleLeft;
-                    iv.childControlWidth = true; iv.childControlHeight = true; iv.childForceExpandWidth = true; iv.childForceExpandHeight = false;
-                    var amt = UI.Txt("amt", info, def.coins.ToString("N0"), 24, C.Ink, true, TextAnchor.MiddleLeft);
-                    amt.font = UI.bodyBold; amt.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
-                    var sub = UI.Txt("sub", info, "Coins", 13, highlight ? C.Hex("#7D4204") : C.Body, true, TextAnchor.MiddleLeft);
-                    sub.font = UI.bodyBold; sub.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
+                    iv.spacing = 3f * k; iv.childAlignment = TextAnchor.MiddleLeft;
+                    iv.childControlWidth = true; iv.childControlHeight = true;
+                    iv.childForceExpandWidth = true; iv.childForceExpandHeight = false;
 
-                    var buyBtn = UI.Btn("buy", cin, highlight ? "ui-btn-gold-rect" : "ui-btn-green-rect", null, 0, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
-                    UI.Place((RectTransform)buyBtn.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(126, 48), new Vector2(1, 0.5f));
-                    var pt = UI.Txt("t", buyBtn.transform, Store.Price(def.id), 18, Color.white, true, TextAnchor.MiddleCenter, highlight ? C.Hex("#7D3B03") : C.Hex("#135E24"), 2.2f);
-                    pt.font = UI.bodyBold; UI.Stretch(pt.rectTransform, 6f, 6f, 6f, 3f); FitPrice(pt);
+                    int amtFs = Mathf.Max(22, Mathf.RoundToInt(28f * k));
+                    var amt = UI.CardTxt("amt", info, def.coins.ToString("N0"), amtFs, Color.white, TextAnchor.MiddleLeft, strokeCol, 3.2f * k, 1.5f * k);
+                    amt.resizeTextForBestFit = true; amt.resizeTextMinSize = 18; amt.resizeTextMaxSize = amtFs;
+                    amt.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f * k;
 
-                    if (highlight) ShopBadge(card.transform, "Best Value");
+                    var sub = UI.CardTxt("sub", info, highlight ? "Coins · Best Value" : "Coins", Mathf.Max(15, Mathf.RoundToInt(17f * k)), C.Hex("#FFE27A"), TextAnchor.MiddleLeft, strokeCol, 2.0f * k, 0.9f * k);
+                    sub.resizeTextForBestFit = true; sub.resizeTextMinSize = 13; sub.resizeTextMaxSize = sub.fontSize;
+                    sub.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
+
+                    Overlays.BuildK2PriceBtn(cin, "buy", cPrice, k, cBtnW, 60f * k, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
                     continue;
                 }
 
@@ -3136,59 +3318,73 @@ namespace CityBlast
                 {
                     int idx = coinIdx[rowIdx + colIdx];
                     var def = Iap.Coins[idx];
-                    bool highlight = idx == Iap.Coins.Length - 1;   // U-157(2) (Khai 22/12): no "Popular" pack until real sales say so; U-198: Best Value = last (most coins per $)
-                    var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-card-shop-gold" : "ui-card-shop");
-                    // U-198: equal cells, the sprite's own size must not widen a card next to the blank pad
+                    bool highlight = idx == Iap.Coins.Length - 1;
+                    var card = UI.Img("iap_" + def.id, gridRow, "ui-k2-offer-frame");
+                    Overlays.ApplyK1Slice(card, k);
                     var cle = card.GetComponent<LayoutElement>() ?? card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
 
-                    var cv = UI.Node("cv", card.transform); UI.Stretch(cv, 10f, 10f, 10f, 12f);
-                    var cvl = cv.gameObject.AddComponent<VerticalLayoutGroup>();
-                    cvl.spacing = 4f; cvl.childAlignment = TextAnchor.UpperCenter;
-                    cvl.childControlWidth = true; cvl.childControlHeight = true; cvl.childForceExpandWidth = true; cvl.childForceExpandHeight = false;
+                    var cin = UI.Node("cin", card.transform);
+                    UI.Stretch(cin, 17f * k, 25f * k, 17f * k, 14f * k);
 
-                    var iconWrap = UI.Node("iw", cv); iconWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
-                    var cIc = UI.Img("ic", iconWrap, CoinPackSprite(idx));   // U-239(1): escalating star-coin pack art (7 tiers)
-                    cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
-                    float icSz = Mathf.Min(60f, 46f + idx * 2.5f);
-                    UI.Place(cIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(icSz, icSz));
+                    float barH = 62f * k;
+                    var tileWrap = UI.Node("tw", cin);
+                    tileWrap.anchorMin = Vector2.zero; tileWrap.anchorMax = Vector2.one;
+                    tileWrap.offsetMin = new Vector2(6f * k, barH + 5f * k);
+                    tileWrap.offsetMax = new Vector2(-6f * k, -6f * k);
 
-                    var amt = UI.Txt("amt", cv, def.coins.ToString("N0"), 22, C.Ink, true, TextAnchor.MiddleCenter);
-                    amt.font = UI.bodyBold; amt.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
+                    float icSz = Mathf.Min(68f, 52f + idx * 2.4f) * k;
+                    var cTile = Overlays.BuildK2ItemTile(tileWrap, "tile", CoinPackSprite(idx), def.coins.ToString("N0"), k, iconSz: icSz, labelFs: Mathf.Max(18, Mathf.RoundToInt(24f * k)));
+                    UI.Stretch(cTile.rectTransform);
 
-                    var btnWrap = UI.Node("bw", cv); btnWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f;
-                    var buyBtn = UI.Btn("buy", btnWrap, highlight ? "ui-btn-gold-rect" : "ui-btn-green-rect", null, 0, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
-                    UI.Place((RectTransform)buyBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(126, 44));
-                    var pt = UI.Txt("t", buyBtn.transform, Store.Price(def.id), 17, Color.white, true, TextAnchor.MiddleCenter, highlight ? C.Hex("#7D3B03") : C.Hex("#135E24"), 2.2f);
-                    pt.font = UI.bodyBold; UI.Stretch(pt.rectTransform, 6f, 6f, 6f, 3f); FitPrice(pt);
+                    var bar = UI.Img("bar", cin, highlight ? "ui-k2-shop-bar-orange" : "ui-k2-shop-bar-blue");
+                    bar.raycastTarget = false;
+                    Overlays.ApplyK1Slice(bar, k);
+                    bar.rectTransform.anchorMin = new Vector2(0f, 0f); bar.rectTransform.anchorMax = new Vector2(1f, 0f);
+                    bar.rectTransform.pivot = new Vector2(0.5f, 0f);
+                    bar.rectTransform.anchoredPosition = Vector2.zero;
+                    bar.rectTransform.sizeDelta = new Vector2(0f, barH);
+                    Overlays.AttachK2Stripes(bar.transform, k, 2f * k, 2f * k, 2f * k, 2f * k);
 
-                    if (highlight) ShopBadge(card.transform, "Best Value");
+                    string cPrice = Store.Price(def.id);
+                    var buyBtn = Overlays.BuildK2PriceBtn(bar.transform, "buy", cPrice, k, 138f * k, 50f * k, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
+                    UI.Place((RectTransform)buyBtn.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -1f * k), new Vector2(138f * k, 50f * k));
                 }
             }
 
-            // -------- SECTION 5: RESTORE PURCHASES (Apple Guideline 3.1.1) & SANDBOX STATUS --------
-            // U-228: Restore only where a store can answer; the status line only in the Editor / TEST build (never "Sandbox Mock IAP"
-            // or "Store not connected" in a release build)
+            // -------- SECTION 5: RESTORE PURCHASES (Apple Guideline 3.1.1; guarded by Store.CanRestore for iap.cs) --------
             if (Store.CanRestore)
             {
-            // U-230: Apple HIG >= 44 pt restore button + compact footer when sandbox footNote is hidden
-            bool showFootNote = Store.Sandbox && !Store.Live;
-            var footWrap = UI.Node("shopFooter", content);
-            footWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = showFootNote ? 74f : 52f;
-            var fv = footWrap.gameObject.AddComponent<VerticalLayoutGroup>();
-            fv.spacing = 6f; fv.childAlignment = showFootNote ? TextAnchor.UpperCenter : TextAnchor.MiddleCenter;
-            fv.childControlWidth = true; fv.childControlHeight = true; fv.childForceExpandWidth = false; fv.childForceExpandHeight = false;
+                bool showFootNote = Store.Sandbox && !Store.Live;
+                var footWrap = UI.Node("shopFooter", content);
+                footWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = showFootNote ? 84f * k : 60f * k;
+                var fv = footWrap.gameObject.AddComponent<VerticalLayoutGroup>();
+                fv.spacing = 6f * k; fv.childAlignment = showFootNote ? TextAnchor.UpperCenter : TextAnchor.MiddleCenter;
+                fv.childControlWidth = true; fv.childControlHeight = true; fv.childForceExpandWidth = false; fv.childForceExpandHeight = false;
 
-            var restBtn = UI.Btn("restoreBtn", footWrap, "ui-pill-ice", "Restore Purchases", 14, () => { AudioMan.I.Sfx("tap"); Store.Restore(); }, C.Ink, Color.clear);
-            if (restBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text rbt) rbt.font = UI.bodyBold;
-            var rLe = restBtn.gameObject.AddComponent<LayoutElement>(); rLe.preferredWidth = 220f; rLe.preferredHeight = 44f;
+                var restBtn = UI.Btn("restoreBtn", footWrap, "ui-k-btn-blue", null, 0, () => { AudioMan.I.Sfx("tap"); Store.Restore(); });
+                if (restBtn.targetGraphic is UnityEngine.UI.Image rIm) Overlays.ApplyK1Slice(rIm, k, 1.45f);
+                var rLe = restBtn.gameObject.AddComponent<LayoutElement>(); rLe.preferredWidth = 264f * k; rLe.preferredHeight = Mathf.Max(46f, 52f * k);
+                var rbt = UI.CardTxt("t", restBtn.transform, "Restore Purchases", Mathf.Max(16, Mathf.RoundToInt(20f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 2.4f * k, 1.1f * k);
+                UI.Stretch(rbt.rectTransform, 14f * k, 10f * k, 14f * k, 6f * k);
 
-            if (showFootNote)
-            {
-                var footNote = UI.Txt("footNote", footWrap, "Sandbox Mock IAP · No real charge", 12, new Color(1f, 1f, 1f, 0.90f), true, TextAnchor.MiddleCenter);
-                footNote.font = UI.bodyBold;
-                var fnLe = footNote.gameObject.AddComponent<LayoutElement>(); fnLe.preferredWidth = 320f; fnLe.preferredHeight = 20f;
+                if (showFootNote)
+                {
+                    var footNote = UI.CardTxt("footNote", footWrap, "Sandbox Mock IAP · No real charge", Mathf.Max(12, Mathf.RoundToInt(13f * k)), new Color(0.86f, 0.92f, 1f, 0.90f), TextAnchor.MiddleCenter, C.Hex("#071C4C"), 1.6f * k, 0.7f * k);
+                    var fnLe = footNote.gameObject.AddComponent<LayoutElement>(); fnLe.preferredWidth = 340f * k; fnLe.preferredHeight = 20f * k;
+                }
             }
-            }
+
+            // Fixed top overlay (non-blocking): K1 coin wallet pill top-left (matching shop.png) + crisp "Shop" title top-right (K2/spec.md)
+            float coinTopY = shortScr ? 12f * k : Mathf.Max(14f, 44f * k - UI.TopSafeCss * 0.5f);
+            var top = UI.Node("top", col);
+            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
+            top.anchoredPosition = new Vector2(0f, -coinTopY); top.sizeDelta = new Vector2(0f, 54f * k);
+
+            shopCoins = Overlays.BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(18f * k, 0f), out shopCoinPill, showPlus: false, onPlus: null, k: k);
+            int shopTitleFs = Mathf.Max(26, Mathf.RoundToInt(34f * k));
+            var shopTitle = UI.CardTxt("shopTitle", top, "Shop", shopTitleFs, Color.white, TextAnchor.MiddleRight, C.Hex("#0A2358"), 3.8f * k, 1.8f * k);
+            shopTitle.raycastTarget = false;
+            UI.Place(shopTitle.rectTransform, new Vector2(1f, 0.5f), new Vector2(-18f * k, 0f), new Vector2(140f * k, 48f * k), new Vector2(1f, 0.5f));
 
             TabBar(shop, 0);
 
@@ -3217,138 +3413,111 @@ namespace CityBlast
             if (!Save.D.rm) UI.Bump(target, 1.045f, 0.26f);
         }
 
-        static Sprite shopEdgeFadeTopSpr, shopEdgeFadeBotSpr;
-
-        static Sprite GetEdgeFadeSprite(bool topOpaque)
+        static UnityEngine.UI.Image BuildK2BundleShell(Transform parent, string name, List<ShopItemTile> items, string barSprite, float k, out UnityEngine.UI.Image barImg, float tileRowH = 108f, float barH = 80f)
         {
-            if (topOpaque && shopEdgeFadeTopSpr != null) return shopEdgeFadeTopSpr;
-            if (!topOpaque && shopEdgeFadeBotSpr != null) return shopEdgeFadeBotSpr;
-            const int H = 32;
-            var tex = new Texture2D(2, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            var px = new Color[2 * H];
-            for (int y = 0; y < H; y++)
-            {
-                float v = y / (float)(H - 1); // 0=bottom, 1=top
-                float a = topOpaque ? (v * v) : ((1f - v) * (1f - v));
-                var c = new Color(1f, 1f, 1f, a);
-                px[y * 2] = c; px[y * 2 + 1] = c;
-            }
-            tex.SetPixels(px); tex.Apply(false, true);
-            var spr = Sprite.Create(tex, new Rect(0, 0, 2, H), new Vector2(0.5f, 0.5f));
-            if (topOpaque) shopEdgeFadeTopSpr = spr; else shopEdgeFadeBotSpr = spr;
-            return spr;
+            float padTop = 14f * k, padBot = 25f * k, padX = 17f * k;
+            float tilePad = 8f * k;
+            float totalH = padTop + padBot + tilePad * 2f + tileRowH + barH;
+
+            var card = UI.Img(name, parent, "ui-k2-offer-frame");
+            Overlays.ApplyK1Slice(card, k);
+            card.gameObject.AddComponent<LayoutElement>().preferredHeight = totalH;
+
+            var cin = UI.Node("inner", card.transform);
+            UI.Stretch(cin, padX, padBot, padX, padTop);
+
+            var tilesHost = UI.Node("tilesHost", cin);
+            tilesHost.anchorMin = Vector2.zero; tilesHost.anchorMax = Vector2.one;
+            tilesHost.offsetMin = new Vector2(tilePad, barH + tilePad);
+            tilesHost.offsetMax = new Vector2(-tilePad, -tilePad);
+            var row = BuildK2TileRow(tilesHost, items, k, tileRowH, spacingPt: items != null && items.Count >= 4 ? 6f : 10f);
+            UI.Stretch(row);
+
+            barImg = UI.Img("bar", cin, barSprite);
+            barImg.raycastTarget = false;
+            Overlays.ApplyK1Slice(barImg, k);
+            barImg.rectTransform.anchorMin = new Vector2(0f, 0f);
+            barImg.rectTransform.anchorMax = new Vector2(1f, 0f);
+            barImg.rectTransform.pivot = new Vector2(0.5f, 0f);
+            barImg.rectTransform.anchoredPosition = Vector2.zero;
+            barImg.rectTransform.sizeDelta = new Vector2(0f, barH);
+            Overlays.AttachK2Stripes(barImg.transform, k, 2f * k, 2f * k, 2f * k, 2f * k);
+            return card;
         }
 
-        static void AddScrollEdgeFade(RectTransform host, bool topEdge, float height, Color col)
-        {
-            var fade = UI.Img(topEdge ? "fadeTop" : "fadeBot", host, null, col);
-            fade.sprite = GetEdgeFadeSprite(topEdge);
-            fade.type = UnityEngine.UI.Image.Type.Simple;
-            fade.raycastTarget = false;
-            var rt = fade.rectTransform;
-            rt.anchorMin = new Vector2(0f, topEdge ? 1f : 0f);
-            rt.anchorMax = new Vector2(1f, topEdge ? 1f : 0f);
-            rt.pivot = new Vector2(0.5f, topEdge ? 1f : 0f);
-            rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(0f, height);
-        }
-
-        void ShopSectionHeader(Transform parent, string label)
+        void ShopSectionHeader(Transform parent, string label, float k)
         {
             var h = UI.Node("sec_" + label, parent);
-            h.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f;
-            var t = UI.Txt("t", h, label, 13, Color.white, true, TextAnchor.MiddleLeft, C.Ink, 2.0f);
-            t.font = UI.bodyBold;
-            UI.Stretch(t.rectTransform, 4f, 0f, 4f, 0f);
-        }
-
-        static void ShopBadge(Transform card, string text)
-        {
-            var tag = UI.Img("tag", card, "ui-badge-value-red"); tag.raycastTarget = false;
-            UI.Place(tag.rectTransform, new Vector2(1, 1), new Vector2(-12, 6), new Vector2(96, 22), new Vector2(1, 1));
-            var tt = UI.Txt("t", tag.transform, text, 10, Color.white, true, TextAnchor.MiddleCenter); tt.font = UI.bodyBold; UI.Stretch(tt.rectTransform, 4f, 1f, 4f, 1f);
-        }
-
-        static void ShopPriceButton(Transform parent, string name, string price, string sprite, Color ol, Action onClick)
-        {
-            var bt = UI.Btn(name, parent, sprite, null, 0, onClick);
-            UI.Place((RectTransform)bt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 48), new Vector2(1, 0.5f));
-            var t = UI.Txt("t", bt.transform, price, 18, Color.white, true, TextAnchor.MiddleCenter, ol, 2.4f);
-            t.font = UI.bodyBold; UI.Stretch(t.rectTransform, 6f, 7f, 6f, 4f); FitPrice(t);
+            h.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f * k;
+            int fs = Mathf.Max(18, Mathf.RoundToInt(22f * k));
+            var t = UI.CardTxt("t", h, label, fs, C.Hex("#FFE27A"), TextAnchor.MiddleLeft, C.Hex("#071C4C"), 2.8f * k, 1.3f * k);
+            UI.Stretch(t.rectTransform, 6f * k, 0f, 6f * k, 0f);
         }
 
         // U-129a: store prices come in any currency ("1.234.000 ₫"): shrink instead of cutting
         internal static void FitPrice(UnityEngine.UI.Text t) { t.resizeTextForBestFit = true; t.resizeTextMinSize = 9; t.resizeTextMaxSize = t.fontSize; }
 
-        // U-129a: in the place of the price for what cannot be bought yet
-        static void ShopLockButton(Transform parent, int unlockAt)
+        // U-129a / U-281: grey K2 lock button (keeps exact name "locked" for iap.cs!)
+        static void ShopLockButton(Transform parent, int unlockAt, float k, float w = 126f)
         {
-            var bt = UI.Btn("locked", parent, "ui-btn-red-dim", null, 0, () => UI.Toast("Unlocks at Lv." + unlockAt));
-            UI.Place((RectTransform)bt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 48), new Vector2(1, 0.5f));
-            var t = UI.Txt("t", bt.transform, "Lv." + unlockAt, 18, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#242E40"), 2.2f);
-            t.font = UI.bodyBold; UI.Stretch(t.rectTransform, 6f, 7f, 6f, 4f);
+            var bt = Overlays.BuildK2PriceBtn(parent, "locked", "Lv." + unlockAt, k, w, 58f * k, () => UI.Toast("Unlocks at Lv." + unlockAt), "ui-k2-btn-grey", C.Hex("#243047"), Mathf.Max(16, Mathf.RoundToInt(22f * k)));
+            ((RectTransform)bt.transform).anchoredPosition = new Vector2(-4f * k, 0f);
         }
 
-        void BuildIapBundleRow(Transform content, IapDef d, string title, int unlockedCount, string badge)
+        // U-281 (UX 31/12 18:4x #1): Unified GREEN coin-purchase button (+ coin icon; red cost + "Need N" below when short)
+        static void ShopCoinButton(Transform parent, string name, int cost, float k, float w, Action onClick)
+        {
+            bool afford = Save.D.coins >= cost;
+            float btnH = (afford ? 60f : 52f) * k;
+            var bt = UI.Btn(name, parent, "ui-k-btn-green", null, 0, onClick);
+            if (bt.targetGraphic is UnityEngine.UI.Image bi) Overlays.ApplyK1Slice(bi, k, 1.44f);
+            UI.Place((RectTransform)bt.transform, new Vector2(1f, 0.5f), new Vector2(-4f * k, afford ? 0f : 9f * k), new Vector2(w, btnH), new Vector2(1f, 0.5f));
+
+            var bh = UI.Node("c", bt.transform);
+            UI.Stretch(bh, 10f * k, 12f * k, 10f * k, 6f * k);
+            var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 5f * k; hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.childControlWidth = true; hlg.childControlHeight = false;
+            hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
+            var ci = UI.Img("ci", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
+            var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 26f * k; ciLe.preferredHeight = 26f * k;
+            int costFs = Mathf.Max(16, Mathf.RoundToInt(22f * k));
+            var ct = UI.CardTxt("ct", bh, cost.ToString("N0"), costFs, afford ? Color.white : C.Hex("#FFE0DF"), TextAnchor.MiddleCenter, afford ? C.Hex("#0F5A06") : C.Hex("#8B0E0A"), 2.6f * k, 1.2f * k);
+            ct.resizeTextForBestFit = true; ct.resizeTextMinSize = 13; ct.resizeTextMaxSize = costFs;
+            ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            ct.rectTransform.sizeDelta = new Vector2(64f * k, 30f * k);
+
+            if (!afford)
+            {
+                int need = Mathf.Max(1, cost - Save.D.coins);
+                var nt = UI.CardTxt("needLbl", parent, "Need " + need.ToString("N0"), Mathf.Max(12, Mathf.RoundToInt(14f * k)), C.Hex("#FFBEBA"), TextAnchor.MiddleCenter, C.Hex("#4A080A"), 1.8f * k, 0.8f * k);
+                nt.raycastTarget = false;
+                nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 10; nt.resizeTextMaxSize = nt.fontSize;
+                UI.Place(nt.rectTransform, new Vector2(1f, 0.5f), new Vector2(-4f * k, -26f * k), new Vector2(w, 20f * k), new Vector2(1f, 0.5f));
+            }
+        }
+
+        void BuildIapBundleRow(Transform content, IapDef d, string title, int unlockedCount, float k)
         {
             if (!Store.Sellable(d.id)) return;   // U-228
             string internalId = d.id;
             string summary = PackItemsLine(d);
-            var card = UI.Img("iap_" + internalId, content, "ui-card-shop");
-            card.gameObject.AddComponent<LayoutElement>().preferredHeight = 104f;
-            var cin = UI.Node("inner", card.transform); UI.Stretch(cin, 14f, 12f, 14f, 12f);
+            var tiles = BuildPackItemTiles(d);
+            if (unlockedCount == 0)
+                tiles.Add(new ShopItemTile { icon = "ic-lock", label = "Lv." + Boosters.All[0].unlockAt });
 
-            var tile = UI.Img("tile", cin, "ui-tile-gold");
-            UI.Place(tile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66, 66), new Vector2(0, 0.5f));
-            // U-156(1): Only draw coins + actually unlocked boosters (never draw locked Sky Strike on Mega Pack before Lv.31)
-            var openPackIcons = new List<string>();
-            foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) openPackIcons.Add(b.icon);
-            if (openPackIcons.Count == 0)
-            {
-                var ic1 = UI.Img("c", tile.transform, "ic-coin-stack"); ic1.type = UnityEngine.UI.Image.Type.Simple; ic1.preserveAspect = true; ic1.raycastTarget = false;
-                UI.Place(ic1.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46, 46));
-            }
-            else if (openPackIcons.Count == 1)
-            {
-                var ic1 = UI.Img("c", tile.transform, "ic-coin-stack"); ic1.type = UnityEngine.UI.Image.Type.Simple; ic1.preserveAspect = true; ic1.raycastTarget = false;
-                UI.Place(ic1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-10, -7), new Vector2(42, 42));
-                var ic2 = UI.Img("b0", tile.transform, openPackIcons[0]); ic2.type = UnityEngine.UI.Image.Type.Simple; ic2.preserveAspect = true; ic2.raycastTarget = false;
-                UI.Place(ic2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, 11), new Vector2(32, 32));
-            }
-            else if (openPackIcons.Count == 2)
-            {
-                var ic1 = UI.Img("c", tile.transform, "ic-coin-stack"); ic1.type = UnityEngine.UI.Image.Type.Simple; ic1.preserveAspect = true; ic1.raycastTarget = false;
-                UI.Place(ic1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-12, -10), new Vector2(38, 38));
-                var ic2 = UI.Img("b0", tile.transform, openPackIcons[0]); ic2.type = UnityEngine.UI.Image.Type.Simple; ic2.preserveAspect = true; ic2.raycastTarget = false;
-                UI.Place(ic2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, -10), new Vector2(28, 28));
-                var ic3 = UI.Img("b1", tile.transform, openPackIcons[1]); ic3.type = UnityEngine.UI.Image.Type.Simple; ic3.preserveAspect = true; ic3.raycastTarget = false;
-                UI.Place(ic3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(6, 14), new Vector2(30, 30));
-            }
-            else
-            {
-                var ic1 = UI.Img("c", tile.transform, "ic-coin-stack"); ic1.type = UnityEngine.UI.Image.Type.Simple; ic1.preserveAspect = true; ic1.raycastTarget = false;
-                UI.Place(ic1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-13, -11), new Vector2(36, 36));
-                var ic2 = UI.Img("b0", tile.transform, openPackIcons[0]); ic2.type = UnityEngine.UI.Image.Type.Simple; ic2.preserveAspect = true; ic2.raycastTarget = false;
-                UI.Place(ic2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(15, -12), new Vector2(26, 26));
-                var ic3 = UI.Img("b1", tile.transform, openPackIcons[1]); ic3.type = UnityEngine.UI.Image.Type.Simple; ic3.preserveAspect = true; ic3.raycastTarget = false;
-                UI.Place(ic3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-12, 13), new Vector2(26, 26));
-                var ic4 = UI.Img("b2", tile.transform, openPackIcons[2]); ic4.type = UnityEngine.UI.Image.Type.Simple; ic4.preserveAspect = true; ic4.raycastTarget = false;
-                UI.Place(ic4.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(13, 13), new Vector2(30, 30));
-            }
+            BuildK2BundleShell(content, "iap_" + internalId, tiles, "ui-k2-shop-bar-blue", k, out var bar, tileRowH: 108f * k, barH: 80f * k);
+            string priceStr = Store.Price(internalId);
+            float btnW = (unlockedCount > 0 && priceStr != null && priceStr.Length > 7 ? 154f : 138f) * k;
 
-            // U-230: give 2-line IAP bundle subtitle dedicated height so wrapped line 1 stays clear of title descenders
-            var info = UI.Node("info", cin); UI.Stretch(info, 76f, 4f, 112f, 4f);
-            var iv = info.gameObject.AddComponent<VerticalLayoutGroup>();
-            iv.spacing = 4f; iv.childAlignment = TextAnchor.MiddleLeft;
-            iv.childControlWidth = true; iv.childControlHeight = true; iv.childForceExpandWidth = true; iv.childForceExpandHeight = false;
-            var nm = UI.Txt("nm", info, title, 16, C.Ink, true, TextAnchor.MiddleLeft); nm.font = UI.bodyBold; nm.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-            var ln = UI.Txt("ln", info, summary, 12, C.Body, true, TextAnchor.UpperLeft);
-            ln.font = UI.bodyBold; ln.horizontalOverflow = HorizontalWrapMode.Wrap; ln.lineSpacing = 1.05f;
-            ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+            var nm = UI.CardTxt("nm", bar.transform, title, Mathf.Max(18, Mathf.RoundToInt(25f * k)), Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.0f * k, 1.4f * k);
+            nm.resizeTextForBestFit = true; nm.resizeTextMinSize = 15; nm.resizeTextMaxSize = nm.fontSize;
+            nm.rectTransform.anchorMin = new Vector2(0f, 0f); nm.rectTransform.anchorMax = new Vector2(1f, 1f);
+            nm.rectTransform.offsetMin = new Vector2(14f * k, 4f * k); nm.rectTransform.offsetMax = new Vector2(-(btnW + 14f * k), -4f * k);
 
-            if (!string.IsNullOrEmpty(badge)) ShopBadge(card.transform, badge);
-            if (unlockedCount == 0) { ShopLockButton(cin, Boosters.All[0].unlockAt); return; }   // U-129a: a booster pack with no booster in it is not sold
-            ShopPriceButton(cin, "buy_" + internalId, Store.Price(internalId), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(internalId, title, summary));
+            if (unlockedCount == 0) { ShopLockButton(bar.transform, Boosters.All[0].unlockAt, k, btnW); return; }   // U-129a: a booster pack with no booster in it is not sold
+            var buy = Overlays.BuildK2PriceBtn(bar.transform, "buy_" + internalId, priceStr, k, btnW, 62f * k, () => RequestIapPurchase(internalId, title, summary));
+            ((RectTransform)buy.transform).anchoredPosition = new Vector2(-8f * k, -1f * k);
         }
 
         // U-129a: the reward is Store's business (Store.Grant); this screen only says thanks
