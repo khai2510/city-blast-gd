@@ -1,3 +1,12 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-31 12:4x (`MERGED=0` · hoàn tất **`U-276` ba chỗ báo sai cho người chơi**, `100 %` vùng art/nhìn, `0` đổi `Game.cs`/`Sim.cs`/JSON/vật lý/luật):
+- **(1) OOPS đúng nhà + Hold to See (`Overlays.cs`):** `FindWorstKeepGroup` + `KeepSpriteForGroup` chọn hình theo nhóm nhà xanh `b.kg` hỏng nặng nhất (`cone`/`dome` → `card-keep-school-cracked`, `kcap` có `cyl` H → `card-keep-hospital-cracked`, không khớp → `card-keep`); Hold to See trên OOPS dùng `Tutor.SetCustomTarget` khoanh trúng nhà đó (`L35` trái hospital `dist=0.02 pt`, phải school `dist=0.03 pt`; `L33` 2/2 đúng hình; nhãn 1 dòng `"Keep Blue Building safe!"`).
+- **(2) Một số HUD `"v/max%"` + dấu nứt trên nhà không số (`Hud.cs`, `V3ChromeGenerator.cs`, `ui-ic-white-crack.png/.meta`):** khiên HUD hiện `"0/5%"` / `"2/5%"` (vàng cam) / `"4/5%"` (đỏ), mép phải `1320×2868` thoáng `12.5 pt`; nhãn trên mái nhà bị hỏng đổi sang huy hiệu tròn đỏ cam viền trắng mang icon khiên nứt trắng (`ui-ic-white-crack`), tắt số `%`.
+- **(3) Tắt toast trên 3 thẻ (`Overlays.cs`):** `UI.HideToast()` đầu `Cleared` và `Lose` (gồm OOPS) → `0` toast sót trên cả 3 thẻ.
+- **Kiểm chứng (`1080×1920` & `1320×2868`, Quality 2):** compile `0/0`, Console `0` lỗi, `iap.cs` **OK 372 (`save same: True`)**, `u261.cs` **OK 32**, `m6gate` `0`, `gate0 43/43`, `16` PNG `450–871 KB` tại `unity/mac-shots/u276/`, báo cáo `reports/build-20261231-u276.md`, đồng bộ `U-274` PASS trong `QUEUE.md`.
+- **Lượt kế tiếp (sau khi U-276 PASS):** ưu tiên `U-275` (từng nhóm A → B → C → D) → `U-272` → `U-269` → `U-259`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-31 12:1x (`MERGED=0` · hoàn tất **`U-274` bộ khung thẻ K0 + 3 thẻ Lose/Continue, OOPS, Cleared & StreakWarn**, `100 %` vùng art/nhìn, `0` đổi gameplay/JSON/vật lý/giá):
 - **Commit 1 (`5555f643`):** Lilita One (`LilitaOne-Regular.ttf`, `LilitaOne-OFL.txt`, `LICENSE-README.txt`, `m_FallbackFontReferences = [Barlow-ExtraBold]`, `UI.CardFontPath`/`CardFontFor`/`CardTxt`) + 17 sprite 9-slice 2× HD `ui-k-*` (PPU 200, ASTC_4x4) + `.meta` (`V3ChromeGenerator.cs`, `CityBlastAssetPipeline.cs`, `UIKit.cs`).
 - **Commit 2:** dựng lại `Cleared`, `Lose`/`Oops`, `StreakWarn` trong `Overlays.cs` đúng mẫu `k.png` + 3 bổ sung UX (thua xa `9%/42%/78%` `"N% down. Need 85%."` + câu nhà còn đứng; huy hiệu góc `×N`/`+` trên nút Safety Net; `StreakWarn` `"[coin] N more wins: +60"` theo `Streak.NextChest`/`StreakConfig.ChestCoins`) + bỏ tham số chết `freeRescue`/`onRescueFree` (U-273).
