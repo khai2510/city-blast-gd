@@ -452,7 +452,8 @@ namespace CityBlast
             }
             if (lesson2)
             {
-                Hud.I.PopBlast();
+                // U-295: no PopBlast here: with no TNT placed the BLAST button is locked and stays grey (its gold flashes on the
+                // dim sprite read as olive); it glows once the second TNT is in (Lessons, lessonStep 2)
                 if (swipeDef != null && !Save.D.IntroDone(swipeDef.id))
                 {   // U-138: teach swipe to turn first on L2, then start the L2 TNT placement hand
                     var d = swipeDef; swipeDef = null;
