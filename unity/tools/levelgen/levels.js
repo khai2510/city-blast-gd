@@ -1670,3 +1670,20 @@ require('./levels-v2.js').VARIANTS.L47n = { 47: U47 };
 const U47p = Object.assign({}, U47, { base: U47k.base, parts: U47k.parts, sol: U47k.sol, solW: U47k.solW });
 require('./levels-v2.js').VARIANTS.L47p = { 47: U47p };
 module.exports[47] = U47p;
+// ---- U-236 L48k (PREP 309/310, Lead 01/01 03:43 "blue building in L48 only if it stands outside the throw range, otherwise drop it").
+//   A blue hospital (keep6, 6 x 3.4 m, 3 floors) in the BACK corner (+x +z, top of the screen), in the empty wedge between the two
+//   right falls. Web probe (/tmp/p48k/probe48k.js + probe48k2.js, 14 plans): right plan A +x debris z <= -3.3, B +z debris x <= -2.3
+//   -> >= 15 m clear of the hospital (x 13 .. 19, z 12.3 .. 15.7); NO tested plan reaches it (B z+ x- pair: x <= 13.9 / B x+ pair
+//   and corner z+ [2] + x+ [1]: z <= 4.2 / B z- and x-, A steel: other side), keep 0 % in all 14. It is a safe keep, not a trap.
+//   Same 32 TNT, same towers, same plan; keepMax 0.05 as L47k; pad (3, 3) r 22 so the hospital stays in frame.
+const U48k = Object.assign({}, U48, {
+  keepMax: 0.05,
+  keeps: [{ kind: 'keep6', x: 16.0, z: 14.0, floors: 3, cx: 3, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keep: { name: 'the hospital', sides: [], type: 'hospital', role: 'hospital', full: 1 },
+  pad: { dx: 3.0, dz: 3.0, r: 22 },
+  u42: Object.assign({}, U48.u42, { occInfo: 'L48k: A x+ pier and B z+ / x+ piers show; A x- is the steel frame (by design); the hospital sits in the back +x +z corner, between both right falls, out of every tested fall' }),
+  pattern: 'ground, concrete + steel, hard, two clusters, blue building: a 62 m smoked-glass tower braced with steel stands on a steel frame and one thick concrete pier; across the square a 58 m sand concrete exchange stands on six thick piers; a small blue hospital in the back corner; pile TNT on the one pier and on two neighbour piers so both towers fall away from the hospital, and save enough for both towers'
+});
+require('./levels-v2.js').VARIANTS.L48k = { 48: U48k };
+require('./levels-v2.js').VARIANTS.L48n = { 48: U48 };
+module.exports[48] = U48k;

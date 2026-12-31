@@ -4037,3 +4037,18 @@
 - STATE (ws-unity): `commit_awaiting_verdict: 5edf8501` (build L47 = L47p của Claude: U47 gốc + sửa tháp PREP 307, `0a8edf53`) → KHÔNG gộp; `last_good_tag` mới `cg-good-20270101-025902-6750-23210` sẽ gộp ở PREP sau khi hết chờ chấm. wt giữ ở `9e4fb84a`.
 - Lượt build kế của Claude: L47 PASS → L48 (PREP 301/303, `/tmp/u236-48/exp/L48.json`), rồi L49 (PREP 304, `/tmp/u236-49/exp/L49.json`), một màn một lượt. L47 FAIL → đọc report mới; L47p đã bỏ nhà xanh, nên hướng còn lại là dời trường xa hơn trong `levels.js` hoặc `pierTnt`/shove theo bước 7 PREP 307; KHÔNG bớt bom.
 - Máy ảo (PREP 308): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (310): U-236 L48 = L48k (bệnh viện xanh an toàn ở góc sau), xong phần web
+- STATE (ws-unity): `commit_awaiting_verdict: c0327d5c` (U-295 L2 của Claude, Gemini đang chấm) → KHÔNG gộp; wt giữ ở `e511c0e9`.
+- PREP 309 bị ngắt giữa chừng, để lại `levels.js` chưa commit (U48k) với chú thích sai hướng ("góc −x −z"; thật ra bệnh viện ở x 16 z 14 = góc +x +z, giữa hai hướng ngã đúng). Đã sửa chú thích, đặt `module.exports[48] = U48k`, ghi phiếu `U48/1-GD-SPEC.md` §10.
+- Web: `/tmp/u236-48k2/game-48k.html` (khác bản PREP 309 chỉ ở chữ occInfo), `check.js 48` exit 0, plan 100, drift 0.013, far 21.3 / padR 22. Probe 14 bài: **keep 0 % ở cả 14**, lời giải cách bệnh viện ≥ 15 m → đạt điều kiện QUEUE "nhà xanh ở L48 chỉ khi đứng ngoài tầm văng". Xuất thử `/tmp/u236-48k2/exp/L48.json` (119 KB, 32 TNT, keep 31 khối, plan 12). Log export vẫn ghi `phase settle` như PREP 301 → đo lời giải bằng `bench/play.cs`.
+- Không đổi C#.
+- **Lượt build L48 (sau khi U-295 có phán quyết; thay bước 1–3 của PREP 301/303):**
+  1. Ở ws-unity: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/u236-48k2/game-48k.html 48`; `EXPORT_OUT=unity/CityBlastU/Assets/Resources/Levels NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/u236-48k2/game-48k.html 48`; `cmp` với `/tmp/u236-48k2/exp/L48.json`. `.meta` để Unity tạo, commit kèm. (`/tmp` mất → dựng lại như trên.)
+  2. refresh_unity(force) + restart Play → App 48 màn; Home(lv=47) "Level 48", Home(lv=48) "New Levels Soon"; băng HARD; HUD 32 TNT, **có ô Net** (giờ có keep), `keepMax 5 %`.
+  3. Đứng yên 10 s: mọi bond còn (web 211). Khung Plan 1080×1920 + 1320×2868: A 62 + B 58 **và bệnh viện** (U-89 keep vào khung) trong x 0.05–0.95 y 0.10–0.90. Tràn → chỉnh `pad` trước, rồi `hs` của B 58 → 55; KHÔNG dời toà. Ảnh mở màn: bệnh viện ở phía sau, không che trụ A x+ / B z+ (nếu ra phía trước che trụ thì Unity lật trục khác web: báo, lùi `L48n`).
+  4. `m6phys 48:S` B OK(tipped) 6/6; `m6gate` 0; `gate0 U48`.
+  5. Lời giải `bench/play.cs` 10 lượt: 10/10 WIN TB ≥ 90, **0 OOPS, % keep hỏng 0**; ghi khoảng cách mảnh gần nhất tới bệnh viện.
+  6. Bẫy 3 lượt mỗi bài (TESTER: sửa kết cấu 3 lượt): B z+ [0]+[1], B x+ cặp, A thép ×14 → ghi % và có chạm bệnh viện không. Chạm ở bài SAI thì được (OOPS là hậu quả đúng); chạm ở lời giải / bài đúng → lùi `L48n` theo Lead, ghi lý do.
+  7. Mù 10 lượt 3 vai (TESTER.md): Khó 3–5/10; ghi số OOPS. KHÔNG bớt bom. Phần còn lại như PREP 303 bước 6–7.
+  8. Phiếu U48 §10 thêm số Unity, QUEUE U-236, `runs.csv`, ảnh `mac-shots/u236-48/`.

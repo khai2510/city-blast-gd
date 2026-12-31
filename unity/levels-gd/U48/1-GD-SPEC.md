@@ -3,7 +3,7 @@
 Chặng: **bê tông + thép** (khu 5). Bậc: **Khó (H)**. Đứng sau L47 Thường (Crown Tower, L2 quét) và trước L49 Nghỉ (Spiral Row). Slot: 48.
 Bài học (thẻ README): **L6 dồn bom**. Hai cụm tách rời, mỗi cụm có một chỗ cứng riêng phải dồn bom vào; người chơi phải **chia kho bom cho cả hai**, bỏ một cụm thì không qua 85 %.
 Catalog U-99: **#10 khung giằng thép** (tháp A) + **#01 trụ dày dồn bom** (toà B, cả trụ bê tông của A) + **#06 hai cụm, chia quỹ bom**.
-Không thẻ mới, không cơ chế mới: A dùng `g7uBraced` của L38 (vật lý thuần, không base rule); B dùng `g7uPilotis` + `stiff-tip reach / pierTnt / shove / shoveAll` như L45. Không nhà xanh, không thùng đỏ. Tầng trệt B có tường (`gwall`, U-211); A giữ sảnh kính lùi sau khung thép + trụ như L38 (không lưới cột trần).
+Không thẻ mới, không cơ chế mới: A dùng `g7uBraced` của L38 (vật lý thuần, không base rule); B dùng `g7uPilotis` + `stiff-tip reach / pierTnt / shove / shoveAll` như L45. Không thùng đỏ. **Bản vào game = L48k (PREP 309/310, §10): thêm một bệnh viện xanh an toàn ở góc sau**, mọi thứ khác giữ nguyên; bản không nhà xanh còn là `VARIANT=L48n`. Tầng trệt B có tường (`gwall`, U-211); A giữ sảnh kính lùi sau khung thép + trụ như L38 (không lưới cột trần).
 Dải Khó (RULES §2): chơi mù thắng lần đầu **30–50 %**. Luật L3+: lời giải 10/10 thắng, TB ≥ 90 %.
 
 Khác L38 (cùng bài L6 và #10 + #01, cách 10 màn): L38 là **một** tháp, một trụ, các toà thấp chỉ là chỗ để đè. L48 có **hai tháp cao ngang nhau**, hai kiểu chỗ cứng khác hẳn (một trụ bê tông đơn độc của A; **cặp** trụ dày kề nhau của B), và hai hướng ngã khác nhau. Khác L45 (cũng đế 3 × 2 trụ): L45 là cặp kề + nhà xanh (lái tránh), L48 không có nhà xanh; cái khó là trụ dày hơn (`pierTnt 4`, cặp = 8 quả) và phải giữ bom cho tháp kia.
@@ -101,3 +101,19 @@ Lệch dải: dễ quá (mù ≥ 6/10) → `pierTnt 4 → 5` ở B **và** `pw 2
 | 7. 2 đợt (A 4, rồi B 8) | 29.4 → **100 %** |
 - Mảnh B (cặp x+) không làm A đổ ✓ (#06 giữ). Bỏ một cụm ≈ 29–33 % (thua xa) đúng §4c: chờ chơi mù Unity để chốt dải Khó.
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u48.html 48`; check/spread với `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`; probe `/tmp/p48/probe.js <html> 48 /tmp/p48/plans.json` (mất khi khởi động lại).
+
+## 10. L48k: nhà xanh ở L48 (PREP 309/310, theo Lead 01/01 03:43 "nhà xanh thử ở L48 chỉ khi đứng ngoài tầm văng, không thì bỏ")
+- `levels.js`: `U48k` = U48 + `keeps [keep6 hospital x 16 z 14, 3 tầng, cx 3 cz 2]` (6 × 3.4 m, cao 10.1 m), `keepMax 0.05` (như L47k), `pad (3, 3) r 22`; `module.exports[48] = U48k`. Cùng 32 TNT, cùng hai toà, cùng lời giải. Bản cũ: `VARIANT=L48n`.
+- Chỗ đặt: góc trống giữa hai hướng ngã đúng (A ngã +x, B ngã +z). Đây là **nhà xanh an toàn**, không phải bẫy: không bài nào đã thử đè lên nó.
+- Web (`/tmp/u236-48k2/`, `check.js 48` exit 0, `fails []`): 112 bodies / 211 links, đứng yên drift 0.013, lời giải 1 đợt **100 %**, far 21.3 (padR 22), occ45 web 6/7 (B:41 = trụ x+ z− của B, khuất sau bệnh viện ở dấu camera web; không thuộc lời giải; dấu Unity 6/7 như U48: A:2 sau B, bệnh viện không che gì). Xuất thử `/tmp/u236-48k2/exp/L48.json` (119 KB, keep 31 khối).
+- Probe 14 bài (`/tmp/p48k/probe48k.js`, `probe48k2.js`), **keep 0 % ở cả 14**:
+
+| Bài | % | Mảnh toà ngã (x, z) |
+|---|---|---|
+| lời giải (A x+ 4, B z+ [2] 4 + [1] 4) | 100 | A x −4.7..86.6, z −13.7..−3.3; B x −24.7..−2.3, z −2.2..74.6 |
+| B z+ [0]+[1] | 32.9 | B x ≤ 13.9, z −2.2..51.4 (gần nhất: mép x 13 của bệnh viện, nhưng z lệch) |
+| B x+ cặp / góc z+ [2] + x+ [1] | 32.7 | B x ≤ 38.7, z ≤ 4.2 |
+| B z− / x− cặp, A thép ×14 | 28–33 | phía −z / −x, xa bệnh viện |
+| B x+ [0] + z+ [2], z+ [2] ×6, x+ [1] ×8, 3+3+3 | 0–1.4 | B đứng |
+
+- Khoảng trống lời giải → bệnh viện (x 13..19, z 12.3..15.7): **≥ 15 m** cả hai toà. Rủi ro Unity: L47k cho thấy mảnh vỡ Unity có thể văng ngược xa hơn web → lượt build phải đo chạm bệnh viện; chạm ≥ 1/10 lượt lời giải hoặc bài đúng của tester → lùi `L48n` (bỏ nhà xanh, theo Lead), KHÔNG dời toà, KHÔNG bớt bom.
