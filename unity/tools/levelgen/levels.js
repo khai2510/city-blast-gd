@@ -1557,3 +1557,6 @@ require('./levels-v2.js').VARIANTS.L38s = { 38: U38v({ base: U38hkbase, parts: U
 const U38h2base = Object.assign({}, U38hkbase, { H: Object.assign({}, U38hkbase.H, { pierTnt: 4 }), K: Object.assign({}, U38hkbase.K, { pierTnt: 5 }) });
 const U38h2w1 = [].concat(U38tn('T', 4, 0), U38tn('H', 4, 0), U38tn('H', 4, 1), U38tn('K', 5, 0), U38tn('K', 5, 1));
 require('./levels-v2.js').VARIANTS.L38h2 = { 38: U38v({ base: U38h2base, parts: U38.parts.map(p => p.id === 'H' ? Object.assign({}, p, { z: -2.5, pw: 1.4 }) : p.id === 'K' ? Object.assign({}, p, { pw: 1.5 }) : p) }, U38h2w1) };
+//   L38s2 (build 31/12 15:1x): L38s geometry + h2 pile sizes (H piers 4, K piers 5). Plan 4 + 4+4 + 5+5 = 22/26. Unity numbers in notes-claude.md.
+const U38s2w1 = [].concat(U38ts('T', 'x+', 4, 0), U38ts('H', 'z-', 4, 0), U38ts('H', 'z-', 4, 1), U38ts('K', 'x+', 5, 0), U38ts('K', 'x+', 5, 1));
+require('./levels-v2.js').VARIANTS.L38s2 = { 38: U38v({ base: U38h2base, parts: U38sparts }, U38s2w1) };

@@ -3738,3 +3738,14 @@
   4. Quyết định: thắng mù 3–5/12, thua 70–84 % → nộp L38s (bước 5). Nếu (3b) H/K đổ với 2+2 → đòn bẩy kế: `pierTnt` H 3→4 / K 4→5 trên chính L38s (H/K đã tách, khác h2) và đo lại; vẫn 22/26 thắng dễ → ghi đề xuất Lead nhận L38 ở mức Khó-nhẹ (không đạt "Xong khi" bằng chỉnh số).
   5. Bản được chọn: xuất đè `L38.json` thật (bỏ EXPORT_OUT); đổi slot 38 trong `levels.js` sang L38s (parts + `U38hkbase` + `sol` 18 TNT, cập nhật `pattern`: H/K đứng riêng, đổ ra đất trống); refresh_unity(force) + restart Play; đứng yên 10 s; **khung Plan 1080×1920**: H góc (−10, −13) và K góc (10.5, −11) mới → đo x 0.05–0.95 / y 0.10–0.90; ftip vẫn đúng; chơi mù 3 lượt (TESTER §3) rồi Gemini 10 lượt 3 vai.
 - Máy ảo (PREP 287, bản 105, vòng 2, 4 lượt): L9 thuong WIN 99 % đợt 1 dư 10/20 (màn đang dở 8 TNT của phiên trước → Restart); L10 Boss gioi WIN 94 % đợt 2 dư 10/26 (hai tháp đổ về phía camera chứ không lên sảnh dù bom ở mặt trái); L11 moi WIN 100 % đợt 1 dư 12/22 (rải 1 TNT mỗi chỗ); L12 thuong WIN 100 % đợt 2 dư 6/24 (đợt 1 18 %: nhà trái mất tường đứng trên cột đỏ). L8–L13 ở bản 105 đều dư ≥ 25 % TNT. Đã trả máy.
+
+## 2026-12-31 15:1x BUILD (MERGED=5, PREP 286–287): U-260 L38 đo Unity L38s + L38s2 — CHƯA nộp (L38.json + slot 38 vẫn v3)
+- Cách đo: driver `/tmp/cbm/play38.cs` (= `tools/bench/play.cs` + mode `I<a-b_c-d>` = chỉ các mục plan đó, một đợt; đổi `App.data[37]` sang `Levels/L38v` trước `PlayLevel`). Bot mù như 14:2x. File thử đã xoá, save khôi phục từ bản sao.
+- **Đo tay L38s một đợt (Unity):** đứng yên 10 s 140/140 link; khung Plan x 0.222–0.732 y 0.255–0.861 (đạt). T×4 **94.7 % WIN** (H 13/17, K 17/21 đổ theo) lần 2 **70.1 %** (H 11/17, K 0); T×3 0; H 3+3 8.9 (H đổ hết); H 2+2 0; K 4+4 8.0; **K 3+3 8.0** (K mềm hơn web); đủ 18 = 99.8.
+- **Ảnh `unity/mac-shots/u260s/L38s-T4-*.jpg`:** trên Unity T **không ngã nguyên khối +x như web mà sụp đứng tại chỗ** (giữa đợt: thân trên tụt thẳng xuống, khung đen gãy ở chân), đống mảnh bung ra mọi phía và đè H (đứng ngay cạnh T trong góc camera) — đôi khi cả K. Tách H/K 7.5 m khỏi *dải đổ* không giúp vì T không đổ theo dải.
+- Bot mù (tag `u260-s`, `u260-s2` trong `metrics/bots-runs.csv`):
+| bản | moi | thuong | gioi | thua |
+|---|---|---|---|---|
+| L38s (H×3, K×4, 18/26) | 4/4 | 4/4 | 4/4 | — (gioi 11 TNT đợt 1 → 61–80 %) |
+| L38s2 (H×4, K×5, 22/26) | 2/4 | 3/4 | 4/4 (3 lượt thắng đợt 1 bằng 11 TNT, 86–100 %) | 8.3, 17.2, 16.6 (T đứng) |
+- Kết luận: trên Unity, ai làm T đổ là thắng (mảnh T kéo H/K); ai không làm T đổ thì thua xa ≤ 17 %. Dải 70–84 % gần như không có ở bất kỳ bản nào đã đo (v3, h1, hk, h2, s, s2: 6 bản, 72 lượt). Chỉnh số TNT trụ H/K không phải đòn bẩy. Còn lại hai hướng, cả hai cần Lead: (A) đổi cách T đổ trên Unity (T sụp đứng thay vì ngã: chỉnh kết cấu/giằng chân T hoặc vật lý chung — vật lý chung là cấm sửa riêng một màn), hoặc (B) nhận L38 là Thường/Khó-nhẹ và bỏ "Xong khi" 3–5/10 của U-260. Đề xuất (B) để guồng sang U-263; ghi NEEDS_REVIEW.
