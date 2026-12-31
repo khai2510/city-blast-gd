@@ -1952,16 +1952,17 @@ namespace CityBlast
                     Overlays.ApplyK1Slice(cell, k);
                     UI.Stretch(cell.rectTransform, -6f * k, -4f * k, -6f * k, -12f * k);
 
+                    // U-296(6): Lift Daily Gift reward numbers 8-10 pt cleanly off bottom tile rim (sprite bot_pad=12.5pt + border)
                     var contentHost = UI.Node("in", slot);
-                    UI.Stretch(contentHost, 8f * k, 9f * k, 8f * k, 10f * k);
+                    UI.Stretch(contentHost, 8f * k, 19.5f * k, 8f * k, 8f * k);
                     var cv = contentHost.gameObject.AddComponent<VerticalLayoutGroup>();
-                    cv.spacing = (shortScr ? 2f : 3f) * k; cv.childAlignment = TextAnchor.MiddleCenter;
+                    cv.spacing = (shortScr ? 1f : 2f) * k; cv.childAlignment = TextAnchor.MiddleCenter;
                     cv.childControlWidth = true; cv.childControlHeight = true;
                     cv.childForceExpandWidth = true; cv.childForceExpandHeight = false;
 
                     int dayFs = Mathf.Max(17, Mathf.RoundToInt((shortScr ? 19f : 21f) * k));
                     var dLbl = UI.CardTxt("d", contentHost, "Day " + step, dayFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.4f * k, 1.2f * k);
-                    dLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 24f : 26f) * k;
+                    dLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 22f : 24f) * k;
 
                     float iconAlpha = past ? 0.50f : 1f;
                     Color valOl = highlight ? C.Hex("#5A2F08") : C.Hex("#0A2358");
@@ -1969,7 +1970,7 @@ namespace CityBlast
                     {
                         // U-287 / U-272(2) / spec.md: Day 3 MUST show BOTH items (coins + Net/Ball), each with its own clear number!
                         var pair = UI.Node("dual", contentHost);
-                        pair.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 82f : 96f) * k;
+                        pair.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 78f : 90f) * k;
                         var pHlg = pair.gameObject.AddComponent<HorizontalLayoutGroup>();
                         pHlg.spacing = 2f * k; pHlg.childAlignment = TextAnchor.MiddleCenter;
                         pHlg.childControlWidth = true; pHlg.childControlHeight = true;
@@ -1982,11 +1983,11 @@ namespace CityBlast
                         {
                             var colM = UI.Node(nm, pair);
                             var mVlg = colM.gameObject.AddComponent<VerticalLayoutGroup>();
-                            mVlg.spacing = 2f * k; mVlg.childAlignment = TextAnchor.MiddleCenter;
+                            mVlg.spacing = 1f * k; mVlg.childAlignment = TextAnchor.MiddleCenter;
                             mVlg.childControlWidth = true; mVlg.childControlHeight = true;
                             mVlg.childForceExpandWidth = true; mVlg.childForceExpandHeight = false;
                             var iw = UI.Node("iw", colM);
-                            iw.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 44f : 54f) * k;
+                            iw.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 42f : 50f) * k;
                             var ic = UI.Img("ic", iw, spr, new Color(1f, 1f, 1f, iconAlpha));
                             ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
                             UI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(iconSz, iconSz));
@@ -1994,28 +1995,29 @@ namespace CityBlast
                             int mf = Mathf.Max(16, Mathf.RoundToInt((shortScr ? 18f : 20f) * k));
                             var lb = UI.CardTxt("v", colM, txt, mf, Color.white, TextAnchor.MiddleCenter, valOl, 2.4f * k, 1.2f * k);
                             lb.horizontalOverflow = HorizontalWrapMode.Overflow;
-                            lb.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 24f : 26f) * k;
+                            lb.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 22f : 24f) * k;
                         };
-                        addMini("mCoin", "ic-coin-gold", "+" + g.coins, (shortScr ? 42f : 48f) * k);
-                        addMini("mBst", bSpr, "×" + g.boosterN, (shortScr ? 44f : 52f) * k);
+                        addMini("mCoin", "ic-coin-gold", "+" + g.coins, (shortScr ? 40f : 46f) * k);
+                        addMini("mBst", bSpr, "×" + g.boosterN, (shortScr ? 42f : 50f) * k);
                     }
                     else
                     {
                         var icWrap = UI.Node("icWrap", contentHost);
-                        float icWrapH = (shortScr ? 56f : 72f) * k;
+                        float icWrapH = (shortScr ? 52f : 64f) * k;
                         icWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = icWrapH;
-                        string coinSpr = step == 4 ? "ic-coins-pack-1" : step == 5 ? "ic-coins-pack-2" : step == 6 ? "ic-coins-pack-3" : "ic-coin-gold";
+                        // U-296(6): Day 1 (100 Coins) uses coin stack (ic-coin-stack) instead of a single coin
+                        string coinSpr = step == 1 ? "ic-coin-stack" : step == 4 ? "ic-coins-pack-1" : step == 5 ? "ic-coins-pack-2" : step == 6 ? "ic-coins-pack-3" : "ic-coin-gold";
                         var coinIc = UI.Img("ic", icWrap, coinSpr, new Color(1f, 1f, 1f, iconAlpha));
                         coinIc.type = UnityEngine.UI.Image.Type.Simple; coinIc.preserveAspect = true; coinIc.raycastTarget = false;
-                        float baseSz = step <= 2 ? 56f : step == 4 ? 68f : step == 5 ? 72f : 76f;
-                        float icSz = (shortScr ? baseSz * 0.86f : baseSz) * k;
+                        float baseSz = step == 1 ? 64f : step == 2 ? 54f : step == 4 ? 64f : step == 5 ? 66f : 70f;
+                        float icSz = (shortScr ? baseSz * 0.85f : baseSz) * k;
                         UI.Place(coinIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(icSz, icSz));
                         if (!past) UI.AddIconShadow(coinIc, -4f * k, 0.34f);
 
-                        int valFs = Mathf.Max(20, Mathf.RoundToInt((shortScr ? 26f : 29f) * k));
+                        int valFs = Mathf.Max(20, Mathf.RoundToInt((shortScr ? 25f : 28f) * k));
                         var vLbl = UI.CardTxt("v", contentHost, g.coins.ToString("N0"), valFs, Color.white, TextAnchor.MiddleCenter, valOl, 3.0f * k, 1.5f * k);
                         vLbl.resizeTextForBestFit = true; vLbl.resizeTextMinSize = 18; vLbl.resizeTextMaxSize = valFs;
-                        vLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 28f : 34f) * k;
+                        vLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 28f : 32f) * k;
                     }
 
                     // U-287 K2: radial green checkmark at bottom-right corner so it NEVER overlaps "Day N"!
@@ -3368,11 +3370,27 @@ namespace CityBlast
                     amt.resizeTextForBestFit = true; amt.resizeTextMinSize = 18; amt.resizeTextMaxSize = amtFs;
                     amt.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f * k;
 
-                    var sub = UI.CardTxt("sub", info, highlight ? "Coins · Best Value" : "Coins", Mathf.Max(16, Mathf.RoundToInt(17f * k)), C.Hex("#FFE27A"), TextAnchor.MiddleLeft, strokeCol, 2.0f * k, 0.9f * k);
-                    sub.resizeTextForBestFit = true; sub.resizeTextMinSize = 13; sub.resizeTextMaxSize = sub.fontSize;
+                    // U-296(4): Clean single-line "Coins" subtitle + crisp red "Best Value" corner badge on the 100,000 pack
+                    var sub = UI.CardTxt("sub", info, "Coins", Mathf.Max(16, Mathf.RoundToInt(18f * k)), C.Hex("#FFE27A"), TextAnchor.MiddleLeft, strokeCol, 2.0f * k, 0.9f * k);
+                    sub.verticalOverflow = VerticalWrapMode.Truncate;
+                    sub.resizeTextForBestFit = true; sub.resizeTextMinSize = 16; sub.resizeTextMaxSize = sub.fontSize;
                     sub.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
 
                     Overlays.BuildK2PriceBtn(cin, "buy", cPrice, k, cBtnW, 60f * k, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
+
+                    if (highlight)
+                    {
+                        var bvPill = UI.Img("bestValueBadge", card.transform, "ui-k2-shop-pill-red");
+                        bvPill.raycastTarget = false;
+                        Overlays.ApplyK1Slice(bvPill, k, 1.75f);
+                        bvPill.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                        UI.Place(bvPill.rectTransform, new Vector2(1f, 1f), new Vector2(-14f * k, 12f * k), new Vector2(136f * k, 42f * k), new Vector2(1f, 1f));
+                        int bvFs = Mathf.Max(16, Mathf.RoundToInt(16f * k));
+                        var bvTxt = UI.CardTxt("t", bvPill.transform, "Best Value", bvFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#6E0B08"), 2.2f * k, 1.0f * k);
+                        bvTxt.verticalOverflow = VerticalWrapMode.Truncate;
+                        bvTxt.resizeTextForBestFit = true; bvTxt.resizeTextMinSize = 16; bvTxt.resizeTextMaxSize = bvFs;
+                        UI.Stretch(bvTxt.rectTransform, 10f * k, 11f * k, 10f * k, 5f * k);
+                    }
                     continue;
                 }
 
