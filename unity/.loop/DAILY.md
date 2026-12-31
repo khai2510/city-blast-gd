@@ -1639,3 +1639,4 @@
 2026-12-31 14:32 | claude | - | idle | không có commit code
 
 2026-12-31 14:49 | gemini | U-278 | build | MERGED=0 · U-278 5 chỗ số/chữ thẻ mới & HUD + lề giá VND (Hud.cs, Overlays.cs; TNT 28/20/9 gap 18.2–27.2 pt <=1.12x; ví 0/300/899 đỏ 900 + Need N more 17pt; StreakWarn ẩn thẻ dưới activeCloseX=0; Win 5/5 +100 & x2 Rewards; Not Quite 422026-12-31 14:49 | gemini | U-278 | build | MERGED=0 · U-278 5 chỗ số/chữ thẻ mới & HUD + lề giá VND (Hud.cs, Overlays.cs; TNT 28/20/9 gap 18.2–27.2 pt <=1.12x; ví 0/300/899 đỏ 900 + Need N more 17pt; StreakWarn ẩn thẻ dưới activeCloseX=0; Win 5/5 +100 & x2 Rewards; Not Quite 42% + 85% cạnh vạch; VND lề ~33.4 pt); iap.cs OK 372 saveSame=True, u261.cs OK 32, Console 0/0, m6gate 0, 22 PNG mac-shots/u278/, reports/build-20261231-u278.md; MCP ok (CityBlastU)
+2026-12-31 14:50 | gemini | U-278 | done | unity: [U-278] art: HUD TNT pulse clearance, short-coins cue, StreakWarn copy/hide, Win ch
