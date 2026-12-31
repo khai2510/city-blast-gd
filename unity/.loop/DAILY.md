@@ -1731,3 +1731,4 @@
 2027-01-01 04:05 | claude | U-282 | test FAIL | chấm 20429dd8: L35 1080×1920 nút Sky Strike che ~¼ toà xanh (kg1); phần HUD/shader còn lại đạt, uxtour chạy lại; MCP cuối lượt ok
 2027-01-01 04:03 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0358.md), trả về cg-pre-20270101-034343-6750-2708
 2027-01-01 04:03 | claude | - | skip | nghỉ tới 04:33 (hạn mức)
+2027-01-01 04:11 | claude | U-295 | build | MERGED=3 (PREP e511c0e9): compile 0 lỗi, u295 1080+1320: L2/L3 không lúc nào 2 lời dạy cùng hiện, tay cách dock ≥ 25.8 pt, BLAST xám tới TNT 1; không sửa thêm code; MCP cuối lượt ok
