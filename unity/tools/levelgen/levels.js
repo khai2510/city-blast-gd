@@ -1108,6 +1108,7 @@ const U37 = {
 // v3 (build 23/12 01:1x, Unity): K pierTnt 2 -> 3 (plan 4 pier + 3 + 3 K:x+, 10/26 TNT), ftnt 11 -> 14. Unity: stand 0; plan 10/10 wave 1
 // avg 96.9; pier x4 2/3 lose (K stands); steel 8/11/14 still tips T +x (stack shove, not the steel breaking) and wins 1-in-2; blind 12/12
 // (none in wave 1). Web plan 98.9.
+// U-260 trials (31/12, Khai QĐ 4 "khó thật"): VARIANT=L38p2 / L38k4 / L38hk at the end of this file; slot 38 stays this v3.
 const U38w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 1], ['tnt', 'K:x+', 0, 1], ['tnt', 'K:x+', 0, 1]];
 const U38 = {
   name: 'Braced Tower', bp: 'U38', slot: 38, tier: 'H', f: 9, kind: 'scene', hero: 'T,H,K', heroId: 'U-U38', teaches: '', hard: true,
@@ -1516,3 +1517,24 @@ const U49 = {
 };
 module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44, 45: U45, 46: U46, 47: U47, 48: U48, 49: U49 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
+// U-260 L38 trials (PREP 283-284, 31/12). Export with VARIANT=<name> + EXPORT_OUT to a side dir, NEVER over L38.json (slot 38 = v3 above).
+//   L38p2: T's x+ side on TWO fat concrete piers (g7uBraced P.pz 3.4: z -3.4 / +3.4, 6.8 m apart, a pile x4 each) instead of one in the
+//          middle; one pier gone, T stands on the steel frame + the other pier; both gone, it falls +x onto H. Plan 4+4 T + 3+3 K = 14/26.
+//   L38k4: L38p2 + K on visibly fatter piers (pw 1.2 -> 1.5), 4 TNT each (pierTnt 3 -> 4). Plan 4+4 + 4+4 = 16/26.
+//   L38hk: L38k4 + H moved off T's fall band (z 7.5 -> -2.5: T lands on open ground), so H needs its own TNT (H piers pw 1.2 -> 1.4, 3 TNT each: fatter = visibly harder). Plan 4+4 + 3+3 H + 4+4 K = 22/26.
+const U38v = (o, w1) => Object.assign({}, U38, o, { sol: w1, solW: [w1] });
+const U38tn = (bid, n, i) => Array.from({ length: n }, () => ['tnt', bid + ':x+', 0, i]);
+const U38p2w1 = [].concat(U38tn('T', 4, 0), U38tn('T', 4, 1), U38tn('K', 3, 0), U38tn('K', 3, 1));
+const U38p2parts = U38.parts.map(p => p.id === 'T' ? Object.assign({}, p, { pz: 3.4 }) : p);
+const U38k4base = Object.assign({}, U38.base, { K: Object.assign({}, U38.base.K, { pierTnt: 4 }) });
+const U38k4parts = U38p2parts.map(p => p.id === 'K' ? Object.assign({}, p, { pw: 1.5 }) : p);
+const U38k4w1 = [].concat(U38tn('T', 4, 0), U38tn('T', 4, 1), U38tn('K', 4, 0), U38tn('K', 4, 1));
+const U38hkbase = Object.assign({}, U38k4base, { H: Object.assign({}, U38.base.H, { pierTnt: 3 }) });
+const U38hkw1 = [].concat(U38tn('T', 4, 0), U38tn('T', 4, 1), U38tn('H', 3, 0), U38tn('H', 3, 1), U38tn('K', 4, 0), U38tn('K', 4, 1));
+require('./levels-v2.js').VARIANTS.L38p2 = { 38: U38v({ parts: U38p2parts }, U38p2w1) };
+require('./levels-v2.js').VARIANTS.L38k4 = { 38: U38v({ base: U38k4base, parts: U38k4parts }, U38k4w1) };
+require('./levels-v2.js').VARIANTS.L38hk = { 38: U38v({ base: U38hkbase, parts: U38k4parts.map(p => p.id === 'H' ? Object.assign({}, p, { z: -2.5, pw: 1.4 }) : p) }, U38hkw1) };
+//   L38h1: like L38hk but T keeps its ONE middle pier (v3, easy to find: no far loss with T standing); the work is in H + K.
+//          Plan 4 T + 3+3 H + 4+4 K = 18/26.
+const U38h1w1 = [].concat(U38tn('T', 4, 0), U38tn('H', 3, 0), U38tn('H', 3, 1), U38tn('K', 4, 0), U38tn('K', 4, 1));
+require('./levels-v2.js').VARIANTS.L38h1 = { 38: U38v({ base: U38hkbase, parts: U38.parts.map(p => p.id === 'H' ? Object.assign({}, p, { z: -2.5, pw: 1.4 }) : p.id === 'K' ? Object.assign({}, p, { pw: 1.5 }) : p) }, U38h1w1) };
