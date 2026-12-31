@@ -1635,3 +1635,4 @@
 2026-12-31 14:2x | claude | - | build | MERGED=3 (chỉ tài liệu U-264) + U-260 L38 đo Unity: h1 9/12 (thua 17 %, T đứng), hk 12/12, h2 9/12 (moi thua 0–9 %) → không nộp, L38.json không đổi; biến thể L38h2 + số ở metrics; Console 0 (2 cảnh báo của chính MCP refresh); MCP cuối lượt: ok (chỉ CityBlastU)
 2026-12-31 14:22 | claude | U-260 | done | unity: [U-260] handoff + notes + QUEUE: đo L38 h1/hk/h2 trên Unity, chưa nộp level
 2026-12-31 14:26 | gemini | cg-good-20261231-142238-64293-5160 | pass | chấm PASS (unity/.loop/reports/test-20261231-1425.md)
+2026-12-31 14:4x | claude | DG-1 | build | MERGED=1 (cây trùng, 0 file) → compile force 0/0; U-260 chờ PREP web; làm DG-1 R3: CHƯA ĐẠT (Nhất quán 7.0, Hình 7.5; R2 6/6 hết, R1 12/12 giữ; mới: phông Barlow ≠ LilitaOne K0 M3, khung trước màn chưa theo K0, vệt CTA cũ Home/Map, khung % 40/60/83, before cũ hơn U-274/U-276) → DG-1 V4 gemini; MCP cuối lượt: ok (chỉ CityBlastU)
