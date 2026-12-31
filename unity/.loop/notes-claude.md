@@ -3776,3 +3776,28 @@
 - Xuất `VARIANT=L45ga|L45gc build.js … 45` + export → `/tmp/u264/L45ga|L45gc/exp/L45.json` (193/403, 173/374). Đo bằng `Levels/L45a|L45c.json` (đã xoá) + slot 45 reflection. Driver: thân `play.cs` + chế độ C (đợt 3–5 hết plan → 4 TNT lên khối không keep còn đứng thấp nhất). Gọi hai lô `StartBlind` trong một lệnh MCP làm hỏng lô sau (rest 86 %): mỗi lô một lệnh.
 - L45ga: mẫu S/C 10 WIN / 6 OOPS / 4 dừng do hết plan (20 lượt); mù 1/12, 11/12 OOPS. L45gc: mẫu C 10/10 WIN đợt 2 (8 TNT); G3 → 8 %, G đứng; mù 11/12; t20 9/12; t16 4/12 (moi/thuong 9 %). Số `metrics/bots-runs.csv` tag `u264-45ga`, `u264-45gc`, `-t20`, `-t16b`.
 - Đọc: G sụp tại chỗ trên Unity (như L38) → có nhà xanh là OOPS, không có thì nhị phân (đổ = thắng, đứng = 9 %). Đề xuất Lead: (c) mức Thường/Khó-nhẹ. Nếu Lead nhận: PREP đổi slot 45 = U45gc (tier/hard theo Lead, TNT theo Lead: 30 hoặc 20), build xuất L45.json + số màn 44 → 45 (Map/Home/màn cuối như U-236), đo TESTER 10 lượt, rồi Gemini vẽ kính trong.
+## 2026-12-31 PREP (290): U-264 / U-236 L45 — biến thể web cho ba hướng Lead (17:4x), slot 45 vẫn L45g, chưa xuất JSON
+- STATE (ws-unity): `commit_awaiting_verdict: d68cc83c` → KHÔNG gộp (tag `cg-good-20261231-153619-64293-19369` đã có trong wt).
+- U-264 / U-236 vẫn "chờ Lead chọn (a)/(b)/(c)"; PREP chỉ dựng sẵn biến thể để lượt build đo ngay hướng được chọn. **`8190a74c`** (`levels.js`, sau L43g):
+  - **L45ga** = hướng (a): G thân 61 → 30 m (`hs 30, ns 4`), K (12, 1) → (14, 1) (góc xa 18.3 < pad 19.5).
+  - **L45gc** = hướng (c): bỏ K (`keeps`/`keep`/`keepMax` xoá), `ftip 'Glass first.'`.
+  - Hướng (b) (K sau lưng G, z−) **không đặt được**: base G tới z −11.2, K cách 6 m sẽ ở z ≈ −21, góc ≈ 24.6 m > pad 19.5 (dời cả cảnh +z thì A/dải đổ ra khỏi khung) → nếu Lead chọn (b) cần thu nhỏ cảnh, báo lại.
+- Web (`/tmp/u264p/game-L45g{a,c}.html`; `check.js 45`; `probe2.js` REP 2 giống hệt; kế hoạch `/tmp/u264p/plans.json`):
+| bản | khối / link | đứng yên | far / farT | lời giải S (3 đợt) | 3+3 lên kính 1 đợt | bẫy x+ (mở kính x+ rồi 3+3 trụ x+) |
+|---|---|---|---|---|---|---|
+| L45g (cũ, PREP 289) | 205 / 427 | 0 | 18.1 / 17.3 | 90.2 (K 31/31) | 5.1, G đứng | OOPS, K 19/31 |
+| L45ga | 193 / 403 | 0 (trôi 0.004) | 18.3 / 17.3 | 2.3 → 62.8 → **84.4** (kính 16/74 còn đứng, K 31/31) | **8.9, G 21/21 đứng** | 56.1, **K 31/31 nguyên** (bẫy hết là bẫy) |
+| L45gc | 173 / 374 | 0 (trôi 0.004) | 18.1 / 17.3 | 1.4 → 82.9 → **83.0** (B đã đổ ở đợt 2, kính 21/74 còn) | **5.0, G 33/33 đứng** | 77.3 (A/B đứng) |
+- Đọc số: (1) bài kính giữ ở cả hai (bom lên kính → G đứng). (2) Lời giải web hụt 85 chỉ vì kính còn đứng 10 m (phần cao trong điểm: G thấp 30 m → kính đứng phạt nặng hơn) — Unity L45g lời giải ra 91–100 % (kính vỡ nhiều hơn), nên chưa chỉnh; người chơi còn 18–20 TNT để dọn. (3) L45ga trên web: G 43 m ngã x+ không tới K ở (14, 1) → nhà xanh không còn chặn "đường dễ" (bài U-99 #05 mất), tức (a) trên web gần bằng (c) có K làm cảnh. Trên Unity phải đo lại vì mảnh văng rộng hơn web.
+- **Lượt build (Unity), CHỈ sau khi Lead chọn, một bản:**
+  1. Dựng ở thư mục ws-unity: `VARIANT=L45ga` (hoặc `L45gc`) `node unity/tools/levelgen/build.js /tmp/game.html /tmp/u264p/game-45.html 45`, rồi `EXPORT_OUT=/tmp/u264p/exp NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/u264p/game-45.html 45`. Mong ga 193 / 403, gc 173 / 374; gc: `keepName null`, 0 khối keep.
+  2. Đo như build 17:3x (`L45v.json` + `App.levels`/`App.data` reflection, driver `tools/bench/play.cs` mode S / G3 / G6): đứng yên 10 s 0 link mất; khung Plan 1080×1920 x 0.05–0.95 / y 0.10–0.90 (ga: K góc x 17.7); **lời giải mẫu 2 lô × 10: ga 20/20 WIN 0 OOPS; gc 20/20 WIN** (≥ 85 % trên Unity; nếu < 85 vì kính đứng → thêm đợt dọn kính vào `solW`, không đổi kính); G3 → G đứng; ga thêm bẫy x+ ×5 (ghi K hỏng bao nhiêu — 0 OOPS thì bẫy mất, báo Lead).
+  3. Bot mù `StartBlind("45", 4, "u264-45ga|gc")`: mong 3–5/12, thua 70–84 %. Đạt → xuất đè `L45.json`, đổi `module.exports[45]` sang bản đó, số màn 44 → 45 (Map/Home/"màn cuối" như U-236), Gemini vẽ kính trong suốt (`g7uGcov*`).
+- Máy ảo (PREP 290): `emu.sh take claude` → DOWN (cbtest không chạy) → bỏ qua, không mở máy.
+
+## 2026-12-31 PREP (291): gộp `cg-good-20261231-174650-64293-12473`, không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: 59e355c3` → không gộp ws-unity; đã gộp tag tốt `cg-good-20261231-174650-64293-12473` (xung đột `notes-claude.md`: giữ cả mục BUILD 17:3x của ws-unity và mục PREP 290, BUILD đặt trước).
+- U-264 / U-236 vẫn "chờ Lead chọn (a)/(b)/(c)" (NEEDS_REVIEW 17:4x chưa có trả lời). Biến thể web L45ga/L45gc đã có từ PREP 290 (`8190a74c`); kế hoạch kiểm Unity giữ nguyên như mục PREP 290 ở trên. Phiếu L50 đã nằm trong `levels-gd/U264/1-GD-SPEC.md`.
+- Việc ready khác của Claude (U-99b/c, U-184, U-188, U-197, U-211, U-217/218): như PREP trước — thuộc L01–L36 Khai tự sửa / chờ việc trước / tính năng mới → không làm.
+- Lượt build kế: không có code mới để compile; chỉ làm L45 khi Lead đã chọn hướng.
+- Máy ảo (PREP 291): `emu.sh take claude` → DOWN (cbtest không chạy) → bỏ qua, không mở máy.
