@@ -576,9 +576,15 @@ namespace CityBlast
             headerCg.blocksRaycasts = false;
             headerCg.alpha = Save.D.rm ? 1f : 0f;
 
-            float titleFs = (shortScr ? 88f : 96f) * k;
-            var lettersRow = UI.CelebrateTxt("sTxt", heroHeader, "Cleared!", titleFs, k, TextAnchor.MiddleCenter, rotDeg: 0f);
-            UI.Place(lettersRow, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(408f * k, 124f * k));
+            // U-294(1): High-res pre-rendered "Cleared!" sprite (solid #A32A06 interior in C/e/a/d, outer #FFB52E rim only, zero aliasing at 200% zoom)
+            var clearedImg = UI.Img("sTxt", heroHeader, "ui-k2-title-cleared");
+            clearedImg.type = UnityEngine.UI.Image.Type.Simple;
+            clearedImg.preserveAspect = true;
+            clearedImg.raycastTarget = false;
+            float clearW = (shortScr ? 366f : 388f) * k;
+            float clearH = clearW / 3.046f;
+            var lettersRow = clearedImg.rectTransform;
+            UI.Place(lettersRow, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(clearW, clearH));
             if (!Save.D.rm) lettersRow.localScale = Vector3.zero;
             var letterRts = new[] { lettersRow };
 
@@ -2778,6 +2784,22 @@ namespace CityBlast
             string catLine = nmLower.Contains("blue") || nmLower.Contains("building") ? "Building!"
                 : nmLower.Contains("barrel") ? "Element!" : "Material!";
 
+            // U-294(2): Rays & halo live at child index 0 (ignoreLayout) so they render strictly BEHIND "New Material!" title while staying centered 0 pt on artwork
+            var raysBack = UI.Node("raysBack", card);
+            raysBack.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(raysBack, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+
+            var rays = UI.Img("unlockRays", raysBack, "ui-k-well-rays", new Color(1f, 0.90f, 0.56f, 0.48f));
+            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
+            float raySz = (shortScr ? 580f : 720f) * k;
+            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(raySz, raySz));
+            rays.gameObject.AddComponent<SlowSpin>();
+
+            var glow = UI.Img("unlockGlow", raysBack, "ui-k2-win-glow");
+            glow.type = UnityEngine.UI.Image.Type.Simple; glow.preserveAspect = true; glow.raycastTarget = false;
+            float glowSz = (shortScr ? 360f : 430f) * k;
+            UI.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(glowSz, glowSz));
+
             var hdrBox = UI.Node("hdrBox", card);
             float hdrH = (shortScr ? 128f : 154f) * k;
             hdrBox.sizeDelta = new Vector2(412f * k, hdrH);
@@ -2789,23 +2811,14 @@ namespace CityBlast
             var h2 = UI.CelebrateTxt("h2", hdrBox, catLine, (shortScr ? 66f : 78f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f);
             UI.Place(h2, new Vector2(0.5f, 0f), new Vector2(0f, 2f * k), new Vector2(408f * k, (shortScr ? 74f : 88f) * k), new Vector2(0.5f, 0f));
 
-            // Center glowing hero stage (rays + warm halo centered 0 pt on artwork)
+            // Center glowing hero stage (raysBack synced 0 pt to artWrap)
             var artWrap = UI.Node("artWrap", card);
             float artStageH = (shortScr ? 216f : 264f) * k;
             artWrap.sizeDelta = new Vector2(360f * k, artStageH);
             var artLe = artWrap.gameObject.AddComponent<LayoutElement>();
             artLe.minWidth = artLe.preferredWidth = 360f * k; artLe.minHeight = artLe.preferredHeight = artStageH;
-
-            var rays = UI.Img("unlockRays", artWrap, "ui-k-well-rays", new Color(1f, 0.90f, 0.56f, 0.48f));
-            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
-            float raySz = (shortScr ? 580f : 720f) * k;
-            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(raySz, raySz));
-            rays.gameObject.AddComponent<SlowSpin>();
-
-            var glow = UI.Img("unlockGlow", artWrap, "ui-k2-win-glow");
-            glow.type = UnityEngine.UI.Image.Type.Simple; glow.preserveAspect = true; glow.raycastTarget = false;
-            float glowSz = (shortScr ? 360f : 430f) * k;
-            UI.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(glowSz, glowSz));
+            var raysSync = raysBack.gameObject.AddComponent<UISyncCenter>();
+            raysSync.target = artWrap;
 
             float artSz = (shortScr ? 196f : 230f) * k;
             var art = UI.Img("art", artWrap, NewCardArt(name));
@@ -2851,6 +2864,9 @@ namespace CityBlast
             UI.Stretch(okT.rectTransform, 18f * k, 12f * k, 18f * k, 14f * k);
 
             AudioMan.I.Sting("new");
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(card);
+            raysSync.SyncNow();
             if (!Save.D.rm) SpawnLayeredConfetti(unlockBackFx, 22, Confetti);
             if (!Save.D.rm)
                 yield return UI.Tween(Motion.PopIn, x => { if (card != null) card.localScale = Vector3.one * Mathf.Lerp(0.84f, 1.0f, Motion.OutBack(x)); });
@@ -2896,6 +2912,22 @@ namespace CityBlast
             vlg.childControlWidth = false; vlg.childControlHeight = true;
             vlg.childForceExpandWidth = false; vlg.childForceExpandHeight = false;
 
+            // U-294(2): Rays & halo live at child index 0 (ignoreLayout) so they render strictly BEHIND "New Booster!" title while staying centered 0 pt on icon
+            var raysBack = UI.Node("raysBack", card);
+            raysBack.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(raysBack, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+
+            var rays = UI.Img("unlockRays", raysBack, "ui-k-well-rays", new Color(1f, 0.90f, 0.56f, 0.48f));
+            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
+            float raySz = (shortScr ? 580f : 720f) * k;
+            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(raySz, raySz));
+            rays.gameObject.AddComponent<SlowSpin>();
+
+            var glow = UI.Img("unlockGlow", raysBack, "ui-k2-win-glow");
+            glow.type = UnityEngine.UI.Image.Type.Simple; glow.preserveAspect = true; glow.raycastTarget = false;
+            float glowSz = (shortScr ? 360f : 430f) * k;
+            UI.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(glowSz, glowSz));
+
             var hdrBox = UI.Node("hdrBox", card);
             float hdrH = (shortScr ? 128f : 154f) * k;
             hdrBox.sizeDelta = new Vector2(412f * k, hdrH);
@@ -2907,23 +2939,14 @@ namespace CityBlast
             var h2 = UI.CelebrateTxt("h2", hdrBox, "Booster!", (shortScr ? 66f : 78f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f);
             UI.Place(h2, new Vector2(0.5f, 0f), new Vector2(0f, 2f * k), new Vector2(408f * k, (shortScr ? 74f : 88f) * k), new Vector2(0.5f, 0f));
 
-            // Center glowing hero stage (rays + warm halo centered 0 pt on booster icon)
+            // Center glowing hero stage (raysBack synced 0 pt to artWrap)
             var artWrap = UI.Node("artWrap", card);
             float artStageH = (shortScr ? 212f : 258f) * k;
             artWrap.sizeDelta = new Vector2(360f * k, artStageH);
             var artLe = artWrap.gameObject.AddComponent<LayoutElement>();
             artLe.minWidth = artLe.preferredWidth = 360f * k; artLe.minHeight = artLe.preferredHeight = artStageH;
-
-            var rays = UI.Img("unlockRays", artWrap, "ui-k-well-rays", new Color(1f, 0.90f, 0.56f, 0.48f));
-            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
-            float raySz = (shortScr ? 580f : 720f) * k;
-            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(raySz, raySz));
-            rays.gameObject.AddComponent<SlowSpin>();
-
-            var glow = UI.Img("unlockGlow", artWrap, "ui-k2-win-glow");
-            glow.type = UnityEngine.UI.Image.Type.Simple; glow.preserveAspect = true; glow.raycastTarget = false;
-            float glowSz = (shortScr ? 360f : 430f) * k;
-            UI.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(glowSz, glowSz));
+            var raysSync = raysBack.gameObject.AddComponent<UISyncCenter>();
+            raysSync.target = artWrap;
 
             float artSz = (shortScr ? 188f : 220f) * k;
             var art = UI.Img("art", artWrap, b.icon);
@@ -2964,6 +2987,9 @@ namespace CityBlast
             UI.Stretch(okT.rectTransform, 18f * k, 12f * k, 18f * k, 14f * k);
 
             AudioMan.I.Sting("unlock"); Services.Haptics.Play("unlock_card");
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(card);
+            raysSync.SyncNow();
             if (!Save.D.rm) SpawnLayeredConfetti(unlockBackFx, 28, Confetti);
             if (!Save.D.rm)
                 yield return UI.Tween(Motion.PopIn, x => { if (card != null) card.localScale = Vector3.one * Mathf.Lerp(0.84f, 1.0f, Motion.OutBack(x)); });

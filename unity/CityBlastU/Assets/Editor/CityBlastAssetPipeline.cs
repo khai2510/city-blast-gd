@@ -80,7 +80,8 @@ namespace CityBlast.EditorTools
             if (fileNameNoExt.StartsWith("ui-k2-")
                 && fileNameNoExt != "ui-k2-gift-bg" && fileNameNoExt != "ui-k2-gift-glow"
                 && fileNameNoExt != "ui-k2-shop-bg" && fileNameNoExt != "ui-k2-shop-hero-bg"
-                && fileNameNoExt != "ui-k2-win-glow" && fileNameNoExt != "ui-k2-fw-gold" && fileNameNoExt != "ui-k2-fw-ice") return true;
+                && fileNameNoExt != "ui-k2-win-glow" && fileNameNoExt != "ui-k2-fw-gold" && fileNameNoExt != "ui-k2-fw-ice"
+                && fileNameNoExt != "ui-k2-title-cleared" && fileNameNoExt != "ui-k2-star-gold") return true;
             if (fileNameNoExt.StartsWith("ui-k-")
                 && fileNameNoExt != "ui-k-well-rays" && fileNameNoExt != "ui-k-skyline-tile" && fileNameNoExt != "ui-k-dim-bot"
                 && fileNameNoExt != "ui-k-gift-bg" && fileNameNoExt != "ui-k-gift-glow" && fileNameNoExt != "ui-k-win-glow"
@@ -133,7 +134,8 @@ namespace CityBlast.EditorTools
             if (fileNameNoExt == "ui-k2-gift-tile-done" || fileNameNoExt == "ui-k2-gift-tile-now" || fileNameNoExt == "ui-k2-gift-tile-next")
                 return new Vector4(74, 80, 74, 68);
             if (fileNameNoExt == "ui-k2-gift-bg" || fileNameNoExt == "ui-k2-gift-glow" || fileNameNoExt == "ui-k2-check-circle"
-                || fileNameNoExt == "ui-k2-win-glow" || fileNameNoExt == "ui-k2-fw-gold" || fileNameNoExt == "ui-k2-fw-ice")
+                || fileNameNoExt == "ui-k2-win-glow" || fileNameNoExt == "ui-k2-fw-gold" || fileNameNoExt == "ui-k2-fw-ice"
+                || fileNameNoExt == "ui-k2-title-cleared" || fileNameNoExt == "ui-k2-star-gold")
                 return Vector4.zero;
 
             // U-279 K1 Card Kit (2x HD, PPU 200)

@@ -201,49 +201,56 @@ namespace CityBlast
             vlg.childControlWidth = false; vlg.childControlHeight = true;
             vlg.childForceExpandWidth = false; vlg.childForceExpandHeight = false;
 
-            // U-287 K2 4-layer celebratory "AREA N COMPLETE!"
-            var hdrBox = UI.Node("hdrBox", card);
-            float hdrH = (shortScr ? 122f : 146f) * k;
-            hdrBox.sizeDelta = new Vector2(412f * k, hdrH);
-            var hdrLe = hdrBox.gameObject.AddComponent<LayoutElement>();
-            hdrLe.minWidth = hdrLe.preferredWidth = 412f * k; hdrLe.minHeight = hdrLe.preferredHeight = hdrH;
-            var h1 = UI.CelebrateTxt("h1", hdrBox, "AREA " + area, (shortScr ? 52f : 60f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f);
-            UI.Place(h1, new Vector2(0.5f, 1f), new Vector2(0f, -2f * k), new Vector2(400f * k, (shortScr ? 56f : 64f) * k), new Vector2(0.5f, 1f));
-            var h2 = UI.CelebrateTxt("h2", hdrBox, "COMPLETE!", (shortScr ? 62f : 72f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f, bestFit: true, minFit: 36);
-            UI.Place(h2, new Vector2(0.5f, 0f), new Vector2(0f, 2f * k), new Vector2(408f * k, (shortScr ? 70f : 82f) * k), new Vector2(0.5f, 0f));
+            // U-294(2): Rays & halo live at child index 0 (ignoreLayout) so they render strictly BEHIND "Area N Complete!" title while staying centered 0 pt on star cluster
+            var raysBack = UI.Node("raysBack", card);
+            raysBack.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(raysBack, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
 
-            // Glowing 3-star hero cluster (rays + K2 warm halo centered 0 pt on star cluster)
-            var starStage = UI.Node("starStage", card);
-            float starH = (shortScr ? 186f : 220f) * k;
-            starStage.sizeDelta = new Vector2(360f * k, starH);
-            var starLe = starStage.gameObject.AddComponent<LayoutElement>();
-            starLe.minWidth = starLe.preferredWidth = 360f * k; starLe.minHeight = starLe.preferredHeight = starH;
-
-            var rays = UI.Img("areaRays", starStage, "ui-k-well-rays", new Color(1f, 0.90f, 0.56f, 0.48f));
+            var rays = UI.Img("areaRays", raysBack, "ui-k-well-rays", new Color(1f, 0.90f, 0.56f, 0.48f));
             rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
             float raySz = (shortScr ? 560f : 680f) * k;
             UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(raySz, raySz));
             rays.gameObject.AddComponent<SlowSpin>();
 
-            var glow = UI.Img("areaGlow", starStage, "ui-k2-win-glow");
+            var glow = UI.Img("areaGlow", raysBack, "ui-k2-win-glow");
             glow.type = UnityEngine.UI.Image.Type.Simple; glow.preserveAspect = true; glow.raycastTarget = false;
-            float glowSz = (shortScr ? 340f : 410f) * k;
+            float glowSz = (shortScr ? 360f : 430f) * k;
             UI.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(glowSz, glowSz));
 
-            var stL = UI.Img("stL", starStage, "ic-star");
+            // U-287 / U-294(3): K2 4-layer celebratory "Area N Complete!" (title case matching other celebration cards)
+            var hdrBox = UI.Node("hdrBox", card);
+            float hdrH = (shortScr ? 122f : 146f) * k;
+            hdrBox.sizeDelta = new Vector2(412f * k, hdrH);
+            var hdrLe = hdrBox.gameObject.AddComponent<LayoutElement>();
+            hdrLe.minWidth = hdrLe.preferredWidth = 412f * k; hdrLe.minHeight = hdrLe.preferredHeight = hdrH;
+            var h1 = UI.CelebrateTxt("h1", hdrBox, "Area " + area, (shortScr ? 54f : 62f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f);
+            UI.Place(h1, new Vector2(0.5f, 1f), new Vector2(0f, -2f * k), new Vector2(400f * k, (shortScr ? 58f : 66f) * k), new Vector2(0.5f, 1f));
+            var h2 = UI.CelebrateTxt("h2", hdrBox, "Complete!", (shortScr ? 64f : 74f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f, bestFit: true, minFit: 36);
+            UI.Place(h2, new Vector2(0.5f, 0f), new Vector2(0f, 2f * k), new Vector2(408f * k, (shortScr ? 70f : 84f) * k), new Vector2(0.5f, 0f));
+
+            // U-294(3): Vibrant coin-gold 3-star cluster (+20% larger than U-287, brighter than text; raysBack synced 0 pt)
+            var starStage = UI.Node("starStage", card);
+            float starH = (shortScr ? 208f : 246f) * k;
+            starStage.sizeDelta = new Vector2(380f * k, starH);
+            var starLe = starStage.gameObject.AddComponent<LayoutElement>();
+            starLe.minWidth = starLe.preferredWidth = 380f * k; starLe.minHeight = starLe.preferredHeight = starH;
+            var raysSync = raysBack.gameObject.AddComponent<UISyncCenter>();
+            raysSync.target = starStage;
+
+            var stL = UI.Img("stL", starStage, "ui-k2-star-gold");
             stL.type = UnityEngine.UI.Image.Type.Simple; stL.preserveAspect = true; stL.raycastTarget = false;
-            UI.Place(stL.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-86f * k, -14f * k), new Vector2(82f * k, 82f * k));
+            UI.Place(stL.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-102f * k, -16f * k), new Vector2(98f * k, 98f * k));
             stL.rectTransform.localEulerAngles = new Vector3(0f, 0f, 16f);
-            UI.AddIconShadow(stL, -8f * k, 0.44f);
-            var stR = UI.Img("stR", starStage, "ic-star");
+            UI.AddIconShadow(stL, -9f * k, 0.44f);
+            var stR = UI.Img("stR", starStage, "ui-k2-star-gold");
             stR.type = UnityEngine.UI.Image.Type.Simple; stR.preserveAspect = true; stR.raycastTarget = false;
-            UI.Place(stR.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(86f * k, -14f * k), new Vector2(82f * k, 82f * k));
+            UI.Place(stR.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(102f * k, -16f * k), new Vector2(98f * k, 98f * k));
             stR.rectTransform.localEulerAngles = new Vector3(0f, 0f, -16f);
-            UI.AddIconShadow(stR, -8f * k, 0.44f);
-            var stC = UI.Img("stC", starStage, "ic-star");
+            UI.AddIconShadow(stR, -9f * k, 0.44f);
+            var stC = UI.Img("stC", starStage, "ui-k2-star-gold");
             stC.type = UnityEngine.UI.Image.Type.Simple; stC.preserveAspect = true; stC.raycastTarget = false;
-            UI.Place(stC.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f * k), new Vector2(132f * k, 132f * k));
-            UI.AddIconShadow(stC, -10f * k, 0.48f);
+            UI.Place(stC.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 12f * k), new Vector2(158f * k, 158f * k));
+            UI.AddIconShadow(stC, -11f * k, 0.48f);
 
             bool nextOpen = App.I == null || area * 10 < App.I.levels.Count;   // U-225: the last area of the build has no next one
             int subFs = Mathf.Max(22, Mathf.RoundToInt(30f * k));
@@ -253,6 +260,10 @@ namespace CityBlast
             sub.rectTransform.sizeDelta = new Vector2(380f * k, 42f * k);
             var subLe = sub.gameObject.AddComponent<LayoutElement>();
             subLe.minWidth = subLe.preferredWidth = 380f * k; subLe.minHeight = subLe.preferredHeight = 42f * k;
+
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(card);
+            raysSync.SyncNow();
 
             var tapHint = UI.CardTxt("tapHint", col, "Tap to continue", Mathf.Max(16, Mathf.RoundToInt(22f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A1A44"), 2.4f * k, 1.2f * k);
             tapHint.raycastTarget = false;

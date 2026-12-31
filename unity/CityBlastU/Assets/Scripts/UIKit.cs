@@ -1305,4 +1305,17 @@ namespace CityBlast
             vh.AddUIVertexTriangleStream(dst);
         }
     }
+
+    // U-294: keeps a background rays/glow node centered 0 pt on a layout-managed sibling (e.g. artWrap/starStage) while drawing strictly behind titles
+    public class UISyncCenter : MonoBehaviour
+    {
+        public RectTransform target;
+        public void SyncNow()
+        {
+            var rt = transform as RectTransform;
+            if (rt == null || target == null) return;
+            rt.position = target.TransformPoint(target.rect.center);
+        }
+        void LateUpdate() => SyncNow();
+    }
 }
