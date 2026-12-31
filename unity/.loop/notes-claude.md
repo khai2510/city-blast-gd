@@ -3824,3 +3824,9 @@
 ## 2026-12-31 19:3x BUILD (MERGED=2, chỉ notes PREP 293): U-286 hướng dẫn người mới — nộp chấm
 - `03177638` + `f29248c8`: vào thẳng L1–L3 khi `Save.D.level < 3` (`App.DirectStart`), L1 chỉ "Tap BLAST!", bài chạm đúp `t2dbl` ở L3 (nhường nhắc vuốt xoay), thanh `unlockProg` trên thẻ thắng (`Intros.UnlockProgress`). Ảnh `mac-shots/u286/`. Gemini tô thanh = U-286g (sau PASS).
 - Kế: U-264 L45 = L45gc (Khai 19:2x: không nhà xanh, 20 TNT, Thường) → PREP đổi `module.exports[45]`, build xuất L45.json + số màn 44 → 45; rồi U-288, U-283.
+## 2026-12-31 PREP (294): gộp `cg-good-20261231-190941-6750-20923`, không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: 4cf419a4` → không gộp ws-unity; gộp tag tốt `cg-good-20261231-190941-6750-20923` (U-280 K1 lượt 2 của Gemini, PASS 19:09; xung đột `notes-claude.md`: giữ bản wt — mục BUILD 18:0x đã có, giữ PREP 293).
+- U-264 / U-236 L45: QUEUE vẫn "chờ Khai chọn độ khó L45 (18:1x)", NEEDS_REVIEW chưa có trả lời → PREP không đổi slot 45, không xuất JSON.
+- Việc ready khác của Claude (U-99b/c, U-184, U-188, U-211, U-217/218): như PREP 293 → không làm.
+- Lượt build kế (Claude): không có code mới để compile. Góp ý report 19:09 (`WinNextTapGuard` để 2 `onClick` cùng frame gọi `onNext` 2 lần, có từ U-253) chưa có mã U → không sửa trong PREP.
+- Máy ảo (PREP 294): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
