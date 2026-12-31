@@ -1686,3 +1686,4 @@
 2026-12-31 21:15 | gemini | U-289 | done | unity: [U-284] [U-289] art: reports, screenshots, QUEUE & handoff
 2026-12-31 21:22 | claude | U-284 | test FAIL | 808d5402: Rescue Mega '+3 This level' đè/tràn @1320; A/B/C/5/1 đạt, iap OK 372; MCP cuối lượt ok
 2026-12-31 21:20 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261231-2115.md), trả về cg-pre-20261231-204558-6750-6318
+2026-12-31 21:3x | claude | U-291+U-288 | build | MERGED=11: kiểm U-291 (39/39 clip, ≤0.17 dB, nhạc lặp, L3/L15 OOPS) + U-288 (4 ca, iap OK 372); revert U-264 L45 (lượt riêng theo Lead); MCP cuối lượt ok

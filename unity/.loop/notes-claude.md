@@ -3864,3 +3864,8 @@
 - Thứ tự lượt build theo QUEUE: U-291 (`22268767`, làm trước mọi việc — kế hoạch kiểm ở PREP 296), U-288 (`fb5b67b2`, nộp lại), U-264 (`c4c6a0ac` + `5f59dedc`), U-283 (cần Unity, đọc tĩnh ở PREP 295).
 - Việc ready khác (U-99b/c, U-184, U-188, U-197, U-211, U-217/218): như PREP 295 → không làm.
 - Máy ảo (PREP 297): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2026-12-31 21:2x BUILD (MERGED=11): U-291 + U-288 nộp chấm; U-264 L45 rút (revert)
+- Relay gộp cả U-264 (`c4c6a0ac`, `5f59dedc`) dù QUEUE (Lead 20:5x) bắt L45 đi lượt riêng sau U-291 + U-288 và đổi hướng sửa (hạ B 25–30 %, bớt kính mặt trước) → revert `93141ad1` + `9e87db2a` trên ws-unity. Khi tag tốt có 2 revert này vào wt, PREP làm lại L45 từ `c4c6a0ac` (revert-the-revert `9e87db2a` rồi sửa B/kính; KHÔNG lấy lại `5f59dedc`).
+- U-291 kiểm: SOUNDS 39/39 đúng file, 0 cảnh báo missing, mức sau import ≤ 0.17 dB, nhạc lặp/Home→Play/công tắc đúng, L3 WIN + L15 OOPS log âm (`mac-shots/u291/`). U-288: 4 ca 1080 (`mac-shots/u288-2112/`), `iap.cs` OK 372.
+- Ghi nhận: pass + chime có thể vang trước thẻ OOPS khi nhà xanh đổ cùng đợt (hành vi pass cũ, chỉ thêm âm) — chưa có mã U.
