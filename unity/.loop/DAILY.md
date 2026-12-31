@@ -1696,3 +1696,4 @@
 2026-12-31 23:09 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261231-223505-6750-18512-gemini
 2026-12-31 23:09 | gemini | U-285 | done | unity: [U-284] [U-289] [U-285] art: verify & polish Continue FitStage, Home K1 safe-area +
 2026-12-31 23:17 | claude | e8a90492 | test | PASS U-284/U-289/U-285 (Rescue Mega This level 1 dòng cả 1320/1080, tay dạy, StreakWarn, Home K1, L45 mảnh xanh ngọc); mcp ok (unity/.loop/reports/test-20261231-2309.md)
+2026-12-31 23:17 | claude | cg-good-20261231-230937-6750-7964 | pass | chấm PASS (unity/.loop/reports/test-20261231-2309.md)
