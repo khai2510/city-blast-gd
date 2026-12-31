@@ -1603,3 +1603,6 @@
 2026-12-31 08:42 | claude | U-258 | done | build MERGED=2: bước 1 thứ tự level compile 0, Console 0/0, u258 OK 18, u261 OK 34 (bench ref c), iap OK 372, m6gate 0, L1→Next→L2 + map đúng, save thật trả lại; U-270 chưa chạy script · MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-31 08:42 | claude | U-258 | done | unity: [U-258] handoff: bước 1 kiểm xong, Gemini chạy u258/iap bench + map; QUEUE a
 2026-12-31 09:19 | gemini | cg-good-20261231-084314-65261-21019 | pass | chấm PASS (unity/.loop/reports/test-20261231-0905.md)
+2026-12-31 09:34 | claude | U-270 | built | MERGED=0: L35 keep (nhà xanh x ±4 m, 52ea9fd1) + brick (vỏ F gạch, 52336391); khung x0.079..0.934 y0.270..0.700, đứng yên 815/815, HUD 28, m6gate 0, Console 0/0; mù 6 lượt: 1 Net 1/3 (thua 81.4/81.6), 0 Net 1/3, OOPS 1/6; save trả lại; không Play · MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-31 09:34 | claude | U-270 | done | unity: [U-270] handoff: L35 keep+brick kiểm xong (mù 6 lượt 2/6, OOPS 1/6), Gemini c
+2026-12-31 10:49 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261231-0942.md), trả về cg-pre-20261231-091930-42210-32268
