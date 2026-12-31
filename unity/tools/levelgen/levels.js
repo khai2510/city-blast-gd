@@ -1590,3 +1590,6 @@ const U43g = Object.assign({}, U43, {
   u42: Object.assign({}, U43.u42, { occInfo: U43.u42.occInfo + '; L43g: T1 z+ behind its glass lobby (by design)' })
 });
 require('./levels-v2.js').VARIANTS.L43g = { 43: U43g };
+// PREP 289 (31/12): slot 45 = L45g (web gates of spec U264 §4 met: check.js 45 fails [], rest 0 links lost, sol 2 + 6 = 90.2 % 0 OOPS,
+//   3 + 3 and 6 + 6 on the glass in one wave = G stands 5 %, x+ trap = OOPS). Still no L45.json: the build turn exports and measures on Unity.
+module.exports[45] = U45g;
