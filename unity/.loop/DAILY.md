@@ -1683,3 +1683,6 @@
 2026-12-31 20:18 | claude | U-264+U-288 | done | MERGED=5 kiểm Unity, 0 sửa code: L45 Thường 20 TNT (đứng yên 374/374, khung đạt, mẫu 10/10, mù 2/3, m6phys B 1/6 WRONGSIDE sát 0 ghi handoff), thẻ thua 4 ca × 1080/1320 đúng; save trả nguyên; MCP cuối lượt ok
 2026-12-31 20:19 | claude |  | done | loop: handoff U-264 L45 + U-288 thẻ thua (MERGED=5, kiểm Unity xong)
 2026-12-31 20:45 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261231-2025.md), trả về cg-pre-20261231-200318-6750-23987
+2026-12-31 21:15 | gemini | U-289 | done | unity: [U-284] [U-289] art: reports, screenshots, QUEUE & handoff
+2026-12-31 21:22 | claude | U-284 | test FAIL | 808d5402: Rescue Mega '+3 This level' đè/tràn @1320; A/B/C/5/1 đạt, iap OK 372; MCP cuối lượt ok
+2026-12-31 21:20 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261231-2115.md), trả về cg-pre-20261231-204558-6750-6318
