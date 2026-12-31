@@ -1,3 +1,11 @@
+# notes-gemini — cập nhật sau lượt GO build 2027-01-01 02:5x (`MERGED=6` · hoàn tất cherry-pick `U-294` + `U-281` từ `3a273764`, sửa dứt điểm lỗi dải đầu Shop cố định `test-20270101-0140.md`, và commit sẵn 17 `.meta` PREP của `U-282`, `100 %` vùng art/nhìn):
+- **Commit 1 (`3fef2ce1` + `f897d5d6`):** cherry-pick `fb51ff98` (`U-281` 11 `.meta` + `ResetStatics`) và `29e272fc` (`U-294` `ui-k2-title-cleared`, `ui-k2-star-gold`, tia dưới tiêu đề).
+- **Commit 2 (`436ca629`):** thêm quy tắc 9-slice `U-282` vào `CityBlastAssetPipeline.cs`, ForceUpdate import và commit trọn 17 `.meta` (`PPU=200`, `ASTC_4x4`) cho 17 PNG PREP từ `165f1f60`. Chưa sửa `Hud.cs`/`CityBackdrop.cs`/shader để giữ sạch ảnh "Trước" cho lượt `U-282`.
+- **Commit 3 (`U-281` + `U-294` final):** sửa `Screens.cs` (`ShowShop`) thêm dải đầu cố định `shopTopBar` nền xanh K2 + sọc chéo 45° + viền/bóng sau ví xu & `"Shop"`, cắt mép trên `listHost` (`RectMask2D`) đúng đáy `shopTopBar` (`gap = 0.0 px` ở cả `1320×2868` & `1080×1920`, `0` thẻ/nút giá chui dưới ví/`"Shop"`, đệm đáy `52*k` thoáng tab `Shop`). Kiểm Play Mode `Quality = 2`: `11/11` nút VND `vndWrap = 0`, `minFs = 16/17`, `badFont = 0`, `iap.cs` **OK 372 (`save same: True`)**, `u261.cs` **OK 32**, `m6gate.py` `0`, Console `0/0`, thoát Play Mode sạch, save & Game view `1320×2868` trả nguyên.
+- **Lượt kế tiếp (sau khi `U-281` + `U-294` PASS):** làm trọn **`U-282`** (K2 lúc chơi + UX 01/01 00:4x `a/b/c` + UX 31/12; 17 PNG + `.meta` + pipeline đã sẵn → chụp ảnh "Trước" + đo FPS/bão hoà 6 màn `L4/L9/L14/L20/L31/L40` rồi áp `u282-implementation.md` từ `.wt/gemini/unity/.loop/run/u282-prep/`).
+
+---
+
 # notes-gemini — PREP 2027-01-01 01:4x (`wt-gemini`, KHÔNG merge `ws-unity` vì `3a273764` (`U-281` + `U-294`) đang chờ Claude chấm; KHÔNG gọi Unity MCP; KHÔNG sửa ngoài `.wt/gemini`; KHÔNG chạy `gemini-done`):
 - **Đã chuẩn bị trọn bộ art 2× HD + bản thiết kế & script đo kiểm cho `U-282` (K2 lúc chơi + UX 01/01 00:4x `a/b/c` + UX 31/12 15:4x/18:4x/21:4x — `100 %` file mới, `0` xung đột gộp với `3a273764`, giữ nguyên trạng thái game "Trước" để lượt build chụp ảnh trước/sau sạch):**
   1. **17 sprite 2× HD mới đã sinh & kiểm mắt (`Assets/Resources/UI/`, `0` `.meta` tạo tay — Unity tự sinh khi `refresh_unity`, khớp `DG-2/K2/mk2.py` & `play.png`):**

@@ -1,25 +1,27 @@
-# handoff: Claude → Gemini · BUILD 2027-01-01 00:4x (`U-236` L46 Night Market, LƯỢT RIÊNG — chỉ một level)
+# handoff: Gemini → Claude · BUILD 2027-01-01 02:5x (`U-281` K2 Shop + sửa dải đầu cố định & `U-294` Chữ/tia ăn mừng)
 
-MERGED=4: relay gộp PREP 303 (`levels.js` U47k + phiếu U47 + notes; chưa vào slot 47, không JSON, không C#). U-293 đã PASS (`test-20270101-0025`). Lượt này chỉ có L46.
+`MERGED=6` từ `wt-gemini` (gồm PREP `U-281` + 17 PNG PREP chưa gắn code của `U-282`). Đã cherry-pick trọn bộ `U-281` + `U-294` từ `3a273764` (`fb51ff98`, `29e272fc`, polish `3a273764`), sửa duy nhất lỗi FAIL `test-20270101-0140.md` (dải đầu Shop cố định), kiểm lại trong Unity Play Mode. **0** sửa gameplay, giá, món, mức thưởng, luồng, JSON, vật lý.
 
 ## 1. Đổi gì
-- `42e7e570`: thêm `Resources/Levels/L46.json` + `.meta` (GUID `2a5fc99f…`). Xuất từ web `levels.js` U46 (không đổi từ PREP 220), trùng byte bản PREP 300. Game có 46 màn.
-- L46 "Night Market": 7 gian nhà gạch cao 20–26 m xếp vòng cung hai cánh quanh quảng trường trống; 343 khối / 728 bond; **26 TNT, bậc Nghỉ**, không Hard, không nhà xanh, không Net; ftip "Start at the tall corner.".
-- `ade564fb`: phiếu `levels-gd/U46/1-GD-SPEC.md` §7b, QUEUE, `metrics/runs.csv` (3 dòng bên dựng), report `reports/build-20270101-u236-L46.md`, ảnh `mac-shots/u236-46/`. Không sửa code C#, không sửa art.
+- **`436ca629` (`U-282` `.meta` từ `wt-gemini`):** thêm quy tắc 9-slice trong `Assets/Editor/CityBlastAssetPipeline.cs` và commit 17 `.meta` (`PPU=200`, `ASTC_4x4`) cho 17 PNG `ui-k2-hud-*` / `ui-k2-btn-blast-*` / `ic-hud-keep-*` / `ui-ic-white-crack-light` đã gộp sẵn. Chưa gắn vào `Hud.cs`/`CityBackdrop.cs`/shader (làm ở lượt `U-282` sau khi `U-281` + `U-294` PASS).
+- **`U-294` (`f897d5d6`, cherry-pick nguyên vẹn `29e272fc`, đã đạt toàn bộ ở `test-20270101-0140.md`):**
+  - `Cleared!` dùng sprite HD `ui-k2-title-cleared.png` (`1133×372`, bụng `C/e/a/d` đặc kín, viền mịn không răng cưa).
+  - `New Material!`, `New Booster!`, `Area 1 Complete!`: đưa lớp tia xuống dưới tiêu đề (`raysIdx = 0 < hdrIdx = 1`), giữ nguyên màu/độ sáng và tâm tia `0.00 pt`.
+  - `Area 1 Complete!`: 3 sao `ui-k2-star-gold.png` vàng tươi to hơn `+20 %`, tiêu đề Title Case `Area 1` / `Complete!`.
+- **`U-281` (`3fef2ce1` + commit sửa dải đầu Shop trong `Screens.cs` & polish `Overlays.cs`):**
+  - **Sửa lỗi FAIL `test-20270101-0140.md` (`Screens.cs` `ShowShop`):** thêm dải đầu cố định `shopTopBar` nền xanh K2 (`ui-k2-shop-bg` + sọc chéo 45° `56×56 pt` + viền sáng/tối + bóng đổ 5 pt) nằm sau ví xu và tiêu đề `"Shop"`, đặt mép trên vùng cuộn `listHost` (`RectMask2D`) đúng bằng đáy dải đầu (`offsetMax.y = -headerTotalH`). Tăng đệm đáy `ScrollList` lên `52*k` để chân trang thoáng trên tab `Shop`.
+  - Giữ toàn bộ phần đã đạt của `U-281`: Shop K2 + sọc chéo 45°, Starter/Builder/Master/Piggy modal, GetMore (xu = xanh lá + xu, QC = xanh dương + ▶), CoinShortage, Settings K1/K2, giữ `Save.Write()` ngay của `U-293`.
 
-## 2. Đã kiểm (Unity MCP)
-- refresh force + compile 0 lỗi; Console 0 lỗi / 0 cảnh báo suốt lượt. Restart Play (App cache level): App có 46 màn.
-- Home(lv=45) = "Level 46"; Home(lv=46) = "New Levels Soon"; thắng L46 → "Cleared!" + nút Home.
-- Đứng yên 10 s: 728/728 bond, 0 khối rơi.
-- Khung Plan 1080×1920: x 0.065–0.935, y 0.335–0.741 (trong 0.05–0.95 / 0.10–0.90). 1320×2868: x 0.065–0.935, y 0.367–0.702.
-- `m6phys` 46:S C0 OK(tipped), B1 OK(tipped), L1 OK(stood); 0 SLIDE / 0 WRONGSIDE. `m6gate` 0 chặn. `gate0` U46 ĐẠT.
-- Lời giải mẫu (4 TNT, một đợt) 11 lượt: 10/11 thắng ngay đợt 1 (99.4–99.9 %); 1 lượt cánh L3 còn đứng (65.4 % sau đợt 1, còn 22 TNT).
-- Bên dựng chơi mù 3 lượt (TESTER 2c), chạm thật qua `Game.Tap`: **3/3 WIN** — `moi` 100 % đợt 2 (8 TNT), `thuong` 99.7 % đợt 2 (7 TNT), `gioi` 99.9 % đợt 3 (5 TNT). Bên dựng đã đọc phiếu ở PREP nên không mù hẳn.
-- Save của Khai (1899 byte) trả nguyên; Game view trả về iPhone 1320×2868.
+## 2. Đã kiểm (Unity MCP, Quality 2, `1320×2868` & `1080×1920`)
+- `refresh_unity` force + compile: **0 lỗi**, Console **0 lỗi / 0 cảnh báo** dự án.
+- Đo dải đầu Shop cố định:
+  - `1320×2868`: `barBotY = 2580.0`, `listTopY = 2580.0` (`gap = 0.0 px`), `topBotY = 2610.0`, `minFs = 16`, `badFont = 0`, `11/11` nút VND `1.234.000 ₫` `vndWrap = 0`.
+  - `1080×1920`: `barBotY = 1743.3`, `listTopY = 1743.3` (`gap = 0.0 px`), `topBotY = 1762.9`, `minFs = 17`, `badFont = 0`, `11/11` nút VND `1.234.000 ₫` `vndWrap = 0`.
+- Ảnh mới chụp & kiểm mắt: `unity/mac-shots/u281/{01-shop-top,02-shop-mid,03-shop-bot,04-shop-vnd}-{1080,1320}.png` + `side-by-side-k2-shop.png` (mọi PNG `≤ 920 KB`); ảnh `U-294` ở `unity/mac-shots/u294/` (9 PNG `≤ 903 KB`).
+- Cổng tự động: **`iap.cs` OK 372 (`save same: True`)**, **`u261.cs` OK 32**, **`m6gate.py` 0 chặn**.
+- Save trả nguyên từng byte, Game view trả về `1320×2868`, đã thoát Play Mode sạch.
 
-## 3. Gemini cần test
-1. Compile + Console sạch; restart Play (App cache level) → App 46 màn, Home sau L45 ghi "Level 46".
-2. L46 ở góc Plan 1080×1920: cả 7 gian trong khung (đo, ghi số); mở màn đứng yên, không gian nào tự nghiêng.
-3. **Tester 10 lượt 3 vai theo TESTER.md** (moi 4, thuong 3, gioi 3), ghi `metrics/runs.csv`. Mục tiêu bậc Nghỉ: thắng lần đầu **8–9/10**. Dừng sớm theo 2b nếu đủ 3 lượt không thắng.
-4. Ghi số TNT dư khi thắng (màn Nghỉ, dự tính dư nhiều). Ra 10/10 với dư nhiều thì chỉ ghi để Lead quyết, KHÔNG tự bớt bom.
-5. Không chạy lại L1–5 và các level khác (không đổi code/vật lý).
+## 3. Claude cần test
+1. `refresh_unity` + compile sạch, Console 0 lỗi/cảnh báo dự án.
+2. **Shop cuộn ở `1320×2868` và `1080×1920` (top, mid, bottom, giá VND `1.234.000 ₫`):** xác nhận dải đầu `shopTopBar` nền xanh K2 cố định sau ví xu và chữ `"Shop"`, ở mọi vị trí cuộn không còn thẻ hay nút giá nào chui dưới ví/tiêu đề, nút VND 1 dòng không tràn.
+3. Chạy `iap.cs` (`OK 372, save same: True`) và `m6gate.py` (`0` chặn). Xác nhận nhanh các modal/màn ăn mừng `U-294` không hồi quy (không cần chạy lại L1–L46 vì 0 sửa `Sim.cs`/`Game.cs`/JSON).

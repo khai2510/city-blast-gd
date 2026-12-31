@@ -3402,10 +3402,10 @@ namespace CityBlast
             var card = UI.Img("panel", col, "ui-k-card-blue");
             ApplyK1Slice(card, k);
             AttachK1Skyline(card, k);
-            UI.Place(card.rectTransform, new Vector2(0.5f, 0.48f), Vector2.zero, new Vector2(396f * k, 420f * k));
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.48f), Vector2.zero, new Vector2(408f * k, 420f * k));
 
             var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(Mathf.RoundToInt(22f * k), Mathf.RoundToInt(22f * k), Mathf.RoundToInt(70f * k), Mathf.RoundToInt(26f * k));
+            vlg.padding = new RectOffset(Mathf.RoundToInt(16f * k), Mathf.RoundToInt(16f * k), Mathf.RoundToInt(70f * k), Mathf.RoundToInt(26f * k));
             vlg.spacing = 12f * k;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true; vlg.childControlHeight = true;
@@ -3469,25 +3469,28 @@ namespace CityBlast
                 var packCard = UI.Img("shortagePack", card.transform, "ui-k2-shop-one-orange");
                 ApplyK1Slice(packCard, k);
                 AttachK2Stripes(packCard.transform, k, 19f * k, 26f * k, 19f * k, 16f * k);
-                packCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 126f * k;
-                var pin = UI.Node("in", packCard.transform); UI.Stretch(pin, 22f * k, 28f * k, 22f * k, 18f * k);
+                packCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 128f * k;
+                var pin = UI.Node("in", packCard.transform); UI.Stretch(pin, 20f * k, 26f * k, 20f * k, 16f * k);
 
-                var pTile = BuildK2ItemTile(pin, "tile", Screens.CoinPackSprite(pickIdx), null, k, iconSz: 60f * k);
-                UI.Place(pTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(78f * k, 74f * k), new Vector2(0, 0.5f));
+                var pTile = BuildK2ItemTile(pin, "tile", Screens.CoinPackSprite(pickIdx), null, k, iconSz: 54f * k);
+                UI.Place(pTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66f * k, 68f * k), new Vector2(0, 0.5f));
 
                 string priceStr = Store.Price(pickPack.id);
-                float btnW = (priceStr != null && priceStr.Length > 7 ? 120f : 108f) * k;
-                var pInfo = UI.Node("info", pin); UI.Stretch(pInfo, 84f * k, 2f * k, btnW + 6f * k, 2f * k);
+                float btnW = (priceStr != null && priceStr.Length > 7 ? 114f : 102f) * k;
+                var pInfo = UI.Node("info", pin); UI.Stretch(pInfo, 72f * k, 2f * k, btnW + 6f * k, 2f * k);
                 var pVlg = pInfo.gameObject.AddComponent<VerticalLayoutGroup>();
-                pVlg.spacing = 3f * k; pVlg.childAlignment = TextAnchor.MiddleLeft;
+                pVlg.spacing = 2f * k; pVlg.childAlignment = TextAnchor.MiddleLeft;
                 pVlg.childControlWidth = true; pVlg.childControlHeight = true;
                 pVlg.childForceExpandWidth = true; pVlg.childForceExpandHeight = false;
-                int amtFs = Mathf.Max(16, Mathf.RoundToInt(20f * k));
-                var pAmt = UI.CardTxt("amt", pInfo, "+" + pickPack.coins.ToString("N0") + " Coins", amtFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.4f * k, 1.1f * k);
-                pAmt.resizeTextForBestFit = true; pAmt.resizeTextMinSize = 13; pAmt.resizeTextMaxSize = amtFs;
-                pAmt.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
+                int amtFs = Mathf.Max(16, Mathf.RoundToInt(19f * k));
+                var pAmt = UI.CardTxt("amt", pInfo, "+" + pickPack.coins.ToString("N0") + " Coins", amtFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.2f * k, 1.0f * k);
+                pAmt.verticalOverflow = VerticalWrapMode.Truncate;
+                pAmt.resizeTextForBestFit = true; pAmt.resizeTextMinSize = 16; pAmt.resizeTextMaxSize = amtFs;
+                pAmt.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f * k;
                 var pSub = UI.CardTxt("sub", pInfo, pickPack.name, Mathf.Max(16, Mathf.RoundToInt(16f * k)), C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 1.6f * k, 0.8f * k);
-                pSub.resizeTextForBestFit = true; pSub.resizeTextMinSize = 13; pSub.resizeTextMaxSize = pSub.fontSize;
+                pSub.font = UI.bodyBold;
+                pSub.verticalOverflow = VerticalWrapMode.Truncate;
+                pSub.resizeTextForBestFit = true; pSub.resizeTextMinSize = 16; pSub.resizeTextMaxSize = pSub.fontSize;
                 pSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
 
                 string rewSummary = "+" + pickPack.coins.ToString("N0") + " Coins";
@@ -3516,22 +3519,25 @@ namespace CityBlast
                 var dCard = UI.Img("shortageDaily", card.transform, "ui-k2-shop-one-blue");
                 ApplyK1Slice(dCard, k);
                 AttachK2Stripes(dCard.transform, k, 19f * k, 26f * k, 19f * k, 16f * k);
-                dCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 118f * k;
-                var din = UI.Node("in", dCard.transform); UI.Stretch(din, 22f * k, 28f * k, 22f * k, 18f * k);
+                dCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 122f * k;
+                var din = UI.Node("in", dCard.transform); UI.Stretch(din, 20f * k, 26f * k, 20f * k, 16f * k);
 
-                var dTile = BuildK2ItemTile(din, "tile", "ic-daily", null, k, iconSz: 56f * k);
-                UI.Place(dTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(72f * k, 68f * k), new Vector2(0, 0.5f));
+                var dTile = BuildK2ItemTile(din, "tile", "ic-daily", null, k, iconSz: 52f * k);
+                UI.Place(dTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66f * k, 66f * k), new Vector2(0, 0.5f));
 
-                float dBtnW = 104f * k;
-                var dInfo = UI.Node("info", din); UI.Stretch(dInfo, 78f * k, 2f * k, dBtnW + 6f * k, 2f * k);
+                float dBtnW = 98f * k;
+                var dInfo = UI.Node("info", din); UI.Stretch(dInfo, 72f * k, 2f * k, dBtnW + 6f * k, 2f * k);
                 var dVlg = dInfo.gameObject.AddComponent<VerticalLayoutGroup>();
-                dVlg.spacing = 3f * k; dVlg.childAlignment = TextAnchor.MiddleLeft;
+                dVlg.spacing = 2f * k; dVlg.childAlignment = TextAnchor.MiddleLeft;
                 dVlg.childControlWidth = true; dVlg.childControlHeight = true;
                 dVlg.childForceExpandWidth = true; dVlg.childForceExpandHeight = false;
                 var dHead = UI.CardTxt("nm", dInfo, "Daily Gift", Mathf.Max(16, Mathf.RoundToInt(20f * k)), Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
+                dHead.verticalOverflow = VerticalWrapMode.Truncate;
                 dHead.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f * k;
                 var dSub = UI.CardTxt("sub", dInfo, "+" + dailyPrev.coins.ToString("N0") + " Coins · Day " + dailyStep + "/7", Mathf.Max(16, Mathf.RoundToInt(16f * k)), C.Hex("#FFE27A"), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 1.6f * k, 0.8f * k);
-                dSub.resizeTextForBestFit = true; dSub.resizeTextMinSize = 13; dSub.resizeTextMaxSize = dSub.fontSize;
+                dSub.font = UI.bodyBold;
+                dSub.verticalOverflow = VerticalWrapMode.Truncate;
+                dSub.resizeTextForBestFit = true; dSub.resizeTextMinSize = 16; dSub.resizeTextMaxSize = dSub.fontSize;
                 dSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
 
                 BuildK2PriceBtn(din, "claimDailyShortage", "Free", k, dBtnW, 56f * k, () =>
