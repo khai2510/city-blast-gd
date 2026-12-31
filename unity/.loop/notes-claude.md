@@ -3987,3 +3987,18 @@
   7. Mù 10 lượt 3 vai: Khó 3–5/10; ghi số thua ≈ 30 % (bỏ một cụm) và số thua vì đốt thép. Lệch dải: §7 phiếu (dễ → `pierTnt 4 → 5` + `pw 3.0`; khó → `ftnt 14 → 11` hoặc NEEDS_REVIEW). KHÔNG bớt bom.
 - L49: §0 vẫn NEEDS_REVIEW → không xuất.
 - Máy ảo (PREP 303): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (304): U-236 L49 — gỡ "§0 NEEDS_REVIEW" ghi nhầm, kế hoạch build L49
+- STATE (ws-unity): `commit_awaiting_verdict: cb458a72` (L46 build của Claude) → KHÔNG gộp ws-unity; wt đã ở tag tốt mới nhất `cg-good-20270101-002043-6750-14576` (HEAD `9faf0d4d`), không gộp gì.
+- Việc ready: U-236. L46 chờ chấm; L47k (PREP 303) và L48 (PREP 301/303) đã có kế hoạch build. U-197 là việc dự phòng "khi U-236 kẹt" (cần Unity để đo lại trước) → chưa làm.
+- **L49 §0 không còn chờ:** QUEUE U-236 ghi "HƯỚNG ĐÃ CHỌN 30/12 11h … L49 = (a) 5 toà, `far` giữ ≤ 17" (NEEDS_REVIEW dòng 30/12 05:4x cũng có "[ĐÃ CHỌN 30/12 11h]"). PREP 301 ghi "§0 vẫn NEEDS_REVIEW" là nhầm. Đã sửa dòng trạng thái + §8 phiếu `U49/1-GD-SPEC.md`; sửa thêm câu §8 "tháp đổ trọn chỉ với 1 trụ góc" (trái với §9: 1 trụ góc ×3 → tháp đứng 2–7 %, cần cặp 3 + 3).
+- Web: `build.js /tmp/game.html /tmp/u236-49b/game-49.html 49` **trùng byte** `/tmp/u236-49/game-49.html` (PREP 301) → `check.js 49` exit 0, 273 / 596, drift 0.027, plan 98.3, spread 97.7 / 91.6 vẫn đúng. Bản xuất thử `/tmp/u236-49/exp/L49.json` (273 khối, 26 TNT, tier R, keepName null, ftip "Start from the smallest house."). Màu U49 trong `levels.js` khớp `2-ART.md` PA1 (#CE7E5E / #E3B463 / #E8C890 / … / chóp #499488). Không đổi `levels.js`, không đổi C#.
+- **Lượt build L49 (CHỈ sau L48 PASS, một màn một lượt):**
+  1. Ở ws-unity: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/u236-49/game-49.html 49`; `EXPORT_OUT=unity/CityBlastU/Assets/Resources/Levels … export-levels.js /tmp/u236-49/game-49.html 49`; `cmp` với `/tmp/u236-49/exp/L49.json` (nếu `/tmp` mất sau khởi động lại: dựng lại như trên, xuất ra `/tmp/u236-49/exp` trước rồi so với bản trong Resources). `.meta` để Unity tạo, commit kèm.
+  2. refresh_unity(force) + restart Play (App cache level) → App 49 màn; Home sau L48 = "Level 49", sau L49 = "New Levels Soon"; Map khu 5 đủ 10 ô L40–L49. HUD 26 TNT, không ô Net (không keep), không băng HARD.
+  3. Đứng yên 10 s: 596/596 bond (S2 4 × 36 m mảnh, tháp đội chóp đèn lồng). Khung Plan 1080×1920: tháp 60 m (mép trên) + W1 / S1 (mép trái/phải) trong x 0.05–0.95 y 0.10–0.90; đo thêm 1320×2868. Tràn mép trên → báo, KHÔNG hạ tháp trong lượt build (ghi để PREP sau sửa ở web).
+  4. `m6phys 49:S` T OK(tipped) không SLIDE / WRONGSIDE (T có `shoveAll`); `m6gate` 0; gate0 U49.
+  5. Lời giải `bench/play.cs` ≥ 10 lượt: 10/10 WIN, TB ≥ 90, ≥ 7/10 thắng đợt 1, mỗi cánh 2/2 nhà đổ ≥ 9/10. **Rủi ro chính = chuỗi thấp → cao**: W2/S2 (`shove 2.5`) chỉ tựa vào lưng tháp không đổ. Đứt → (a) `shove 2.5 → 3.5` ở W2/S2 trong `levels.js`, xuất lại; (b) W2 28 → 24, S2 36 → 30. KHÔNG bớt bom.
+  6. Bẫy 3 lượt mỗi bài: T 3 quả một trụ góc → T đứng (đúng web); T cặp z+ 3 + 3 → ghi hướng ngã; "tháp trước, đợt 2 cả 4 nhà" → thắng (web 98.1 %).
+  7. Mù TESTER.md 10 lượt 3 vai (moi 4, thuong 3, gioi 3): Nghỉ 8–9/10. Ghi số lượt người chơi dồn ≥ 3 quả vào một trụ tháp (web: tháp đứng). < 8/10 → nhà trong `pierTnt 1 + brittle 1` hoặc `gn 2` (phiếu §9), không bớt bom; > 9/10 → giữ (màn Nghỉ kết lô, §8).
+  8. Phiếu U49 mục Unity có số; QUEUE U-236; ảnh `mac-shots/u236-49/`; dòng `metrics/runs.csv`.
