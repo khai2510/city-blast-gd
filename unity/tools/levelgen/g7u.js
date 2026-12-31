@@ -2300,9 +2300,12 @@
       kd(fr, "box", K.steelD, ox, ch/2, 0, 0.14, 1.0, 1.0); });
     kd(fr, "box", K.steelD, fx, ch/2, 0, sw - 0.1, ch - 1.6, 2*zl - 2.2);   // the dark web between the chords (reads as an open truss)
     // x+: the one concrete pier, middle of the face (thick on purpose: "this one takes a pile"), a wider head and foot
-    var pr = mem(MT.pier, hx - pw/2, ch/2, 0, pw, ch, pw, 0), per = api.perTnt(pr); pr.hp = pr.hp0 = Math.max(1, per*((P.ptnt || 4) - 1) + per*0.6);   // P.ptnt TNT in one blast
-    kd(pr, "box", K.concT, hx - pw/2, ch - 0.4, 0, pw + 0.5, 0.8, pw + 0.5); kd(pr, "box", K.concD, hx - pw/2, 0.3, 0, pw + 0.3, 0.6, pw + 0.3);
-    for(i = 0; i < 3; i++) kd(pr, "box", K.concD, hx - pw/2, 1.6 + i*1.7, 0, pw + 0.06, 0.12, pw + 0.06);   // board lines: a cast pier
+    // U-260 L38 v4 (P.pz): TWO fat piers at z = -P.pz / +P.pz instead of the one in the middle (both must go: one pile each; one left,
+    // the tower still stands on the steel frame + the other pier, a wide stance a lone shove cannot tip). No P.pz keeps one pier (L48).
+    (P.pz ? [-P.pz, P.pz] : [0]).forEach(function(pz){
+      var pr = mem(MT.pier, hx - pw/2, ch/2, pz, pw, ch, pw, 0), per = api.perTnt(pr); pr.hp = pr.hp0 = Math.max(1, per*((P.ptnt || 4) - 1) + per*0.6);   // P.ptnt TNT in one blast
+      kd(pr, "box", K.concT, hx - pw/2, ch - 0.4, pz, pw + 0.5, 0.8, pw + 0.5); kd(pr, "box", K.concD, hx - pw/2, 0.3, pz, pw + 0.3, 0.6, pw + 0.3);
+      for(var bl = 0; bl < 3; bl++) kd(pr, "box", K.concD, hx - pw/2, 1.6 + bl*1.7, pz, pw + 0.06, 0.12, pw + 0.06); });   // board lines: a cast pier
     var d = mem(dKey, 0, ch + dk/2, 0, sx - 0.06, dk, sz - 0.06, 0); d.tint = K.concT; d.hp = d.hp0 = d.hp*4;
     kd(d, "box", K.lite, 0, gh - 0.5, 0, sx + 0.4, 1.0, sz + 0.4);
     kd(d, "box", K.lobby, -0.6, (gh - 1.2)/2 + 0.1, 0, sx - 6.2, gh - 1.3, sz - 4.0);                                 // a dark glass lobby set back
