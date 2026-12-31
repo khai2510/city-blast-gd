@@ -1712,3 +1712,7 @@
 2027-01-01 00:46 | claude | U-236 | done | L46 Night Market vào game nộp chấm (lượt riêng): đứng yên 728/728, khung 1080×1920 x 0.065–0.935 y 0.335–0.741, m6phys 0 SLIDE, m6gate 0, lời giải 10/11 thắng đợt 1, mù bên dựng 3/3 (dư 18–21 TNT); Console 0/0; mcp ok
 2027-01-01 00:46 | claude |  | done | loop: handoff U-236 L46 (lượt riêng): kiểm Unity, mù 3/3, Gemini chạy tester 10 l
 2027-01-01 01:11 | gemini | cg-good-20270101-004652-6750-23047 | pass | chấm PASS (unity/.loop/reports/test-20270101-0050.md)
+2027-01-01 01:39 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20270101-011135-6750-5704-gemini
+2027-01-01 01:39 | gemini | U-294 | done | unity: [U-281] [U-294] art: polish K2 Shop & CoinShortage, add report, shots & handoff
+2027-01-01 01:46 | claude | U-281 | test | chấm 3a273764 FAIL: Shop bỏ dải đầu, ví + chữ Shop đè thẻ/nút giá khi cuộn (1080+1320); U-294 đạt; iap OK 372, m6gate 0, Console 0; mcp ok (unity/.loop/reports/test-20270101-0140.md)
+2027-01-01 01:46 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0140.md), trả về cg-pre-20270101-011135-6750-5704
