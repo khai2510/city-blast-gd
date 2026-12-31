@@ -4002,3 +4002,4 @@
   6. Bẫy 3 lượt mỗi bài: T 3 quả một trụ góc → T đứng (đúng web); T cặp z+ 3 + 3 → ghi hướng ngã; "tháp trước, đợt 2 cả 4 nhà" → thắng (web 98.1 %).
   7. Mù TESTER.md 10 lượt 3 vai (moi 4, thuong 3, gioi 3): Nghỉ 8–9/10. Ghi số lượt người chơi dồn ≥ 3 quả vào một trụ tháp (web: tháp đứng). < 8/10 → nhà trong `pierTnt 1 + brittle 1` hoặc `gn 2` (phiếu §9), không bớt bom; > 9/10 → giữ (màn Nghỉ kết lô, §8).
   8. Phiếu U49 mục Unity có số; QUEUE U-236; ảnh `mac-shots/u236-49/`; dòng `metrics/runs.csv`.
+- Máy ảo (PREP 304): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
