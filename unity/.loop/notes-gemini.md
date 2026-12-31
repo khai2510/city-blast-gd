@@ -9,6 +9,24 @@
 
 ---
 
+# notes-gemini — PREP 2026-12-31 23:1x (`wt-gemini`, KHÔNG merge `ws-unity` vì `e8a90492` (`U-284+U-289+U-285`) đang chờ Claude chấm; KHÔNG gọi Unity MCP; KHÔNG sửa ngoài `.wt/gemini`; KHÔNG chạy `gemini-done`):
+- **Đã chuẩn bị trọn nền tảng art + `UIKit` của `U-287` (màu + đổ bóng K2 theo `DG-2/K2/` `spec.md`, `mk2.py`, `win.png`, `gift.png`, `unlock.png` — `100 %` ngoài `Overlays.cs`/`Screens.cs` nên `0` xung đột gộp với `e8a90492`, `0` đụng sprite K1 cũ, `0` `.meta`):**
+  1. **`UIKit.cs`:**
+     - `K2TextGradient4` (`BaseMeshEffect` chia mỗi glyph thành 3 dải ngang theo đúng 4 nấc CSS `#FFFBD0 14% → #FFE23C 42% → #FFB40F 62% → #FF8A08 88%`, `ΔE < 1`, không cần custom shader).
+     - `UI.CelebrateTxt` (đủ 4 lớp chữ ăn mừng theo `K2/spec.md` & `mk2.py lay()`: bóng mềm + khối đổ nâu `#4A1002` → viền vàng `#FFB52E` → viền nâu đỏ `#A32A06` → ruột chuyển 4 nấc), `UI.SetCelebrateText`, `UI.AddIconShadow` (bóng đổ mềm dưới icon/rương/xu), và hỗ trợ `PPU 200` cho prefix `"ui-k2-"`.
+  2. **`V3ChromeGenerator.cs` + `CityBlastAssetPipeline.cs` + 15 sprite 2× HD mới (`Assets/Resources/UI/ui-k2-*.png`, đã kiểm mắt từng sprite):**
+     - Khung & ô K2 (viền vàng 4 nấc `#FFF0A8→#FDBB30→#E58A14→#B95C08` + bóng mềm + ô lõm): `ui-k2-offer-frame`, `ui-k2-offer-tile`, `ui-k2-chest-frame`, `ui-k2-gift-day7`, `ui-k2-bar-track`, `ui-k2-bar-green`.
+     - Quà ngày K2: `ui-k2-gift-bg` (radial `#2A78EA→#0F3F9F→#06184A`), `ui-k2-gift-tile-{done,now,next}` (ngày sau xanh nhạt `#C9D4EA→#8EA5CF`), `ui-k2-gift-glow`, `ui-k2-check-circle`.
+     - Thắng & mở món K2: `ui-k2-win-glow` (`85 % → 32 % → 0 %`), `ui-k2-fw-gold` & `ui-k2-fw-ice` (`512×512` pháo hoa hạt sáng `54` tia × `14` hạt + tâm sáng theo `mk2.py spark()`).
+  3. **Bản thiết kế nối `Overlays.cs` & `Screens.cs` sẵn sàng (chưa sửa file để `0` xung đột `e8a90492`):** `/Users/khaile/cb-unity/.wt/gemini/unity/.loop/run/u287-prep/u287-plan.md` (gồm trọn `U-287` + `U-286g` + 3 mục UX 31/12 21:4x: nút RV `"▶ +50"` + xu, `"Cleared!"` cùng kiểu chữ không còn dải đen đáy lúc sập, ô booster hết hàng đủ màu + dấu `+` xanh `26–28 pt`).
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (sau khi `e8a90492` PASS và `relay.sh` gộp commit `U-287` này):**
+  1. Trong **10 phút đầu**: `refresh_unity`, kiểm **15 `.meta` mới sinh** (`ui-k2-*`: `PPU=200`, 9-slice, `ASTC_4x4`/`ASTC_6x6`), **commit ngay hết `.meta`**.
+  2. Nối `Overlays.cs` & `Screens.cs` theo `u287-plan.md` cho **`U-287` + `U-286g`** (2 mã U), đo cỡ `≤ 5 %`, màu `ΔE ≤ 6` vs `DG-2/K2/mk2.py`, FPS giảm `≤ 5 %`, Reduce Motion, chụp `1080×1920` + `1320×2868`, chạy `iap.cs` + `u261.cs` + `m6gate.py`, nộp handoff.
+  3. Lượt kế tiếp: **`U-281` (K2 Shop & mọi thẻ bán)** → **`U-282` (K2 lúc chơi)** → `U-272(1)` → `U-269` → `U-259`.
+
+---
+
 # notes-gemini — PREP 2026-12-31 21:5x (`wt-gemini`, đã sẵn trên `last_good_tag: cg-good-20261231-213229-6750-27126` gồm `U-291` + `U-288`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
 - **Đã hoàn tất ghép đủ đúng 3 mã U (`U-284` + `U-289` + `U-285` = giới hạn tối đa 3 việc PREP) trên nền `cg-good-20261231-213229-6750-27126` (`100 %` vùng art/nhìn, `0` xung đột `U-288`/`U-291`):**
   1. **Lấy lại trọn bộ commit code lượt `808d5402` theo lệnh Lead (`QUEUE.md` U-284/U-289):**
