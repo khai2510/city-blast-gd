@@ -13,7 +13,8 @@ Dải Thường (RULES §2): chơi mù thắng lần đầu **8/10** (D ≈ 20: 
 | Tháp | 9 × 10 m, `gx 2 gz 3` (trụ x+ cách 3.3 m, một trụ khuất sau sảnh) | **mảnh hơn 7 × 9 m**, `gx 2 gz 2` (4 trụ, nhịp z 9 m ≥ 5): cả hai trụ x+ lộ ở góc mở (không gì đứng trước mặt x+ trong 11 m) |
 | Màu | xám-xanh bê tông, vương miện xám | thân **ngà trắng**, vương miện **đồng-nâu sẫm viền vàng** (u237 §3.8 PA1) |
 
-**Trạng thái (30/12 PREP 221): chỉ phiếu.** Chưa `2-ART.md` (Gemini U-237, gợi ý `reports/u237-20261229-L40-49-arch-ref.md` §3.8 PA1), chưa dựng web, chưa JSON, chưa Unity. L43 còn NEEDS_REVIEW (chờ Lead), L44–L46 chưa JSON: slot đi theo thứ tự, `L47.json` chỉ xuất sau L43–L46.
+**Trạng thái (31/12 PREP 301):** web dựng lại từ `levels.js` U47 (không đổi từ PREP 222): `check.js 47` exit 0, fails [], 151 / 320, đứng yên drift 0.012, plan 98.4 (đợt 1), occ45 4/4; xuất thử `/tmp/u236-47/exp/L47.json` (156 KB, 26 TNT, N, ftip "Blast under the heavy top.", 767 mảnh decor, plan 10 TNT = 6 trụ x+ + 4 dọn D3). Chưa vào `Resources/Levels/`: chờ L46 PASS (slot theo thứ tự). Kế hoạch kiểm Unity: `unity/.loop/notes-claude.md` PREP 301.
+**Trạng thái cũ (30/12 PREP 221): chỉ phiếu.** Chưa `2-ART.md` (Gemini U-237, gợi ý `reports/u237-20261229-L40-49-arch-ref.md` §3.8 PA1), chưa dựng web, chưa JSON, chưa Unity. L43 còn NEEDS_REVIEW (chờ Lead), L44–L46 chưa JSON: slot đi theo thứ tự, `L47.json` chỉ xuất sau L43–L46.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |

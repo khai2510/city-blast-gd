@@ -3915,3 +3915,18 @@
   6. Tester mù TESTER.md 10 lượt 3 vai, Nghỉ: thắng lần đầu 8–9/10. Ghi số TNT dư khi thắng (26 bom, lời giải 4 → chắc dư nhiều; màn Nghỉ nên chấp nhận).
   7. Phiếu U46: thêm mục "Unity (build)" với số đo; QUEUE U-236; ảnh `mac-shots/u236-46/`; dòng `metrics/runs.csv`.
 - Máy ảo (PREP 300): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2026-12-31 PREP (301): U-236 L47 Crown Tower — dựng lại web + xuất thử JSON (chưa vào Resources)
+- STATE (ws-unity): `commit_awaiting_verdict: 4beb356e` (Claude build U-283 + U-292) → không gộp ws-unity; gộp tag tốt `cg-good-20261231-230937-6750-7964` (Gemini U-284/U-289/U-285, sạch, không xung đột).
+- Việc ready đầu: U-283 + U-292 đang chờ chấm; U-236 L46 đã chuẩn bị ở PREP 300 → việc kế **L47** (`levels.js` U47, không đổi từ PREP 222).
+- Web: `build.js /tmp/game.html /tmp/u236-47/game-47.html 47` + `check.js … 47` (`NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`) → exit 0, fails [], 151 / 320, đứng yên drift 0.012, plan 98.4 (đợt 1), one 0 % (1 quả/trụ: T đứng), occ45 web 4/4 + unity-old 4/4, far 18.0 / farT 17.5. Warn info: tầng trệt T là shop (tường x+/z+), không phải tường lesson.
+- Xuất thử `EXPORT_OUT=/tmp/u236-47/exp … export-levels.js /tmp/u236-47/game-47.html 47` → `L47.json` 156 KB (tntStart 26, tier N, hard/boss false, keepName null, ftip "Blast under the heavy top.", 767 mảnh decor, plan 10 TNT: 3 + 3 ở `T:x+` [i 4] / [i 3], 2 + 2 ở D3 [i 116] / [i 118]). Phiếu U47: dòng trạng thái PREP 301.
+- **Lượt build — L47 CHỈ sau khi L46 có PASS** (slot theo thứ tự; L46 làm theo kế hoạch PREP 300). Nếu L46 FAIL thì sửa L46, L47 đợi.
+  1. Ở thư mục ws-unity: `build.js /tmp/game.html /tmp/u236-47/game-47.html 47`, rồi `EXPORT_OUT=unity/CityBlastU/Assets/Resources/Levels … export-levels.js /tmp/u236-47/game-47.html 47` (hoặc chép `/tmp/u236-47/exp/L47.json` nếu `cmp` trùng). `.meta`: L47 chưa có trong git → để Unity tạo, commit cả `.meta`.
+  2. refresh_unity(force) + **restart Play** (App cache level); compile 0; App 47 màn; Home(lv=46) = "Level 47", Home(lv=47) = "New Levels Soon"; thắng L47 → nút "Home". HUD 26 TNT, không Hard/Net/nhà xanh.
+  3. Đứng yên 10 s 151/151 (rủi ro chính: hộp đồng đua 4.5 m `ov 4.5` trên tháp 7 × 9 m tự kéo nghiêng — lệch thì `ov 4.5 → 4.0`); khung Plan 1080×1920: T 64 m + hộp + D1–D3 trong x 0.05–0.95 y 0.10–0.90 (dãy dài theo x, D3 ở x ≈ 17: xem mép phải; tràn thì thu khe D–D, không hạ tháp); `m6phys 47:S` (T phải OK(tipped) 6/6; chỉ ngồi xuống → `shove 3 → 5` + `shoveAll`); `m6gate` 0; `gate0` U47.
+  4. Lời giải mẫu `bench/play.cs` 10/10 WIN, TB ≥ 90; đếm lượt T chạm D3 ≥ 7/10 (§5.6); đợt 1 ≥ 85 % ở phần lớn lượt.
+  5. Bẫy (§7 #3): z+ 3 + 3 ở `T:z+` 5 lượt (mong 70–85 %, không thắng đợt 1 ≥ 4/5); x− 3 + 3 5 lượt — web T đổ hẳn về −x (69.8 %, lệch phiếu): ghi % Unity, chỉ khi x− THẮNG đợt 1 mới thử `ov 4.5 → 5.0` (đo lại §5.1 + lời giải). Thua là đủ cho Thường.
+  6. Tester mù TESTER.md 10 lượt 3 vai; Thường ≈ 8/10 thắng lần đầu. Dễ quá (10/10 và z+ vẫn thắng) → dãy D `z −1` hoặc `pierTnt 3 → 4`; khó quá (≤ 6/10) → khe T–D1 11 → 9 m (đo occ45). KHÔNG bớt bom.
+  7. Phiếu U47 mục "Unity (build)" có số; QUEUE U-236; ảnh `mac-shots/u236-47/`; dòng `metrics/runs.csv`.
+- Ghi cho Lead: `2-ART.md` của U47 đã có (Gemini); màu trong `levels.js` U47 vẫn là bản PREP 222 (ngà / đồng-nâu / sa thạch) — đổi màu là việc art, PREP không đụng.
