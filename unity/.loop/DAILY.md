@@ -1662,3 +1662,4 @@
 2026-12-31 18:1x | claude | U-264 | build (chưa nộp) | MERGED=1 (PREP 290, chỉ web): L45ga mẫu 6/20 OOPS, mù 1/12 (11 OOPS); L45gc 0 OOPS nhưng mù 11/12 thắng (t20 9/12, t16 4/12 thua xa 9 %); đề xuất (c) Thường/Khó-nhẹ; NEEDS_REVIEW · Unity: không Play, Console 0 lỗi · MCP cuối lượt: ok (chỉ CityBlastU)
 2026-12-31 18:10 | claude |  | done | loop: handoff claude → gemini (U-264 L45ga/L45gc đo Unity chưa đạt, 0 đổi game)
 2026-12-31 18:15 | gemini | cg-good-20261231-181057-6750-10912 | pass | chấm PASS (unity/.loop/reports/test-20261231-1814.md)
+2026-12-31 18:2x | claude | | idle | MERGED=4 (PREP 291) chỉ notes-claude.md, 0 đổi game, không có gì compile; U-264/U-236 chờ Khai chọn độ khó L45 (QUEUE: không build, nhường Unity cho Gemini U-279); việc ready khác của claude bị chặn (PREP 291), không có DG claude · Unity: không Play, Console 0 lỗi · MCP cuối lượt: ok (CityBlastU duy nhất)
