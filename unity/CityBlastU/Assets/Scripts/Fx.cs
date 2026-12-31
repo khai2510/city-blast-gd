@@ -2558,7 +2558,7 @@ namespace CityBlast
 
             if (AudioMan.I != null)
             {
-                float vol = Mathf.Clamp(0.28f + panes * 0.03f, 0.28f, 0.52f);
+                float vol = Mathf.Clamp(0.28f + panes * 0.03f, 0.28f, 0.52f) / 0.52f;   // U-291: the file is levelled, more panes = up to 1
                 AudioMan.I.MatSfx("glass_shatter", "glass", vol, center);
             }
         }

@@ -360,7 +360,7 @@ namespace CityBlast
             b.onClick.AddListener(() =>
             {
                 if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
-                if (AudioMan.I != null) AudioMan.I.Sfx("tap", 0.6f);
+                if (AudioMan.I != null) AudioMan.I.Sfx("tap");
                 Services.Haptics.Play("ui_tap");
                 onClick?.Invoke();
             });
