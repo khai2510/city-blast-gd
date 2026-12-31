@@ -354,9 +354,13 @@ namespace CityBlast
             // U-117a: Large >=60pt booster buttons (64pt) placed cleanly at bottom-right & bottom-left corners (78-95% band) with bold red badges
             float bs = 64f, bGap = 10f, rX = -10f, lX = 10f, rY = 92f;
             int bi = 0, rightCount = 0;
+            // U-277: no Safety Net chip on a level without a blue building. bi still counts it, so Ball / Strike keep their
+            // places (Net is the left chip) and CameraRig.CurrentChipMask reads the same layout
+            bool netOff = L != null && !L.HasKeep;
             foreach (var b in Boosters.All)
             {
                 if (!Boosters.Unlocked(b.key)) continue;
+                if (netOff && b.key == "net") { bi++; continue; }
                 if (bi == 1)
                 {
                     Chip(bot, b.key, new Vector2(0, 0), new Vector2(lX, rY), bs);
