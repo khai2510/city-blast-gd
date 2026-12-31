@@ -1,3 +1,61 @@
+# notes-gemini — PREP 2027-01-01 01:4x (`wt-gemini`, KHÔNG merge `ws-unity` vì `3a273764` (`U-281` + `U-294`) đang chờ Claude chấm; KHÔNG gọi Unity MCP; KHÔNG sửa ngoài `.wt/gemini`; KHÔNG chạy `gemini-done`):
+- **Đã chuẩn bị trọn bộ art 2× HD + bản thiết kế & script đo kiểm cho `U-282` (K2 lúc chơi + UX 01/01 00:4x `a/b/c` + UX 31/12 15:4x/18:4x/21:4x — `100 %` file mới, `0` xung đột gộp với `3a273764`, giữ nguyên trạng thái game "Trước" để lượt build chụp ảnh trước/sau sạch):**
+  1. **17 sprite 2× HD mới đã sinh & kiểm mắt (`Assets/Resources/UI/`, `0` `.meta` tạo tay — Unity tự sinh khi `refresh_unity`, khớp `DG-2/K2/mk2.py` & `play.png`):**
+     - HUD khung/nút K2: `ui-k2-hud-pause.png` (`136×136`), `ui-k2-hud-pill-{normal,hard,boss}.png` (`240×100`), `ui-k2-hud-meter.png` (`240×92`), `ui-k2-hud-notch.png` (`32×100`), `ui-k2-hud-boost-{off,on}.png` (`196×200`), `ui-k2-hud-dock.png` & `ui-k2-hud-dock-mask.png` (`280×216`, cắt sọc chéo 45° gọn trong viền vàng), `ui-k2-btn-blast-{red,grey}.png` (`280×184`, đỏ lúc bấm được vs xám lúc 0 TNT), `ui-k2-hud-badge-red.png` (`96×96`).
+     - Trạng thái nhà xanh (UX 31/12 21:4x + 15:4x #3): `ic-hud-keep-{ok,warn,broken}.png` (`128×128`, nhà xanh mini nguyên / nứt cam nhẹ / vỡ đỏ cho chip HUD chữ `≥ 14 pt`), `ui-ic-white-crack-light.png` (`128×128`, khiên nứt nhẹ cho huy hiệu cam trên mái nhà khi hỏng trong giới hạn `0 < pct <= max`, phân biệt rõ với khiên vỡ đỏ `ui-ic-white-crack` lúc vượt giới hạn).
+  2. **Bộ hồ sơ triển khai & đo kiểm sẵn sàng tại `/Users/khaile/cb-unity/.wt/gemini/unity/.loop/run/u282-prep/`:**
+     - `gen_u282_sprites.py` + `preview-sprites.png` (bảng duyệt mắt 17/17 sprite).
+     - `u282-implementation.md`: quy tắc 9-slice `CityBlastAssetPipeline.cs`, chỉnh shader `HybridCasualToy.shader` / `SoftSandPad.shader` / `BackdropPropSprite.shader` / `WindowGlass.shader` + `CityBackdrop.cs` (bão hoà toà mục tiêu `≥ 0.55`, phố nền nhạt `~50 %` + sương xanh, cỏ & đất `≤ 0.40`, bóng tiếp đất sâu `_ShadowStrength=0.44`, `+0` draw call), bố cục K2 `Hud.cs` (đủ UX 01/01 00:4x: nhãn `×4` lên-phải đỏ/kem cao 20 pt lộ ≥ 70 % TNT, `SMASH!` chữ vàng viền nâu đỏ kiểu `Cleared!`; UX 18:4x: `ic-tnt3`, ví kem K1, khoảng cách TNT–BLAST `≥ 12 pt`; UX 15:4x & 21:4x: BLAST xám/đỏ, nhà xanh mini `≥ 14 pt`, cam nứt nhẹ vs đỏ vỡ), và sửa `Overlays.cs` nút `Free +3 TNT` dùng `ui-ic-white-playtri` `27*k` (`26–28 pt`) + `ic-tnt3`.
+     - `verify_u282.py`: script thuần PIL (`/usr/bin/python3`) đo bảng bão hoà HSV trước/sau 6 màn `L4, L9, L14, L20, L31, L40`, ΔE CIE76 vs `mk2.py`, và ghép ảnh `side-by-side-k2-play.png`.
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi `MERGED>0` sau khi `3a273764` PASS):**
+  1. Trong **10 phút đầu**: thêm 9-slice `U-282` vào `CityBlastAssetPipeline.cs`, `refresh_unity` ForceUpdate import đủ **17 `.meta` mới** (`PPU=200`, 9-slice, `ASTC_4x4`), **commit ngay hết `.meta`**.
+  2. Chụp **bộ ảnh "Trước" + đo FPS & bão hoà mốc** ở Quality 2 trên `L4, L9, L14, L20, L31, L40` (+ `L20 ×4 TNT`, `L35 2/5%`, `Continue Free +3 TNT`, `Ball SMASH!`) TRƯỚC khi sửa shader/`CityBackdrop.cs`/`Hud.cs`/`Overlays.cs`.
+  3. Áp chỉnh shader + `CityBackdrop.cs` + `Hud.cs` + `Overlays.cs` theo `u282-implementation.md`, compile `0/0`, chụp bộ ảnh "Sau" (`1080×1920` & `1320×2868`, `L20`/`L35` đủ 3 booster), chạy `verify_u282.py`, `iap.cs` (`OK 372`), `u261.cs` (`OK 32`), `m6gate.py` (`0`), Console `0/0`, nộp `U-282`.
+
+---
+
+# notes-gemini — PREP 2027-01-01 00:3x (`wt-gemini`, đã gộp sạch `last_good_tag: cg-good-20270101-002043-6750-14576` (`U-293`) vào `wt-gemini` `d0557ae9`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+- **Đồng bộ `U-293` + soát lỗi & hoàn thiện `U-281` (`1/3` mã U, `100 %` vùng art/nhìn):**
+  1. **Gộp `cg-good-20270101-002043-6750-14576` (`d0557ae9`):** gỡ xung đột `Screens.cs` (`ShowSettings`) giữ nguyên cả bố cục ô kem K2 của `U-281` lẫn `Save.Write()` ngay khi bật/tắt `Sound`/`Music` của `U-293`; xác nhận `Overlays.cs` (Pause `Sound`/`Music` `Save.Write()`) & `Screens.cs` (`AudioMan.I.Sfx("star")` Daily Gift) tự gộp sạch.
+  2. **Sửa 2 điểm soát ra trên `U-281` (`Overlays.cs`, `Screens.cs`):**
+     - Nâng toàn bộ 13 cỡ chữ dưới `16 pt` lên `≥ 16 pt` (`CoinShortage`: `balTxt`/`pSub`/`dSub`; `ShowSettings`: `Privacy Policy`/`Support`; `ShowShop`: `tmFs`, `barFs`, `pgSub`, `piggyWait`, `dSubFs`, `bst_ ln/st`, `CoinPack sub`, `footNote`, `ShopCoinButton needLbl`) để bảo đảm `minFs ≥ 16` ở cả `1080×1920` & `1320×2868`.
+     - Mở rộng `listHost` Shop lên `top = -UI.TopSafeCss` + cộng `UI.TopSafeCss` vào `heroTopPad` để nền trời xuyên tâm `heroSky` tràn mượt lên sát mép tai thỏ `1320×2868` đúng `K2/shop.png` (không còn dải xanh đậm cắt ngang trên đỉnh).
+  3. **Kiểm offline `wt-gemini`:** `4/4` file C# cân ngoặc `{}=0 ()=0 []=0`, `0` sprite thiếu, `11/11` PNG K2 Shop đúng kích thước, `m6gate.py` `0` chặn, đủ neo `iap.cs` (`iap_bundle_*`, `bst_*`, `"locked"`, `shopFooter`, `footNote`, `coinShortage/shortagePack/in/info/amt`).
+- **Chuẩn bị sẵn bản thiết kế & đặc tả kiểm chứng `U-282` (K2 lúc chơi):** ghi tại `/Users/khaile/cb-unity/.wt/gemini/unity/.loop/run/u282-prep/u282-plan.md` (chưa đụng `Hud.cs`/`CityBackdrop.cs`/shader trong nhánh để lượt build kế tiếp chốt trọn vẹn `U-281` không quá 60 phút và giữ ảnh "trước" sạch cho 6 màn `L4/L9/L14/L20/L31/L40` của `U-282`).
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+
+---
+
+# notes-gemini — PREP 2027-01-01 00:1x (`wt-gemini`, đã gộp sạch `last_good_tag: cg-good-20270101-000023-6750-10138` `17747c80`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+- **Đã chuẩn bị trọn bộ `1/3` mã U (`U-281`: K2 Shop và mọi thẻ bán + Settings theo `DG-2/K2/shop.png`, `mk2.py`, `K2/spec.md`, UX 31/12 18:4x #1/#2/#3; `100 %` vùng art/nhìn, `0` đổi giá/món/mức thưởng/luồng/điều kiện hiện/JSON/vật lý):**
+  1. **Commit 1 (`8abfeb2d`, 11 PNG 2× HD + pipeline):** sinh sẵn 11 sprite K2 Shop (`ui-k2-shop-{bg,hero-bg,pill-red,bar-orange,bar-blue,one-pink,one-blue,one-orange}.png`, `ui-k2-piggy-{track,fill}.png`, `ui-k2-btn-grey.png`; chưa có `.meta` để Unity tự import) + quy tắc 9-slice trong `CityBlastAssetPipeline.cs` & generator `GenerateK2ShopKit()` trong `V3ChromeGenerator.cs`.
+  2. **Commit 2 (`Overlays.cs` + `Screens.cs`):**
+     - **`Overlays.cs`:**
+       - Thêm helper K2 dùng chung: `AttachK2Stripes` (sọc chéo 45° `56×56 pt`), `BuildK2ItemTile` (ô kem lõm `ui-k2-offer-tile` + bóng đổ icon + số dưới), `BuildK2PriceBtn` (nút K1/K2 chừa lề VND `≥ 10*k` mỗi bên); chỉnh `AttachK1BarSkyline` cho đúng thứ tự `(left, bottom, right, top)` của `UI.Stretch`.
+       - **`GetMore` (UX 31/12 18:4x #1):** chuyển sang khung K1/K2 (`ui-k-card-blue` + sọc chéo + `ui-k-header-blue` + `ui-k-btn-x` + `BuildK0Well` + ví xu góc trên trái); sửa đúng nghĩa màu nút: **trả xu = XANH LÁ (`ui-k-btn-green`) + hình xu** (thiếu xu thì chữ đỏ + `"Need N more"`), **xem quảng cáo = XANH DƯƠNG (`ui-k-btn-blue`) + ▶ `"Free +1"`**.
+       - **`CoinShortage` (thiếu xu):** chuyển sang khung K1/K2 + thẻ gói xu `ui-k2-shop-one-orange` + thẻ Daily Gift `ui-k2-shop-one-blue`; giữ nguyên 100 % đường dẫn `coinShortage / ... / shortagePack / in / info / amt` (`"+2,800 Coins"`) để `iap.cs` đạt `372/372`.
+     - **`Screens.cs`:**
+       - **`ShowOfferModal` (Starter / Builder / Master / Piggy — UX 31/12 18:4x #2):** nền tối 88 %, ẩn HUD Home (`HideBackdropHudForModal`), ví xu K1 góc trên trái, khung `ui-k-card-blue` + sọc chéo, mỗi món một ô `ui-k2-offer-tile` có hình + bóng đổ + số (`BuildK2TileRow`, bỏ dòng liệt kê chữ), Piggy dùng thanh `ui-k2-piggy-track`/`fill` + vạch `Min 1,500`, đồng hồ hạn thật `offerModalTimerTxt`, nút mua xanh lá lớn VND-safe.
+       - **`ShowSettings` + `ToggleRowLayout` + `ConfirmRestart`:** chuyển trọn bộ sang khung K1/K2 (`ui-k-card-blue`, `ui-k-header-blue`/`red`, `BuildK0Well`, hàng công tắc `ui-k2-offer-tile`, nút xanh `Done`, nút xanh dương `Restore Purchases`, nút xám `Privacy Policy`/`Support`, link `Reset Progress`).
+       - **`ShowShop` + `BuildIapBundleRow` + `ShopCoinButton` + `ShopLockButton`:**
+         - Nền `ui-k2-shop-bg` (`#1A55BF→#081D52`) + sọc chéo 45° toàn màn; thanh cố định trên cùng (không chặn kéo): ví xu K1 góc trái + chữ `"Shop"` góc phải (`K2/spec.md`).
+         - Khối mở đầu Hero (`shopHero`): trời xuyên tâm `ui-k2-shop-hero-bg` + tia sáng 30 % cắt trong `RectMask2D` + `offer-master-hero` + `ic-coins-pack-5/6` có bóng đổ + bảng đỏ viền vàng `"Special Offers"` (`ui-k2-shop-pill-red`).
+         - Khe giữa các thẻ: `Mathf.Max(14f, 16f * k)` (`≥ 14–18 pt`, UX 31/12 18:4x #3).
+         - Đủ mọi mục theo `K2/spec.md` & thứ tự `shop.png`: Starter/Builder/Master (`ui-k2-offer-frame` + ô món + dải cam `ui-k2-shop-bar-orange` cho Starter / xanh cho Builder/Master + sọc chéo + `starterTimerTxt`), Piggy Bank (`ui-k2-shop-one-pink` + thanh tiến độ `piggy/5,000` + vạch `Min 1,500` + trạng thái), Remove Ads (`ui-k2-shop-one-blue` + `"Forever"` vàng), Daily Gift (`ui-k2-shop-one-orange`), Bundles (`iap_bundle_small`, `iap_bundle_mega`, `bundleDeal`), Boosters (`bst_wreck/net/sky`, nút trả xu **XANH LÁ + xu** đúng UX #1), Coin Packs (lưới 2 cột `ui-k2-offer-frame` + thẻ `Best Value` ngang `ui-k2-shop-one-orange`), `Restore Purchases` (`shopFooter` + `footNote` giữ đúng guard `Store.CanRestore`), thanh tab chung K1 `TabBar(shop, 0)`.
+         - Bảo toàn tên nút `"locked"` và đúng 1 `Button` trên `iap_bundle_small`, `iap_bundle_mega`, `bst_wreck`, `bst_net`, `bst_sky` cho `iap.cs`.
+- **Kiểm offline `wt-gemini`:** `4/4` file C# cân ngoặc `{}=0 ()=0 []=0`, `0` sprite thiếu, `m6gate.py` `0` chặn, `100 %` file nằm trong vùng art/nhìn Gemini.
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi `MERGED>0`):**
+  1. Trong **10 phút đầu**: `refresh_unity`, kiểm **11 `.meta` mới sinh** (`ui-k2-shop-*`, `ui-k2-piggy-*`, `ui-k2-btn-grey`: `PPU=200`, 9-slice, `ASTC_4x4`), kiểm compile `0/0` (0 warning), **commit ngay hết `.meta`**.
+  2. Kiểm Unity Play Mode **`U-281`** ở cả `1080×1920` & `1320×2868` (gồm cả giá VND dài `1.234.000 ₫`):
+     - **Shop:** đầu trang (Hero + Special Offers + Starter Pack cam + Piggy Bank hồng + Remove Ads xanh + Daily Gift), cuộn giữa (Bundles + Booster Bundle + Boosters nút xanh lá/xu + thiếu xu), cuộn đáy (Coin Packs 2 cột + Best Value + Restore Purchases), so đặt cạnh `DG-2/K2/shop.png`, đo cỡ `≤ 5 %` & màu `ΔE ≤ 6` so với `mk2.py`.
+     - **Popups:** Starter Pack (và Builder/Master/Piggy modal), Get More (đủ xu / thiếu xu / có RV xanh dương ▶ / đã dùng RV), CoinShortage (`shortagePack` + Daily Gift), Settings + ConfirmRestart.
+     - Chạy **`iap.cs` (`OK 372, save same: True`)**, **`u261.cs` (`OK 32`)**, `m6gate.py` (`0`), Console `0/0`, thoát Play Mode sạch, nộp kèm ảnh + bảng số đo + handoff.
+  3. Lượt kế tiếp sau `U-281`: **`U-282`** (K2 lúc chơi + UX 21:4x chip nhà xanh) → `U-272(1)` → `U-269` → `U-259`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-31 23:5x (`MERGED=2` · hoàn tất import `15` `.meta`, kiểm chứng Unity Play Mode & chốt **`2/3` mã U: `U-287` (K2 màu + đổ bóng Thắng/Quà ngày/Rương/Mở món/AREA COMPLETE + UX 21:4x a/b/c) & `U-286g` (thanh `unlockProg` thẻ thắng)**, `100 %` vùng art/nhìn, `0` đổi gameplay/JSON/vật lý/giá/mức thưởng/luồng):
 - **Commit 1 (`c5a1d150`):** ForceUpdate re-import qua `CityBlastAssetPipeline` & commit `15` `.meta` `ui-k2-*.png.meta` (`PPU=200`, 9-slice, `ASTC_4x4`/`ASTC_6x6`); Compile `0/0`.
 - **Commit 2 (`Overlays.cs` polish + report/handoff/QUEUE/DAILY + `26` PNG ≤ 1 MB `unity/mac-shots/u287/`):**
