@@ -4084,3 +4084,4 @@
   5. Lời giải `bench/play.cs` 10 lượt: ≥ 9/10 WIN TB ≥ 90.
   6. Mù bên dựng 3 lượt (moi/thuong/gioi) bằng `Game.Tap`, hoặc `BotBench.StartBlind("48", 4, "u236-48h")` như U-260 (12 lượt): đích 3–5/10. Bot ≥ 9/12 → KHÔNG nâng `ptnt`/`pierTnt` trên 5.8 (6.5 → hp 1500 > ×6 1435: một chồng không bao giờ gãy, phải hai chồng = luật mới ẩn); ghi số, đề xuất Lead (vd. B `reach 1.1 → 1.0`). Bot ≤ 2/12 → `VARIANT=L48h5`. Không bớt bom.
   7. Phiếu U48 §12 thêm số Unity, QUEUE U-236, `runs.csv`, ảnh `mac-shots/u236-48h/`, handoff cho Gemini kiểm lại đúng các bài thắng của `test-20270101-0530`.
+- Máy ảo (PREP 313): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
