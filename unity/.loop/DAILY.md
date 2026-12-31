@@ -1667,3 +1667,10 @@
 2026-12-31 18:34 | gemini | U-279 | done | unity: [U-279] art: hoàn thiện K1 lượt 1 (thẻ thua, chuỗi thắng, trước màn
 2026-12-31 18:45 | claude | U-279 | test PASS | e7ac5b11: compile/Console sạch, iap OK 372, đi qua thẻ thua/chuỗi/trước màn ở 1080 + 1320, ảnh mac-shots/e7ac5b11 · Unity: không Play, Console 0 lỗi · MCP cuối lượt: ok (CityBlastU duy nhất)
 2026-12-31 18:43 | claude | cg-good-20261231-183506-6750-5489 | pass | chấm PASS (unity/.loop/reports/test-20261231-1835.md)
+2026-12-31 18:45 | claude | | idle | MERGED=2 (PREP 292) chỉ notes-claude.md, 0 đổi game, không có gì compile; U-264/U-236 vẫn chờ Khai chọn độ khó L45 (NEEDS_REVIEW 18:0x chưa trả lời); việc ready khác của claude bị chặn (PREP 292), không có DG claude · Unity: không Play, Console 0 lỗi · MCP cuối lượt: ok (CityBlastU duy nhất)
+2026-12-31 18:45 | claude | - | idle | không có commit code
+
+- 2026-12-31 19:08 gemini build U-280: K1 lượt 2 (Cleared!, Daily Gift toàn màn, Level Chest, UnlockCard, NewCard L15 card-keep-school, AREA COMPLETE); 14 màu ΔE≤4.06, cỡ lệch ≤4.8%; iap OK 372, u261 OK 32, m6gate 0, Console 0; 23 PNG mac-shots/u280/.
+2026-12-31 19:09 | gemini | U-280 | done | unity: [U-280] art: hoàn thiện K1 lượt 2 (thắng, quà ngày toàn màn, rương, m
+- 2026-12-31 19:25 claude test 294bcdf9 (U-280) PASS: compile/Console sạch, iap OK 372 save same, đi qua 9 màn K1 × 1080/1320 + bấm Claim/Next/Skip/Got It/Area; 20 JPG mac-shots/294bcdf9/; MCP cuối lượt ok.
+2026-12-31 19:18 | claude | cg-good-20261231-190941-6750-20923 | pass | chấm PASS (unity/.loop/reports/test-20261231-1909.md)

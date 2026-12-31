@@ -1766,6 +1766,165 @@ namespace CityBlast.EditorTools
             t.SetPixels(px); t.Apply(); return t;
         }
 
+        // U-280 K1 Daily Gift full-screen vertical gradient (#1450B8 -> #081D52, mk1.py line 69)
+        static Texture2D MakeK1VerticalGrad(int w, int h, Color topCol, Color botCol)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / Mathf.Max(1, h - 1);
+                Color col = Color.Lerp(botCol, topCol, ny);
+                for (int x = 0; x < w; x++) px[y * w + x] = col;
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-280 K1 Daily Gift tile (122x162 @ 2x = 244x324, r=48, 12px border + 6px #6B3605 outer stroke, mk1.py line 65-68)
+        static Texture2D MakeK1GiftTile(int w, int h, Color topCol, Color botCol, Color borderCol)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float bx = w * 0.5f - 2f, by = h * 0.5f - 2f;
+            float r = 52f, outerStroke = 6f, innerBorder = 12f;
+            Color outerCol = Hex("#6B3605");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = Mathf.Clamp01((float)y / Mathf.Max(1, h - 1));
+                for (int x = 0; x < w; x++)
+                {
+                    float d = SdRoundedBox(x - cx, y - cy, bx, by, r);
+                    float a = SmoothAlpha(d);
+                    if (a <= 0.001f) { px[y * w + x] = Color.clear; continue; }
+                    float dRim = d + outerStroke;
+                    float dFill = dRim + innerBorder;
+                    Color c = Color.Lerp(botCol, topCol, ny);
+                    c = Color.Lerp(c, borderCol, Mathf.Clamp01(0.5f + dFill * 0.9f));
+                    c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                    c.a = a;
+                    px[y * w + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-280 K1 Daily Gift "today" soft golden outer halo (rgba(255,200,60,0.85), mk1.py line 66)
+        static Texture2D MakeK1GiftGlow(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float bx = w * 0.36f, by = h * 0.37f, r = 34f, spread = w * 0.14f;
+            Color glowC = new Color(1f, 200f / 255f, 60f / 255f, 1f);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float d = SdRoundedBox(x - cx, y - cy, bx, by, r);
+                    float u = 1f - Mathf.Clamp01(Mathf.Max(0f, d) / spread);
+                    float a = u * u * (3f - 2f * u) * 0.85f;
+                    px[y * w + x] = a > 0.002f ? new Color(glowC.r, glowC.g, glowC.b, a) : Color.clear;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-280 K1 Daily Gift green checkmark badge (#36B012 + 3px@2x white border + crisp white check, mk1.py line 67)
+        static Texture2D MakeK1CheckCircle(int sz)
+        {
+            var t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            var px = new Color[sz * sz];
+            float cx = (sz - 1) * 0.5f, cy = (sz - 1) * 0.5f + 1.5f;
+            float rOut = 40f, ringPx = 6f;
+            Color fillCol = Hex("#36B012");
+            for (int y = 0; y < sz; y++)
+                for (int x = 0; x < sz; x++)
+                {
+                    float dx = x - cx, dy = y - cy;
+                    Color outC = Color.clear;
+                    float ds = Mathf.Sqrt(dx * dx + (dy + 4f) * (dy + 4f)) - rOut;
+                    float ash = Mathf.Clamp01(0.5f - ds * 0.45f);
+                    if (ash > 0.001f) outC = new Color(0f, 0f, 0f, 0.28f * ash);
+
+                    float d = Mathf.Sqrt(dx * dx + dy * dy) - rOut;
+                    float a = SmoothAlpha(d);
+                    if (a > 0.001f)
+                    {
+                        Color c = fillCol;
+                        float s1 = SdSegment(dx, dy, -14f, 0f, -3f, -11f) - 5.2f;
+                        float s2 = SdSegment(dx, dy, -3f, -11f, 16f, 12f) - 5.2f;
+                        float chk = SmoothAlpha(Mathf.Min(s1, s2));
+                        if (chk > 0.001f) c = Color.Lerp(c, Color.white, chk);
+                        c = Color.Lerp(c, Color.white, Mathf.Clamp01(0.5f + (d + ringPx) * 0.9f));
+                        c.a = a;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * sz + x] = outC;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-280 K1 Win golden radial halo behind coins (radial-gradient(circle, rgba(255,176,40,0.55), transparent 60%), mk1.py line 43)
+        static Texture2D MakeK1WinGlow(int sz)
+        {
+            var t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            var px = new Color[sz * sz];
+            float c = (sz - 1) * 0.5f, maxR = sz * 0.5f;
+            Color glowC = new Color(1f, 176f / 255f, 40f / 255f, 1f);
+            for (int y = 0; y < sz; y++)
+                for (int x = 0; x < sz; x++)
+                {
+                    float dx = x - c, dy = y - c;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy) / maxR;
+                    float a = Mathf.Clamp01(1f - r / 0.62f);
+                    a = a * a * (3f - 2f * a) * 0.55f;
+                    px[y * sz + x] = a > 0.002f ? new Color(glowC.r, glowC.g, glowC.b, a) : Color.clear;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-280 K1 Win radial firework burst matching mk1.py fw() (46 crisp round-capped rays with gentle gravity droop)
+        static Texture2D MakeK1FireworkBurst(int sz, int seed, Color[] pal)
+        {
+            var t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            var px = new Color[sz * sz];
+            float c = (sz - 1) * 0.5f, maxR = sz * 0.46f;
+            var rng = new System.Random(seed);
+            const int rays = 46;
+            float[] ax = new float[rays], ay = new float[rays], bx = new float[rays], by = new float[rays], rw = new float[rays], ra = new float[rays];
+            Color[] rc = new Color[rays];
+            for (int i = 0; i < rays; i++)
+            {
+                float ang = (float)(rng.NextDouble() * Mathf.PI * 2.0);
+                float q = maxR * (0.55f + (float)rng.NextDouble() * 0.45f);
+                float p = q * (0.25f + (float)rng.NextDouble() * 0.25f);
+                ax[i] = Mathf.Cos(ang) * p;
+                ay[i] = Mathf.Sin(ang) * p;
+                bx[i] = Mathf.Cos(ang) * q;
+                by[i] = Mathf.Sin(ang) * q - maxR * 0.06f; // slight gravity droop downward in Unity +Y up
+                rw[i] = (1.6f + (float)rng.NextDouble() * 2.2f) * (sz / 260f);
+                ra[i] = 0.58f + (float)rng.NextDouble() * 0.42f;
+                rc[i] = pal[rng.Next(pal.Length)];
+            }
+            for (int y = 0; y < sz; y++)
+            {
+                float dy = y - c;
+                for (int x = 0; x < sz; x++)
+                {
+                    float dx = x - c;
+                    Color acc = Color.clear;
+                    for (int i = 0; i < rays; i++)
+                    {
+                        float d = SdSegment(dx, dy, ax[i], ay[i], bx[i], by[i]) - rw[i] * 0.5f;
+                        if (d > 1.5f) continue;
+                        float a = SmoothAlpha(d) * ra[i];
+                        if (a > 0.002f) acc = BlendOver(acc, new Color(rc[i].r, rc[i].g, rc[i].b, a));
+                    }
+                    px[y * sz + x] = acc;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
         [MenuItem("CityBlast/Generate U-274 K0 Card Kit Sprites")]
         public static void GenerateK0CardKit()
         {
@@ -1837,8 +1996,19 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-k-bonus-boss.png", MakeK1BonusTag(212, 228, Hex("#8C161B")));
             Save(UiDir, "ui-k-dim-bot.png", MakeK1DimBottom(8, 128));
 
+            // U-280 K1 Win & Daily Gift sprites (9 PNGs)
+            Save(UiDir, "ui-k-gift-bg.png", MakeK1VerticalGrad(16, 256, Hex("#1450B8"), Hex("#081D52")));
+            Save(UiDir, "ui-k-gift-tile-done.png", MakeK1GiftTile(244, 324, Hex("#5D79B8"), Hex("#3F5C9E"), Hex("#0A2358")));
+            Save(UiDir, "ui-k-gift-tile-now.png", MakeK1GiftTile(244, 324, Hex("#FFFDF6"), Hex("#FFE9B8"), Hex("#FDB82C")));
+            Save(UiDir, "ui-k-gift-tile-next.png", MakeK1GiftTile(244, 324, Hex("#FFF6E2"), Hex("#ECD3A6"), Hex("#0A2358")));
+            Save(UiDir, "ui-k-gift-glow.png", MakeK1GiftGlow(256, 256));
+            Save(UiDir, "ui-k-check-circle.png", MakeK1CheckCircle(96));
+            Save(UiDir, "ui-k-win-glow.png", MakeK1WinGlow(256));
+            Save(UiDir, "ui-k-fw-gold.png", MakeK1FireworkBurst(320, 41, new[] { Hex("#FFF3B0"), Hex("#FFD23C"), Hex("#FF9A2A") }));
+            Save(UiDir, "ui-k-fw-ice.png", MakeK1FireworkBurst(320, 42, new[] { Hex("#CFEFFF"), Hex("#59C2FF"), Color.white }));
+
             AssetDatabase.Refresh();
-            Debug.Log("[V3ChromeGenerator] Generated U-279 K1 Card Kit sprites (31 PNGs) in Assets/Resources/UI/.");
+            Debug.Log("[V3ChromeGenerator] Generated U-279/U-280 K1 Card Kit sprites (40 PNGs) in Assets/Resources/UI/.");
         }
 
         static Texture2D FloodFillCrop(Texture2D src, int x0, int y0, int w, int h, int maxOut, bool keepAspect)
