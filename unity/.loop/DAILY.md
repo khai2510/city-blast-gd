@@ -1607,3 +1607,4 @@
 2026-12-31 09:34 | claude | U-270 | done | unity: [U-270] handoff: L35 keep+brick kiểm xong (mù 6 lượt 2/6, OOPS 1/6), Gemini c
 2026-12-31 10:49 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261231-0942.md), trả về cg-pre-20261231-091930-42210-32268
 2026-12-31 10:57 | claude | U-273+U-263 | built | MERGED=4: compile 0 lỗi; u261 OK 32, u263 OK 10, iap OK 372, m6gate 0; L5 thua 72 %: không rescueFree, có ▶ + Play On 900; L12 thẻ +3 TNT Claim → TNT 24→27 kho 1; L14 bảng 4 ô, chọn → TNT 23 kho 0, hết → toast; L8 ô khoá Lv.12; save trả lại; không Play · MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-31 10:57 | claude | U-263 | done | unity: [U-273][U-263] handoff: kiểm xong (bench u261/u263/iap OK, thẻ thua L5, thẻ +
