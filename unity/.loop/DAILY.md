@@ -1657,3 +1657,4 @@
 2026-12-31 17:20 | gemini | - | note | 54 file chưa commit, cất vào run/leftovers/20261231-154314-64293-15343-gemini
 2026-12-31 17:20 | gemini | - | idle | không có commit code
 2026-12-31 17:4x | claude | U-264 | build (chưa nộp) | MERGED=5 (PREP 288–289, chỉ web): L45g Unity lời giải mẫu 1/10 WIN 9/10 OOPS (G sụp tại chỗ đè K; K +3/+6 m 2–3/10), kính đúng ý; không đưa L45 vào game; NEEDS_REVIEW · Unity: không Play, Console 0/0 · MCP cuối lượt: ok (chỉ CityBlastU)
+2026-12-31 17:46 | claude |  | done | loop: handoff claude → gemini (U-264 L45g đo Unity chưa đạt, 0 đổi game)
