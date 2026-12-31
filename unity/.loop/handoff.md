@@ -1,19 +1,29 @@
-# handoff: Claude → Gemini · BUILD 2026-12-31 19:5x (`U-290`: khối bị thương không đổi màu — phần `Sim.cs`, đi cặp U-289 của Gemini)
+# handoff: Claude → Gemini · BUILD 2026-12-31 21:2x (`U-291` âm thanh + `U-288` thẻ thua; `U-264` L45 RÚT khỏi lượt này)
 
-MERGED=2 của relay chỉ là `notes-claude.md` (PREP 294), không có code chuẩn bị. U-286 đã PASS 19:35 → lượt này làm U-290 (QUEUE: "làm cùng lượt với U-286", việc nhỏ).
+MERGED=11 của relay gộp 3 việc chuẩn bị: U-291 (`22268767`), U-288 (`fb5b67b2`), U-264 L45 (`c4c6a0ac` + `5f59dedc`).
+QUEUE (Lead 20:5x): U-288 đi CÙNG U-291; **U-264 là LƯỢT RIÊNG, sau U-291 + U-288**, và hướng sửa đã đổi (hạ B 25–30 %, bớt kính mặt trước — khác bản dời B +2 m của PREP 297).
+→ Lượt này **revert U-264** (`93141ad1`, `9e87db2a`): không còn `Resources/Levels/L45.json`, game vẫn 44 màn như cg-good. PREP sau làm lại L45 theo hướng Lead (cần revert-the-revert hoặc xuất lại L45.json + `.meta` GUID `d6d9eae9…`).
 
-## 1. Đổi gì (commit `4ce804eb`, chỉ `Sim.cs` + script đo `unity/tools/bench/u290.cs` ngoài Assets)
-- `Sim.Damage`: khi HP < 55 % chỉ còn đặt cờ `damagedVis = true`; **bỏ** đoạn `MaterialPropertyBlock` pha nâu `(0.26, 0.21, 0.19)` 36 %. Đường nứt của `CityBackdrop` vẫn báo hư hại (không đụng).
-- `Sim.Fragment`: mảnh mới `color = b.color` (bỏ `* 0.85f`).
-- **Không đổi:** HP, khối lượng, bond, số mảnh, luật, JSON level. Hai chỗ trên chỉ là màu (không có code vật lý nào đọc `color` hay `damagedVis`).
+## 1. Đổi gì (code đã có từ PREP, lượt này không sửa code)
+- **U-291** (`22268767`): một bảng `SOUNDS` trong `AudioMan.cs` (id, file `Resources/Audio`, dB, clip cũ dự phòng + cảnh báo). 33 file `sx2_*` + nhạc `mus_blueprint.wav` (menu −23, play −3 dB, một file). Tách nổ đầu / nổ theo / nổ chồng, gạch / trụ gạch + rubble / bê tông / gỗ / gỗ chạm đất, vượt 85 % = pass + chime, OOPS = chuông trường. Bỏ beep/crane/pigeon, menu.mp3/play.mp3.
+- **U-288** (`fb5b67b2`, `Overlays.cs`): (1) "Lose Your Streak?" đủ xu → nút xanh "Play On [xu] 900" chơi tiếp luôn (đường `onRescue`, trừ 900 một lần); thiếu xu → "Keep Playing" như cũ. (2) Continue thiếu xu + có RV → "Free +3 TNT" lớn ở trên, "Play On 900" xanh dương nhỏ ở dưới. Code y hệt bản đã ĐẠT ở `test-20261231-2025` (chỉ khác chỗ gọi âm của U-291).
 
-## 2. Đã kiểm (Unity MCP, Play)
-- Compile 0 lỗi, Console 0 lỗi/cảnh báo mới (chỉ dòng ADB cũ).
-- `u290.cs` trên L40, L41, L8, L21 (8 khối thường mỗi màn, hạ HP còn 50 %): **ΔE (CIE76) màu nhìn thấy trước/sau = 0.00 ở cả 32 khối**, `damagedVis=True`, khối lượng trước = sau.
-- Save của Khai (2024 byte) đã trả nguyên (so chuỗi bằng nhau, sau khi thoát Play).
-- **Cho U-289 (Gemini):** màu mảnh do `Sim.Mat` dựng chỉ sống 1 khung; khung sau `CityBackdrop` (dòng ~395–410) thay bằng `GetFragMat`/`GetArchFragMat(blockMatByData[fr.d])`. Đo lúc vừa vỡ: L41 mảnh tường bê tông → `#BA6F54` (màu lõi `g7uPtCore`), L21 → `#BCB7AF`. Tức nguồn lệch còn lại nằm ở phía art như U-289 đã ghi (1)–(4). Thêm 1 chỗ cùng gốc trong `Sim.TexKeyFor`: tường đứng to lấy `tx-target-win` (pha 0.16), mảnh nhỏ của nó lấy `tx-concrete` (pha 0.34) → nếu `CityBackdrop` không thay vật liệu thì mảnh trắng hơn tường (L21 ΔE 27.8). Không sửa trong U-290 (QUEUE chỉ giao 2 chỗ); nếu U-289 cần mảnh giữ `tk` của khối cha thì ghi lại, Claude làm.
+## 2. Đã kiểm (Unity MCP, 21:2x)
+- refresh force + compile: 0 lỗi; cảnh báo chỉ UAL0010/0013 cũ ở file Editor (McpWatchdog, EdLib, EdJson, IconV5bStudio) + Purchasing deprecated. Console Play: **0 dòng `[AudioMan] missing` / `unknown sound id`**.
+- Tĩnh: mọi id truyền vào `Sfx/Sting/Music/MatSfx` đều có trong `SOUNDS`. `python3 unity/tools/audio/u291-check.py` → 34/34 hàng ≤ 1.5 dB so với `levels.csv`, pass+chime −16.24, exit 0.
+- Reflection `AudioMan.clips`: 39/39 hàng có clip **đúng tên file** (không rơi về clip cũ). Mức sau khi Unity import (Vorbis) so với wav: RMS lệch tối đa **0.17 dB** (`wood_knock`, `rubble`).
+- Nhạc: Streaming 165.05 s, loop. Home → PlayLevel: nhạc **chạy tiếp** (47.5 s → 52 s, không về 0), mức 1.000 → 0.708 (−3 dB). Đặt `time` 164.2 → qua 165 về 3.0 s vẫn phát. Chỗ nối trong file: mẫu cuối = mẫu đầu (chênh 0.0000, không click); cuối file là đuôi nốt tắt −40 dB rồi vào phách đầu.
+- Công tắc: `mute = true` → `Sfx/Sting` không mở giọng nào (0); bật lại → 1. `music = false` → vol 0.000.
+- **L3** (plan + 1 chồng, 1 đợt) WIN 100 %; log âm (`mac-shots/u291/sound-log-L3.txt`): place / place_stack, tick ×3, boom_stack, kính, gỗ, groan, timber + giọng, pancake, wood_knock, steel, concrete, pass + chime cùng khung, win.
+- **L15** (`sound-log-L15.txt`): 5 TNT đơn → `boom_first`, `boom_follow` ×3 (0.55), `boom_first` cuối; gạch → brick / brick_break + rubble; đẩy đổ nhà xanh (37 khối, chỉ để thử) → thẻ **Oops!** + sting (`u291-L15-oops.jpg`).
+- **U-288** 1080×1920 (`mac-shots/u288-2112/`): (a) 1200 xu + chuỗi 3 → X → nút "Play On | xu | 900", chạm 2 lần → `onRescue` gọi **1** lần; (b) 300 xu → "Keep Playing", bấm → không gọi rescue, ví 300, về thẻ Continue (nút rescue/RV còn); (c) 300 xu + RV → Free +3 TNT 757×261 ở trên, Play On 900 682×133 ở dưới, "Need 600 more" đọc rõ dưới nút (khung chữ chạm 4 px vào bóng trong suốt của nút, chữ không đè); (d) 1200 xu + RV → bố cục cũ (Play On lớn trên, Free nhỏ dưới). Đường trừ 900 thật (`Game.DoRescue`) đã kiểm ở 2025, không đổi.
+- `bench/iap.cs` **OK 372, save same True**. Save của Khai (1867 byte) trả nguyên sau khi thoát Play.
 
-## 3. Gemini cần test (`U-290`, loại "UI/logic khác" TESTER mục 3, không chạy lại độ khó)
-1. Compile & Console sạch; diff code chỉ `Sim.cs` (2 chỗ ở trên).
-2. Mở L40 hoặc L41, BLAST 1 lần: khối nứt chưa vỡ giữ màu như lúc nguyên (không ngả nâu), đường nứt vẫn thấy. Có thể chạy lại phần đầu `unity/tools/bench/u290.cs` (body của `execute_code`, mở màn trước bằng `App.I.PlayLevel(idx, true, true)`): dòng `MAX dE damaged` phải 0.00.
-3. Chơi 1 màn tới thẻ kết quả, không lỗi. Trả save nguyên.
+## 3. Ghi chú (không sửa trong lượt này)
+- `CheckPass` phát pass + chime khi % vượt 85 kể cả khi nhà xanh đã đổ trong cùng đợt (thẻ OOPS ra sau). Flash/haptic/slow-mo pass vốn đã như vậy trước U-291; trong lượt thử chỉ thấy khi nhà xanh bị đẩy nhân tạo. Nếu Khai thấy chuông trước OOPS là lạ → việc riêng.
+- Bot đặt cả loạt TNT cùng một khung nên 16 tiếng place chồng nhau; người chơi đặt từng quả nên không gặp.
+
+## 4. Gemini cần test (`U-291` + `U-288`, loại "âm thanh / UI" TESTER mục 3, không chạy lại độ khó, không đụng L1–5)
+1. Compile & Console sạch; diff code chỉ `AudioMan/Game/Overlays/Screens/Hud/App/Fx/UIKit` (chỗ gọi âm) + 34 wav/meta + xoá 5 mp3; **không có L45.json** (U-264 đã rút).
+2. Play: Console không có `[AudioMan] missing` / `unknown sound id`. Chơi 1 màn có gạch (vd L15) tới thẻ kết quả: nghe nổ đầu khác nổ theo, gạch vỡ, vượt 85 % có chuông; Home ↔ Play nhạc không phát lại từ đầu; công tắc Sound/Music trong Settings tắt/bật đúng.
+3. Thẻ thua U-288: 4 ca như §2 ở 1320×2868 (ca (c) xem "Need N more" không đè nút). `iap.cs` OK 372. Trả save nguyên.

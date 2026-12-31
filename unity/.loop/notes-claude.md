@@ -3865,6 +3865,11 @@
 - Việc ready khác (U-99b/c, U-184, U-188, U-197, U-211, U-217/218): như PREP 295 → không làm.
 - Máy ảo (PREP 297): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
 
+## 2026-12-31 21:2x BUILD (MERGED=11): U-291 + U-288 nộp chấm; U-264 L45 rút (revert)
+- Relay gộp cả U-264 (`c4c6a0ac`, `5f59dedc`) dù QUEUE (Lead 20:5x) bắt L45 đi lượt riêng sau U-291 + U-288 và đổi hướng sửa (hạ B 25–30 %, bớt kính mặt trước) → revert `93141ad1` + `9e87db2a` trên ws-unity. Khi tag tốt có 2 revert này vào wt, PREP làm lại L45 từ `c4c6a0ac` (revert-the-revert `9e87db2a` rồi sửa B/kính; KHÔNG lấy lại `5f59dedc`).
+- U-291 kiểm: SOUNDS 39/39 đúng file, 0 cảnh báo missing, mức sau import ≤ 0.17 dB, nhạc lặp/Home→Play/công tắc đúng, L3 WIN + L15 OOPS log âm (`mac-shots/u291/`). U-288: 4 ca 1080 (`mac-shots/u288-2112/`), `iap.cs` OK 372.
+- Ghi nhận: pass + chime có thể vang trước thẻ OOPS khi nhà xanh đổ cùng đợt (hành vi pass cũ, chỉ thêm âm) — chưa có mã U.
+
 ## 2026-12-31 PREP (298): U-264 L45r làm lại theo hướng Lead 20:5x (`f59d0393`) — LƯỢT RIÊNG, sau khi U-291 + U-288 có phán quyết
 - STATE (ws-unity): `commit_awaiting_verdict: e5fb1a5b` (U-291 + U-288) → không gộp ws-unity; tag tốt `cg-good-20261231-195000-6750-20912` đã nằm trong wt → không gộp gì.
 - ws-unity đã revert `c4c6a0ac` + `5f59dedc` (`9e87db2a`, `93141ad1`): không còn L45.json, `levels.js` hết U45n, slot 45 = U45g. Để relay gộp **không xung đột** (sửa L45.json trong wt = modify/delete; sửa đuôi U45n = đè lên hunk revert), PREP này **chỉ thêm một khối tự đứng `U45r` + `VARIANTS.L45r`** ngay sau dòng `VARIANTS.L45gc` (cách hunk revert 2 dòng). `git merge-tree ws-unity HEAD` sạch; `node --check` bản gộp OK; bản gộp: slot 45 vẫn `U45g`, chưa có L45.json → lượt build làm 2 việc dưới.

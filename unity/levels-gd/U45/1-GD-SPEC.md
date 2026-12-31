@@ -78,16 +78,3 @@ Khối lượng ước (chưa đo): G ≈ 62 %, A ≈ 24 %, B ≈ 14 %. G + A đ
 | 6 | khung Plan Phone 1080×1920 | G 64 m + A + B + K trọn trong x 0.05–0.95, y 0.10–0.90 (U-89: CameraRig tính keep) |
 | 7 | `m6gate` / perf | exit 0; ≤ 450 khối; `m6phys 45:S` OK(tipped) 6/6 |
 Lệch dải: dễ quá (mù ≥ 6/10) → `pierTnt 3 → 4` (cặp = 8) hoặc khe G–K 3 → 2.5 (bẫy chắc hơn), **không bớt bom**; khó quá (mù ≤ 2/10, toàn OOPS) → dời K `x +1`. Có Net (booster từ L19, vòm bảo vệ trọn nhà): cặp bẫy x+ + Net có thể thắng — đường mua, cho phép; ghi số. Console 0 lỗi; ảnh `mac-shots/`, dòng `runs.csv`.
-
-## Bản vào game (Khai 31/12 19:2x, PREP 295): L45 = **L45gc, bậc Thường (N), 20 TNT, không nhà xanh**
-- Thay phiếu trên: bỏ K (nhà xanh), bỏ dải Khó và mục tiêu mù 3–5/12; bài học còn là **phá kính trước, rồi hai trụ trước cùng lúc** (`ftip 'Glass first.'`). Hình học, kế hoạch, bond y hệt biến thể `L45gc` (levels.js PREP 290); `levels.js` `U45n` = U45gc + `tier 'N'`, `charges/tntStart 20`.
-- Web (`check.js 45`): 173 khối / 374 link, đứng yên 0 link mất (trôi 0.004), far 18.1 / farT 17.3 < pad 19; lời giải 1.4 → 82.9 → 83.0 (hụt 85 trên web vì kính còn đứng — đã biết, Unity build 18:0x mẫu C 10/10 WIN đợt 2 với 8 TNT).
-- `L45.json` xuất PREP 295 (164 KB): khác bản đo 18:0x đúng 4 trường `stock/tntStart 20`, `tier N`, `hard false`.
-- Kiểm còn lại (lượt build): đứng yên, khung Plan, lời giải mẫu 10/10, tester mù TESTER.md 10–3–1 (Thường: không đòi 3–5/12).
-
-## Sửa sau FAIL `test-20261231-2025` (PREP 297): dời B +2 m x, giữ 20 TNT
-- Tester mù dừng ở 7 lượt: 4 WIN / 3 LOSE (Thường cần ≥ 8/10). 2/3 lượt thua: G (0/107) và A (0/27) đã sập hết, chỉ còn toà góc B (36/36) nguyên khi hết 20 TNT → 82.0 / 83.7 %. Lượt thua còn lại: G đứng (kính chưa bóc hết, 8.5 %).
-- Gốc: thân G nằm ở x −10.5 … 4.5, B ở x −14.5 … −10.5, sát ngoài mép → G ngã +z hay sụp tại chỗ đều không chạm B.
-- Sửa (`levels.js` `U45nparts`): B x −12.5 → −10.5 (x −12.5 … −8.5: lọt 2 m dưới thân G, cách A 1 m; z giữ 5.5 … 9.5, ngoài nền kính G z+ 5.2). **TNT giữ 20** (Khai 19:2x) — sửa bằng bố cục, không thêm bom.
-- Web `check.js 45`: fails [], đứng yên 0 link mất (trôi 0.004), far 18.1 / farT 17.1 < pad 19, lời giải 1.6 → **86.2 %** (trước 83.0, hụt 85; giờ G quét luôn B, đợt mop-up B không cần). Export: 173 khối / 374 link y hệt, chỉ 37 khối của B đổi `p/spawn` x +2 và `plan` 4 điểm B. `occ45` unity-old thêm B che một phần G:3 (thông tin; trụ vốn nằm sau kính).
-- Lượt build: đo lại như lần trước, tester mù 10 lượt 3 vai (≥ 8/10). Nếu vẫn thua vì B còn đứng: B thêm +1 m x (−9.5, cách A 0 m — xem có dính A không); nếu thua vì hết bom ở đợt kính thì báo Lead (24 TNT là quyết định của Khai, không tự đổi).
