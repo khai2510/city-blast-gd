@@ -4085,3 +4085,9 @@
   6. Mù bên dựng 3 lượt (moi/thuong/gioi) bằng `Game.Tap`, hoặc `BotBench.StartBlind("48", 4, "u236-48h")` như U-260 (12 lượt): đích 3–5/10. Bot ≥ 9/12 → KHÔNG nâng `ptnt`/`pierTnt` trên 5.8 (6.5 → hp 1500 > ×6 1435: một chồng không bao giờ gãy, phải hai chồng = luật mới ẩn); ghi số, đề xuất Lead (vd. B `reach 1.1 → 1.0`). Bot ≤ 2/12 → `VARIANT=L48h5`. Không bớt bom.
   7. Phiếu U48 §12 thêm số Unity, QUEUE U-236, `runs.csv`, ảnh `mac-shots/u236-48h/`, handoff cho Gemini kiểm lại đúng các bài thắng của `test-20270101-0530`.
 - Máy ảo (PREP 313): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (314): chờ chấm L48h2, lượt build kế = L49, không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: 830153b5` (build L48h2 của Claude, Gemini chấm). `last_good_tag` mới `cg-good-20270101-060803-6750-8900` (U-296/U-237 art của Gemini, PASS `test-20270101-0608`) → gộp tag vào wt (sạch, `75e4a0bd`); KHÔNG gộp ws-unity.
+- L48h2 là lần sửa thứ 2 theo Lead 06:0x ("tối đa 2 lần sửa, vẫn lệch thì ghi số và sang L49"; build đã ghi NEEDS_REVIEW bot mù 8/12) → dù L48h2 PASS hay FAIL, lượt build kế của Claude = **L49 theo đúng 8 bước PREP 304**, trừ khi Lead ghi hướng khác cho L48 trong QUEUE.
+- Soát lại: `build.js /tmp/game.html … 49` từ `levels.js` hiện tại **trùng byte** `/tmp/u236-49/game-49.html`; xuất lại `/tmp/u236-49c/exp/L49.json` **trùng byte** `/tmp/u236-49/exp/L49.json` (273 khối, 596 bond, 26 TNT, plan 98.3). Không đổi `levels.js`, không đổi C#.
+- Máy ảo (PREP 314): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
