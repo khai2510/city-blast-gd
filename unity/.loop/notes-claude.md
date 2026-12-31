@@ -3896,3 +3896,4 @@
   - Nếu Plan + 2 s có `armed=wreck chipLive=[wreck] hint="Tap to Swing" hintOn=True` → kết luận "ảnh test chụp trước/che bởi chuyển cảnh", chép số + ảnh vào `mac-shots/u283/`, đóng việc (không sửa code).
   - Nếu `armed` hoặc `chipLive` trống ở Plan → lỗi thật: tìm chỗ xoá (đặt Debug.Log tạm ở setter / `Hud.Build` gọi lại sau PrePaid), sửa không đổi luật/số; chạy lại bench.
   - Lỗi tên field/type khi execute_code (bench viết không compile được ở PREP): sửa tên theo `Game.cs`/`Hud.cs`, không đổi logic.
+- Máy ảo (PREP 299): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
