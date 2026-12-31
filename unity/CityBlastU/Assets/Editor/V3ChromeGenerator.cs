@@ -1161,15 +1161,16 @@ namespace CityBlast.EditorTools
             return Mathf.Max(ax - bx, ay - by);
         }
 
-        static bool SkylineHit(int pxX, int pxY)
+        // U-285 (Khai 31/12 19:0x): 45-degree diagonal stripes (56x56 pt tile @ 2x = 112x112 px, 28 pt horizontal stripe, white 7.5%, seamless)
+        // Replaces building silhouette skyline across cards, offer bar, Level CTA, and TabBar.
+        static float DiagonalStripeAlpha(float pxX, float topDownY, float period = 112f)
         {
-            int tx = ((pxX % 240) + 240) % 240;
-            int ty = ((pxY % 180) + 180) % 180;
-            if (tx >= 8 && tx < 52 && ty < 92) return true;
-            if (tx >= 60 && tx < 112 && ty < 140) return true;
-            if (tx >= 120 && tx < 156 && ty < 72) return true;
-            if (tx >= 168 && tx < 224 && ty < 116) return true;
-            return false;
+            float half = period * 0.5f;
+            float p = ((pxX + topDownY) % period + period) % period;
+            float d = p >= half
+                ? Mathf.Min(p - half, period - p) * 0.70710678f
+                : -Mathf.Min(p, half - p) * 0.70710678f;
+            return Mathf.Clamp01(0.5f + d * 0.9f);
         }
 
         static Color BlendOver(Color dst, Color src)
@@ -1259,10 +1260,15 @@ namespace CityBlast.EditorTools
         {
             var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
             var px = new Color[w * h];
-            Color c = new Color(1f, 1f, 1f, 0.055f);
             for (int y = 0; y < h; y++)
+            {
+                float tdY = (h - 1) - y;
                 for (int x = 0; x < w; x++)
-                    px[y * w + x] = SkylineHit(x, y) ? c : Color.clear;
+                {
+                    float a = DiagonalStripeAlpha(x, tdY, w) * 0.075f;
+                    px[y * w + x] = a > 0.001f ? new Color(1f, 1f, 1f, a) : Color.clear;
+                }
+            }
             t.SetPixels(px); t.Apply(); return t;
         }
 
@@ -1598,7 +1604,7 @@ namespace CityBlast.EditorTools
             t.SetPixels(px); t.Apply(); return t;
         }
 
-        // K1 Offer Bottom Bar (.off .bar: #2460CC -> #103A90 + SKY skyline watermark)
+        // K1 Offer Bottom Bar (.off .bar: #2460CC -> #103A90 + U-285 45-deg diagonal stripes 7.5%)
         static Texture2D MakeK0OfferBar(int w, int h)
         {
             var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
@@ -1609,13 +1615,15 @@ namespace CityBlast.EditorTools
             for (int y = 0; y < h; y++)
             {
                 float ny = (float)y / (h - 1);
+                float tdY = (h - 1) - y;
                 for (int x = 0; x < w; x++)
                 {
                     float d = SdRoundedBoxAsym(x - cx, y - cy, bx, by, 0f, 44f);
                     float a = SmoothAlpha(d);
                     if (a <= 0.001f) { px[y * w + x] = Color.clear; continue; }
                     Color c = Color.Lerp(botC, topC, ny);
-                    if (SkylineHit(x, y)) c = Color.Lerp(c, Color.white, 0.055f);
+                    float sm = DiagonalStripeAlpha(x, tdY, 112f) * 0.075f;
+                    if (sm > 0.001f) c = Color.Lerp(c, Color.white, sm);
                     if (y >= h - 3) c = Color.Lerp(c, sep, 0.55f);
                     c.a = a;
                     px[y * w + x] = c;
@@ -1946,7 +1954,7 @@ namespace CityBlast.EditorTools
                 strokePx: 6f, rimPx: 16f, innerStrokePx: 6f, outerCol: Hex("#7A3D05"), innerStrokeCol: Hex("#42060A"),
                 fillTop: Hex("#B51F24"), fillBot: Hex("#630C12"), shadowOffY: -24f));
             Save(UiDir, "ui-k-card-mask.png", MakeK1CardMask(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, insetPx: 28f));
-            Save(UiDir, "ui-k-skyline-tile.png", MakeK1SkylineTile(240, 180));
+            Save(UiDir, "ui-k-skyline-tile.png", MakeK1SkylineTile(112, 112));
 
             // 2. K1 Gently Arched Header Plaques (Blue, Hard Purple, Red for OOPS & Boss)
             Save(UiDir, "ui-k-header-blue.png", MakeK1HeaderPlaque(848, 236, Hex("#2C6FE0"), Hex("#123F9C")));

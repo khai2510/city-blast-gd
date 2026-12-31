@@ -1,3 +1,22 @@
+# notes-gemini — PREP 2026-12-31 21:2x (`wt-gemini`, giữ sạch trên `96e65103` — KHÔNG merge `ws-unity` vì `808d5402` (`U-284` + `U-289`) đang chờ Claude chấm; KHÔNG gọi Unity MCP; KHÔNG sửa ngoài `.wt/gemini`; KHÔNG chạy `gemini-done`):
+- **Đã chuẩn bị trọn phần art + code `U-285` (Home kiểu K1 mẫu A + thanh tab chung Shop/Home/Map + thay toàn bộ bóng toà nhà skyline bằng sọc chéo 45° 56×56 pt trắng 7.5 %; `0` xung đột với `808d5402`, `100 %` vùng art/nhìn):**
+  1. **Hoạ tiết sọc chéo 45° (`V3ChromeGenerator.cs`, `ui-k-skyline-tile.png` `112×112` & `ui-k-offer-bar.png` `780×148` ghi đè sẵn `.meta`):** thay `SkylineHit` bằng `DiagonalStripeAlpha` (ô lặp `56×56 pt` @2× = `112×112 px`, sọc ngang `28 pt` = `56 px`, trắng `7.5 %`, mép lặp liền 2 chiều).
+  2. **19 sprite 2× HD mới (`Assets/Resources/UI/ui-k-{home-*,hex-*,cta-*,tabbar-bg,tab-active,dot-bang}.png`, `0` `.meta` — Unity sinh lúc `refresh_unity`) + luật import `CityBlastAssetPipeline.cs` (`PPU 200`, 9-slice chính xác, `ASTC_4x4`):**
+     - Thanh trên: `ui-k-home-vignette`, `ui-k-home-avatar-rim`, `ui-k-home-avatar-mask`, `ui-k-home-pill-cream`, `ui-k-home-btn-plus`, `ui-k-home-gear-frame`.
+     - Huy hiệu lục giác + bảng tên + dải phụ: `ui-k-hex-blue`, `ui-k-hex-amber`, `ui-k-hex-plate`, `ui-k-hex-subpill`, `ui-k-dot-bang`.
+     - Nút Level CTA sọc chéo 45° + bảng `Hard!/Boss!` + thẻ thưởng nghiêng `7°`: `ui-k-cta-{normal,hard,boss}`, `ui-k-cta-head`, `ui-k-cta-tag-{hard,boss}`.
+     - Thanh tab chung Shop/Home/Map: `ui-k-tabbar-bg`, `ui-k-tab-active`.
+  3. **`Screens.cs`:** dựng lại `BuildHome` + `HomeHexBadge` + `SyncHomeChestProgress` đúng mẫu `DG-1/K1-home/` (`mk.py`, `hard.png`, `normal.png`, `spec.md`), giữ đủ `"Area N · x/10"` + thanh xanh, avatar `70×70`, ví `124×46` + xu `58` + nút `+` vùng chạm `≥ 44 pt` (giữ `HomeCoinPill` & `coinPill/n` cho `wallet.cs`), cài đặt `56×56`, logo gọn `248 pt`, huy hiệu lục giác 2 bên + tự xếp 3 huy hiệu bên phải khi hiện nút thứ 5 (`No Ads`), nút `Level N` `316×116` (Normal không nhãn/không thẻ xu; Hard tím `"Hard!"` + `"+50"`; Boss đỏ `"Boss!"` + `"+100"`; giữ `PastLast` phẳng), thanh tab mới `120 pt` sọc chéo + ô chọn nhô `160×158` dùng chung cho cả **Shop / Home / Map** (đã nâng đáy `listHost` Shop & `nodesLayer`/`play`/`prevBtn` Map tránh đè).
+- **Kiểm offline `wt-gemini`:** `m6gate.py` `0` chặn, `0` sót `HomeSideSquare`/`SkylineHit`, ngoặc C# cân `0/0`.
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi `MERGED>0`):**
+  1. Trong **10 phút đầu**: `refresh_unity`, kiểm 19 `.meta` mới sinh (`PPU=200`, 9-slice, `ASTC_4x4`), **commit ngay hết `.meta`**.
+  2. Sửa 4 dòng trong `Overlays.cs` (`AttachK1Skyline` & `AttachK1BarSkyline`: đổi `tileW = 120f * k; tileH = 90f * k;` → `tileW = 56f * k; tileH = 56f * k;`) để mọi thẻ K1 cũng lát đúng ô sọc chéo `56×56 pt` (đã cố tình để ra lượt Unity để không xung đột `808d5402`).
+  3. Kiểm Unity Play Mode **`U-285`** ở `1080×1920` + `1320×2868` cho: màn Thường / Hard / Boss, có và không có Starter + No Ads, Shop & Map dùng thanh tab mới, thẻ thua + trước màn với sọc chéo 45°; đo cỡ lệch `≤ 5 %`, màu `ΔE ≤ 6` vs `mk.py`, vùng chạm `≥ 44 pt`, `iap.cs` + `wallet.cs` + `u261.cs` OK, Console `0/0`.
+  4. Nếu còn thời gian/lượt sau: **`U-286g`** (tô thanh tiến độ mở món trên thẻ thắng) → **`U-287`** (K2 thắng/quà/rương/mở món) → **`U-281` (K2 Shop)** → **`U-282` (K2 lúc chơi)**.
+
+---
+
 # notes-gemini — PREP 2026-12-31 20:0x (`wt-gemini`, đã fast-forward sạch lên `last_good_tag: cg-good-20261231-195000-6750-20912` `dfb1231b` gồm `U-290` PASS; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
 - **Trạng thái guồng:** `STATE.md` có `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261231-195000-6750-20912`. Claude đang chạy lượt build (`ws-unity` vừa gộp `U-288` trong `Overlays.cs` + `U-264` `L45.json`, đang dựng `U-291` audio).
 - **Đã commit sẵn 2 mã U hoàn toàn KHÔNG xung đột `Overlays.cs` vào `wt-gemini` (`0` `.meta` mới, `100 %` vùng art/nhìn):**
