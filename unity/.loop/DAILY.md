@@ -1720,3 +1720,5 @@
 2027-01-01 02:27 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20270101-014702-6750-26889-claude
 2027-01-01 02:27 | claude |  | done | loop: handoff L47 (U-236) cho Gemini, DAILY, notes
 2027-01-01 02:44 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0232.md), trả về cg-pre-20270101-014702-6750-26889
+2027-01-01 02:58 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20270101-024503-6750-25003-gemini
+2027-01-01 02:58 | gemini | U-294 | done | unity: [U-281] [U-294] art: fixed K2 Shop top header bar, polish, report, shots & handoff
