@@ -1634,12 +1634,26 @@ module.exports[45] = U45r;
 // ---- U-236 L47k (PREP 303, 01/01, trial; slot 47 stays U47 until the Lead picks): Lead 31/12 22:4x "at least one of L46-L48 has a blue
 //   building", and L46 (rest) / L47 / L48 (exports at /tmp/u236-4x) have none. L47 = the L26 pattern (a tower that must fall +x on a row,
 //   a blue building in its empty z+ yard): the z+ trap (a) turns from a near miss (~84 %) into an OOPS; plan / D row / stock unchanged.
+// FAIL test-20270101-0232 (L47k build 0a2b1668, blind 0/3, 3 OOPS): (b) x2 the x+ ground face is one glass shop front over a 5.0 m
+//   empty bay between the two x+ columns (z +-3.5, pw 2); a real tap on the glass near z 0 goes to the nearest column's half panel but
+//   sits 2.1 m off that column's box, so even x3 there (dmg 780 x (1 - 2.1/5.51)^1.1 = 459 < hp 640) leaves it standing: one x+
+//   column lost, no pair, T sinks in place and its mass pushes onto the school. (a) x1 at q3 the z+ ground face (school side) wore the
+//   same glass as the x+ face and was taken for "under the heavy top".
+//   PREP 307 fix (structure, same stock 26, same pierTnt 3, nothing hidden): T on 2 x 3 columns (gz 3, as L27's X: a middle column per
+//   x face at z 0, bays 1.5 m) -> any tap on the x+ glass is <= 0.75 m off a column box (x3 there: 780 x 0.851 = 664 >= 640); reach
+//   1.5 -> 2.1 (gap is now 3.5 m, the z spacing: 2.1 x 3.5 = 7.35 >= 7.0, so the two x+ corners still pair, as the two-corner plan did);
+//   glass shop front on x+ only (the z+ face is a plain concrete wall: the heavy side is the one glass face). The sample plan takes the
+//   two x+ corners ([0] z+, [2] z-; [1] is now the middle column). Build 01/01 numbers kept: shove 8 + shoveAll, school z 16, pad r 22.
+const U47kw1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 2], ['tnt', 'T:x+', 0, 2], ['tnt', 'T:x+', 0, 2]];
 const U47k = Object.assign({}, U47, {
   keepMax: 0.05,
-  keeps: [{ kind: 'keep6', x: -12.0, z: 11.0, floors: 3, cx: 3, cz: 2, name: 'the school', role: 'school', type: 'school', fixType: 'school' }],
+  base: { T: { preset: 'stiff-tip', reach: 2.1, shove: 8, shoveAll: 1, pierTnt: 3 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 2 } },
+  parts: U47.parts.map(p => p.id === 'T' ? Object.assign({}, p, { gz: 3, gwall: { shop: ['x+'] } }) : p),
+  keeps: [{ kind: 'keep6', x: -12.0, z: 16.0, floors: 3, cx: 3, cz: 2, name: 'the school', role: 'school', type: 'school', fixType: 'school' }],
   keep: { name: 'the school', sides: [], type: 'school', role: 'school', full: 1 },
-  pad: { dx: -0.5, dz: 1.5, r: 20 },   // the school's far corner (-15.7, 13.3) is 20.6 m from (0, 0); targets (farT) unchanged
-  u42: Object.assign({}, U47.u42, { occInfo: 'L47k: the two x- columns of T hide behind its own shaft, one z+ column behind the school (by design: the wrong face; the lesson pair x+ shows)' }),
+  pad: { dx: -0.5, dz: 2.0, r: 22 },   // (build 01/01: school z 11 -> 16, pad dz 1.5 -> 2, r 20 -> 22); targets (farT) unchanged
+  sol: U47kw1.concat(U47w2), solW: [U47kw1, U47w2],
+  u42: Object.assign({}, U47.u42, { occInfo: 'L47k: the x- columns of T hide behind its own shaft, a z+ column behind the school (by design: the wrong face; the lesson x+ row shows)' }),
   pattern: 'ground, concrete and stone, normal, blue building: a slim 64 m ivory tower with a heavy bronze top jutting out one side, three sandstone show houses in a slanting row on that side, a small blue school in the empty yard on its front; blast the legs under the heavy side and it sweeps the row, never onto the school'
 });
 require('./levels-v2.js').VARIANTS.L47k = { 47: U47k };
@@ -1648,4 +1662,11 @@ require('./levels-v2.js').VARIANTS.L47k = { 47: U47k };
 //   0 school hits (U47 same tool: 93.5 / 85.9); z+ 3 + 3 = OOPS 68.5 % (school 78 %); x- 3 + 3 = 69.8 % no OOPS (as U47).
 //   Slot 47 = L47k; the way back (no blue building) is VARIANT=L47n.
 require('./levels-v2.js').VARIANTS.L47n = { 47: U47 };
-module.exports[47] = U47k;
+// ---- U-236 L47p (build 01/01 03:1x, Lead 01/01 02:5x "if it still fails: no blue building in L47, the original L47, the blue
+//   building goes to L48"). Unity, L47k after PREP 307 (Game.Tap, q0): the x+ tap grid is fixed (24/24 points on a real column,
+//   <= 0.23 m off its box) but the school still takes hits: bench plan 3/3 OOPS (school 61-86 %), corner + middle x3 OOPS (14 %),
+//   z+ 3 + 3 OOPS (by design) -> 5 OOPS / 13, over the Lead's 1 / 6. L47p = U47 (no school, U47 pad) + the PREP 307 tower fix
+//   (2 x 3 columns gz 3, reach 2.1, glass on x+ only) + the build 01/01 tip (shove 8 + shoveAll). Same 26 TNT, pierTnt 3, plan.
+const U47p = Object.assign({}, U47, { base: U47k.base, parts: U47k.parts, sol: U47k.sol, solW: U47k.solW });
+require('./levels-v2.js').VARIANTS.L47p = { 47: U47p };
+module.exports[47] = U47p;

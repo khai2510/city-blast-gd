@@ -4,6 +4,7 @@ Chặng: **bê tông + đá** (khu 5). Bậc: **Nghỉ (R)**: màn chốt lô, s
 Không bài học (thẻ README), không thẻ mới, không cơ chế mới, không toà xanh, không thùng. Dùng các kiểu đã có: `weak-tip pierTnt / shove` (nhà, như L39/L46) và `stiff-tip reach / pierTnt / shove / shoveAll` (tháp, như L41/L48 B).
 Dải Nghỉ (RULES §2): chơi mù thắng lần đầu **8–9/10**. Luật L3+: lời giải 10/10 thắng, TB ≥ 90 %, ≥ 7/10 thắng ngay đợt 1.
 
+**Trạng thái (01/01 PREP 304):** §0 **đã chọn (a) 5 toà, `far` ≤ 17** từ 30/12 11h (QUEUE U-236: "HƯỚNG ĐÃ CHỌN 30/12 11h … L49 = (a)", Supervisor chọn mặc định sau lệnh "chạy tiếp đi" của Khai; NEEDS_REVIEW dòng 30/12 05:4x có ghi "[ĐÃ CHỌN 30/12 11h]"). Hai dòng trạng thái dưới ghi "§0 vẫn NEEDS_REVIEW" là ghi nhầm. `build.js … 49` ở PREP 304 trùng byte `/tmp/u236-49/game-49.html` (PREP 301) → số web không đổi; màu U49 trong `levels.js` đã khớp `2-ART.md` PA1. **L49 vào game sau L48 PASS** (một màn một lượt).
 **Trạng thái (31/12 PREP 301):** web dựng lại (U49 không đổi): `check.js 49` exit 0, fails [], 273 / 596, drift 0.027, plan 98.3 (đợt 2), occ45 web 24/36 (như cũ); xuất thử `/tmp/u236-49/exp/L49.json` (245 KB, 26 TNT, plan 8). §0 vẫn NEEDS_REVIEW (30/12 05:4x) → chưa vào game tới khi Lead/Khai trả lời §0 và L46–L48 PASS.
 **Trạng thái cũ (30/12 build 06:0x): đã dựng web** theo phương án (a) 5 toà (`levels.js` U49, `g7uPilotis P.lant`; số ở §9). §0 vẫn NEEDS_REVIEW. **Lời giải đổi 5 → 8/26**: tháp phải cặp trụ x+ 3 + 3 (§9). Chưa có `2-ART.md` (Gemini U-237 vẽ theo `u237` §3.10 PA1 và **bố cục §4 của phiếu này**), chưa xuất JSON. L43 còn NEEDS_REVIEW nên `L49.json` chỉ xuất sau L43–L48.
 
@@ -81,8 +82,8 @@ Trang trí quanh lô (ngoài bãi, không vật lý): hàng cây thấp dọc m�
 Lệch dải: sửa kết cấu (shove, cao nhà, khe) trước, không bớt bom (luật 19/12). Console 0 lỗi; ảnh `mac-shots/`, dòng `runs.csv`.
 
 ## 8. Điểm mở
-- §0 chờ Lead (5 toà / 2 mồi thay vì 8–9 toà / 1 mồi). Lead chọn (b) thì thêm 2 nhà đuôi 12 m ở §4 và cập nhật khối lượng; chọn (c) thì cần Khai.
-- Bot mù web hay dồn bom vào toà to nhất (tháp): ở L49 thế cũng không sao, tháp đổ trọn chỉ với 1 trụ góc. Đợt 2 còn 4 nhà lộ cả, nên mù 8/10 là dễ đạt. Nếu Unity mù > 9/10 (quá dễ cho slot 49) thì vẫn giữ: Nghỉ, kết lô.
+- §0: đã chọn (a) 5 toà / 2 mồi (30/12 11h). Khai đổi sang (b) thì thêm 2 nhà đuôi 12 m ở §4 và cập nhật khối lượng; (c) cần Khai.
+- Bot mù web hay dồn bom vào toà to nhất (tháp). Sửa câu cũ "tháp đổ trọn chỉ với 1 trụ góc" (sai so với §9): 3 quả ở **một** trụ góc thì tháp **đứng** (2–7 %); phải cặp trụ cùng mặt (x+ hoặc z+) 3 + 3. Người mù dồn 6 quả vào một trụ thì đợt 1 hỏng, đợt 2 còn 20 TNT → kiểm ở Unity xem có tìm ra cặp trụ không (ghi số lượt "dồn 1 trụ"). Đợt 2 còn 4 nhà lộ cả, nên mù 8/10 là dễ đạt. Nếu Unity mù > 9/10 (quá dễ cho slot 49) thì vẫn giữ: Nghỉ, kết lô.
 
 ## 9. Số web (build 30/12 06:0x, `check.js 49` + probe `/tmp/p49`)
 - `check.js 49` exit 0, `fails []`: 273 bodies / 596 links; cao T 51 (+ chóp đèn lồng 9 m decor = 60) / W1 16 / S1 22 / W2 28 / S2 36; đứng yên 0 (drift 0.027); `far 16.9` / `farT 16.6` (padR 19). Lời giải 1 đợt **98.3 %**. occ45 web 24/36 khối bị che (chỉ ghi: trụ của nhà trong nằm sau nhà ngoài dọc cánh); đo lại ở Unity.
