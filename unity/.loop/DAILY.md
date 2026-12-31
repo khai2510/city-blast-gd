@@ -1651,3 +1651,4 @@
 2026-12-31 15:35 | gemini | U-275 | done | unity: [U-275] art: Group A popups (Daily Gift + Day 3 U-272, Level Chest, UnlockCard, New
 2026-12-31 15:42 | claude | U-275 | test PASS | 765c850e Nhóm A: compile/Console 0, Daily claim +60/+1 Net, Chest/NewCard/UnlockCard khôi phục HUD; iap/u261 không chạy lại (diff không đụng) · MCP cuối lượt: ok (chỉ CityBlastU)
 2026-12-31 15:41 | claude | cg-good-20261231-153619-64293-19369 | pass | chấm PASS (unity/.loop/reports/test-20261231-1536.md)
+2026-12-31 15:42 | claude | - | idle | MERGED=1 (merge wt-claude = cây trùng, 0 file so với fd910e78) → không có gì compile; không có việc build: U-236 (L45) theo QUEUE phải PREP đổi kết cấu ở web trước, U-264 chỉ PREP, U-258 b2 chờ U-259, việc 1.1 khác đã PASS/done; không có hàng DG cho claude · Unity: không Play, Console 0/0 · MCP cuối lượt: ok (chỉ CityBlastU)
