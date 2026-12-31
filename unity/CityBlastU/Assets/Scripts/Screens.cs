@@ -1128,7 +1128,7 @@ namespace CityBlast
             return frame.gameObject;
         }
 
-        PopupCleanupGuard HideBackdropHudForModal(GameObject modalHost)
+        internal PopupCleanupGuard HideBackdropHudForModal(GameObject modalHost)
         {
             var hidden = new List<GameObject>();
             Action<RectTransform> hideScreenHud = screen =>
@@ -1146,6 +1146,7 @@ namespace CityBlast
             };
             hideScreenHud(home);
             hideScreenHud(shop);
+            hideScreenHud(map);
             return Overlays.AttachCleanup(modalHost, () =>
             {
                 for (int i = 0; i < hidden.Count; i++)
