@@ -3677,3 +3677,20 @@
   4. Khung camera L31/L36 có thể rộng hơn chút do không còn chip trái (CameraRig keep-out) — đo, ghi số, không FAIL nếu vẫn trong 0.05–0.95 / 0.10–0.90.
   5. m6gate 0.
 - Máy ảo (PREP 282, bản 105, vòng 2, 4 lượt): L13 gioi WIN 99 % đợt 1 dư 12/24 (4 TNT chân mỗi tháp; HUD bản 105 có ô Net bên trái dù L13 không có nhà xanh — đúng U-277, ảnh `c-p282-10`). L5 moi WIN 99 % đợt 2 dư 8/22 (silo đổ 67 % đợt 1, kho đỏ mất mái đứng trên chân). L6 thuong LOSE 78 % sau 3 đợt: tường tầng trệt bay hết, tháp và nhà gạch đứng trên cột (như L14); 4 TNT vào cột tháp không đổ, thêm 2 mới đổ. Gợi ý thẻ thua "Drop the tall tower onto the row." đúng chỗ. Đã trả máy.
+
+## 2026-12-31 PREP (283–284): U-260 L38 — 4 biến thể để đo trên Unity (L38.json KHÔNG đổi, slot 38 vẫn v3)
+- STATE (ws-unity): `commit_awaiting_verdict: none` → đã gộp `cg-good-20261231-121500-42210-24850`. Lượt build 12:2x (`88f14d6a`, ở ws-unity) ghi `g7uBraced` không đọc `P.pz`: đúng, phần đọc `P.pz` nằm ở wt chưa commit; nay đã commit `4ecd7e70` (không `P.pz` = y như cũ, L48 không đổi).
+- **Biến thể** (`levels.js` cuối file, `VARIANT=<tên>`; bản web dựng ở `/tmp/u260c/game-<tên>.html`, probe `/tmp/u260c/tools/probe.js`):
+| tên | T (tháp 66 m) | H (sàn giao dịch) | K (khách sạn) | lời giải |
+|---|---|---|---|---|
+| v3 (đang có) | 1 trụ x+ giữa, 4 TNT, đổ đè H | trên đường đổ của T | 2 cột pw 1.2, 3 TNT | 4 + 3+3 = 10/26 |
+| **L38h1** (đo trước) | như v3 (dễ tìm) | dời z 7.5 → −2.5 (T đổ xuống đất trống), cột pw 1.4, 3 TNT | cột pw 1.5, 4 TNT | 4 + 3+3 + 4+4 = 18/26 |
+| L38hk | 2 trụ x+ (`pz` 3.4), 4 TNT mỗi trụ | như h1 | như h1 | 4+4 + 3+3 + 4+4 = 22/26 |
+| L38p2 | 2 trụ | như v3 | như v3 | 14/26 |
+| L38k4 | 2 trụ | như v3 | pw 1.5, 4 TNT | 16/26 |
+- Số web (vật lý web cứng hơn Unity, chỉ để so; bản gốc web moi 0/4 còn Unity 4/4): h1 riêng T 1 trụ ×4 = 63.6 % (×3 = 0); T+K 75 %, T+H 72.6 %, đủ 99.4 %; H một chồng 6 = 0.3 %, K một chồng 8 = 0.3 % → H, K cần mỗi cột một chồng. hk: T 2 trụ ×4 = 64 (đôi khi một lượt T còn đứng → 9 %: 2 trụ ×4 sát ngưỡng), T+K 75, T+H 73, đủ 99.8. Đứng yên 8 s: 0 link mất, trôi ≤ 0.007 m, cả 4 bản. Bot mù web (4 lượt/vai, gần như tất định): base moi 0 / thuong 4 / gioi 4; p2 0/0/4; k4 0/0/0 (gioi 72 %); hk 0/0/0 (gioi 64); h1 0/4/0 (thuong 100 % trên 26 TNT, gioi 64 %).
+- Lý do đo h1 trước: ghi lượt build 12:2x — nâng TNT trụ T làm moi thua xa 17 % (T còn đứng). h1 giữ T như cũ (dễ tìm, 4 TNT, đổ 64 %), phần còn thiếu nằm ở H + K (độ chắc nhìn thấy: cột dày hơn), thiếu một trong hai dừng 73–75 % = dải thua sát. Khoảng dư 8 TNT; Unity mềm hơn web nên có thể còn dễ → khi đó đo hk (22/26).
+- **Lượt build (Unity) kiểm:**
+  1. Dựng: `VARIANT=L38h1 node unity/tools/levelgen/build.js /tmp/game.html /tmp/u260/game-h1.html 38` rồi `EXPORT_OUT=/tmp/u260/h1 NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/u260/game-h1.html 38` (chạy ở thư mục ws-unity; `/tmp/u260/mk.sh` không đọc VARIANT). Bản h1: 76 khối / 140 link như v3.
+  2. Đo như 12:2x: chép vào `Resources/Levels/L38v.json`, `BotBench.levelRes = "Levels/L38v"; levelResSlot = 38; StartBlind("38", 4, "u260-h1")`. Mong: thắng 3–5/12, thua 70–84 %, không lượt nào < 50 %. Nếu ≥ 9/12 thắng → đo `L38hk`; nếu moi thua xa (T đứng) → quay về h1 và hạ H/K 1 TNT.
+  3. Bản được chọn: xuất đè `L38.json` thật (bỏ EXPORT_OUT), đổi slot 38 trong `levels.js` sang biến thể đó (thay `U38` bằng tham số của nó, cập nhật `pattern`/`sol`), refresh_unity(force) + restart Play; đứng yên 10 s; **khung Plan 1080×1920: H dời sang z −2.5 nên đo lại x 0.05–0.95 / y 0.10–0.90**; ftip "Steel holds. Pile TNT on concrete." vẫn đúng. Chơi mù 3 lượt (TESTER §3) trước khi nộp; Gemini 10 lượt 3 vai.

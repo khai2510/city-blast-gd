@@ -1521,7 +1521,7 @@ require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
 //   L38p2: T's x+ side on TWO fat concrete piers (g7uBraced P.pz 3.4: z -3.4 / +3.4, 6.8 m apart, a pile x4 each) instead of one in the
 //          middle; one pier gone, T stands on the steel frame + the other pier; both gone, it falls +x onto H. Plan 4+4 T + 3+3 K = 14/26.
 //   L38k4: L38p2 + K on visibly fatter piers (pw 1.2 -> 1.5), 4 TNT each (pierTnt 3 -> 4). Plan 4+4 + 4+4 = 16/26.
-//   L38hk: L38k4 + H moved off T's fall band (z 7.5 -> -2.5: T lands on open ground), so H needs its own TNT. Plan 4+4 + 3+3 H + 4+4 K = 22/26.
+//   L38hk: L38k4 + H moved off T's fall band (z 7.5 -> -2.5: T lands on open ground), so H needs its own TNT (H piers pw 1.2 -> 1.4, 3 TNT each: fatter = visibly harder). Plan 4+4 + 3+3 H + 4+4 K = 22/26.
 const U38v = (o, w1) => Object.assign({}, U38, o, { sol: w1, solW: [w1] });
 const U38tn = (bid, n, i) => Array.from({ length: n }, () => ['tnt', bid + ':x+', 0, i]);
 const U38p2w1 = [].concat(U38tn('T', 4, 0), U38tn('T', 4, 1), U38tn('K', 3, 0), U38tn('K', 3, 1));
@@ -1533,4 +1533,8 @@ const U38hkbase = Object.assign({}, U38k4base, { H: Object.assign({}, U38.base.H
 const U38hkw1 = [].concat(U38tn('T', 4, 0), U38tn('T', 4, 1), U38tn('H', 3, 0), U38tn('H', 3, 1), U38tn('K', 4, 0), U38tn('K', 4, 1));
 require('./levels-v2.js').VARIANTS.L38p2 = { 38: U38v({ parts: U38p2parts }, U38p2w1) };
 require('./levels-v2.js').VARIANTS.L38k4 = { 38: U38v({ base: U38k4base, parts: U38k4parts }, U38k4w1) };
-require('./levels-v2.js').VARIANTS.L38hk = { 38: U38v({ base: U38hkbase, parts: U38k4parts.map(p => p.id === 'H' ? Object.assign({}, p, { z: -2.5 }) : p) }, U38hkw1) };
+require('./levels-v2.js').VARIANTS.L38hk = { 38: U38v({ base: U38hkbase, parts: U38k4parts.map(p => p.id === 'H' ? Object.assign({}, p, { z: -2.5, pw: 1.4 }) : p) }, U38hkw1) };
+//   L38h1: like L38hk but T keeps its ONE middle pier (v3, easy to find: no far loss with T standing); the work is in H + K.
+//          Plan 4 T + 3+3 H + 4+4 K = 18/26.
+const U38h1w1 = [].concat(U38tn('T', 4, 0), U38tn('H', 3, 0), U38tn('H', 3, 1), U38tn('K', 4, 0), U38tn('K', 4, 1));
+require('./levels-v2.js').VARIANTS.L38h1 = { 38: U38v({ base: U38hkbase, parts: U38.parts.map(p => p.id === 'H' ? Object.assign({}, p, { z: -2.5, pw: 1.4 }) : p.id === 'K' ? Object.assign({}, p, { pw: 1.5 }) : p) }, U38h1w1) };
