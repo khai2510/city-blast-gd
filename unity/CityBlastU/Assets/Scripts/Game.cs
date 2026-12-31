@@ -1024,7 +1024,8 @@ namespace CityBlast
                 // the hits after the first are at least 90 ms apart (a fast run is felt as one roll), the last one is a full hit.
                 bool stack = sn > 1, head = stack;
                 float now = Time.unscaledTime;
-                if (first) { Services.Haptics.Play(stack ? "boom_stack_head" : "boom_first", null, 25f); lastHap = now; }
+                // U-293: the delay follows the file's hit: sx2_boom_first is -3 dB of its peak at 26 ms, sx2_boom_stack at 2 ms
+                if (first) { Services.Haptics.Play(stack ? "boom_stack_head" : "boom_first", null, stack ? 0f : 25f); lastHap = now; }
                 else if (last) Services.Haptics.Play("boom_stack_head");
                 else if (!big || now - lastHap >= 0.09f)
                 {
@@ -1532,6 +1533,7 @@ namespace CityBlast
             netOn = false;
             if (sim.keepCount == 0) { UI.Toast("Nothing to protect on this level"); RefreshChips(); return; }
             Spend("net"); RefreshChips();
+            AudioMan.I.Sfx("upgrade", 0.8f);   // U-293: the dome goes up (it had no sound)
             sim.SetKeepShield(true);   // U-182 (Khai 22/12): the dome guards every protected building, rubble and falling buildings alike
             // U-182: the 2.4 m fence no longer stands in the world (its collider is off); the "net" objects stay only as the
             // marker CityBackdrop draws until the dome look (U-187) replaces it. Old notes on where it stands:
@@ -1682,6 +1684,7 @@ namespace CityBlast
             var chainMat = new Material(Shader.Find("Sprites/Default")); ballMats.Add(chainMat); chain.sharedMaterial = chainMat; chain.startColor = chain.endColor = C.Hex("#2A2C31");
             System.Action drawChain = () => { if (chain != null && ball != null) { chain.SetPosition(0, pivot); chain.SetPosition(1, ball.transform.position); } };
             Services.Haptics.Play("ball_swing");   // U-109
+            AudioMan.I.Sfx("press", 0.7f, 0.8f);    // U-293: the swing had no sound (low "pow" as the ball lets go; the hit is "ball")
             // U-223 (Khai 23/12): the ball comes from the player's side (camera side of the hit), swings through the bottom at the
             // aimed point and on up the far side: the whole arc, it is not stopped by the first block. Along the way every block
             // it meets is struck once (Sim.SweepHit); harder blocks take more of its energy and slow it, never below EMIN.
@@ -1766,6 +1769,7 @@ namespace CityBlast
             bomb.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
             bomb.transform.position = top + Vector3.up * 28f;
             Services.Haptics.Play("sky_marker");   // U-109: web skyStrike marker
+            AudioMan.I.Sfx("tick", 1f, 0.75f);     // U-293: the strike locks on and falls (it had no sound until the impact "sky")
             yield return new WaitForSecondsRealtime(0.3f);
             yield return UI.Tween(0.45f, x => bomb.transform.position = top + Vector3.up * 28f * (1 - x * x));
             Destroy(bomb);
