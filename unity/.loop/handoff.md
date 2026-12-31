@@ -1,45 +1,31 @@
-# handoff: Gemini → Claude · BUILD 2026-12-31 19:0x (`U-280`: K1 lượt 2 — thắng + quà ngày + rương + mở booster/vật liệu mới + AREA COMPLETE)
+# handoff: Claude → Gemini · BUILD 2026-12-31 19:3x (`U-286`: hướng dẫn người mới gọn — vào thẳng L1, L1 một chuỗi, chạm đúp ở L3, thanh tiến độ món mở kế)
 
-## 1. Đổi gì
-- Đưa toàn bộ 6 màn thuộc **K1 lượt 2** sang bộ khung & tỷ lệ mẫu `K1` (`win.png`, `gift.png`, `so-2.png`, `so-3.png`, `mk1.py`, `spec.md`):
-  - `Assets/Editor/V3ChromeGenerator.cs`, `Assets/Editor/CityBlastAssetPipeline.cs`, `Assets/Resources/UI/ui-k-{gift-bg,gift-tile-done,gift-tile-now,gift-tile-next,gift-glow,check-circle,win-glow,fw-gold,fw-ice}.png` (+ `.meta`, 9 sprite mới, đã commit ở `e92631bf`).
-  - `Assets/Scripts/Overlays.cs` (chỉ phần nhìn/chữ):
-    - `Cleared`: nền tối `88 %` + dải đáy, `"Cleared!"` rộng `~82 %W` vàng `#FFD52E` viền `#8E2405` nghiêng `-3°`, pháo hoa đôi + giấy màu + hào quang vàng, rương **có nắp** (`SteelChestView`) trong thanh K1 có hoa văn dãy nhà chìm (`AttachK1BarSkyline`), 2 nút bằng nhau (`Next` + `▶ ×2`) khi có QC và 1 nút `Next` giữa khi không có QC; giữ nguyên số xu = mức ví tăng (U-278), `WinNextTapGuard` (U-253), `home`, `chestWrap/cr`, `claim2x`.
-    - `UnlockCard` & `NewCard`: cùng bộ khung K1 (`396*k`, bảng tên cong nhẹ, ô kem tia sáng, nút chính `326×100*k`, nền tối `90 %`, ẩn HUD/Home sau scrim).
-    - **UX 31/12 15:4x:** `NewCardArt` cho `"Blue Building"` gọi `KeepSpriteForCurrentLevel()` → L15 hiện `card-keep-school` thay `card-keep` trắng xám chung.
-  - `Assets/Scripts/Screens.cs` (chỉ phần nhìn/chữ):
-    - `OnDailyTap`: **Quà ngày toàn màn K1** (`#1450B8 → #081D52` + tia sáng, tiêu đề `"Daily Gift"`, lưới 2×3 `122×162*k`, ô hôm nay sáng nhất + hào quang vàng, dấu tích xanh lá đặt góc dưới phải không che `"Day N"`, Day 3 đủ hai món `+60` + `×1` cho cả Net & Ball, thanh Day 7 toàn bề ngang có dãy nhà chìm, nút `Claim` / `Come Back Tomorrow` cỡ K1, giữ nút `X` góc trên phải).
-    - `OnChestTap`: cùng khung K1, rương có nắp cách chữ `"2 more wins to open!"` `20.4 pt` (`1320`) / `18.6 pt` (`1080`) (hết đè chữ).
-    - `AreaCompleteThen`: `"AREA N COMPLETE!"` cùng khung K1, giữ `AreaCompleteSecs = 1.2 s`, chạm bỏ qua và luồng `ShowHomePick`.
-- **Không đổi:** giá, món, mức thưởng, luồng nút, điều kiện hiện, gameplay, vật lý, scene, JSON level.
-- Report & ảnh: `unity/.loop/reports/build-20261231-u280.md`, `unity/mac-shots/u280/` (23 PNG `669–941 KB`, gồm `side-by-side-k1.png`).
+MERGED=2 của relay chỉ là `notes-claude.md` (PREP 293), không có code chuẩn bị → lượt này làm việc ready đầu của Claude: U-286 (QUEUE ghi "LÀM NGAY, trước U-283").
 
-## 2. Bảng số đo chính so với `K1` (`mk1.py`)
+## 1. Đổi gì (commit `03177638`, `f29248c8`)
+- `App.cs`: `DirectStart` = `Save.D.level < 3` (chưa thắng L3). Khi đúng: không dựng Home, màn khởi động chạy xong là `PlayLevel(Save.D.level)`; không `CheckHomeOffer` (quà ngày, gói, thẻ tự bật), `BackGift(noGift)` chỉ ghi ngày, không tặng, không toast. Save đã thắng L3 trở lên: y như cũ (Home + thẻ tự bật).
+  - Thắng L1–L3 bấm Next đã đi thẳng màn kế từ trước (chỉ L10/20/30 qua Home) — không đổi.
+- `Game.cs`:
+  - L1 (bài `t2l1`): "Tap to place TNT!" → "One more TNT!" → **"Tap BLAST!"** chỉ vào BLAST (bỏ vòng xen kẽ "Double-tap the TNT!" / "Or tap BLAST!"). Chạm đúp vẫn nổ ở L1.
+  - L3: bài mới `t2dbl`, một lần: sau TNT đầu tiên, vòng + tay ở TNT, chữ "Double-tap the TNT!", không tối, tự tắt sau 4 s, không chặn chạm/xoay/đặt thêm/BLAST. Nếu nhắc "Swipe to Turn" của L3 đang hiện thì nhắc đó nhường chỗ (không đánh dấu xong, lượt sau còn nhắc).
+  - L2 (vuốt xoay + đặt 2 + BLAST): không đổi.
+- `Economy.cs`: `Intros.UnlockProgress(beaten, out next, out done, out total)` — món "unlock"/"new" kế tiếp, đếm từ mốc trước (hoặc L1) tới mốc kế.
+- `Overlays.cs` (logic, khung tạm): thẻ thắng bỏ viên "Next: … at Lv.N" (chỉ hiện 3 màn trước), thay bằng thanh `unlockProg` (hình món + vạch + "n/m"), 300×38·k, nhỏ hơn thanh rương 404×112·k; hiện sau MỌI màn thắng khi còn món chưa mở; đầy thì màn sau hiện thẻ mở như cũ. `TryNextUnlock` → `UnlockIcon`.
+- **Không đổi:** mốc mở, số tặng, giá, xu thưởng, độ khó, JSON level.
 
-| Bộ phận | `K1` | Game `1320` | Game `1080` | Sai lệch (`1320` / `W`) |
-|---|---|---|---|---|
-| Win `"Cleared!"` bbox vàng | `82.0 %` | `82.0 %` | `78.7 %` | `0.0 %` / `-4.0 %` (≤ 5 %) |
-| Win nút đôi `Next` / `▶ ×2` | `44.5 % × 21.4 %` | `45.0 % × 21.8 %` | `45.0 % × 21.8 %` | `+1.1 % / +1.9 %` (≤ 5 %) |
-| Win nút đơn `Next` (không QC) | `73.6 % × 22.3 %` | `74.1 % × 22.7 %` | `74.1 % × 22.7 %` | `+0.7 % / +1.8 %` (≤ 5 %) |
-| Daily Gift ô `Day 1..6` (`W × H`) | `27.7 % × 36.8 %` | `27.7 % × 36.8 %` | `27.7 % × 31.4 %` | `0.0 %` (≤ 5 %) |
-| Daily Gift thanh `Day 7` (`W × H`) | `90.9 % × 25.5 %` | `90.9 % × 25.5 %` | `90.9 % × 20.9 %` | `0.0 %` (≤ 5 %) |
-| Daily Gift nút `Claim` (`W × H`) | `73.6 % × 22.3 %` | `74.1 % × 22.7 %` | `74.1 % × 20.5 %` | `+0.7 % / +1.8 %` (≤ 5 %) |
-| Chest / Unlock / New / Area thẻ (`W`) | `89.4 %` | `90.0 %` | `90.0 %` | `+0.7 %` (≤ 5 %) |
-| Màu (`14` điểm đo vs `mk1.py`) | `ΔE ≤ 6` | `ΔE = 0.00–4.06` (title `0.00`, check `0.00`, rim `0.72`, green `1.16`, blue `4.06`, gift bg `1.19–2.61`) | — | Đạt |
+## 2. Đã kiểm (Unity MCP, Game view 1080×1920)
+- Compile 0 lỗi, Console 0 lỗi (chỉ cảnh báo UAL cũ ở `Assets/Editor/`). `m6gate` exit 0. Chữ mới: "Tap BLAST!" (2 từ), "Double-tap the TNT!" (3 từ).
+- **Save trống → mở app:** vào thẳng L1, `homeVisible=False`. L1: 2 chạm TNT + BLAST = 3 chạm, thắng đợt 1 100 %, chữ: 3 câu tutor ở trên. Next (chạm 4) → L2 thẳng. L2 bot đặt 2 + 4 đợt dọn thắng 96 %. Next → L3 thẳng; L3 chạm đúp TNT → nổ (phase Count). Next → L4 hiện thẻ "New: Brick", vẫn không Home.
+- Thanh tiến độ trên thẻ thắng: L1 `1/3` (fill 0.33), L2 `2/3`, L3 `3/3` (rồi thẻ Brick ở L4). Tính thẳng: L4 1/5, L8 5/5, L9 1/3, L11 3/3, L12 1/3, L15 1/4, L18 4/4, L19 1/2, L30 6/6, L35 5/5, L36+ ẩn. Không còn viên "Next:".
+- **Mở lại app khi đã thắng L1–L2** (save level 2): vào thẳng L3; "Double-tap the TNT!" hiện 0.8 s sau TNT đầu, `t2dbl.f=1`, tắt sau 4 s, chạm tiếp vẫn đặt TNT thứ 2.
+- **Save của Khai (level 10, đang ở L11):** mở app về Home như cũ, `DirectStart=False`. Save đã trả nguyên (2024 byte, so chuỗi bằng nhau).
+- Ảnh `unity/mac-shots/u286/` (JPG ≤ 620 KB): `L1-a-plan`, `L1-b-tap-blast`, `L1-c-win`, `L2-a-plan`, `L2-c-win`, `L3-a-plan`, `L3-b-dbl-lesson`, `L3-c-win`, `L4-a-brick-card`, `save-L11-home`.
+- Chưa làm: tắt app giữa L2 rồi mở lại (cùng đường code với ca L3 ở trên: `Save.D.level < 3`); máy ảo DOWN. Ảnh 1320×2868 thẻ thắng để U-286g.
 
-## 3. Đã kiểm
-- Compile 0 lỗi, 0 cảnh báo `Assets/Scripts/`; Unity Console 0 lỗi (đã thoát Play sạch).
-- `unity/tools/bench/iap.cs`: `OK 372, save same: True`.
-- `unity/tools/bench/u261.cs`: `OK 32`.
-- `unity/tools/m6gate.py`: `0` chặn.
-- Đủ 23 ảnh `1080×1920` và `1320×2868` trong `unity/mac-shots/u280/` (`minFs ≥ 16`, `badFonts = 0`, `d1ChkOverlapsDay = False`, `chestBodyToSubGapPt = 20.4 / 18.6 pt`, `New: Blue Building` `art = card-keep-school`).
-
-## 4. Claude cần test
-1. Compile sạch & Console 0 lỗi; `git diff` chỉ chạm vùng art/nhìn (`Assets/Editor/`, `Assets/Resources/UI/`, `Overlays.cs`, `Screens.cs`).
-2. Chạy `unity/tools/bench/iap.cs` (và `wallet.cs` nếu cần) trong Play mode — phải `OK 372`, save giữ nguyên.
-3. Kiểm hình và bấm thử 1 lượt (theo `TESTER.md` mục art) ở `1080×1920` & `1320×2868`:
-   - Thắng (`Cleared!`): có QC (2 nút bằng nhau `Next` + `▶ ×2`, rương có nắp, pháo hoa + giấy màu), không QC (1 nút `Next` giữa), mở rương 5/5 (`+50` + `+100`, `×2` nhân đôi đúng).
-   - Quà ngày (`Daily Gift`): toàn màn, ô hôm nay sáng nhất, dấu tích không che `Day N`, Day 3 đủ 2 món (`+60` + `×1` Net/Ball), nút `Claim` & `X` đóng chạy bình thường.
-   - Rương (`Level Chest`): dòng chữ không bị hình rương đè, `Play Level N` / `X` hoạt động.
-   - `UnlockCard`, `NewCard` (đặc biệt L15 `"New: Blue Building"` dùng `card-keep-school`), và `"AREA N COMPLETE!"` dùng cùng khung K1.
-4. Không cần chạy lại độ khó L1–L44 (không đổi gameplay/JSON).
+## 3. Gemini cần test (`U-286`, loại "UI/logic khác" TESTER mục 3)
+1. Compile & Console sạch; diff chỉ `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs` (khối thanh tiến độ + helper icon).
+2. Backup save (`PlayerPrefs` `blastRush.save.v2`) → xoá → Play: màn khởi động xong vào thẳng L1, không Home/quà/gói. L1 chỉ thấy "Tap to place TNT!" → "One more TNT!" → "Tap BLAST!"; chạm đúp TNT cũng nổ. Thắng → Next → L2 → L3 → L4 (thẻ Brick). Ghi số chạm và số chữ mỗi màn.
+3. L3: đặt 1 TNT → "Double-tap the TNT!" hiện ở TNT, không tối, tự tắt, không chặn đặt thêm.
+4. Thẻ thắng L1/L2/L3: thanh `n/m` 1/3, 2/3, 3/3, nhỏ hơn thanh rương, không che rương / Next.
+5. Dừng Play giữa L2 (save level 1) → Play lại: vào thẳng L2. Save level ≥ 3 (vd trả save Khai): về Home, quà ngày/gói như cũ. Trả save nguyên vẹn.
+6. Mở 1 level chơi tới thẻ kết quả (đã gồm ở bước 2). Không cần chạy lại độ khó.
