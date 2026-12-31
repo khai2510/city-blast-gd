@@ -283,7 +283,15 @@ namespace CityBlast
         }
 
         // ===================================================================== U-274: K0 Shared Card Helpers
-        static UnityEngine.UI.Text BuildK0CoinPill(Transform parent, Vector2 anchor, Vector2 pos, out RectTransform pillRt, bool showPlus, Action onPlus)
+        internal static PopupCleanupGuard AttachCleanup(GameObject host, Action cleanup)
+        {
+            if (host == null || cleanup == null) return null;
+            var g = host.AddComponent<PopupCleanupGuard>();
+            g.onCleanup = cleanup;
+            return g;
+        }
+
+        internal static UnityEngine.UI.Text BuildK0CoinPill(Transform parent, Vector2 anchor, Vector2 pos, out RectTransform pillRt, bool showPlus, Action onPlus)
         {
             var pill = UI.Img("coinPill", parent, "ui-k-coin-pill");
             pillRt = pill.rectTransform;
@@ -312,7 +320,7 @@ namespace CityBlast
             return tx;
         }
 
-        static UnityEngine.UI.Image BuildK0Well(Transform parent, out RectTransform content, float raysOffsetY = 26f)
+        internal static UnityEngine.UI.Image BuildK0Well(Transform parent, out RectTransform content, float raysOffsetY = 26f)
         {
             var well = UI.Img("well", parent, "ui-k-well-cream");
             well.raycastTarget = false;
@@ -1178,10 +1186,8 @@ namespace CityBlast
                 walletRt.SetParent(walletTop, false);
             }
 
-            // U-117d UX round 7: Rounded UI.bodyBold font + smooth 16-angle thick outline for Level Chest!
-            var titleTxt = UI.Txt("title", col, "Level Chest!", 40, C.Hex("#FFE44D"), true, TextAnchor.MiddleCenter, C.Hex("#1A1038"), 6f);
-            titleTxt.font = UI.bodyBold;
-            if (titleTxt.GetComponent<CartoonOutline>() is CartoonOutline tOl) { tOl.thickness = 3.8f; tOl.shadowDrop = 2.6f; }
+            // U-275 Group A: Lilita One typography matching K0 kit (all text >= 16 pt)
+            var titleTxt = UI.CardTxt("title", col, "Level Chest!", 42f, C.Hex("#FFE44D"), TextAnchor.MiddleCenter, C.Hex("#1A1038"), 3.8f, 2.6f);
             UI.Place(titleTxt.rectTransform, new Vector2(0.5f, 0.77f), Vector2.zero, new Vector2(340, 58));
 
             var hero = SteelChestView.Create(col, 196f);
@@ -1189,17 +1195,15 @@ namespace CityBlast
             hero.SetState(Economy.ChestEvery, Economy.ChestEvery, openBurst: false, tapStage: 0);
             hero.root.localScale = Vector3.zero;
 
-            var rewardTxt = UI.Txt("rew", col, "+" + chestPay + " Coins!", 42, C.Hex("#FFE042"), true, TextAnchor.MiddleCenter, C.Hex("#5E2D00"), 5.5f);
-            rewardTxt.font = UI.bodyBold;
-            if (rewardTxt.GetComponent<CartoonOutline>() is CartoonOutline rOl) { rOl.thickness = 3.4f; rOl.shadowDrop = 2.4f; }
+            var rewardTxt = UI.CardTxt("rew", col, "+" + chestPay + " Coins!", 44f, C.Hex("#FFE042"), TextAnchor.MiddleCenter, C.Hex("#5E2D00"), 3.4f, 2.4f);
             UI.Place(rewardTxt.rectTransform, new Vector2(0.5f, 0.32f), Vector2.zero, new Vector2(300, 56));
             rewardTxt.gameObject.SetActive(false);
 
             var promptPill = UI.Img("promptPill", col, "ui-pill-hud-dark");
             promptPill.raycastTarget = false;
-            UI.Place(promptPill.rectTransform, new Vector2(0.5f, 0.30f), Vector2.zero, new Vector2(236f, 38f));
-            var promptTxt = UI.Txt("t", promptPill.transform, "Tap to Open! (0/3)", 16, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter);
-            promptTxt.font = UI.bodyBold; UI.Stretch(promptTxt.rectTransform, 10f, 2f, 10f, 2f);
+            UI.Place(promptPill.rectTransform, new Vector2(0.5f, 0.30f), Vector2.zero, new Vector2(248f, 40f));
+            var promptTxt = UI.CardTxt("t", promptPill.transform, "Tap to Open! (0/3)", 17f, C.Hex("#FFE27A"), TextAnchor.MiddleCenter, C.Hex("#0B1B42"), 2.0f, 1.0f);
+            UI.Stretch(promptTxt.rectTransform, 10f, 2f, 10f, 2f);
 
             int taps = 0;
             bool opened = false, skipAll = false, dismissAfterOpen = false;
@@ -1217,12 +1221,11 @@ namespace CityBlast
             // Explicit Skip button in top-right with >= 44 pt HIG touch target (U-171(4))
             var skipBtn = UI.Btn("skipChest", col, null, null, 0, () => { skipAll = true; });
             if (skipBtn.targetGraphic is UnityEngine.UI.Image skHit) skHit.color = new Color(0f, 0f, 0f, 0f);
-            UI.Place((RectTransform)skipBtn.transform, new Vector2(1f, 1f), new Vector2(-10f, -64f), new Vector2(88f, 44f), new Vector2(1f, 1f));
+            UI.Place((RectTransform)skipBtn.transform, new Vector2(1f, 1f), new Vector2(-10f, -64f), new Vector2(92f, 44f), new Vector2(1f, 1f));
             var skipPill = UI.Img("pill", skipBtn.transform, "ui-pill-dark-trans");
             skipPill.raycastTarget = false;
-            UI.Place(skipPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(80f, 32f));
-            var skt = UI.Txt("t", skipPill.transform, "Skip ›", 13, Color.white, true, TextAnchor.MiddleCenter);
-            skt.font = UI.bodyBold;
+            UI.Place(skipPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(86f, 34f));
+            var skt = UI.CardTxt("t", skipPill.transform, "Skip ›", 16f, Color.white, TextAnchor.MiddleCenter, C.Hex("#0B1B42"), 1.8f, 0.8f);
             UI.Stretch(skt.rectTransform, 6f, 2f, 6f, 2f);
 
             // Entrance pop
@@ -2321,18 +2324,28 @@ namespace CityBlast
         public static IEnumerator NewCard(string name, string line)
         {
             bool done = false;
+            UI.HideToast();
+            if (Hud.I != null) Hud.I.Hide(true);
             var r = UI.Full("newcard", UI.root); r.SetAsLastSibling();
-            UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.56f));
+            var cleanup = AttachCleanup(r.gameObject, () => { if (Hud.I != null) Hud.I.Hide(false); });
+            UI.Blocker(r, new Color(6f / 255f, 14f / 255f, 40f / 255f, 0.70f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
             // U-131c batch 3: celebratory side-edge confetti behind Unlock card
             var unlockBackFx = UI.Full("unlockBackFx", col);
 
-            var card = UI.Img("panel", col, "ui-panel-clean");
-            UI.Place(card.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(332, 340));
+            // U-275 Group A: top-left K0 coin pill only (HUD hidden behind 70% dark scrim)
+            var top = UI.Node("top", col);
+            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
+            top.anchoredPosition = new Vector2(0, -14); top.sizeDelta = new Vector2(0, 48);
+            BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(16f, 0f), out _, showPlus: false, onPlus: null);
+
+            // U-275 Group A: K0 gold-rimmed royal-blue card (width 336 pt = 85.5% of 393 pt)
+            var card = UI.Img("panel", col, "ui-k-card-blue");
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.50f), Vector2.zero, new Vector2(336f, 360f));
 
             var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(22, 22, 54, 24);
-            vlg.spacing = 12f;
+            vlg.padding = new RectOffset(20, 20, 56, 24);
+            vlg.spacing = 14f;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true;
             vlg.childControlHeight = true;
@@ -2343,44 +2356,50 @@ namespace CityBlast
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var rib = Screens.Ribbon(card.transform, "New: " + (name ?? ""), Vector2.zero, 316f, 82f);
-            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
-            rib.pivot = new Vector2(0.5f, 0.5f);
-            rib.anchoredPosition = new Vector2(0, 6f);
+            // Overlapping blue K0 header plaque (+12 pt each side, +32 pt above card)
+            var headerBand = UI.Img("ribbon", card.transform, "ui-k-header-blue");
+            headerBand.raycastTarget = false;
+            headerBand.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(headerBand.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 32f), new Vector2(360f, 82f), new Vector2(0.5f, 1f));
+            var ribTxt = UI.CardTxt("t", headerBand.transform, "New: " + (name ?? ""), 34f, Color.white, TextAnchor.MiddleCenter, C.Hex("#12306F"), 3.4f, 1.8f);
+            ribTxt.resizeTextForBestFit = true; ribTxt.resizeTextMinSize = 22; ribTxt.resizeTextMaxSize = 34;
+            UI.Stretch(ribTxt.rectTransform, 22f, 12f, 22f, 6f);
 
             string caption = !string.IsNullOrEmpty(line) ? line : NewCardFallbackLine(name);
             bool hasCaption = !string.IsNullOrEmpty(caption);
 
-            // Centered 1-second visual emblem with warm rotating sunburst rays behind it
-            var artWrap = UI.Node("artWrap", card.transform);
-            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = hasCaption ? 136f : 152f;
-            var rays = UI.Img("rays", artWrap, "fx-sunburst-rays", new Color(1f, 0.90f, 0.48f, 0.92f));
-            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
-            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210, 210));
-            rays.gameObject.AddComponent<SlowSpin>();
+            // Sunburst cream well matching K0 kit
+            var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: hasCaption ? 16f : 0f);
+            well.gameObject.AddComponent<LayoutElement>().preferredHeight = hasCaption ? 214f : 186f;
+            var wVlg = wellContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            wVlg.spacing = 6f;
+            wVlg.childAlignment = TextAnchor.MiddleCenter;
+            wVlg.childControlWidth = true; wVlg.childControlHeight = true;
+            wVlg.childForceExpandWidth = true; wVlg.childForceExpandHeight = false;
 
+            var artWrap = UI.Node("artWrap", wellContent);
+            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 148f;
             var art = UI.Img("art", artWrap, NewCardArt(name));
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
-            UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, hasCaption ? new Vector2(124, 124) : new Vector2(132, 132));
+            UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(142f, 142f));
+            var artFloat = art.gameObject.AddComponent<UIIdleFloat>(); artFloat.amplitude = 2.8f; artFloat.period = 2.8f;
 
-            // Single concise 1-line utility callout (omitted when card has no hint, e.g. NEW: BRICK — U-77a)
+            // Single concise caption directly inside cream well (omitted when card has no hint, e.g. NEW: BRICK — U-77a)
             if (hasCaption)
             {
-                var tipPill = UI.Img("captionBox", card.transform, "ui-pill-ice");
-                tipPill.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
-                var t = UI.Txt("line", tipPill.transform, caption, 14, C.Ink, true, TextAnchor.MiddleCenter);
-                t.font = UI.bodyBold;
-                t.resizeTextForBestFit = true; t.resizeTextMinSize = 11; t.resizeTextMaxSize = 14;
-                // Keep 1-line captions from dropping an orphan last word (e.g. "all." on NEW: BLAST)
-                UI.Stretch(t.rectTransform, 8f, 8f, 8f, 8f);
+                var t = UI.CardTxt("line", wellContent, caption, 22f, C.Hex("#17357D"), TextAnchor.MiddleCenter);
+                t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 22;
+                t.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f;
             }
 
+            // Primary green K0 button (>= 60% screen width: 264/393 = 67.2%)
             var okWrap = UI.Node("okWrap", card.transform);
-            okWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
-            var ok = UI.Btn("ok", okWrap, "ui-btn-green-rect", "Got It", 24, () => done = true, Color.white, C.Hex("#114D16"));
-            if (ok.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text okT) { okT.font = UI.bodyBold; UI.Stretch(okT.rectTransform, 10f, 9f, 10f, 4f); }
-            UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(230, 58));
+            okWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 74f;
+            var ok = UI.Btn("ok", okWrap, "ui-k-btn-green", null, 0, () => done = true);
+            UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(264f, 74f));
+            UISheenSweep.Attach(ok.transform, 8f, 38f, 170f);
+            var okT = UI.CardTxt("t", ok.transform, "Got It", 30f, Color.white, TextAnchor.MiddleCenter, C.Hex("#14600A"), 3.2f, 1.6f);
+            UI.Stretch(okT.rectTransform, 14f, 10f, 14f, 4f);
 
             AudioMan.I.Sting("new");
             // U-131c batch 1: elastic bounce-in using shared Motion.PopIn (0.28 s) & Motion.OutBack
@@ -2388,25 +2407,36 @@ namespace CityBlast
                 yield return UI.Tween(Motion.PopIn, x => { if (card != null) card.transform.localScale = Vector3.one * Mathf.Lerp(0.80f, 1.0f, Motion.OutBack(x)); });
             else if (card != null) card.transform.localScale = Vector3.one;
             while (!done) yield return null;
-            UnityEngine.Object.Destroy(r.gameObject);
+            if (cleanup != null) cleanup.RestoreNow();
+            if (r != null) UnityEngine.Object.Destroy(r.gameObject);
             yield return new WaitForSecondsRealtime(0.45f);
         }
 
         public static IEnumerator UnlockCard(BoosterDef b)
         {
             bool done = false;
+            UI.HideToast();
+            if (Hud.I != null) Hud.I.Hide(true);
             var r = UI.Full("unlock", UI.root); r.SetAsLastSibling();
-            UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.56f));
+            var cleanup = AttachCleanup(r.gameObject, () => { if (Hud.I != null) Hud.I.Hide(false); });
+            UI.Blocker(r, new Color(6f / 255f, 14f / 255f, 40f / 255f, 0.70f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
             // U-131c batch 3: celebratory side-edge confetti behind Unlock card
             var unlockBackFx = UI.Full("unlockBackFx", col);
 
-            var card = UI.Img("panel", col, "ui-panel-clean");
-            UI.Place(card.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(332, 410));
+            // U-275 Group A: top-left K0 coin pill only (HUD hidden behind 70% dark scrim)
+            var top = UI.Node("top", col);
+            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
+            top.anchoredPosition = new Vector2(0, -14); top.sizeDelta = new Vector2(0, 48);
+            BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(16f, 0f), out _, showPlus: false, onPlus: null);
+
+            // U-275 Group A: K0 gold-rimmed royal-blue card (width 336 pt = 85.5% of 393 pt)
+            var card = UI.Img("panel", col, "ui-k-card-blue");
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.50f), Vector2.zero, new Vector2(336f, 410f));
 
             var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(22, 22, 54, 24);
-            vlg.spacing = 10f;
+            vlg.padding = new RectOffset(20, 20, 56, 24);
+            vlg.spacing = 14f;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true;
             vlg.childControlHeight = true;
@@ -2417,43 +2447,48 @@ namespace CityBlast
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var rib = Screens.Ribbon(card.transform, "New Booster!", Vector2.zero, 316f, 82f);
-            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
-            rib.pivot = new Vector2(0.5f, 0.5f);
-            rib.anchoredPosition = new Vector2(0, 6f);
+            var headerBand = UI.Img("ribbon", card.transform, "ui-k-header-blue");
+            headerBand.raycastTarget = false;
+            headerBand.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(headerBand.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 32f), new Vector2(360f, 82f), new Vector2(0.5f, 1f));
+            var ribTxt = UI.CardTxt("t", headerBand.transform, "New Booster!", 36f, Color.white, TextAnchor.MiddleCenter, C.Hex("#12306F"), 3.4f, 1.8f);
+            ribTxt.resizeTextForBestFit = true; ribTxt.resizeTextMinSize = 24; ribTxt.resizeTextMaxSize = 36;
+            UI.Stretch(ribTxt.rectTransform, 22f, 12f, 22f, 6f);
 
-            var artWrap = UI.Node("artWrap", card.transform);
-            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 148f;
-            var rays = UI.Img("rays", artWrap, "fx-sunburst-rays", new Color(1f, 0.90f, 0.48f, 0.95f));
-            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
-            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(224, 224));
-            rays.gameObject.AddComponent<SlowSpin>();
+            // Sunburst cream well holding hero icon + booster name + concise 1-line utility
+            var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: 32f);
+            well.gameObject.AddComponent<LayoutElement>().preferredHeight = 250f;
+            var wVlg = wellContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            wVlg.spacing = 4f;
+            wVlg.childAlignment = TextAnchor.MiddleCenter;
+            wVlg.childControlWidth = true; wVlg.childControlHeight = true;
+            wVlg.childForceExpandWidth = true; wVlg.childForceExpandHeight = false;
 
+            var artWrap = UI.Node("artWrap", wellContent);
+            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 144f;
             // U-156(6): Unlock card uses the exact same booster icon as HUD/PreLevel/Shop buttons
             var art = UI.Img("art", artWrap, b.icon);
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
-            UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(138, 138));
-            var artFloat = art.gameObject.AddComponent<UIIdleFloat>(); artFloat.amplitude = 3.5f; artFloat.period = 2.6f;
+            UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(138f, 138f));
+            var artFloat = art.gameObject.AddComponent<UIIdleFloat>(); artFloat.amplitude = 3.2f; artFloat.period = 2.6f;
 
-            var un = UI.Txt("u", card.transform, b.name, 28, C.Hex("#FFD12E"), true, TextAnchor.MiddleCenter, C.Hex("#6E3A00"), 3.4f);
-            un.font = UI.bodyBold;
+            var un = UI.CardTxt("u", wellContent, b.name, 28f, C.Hex("#FFD12E"), TextAnchor.MiddleCenter, C.Hex("#7A3904"), 3.0f, 1.5f);
+            un.resizeTextForBestFit = true; un.resizeTextMinSize = 20; un.resizeTextMaxSize = 28;
             un.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
 
-            var linePill = UI.Img("lineBox", card.transform, "ui-pill-ice");
-            linePill.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
             string bLine = UI.BoosterLine(b);
-            var line = UI.Txt("l", linePill.transform, bLine, 15, C.Ink, true, TextAnchor.MiddleCenter);
-            line.font = UI.bodyBold;
-            line.resizeTextForBestFit = true; line.resizeTextMinSize = 12; line.resizeTextMaxSize = 15;
-            UI.Stretch(line.rectTransform, 12f, 4f, 12f, 4f);
+            var line = UI.CardTxt("l", wellContent, bLine, 18f, C.Hex("#17357D"), TextAnchor.MiddleCenter);
+            line.resizeTextForBestFit = true; line.resizeTextMinSize = 16; line.resizeTextMaxSize = 18;
+            line.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
 
+            // Primary green K0 button (>= 60% screen width: 264/393 = 67.2%)
             var okWrap = UI.Node("okWrap", card.transform);
-            okWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
-            var ok = UI.Btn("claim", okWrap, "ui-btn-green-rect", "Claim ×" + Boosters.INTRO_FREE, 24, () => done = true, Color.white, C.Hex("#114D16"));
-            if (ok.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text okT) { okT.font = UI.bodyBold; UI.Stretch(okT.rectTransform, 10f, 9f, 10f, 4f); }
-            UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 58));
-            UISheenSweep.Attach(ok.transform, 5f, 38f, 160f);
+            okWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 74f;
+            var ok = UI.Btn("claim", okWrap, "ui-k-btn-green", null, 0, () => done = true);
+            UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(264f, 74f));
+            UISheenSweep.Attach(ok.transform, 8f, 38f, 170f);
+            var okT = UI.CardTxt("t", ok.transform, "Claim ×" + Boosters.INTRO_FREE, 30f, Color.white, TextAnchor.MiddleCenter, C.Hex("#14600A"), 3.2f, 1.6f);
+            UI.Stretch(okT.rectTransform, 14f, 10f, 14f, 4f);
 
             AudioMan.I.Sting("unlock"); Services.Haptics.Play("unlock_card");
             if (!Save.D.rm) SpawnLayeredConfetti(unlockBackFx, 28, Confetti);
@@ -2464,7 +2499,8 @@ namespace CityBlast
             while (!done) yield return null;
             Boosters.Add(b.key, Boosters.INTRO_FREE); SaveData.Set(Save.D.bseen, b.key, 1); Save.D.Intro(b.key).c = 1; Save.Write();
             yield return UI.Tween(0.3f, x => { if (card != null) card.transform.localScale = Vector3.one * (1 - x); });
-            UnityEngine.Object.Destroy(r.gameObject);
+            if (cleanup != null) cleanup.RestoreNow();
+            if (r != null) UnityEngine.Object.Destroy(r.gameObject);
             yield return new WaitForSecondsRealtime(0.45f);
         }
 
@@ -3524,6 +3560,24 @@ namespace CityBlast
                 Color c0 = i % 2 == 0 ? Color.white : C.Hex("#FFE45C");
                 glintImgs[i].color = new Color(c0.r, c0.g, c0.b, s * 0.96f);
             }
+        }
+    }
+
+    internal sealed class PopupCleanupGuard : MonoBehaviour
+    {
+        public Action onCleanup;
+        bool restored, quitting;
+        void OnApplicationQuit() { quitting = true; }
+        public void RestoreNow()
+        {
+            if (restored) return;
+            restored = true;
+            onCleanup?.Invoke();
+        }
+        void OnDestroy()
+        {
+            if (quitting) return;
+            RestoreNow();
         }
     }
 
