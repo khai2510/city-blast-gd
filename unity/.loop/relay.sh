@@ -149,9 +149,11 @@ push_good(){
 }
 
 agent_cmd(){
+  # Khai 31/12 09h: lượt build của Claude chạy effort high, lượt chấm giữ mặc định
+  local eff=""; [ "${role:-}" = build ] && eff="--effort high "
   if [ "$1" = claude ]; then
     if [ -n "${RELAY_AGENT_CLAUDE:-}" ]; then echo "$RELAY_AGENT_CLAUDE"; return; fi
-    echo "claude -p @PROMPT@ --max-turns 400 --strict-mcp-config --mcp-config $LOOP/mcp-claude.json --permission-mode acceptEdits --allowedTools Bash Read Edit Write Glob Grep mcp__UnityMCP --disallowedTools Bash(git@push:*) Bash(git@reset:*) Bash(git@stash:*) Bash(git@tag:*) Bash(git@checkout@main:*) Bash(rm@-rf:*)"
+    echo "claude -p @PROMPT@ $eff--max-turns 400 --strict-mcp-config --mcp-config $LOOP/mcp-claude.json --permission-mode acceptEdits --allowedTools Bash Read Edit Write Glob Grep mcp__UnityMCP --disallowedTools Bash(git@push:*) Bash(git@reset:*) Bash(git@stash:*) Bash(git@tag:*) Bash(git@checkout@main:*) Bash(rm@-rf:*)"
   else
     if [ -n "${RELAY_AGENT_GEMINI:-}" ]; then echo "$RELAY_AGENT_GEMINI"; return; fi
     echo "gemini -p @PROMPT@ --approval-mode yolo"
@@ -245,7 +247,7 @@ PY
 # Claude chuẩn bị (chạy nền trong .wt/claude, không MCP) suốt lượt Gemini
 claude_prep_cmd(){
   if [ -n "${RELAY_AGENT_CLAUDE_PREP:-}" ]; then echo "$RELAY_AGENT_CLAUDE_PREP"; return; fi
-  echo "claude -p @PROMPT@ --max-turns 200 --strict-mcp-config --permission-mode acceptEdits --allowedTools Bash Read Edit Write Glob Grep --disallowedTools Bash(git@push:*) Bash(git@reset:*) Bash(git@stash:*) Bash(git@tag:*) Bash(git@checkout:*) Bash(git@rebase:*) Bash(rm@-rf:*)"
+  echo "claude -p @PROMPT@ --effort high --max-turns 200 --strict-mcp-config --permission-mode acceptEdits --allowedTools Bash Read Edit Write Glob Grep --disallowedTools Bash(git@push:*) Bash(git@reset:*) Bash(git@stash:*) Bash(git@tag:*) Bash(git@checkout:*) Bash(git@rebase:*) Bash(rm@-rf:*)"
 }
 start_claude_prep(){
   [ -n "${RELAY_NO_PREP:-}" ] && return
