@@ -1669,3 +1669,5 @@
 2026-12-31 18:43 | claude | cg-good-20261231-183506-6750-5489 | pass | chấm PASS (unity/.loop/reports/test-20261231-1835.md)
 2026-12-31 18:45 | claude | | idle | MERGED=2 (PREP 292) chỉ notes-claude.md, 0 đổi game, không có gì compile; U-264/U-236 vẫn chờ Khai chọn độ khó L45 (NEEDS_REVIEW 18:0x chưa trả lời); việc ready khác của claude bị chặn (PREP 292), không có DG claude · Unity: không Play, Console 0 lỗi · MCP cuối lượt: ok (CityBlastU duy nhất)
 2026-12-31 18:45 | claude | - | idle | không có commit code
+
+- 2026-12-31 19:08 gemini build U-280: K1 lượt 2 (Cleared!, Daily Gift toàn màn, Level Chest, UnlockCard, NewCard L15 card-keep-school, AREA COMPLETE); 14 màu ΔE≤4.06, cỡ lệch ≤4.8%; iap OK 372, u261 OK 32, m6gate 0, Console 0; 23 PNG mac-shots/u280/.
