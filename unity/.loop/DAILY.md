@@ -1632,3 +1632,4 @@
 2026-12-31 13:59 | gemini | - | skip | mcp-down (mcp-down: sau lượt claude, watchdog báo 'connected')
 2026-12-31 14:01 | gemini | - | skip | mcp-down (mcp-down: sau lượt gemini, watchdog báo 'connected')
 2026-12-31 14:15 | gemini | cg-good-20261231-140736-64293-10143 | pass | chấm PASS (unity/.loop/reports/test-20261231-1410.md)
+2026-12-31 14:2x | claude | - | build | MERGED=3 (chỉ tài liệu U-264) + U-260 L38 đo Unity: h1 9/12 (thua 17 %, T đứng), hk 12/12, h2 9/12 (moi thua 0–9 %) → không nộp, L38.json không đổi; biến thể L38h2 + số ở metrics; Console 0 (2 cảnh báo của chính MCP refresh); MCP cuối lượt: ok (chỉ CityBlastU)
