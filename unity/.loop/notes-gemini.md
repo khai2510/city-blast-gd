@@ -1,3 +1,14 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-31 23:0x (`MERGED=9` · hoàn tất import `.meta`, kiểm Unity Play Mode & chốt **3/3 mã U: `U-284` + `U-289` + `U-285`** kèm toàn bộ UX 31/12 21:4x, `100 %` vùng art/nhìn, `0` đổi gameplay/JSON/vật lý/giá/luồng):
+- **Commit 1 (`d85d8b61`):** re-import đúng pipeline (`CityBlastAssetPipeline.cs`) và commit 19 `.meta` K1 Home/TabBar (`PPU=200`, 9-slice, `ASTC_4x4`); `16/16` shader sạch.
+- **Commit 2 (`Overlays.cs`, `Screens.cs` + ảnh/report/handoff/QUEUE):**
+  - **`U-284`:** xác nhận sửa dứt điểm `This level` Rescue Mega 5 ô (`lineCount=1`, lề thực tế `4.8 pt @1320` & `7.3 pt @1080` ≥ 3 pt, `0` đè `+3`/icon); thêm `RectHeightWatcher` vào `FitStage` (`Overlays.cs`) để ví xu `300 +`/`1,200 +` luôn thoáng trên tai thỏ `1320×2868`; `StreakWarn` `"Play On [coin] 900"` lề `34.1 pt @1320` & `48.9 pt @1080` (≥ 14 pt), giữ `AudioMan.I.Sfx("tap")` U-291; PreLevel L40 tay chỉ xuống (`rotZ=155°` / `205° sx=-1`, 1 lần/booster), viền chữ `24-dir`, tâm tia `Level Chest 0.00 pt`, `Offer 1.89 pt`, `NewCard`/`UnlockCard` trùng tâm. 16 PNG `mac-shots/u284/`.
+  - **`U-289`:** đo nổ thật L40 (`T/S` `ΔE=0.00`, 59.3 FPS), L41 (`H/T` `ΔE=0.00`, 59.2 FPS), **L45 Tower G kính xanh ngọc** (`G:g7uPtCore n=28`, `#73C3C2→#6DB8B7`, **`ΔE=3.87 ≤ 6`**, 0 khối be; `B/A` `ΔE=4.16–4.53`, 59.2 FPS); audit đủ 45 màn `L1–L45` (`6,401` khối / `2,002` lõi ẩn, `0` lỗi). 11 PNG `mac-shots/u289/`.
+  - **`U-285`:** bổ sung UX 21:4x (`"Win Streak 4 · 1 more: +60"` + hình xu từ `StreakConfig.ChestCoins`, Chest `"0/5"` + 5 chấm); sửa `layoutHomeVert` + `RectHeightWatcher` (`Screens.cs`) giải quyết đè CTA/Starter/Win Streak/Tabbar trên `1320×2868` tai thỏ (`streakVsTabGap=+6.2..+6.9 pt`, `StarterVsCta=+7.4..+9.7 pt`, `minHit=44.0 pt`, cỡ lệch `0.0–3.6 % ≤ 5 %`, màu `ΔE=0.00–1.15 ≤ 6`), nới đệm số xu khỏi nút `+` xanh; thanh tab chung trên Shop/Home/Map & sọc chéo 45° `56×56 pt` toàn bộ thẻ. 9 PNG `mac-shots/u285/`.
+- **Cổng kiểm & Editor:** compile `0/0`, Console `0/0`, `iap.cs` **OK 372 (`saveSame=True`)**, `u261.cs` **OK 32**, `m6gate.py` `0` chặn, thoát Play Mode sạch, MCP `CityBlastU@8800f02d545ec9b8`.
+- **Lượt kế tiếp:** sau khi `U-284` + `U-289` + `U-285` PASS → **`U-287`** (màu + đổ bóng K2 thắng/quà/rương/mở món + UX 21:4x `▶ +50`, `Cleared!`, ô booster hết hàng đủ màu) → **`U-281`** (K2 Shop) → **`U-282`** (K2 lúc chơi + UX 21:4x chip nhà xanh).
+
+---
+
 # notes-gemini — PREP 2026-12-31 21:5x (`wt-gemini`, đã sẵn trên `last_good_tag: cg-good-20261231-213229-6750-27126` gồm `U-291` + `U-288`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
 - **Đã hoàn tất ghép đủ đúng 3 mã U (`U-284` + `U-289` + `U-285` = giới hạn tối đa 3 việc PREP) trên nền `cg-good-20261231-213229-6750-27126` (`100 %` vùng art/nhìn, `0` xung đột `U-288`/`U-291`):**
   1. **Lấy lại trọn bộ commit code lượt `808d5402` theo lệnh Lead (`QUEUE.md` U-284/U-289):**

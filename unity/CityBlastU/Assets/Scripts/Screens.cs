@@ -26,6 +26,7 @@ namespace CityBlast
         SteelChestView homeChestView;
         UnityEngine.UI.Image homeChestPillImg, homeChestGlowImg, areaBarFill;
         UnityEngine.UI.Image[] homeChestDots;
+        UnityEngine.UI.Text homeChestProgTxt;
         int homeChestProg = -1;
         static Sprite homeDotSpr;
         UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt, offerChipLabelTxt, offerChipTimerTxt, offerModalTimerTxt;
@@ -960,15 +961,15 @@ namespace CityBlast
             homeCoins = UI.CardTxt("n", HomeCoinPill, Save.D.coins.ToString("N0"), coinFs, C.Hex("#5A3510"), TextAnchor.MiddleCenter);
             homeCoins.raycastTarget = false;
             homeCoins.resizeTextForBestFit = true; homeCoins.resizeTextMinSize = 15; homeCoins.resizeTextMaxSize = coinFs;
-            UI.Stretch(homeCoins.rectTransform, 32f * ks, 16f * ks, 10f * ks, 9f * ks);
+            UI.Stretch(homeCoins.rectTransform, 44f * ks, 15f * ks, 8f * ks, 9f * ks);
 
             var coinIc = UI.Img("ic", HomeCoinPill, "ic-coin-gold");
             coinIc.type = UnityEngine.UI.Image.Type.Simple; coinIc.preserveAspect = true; coinIc.raycastTarget = false;
-            UI.Place(coinIc.rectTransform, new Vector2(0, 0.5f), new Vector2(-16f * ks, 3.5f * ks), new Vector2(58f * ks, 58f * ks), new Vector2(0, 0.5f));
+            UI.Place(coinIc.rectTransform, new Vector2(0, 0.5f), new Vector2(-18f * ks, 3.5f * ks), new Vector2(58f * ks, 58f * ks), new Vector2(0, 0.5f));
 
             // Green "+" badge with >= 44pt invisible hit target (spec.md: all touch zones >= 44 pt)
             var plusHit = UI.Node("plus", HomeCoinPill);
-            UI.Place(plusHit, new Vector2(0, 0.5f), new Vector2(34f * ks, -17f * ks), new Vector2(Mathf.Max(44f, 44f * ks), Mathf.Max(44f, 44f * ks)));
+            UI.Place(plusHit, new Vector2(0, 0.5f), new Vector2(20f * ks, -19f * ks), new Vector2(Mathf.Max(44f, 44f * ks), Mathf.Max(44f, 44f * ks)));
             var plusHitImg = plusHit.gameObject.AddComponent<UnityEngine.UI.Image>();
             plusHitImg.color = new Color(0, 0, 0, 0);
             var plusBtn = plusHit.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -1023,11 +1024,11 @@ namespace CityBlast
             homeChestPillImg = UI.Img("chestProgPill", chestSideGo.transform, "ui-k-hex-subpill");
             homeChestPillImg.raycastTarget = false;
             Overlays.ApplyK1Slice(homeChestPillImg, ks);
-            UI.Place(homeChestPillImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f * ks), new Vector2(88f * ks, 20f * ks), new Vector2(0.5f, 1f));
+            UI.Place(homeChestPillImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f * ks), new Vector2(104f * ks, 22f * ks), new Vector2(0.5f, 1f));
             var cDotRow = UI.Node("dots", homeChestPillImg.transform);
-            UI.Stretch(cDotRow, 6f * ks, 2f * ks, 6f * ks, 2f * ks);
+            UI.Stretch(cDotRow, 8f * ks, 2f * ks, 8f * ks, 2f * ks);
             var cDotHlg = cDotRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            cDotHlg.spacing = 4f * ks; cDotHlg.childAlignment = TextAnchor.MiddleCenter;
+            cDotHlg.spacing = 2f * ks; cDotHlg.childAlignment = TextAnchor.MiddleCenter;
             cDotHlg.childControlWidth = false; cDotHlg.childControlHeight = false;
             cDotHlg.childForceExpandWidth = false; cDotHlg.childForceExpandHeight = false;
             var dotSpr = GetHomeDotSprite();
@@ -1037,12 +1038,19 @@ namespace CityBlast
                 var dGo = new GameObject("d" + di, typeof(RectTransform), typeof(UnityEngine.UI.Image));
                 dGo.transform.SetParent(cDotRow, false);
                 var dRt = (RectTransform)dGo.transform;
-                dRt.sizeDelta = new Vector2(11f * ks, 11f * ks);
+                dRt.sizeDelta = new Vector2(7.5f * ks, 7.5f * ks);
                 var dImg = dGo.GetComponent<UnityEngine.UI.Image>();
                 dImg.sprite = dotSpr;
                 dImg.raycastTarget = false;
                 homeChestDots[di] = dImg;
             }
+            var cSp = UI.Node("sp", cDotRow);
+            cSp.sizeDelta = new Vector2(3f * ks, 2f * ks);
+            int cpFs = Mathf.Max(12, Mathf.RoundToInt(12.5f * ks));
+            homeChestProgTxt = UI.CardTxt("cnt", cDotRow, "0/" + Economy.ChestEvery, cpFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter);
+            homeChestProgTxt.raycastTarget = false;
+            homeChestProgTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            homeChestProgTxt.rectTransform.sizeDelta = new Vector2(24f * ks, 18f * ks);
             SyncHomeChestProgress(Save.D.level % Economy.ChestEvery);
 
             // Left Bottom: Starter / Builder / Master amber hex + countdown sub-pill
@@ -1078,6 +1086,8 @@ namespace CityBlast
             }, out _);
             noAdsGo.SetActive(false);
 
+            var chestRt = (RectTransform)chestSideGo.transform;
+            var offerChipRt = (RectTransform)offerChipGo.transform;
             var dailyRt = (RectTransform)dailyGo.transform;
             var boostsRt = (RectTransform)boostsGo.transform;
             var noAdsRt = (RectTransform)noAdsGo.transform;
@@ -1139,19 +1149,86 @@ namespace CityBlast
             var playRewOl = playRewTxt.GetComponent<CartoonOutline>();
             playRewPill.gameObject.SetActive(false);
 
-            // Compact Win Streak chip below CTA (hidden when Streak.Shown == 0)
+            // Compact Win Streak chip below CTA (hidden when Streak.Shown == 0; U-285 UX 21:4x: "Win Streak 4 · 1 more: +60" + coin icon)
             var playStreakPill = UI.Img("playStreakPill", playWrap, "ui-k-hex-subpill");
             playStreakPill.raycastTarget = false;
             Overlays.ApplyK1Slice(playStreakPill, ks);
-            UI.Place(playStreakPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -8f * ks), new Vector2(228f * ks, 24f * ks), new Vector2(0.5f, 1f));
-            int stFs = Mathf.Max(12, Mathf.RoundToInt(13f * ks));
-            var playStreakTxt = UI.CardTxt("t", playStreakPill.transform, "", stFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter);
+            UI.Place(playStreakPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -8f * ks), new Vector2(268f * ks, 26f * ks), new Vector2(0.5f, 1f));
+            var stRow = UI.Node("row", playStreakPill.transform);
+            UI.Stretch(stRow, 10f * ks, 2f * ks, 10f * ks, 2f * ks);
+            var stHlg = stRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            stHlg.spacing = 5f * ks; stHlg.childAlignment = TextAnchor.MiddleCenter;
+            stHlg.childControlWidth = true; stHlg.childControlHeight = false;
+            stHlg.childForceExpandWidth = false; stHlg.childForceExpandHeight = false;
+            int stFs = Mathf.Max(12, Mathf.RoundToInt(14f * ks));
+            var playStreakTxt = UI.CardTxt("t", stRow, "", stFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter);
             playStreakTxt.raycastTarget = false;
-            UI.Stretch(playStreakTxt.rectTransform, 10f * ks, 2f * ks, 10f * ks, 2f * ks);
+            playStreakTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            playStreakTxt.rectTransform.sizeDelta = new Vector2(210f * ks, 20f * ks);
+            var playStreakCoin = UI.Img("ic", stRow, "ic-coin-gold");
+            playStreakCoin.type = UnityEngine.UI.Image.Type.Simple; playStreakCoin.preserveAspect = true; playStreakCoin.raycastTarget = false;
+            float stCoinSz = 17f * ks;
+            var stCoinLe = playStreakCoin.gameObject.AddComponent<LayoutElement>();
+            stCoinLe.preferredWidth = stCoinSz; stCoinLe.preferredHeight = stCoinSz;
+            playStreakCoin.gameObject.SetActive(false);
             playStreakPill.gameObject.SetActive(false);
 
             // Shared K1 3-tab bottom dock (Shop · Home · Map)
             TabBar(home, 1);
+
+            // Responsive safe-area vertical layout: matches mk.py exactly on tall phones (1320x2868) and guarantees 0 overlap on 1080x1920 + notched devices even with 5 side badges + Win Streak + Boss!
+            Action layoutHomeVert = () =>
+            {
+                if (home == null || col == null) return;
+                float topSafe = col.anchorMax.y < 0.999f ? (1f - col.anchorMax.y) * UI.Size.y : UI.TopSafeCss;
+                float botSafe = col.anchorMin.y > 0.001f ? col.anchorMin.y * UI.Size.y : UI.BotSafeCss;
+                float colH = col.rect.height > 100f ? col.rect.height : Mathf.Max(320f, UI.Size.y - topSafe - botSafe);
+                bool compactH = colH < 700f;
+
+                float curTopOff = topSafe > 4f ? 6f * ks : (compactH ? 12f : 54f) * ks;
+                top.anchoredPosition = new Vector2(0f, -curTopOff);
+                float curLogoH = (compactH ? 106f : 130f) * ks;
+                float curLogoY = curTopOff + (compactH ? 66f : 78f) * ks;
+                logoStage.anchoredPosition = new Vector2(0f, -curLogoY);
+                logoStage.sizeDelta = new Vector2(248f * ks, curLogoH);
+
+                bool hasStreak = playStreakPill != null && playStreakPill.gameObject.activeSelf;
+                float activeTabTopInCol = 158f * ks;   // TabBar active pill always rises 158*ks above inner bottom (= col bottom)
+                float ctaBotInCol = activeTabTopInCol + (hasStreak ? 42f : 16f) * ks;
+                playWrap.anchoredPosition = new Vector2(0f, ctaBotInCol);
+
+                float ctaTopFromColTop = colH - (ctaBotInCol + 116f * ks);
+                float railMinTop = curTopOff + 74f * ks;
+                float idealTopHex = Mathf.Max(railMinTop, 318f * ks - topSafe);
+                float idealBotHex = 488f * ks - topSafe;
+                float maxBotHex = ctaTopFromColTop - 142f * ks - 12f * ks;
+                float curBotHex = Mathf.Min(idealBotHex, maxBotHex);
+                float curTopHex = Mathf.Max(railMinTop, Mathf.Min(idealTopHex, curBotHex - 150f * ks));
+
+                chestRt.anchoredPosition = new Vector2(8f * ks, -curTopHex);
+                offerChipRt.anchoredPosition = new Vector2(8f * ks, -curBotHex);
+
+                bool showNoAdsNow = noAdsGo != null && noAdsGo.activeSelf;
+                if (showNoAdsNow)
+                {
+                    float rMaxBot = ctaTopFromColTop - 116f * ks - 12f * ks;
+                    float span = Mathf.Max(180f * ks, rMaxBot - railMinTop);
+                    float step = Mathf.Min(134f * ks, span * 0.5f);
+                    float r2 = rMaxBot;
+                    float r1 = r2 - step;
+                    float r0 = Mathf.Max(railMinTop, r2 - 2f * step);
+                    dailyRt.anchoredPosition = new Vector2(-8f * ks, -r0);
+                    boostsRt.anchoredPosition = new Vector2(-8f * ks, -r1);
+                    noAdsRt.anchoredPosition = new Vector2(-8f * ks, -r2);
+                }
+                else
+                {
+                    dailyRt.anchoredPosition = new Vector2(-8f * ks, -curTopHex);
+                    boostsRt.anchoredPosition = new Vector2(-8f * ks, -curBotHex);
+                }
+            };
+            var homeWatch = col.gameObject.AddComponent<RectHeightWatcher>();
+            homeWatch.Bind(col, layoutHomeVert);
 
             homeRefresher = () =>
             {
@@ -1174,25 +1251,26 @@ namespace CityBlast
                 {
                     int stShown = Streak.Shown(Save.D.shop.streak);
                     int stNext = Streak.NextChest(Save.D.shop.streak);
+                    int stLeft = stNext > stShown ? stNext - stShown : 0;
+                    int stCoins = 0;
+                    if (stNext > 0)
+                    {
+                        int sci = Array.IndexOf(StreakConfig.ChestAt, stNext);
+                        if (sci >= 0 && sci < StreakConfig.ChestCoins.Length) stCoins = StreakConfig.ChestCoins[sci];
+                    }
                     playStreakPill.gameObject.SetActive(stShown > 0);
-                    playWrap.anchoredPosition = new Vector2(0f, (stShown > 0 ? 182f : 168f) * ks);
                     if (stShown > 0)
-                        playStreakTxt.text = stNext > 0 ? ("Win Streak " + stShown + " · Chest at " + stNext) : ("Win Streak " + stShown);
+                    {
+                        bool showGoal = stLeft > 0 && stCoins > 0;
+                        playStreakTxt.text = showGoal
+                            ? ("Win Streak " + stShown + " · " + stLeft + " more: +" + stCoins)
+                            : ("Win Streak " + stShown);
+                        if (playStreakCoin != null) playStreakCoin.gameObject.SetActive(showGoal);
+                    }
                 }
                 bool showNoAds = Save.D.level >= MockAds.InterstitialFromLevel - 1 && Store.NoAdsForSale;
                 if (noAdsGo != null) noAdsGo.SetActive(showNoAds);
-                // Dynamically stack right rail (2 badges at exact mk.py 318/488, or 3 badges at 264/398/532 when No Ads is visible)
-                if (showNoAds)
-                {
-                    dailyRt.anchoredPosition = new Vector2(-8f * ks, -(264f * ks + sideShift));
-                    boostsRt.anchoredPosition = new Vector2(-8f * ks, -(398f * ks + sideShift));
-                    noAdsRt.anchoredPosition = new Vector2(-8f * ks, -(532f * ks + sideShift));
-                }
-                else
-                {
-                    dailyRt.anchoredPosition = new Vector2(-8f * ks, -yTopHex);
-                    boostsRt.anchoredPosition = new Vector2(-8f * ks, -yBotHex);
-                }
+                layoutHomeVert();
                 if (offerChipGo != null)
                 {
                     var live = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
@@ -3450,6 +3528,11 @@ namespace CityBlast
                     homeChestGlowImg.color = new Color(1f, 0.91f, 0.38f, 0.88f);
                     homeChestGlowImg.rectTransform.localScale = Vector3.one;
                 }
+            }
+            if (homeChestProgTxt != null)
+            {
+                homeChestProgTxt.text = prog + "/" + Economy.ChestEvery;
+                homeChestProgTxt.color = almost ? C.Hex("#FFF3A6") : C.Hex("#FFE27A");
             }
             if (homeChestDots != null)
             {

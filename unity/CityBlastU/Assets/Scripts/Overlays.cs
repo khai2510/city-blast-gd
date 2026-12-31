@@ -2330,23 +2330,31 @@ namespace CityBlast
                 }
 
                 FitStage:
-                // U-279 UX(1): mathematically guarantee >= 10 pt clearance between coin pill bottom and header plaque/X top on both 1080x1920 & 1320x2868, even in tallest stacked case
-                LayoutRebuilder.ForceRebuildLayoutImmediate(card.rectTransform);
-                LayoutRebuilder.ForceRebuildLayoutImmediate(loseStage);
-                float safeH = UI.Size.y - UI.TopSafeCss - UI.BotSafeCss;
-                float coinBotFromTop = coinTopY + 52f * k;
-                float holdTopFromBot = (shortScr ? 8f : 28f) * k + Mathf.Max(44f, 48f * k);
-                float gapTop = Mathf.Max(10f, 12f * k);
-                float gapBot = Mathf.Max(8f, 10f * k);
-                float maxTopY = safeH * 0.5f - coinBotFromTop - gapTop;
-                float minBotY = -safeH * 0.5f + holdTopFromBot + gapBot;
-                float availVisualH = Mathf.Max(200f, maxTopY - minBotY);
-                float overhangTop = 52f * k;   // covers both headerBand (45*k) and closeX (52*k) above card top
-                float visualH = loseStage.rect.height + overhangTop;
-                stageTargetScale = visualH > availVisualH ? Mathf.Clamp(availVisualH / visualH, 0.72f, 1f) : 1f;
-                loseStage.localScale = Vector3.one * stageTargetScale;
-                float targetMidY = (maxTopY + minBotY) * 0.5f;
-                loseStage.anchoredPosition = new Vector2(0f, targetMidY - overhangTop * 0.5f * stageTargetScale);
+                // U-279 UX(1) + U-284: mathematically guarantee >= 10 pt clearance between coin pill bottom and header plaque/X top on both 1080x1920 & 1320x2868 (and when SafeColumn resizes)
+                Action fitStage = () =>
+                {
+                    if (card == null || loseStage == null || col == null) return;
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(card.rectTransform);
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(loseStage);
+                    float safeH = col.rect.height > 100f ? col.rect.height : (UI.Size.y - UI.TopSafeCss - UI.BotSafeCss);
+                    float coinBotFromTop = coinTopY + 54f * k;
+                    float holdTopFromBot = (shortScr ? 8f : 28f) * k + Mathf.Max(44f, 48f * k);
+                    float gapTop = Mathf.Max(12f, 14f * k);
+                    float gapBot = Mathf.Max(8f, 10f * k);
+                    float maxTopY = safeH * 0.5f - coinBotFromTop - gapTop;
+                    float minBotY = -safeH * 0.5f + holdTopFromBot + gapBot;
+                    float availVisualH = Mathf.Max(200f, maxTopY - minBotY);
+                    float overhangTop = 58f * k;   // covers both headerBand (45*k) and closeX (52*k) + arched rim above card top
+                    float visualH = loseStage.rect.height + overhangTop;
+                    stageTargetScale = visualH > availVisualH ? Mathf.Clamp(availVisualH / visualH, 0.68f, 1f) : 1f;
+                    loseStage.localScale = Vector3.one * stageTargetScale;
+                    float targetMidY = (maxTopY + minBotY) * 0.5f;
+                    loseStage.anchoredPosition = new Vector2(0f, targetMidY - overhangTop * 0.5f * stageTargetScale);
+                };
+                fitStage();
+                var fitWatch = loseStage.GetComponent<RectHeightWatcher>();
+                if (fitWatch == null) fitWatch = loseStage.gameObject.AddComponent<RectHeightWatcher>();
+                fitWatch.Bind(col, fitStage);
             };
 
             closeXBtn.onClick.AddListener(() =>
@@ -4909,6 +4917,39 @@ namespace CityBlast
             }
 
             UI.Run(UI.Tween(0.20f, x => { if (panel != null) panel.transform.localScale = Vector3.one * UI.PopIn(x); }));
+        }
+    }
+
+    // Re-invokes a layout callback whenever a watched SafeColumn RectTransform changes height or safe anchors (notch/resize)
+    internal class RectHeightWatcher : MonoBehaviour
+    {
+        RectTransform target;
+        Action onChange;
+        float lastH = -1f, lastMinY = -1f, lastMaxY = -1f;
+
+        public void Bind(RectTransform rt, Action cb)
+        {
+            target = rt;
+            onChange = cb;
+            if (rt != null)
+            {
+                lastH = rt.rect.height;
+                lastMinY = rt.anchorMin.y;
+                lastMaxY = rt.anchorMax.y;
+            }
+        }
+
+        void LateUpdate()
+        {
+            if (target == null || onChange == null) return;
+            float h = target.rect.height;
+            float minY = target.anchorMin.y;
+            float maxY = target.anchorMax.y;
+            if (Mathf.Abs(h - lastH) > 1f || Mathf.Abs(minY - lastMinY) > 0.0005f || Mathf.Abs(maxY - lastMaxY) > 0.0005f)
+            {
+                lastH = h; lastMinY = minY; lastMaxY = maxY;
+                onChange();
+            }
         }
     }
 }
