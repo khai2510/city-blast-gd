@@ -429,3 +429,4 @@
 - 2026-12-31 13:58 | claude | Unity CityBlastU (mở lại 13:43) đang kẹt một hộp thoại modal (stack: EditorDialog::DisplayComplexDecisionDialogNative → NSAlert runModal, gọi từ EditorApplication.update) → MCP không chạy lệnh. Không đọc được nội dung (Apple events chưa cấp). Có thể liên quan Packages/manifest.json đang dở (inputsystem / unity-mcp git). Cần Khai bấm hộp thoại; lượt build U-260 L38h1 bỏ, bản dựng sẵn ở /tmp/u260/h1/L38.json.
 - 2026-12-31 13:59 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
 - 2026-12-31 14:01 relay: MCP CityBlastU rớt sau lượt gemini, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
+- 2026-12-31 14:04 relay: MCP CityBlastU rớt sau lượt gemini, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
