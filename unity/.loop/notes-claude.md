@@ -4066,3 +4066,21 @@
 - L48 = L48n (lượt build 05:0x bỏ nhà xanh bệnh viện vì trúng mảnh ở B x+ cặp / A thép ×14). L48n PASS → lượt build kế = **L49 theo đúng 8 bước PREP 304** (`/tmp/u236-49/game-49.html` + `/tmp/u236-49/exp/L49.json` còn; L49 không có nhà xanh nên bài học L48k không áp vào). L48n FAIL → đọc report mới, sửa L48n trước L49.
 - Không đổi `levels.js`, không đổi C#.
 - Máy ảo (PREP 312): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (313): U-236 L48 = L48h sau FAIL `test-20270101-0530` (L48n mù 6/6 WIN, quá dễ cho Khó)
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20270101-044445-6750-4283` (đã gộp PREP 312) → không gộp gì. `fails.tsv` U-236 = 2 (chưa chặn). Các commit build L48n (`a66f86bf..8c789284`) đã bị trả khỏi ws-unity; phần `levels.js` (chú thích L48k trượt) + phiếu §11 chép lại vào wt.
+- Lỗi gốc (công thức `Sim.Blast` U-203, phiếu U48 §12): trụ T TNT hp = per × (T − 0.4), chồng N sát mặt ~0.97 N per → ×(T−1) để trụ còn 10–20 % hp, cú xô làm nốt; sảnh kính tối của A là decor của sàn chuyển, ×5 ở đó gây ~94 % hp trụ A.
+- `4c563c20` (chỉ `levels.js` + phiếu U48 §11–12): `U48h` A trụ `pw 3.2 ptnt 5.8`, B 6 trụ `pw 3.0 pierTnt 5.8 shove 9`; lời giải ×6 + ×6 + ×6 = 18/32. Biến thể `L48h5` (B 4.8, 16/32, nếu quá khó), `L48h28` (B pw 2.8 xô 7, nếu m6phys B trượt). Không đổi C#.
+- Web: check exit 0, đứng yên drift 0.011, lời giải 99.5, spread 20 TB 99.5; A ×5 = 0, B 5+5 = 0, bài thắng đợt 1 của tester (4+4+4; A×3 + B 4+4) = 0 %, B x+ cặp 6+6 = 34.1 (A không bị chạm).
+- **Lượt build L48 (thay bước 1–3 của PREP 310):**
+  1. Ở ws-unity: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/u236-48h/game-48h.html 48`; `EXPORT_OUT=unity/CityBlastU/Assets/Resources/Levels NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/u236-48h/game-48h.html 48`; `cmp` với `/tmp/u236-48h/exp-48h/L48.json`. `.meta` giữ GUID cũ: `git show 8c789284:unity/CityBlastU/Assets/Resources/Levels/L48.json.meta > …/L48.json.meta`.
+  2. refresh_unity(force) + restart Play → App 48 màn; Home(lv=47) "Level 48" Hard, Home(lv=48) "New Levels Soon"; HUD 32 TNT, không ô Net. Đứng yên 10 s 158/158. Khung Plan 1080×1920 + 1320×2868 (trụ to hơn, toà không đổi: như L48n x 0.23–0.78).
+  3. **Đúng bài lỗi report bằng `Game.Tap` thật ở q0** (3 lượt mỗi bài, ghi % và trụ nào gãy):
+     - `(735, 480)` ×3, ×4, ×5 → A **đứng**; ×6 → A ngã +x. (×5 đôi khi đổ = chấp nhận, ghi số; ×4 đổ → trụ A `pw 3.2 → 3.6` (nặng hơn, xô yếu đi), KHÔNG nâng `ptnt` quá 5.8: `STACK_MAX 6`, hp 5.8 = 1330 là mức cao nhất mà ×6 còn gãy khi đặt cách mặt 0.6 m.)
+     - `moi-2`: ×5 `(585,500)` + ×5 `(660,485)` + ×2 `(620,620)` → A **đứng**.
+     - `gioi-1`: ×4 `(445,460)` + ×4 `(535,505)` + ×4 `(735,480)` → **không** toà nào đổ; `gioi-2`: ×3 A + ×4+×4 B → không đổ.
+     - B 6+6 ở cặp kề z+ → B ngã +z; 5+5 → B đứng.
+  4. `m6phys 48:S:A` / `48:S:B` OK(tipped) (B xô 9: xem `footSlideMax`; SLIDE / WRONGSIDE → dùng `VARIANT=L48h28` xuất lại, đo lại); `m6gate` 0; `gate0 U48`.
+  5. Lời giải `bench/play.cs` 10 lượt: ≥ 9/10 WIN TB ≥ 90.
+  6. Mù bên dựng 3 lượt (moi/thuong/gioi) bằng `Game.Tap`, hoặc `BotBench.StartBlind("48", 4, "u236-48h")` như U-260 (12 lượt): đích 3–5/10. Bot ≥ 9/12 → KHÔNG nâng `ptnt`/`pierTnt` trên 5.8 (6.5 → hp 1500 > ×6 1435: một chồng không bao giờ gãy, phải hai chồng = luật mới ẩn); ghi số, đề xuất Lead (vd. B `reach 1.1 → 1.0`). Bot ≤ 2/12 → `VARIANT=L48h5`. Không bớt bom.
+  7. Phiếu U48 §12 thêm số Unity, QUEUE U-236, `runs.csv`, ảnh `mac-shots/u236-48h/`, handoff cho Gemini kiểm lại đúng các bài thắng của `test-20270101-0530`.
