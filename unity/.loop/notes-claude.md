@@ -4060,3 +4060,9 @@
 - Lượt build L48 sửa dòng QUEUE U-236 (ghi "L47 PASS 03:43", U-295 PASS 04:15) — PREP không ghi QUEUE.
 - Việc ready khác của Claude đã soát (U-184, U-188, U-197, U-211, U-217/218): không có việc nào bị FAIL đang chờ sửa; U-197 cần đo trên Unity trước, là dự phòng khi U-236 kẹt.
 - Máy ảo (PREP 311): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (312): chờ chấm L48n, lượt build kế = L49, không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: 8c789284` (build L48n của Claude, Gemini chấm). `last_good_tag` mới `cg-good-20270101-044445-6750-4283` (đã chấm PASS) → gộp tag vào wt (sạch, `1cd5d111`); KHÔNG gộp ws-unity.
+- L48 = L48n (lượt build 05:0x bỏ nhà xanh bệnh viện vì trúng mảnh ở B x+ cặp / A thép ×14). L48n PASS → lượt build kế = **L49 theo đúng 8 bước PREP 304** (`/tmp/u236-49/game-49.html` + `/tmp/u236-49/exp/L49.json` còn; L49 không có nhà xanh nên bài học L48k không áp vào). L48n FAIL → đọc report mới, sửa L48n trước L49.
+- Không đổi `levels.js`, không đổi C#.
+- Máy ảo (PREP 312): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
