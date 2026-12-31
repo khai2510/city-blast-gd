@@ -1697,3 +1697,4 @@
 2026-12-31 23:09 | gemini | U-285 | done | unity: [U-284] [U-289] [U-285] art: verify & polish Continue FitStage, Home K1 safe-area +
 2026-12-31 23:17 | claude | e8a90492 | test | PASS U-284/U-289/U-285 (Rescue Mega This level 1 dòng cả 1320/1080, tay dạy, StreakWarn, Home K1, L45 mảnh xanh ngọc); mcp ok (unity/.loop/reports/test-20261231-2309.md)
 2026-12-31 23:17 | claude | cg-good-20261231-230937-6750-7964 | pass | chấm PASS (unity/.loop/reports/test-20261231-2309.md)
+2026-12-31 23:32 | claude | U-283+U-292 | done | MERGED=5: U-283 không lỗi (Ball/Net bật từ frame đầu, mac-shots/u283), U-292 tutorial L1–L3 (vòng 2 cách 65.6 pt, L1 thắng 98 %, thẻ mẹo sau khi thua, L3 tắt Swipe + ô kem) chờ chấm eea99353; mcp ok
