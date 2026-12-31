@@ -6,6 +6,7 @@ Vì sao là script: L35.json là một dòng; ws-unity đang có L35 = cg-good (
 
     python3 -I unity/tools/u270_l35.py keep          # bước 1: chỉ dời 2 nhà xanh
     python3 -I unity/tools/u270_l35.py keep brick    # bước 1 + 2: thêm vỏ sảnh F bằng gạch
+    python3 -I unity/tools/u270_l35.py keep bkcol    # vòng 4: chỉ cột F sang gạch, tấm giữ cpan
 
 Nền luôn đọc lại từ `git show fe184e69:<L35>` (không cộng dồn khi chạy lại), ghi đè L35.json
 dạng json compact (round-trip giống hệt file gốc khi không bước nào).
@@ -16,6 +17,8 @@ brick: sảnh trước F: cột `concrete` → `bk` (gạch, hp 70, armor 0.1, �
        (tường gạch, hp 40, armor 0.1, cam). Số vật liệu chép đúng bản `bk`/`bkw` các màn L4+ (người chơi
        đã học gạch ở L4). Sàn F (a1mdC/a1lite) giữ. Bond vẫn `concrete` → links không đổi.
        mass = density × 8·hx·hy·hz như exporter.
+bkcol: vòng 4 (sau chấm FAIL test-20261231-0942: keep+brick 1 Net 8/10, F sập chỉ 5–6 TNT):
+       chỉ cột `concrete` của F → `bk`; tấm `cpan` giữ nguyên. Không dùng cùng `brick`.
 """
 import json, subprocess, sys, os
 
@@ -45,10 +48,12 @@ def step_keep(d):
     return "keep: %d khối dời x ±%.1f" % (n, KEEP_DX)
 
 
-def step_brick(d):
+def step_brick(d, cols_only=False):
     d["materials"]["bk"] = dict(BK)
-    d["materials"]["bkw"] = dict(BKW)
-    swap = {"concrete": ("bk", BK), "cpan": ("bkw", BKW)}
+    swap = {"concrete": ("bk", BK)}
+    if not cols_only:
+        d["materials"]["bkw"] = dict(BKW)
+        swap["cpan"] = ("bkw", BKW)
     n = {"bk": 0, "bkw": 0}
     m0 = m1 = 0.0
     for x in d["blocks"]:
@@ -63,14 +68,18 @@ def step_brick(d):
         x["mass"] = round(mat["density"] * 8 * h[0] * h[1] * h[2], 4)
         m1 += x["mass"]
         n[k] += 1
-    return "brick: F cột→bk %d, tấm→bkw %d, khối lượng vỏ %.0f → %.0f kg" % (n["bk"], n["bkw"], m0, m1)
+    return ("bkcol" if cols_only else "brick") + ": F cột→bk %d, tấm→bkw %d, khối lượng vỏ %.0f → %.0f kg" % (n["bk"], n["bkw"], m0, m1)
 
 
 def main(argv):
-    steps = [a for a in argv if a in ("keep", "brick")]
-    bad = [a for a in argv if a not in ("keep", "brick")]
+    ok = ("keep", "brick", "bkcol")
+    steps = [a for a in argv if a in ok]
+    bad = [a for a in argv if a not in ok]
     if bad:
-        print("không hiểu: %s (chỉ keep, brick)" % bad)
+        print("không hiểu: %s (chỉ keep, brick, bkcol)" % bad)
+        return 2
+    if "brick" in steps and "bkcol" in steps:
+        print("brick và bkcol không dùng cùng nhau")
         return 2
     r = root()
     src = subprocess.check_output(["git", "-C", r, "show", "%s:%s" % (BASE_REF, REL)]).decode("utf-8")
@@ -79,7 +88,10 @@ def main(argv):
         print("nền không round-trip được, dừng")
         return 1
     for s in steps:
-        print((step_keep if s == "keep" else step_brick)(d))
+        if s == "keep":
+            print(step_keep(d))
+        else:
+            print(step_brick(d, cols_only=(s == "bkcol")))
     out = json.dumps(d, separators=(",", ":"), ensure_ascii=False)
     with open(os.path.join(r, REL), "w", encoding="utf-8") as f:
         f.write(out)
