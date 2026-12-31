@@ -1723,3 +1723,4 @@
 2027-01-01 02:58 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20270101-024503-6750-25003-gemini
 2027-01-01 02:58 | gemini | U-294 | done | unity: [U-281] [U-294] art: fixed K2 Shop top header bar, polish, report, shots & handoff
 2027-01-01 03:06 | claude | U-281 | done | test 9d9405d5 PASS: dải đầu Shop cố định đã sửa (gap 0 ở 1320 và 1080), iap OK 372, m6gate 0 chặn; MCP cuối lượt ok
+2027-01-01 03:03 | claude | cg-good-20270101-025902-6750-23210 | pass | chấm PASS (unity/.loop/reports/test-20270101-0259.md)
