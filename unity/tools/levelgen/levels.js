@@ -1610,8 +1610,14 @@ require('./levels-v2.js').VARIANTS.L45gc = { 45: U45gc };
 //   3 + 3 and 6 + 6 on the glass in one wave = G stands 5 %, x+ trap = OOPS). Still no L45.json: the build turn exports and measures on Unity.
 // PREP 295 (31/12, Khai 19:2x): slot 45 = L45gc as a NORMAL level: no blue building, 20 TNT (was 30), tier N, no blind 3-5/12 goal.
 //   Geometry / plan / bonds exactly U45gc (Unity build 18:0x: sample C 10/10 WIN in wave 2 with 8 TNT, glass 3 + 3 = 8 %, G stands).
+// PREP 297 (31/12, FAIL test-20261231-2025: blind 4 WIN / 3 LOSE in 7, Normal needs >= 8/10): 2 of the 3 losses were G (0/107) and
+//   A (0/27) down but the corner block B (36/36) untouched when the 20 TNT ran out (82.0 / 83.7 %). G's shaft spans x -10.5 .. 4.5 and B
+//   stood at x -14.5 .. -10.5, just outside it, so G (lying down +z or collapsing in place) never reached B. B moves +2 m x (-12.5 ->
+//   -10.5: x -12.5 .. -8.5, 2 m under G's shaft, 1 m clear of A at -7.5, z unchanged 5.5 .. 9.5, clear of G's glass base z+ 5.2).
+//   TNT stays 20 (Khai 19:2x); the fix is the layout, not more bombs.
+const U45nparts = U45gc.parts.map(p => p.id === 'B' ? Object.assign({}, p, { x: p.x + 2.0 }) : p);
 const U45n = Object.assign({}, U45gc, {
-  tier: 'N', charges: { tnt: 20 }, tntStart: 20,
+  tier: 'N', charges: { tnt: 20 }, tntStart: 20, parts: U45nparts,
   pattern: 'ground, concrete and glass, normal, glass lobby: a 64 m silver glass office tower on four thick concrete columns inside a clear glass lobby, a low office row in front and a corner block; break the glass, then both front columns together and it lies down over the offices'
 });
 require('./levels-v2.js').VARIANTS.L45n = { 45: U45n };
