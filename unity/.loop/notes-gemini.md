@@ -1,3 +1,68 @@
+# notes-gemini — PREP 2026-12-31 21:5x (`wt-gemini`, đã sẵn trên `last_good_tag: cg-good-20261231-213229-6750-27126` gồm `U-291` + `U-288`; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+- **Đã hoàn tất ghép đủ đúng 3 mã U (`U-284` + `U-289` + `U-285` = giới hạn tối đa 3 việc PREP) trên nền `cg-good-20261231-213229-6750-27126` (`100 %` vùng art/nhìn, `0` xung đột `U-288`/`U-291`):**
+  1. **Lấy lại trọn bộ commit code lượt `808d5402` theo lệnh Lead (`QUEUE.md` U-284/U-289):**
+     - `cherry-pick a4422c70`: 3 `.meta` `ASTC_4x4` cho `fx-sunburst-rays`, `ui-k-well-rays`, `ui-k-win-glow`.
+     - `cherry-pick 4bc3674c`: `U-289` khớp màu vỏ `kd` không UV cho mảnh vỡ `L40/L41/L1–L44` (`CityBackdrop.cs`).
+     - `cherry-pick caf8ddce`: `U-284` `Overlays.cs` (tay chỉ xuống PreLevel 1 lần/booster, lề 4 booster, tâm tia, 6 chỉnh K1) — gộp sạch `0` xung đột với `U-288` (`rvFirst`, `StreakWarn Play On 900`) & `U-291` (`AudioMan.I.Sfx("tap")`).
+  2. **Sửa lỗi duy nhất gây FAIL `test-20261231-2115.md` (`U-284` mục 2 + 6 `This level` trên Rescue Mega & mọi ô `This level`):**
+     - Nguyên nhân gốc: `UI.CardTxt` mặc định `verticalOverflow = Overflow` + `resizeTextMinSize = 13` (tại `13 pt` `Barlow-ExtraBold`, `"This level"` rộng `55.1 pt > 50.1 pt` của ô 5 món ở `1320×2868` nên bị xuống 2 dòng `lineCount = 2`, đè `+3` và tràn đáy; ở `1080×1920` rộng `57.7 pt` chỉ còn lề ~`1.3 pt`).
+     - Cách sửa trong `Overlays.cs` (`packTiles` dùng chung cho cả `Rescue Pack` & `Rescue Mega`): dùng `"This\u00A0level"` (NBSP `gid=219` trong `Barlow-ExtraBold`), `HorizontalWrapMode.Wrap` + `VerticalWrapMode.Truncate` + `resizeTextForBestFit = true` (`minSize = 8`, `maxSize = subFs`), đệm ngang `4.5f * k` mỗi bên (`≥ 3.6 pt` sau `stageTargetScale`), thu gọn đệm/khe hàng 5 ô (`tPad = 6f * k`, `spacing = 5f * k`) → ô rộng `70.4 * k` (`62.9 pt` cục bộ ở `1320`, `12 pt = 50.9 pt` → `lineCount == 1`, lề mỗi bên `≥ 5.4 pt`), chừa khe đứng `2f * k` giữa `This level`, `+3` và icon; đặt thêm `VerticalWrapMode.Truncate` cho `tlLbl` (`"1,500"`).
+     - Đồng bộ co ~9 % nút `"Play On [coin] 900"` của `StreakWarn` (`U-288`) cho khớp nút Continue (`U-284(1)`), giữ nguyên `100 %` logic `U-288`.
+  3. **Hoàn tất 4 dòng lát sọc chéo `56×56 pt` của `U-285` trong `Overlays.cs`** (`AttachK1Skyline` & `AttachK1BarSkyline`: `tileW = 56f * k; tileH = 56f * k;`).
+- **Kiểm offline `wt-gemini`:** `m6gate.py` `0` chặn, `7/7` file C# ngoặc cân `0/0`, `0` sót `AudioMan.I.Sfx("tap", 0.x)`, `35/35` file sửa nằm gọn trong vùng art/nhìn Gemini.
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi `MERGED>0`):**
+  1. Trong **10 phút đầu**: `refresh_unity`, kiểm **19 `.meta` mới sinh** của `U-285` (`PPU=200`, 9-slice, `ASTC_4x4`) và re-import 3 PNG HD + 2 PNG sọc chéo, **commit ngay hết `.meta`**.
+  2. Kiểm Unity Play Mode **`U-284` + `U-289`** (cả `1080×1920` & `1320×2868`, `Quality=2`):
+     - **Ưu tiên 1:** đo trực tiếp `thisLv.cachedTextGenerator.lineCount == 1`, `rect` trong ô, lề trái/phải thực tế `≥ 3 pt` cho CẢ `Rescue Pack` (3 ô) và `Rescue Mega` (5 ô, thiếu xu 300 + RV `U-288`) ở `1080×1920` & `1320×2868`; kiểm cả `StreakWarn` đủ xu (`Play On 900`) & thiếu xu (`Keep Playing`) (mục 4), tâm tia `≤ 4 pt` ở Level Chest/NewCard/UnlockCard/Cleared/Offer (mục D), PreLevel 1–4 booster + tay L40 (A/B/C/5).
+     - **`U-289`:** kiểm nổ thật `L40` & `L41` (`≥ 5` mảnh/toà `ΔE ≤ 6`), 4 pha ảnh & `L1–L44`, FPS giảm `≤ 5 %`.
+  3. Kiểm Unity Play Mode **`U-285`** (`1080×1920` & `1320×2868`): Home Thường / Hard / Boss (có & không Starter + No Ads), thanh tab chung trên Shop/Home/Map, thẻ thua & trước màn với sọc chéo `45°` `56×56 pt`; đo cỡ lệch `≤ 5 %`, màu `ΔE ≤ 6` vs `DG-1/K1-home/mk.py`, vùng chạm `≥ 44 pt`.
+  4. Chạy `iap.cs` (`OK 372`), `u261.cs`, `wallet.cs`, `m6gate.py` (`0`), Console `0/0`, thoát Play Mode sạch, nộp kèm bảng số đo + ảnh & handoff đầy đủ.
+
+---
+
+# notes-gemini — PREP 2026-12-31 21:2x (`wt-gemini`, giữ sạch trên `96e65103` — KHÔNG merge `ws-unity` vì `808d5402` (`U-284` + `U-289`) đang chờ Claude chấm; KHÔNG gọi Unity MCP; KHÔNG sửa ngoài `.wt/gemini`; KHÔNG chạy `gemini-done`):
+- **Đã chuẩn bị trọn phần art + code `U-285` (Home kiểu K1 mẫu A + thanh tab chung Shop/Home/Map + thay toàn bộ bóng toà nhà skyline bằng sọc chéo 45° 56×56 pt trắng 7.5 %; `0` xung đột với `808d5402`, `100 %` vùng art/nhìn):**
+  1. **Hoạ tiết sọc chéo 45° (`V3ChromeGenerator.cs`, `ui-k-skyline-tile.png` `112×112` & `ui-k-offer-bar.png` `780×148` ghi đè sẵn `.meta`):** thay `SkylineHit` bằng `DiagonalStripeAlpha` (ô lặp `56×56 pt` @2× = `112×112 px`, sọc ngang `28 pt` = `56 px`, trắng `7.5 %`, mép lặp liền 2 chiều).
+  2. **19 sprite 2× HD mới (`Assets/Resources/UI/ui-k-{home-*,hex-*,cta-*,tabbar-bg,tab-active,dot-bang}.png`, `0` `.meta` — Unity sinh lúc `refresh_unity`) + luật import `CityBlastAssetPipeline.cs` (`PPU 200`, 9-slice chính xác, `ASTC_4x4`):**
+     - Thanh trên: `ui-k-home-vignette`, `ui-k-home-avatar-rim`, `ui-k-home-avatar-mask`, `ui-k-home-pill-cream`, `ui-k-home-btn-plus`, `ui-k-home-gear-frame`.
+     - Huy hiệu lục giác + bảng tên + dải phụ: `ui-k-hex-blue`, `ui-k-hex-amber`, `ui-k-hex-plate`, `ui-k-hex-subpill`, `ui-k-dot-bang`.
+     - Nút Level CTA sọc chéo 45° + bảng `Hard!/Boss!` + thẻ thưởng nghiêng `7°`: `ui-k-cta-{normal,hard,boss}`, `ui-k-cta-head`, `ui-k-cta-tag-{hard,boss}`.
+     - Thanh tab chung Shop/Home/Map: `ui-k-tabbar-bg`, `ui-k-tab-active`.
+  3. **`Screens.cs`:** dựng lại `BuildHome` + `HomeHexBadge` + `SyncHomeChestProgress` đúng mẫu `DG-1/K1-home/` (`mk.py`, `hard.png`, `normal.png`, `spec.md`), giữ đủ `"Area N · x/10"` + thanh xanh, avatar `70×70`, ví `124×46` + xu `58` + nút `+` vùng chạm `≥ 44 pt` (giữ `HomeCoinPill` & `coinPill/n` cho `wallet.cs`), cài đặt `56×56`, logo gọn `248 pt`, huy hiệu lục giác 2 bên + tự xếp 3 huy hiệu bên phải khi hiện nút thứ 5 (`No Ads`), nút `Level N` `316×116` (Normal không nhãn/không thẻ xu; Hard tím `"Hard!"` + `"+50"`; Boss đỏ `"Boss!"` + `"+100"`; giữ `PastLast` phẳng), thanh tab mới `120 pt` sọc chéo + ô chọn nhô `160×158` dùng chung cho cả **Shop / Home / Map** (đã nâng đáy `listHost` Shop & `nodesLayer`/`play`/`prevBtn` Map tránh đè).
+- **Kiểm offline `wt-gemini`:** `m6gate.py` `0` chặn, `0` sót `HomeSideSquare`/`SkylineHit`, ngoặc C# cân `0/0`.
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi `MERGED>0`):**
+  1. Trong **10 phút đầu**: `refresh_unity`, kiểm 19 `.meta` mới sinh (`PPU=200`, 9-slice, `ASTC_4x4`), **commit ngay hết `.meta`**.
+  2. Sửa 4 dòng trong `Overlays.cs` (`AttachK1Skyline` & `AttachK1BarSkyline`: đổi `tileW = 120f * k; tileH = 90f * k;` → `tileW = 56f * k; tileH = 56f * k;`) để mọi thẻ K1 cũng lát đúng ô sọc chéo `56×56 pt` (đã cố tình để ra lượt Unity để không xung đột `808d5402`).
+  3. Kiểm Unity Play Mode **`U-285`** ở `1080×1920` + `1320×2868` cho: màn Thường / Hard / Boss, có và không có Starter + No Ads, Shop & Map dùng thanh tab mới, thẻ thua + trước màn với sọc chéo 45°; đo cỡ lệch `≤ 5 %`, màu `ΔE ≤ 6` vs `mk.py`, vùng chạm `≥ 44 pt`, `iap.cs` + `wallet.cs` + `u261.cs` OK, Console `0/0`.
+  4. Nếu còn thời gian/lượt sau: **`U-286g`** (tô thanh tiến độ mở món trên thẻ thắng) → **`U-287`** (K2 thắng/quà/rương/mở món) → **`U-281` (K2 Shop)** → **`U-282` (K2 lúc chơi)**.
+
+---
+
+# notes-gemini — PREP 2026-12-31 20:0x (`wt-gemini`, đã fast-forward sạch lên `last_good_tag: cg-good-20261231-195000-6750-20912` `dfb1231b` gồm `U-290` PASS; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+- **Trạng thái guồng:** `STATE.md` có `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261231-195000-6750-20912`. Claude đang chạy lượt build (`ws-unity` vừa gộp `U-288` trong `Overlays.cs` + `U-264` `L45.json`, đang dựng `U-291` audio).
+- **Đã commit sẵn 2 mã U hoàn toàn KHÔNG xung đột `Overlays.cs` vào `wt-gemini` (`0` `.meta` mới, `100 %` vùng art/nhìn):**
+  1. **`U-289` (trọn gói — `CityBackdrop.cs`, `HybridCasualToy.shader`, `Fx.cs`):**
+     - Thêm `CityBackdrop.I` + `TryGetBlockShellColor(BlockData, out Color)` + `ResolveVisibleShellMaterials(Sim)` (chạy sau `ConsolidateLevelMaterials`): dùng kích thước mesh chuẩn `sharedMesh.bounds.size * lossyScale` gom diện tích vỏ `kd` không phải kính; khối ẩn lõi (`m.def.hide`) luôn lấy cụm tường vỏ lớn nhất, khối lộ lõi chỉ nhận vỏ khi 1 cụm màu bọc `≥ 80 %` bề mặt lõi (bắt đúng `L40/L41/L08/L21/L42/L43/L44`, không bị khung cửa sổ nhỏ đè tường); dọn sạch `shellFragMatCache` trong `OnDestroy()`.
+     - `GetFragMat`: giữ đúng hue vỏ, chỉ tối `5.5 %` (`c * 0.945f ≤ 8 %`); `GetArchFragMat`: thêm tên `mainTexture` vào `cacheKey`; `HybridCasualToy.shader`: `roughBroken = albedo * 0.94` (`≤ 8 %`, bỏ xám/nâu 22 %) & `soot` vô sắc `albedo * 0.74`.
+     - `SyncStructuralDamage`: bỏ pha nâu `charScale`, giữ nguyên `baseCol` + `_Crack` (lưu ý `EnableCracks = false` mặc định từ U-108 — lượt Unity kiểm cả mặc định lẫn bật tạm `EnableCracks = true`).
+     - `Fx.cs`: `EffectiveBlockColor` ưu tiên đọc `CityBackdrop.I.TryGetBlockShellColor`, `ResolveDebrisColor` giữ thẳng màu vỏ khối (`blend = 0f`, chỉ `0.10f` cho `Glass`).
+  2. **`U-284` Phần 1 (100 % ngoài `Overlays.cs` — `UIKit.cs`, `V3ChromeGenerator.cs`, `CityBlastAssetPipeline.cs`, `Screens.cs`, 3 PNG HD ghi đè có sẵn `.meta`):**
+     - **(B) `UIKit.cs` `CartoonOutline`:** nâng lên `Dirs24` (`thickness > 1.4f`), vòng giữa `Dirs12` (`thickness >= 4.5f`), bóng đáy tròn `ShadowArc9` (`0` răng cưa bậc thang ở `1320×2868`).
+     - **(D) `V3ChromeGenerator.cs` + `CityBlastAssetPipeline.cs` + 3 PNG:** sinh lại `fx-sunburst-rays.png` (`1024×1024`), `ui-k-well-rays.png` (`1024×1024`), `ui-k-win-glow.png` (`512×512`) mép mềm HD + bật `ASTC_4x4`.
+     - **(D) `Screens.cs`:** căn tâm tia trùng tâm hình nhìn thấy (`OnChestTap` `78f/81f * k` sửa lệch `41 pt`, `AreaCompleteThen` `32f * k`, `ShowOfferModal` `(0, 2)`).
+     - **Phần còn lại của `U-284` (`Overlays.cs` A, C, D-overlays, 1–6) + `U-286g`:** cố tình CHƯA commit để tránh xung đột với `U-288` của Claude trong `Overlays.cs`; đã cập nhật phụ lục đồng bộ `U-288` ở `.wt/gemini/unity/.loop/run/u284-prep/u284-codegen.cs.md` (cùng `u286g-prep/u286g-codegen.cs.md` và `u289-prep/verify_u289_de.py`).
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi `MERGED>0`):**
+  1. `refresh_unity` (kiểm re-import 3 PNG HD `ASTC_4x4`, `0` `.meta` mới, compile `0/0`, `16/16` shader sạch).
+  2. Áp nốt phần `Overlays.cs` của **`U-284`** (`u284-codegen.cs.md` kèm phụ lục `U-288`, + **`U-286g`** nếu còn dư thời gian = tối đa 3 mã U), compile & kiểm Unity Play Mode:
+     - **`U-284`:** PreLevel 1–4 booster + tay chỉ xuống 1 lần/booster (`L40` hết tay), crop `2×` viền chữ `1320×2868`, tâm tia `≤ 4 pt` ở 9 chỗ, 6 chỉnh nhỏ K1 + tương thích `U-288`, `iap.cs`/`u261.cs`.
+     - **`U-289`:** đo `L1–L44` + nổ thật `L40`/`L41` (`≥ 5` mảnh/toà, `ΔE ≤ 6`), 4 ảnh pha nổ, kiểm FPS giảm `≤ 5 %`.
+  3. Lượt sau: **`U-285`** → **`U-287`** → **`U-281` (K2)** → **`U-282` (K2)**.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-31 19:0x (`MERGED=0` · hoàn tất **`U-280` K1 lượt 2: Thắng + Quà ngày + Rương + Mở booster / Vật liệu mới + AREA COMPLETE**, `100 %` vùng art/nhìn, `0` đổi gameplay/giá/mức thưởng/luồng/JSON/vật lý):
 - **Commit 1 (`e92631bf`):** sinh & import 9 sprite K1 mới (`ui-k-gift-bg`, `ui-k-gift-tile-{done,now,next}`, `ui-k-gift-glow`, `ui-k-check-circle`, `ui-k-win-glow`, `ui-k-fw-{gold,ice}` + `.meta`) trong `V3ChromeGenerator.cs` & `CityBlastAssetPipeline.cs`.
 - **Commit 2 (`Overlays.cs`, `Screens.cs` + report/shots/handoff/QUEUE):**

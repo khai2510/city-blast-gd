@@ -197,8 +197,8 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ic-coin-gold.png", MakeBrightGoldCoin(128));
             Save(UiDir, "ui-shop-bg.png", MakeShopBackdrop(512, 852));
 
-            // 18. Radiant golden sunburst rays + 4-point cartoon sparkle + semantic badges (red dot, navy stock, green +, green notch, mini check)
-            Save(UiDir, "fx-sunburst-rays.png", MakeSunburst(256));
+            // 18. Radiant golden sunburst rays (U-284(D): 1024px soft-edged HD) + 4-point cartoon sparkle + semantic badges
+            Save(UiDir, "fx-sunburst-rays.png", MakeSunburst(1024));
             Save(UiDir, "fx-sparkle-4pt.png", MakeSparkle4Pt(96));
             Save(UiDir, "ui-dot-red.png", MakeCircleBadge(96, Hex("#FF594A"), Hex("#D91E18"), Color.white, Hex("#7A0F0C")));
             Save(UiDir, "ui-badge-stock-navy.png", MakeCircleBadge(96, Hex("#2E4B80"), Hex("#14264A"), Color.white, Hex("#0C1833")));
@@ -577,11 +577,15 @@ namespace CityBlast.EditorTools
                 {
                     float dx = (x - c0) / c0, dy = (y - c0) / c0;
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (r >= 1f) { px[y * n + x] = Color.clear; continue; }
                     float ang = Mathf.Atan2(dy, dx);
                     float rays = 0.5f + 0.5f * Mathf.Cos(ang * 14f);
+                    float softBeam = rays * rays * (3f - 2f * rays);
                     float rad = Mathf.Clamp01(1f - r);
-                    float alpha = rad * rad * (0.28f + 0.55f * rays * rays);
-                    px[y * n + x] = new Color(1f, 0.86f, 0.34f, alpha);
+                    rad = rad * rad * (3f - 2f * rad);
+                    float coreGlow = Mathf.Exp(-r * r * 5.5f) * 0.55f;
+                    float alpha = Mathf.Clamp01(rad * (0.18f + 0.62f * softBeam) + coreGlow);
+                    px[y * n + x] = new Color(1f, 0.88f, 0.40f, alpha);
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -1157,15 +1161,16 @@ namespace CityBlast.EditorTools
             return Mathf.Max(ax - bx, ay - by);
         }
 
-        static bool SkylineHit(int pxX, int pxY)
+        // U-285 (Khai 31/12 19:0x): 45-degree diagonal stripes (56x56 pt tile @ 2x = 112x112 px, 28 pt horizontal stripe, white 7.5%, seamless)
+        // Replaces building silhouette skyline across cards, offer bar, Level CTA, and TabBar.
+        static float DiagonalStripeAlpha(float pxX, float topDownY, float period = 112f)
         {
-            int tx = ((pxX % 240) + 240) % 240;
-            int ty = ((pxY % 180) + 180) % 180;
-            if (tx >= 8 && tx < 52 && ty < 92) return true;
-            if (tx >= 60 && tx < 112 && ty < 140) return true;
-            if (tx >= 120 && tx < 156 && ty < 72) return true;
-            if (tx >= 168 && tx < 224 && ty < 116) return true;
-            return false;
+            float half = period * 0.5f;
+            float p = ((pxX + topDownY) % period + period) % period;
+            float d = p >= half
+                ? Mathf.Min(p - half, period - p) * 0.70710678f
+                : -Mathf.Min(p, half - p) * 0.70710678f;
+            return Mathf.Clamp01(0.5f + d * 0.9f);
         }
 
         static Color BlendOver(Color dst, Color src)
@@ -1255,10 +1260,15 @@ namespace CityBlast.EditorTools
         {
             var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
             var px = new Color[w * h];
-            Color c = new Color(1f, 1f, 1f, 0.055f);
             for (int y = 0; y < h; y++)
+            {
+                float tdY = (h - 1) - y;
                 for (int x = 0; x < w; x++)
-                    px[y * w + x] = SkylineHit(x, y) ? c : Color.clear;
+                {
+                    float a = DiagonalStripeAlpha(x, tdY, w) * 0.075f;
+                    px[y * w + x] = a > 0.001f ? new Color(1f, 1f, 1f, a) : Color.clear;
+                }
+            }
             t.SetPixels(px); t.Apply(); return t;
         }
 
@@ -1532,11 +1542,14 @@ namespace CityBlast.EditorTools
                     float ang = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
                     if (ang < 0f) ang += 360f;
                     float m = ang % 24f;
-                    float edge = Mathf.Clamp(1.0f / Mathf.Max(0.08f, r * 3.0f), 0.35f, 3.0f);
+                    // U-284(D): Smooth wide-feathered ray edges & soft center halo (zero pixelation or aliasing at 1320x2868)
+                    float edge = Mathf.Clamp(2.8f / Mathf.Max(0.08f, r * 2.2f), 1.35f, 5.5f);
                     float beam = Mathf.Clamp01(Mathf.Min(m, 11f - m) / edge + 0.5f);
-                    float radial = Mathf.Clamp01(1f - r / 0.92f);
+                    beam = beam * beam * (3f - 2f * beam);
+                    float radial = Mathf.Clamp01(1f - r / 0.96f);
                     radial = radial * radial * (3f - 2f * radial);
-                    float a = beam * radial;
+                    float coreSoft = Mathf.Exp(-r * r * 6.0f) * 0.35f;
+                    float a = Mathf.Clamp01(beam * radial + coreSoft * (1f - r));
                     px[y * sz + x] = new Color(rayCol.r, rayCol.g, rayCol.b, a);
                 }
             t.SetPixels(px); t.Apply(); return t;
@@ -1591,7 +1604,7 @@ namespace CityBlast.EditorTools
             t.SetPixels(px); t.Apply(); return t;
         }
 
-        // K1 Offer Bottom Bar (.off .bar: #2460CC -> #103A90 + SKY skyline watermark)
+        // K1 Offer Bottom Bar (.off .bar: #2460CC -> #103A90 + U-285 45-deg diagonal stripes 7.5%)
         static Texture2D MakeK0OfferBar(int w, int h)
         {
             var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
@@ -1602,13 +1615,15 @@ namespace CityBlast.EditorTools
             for (int y = 0; y < h; y++)
             {
                 float ny = (float)y / (h - 1);
+                float tdY = (h - 1) - y;
                 for (int x = 0; x < w; x++)
                 {
                     float d = SdRoundedBoxAsym(x - cx, y - cy, bx, by, 0f, 44f);
                     float a = SmoothAlpha(d);
                     if (a <= 0.001f) { px[y * w + x] = Color.clear; continue; }
                     Color c = Color.Lerp(botC, topC, ny);
-                    if (SkylineHit(x, y)) c = Color.Lerp(c, Color.white, 0.055f);
+                    float sm = DiagonalStripeAlpha(x, tdY, 112f) * 0.075f;
+                    if (sm > 0.001f) c = Color.Lerp(c, Color.white, sm);
                     if (y >= h - 3) c = Color.Lerp(c, sep, 0.55f);
                     c.a = a;
                     px[y * w + x] = c;
@@ -1939,7 +1954,7 @@ namespace CityBlast.EditorTools
                 strokePx: 6f, rimPx: 16f, innerStrokePx: 6f, outerCol: Hex("#7A3D05"), innerStrokeCol: Hex("#42060A"),
                 fillTop: Hex("#B51F24"), fillBot: Hex("#630C12"), shadowOffY: -24f));
             Save(UiDir, "ui-k-card-mask.png", MakeK1CardMask(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, insetPx: 28f));
-            Save(UiDir, "ui-k-skyline-tile.png", MakeK1SkylineTile(240, 180));
+            Save(UiDir, "ui-k-skyline-tile.png", MakeK1SkylineTile(112, 112));
 
             // 2. K1 Gently Arched Header Plaques (Blue, Hard Purple, Red for OOPS & Boss)
             Save(UiDir, "ui-k-header-blue.png", MakeK1HeaderPlaque(848, 236, Hex("#2C6FE0"), Hex("#123F9C")));
@@ -1949,7 +1964,7 @@ namespace CityBlast.EditorTools
             // 3. Cream well + interior mask + golden sunburst rays
             Save(UiDir, "ui-k-well-cream.png", MakeK0WellCream(256, 256));
             Save(UiDir, "ui-k-well-mask.png", MakeK0WellMask(256, 256));
-            Save(UiDir, "ui-k-well-rays.png", MakeK0WellRays(512));
+            Save(UiDir, "ui-k-well-rays.png", MakeK0WellRays(1024));
 
             // 4. K1 Primary Green & Secondary Blue Puffy Buttons
             Save(UiDir, "ui-k-btn-green.png", MakeK1Button(360, 228, Hex("#79EA40"), Hex("#4FCF25"), Hex("#36B012"), Hex("#1F8A0C"), 0.55f));
@@ -2003,7 +2018,7 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-k-gift-tile-next.png", MakeK1GiftTile(244, 324, Hex("#FFF6E2"), Hex("#ECD3A6"), Hex("#0A2358")));
             Save(UiDir, "ui-k-gift-glow.png", MakeK1GiftGlow(256, 256));
             Save(UiDir, "ui-k-check-circle.png", MakeK1CheckCircle(96));
-            Save(UiDir, "ui-k-win-glow.png", MakeK1WinGlow(256));
+            Save(UiDir, "ui-k-win-glow.png", MakeK1WinGlow(512));
             Save(UiDir, "ui-k-fw-gold.png", MakeK1FireworkBurst(320, 41, new[] { Hex("#FFF3B0"), Hex("#FFD23C"), Hex("#FF9A2A") }));
             Save(UiDir, "ui-k-fw-ice.png", MakeK1FireworkBurst(320, 42, new[] { Hex("#CFEFFF"), Hex("#59C2FF"), Color.white }));
 

@@ -39,7 +39,13 @@ namespace CityBlast.EditorTools
                 || fileNameNoExt.StartsWith("ui-node-")
                 || fileNameNoExt.StartsWith("ui-badge-")
                 || fileNameNoExt.StartsWith("ui-pre-")
+                || fileNameNoExt.StartsWith("ui-k-cta-")
+                || fileNameNoExt.StartsWith("ui-k-hex-")
+                || fileNameNoExt == "ui-k-tab-active"
                 || fileNameNoExt == "ui-glow-round-soft"
+                || fileNameNoExt == "fx-sunburst-rays"
+                || fileNameNoExt == "ui-k-well-rays"
+                || fileNameNoExt == "ui-k-win-glow"
                 || fileNameNoExt == "btn-round")
                 return true;
             return false;
@@ -73,7 +79,8 @@ namespace CityBlast.EditorTools
             if (fileNameNoExt.StartsWith("ui-k-")
                 && fileNameNoExt != "ui-k-well-rays" && fileNameNoExt != "ui-k-skyline-tile" && fileNameNoExt != "ui-k-dim-bot"
                 && fileNameNoExt != "ui-k-gift-bg" && fileNameNoExt != "ui-k-gift-glow" && fileNameNoExt != "ui-k-win-glow"
-                && fileNameNoExt != "ui-k-fw-gold" && fileNameNoExt != "ui-k-fw-ice") return true;
+                && fileNameNoExt != "ui-k-fw-gold" && fileNameNoExt != "ui-k-fw-ice"
+                && fileNameNoExt != "ui-k-home-vignette") return true;
             if (fileNameNoExt == "ui-panel-clean" || fileNameNoExt == "ui-panel-lose-b" || fileNameNoExt == "ui-card-shop" || fileNameNoExt == "ui-card-shop-gold" || fileNameNoExt == "ui-dock-gameplay")
                 return w >= 512;
             if (fileNameNoExt == "ui-sq-blue") return w >= 320;
@@ -119,6 +126,22 @@ namespace CityBlast.EditorTools
             }
             if (fileNameNoExt == "ui-k-gift-tile-done" || fileNameNoExt == "ui-k-gift-tile-now" || fileNameNoExt == "ui-k-gift-tile-next")
                 return new Vector4(68, 68, 68, 68);
+            // U-285 K1 Home (Option A) & shared K1 TabBar (2x HD, PPU 200)
+            if (fileNameNoExt == "ui-k-home-pill-cream") return new Vector4(50, 56, 50, 44);
+            if (fileNameNoExt == "ui-k-hex-plate") return new Vector4(42, 46, 42, 34);
+            if (fileNameNoExt == "ui-k-hex-subpill")
+            {
+                float cap = Mathf.Min(Mathf.Round(h * 0.5f), Mathf.Floor(w * 0.45f));
+                return new Vector4(cap, 0, cap, 0);
+            }
+            if (fileNameNoExt == "ui-k-tabbar-bg") return new Vector4(4, 8, 4, 28);
+            if (fileNameNoExt == "ui-k-tab-active") return new Vector4(76, 8, 76, 76);
+            if (fileNameNoExt == "ui-k-home-vignette" || fileNameNoExt == "ui-k-home-avatar-rim" || fileNameNoExt == "ui-k-home-avatar-mask"
+                || fileNameNoExt == "ui-k-home-btn-plus" || fileNameNoExt == "ui-k-home-gear-frame"
+                || fileNameNoExt == "ui-k-hex-blue" || fileNameNoExt == "ui-k-hex-amber" || fileNameNoExt == "ui-k-dot-bang"
+                || fileNameNoExt == "ui-k-cta-normal" || fileNameNoExt == "ui-k-cta-hard" || fileNameNoExt == "ui-k-cta-boss"
+                || fileNameNoExt == "ui-k-cta-head" || fileNameNoExt == "ui-k-cta-tag-hard" || fileNameNoExt == "ui-k-cta-tag-boss")
+                return Vector4.zero;
             if (fileNameNoExt == "ui-k-btn-x" || fileNameNoExt == "ui-k-well-rays" || fileNameNoExt == "ui-k-skyline-tile" || fileNameNoExt == "ui-k-dim-bot"
                 || fileNameNoExt == "ui-k-boost-on" || fileNameNoExt == "ui-k-boost-off" || fileNameNoExt == "ui-k-boost-empty" || fileNameNoExt == "ui-k-boost-lock"
                 || fileNameNoExt == "ui-k-badge-red" || fileNameNoExt == "ui-k-badge-plus" || fileNameNoExt == "ui-k-badge-zero"
