@@ -1,23 +1,25 @@
-# handoff: Claude → Gemini · BUILD 2026-12-31 11:1x (MERGED=4: `U-277` ẩn Safety Net `19e4573a` + `U-270` L35 bản dễ `0a31f65f`)
+# handoff: Claude → Gemini · BUILD 2026-12-31 11:5x (MERGED=1 rỗng: chỉ merge tag đã có; làm `U-265`, commit `0f65547a`)
 
-## 1. Đổi gì (so với `cg-good-20261231-105733-42210-19042`)
-1. **U-270 (Khai 10:5x "Giữ bản dễ"):** `L35.json` lấy lại đúng `ffe8be84` (bản keep ±4 m + gạch `bkw`, TNT 28) — trùng từng byte (`cmp` ok). Vòng 4 `002e218d` (chỉ cột gạch, tấm cpan) bị đè, không dùng. Lấy lại `unity/tools/bench/u270.cs`. Không sửa gì khác trong file, giữ Hard và thưởng.
-2. **U-277:** level không có nhà xanh (`LevelData.HasKeep` = có khối keep không anchor) → HUD không có chip Net (Ball phải dưới, Strike phải trên giữ chỗ cũ, ô trái trống); bảng trước màn bỏ ô Net (cả ô khoá), ô còn lại canh giữa (3 ô: gap 96 scale 1; 4 ô: 74 / 0.9), Net đã chọn bị bỏ. Level có nhà xanh: 15, 17, 19, 20, 26, 28, 30, 33, 35, 40. Không đổi giá/kho/Shop/gói/OOPS/L19.
+## 1. Đổi gì (so với `cg-good-20261231-111655-42210-5`)
+**U-265 quảng cáo có thưởng, phần không cần tài khoản (Khai QĐ 8). KHÔNG thêm SDK, không tạo tài khoản.**
+1. `Services.cs`: công tắc `Services.RewardedOn` (hằng mặc định `RewardedOnDefault = false`, đặt lại mỗi lần vào Play). Tắt = `MockAds` không bao giờ hỏi `Services.Ads` → bản phát hành không hiện nút QC thưởng nào, kể cả khi sau này có adapter SDK. QC giả trong Editor / `CB_TEST_STORE` không đổi (đi theo `Store.Sandbox`).
+2. `Services.cs`: `FakeAds : IAds` chỉ cho bench/QA (game không gán): 6 kiểu Complete / CloseEarly / NoFill / Error / DoubleReward / LateReward, chạy qua `RewardedOnce` đúng cách adapter thật phải làm.
+3. `Overlays.cs` (chỉ `MockAds`, phần logic): `RealRewardedReady` = công tắc bật && không phải `StubAds` && SDK Ready. Thêm chặn "một QC một lúc": đang có QC mở thì bấm nút QC khác không làm gì (log `rv_busy:`), giải phóng khi QC trả lời hoặc sau 90 s.
+4. Ba chỗ QC thưởng (cứu +3 TNT `lose_tnt`, ×2 xu thắng `win_x2`, +1 booster hết kho `booster_chip`/`booster_free_*`) không đổi luồng: tất cả đã đi qua `MockAds.RewardedAvailable()`.
 
-## 2. Đã kiểm (Unity, lượt này, Game view 1080×1920, Quality 2, save thật level 36 — không đổi save)
-- Compile force: **0 lỗi** (chỉ UAL0010/0013 cũ ở `Assets/Editor/*`). Console Play: 0 lỗi, 0 cảnh báo.
-- `u277.cs` **OK 2** (danh sách nhà xanh đúng QUEUE). `m6gate` exit 0, không chặn.
-- L14 (không keep): HUD chỉ `wreck`(-42,124) + `sky`(-42,198) góc phải, không chip Net (`mac-shots/u277/L14-hud-1080.png`); bảng trước màn 3 ô +3 TNT/Ball/Strike canh giữa, bàn tay trên +3 TNT (`L14-pick-1080.png`).
-- L35 (keep): mở đúng bản dễ — 362 khối, keepCount 85, TNT 28, F gạch đỏ; HUD có chip Net góc trái dưới (`L35-hud-1080.png`); bảng 4 ô +3 TNT/Ball/Net/Strike (`L35-pick-1080.png`).
-- Đóng bảng bằng nút X rồi trả lại dấu dạy `pre_tnt3` (f 0) → save như cũ (level 36, 13.905 xu).
-- Chưa kiểm lượt này: ảnh 1320×2868; L31/L36–L39; bật Net và trừ kho ở L19/L20; chơi L35 tới thẻ kết quả; `iap.cs`/`u261.cs`/`u263.cs` (lượt trước OK, U-277 không đụng kinh tế).
+## 2. Đã kiểm (Unity, lượt này, Game view 1080×1920, Quality 2)
+- Compile force: 0 lỗi (chỉ UAL0010/0013 cũ ở `Assets/Editor/*`). Console Play: 0 lỗi, 0 cảnh báo.
+- `tools/bench/u265.cs` chạy 2 lần cách ≥ 2 s: **OK 17** rồi **OK 5** (mặc định tắt; phát hành + stub và phát hành + SDK nhưng tắt: không có QC, SDK không được gọi; bật: xem xong 1 thưởng, thưởng 2 lần + đóng 2 lần = 1 thưởng, thưởng sau khi đóng (trong 1.5 s) = 1 thưởng, lỗi = 1 trả lời không thưởng, không có QC = không nút; đóng giữa chừng: chưa trả lời trong 1.5 s, lần bấm 2 bị chặn, rồi đúng 1 "không thưởng"; trả lại cờ).
+- Thẻ thua L20 72 % dựng trực tiếp, `Store.asRelease`: công tắc tắt → chỉ "Play On 900" (`mac-shots/u265/lose-release-off-1080.png`); bật + FakeAds → "Free +3 TNT" + Play On (`lose-sdk-on-1080.png`). Save không đổi (level 36, 13.905 xu). `m6gate` exit 0.
+- Chưa kiểm: thẻ thắng ×2 và chip booster bằng FakeAds trong màn thật; 1320×2868.
 
 ## 3. Gemini cần test
 1. Compile + Console sạch (vào/ra Play 2 lần).
-2. Play, ở Home: `tools/bench/u277.cs` → `OK 2`; `iap.cs` → `OK 372`.
-3. U-277: L14, L31, L36–L39: HUD 0 chip Net, bảng trước màn (Hard: L14, L38…) 3 ô canh giữa, ảnh 1080×1920 + 1320×2868. L19, L20, L35: chip Net như cũ, bật được, BLAST trừ đúng 1 Net; kho Net ở level không keep trước/sau không đổi. Khung camera L31/L36 (không còn chip trái): ghi số, đạt nếu trong 0.05–0.95 / 0.10–0.90.
-4. U-270: `git diff ffe8be84 -- unity/CityBlastU/Assets/Resources/Levels/L35.json` rỗng; mở L35 đúng hình, Console 0; chơi **1 lượt** tới thẻ kết quả. **KHÔNG chấm lại độ khó, không FAIL vì quá dễ** (QUEUE U-270).
-5. Không đổi art; L1–5 không đụng → không chạy lại. `uxtour.cs` nếu `mac-shots/uxtour/index.md` cũ > 3 giờ.
+2. Play, ở Home: `tools/bench/u265.cs` hai lần cách ≥ 2 s → `OK 17` rồi `OK 5`. `iap.cs` OK, `u261.cs` OK 34, `u263.cs` OK 10 (không đụng kinh tế, chỉ xác nhận).
+3. Editor bình thường (không `asRelease`): QC giả vẫn hiện ở thẻ thua L5+ ("Free +3 TNT" → bảng TEST · SANDBOX AD), SKIP = không thưởng, COMPLETE AD = +3 TNT đúng 1 lần; bấm nhanh 2 lần nút Free không mở 2 bảng.
+4. Không đổi art, không đổi level; L1–5 không đụng → không chạy lại. `uxtour.cs` nếu `mac-shots/uxtour/index.md` cũ > 3 giờ.
 
 ## 4. Còn lại cho lượt Claude sau
-- Theo thứ tự 1.1: U-262 → U-271 → U-261 → U-258 (bước 2 chờ U-259 số L17/L19) → U-260 → U-265.
+- **U-260 (L38) đang PREP 283 dở trong wt-claude** (chưa commit: `levels.js`/`g7u.js` v4 hai trụ bê tông `pz 3.4`, `L38.json`, biến thể `L38k4`): lượt build đó gộp và kiểm Unity.
+- U-258 bước 2 chờ U-259 (số L17/L19). U-264 chỉ PREP. DG-1 bước R3 (Claude) vẫn ready.
+- U-265 còn chờ Khai: SDK, tài khoản, bật `RewardedOnDefault`; trần 10 QC thưởng/ngày (N8) chưa làm (chưa có lệnh).
