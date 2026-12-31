@@ -602,9 +602,9 @@ namespace CityBlast
             float clearW = (Screens.I != null && Screens.I.HomeBannerClearWidthCss > 120f)
                 ? Screens.I.HomeBannerClearWidthCss
                 : Mathf.Max(160f * k, colW - 224f * k);
-            float wantW = (bstCount > 0 ? 216f : 184f) * k;
-            float bannerW = Mathf.Clamp(wantW, 164f * k, Mathf.Max(164f * k, clearW));
-            float bannerH = 82f * k;
+            float wantW = (bstCount > 0 ? 228f : 186f) * k;
+            float bannerW = Mathf.Clamp(wantW, 168f * k, Mathf.Max(168f * k, clearW));
+            float bannerH = 92f * k;
 
             backGiftBg = Img("backGiftToast", root, "ui-k-hex-plate");
             Overlays.ApplyK1Slice(backGiftBg, k, 1.0f);
@@ -616,37 +616,32 @@ namespace CityBlast
             var cg = backGiftBg.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
 
-            var inner = Node("inner", backGiftBg.transform);
-            Stretch(inner, 14f * k, 14f * k, 14f * k, 10f * k);
-            var vlg = inner.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.spacing = 2f * k;
-            vlg.childAlignment = TextAnchor.MiddleCenter;
-            vlg.childControlWidth = true; vlg.childControlHeight = true;
-            vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
-
+            // ui-k-hex-plate (208x92 @PPU=200) blue interior spans y=10.5..28.5*k from top/bottom (visual center +3.5*k)
             int titleFs = Mathf.Max(16, Mathf.RoundToInt(18f * k));
-            var title = CardTxt("title", inner, "Welcome back!", titleFs, C.Hex("#FFE44D"), TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
-            title.resizeTextForBestFit = true; title.resizeTextMinSize = 15; title.resizeTextMaxSize = titleFs;
-            title.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
+            var title = CardTxt("title", backGiftBg.transform, "Welcome back!", titleFs, C.Hex("#FFE44D"), TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
+            title.resizeTextForBestFit = true; title.resizeTextMinSize = 16; title.resizeTextMaxSize = titleFs;
+            Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f * k), new Vector2(bannerW - 28f * k, 24f * k));
 
-            var row = Node("rewards", inner);
-            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f * k;
+            var row = Node("rewards", backGiftBg.transform);
+            Place(row, new Vector2(0.5f, 0.5f), new Vector2(0f, -9f * k), new Vector2(bannerW - 24f * k, 32f * k));
             var hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hlg.spacing = (bannerW < 192f ? 6f : 10f) * k;
+            hlg.spacing = (bannerW < 196f ? 8f : 12f) * k;
             hlg.childAlignment = TextAnchor.MiddleCenter;
             hlg.childControlWidth = true; hlg.childControlHeight = false;
             hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
 
-            int amtFs = Mathf.Max(16, Mathf.RoundToInt((bannerW < 192f ? 18f : 20f) * k));
-            float icSz = (bannerW < 192f ? 26f : 28f) * k;
+            int amtFs = Mathf.Max(16, Mathf.RoundToInt((bannerW < 196f ? 17f : 19f) * k));
+            float icSz = (bannerW < 196f ? 25f : 27f) * k;
 
             // Coin reward chip (icon + amount)
             var coinGrp = Node("coinItem", row);
+            coinGrp.sizeDelta = new Vector2(0f, 30f * k);
             var coinHlg = coinGrp.gameObject.AddComponent<HorizontalLayoutGroup>();
             coinHlg.spacing = 4f * k; coinHlg.childAlignment = TextAnchor.MiddleCenter;
             coinHlg.childControlWidth = true; coinHlg.childControlHeight = false;
             coinHlg.childForceExpandWidth = false; coinHlg.childForceExpandHeight = false;
             var coinSlot = Node("coinSlot", coinGrp);
+            coinSlot.sizeDelta = new Vector2(icSz, icSz);
             var coinSlotLe = coinSlot.gameObject.AddComponent<LayoutElement>();
             coinSlotLe.preferredWidth = coinSlotLe.minWidth = icSz; coinSlotLe.preferredHeight = coinSlotLe.minHeight = icSz;
             var coinIc = Img("coinIc", coinSlot, "ic-coin");
@@ -661,12 +656,14 @@ namespace CityBlast
             if (bstCount > 0 && !string.IsNullOrEmpty(bstIcon))
             {
                 var bstGrp = Node("bstItem", row);
+                bstGrp.sizeDelta = new Vector2(0f, 30f * k);
                 var bstHlg = bstGrp.gameObject.AddComponent<HorizontalLayoutGroup>();
                 bstHlg.spacing = 4f * k; bstHlg.childAlignment = TextAnchor.MiddleCenter;
                 bstHlg.childControlWidth = true; bstHlg.childControlHeight = false;
                 bstHlg.childForceExpandWidth = false; bstHlg.childForceExpandHeight = false;
                 float bSz = icSz + 2f * k;
                 var bstSlot = Node("bstSlot", bstGrp);
+                bstSlot.sizeDelta = new Vector2(bSz, bSz);
                 var bstSlotLe = bstSlot.gameObject.AddComponent<LayoutElement>();
                 bstSlotLe.preferredWidth = bstSlotLe.minWidth = bSz; bstSlotLe.preferredHeight = bstSlotLe.minHeight = bSz;
                 var bstIc = Img("bstIc", bstSlot, bstIcon);

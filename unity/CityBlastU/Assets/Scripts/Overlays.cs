@@ -4530,10 +4530,9 @@ namespace CityBlast
                 m.ptr = pWrap;
             }
 
-            // U-295: swipe pill 190 -> 218 over the safe bottom. The hand's fingertip (pivot) rides the track (pill - 41..46);
-            // its 64 pt box, turned up to 10 deg at the ends of the swing, reaches 108.3 pt under the pill: lowest edge
-            // 218 - 108.3 = 109.7, 25.7 pt over the dock top (14 + 70 = 84) -- the hand never touches the dock (>= 24 pt).
-            pillWrap.anchoredPosition = new Vector2(0f, swipe ? -0.5f * size.y + UI.BotSafeCss + 218f : -0.5f * size.y + 108f);
+            // U-295 + U-282: swipe pill >= 218 over safe bottom, lifted automatically with K2 dock top (96*k) so swinging hand stays >= 24 pt above dock at both 1080 and 1320.
+            float swipePillY = 218f + Mathf.Max(0f, 96f * Overlays.K1Scale() - 84f);
+            pillWrap.anchoredPosition = new Vector2(0f, swipe ? -0.5f * size.y + UI.BotSafeCss + swipePillY : -0.5f * size.y + 108f);
             if (m.track != null) m.track.anchoredPosition = pillWrap.anchoredPosition + new Vector2(0f, -46f);
             pillWrap.localScale = Save.D.rm ? Vector3.one : Vector3.zero;
             m.Update();
