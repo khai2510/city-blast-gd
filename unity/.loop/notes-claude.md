@@ -3915,3 +3915,8 @@
   6. Tester mù TESTER.md 10 lượt 3 vai, Nghỉ: thắng lần đầu 8–9/10. Ghi số TNT dư khi thắng (26 bom, lời giải 4 → chắc dư nhiều; màn Nghỉ nên chấp nhận).
   7. Phiếu U46: thêm mục "Unity (build)" với số đo; QUEUE U-236; ảnh `mac-shots/u236-46/`; dòng `metrics/runs.csv`.
 - Máy ảo (PREP 300): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2026-12-31 23:4x BUILD (MERGED=5): U-283 done (không lỗi), U-292 nộp chấm (`eea99353`)
+- U-283: bench chạy được sau khi sửa `Object` mơ hồ (codedom); kết luận ảnh test chụp trước Plan. U-292: L1 vòng 2 dời dọc trụ (65.6 pt), thẻ mẹo theo cờ `tipL<n>` ghi lúc thua, L3 huỷ Moment ngay + `Tutor.Boxed()`.
+- Ghi chú: `Screen.width` trong `EditorApplication.update` báo cỡ cửa sổ editor (2412×1318), ảnh/camera vẫn 1080×1920 — đo bằng `Camera.main`/ảnh, không dùng Screen.
+- Kế tiếp theo QUEUE: U-293 (âm thanh lượt 2), rồi L46 (`/tmp/u236-46/`, PREP 300).
