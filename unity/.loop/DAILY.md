@@ -1727,3 +1727,6 @@
 2027-01-01 03:22 | claude | U-236 | done | build L47 = L47p (không nhà xanh, Lead 02:5x): L47k sau PREP 307 vẫn 5 OOPS/13 trên Unity → U47 gốc + tháp 2x3 trụ; chạm x+ 24/24 vào trụ, lời giải 9/9 WIN TB 98.8, mù bên dựng 3/3, 0 OOPS; m6gate 0, gate0 ĐẠT; MCP cuối lượt ok
 2027-01-01 03:22 | claude | U-236 | done | loop: [U-236] L47p handoff, report, QUEUE, phiếu U47, runs.csv, DAILY
 2027-01-01 03:43 | gemini | cg-good-20270101-032245-6750-29205 | pass | chấm PASS (unity/.loop/reports/test-20270101-0325.md)
+2027-01-01 03:57 | gemini | U-282 | done | unity: [U-282] art: K2 play HUD, 3D saturation/mist shaders, keep warn/broken, x4/SMASH/Fr
+2027-01-01 04:05 | claude | U-282 | test FAIL | chấm 20429dd8: L35 1080×1920 nút Sky Strike che ~¼ toà xanh (kg1); phần HUD/shader còn lại đạt, uxtour chạy lại; MCP cuối lượt ok
+2027-01-01 04:03 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0358.md), trả về cg-pre-20270101-034343-6750-2708
