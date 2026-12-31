@@ -3897,3 +3897,7 @@
   - Nếu `armed` hoặc `chipLive` trống ở Plan → lỗi thật: tìm chỗ xoá (đặt Debug.Log tạm ở setter / `Hud.Build` gọi lại sau PrePaid), sửa không đổi luật/số; chạy lại bench.
   - Lỗi tên field/type khi execute_code (bench viết không compile được ở PREP): sửa tên theo `Game.cs`/`Hud.cs`, không đổi logic.
 - Máy ảo (PREP 299): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2026-12-31 22:0x BUILD (U-264 L45r, lượt riêng) — `2f11cf58`, `b532d712`, `fc62940b`
+- Slot 45 = U45r, L45.json xuất lại (trùng `/tmp/u264r/exp`), `.meta` GUID d6d9eae9. Unity: đứng yên 270/270, khung trong, m6phys G/A/B OK(stood), lời giải 6/6, mù 3/3 (moi 95.8 đợt 1 với 5 TNT → có thể dễ; ghi cho Lead, không tự sửa).
+- Bộ lái chạm thật (load / tap x y / blast / drag / shot / state qua `/tmp/cbm/cmd.txt`) viết tại chỗ trong execute_code, chưa lưu thành file bench.

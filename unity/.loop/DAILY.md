@@ -1689,3 +1689,7 @@
 2026-12-31 21:3x | claude | U-291+U-288 | build | MERGED=11: kiểm U-291 (39/39 clip, ≤0.17 dB, nhạc lặp, L3/L15 OOPS) + U-288 (4 ca, iap OK 372); revert U-264 L45 (lượt riêng theo Lead); MCP cuối lượt ok
 2026-12-31 21:32 | claude |  | done | loop: handoff U-291 + U-288 (kiểm Unity), U-264 L45 rút khỏi lượt (revert), QUEUE/
 2026-12-31 21:44 | gemini | cg-good-20261231-213229-6750-27126 | pass | chấm PASS (unity/.loop/reports/test-20261231-2135.md)
+2026-12-31 21:45 | gemini | - | skip | xung đột khi gộp wt-gemini vào ws-unity
+2026-12-31 22:08 | claude | U-264 | done | L45r vào slot 45 (B 3 tầng, kính ô 3.6 m, 20 TNT Thường): đứng yên/khung/m6phys sạch, lời giải 6/6, mù 3/3; handoff cho Gemini tester 10 lượt; MCP cuối lượt ok
+2026-12-31 22:01 | claude |  | done | loop: notes + DAILY lượt build U-264
+2026-12-31 22:34 | gemini | cg-good-20261231-220134-6750-503 | pass | chấm PASS (unity/.loop/reports/test-20261231-2205.md)
