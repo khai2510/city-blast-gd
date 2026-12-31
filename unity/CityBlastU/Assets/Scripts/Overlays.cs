@@ -4278,6 +4278,7 @@ namespace CityBlast
         public Func<Vector2?> target;
         public bool dim = true; public float radius = 40f;
         public bool noHand;          // U-256: ring only (lose card "still standing" ring)
+        public bool labelBelow;      // U-292(1): the words go under the ring instead of over it
         public float life = -1f;     // U-256: > 0 = destroy itself after this many unscaled seconds
         Texture2D ringTex, standTex;
         Sprite standSpr;
@@ -4484,7 +4485,33 @@ namespace CityBlast
             t.SetPixels(px); t.Apply(); return t;
         }
 
-        public void SetText(string s) { label.text = s; }
+        public void SetText(string s) { label.text = s; if (box != null) FitBox(); }
+
+        // U-292(3): the lesson words in a cream box with a gold rim, dark ink text in the card font (no white outlined
+        // headline over the town). The box takes the label's place above the ring.
+        RectTransform box;
+        public void Boxed()
+        {
+            if (box != null || label == null) return;
+            box = UI.Node("box", transform);
+            var rim = UI.Img("rim", box, "ui-pill-cream", C.Gold); rim.raycastTarget = false; UI.Stretch(rim.rectTransform);
+            var bg = UI.Img("bg", box, "ui-pill-cream", Color.white); bg.raycastTarget = false; UI.Stretch(bg.rectTransform);
+            bg.rectTransform.offsetMin = new Vector2(3f, 3f); bg.rectTransform.offsetMax = new Vector2(-3f, -3f);
+            foreach (var fx in label.GetComponents<UnityEngine.UI.BaseMeshEffect>()) Destroy(fx);
+            label.rectTransform.SetParent(box, false);
+            label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            label.rectTransform.anchoredPosition = Vector2.zero;
+            label.color = C.Ink; label.fontSize = 22; label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            FitBox();
+        }
+
+        void FitBox()
+        {
+            label.font = UI.CardFontFor(label.text);
+            float w = Mathf.Clamp(label.preferredWidth + 36f, 140f, Mathf.Max(160f, UI.Size.x - 24f));
+            box.sizeDelta = new Vector2(w, 44f);
+            label.rectTransform.sizeDelta = new Vector2(w - 20f, 40f);
+        }
 
         void Update()
         {
@@ -4501,6 +4528,7 @@ namespace CityBlast
             var sp = target != null ? target() : null;
             bool on = sp.HasValue;
             ring.gameObject.SetActive(on); hand.gameObject.SetActive(on && !noHand); label.gameObject.SetActive(on);
+            if (box != null) box.gameObject.SetActive(on);
             if (dimImg != null) dimImg.gameObject.SetActive(on && dim);
             if (!on) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, sp.Value, null, out var p);
@@ -4520,10 +4548,12 @@ namespace CityBlast
             hand.localScale = new Vector3(nearRight ? -k : k, nearBottom ? -k : k, 1f);
 
             // Clamp tutorial label inside horizontal bounds so it never clips at 393 px width
-            float halfW = Mathf.Max(0f, size.x * 0.5f - 156f);
+            float halfW = Mathf.Max(0f, size.x * 0.5f - (box != null ? box.sizeDelta.x * 0.5f + 8f : 156f));
             float lx = Mathf.Clamp(p.x, -halfW, halfW);
             float ly = nearBottom ? p.y + R + 68f : p.y + R + 40f;
-            label.rectTransform.anchoredPosition = new Vector2(lx, ly);
+            if (labelBelow && !nearBottom) ly = p.y - R - 56f;   // U-292(1): words under the ring (an old TNT sits above it)
+            if (box != null) box.anchoredPosition = new Vector2(lx, ly);
+            else label.rectTransform.anchoredPosition = new Vector2(lx, ly);
 
             if (dimMat != null)
             {

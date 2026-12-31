@@ -1,0 +1,17 @@
+cfg 0/0 p0 y=4.34 (planY 4.34, host y 0.0..12.4) ok True p1 y=1.75 (planY 1.75, host y 0.0..5.0) ok True screen dist 9.9 pt
+   -> phase Done pct 0.9
+cfg 0/0 p0 y=4.34 (planY 4.34, host y 0.0..12.4) ok True p1 y=1.75 (planY 1.75, host y 0.0..5.0) ok True screen dist 9.9 pt
+   -> phase Done pct 1.0
+cfg 3/-1.2 p0 y=7.34 (planY 4.34, host y 0.0..12.4) ok True p1 y=0.55 (planY 1.75, host y 0.0..5.0) ok True screen dist 50.0 pt
+   -> phase Done pct 1.0
+cfg 3/-1.2 p0 y=7.34 (planY 4.34, host y 0.0..12.4) ok True p1 y=0.55 (planY 1.75, host y 0.0..5.0) ok True screen dist 50.0 pt
+   -> phase Done pct 1.0
+cfg 2/-1.5 p0 y=6.34 (planY 4.34, host y 0.0..12.4) ok True p1 y=0.25 (planY 1.75, host y 0.0..5.0) ok True screen dist 41.2 pt
+   -> phase Done pct 1.0
+cfg 2/-1.5 p0 y=6.34 (planY 4.34, host y 0.0..12.4) ok True p1 y=0.25 (planY 1.75, host y 0.0..5.0) ok True screen dist 41.2 pt
+   -> phase Done pct 1.0
+cfg 4/-1.5 p0 y=8.34 (planY 4.34, host y 0.0..12.4) ok True p1 y=0.25 (planY 1.75, host y 0.0..5.0) ok True screen dist 65.8 pt
+   -> phase Done pct 1.0
+cfg 4/-1.5 p0 y=8.34 (planY 4.34, host y 0.0..12.4) ok True p1 y=0.25 (planY 1.75, host y 0.0..5.0) ok True screen dist 65.8 pt
+   -> phase Done pct 1.0
+DONE
