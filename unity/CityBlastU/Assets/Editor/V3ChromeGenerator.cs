@@ -2026,6 +2026,386 @@ namespace CityBlast.EditorTools
             Debug.Log("[V3ChromeGenerator] Generated U-279/U-280 K1 Card Kit sprites (40 PNGs) in Assets/Resources/UI/.");
         }
 
+        // ===================================================================== U-287: K2 Shading & Celebration Kit (2x HD, PPU 200; matches DG-2/K2/mk2.py)
+        static Color GoldGradK2(float ny)
+        {
+            // CSS top->bottom: #FFF0A8 0% -> #FDBB30 30% -> #E58A14 75% -> #B95C08 100% (ny=1 top, ny=0 bottom)
+            float t = 1f - Mathf.Clamp01(ny);
+            Color c0 = Hex("#FFF0A8"), c1 = Hex("#FDBB30"), c2 = Hex("#E58A14"), c3 = Hex("#B95C08");
+            if (t <= 0.30f) return Color.Lerp(c0, c1, t / 0.30f);
+            if (t <= 0.75f) return Color.Lerp(c1, c2, (t - 0.30f) / 0.45f);
+            return Color.Lerp(c2, c3, (t - 0.75f) / 0.25f);
+        }
+
+        static Texture2D MakeK2GoldFrame(int w, int h, float r, Color fillTop, Color fillBot, bool radialGold, float topGlossA, float botShadeA)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float padX = 14f, padTop = 8f, padBot = 30f;
+            float cx = (w - 1) * 0.5f;
+            float bx = (w - padX * 2f) * 0.5f;
+            float by = (h - padTop - padBot) * 0.5f;
+            float cy = padBot + by;
+            float strokePx = 6f, rimPx = 14f;
+            Color outerCol = Hex("#5E2F05");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    Color outC = Color.clear;
+                    // Soft CSS shadow: 0 12px 14px 2px rgba(0,0,0,0.42)
+                    float ds = SdRoundedBox(rx, ry + 18f, bx + 4f, by + 4f, r + 4f);
+                    float ashd = Mathf.Clamp01(0.5f - ds / 18f);
+                    ashd = ashd * ashd * (3f - 2f * ashd);
+                    if (ashd > 0.002f) outC = new Color(0f, 0f, 0f, 0.42f * ashd);
+
+                    float dOut = SdRoundedBox(rx, ry, bx, by, r);
+                    float aOut = SmoothAlpha(dOut);
+                    if (aOut > 0.001f)
+                    {
+                        float dRim = dOut + strokePx;
+                        float dFill = dRim + rimPx;
+                        Color fill;
+                        if (radialGold)
+                        {
+                            float gx = (x - w * 0.25f) / (w * 0.72f);
+                            float gy = (y - cy) / (h * 0.78f);
+                            float gr = Mathf.Clamp01(Mathf.Sqrt(gx * gx + gy * gy));
+                            fill = gr < 0.45f
+                                ? Color.Lerp(Hex("#FFF3B0"), Hex("#FFC83C"), gr / 0.45f)
+                                : Color.Lerp(Hex("#FFC83C"), Hex("#F08A14"), (gr - 0.45f) / 0.55f);
+                        }
+                        else
+                        {
+                            fill = Color.Lerp(fillBot, fillTop, ny);
+                        }
+                        if (dFill < 0f)
+                        {
+                            float innerTop = (cy + by) - strokePx - rimPx;
+                            float innerBot = (cy - by) + strokePx + rimPx;
+                            if (topGlossA > 0.001f && innerTop - y < 9f)
+                            {
+                                float g = 1f - Mathf.SmoothStep(2f, 9f, innerTop - y);
+                                fill = Color.Lerp(fill, Color.white, g * topGlossA);
+                            }
+                            if (botShadeA > 0.001f && y - innerBot < 22f)
+                            {
+                                float s = 1f - Mathf.SmoothStep(0f, 22f, y - innerBot);
+                                fill = Color.Lerp(fill, new Color(0f, 0f, 0.12f, 1f), s * botShadeA);
+                            }
+                        }
+                        Color c = Color.Lerp(fill, GoldGradK2(ny), Mathf.Clamp01(0.5f + dFill * 0.9f));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        c.a = aOut;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * w + x] = outC;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK2OfferTile(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f + 2f;
+            float bx = w * 0.5f - 4f, by = h * 0.5f - 6f, r = 34f;
+            Color innerC = Hex("#FFF6DF"), edgeC = Hex("#EFCF9C"), shdC = new Color(120f / 255f, 70f / 255f, 10f / 255f, 1f);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    Color outC = Color.clear;
+                    // Bottom crisp white bevel: 0 2px 0 #FFF
+                    float db = SdRoundedBox(rx, ry + 4f, bx, by, r);
+                    float ab = SmoothAlpha(db);
+                    if (ab > 0.001f) outC = new Color(1f, 1f, 1f, ab);
+
+                    float d = SdRoundedBox(rx, ry, bx, by, r);
+                    float a = SmoothAlpha(d);
+                    if (a > 0.001f)
+                    {
+                        // radial-gradient(circle at 50% 38% from top -> 62% from bottom in Unity +Y)
+                        float gx = rx / (bx * 1.15f);
+                        float gy = (ry - by * 0.24f) / (by * 1.15f);
+                        float gr = Mathf.Clamp01(Mathf.Sqrt(gx * gx + gy * gy) / 0.78f);
+                        Color c = Color.Lerp(innerC, edgeC, gr);
+                        // Recessed inner top shadow: inset 0 3px 5px rgba(120,70,10,0.28)
+                        float dIn = SdRoundedBox(rx, ry - 5f, bx - 2f, by - 2f, r - 2f);
+                        float inSh = Mathf.Clamp01((dIn + 10f) / 12f);
+                        c = Color.Lerp(c, shdC, inSh * 0.28f);
+                        c.a = a;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * w + x] = outC;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK2BarTrack(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f + 2f;
+            float bx = w * 0.5f - 2f, by = h * 0.5f - 4f, r = by;
+            Color bg = Hex("#04123A");
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    Color outC = Color.clear;
+                    float db = SdRoundedBox(rx, ry + 4f, bx, by, r);
+                    float ab = SmoothAlpha(db);
+                    if (ab > 0.001f) outC = new Color(1f, 1f, 1f, 0.20f * ab);
+
+                    float d = SdRoundedBox(rx, ry, bx, by, r);
+                    float a = SmoothAlpha(d);
+                    if (a > 0.001f)
+                    {
+                        Color c = bg;
+                        float topDist = (cy + by) - y;
+                        if (topDist < 12f) c = Color.Lerp(c, Color.black, (1f - topDist / 12f) * 0.55f);
+                        c.a = a;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * w + x] = outC;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK2BarGreen(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float pad = 6f, bx = w * 0.5f - pad, by = h * 0.5f - pad, r = by;
+            Color c0 = Hex("#D6FF9A"), c1 = Hex("#74E030"), c2 = Hex("#2EA512");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
+                float td = 1f - ny;
+                Color fill = td <= 0.40f ? Color.Lerp(c0, c1, td / 0.40f) : Color.Lerp(c1, c2, (td - 0.40f) / 0.60f);
+                for (int x = 0; x < w; x++)
+                {
+                    float d = SdRoundedBox(x - cx, y - cy, bx, by, r);
+                    Color outC = Color.clear;
+                    if (d > -1f)
+                    {
+                        float g = Mathf.Clamp01(1f - Mathf.Max(0f, d) / pad);
+                        outC = new Color(120f / 255f, 1f, 60f / 255f, g * g * 0.45f);
+                    }
+                    float a = SmoothAlpha(d);
+                    if (a > 0.001f) { Color c = fill; c.a = a; outC = BlendOver(outC, c); }
+                    px[y * w + x] = outC;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK2GiftBg(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            // radial-gradient(circle at 50% 42% from top -> y=0.58 in Unity +Y): #2A78EA -> #0F3F9F 52% -> #06184A
+            float cx = w * 0.5f, cy = h * 0.58f, maxR = Mathf.Sqrt(cx * cx + cy * cy);
+            Color c0 = Hex("#2A78EA"), c1 = Hex("#0F3F9F"), c2 = Hex("#06184A");
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float r = Mathf.Clamp01(Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) / maxR);
+                    px[y * w + x] = r <= 0.52f ? Color.Lerp(c0, c1, r / 0.52f) : Color.Lerp(c1, c2, (r - 0.52f) / 0.48f);
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK2GiftTile(int w, int h, bool isNow, Color rimTop, Color rimMid, Color rimBot, Color outerStroke, Color fillTop, Color fillBot)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float padX = 12f, padTop = 8f, padBot = 24f;
+            float cx = (w - 1) * 0.5f;
+            float bx = (w - padX * 2f) * 0.5f;
+            float by = (h - padTop - padBot) * 0.5f;
+            float cy = padBot + by;
+            float r = 52f, strokePx = 6f, rimPx = 12f;
+            for (int y = 0; y < h; y++)
+            {
+                float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
+                float td = 1f - ny;
+                Color rim = td <= 0.40f ? Color.Lerp(rimTop, rimMid, td / 0.40f) : Color.Lerp(rimMid, rimBot, (td - 0.40f) / 0.60f);
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    Color outC = Color.clear;
+                    float ds = SdRoundedBox(rx, ry + 14f, bx + 2f, by + 2f, r + 2f);
+                    float ashd = Mathf.Clamp01(0.5f - ds / 12f);
+                    if (ashd > 0.002f) outC = new Color(0f, 0f, 20f / 255f, 0.30f * ashd);
+
+                    float dOut = SdRoundedBox(rx, ry, bx, by, r);
+                    float aOut = SmoothAlpha(dOut);
+                    if (aOut > 0.001f)
+                    {
+                        float dRim = dOut + strokePx;
+                        float dFill = dRim + rimPx;
+                        Color fill;
+                        if (isNow)
+                        {
+                            float gx = rx / (bx * 0.95f);
+                            float gy = (ry - by * 0.16f) / (by * 0.95f);
+                            float gr = Mathf.Clamp01(Mathf.Sqrt(gx * gx + gy * gy) / 0.80f);
+                            fill = Color.Lerp(fillTop, fillBot, gr);
+                        }
+                        else
+                        {
+                            fill = Color.Lerp(fillBot, fillTop, ny);
+                        }
+                        if (dFill < 0f)
+                        {
+                            float topEdge = (cy + by) - strokePx - rimPx;
+                            if (topEdge - y < 8f)
+                                fill = Color.Lerp(fill, Color.white, (1f - Mathf.SmoothStep(2f, 8f, topEdge - y)) * 0.35f);
+                        }
+                        Color c = Color.Lerp(fill, rim, Mathf.Clamp01(0.5f + dFill * 0.9f));
+                        c = Color.Lerp(c, outerStroke, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        c.a = aOut;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * w + x] = outC;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK2CheckCircle(int sz)
+        {
+            var t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            var px = new Color[sz * sz];
+            float cx = (sz - 1) * 0.5f, cy = (sz - 1) * 0.5f + 2f;
+            float rOut = 44f, ringPx = 6f;
+            Color hi = Hex("#7BE83E"), lo = Hex("#279C0B");
+            for (int y = 0; y < sz; y++)
+                for (int x = 0; x < sz; x++)
+                {
+                    float dx = x - cx, dy = y - cy;
+                    Color outC = Color.clear;
+                    float ds = Mathf.Sqrt(dx * dx + (dy + 6f) * (dy + 6f)) - rOut;
+                    float ash = Mathf.Clamp01(0.5f - ds / 6f);
+                    if (ash > 0.002f) outC = new Color(0f, 0f, 0f, 0.32f * ash);
+
+                    float d = Mathf.Sqrt(dx * dx + dy * dy) - rOut;
+                    float a = SmoothAlpha(d);
+                    if (a > 0.001f)
+                    {
+                        float gx = (dx + rOut * 0.20f) / (rOut * 1.4f);
+                        float gy = (dy - rOut * 0.36f) / (rOut * 1.4f);
+                        Color c = Color.Lerp(hi, lo, Mathf.Clamp01(Mathf.Sqrt(gx * gx + gy * gy)));
+                        float s1 = SdSegment(dx, dy, -15f, 0f, -3f, -12f) - 5.6f;
+                        float s2 = SdSegment(dx, dy, -3f, -12f, 17f, 13f) - 5.6f;
+                        float chk = SmoothAlpha(Mathf.Min(s1, s2));
+                        if (chk > 0.001f) c = Color.Lerp(c, Color.white, chk);
+                        c = Color.Lerp(c, Color.white, Mathf.Clamp01(0.5f + (d + ringPx) * 0.9f));
+                        c.a = a;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * sz + x] = outC;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK2WinGlow(int sz)
+        {
+            var t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            var px = new Color[sz * sz];
+            float c = (sz - 1) * 0.5f, maxR = sz * 0.5f;
+            Color glowC = new Color(1f, 186f / 255f, 50f / 255f, 1f);
+            for (int y = 0; y < sz; y++)
+                for (int x = 0; x < sz; x++)
+                {
+                    float r = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / maxR;
+                    float a;
+                    if (r <= 0.38f) a = Mathf.Lerp(0.85f, 0.32f, r / 0.38f);
+                    else if (r <= 0.68f) { float u = (r - 0.38f) / 0.30f; a = 0.32f * (1f - u) * (1f - u); }
+                    else a = 0f;
+                    px[y * sz + x] = a > 0.002f ? new Color(glowC.r, glowC.g, glowC.b, a) : Color.clear;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-287 K2 dotted spark firework burst matching mk2.py spark(cx, cy, r, pal, n=54)
+        static Texture2D MakeK2SparkFirework(int sz, int seed, Color[] pal)
+        {
+            var t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            var px = new Color[sz * sz];
+            float c = (sz - 1) * 0.5f, maxR = sz * 0.42f;
+            Color core0 = Hex("#FFF6C8"), core1 = Hex("#FFB52E"), core2 = Hex("#FF7A10");
+            for (int y = 0; y < sz; y++)
+                for (int x = 0; x < sz; x++)
+                {
+                    float r = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) / (maxR * 0.52f);
+                    if (r < 1f)
+                    {
+                        Color gc = r < 0.30f ? Color.Lerp(core0, core1, r / 0.30f) : Color.Lerp(core1, core2, (r - 0.30f) / 0.70f);
+                        float ga = (r < 0.30f ? Mathf.Lerp(1f, 0.7f, r / 0.30f) : Mathf.Lerp(0.7f, 0f, (r - 0.30f) / 0.70f)) * 0.72f;
+                        px[y * sz + x] = new Color(gc.r, gc.g, gc.b, ga);
+                    }
+                }
+            var rng = new System.Random(seed);
+            const int rays = 54;
+            float scale = sz / 260f;
+            Color tipC = Hex("#FFFBE6");
+            for (int k = 0; k < rays; k++)
+            {
+                float a = 6.283185f * k / rays + ((float)rng.NextDouble() * 0.10f - 0.05f);
+                float q = maxR * (0.60f + (float)rng.NextDouble() * 0.45f);
+                for (int z = 0; z < 14; z++)
+                {
+                    float u = 0.12f + 0.88f * z / 13f;
+                    float dx = Mathf.Cos(a) * q * u;
+                    float dy = Mathf.Sin(a) * q * u - maxR * 0.16f * u * u;
+                    float dr = (1.0f + 1.7f * u) * scale;
+                    Color dc = z > 11 ? tipC : pal[Mathf.Min(pal.Length - 1, z / 5)];
+                    float da = z > 9 ? 0.95f : (0.35f + 0.05f * z);
+                    int x0 = Mathf.Max(0, Mathf.FloorToInt(c + dx - dr - 2f));
+                    int x1 = Mathf.Min(sz - 1, Mathf.CeilToInt(c + dx + dr + 2f));
+                    int y0 = Mathf.Max(0, Mathf.FloorToInt(c + dy - dr - 2f));
+                    int y1 = Mathf.Min(sz - 1, Mathf.CeilToInt(c + dy + dr + 2f));
+                    for (int py = y0; py <= y1; py++)
+                        for (int pxX = x0; pxX <= x1; pxX++)
+                        {
+                            float dd = Mathf.Sqrt((pxX - (c + dx)) * (pxX - (c + dx)) + (py - (c + dy)) * (py - (c + dy))) - dr;
+                            float aa = SmoothAlpha(dd) * da;
+                            if (aa > 0.002f) px[py * sz + pxX] = BlendOver(px[py * sz + pxX], new Color(dc.r, dc.g, dc.b, aa));
+                        }
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        [MenuItem("CityBlast/Generate U-287 K2 Shading & Celebration Kit")]
+        public static void GenerateK2ShadingKit()
+        {
+            Save(UiDir, "ui-k2-offer-frame.png", MakeK2GoldFrame(280, 280, 60f, Hex("#FFFAF0"), Hex("#FFE8C4"), false, 0f, 0f));
+            Save(UiDir, "ui-k2-offer-tile.png", MakeK2OfferTile(160, 160));
+            Save(UiDir, "ui-k2-chest-frame.png", MakeK2GoldFrame(280, 184, 56f, Hex("#2460CC"), Hex("#103A90"), false, 0.28f, 0.35f));
+            Save(UiDir, "ui-k2-gift-day7.png", MakeK2GoldFrame(280, 196, 56f, Hex("#FFF3B0"), Hex("#F08A14"), true, 0.50f, 0.14f));
+            Save(UiDir, "ui-k2-bar-track.png", MakeK2BarTrack(240, 84));
+            Save(UiDir, "ui-k2-bar-green.png", MakeK2BarGreen(240, 64));
+            Save(UiDir, "ui-k2-gift-bg.png", MakeK2GiftBg(256, 512));
+            Save(UiDir, "ui-k2-gift-tile-done.png", MakeK2GiftTile(264, 332, false, Hex("#3766B8"), Hex("#204792"), Hex("#0B2A6C"), Hex("#061A45"), Hex("#3F5F9F"), Hex("#2B4580")));
+            Save(UiDir, "ui-k2-gift-tile-now.png", MakeK2GiftTile(264, 332, true, Hex("#FFF0A8"), Hex("#FDBB30"), Hex("#C96D0A"), Hex("#5E2F05"), Color.white, Hex("#FFEEB8")));
+            Save(UiDir, "ui-k2-gift-tile-next.png", MakeK2GiftTile(264, 332, false, Hex("#3766B8"), Hex("#204792"), Hex("#0B2A6C"), Hex("#061A45"), Hex("#C9D4EA"), Hex("#8EA5CF")));
+            Save(UiDir, "ui-k2-gift-glow.png", MakeK1GiftGlow(320, 384));
+            Save(UiDir, "ui-k2-check-circle.png", MakeK2CheckCircle(112));
+            Save(UiDir, "ui-k2-win-glow.png", MakeK2WinGlow(512));
+            Save(UiDir, "ui-k2-fw-gold.png", MakeK2SparkFirework(512, 11, new[] { Hex("#FFE27A"), Hex("#FFC02E"), Hex("#FF8A1F") }));
+            Save(UiDir, "ui-k2-fw-ice.png", MakeK2SparkFirework(512, 12, new[] { Hex("#E6F7FF"), Hex("#6FD0FF"), Hex("#2A9CFF") }));
+            AssetDatabase.Refresh();
+            Debug.Log("[V3ChromeGenerator] Generated U-287 K2 Shading & Celebration Kit (15 PNGs) in Assets/Resources/UI/.");
+        }
+
         static Texture2D FloodFillCrop(Texture2D src, int x0, int y0, int w, int h, int maxOut, bool keepAspect)
         {
             var pix = src.GetPixels(x0, y0, w, h);

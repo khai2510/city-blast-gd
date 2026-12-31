@@ -195,8 +195,8 @@ namespace CityBlast
                     // Horizontal pills / ribbons / bars keep 1:1 round endcaps at any height
                     if (im.sprite.border.y <= 0.1f && im.sprite.border.w <= 0.1f)
                         r.gameObject.AddComponent<SlicedPillFitter>();
-                    else if (sprite.StartsWith("ui-k-"))
-                        im.pixelsPerUnitMultiplier = 1.0f;   // U-274: 2x HD K0 card kit (PPU 200 -> 1:1 exact logical corners)
+                    else if (sprite.StartsWith("ui-k-") || sprite.StartsWith("ui-k2-"))
+                        im.pixelsPerUnitMultiplier = 1.0f;   // U-274/U-287: 2x HD K0/K1/K2 card kit (PPU 200 -> 1:1 exact logical corners)
                     else if (sprite.StartsWith("ui-"))
                         im.pixelsPerUnitMultiplier = 2.0f; // crisp rounded-rect/square corners (never over-rounded stadium circles!)
                 }
@@ -344,6 +344,108 @@ namespace CityBlast
                 co.shadowDrop = dropPx;
             }
             return t;
+        }
+
+        // U-287 (K2 spec.md / mk2.py lay()): 4-layer celebratory title text
+        // (1) dark-brown drop shadow #4A1002 + soft black base -> (2) bright gold rim #FFB52E ->
+        // (3) deep rust-red inner stroke #A32A06 -> (4) 4-stop vertical gold-to-orange gradient fill (#FFFBD0 -> #FFE23C -> #FFB40F -> #FF8A08).
+        public static RectTransform CelebrateTxt(string name, Transform parent, string s, float size, float k, TextAnchor a = TextAnchor.MiddleCenter, float rotDeg = 0f, bool bestFit = false, int minFit = 18)
+        {
+            float fs = Mathf.Max(20f, size);
+            var root = Node(name, parent);
+            if (Mathf.Abs(rotDeg) > 0.01f) root.localEulerAngles = new Vector3(0f, 0f, rotDeg);
+
+            float innerR = Mathf.Clamp(fs * 0.095f, 2.6f, 10.5f * k);
+            float goldR = innerR + 4.2f * k;
+            float shdR = innerR + 5.6f * k;
+            float shdOffY = -5.8f * k;
+
+            UnityEngine.UI.Text MakeLayer(string lname, Color col, Vector2 off)
+            {
+                var lt = Txt(lname, root, s, fs, col, true, a, null, 0f);
+                lt.font = CardFontFor(s);
+                lt.supportRichText = false;
+                lt.horizontalOverflow = bestFit ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
+                lt.verticalOverflow = bestFit ? VerticalWrapMode.Truncate : VerticalWrapMode.Overflow;
+                if (bestFit) { lt.resizeTextForBestFit = true; lt.resizeTextMinSize = Mathf.Max(16, minFit); lt.resizeTextMaxSize = Mathf.RoundToInt(fs); }
+                Stretch(lt.rectTransform);
+                lt.rectTransform.offsetMin += off;
+                lt.rectTransform.offsetMax += off;
+                return lt;
+            }
+
+            // Layer 0: soft dark ambient shadow behind dark-brown extrusion (matches CSS drop-shadow(0 6px 5px rgba(0,0,0,0.6)))
+            var amb = MakeLayer("amb", new Color(0f, 0f, 0f, 0.42f), new Vector2(0f, shdOffY - 4.2f * k));
+            var ambCo = amb.gameObject.AddComponent<CartoonOutline>();
+            ambCo.outlineColor = new Color(0f, 0f, 0f, 0.34f);
+            ambCo.thickness = shdR + 2.2f * k;
+            ambCo.shadowDrop = 3.2f * k;
+
+            // Layer 1: deep brown 3D extrusion (#4A1002)
+            var shd = MakeLayer("shd", C.Hex("#4A1002"), new Vector2(0f, shdOffY));
+            var shdCo = shd.gameObject.AddComponent<CartoonOutline>();
+            shdCo.outlineColor = C.Hex("#4A1002");
+            shdCo.thickness = shdR;
+            shdCo.shadowDrop = 2.4f * k;
+
+            // Layer 2: outer luminous gold rim (#FFB52E)
+            var gold = MakeLayer("gold", C.Hex("#FFB52E"), Vector2.zero);
+            var goldCo = gold.gameObject.AddComponent<CartoonOutline>();
+            goldCo.outlineColor = C.Hex("#FFB52E");
+            goldCo.thickness = goldR;
+            goldCo.shadowDrop = 0f;
+
+            // Layer 3: inner deep rust-brown outline (#A32A06)
+            var rust = MakeLayer("rust", C.Hex("#A32A06"), Vector2.zero);
+            var rustCo = rust.gameObject.AddComponent<CartoonOutline>();
+            rustCo.outlineColor = C.Hex("#A32A06");
+            rustCo.thickness = innerR;
+            rustCo.shadowDrop = 0f;
+
+            // Layer 4: crisp 4-stop vertical gold->orange gradient fill
+            var fill = MakeLayer("fill", Color.white, Vector2.zero);
+            var grad = fill.gameObject.AddComponent<K2TextGradient4>();
+            grad.c0 = C.Hex("#FFFBD0"); grad.p0 = 0.14f;
+            grad.c1 = C.Hex("#FFE23C"); grad.p1 = 0.42f;
+            grad.c2 = C.Hex("#FFB40F"); grad.p2 = 0.62f;
+            grad.c3 = C.Hex("#FF8A08"); grad.p3 = 0.88f;
+
+            return root;
+        }
+
+        public static void SetCelebrateText(RectTransform celebrateRoot, string s)
+        {
+            if (celebrateRoot == null) return;
+            var f = CardFontFor(s);
+            for (int i = 0; i < celebrateRoot.childCount; i++)
+            {
+                var t = celebrateRoot.GetChild(i).GetComponent<UnityEngine.UI.Text>();
+                if (t != null) { t.font = f; t.text = s; }
+            }
+        }
+
+        // U-287: Soft drop-shadow silhouette behind any hero/tile Image icon (matches CSS filter: drop-shadow(0 offY ...))
+        public static UnityEngine.UI.Image AddIconShadow(UnityEngine.UI.Image icon, float offY = -6f, float alpha = 0.40f, Color? tint = null)
+        {
+            if (icon == null || icon.sprite == null || icon.transform.parent == null) return null;
+            var col = tint ?? new Color(0.12f, 0.06f, 0.02f, alpha);
+            col.a = alpha;
+            var sh = Img(icon.name + "_shd", icon.transform.parent, null, col);
+            sh.sprite = icon.sprite;
+            sh.type = icon.type;
+            sh.preserveAspect = icon.preserveAspect;
+            sh.raycastTarget = false;
+            var sr = sh.rectTransform;
+            var ir = icon.rectTransform;
+            sr.anchorMin = ir.anchorMin; sr.anchorMax = ir.anchorMax; sr.pivot = ir.pivot;
+            sr.anchoredPosition = ir.anchoredPosition + new Vector2(0f, offY);
+            sr.sizeDelta = ir.sizeDelta;
+            sr.localEulerAngles = ir.localEulerAngles;
+            sr.localScale = ir.localScale;
+            if (icon.transform.parent.GetComponent<HorizontalOrVerticalLayoutGroup>() != null)
+                sh.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            sr.SetSiblingIndex(ir.GetSiblingIndex());
+            return sh;
         }
 
         public static UnityEngine.UI.Button Btn(string name, Transform parent, string sprite, string label, float fontSize, Action onClick, Color? labelCol = null, Color? ol = null)
@@ -1092,6 +1194,115 @@ namespace CityBlast
                 v.color = c;
                 dst.Add(v);
             }
+        }
+    }
+
+    // U-287: Exact 4-stop vertical gradient on uGUI Text by splitting each glyph quad into 3 horizontal strips
+    // (top->p1, p1->p2, p2->bottom) so CSS linear-gradient(#FFFBD0 14%, #FFE23C 42%, #FFB40F 62%, #FF8A08 88%) matches with deltaE < 1.
+    public class K2TextGradient4 : BaseMeshEffect
+    {
+        public Color c0 = new Color(1f, 0.984f, 0.816f, 1f);
+        public float p0 = 0.14f;
+        public Color c1 = new Color(1f, 0.886f, 0.235f, 1f);
+        public float p1 = 0.42f;
+        public Color c2 = new Color(1f, 0.706f, 0.059f, 1f);
+        public float p2 = 0.62f;
+        public Color c3 = new Color(1f, 0.541f, 0.031f, 1f);
+        public float p3 = 0.88f;
+
+        readonly List<UIVertex> src = new List<UIVertex>(128);
+        readonly List<UIVertex> dst = new List<UIVertex>(384);
+
+        Color SampleStop(float t)
+        {
+            if (t <= p0) return c0;
+            if (t <= p1) return Color.Lerp(c0, c1, (t - p0) / Mathf.Max(0.001f, p1 - p0));
+            if (t <= p2) return Color.Lerp(c1, c2, (t - p1) / Mathf.Max(0.001f, p2 - p1));
+            if (t <= p3) return Color.Lerp(c2, c3, (t - p2) / Mathf.Max(0.001f, p3 - p2));
+            return c3;
+        }
+
+        static UIVertex LerpVert(UIVertex a, UIVertex b, float u, Color gradCol)
+        {
+            var v = a;
+            v.position = Vector3.Lerp(a.position, b.position, u);
+            v.uv0 = Vector4.Lerp(a.uv0, b.uv0, u);
+            byte alpha = (byte)Mathf.RoundToInt(Mathf.Lerp(a.color.a, b.color.a, u) * gradCol.a);
+            Color32 gc = gradCol;
+            gc.a = alpha;
+            v.color = gc;
+            return v;
+        }
+
+        public override void ModifyMesh(VertexHelper vh)
+        {
+            if (!IsActive() || vh.currentVertCount == 0) return;
+            src.Clear();
+            vh.GetUIVertexStream(src);
+            int n = src.Count;
+            if (n < 6) return;
+
+            float minY = float.MaxValue, maxY = float.MinValue;
+            for (int i = 0; i < n; i++)
+            {
+                float y = src[i].position.y;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+            float span = Mathf.Max(1f, maxY - minY);
+
+            dst.Clear();
+            if (dst.Capacity < n * 3) dst.Capacity = n * 3;
+
+            // uGUI Text emits 2 triangles (6 verts) per glyph: [0]=TL, [1]=TR, [2]=BR, [3]=BR, [4]=BL, [5]=TL
+            float[] stops = { 0f, p1, p2, 1f };
+            for (int q = 0; q + 5 < n; q += 6)
+            {
+                var tl = src[q + 0];
+                var tr = src[q + 1];
+                var br = src[q + 2];
+                var bl = src[q + 4];
+
+                float tTop = Mathf.Clamp01((maxY - tl.position.y) / span);
+                float tBot = Mathf.Clamp01((maxY - bl.position.y) / span);
+                float dt = tBot - tTop;
+                if (dt < 0.0005f)
+                {
+                    Color c = SampleStop(tTop);
+                    for (int k = 0; k < 6; k++)
+                    {
+                        var v = src[q + k];
+                        Color32 gc = c; gc.a = (byte)Mathf.RoundToInt(v.color.a * c.a);
+                        v.color = gc;
+                        dst.Add(v);
+                    }
+                    continue;
+                }
+
+                // Split quad at any stop strictly inside (tTop, tBot)
+                float prevU = 0f;
+                Color prevC = SampleStop(tTop);
+                for (int si = 1; si < stops.Length; si++)
+                {
+                    float nextT = si == stops.Length - 1 ? tBot : stops[si];
+                    if (si < stops.Length - 1 && (nextT <= tTop + 0.005f || nextT >= tBot - 0.005f)) continue;
+                    float nextU = Mathf.Clamp01((nextT - tTop) / dt);
+                    Color nextC = SampleStop(nextT);
+
+                    var aL = LerpVert(tl, bl, prevU, prevC);
+                    var aR = LerpVert(tr, br, prevU, prevC);
+                    var bR = LerpVert(tr, br, nextU, nextC);
+                    var bL = LerpVert(tl, bl, nextU, nextC);
+                    dst.Add(aL); dst.Add(aR); dst.Add(bR);
+                    dst.Add(bR); dst.Add(bL); dst.Add(aL);
+
+                    prevU = nextU;
+                    prevC = nextC;
+                }
+            }
+
+            vh.Clear();
+            vh.AddUIVertexTriangleStream(dst);
         }
     }
 }
