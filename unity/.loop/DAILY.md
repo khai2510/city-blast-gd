@@ -1649,3 +1649,4 @@
 2026-12-31 15:17 | claude | - | idle | MERGED=1 (merge wt-claude = cây trùng, 0 file so với 4c366dc7) → không có gì compile; không có việc ready: U-260 chờ Lead (NEEDS_REVIEW 15:1x), U-236 blocked (5 FAIL), U-264 chỉ PREP, việc cũ hơn thuộc đóng băng M7; không có hàng DG ai=claude; Console 0 lỗi (3 cảnh báo WebSocket của MCP); không Play · MCP cuối lượt: ok (chỉ CityBlastU)
 2026-12-31 15:17 | claude | - | idle | không có commit code
 2026-12-31 15:35 | gemini | U-275 | done | unity: [U-275] art: Group A popups (Daily Gift + Day 3 U-272, Level Chest, UnlockCard, New
+2026-12-31 15:42 | claude | U-275 | test PASS | 765c850e Nhóm A: compile/Console 0, Daily claim +60/+1 Net, Chest/NewCard/UnlockCard khôi phục HUD; iap/u261 không chạy lại (diff không đụng) · MCP cuối lượt: ok (chỉ CityBlastU)
