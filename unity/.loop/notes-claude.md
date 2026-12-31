@@ -4053,3 +4053,10 @@
   7. Mù 10 lượt 3 vai (TESTER.md): Khó 3–5/10; ghi số OOPS. KHÔNG bớt bom. Phần còn lại như PREP 303 bước 6–7.
   8. Phiếu U48 §10 thêm số Unity, QUEUE U-236, `runs.csv`, ảnh `mac-shots/u236-48/`.
 - Máy ảo (PREP 310): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (311): U-295 PASS, lượt build kế = L48 (L48k), không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20270101-041135-6750-13075` (U-295 PASS, `test-20270101-0415`). Gộp tag đó vào wt (sạch, `4623d325`).
+- Lượt build kế của Claude = **L48 = L48k** theo đúng 8 bước PREP 310 (`levels.js` `module.exports[48] = U48k`; `/tmp/u236-48k2/game-48k.html` + `/tmp/u236-48k2/exp/L48.json` còn, `/tmp/game.html`, `/tmp/cbu-node/node_modules`, `/tmp/cb-libs/lib` còn). Sau L48 PASS → L49 (PREP 304; `/tmp/u236-49/game-49.html` + `exp/L49.json` còn), một màn một lượt.
+- Lượt build L48 sửa dòng QUEUE U-236 (ghi "L47 PASS 03:43", U-295 PASS 04:15) — PREP không ghi QUEUE.
+- Việc ready khác của Claude đã soát (U-184, U-188, U-197, U-211, U-217/218): không có việc nào bị FAIL đang chờ sửa; U-197 cần đo trên Unity trước, là dự phòng khi U-236 kẹt.
+- Máy ảo (PREP 311): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
