@@ -45,6 +45,7 @@ namespace CityBlast
             canvas = null; root = null; head = body = bodyBold = cardFont = null;
             sprites.Clear(); runner = null;
             toastT = null; toastBg = null; toastC = null; toastTopCount = 0;
+            backGiftBg = null; backGiftActive = false;
         }
 
         // Fallback 9-slice border calculation only used if a Texture2D has not yet been imported as Sprite
@@ -535,8 +536,187 @@ namespace CityBlast
         // toast (bottom-centre pill, or top sky while Win card is open — U-77c) — dedicated sortingOrder 20 so newly built screens/modals never cover it
         static UnityEngine.UI.Text toastT;
         static UnityEngine.UI.Image toastBg;
+        static UnityEngine.UI.Image backGiftBg;   // U-272(1): illustrated Welcome Back gift banner in Home sky gap
+        static bool backGiftActive;
         static Coroutine toastC;
         static int toastTopCount;
+
+        public static bool BackGiftToastActive { get { return backGiftActive; } }
+
+        static bool TryParseBackGift(string s, out int coins, out int bstCount, out string bstIcon)
+        {
+            coins = 0; bstCount = 0; bstIcon = null;
+            if (string.IsNullOrEmpty(s) || !s.StartsWith("Welcome back!", StringComparison.OrdinalIgnoreCase)) return false;
+            var cm = System.Text.RegularExpressions.Regex.Match(s, @"\+\s*(\d+)\s*Coins", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            coins = cm.Success && int.TryParse(cm.Groups[1].Value, out var cv) ? cv : Economy.BackGiftCoins;
+            int coinsEnd = cm.Success ? cm.Index + cm.Length : 0;
+            if (coinsEnd > 0 && coinsEnd < s.Length)
+            {
+                string tail = s.Substring(coinsEnd);
+                var bm = System.Text.RegularExpressions.Regex.Match(tail, @"\+\s*(\d+)\s+(.+)$");
+                if (bm.Success && int.TryParse(bm.Groups[1].Value, out var bv) && bv > 0)
+                {
+                    string bName = bm.Groups[2].Value.Trim();
+                    foreach (var b in Boosters.All)
+                    {
+                        if (string.Equals(bName, b.shortName, StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(bName, b.name, StringComparison.OrdinalIgnoreCase)
+                            || bName.IndexOf(b.shortName, StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            bstCount = bv;
+                            bstIcon = b.icon;
+                            break;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        static void ApplyBackGiftPos()
+        {
+            if (backGiftBg == null) return;
+            float k = Overlays.K1Scale();
+            float colW = Mathf.Min(Size.x, MaxContentWidth);
+            float topY = (Screens.I != null && Screens.I.HomeLogoBottomCss > 60f)
+                ? (Screens.I.HomeLogoBottomCss + 6f * k)
+                : (TopSafeCss + 236f * k);
+            var rt = backGiftBg.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -topY);
+            float maxClear = (Screens.I != null && Screens.I.HomeBannerClearWidthCss > 120f)
+                ? Screens.I.HomeBannerClearWidthCss
+                : Mathf.Max(160f * k, colW - 224f * k);
+            if (rt.sizeDelta.x > maxClear) rt.sizeDelta = new Vector2(maxClear, rt.sizeDelta.y);
+        }
+
+        static void ShowBackGiftToast(string raw, int coins, int bstCount, string bstIcon)
+        {
+            if (toastBg != null) toastBg.gameObject.SetActive(false);
+            if (toastT != null) toastT.text = raw ?? "";
+            if (backGiftBg != null) { UnityEngine.Object.Destroy(backGiftBg.gameObject); backGiftBg = null; }
+
+            float k = Overlays.K1Scale();
+            float colW = Mathf.Min(Size.x, MaxContentWidth);
+            float clearW = (Screens.I != null && Screens.I.HomeBannerClearWidthCss > 120f)
+                ? Screens.I.HomeBannerClearWidthCss
+                : Mathf.Max(160f * k, colW - 224f * k);
+            float wantW = (bstCount > 0 ? 216f : 184f) * k;
+            float bannerW = Mathf.Clamp(wantW, 164f * k, Mathf.Max(164f * k, clearW));
+            float bannerH = 82f * k;
+
+            backGiftBg = Img("backGiftToast", root, "ui-k-hex-plate");
+            Overlays.ApplyK1Slice(backGiftBg, k, 1.0f);
+            backGiftBg.raycastTarget = false;
+            backGiftBg.rectTransform.sizeDelta = new Vector2(bannerW, bannerH);
+            var tc = backGiftBg.gameObject.AddComponent<Canvas>();
+            tc.overrideSorting = true;
+            tc.sortingOrder = 20;
+            var cg = backGiftBg.gameObject.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false;
+
+            var inner = Node("inner", backGiftBg.transform);
+            Stretch(inner, 14f * k, 14f * k, 14f * k, 10f * k);
+            var vlg = inner.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.spacing = 2f * k;
+            vlg.childAlignment = TextAnchor.MiddleCenter;
+            vlg.childControlWidth = true; vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
+
+            int titleFs = Mathf.Max(16, Mathf.RoundToInt(18f * k));
+            var title = CardTxt("title", inner, "Welcome back!", titleFs, C.Hex("#FFE44D"), TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
+            title.resizeTextForBestFit = true; title.resizeTextMinSize = 15; title.resizeTextMaxSize = titleFs;
+            title.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
+
+            var row = Node("rewards", inner);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f * k;
+            var hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = (bannerW < 192f ? 6f : 10f) * k;
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.childControlWidth = true; hlg.childControlHeight = false;
+            hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
+
+            int amtFs = Mathf.Max(16, Mathf.RoundToInt((bannerW < 192f ? 18f : 20f) * k));
+            float icSz = (bannerW < 192f ? 26f : 28f) * k;
+
+            // Coin reward chip (icon + amount)
+            var coinGrp = Node("coinItem", row);
+            var coinHlg = coinGrp.gameObject.AddComponent<HorizontalLayoutGroup>();
+            coinHlg.spacing = 4f * k; coinHlg.childAlignment = TextAnchor.MiddleCenter;
+            coinHlg.childControlWidth = true; coinHlg.childControlHeight = false;
+            coinHlg.childForceExpandWidth = false; coinHlg.childForceExpandHeight = false;
+            var coinSlot = Node("coinSlot", coinGrp);
+            var coinSlotLe = coinSlot.gameObject.AddComponent<LayoutElement>();
+            coinSlotLe.preferredWidth = coinSlotLe.minWidth = icSz; coinSlotLe.preferredHeight = coinSlotLe.minHeight = icSz;
+            var coinIc = Img("coinIc", coinSlot, "ic-coin");
+            coinIc.type = UnityEngine.UI.Image.Type.Simple; coinIc.preserveAspect = true; coinIc.raycastTarget = false;
+            Place(coinIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(icSz, icSz));
+            AddIconShadow(coinIc, -2f * k, 0.34f);
+            var coinTxt = CardTxt("coinAmt", coinGrp, "+" + coins.ToString("N0"), amtFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
+            coinTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            coinTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            coinTxt.rectTransform.sizeDelta = new Vector2(54f * k, 28f * k);
+
+            if (bstCount > 0 && !string.IsNullOrEmpty(bstIcon))
+            {
+                var bstGrp = Node("bstItem", row);
+                var bstHlg = bstGrp.gameObject.AddComponent<HorizontalLayoutGroup>();
+                bstHlg.spacing = 4f * k; bstHlg.childAlignment = TextAnchor.MiddleCenter;
+                bstHlg.childControlWidth = true; bstHlg.childControlHeight = false;
+                bstHlg.childForceExpandWidth = false; bstHlg.childForceExpandHeight = false;
+                float bSz = icSz + 2f * k;
+                var bstSlot = Node("bstSlot", bstGrp);
+                var bstSlotLe = bstSlot.gameObject.AddComponent<LayoutElement>();
+                bstSlotLe.preferredWidth = bstSlotLe.minWidth = bSz; bstSlotLe.preferredHeight = bstSlotLe.minHeight = bSz;
+                var bstIc = Img("bstIc", bstSlot, bstIcon);
+                bstIc.type = UnityEngine.UI.Image.Type.Simple; bstIc.preserveAspect = true; bstIc.raycastTarget = false;
+                Place(bstIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(bSz, bSz));
+                AddIconShadow(bstIc, -2f * k, 0.34f);
+                var bstTxt = CardTxt("bstAmt", bstGrp, "+" + bstCount, amtFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
+                bstTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                bstTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                bstTxt.rectTransform.sizeDelta = new Vector2(30f * k, 28f * k);
+            }
+
+            backGiftBg.transform.SetAsLastSibling();
+            ApplyBackGiftPos();
+            backGiftBg.gameObject.SetActive(true);
+            backGiftActive = true;
+            if (toastC != null) Stop(toastC);
+            toastC = Run(BackGiftToastRun(cg, backGiftBg.rectTransform));
+        }
+
+        static IEnumerator BackGiftToastRun(CanvasGroup cg, RectTransform rt)
+        {
+            if (cg == null || rt == null) { backGiftActive = false; yield break; }
+            cg.alpha = 1f;
+            if (Save.D == null || !Save.D.rm)
+            {
+                yield return Tween(0.18f, x =>
+                {
+                    if (rt == null) return;
+                    ApplyBackGiftPos();
+                    rt.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, Motion.OutBack(x));
+                });
+            }
+            if (rt != null) rt.localScale = Vector3.one;
+            float t = 0f;
+            while (t < 2.1f)
+            {
+                if (cg == null || !cg.gameObject.activeSelf) { backGiftActive = false; yield break; }
+                ApplyBackGiftPos();
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            yield return Tween(0.32f, x =>
+            {
+                if (cg != null) { ApplyBackGiftPos(); cg.alpha = 1f - x; }
+            });
+            if (cg != null) cg.gameObject.SetActive(false);
+            backGiftActive = false;
+            toastC = null;
+        }
 
         static void ApplyToastPos()
         {
@@ -569,6 +749,15 @@ namespace CityBlast
 
         public static void Toast(string s)
         {
+            // U-272(1): Render returning-player gift as an illustrated banner in the Home sky gap (never covering Level N button)
+            if (TryParseBackGift(s, out int bgCoins, out int bgBstN, out string bgBstIcon))
+            {
+                ShowBackGiftToast(s, bgCoins, bgBstN, bgBstIcon);
+                return;
+            }
+            backGiftActive = false;
+            if (backGiftBg != null) backGiftBg.gameObject.SetActive(false);
+
             if (toastBg == null)
             {
                 toastBg = Img("toast", root, "pill-level", new Color(0.14f, 0.18f, 0.36f, 0.94f));
@@ -615,6 +804,8 @@ namespace CityBlast
         {
             if (toastC != null) { Stop(toastC); toastC = null; }
             if (toastBg != null) toastBg.gameObject.SetActive(false);
+            if (backGiftBg != null) backGiftBg.gameObject.SetActive(false);
+            backGiftActive = false;
         }
 
         static IEnumerator ToastRun(CanvasGroup cg)
