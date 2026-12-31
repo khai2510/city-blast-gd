@@ -10,38 +10,38 @@ Func<CityBlast.OfferPick, string> pk = p => p.kind == CityBlast.OfferKind.None ?
 try {
   // N1: 8 beaten, nothing
   var s = new CityBlast.OfferState(); var c = ctx(8, T0, 1);
-  check("N1 L8 Home", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "none");
+  check("N1 L8 Home", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "none");
   // L10 Home (Next via Home): Starter opens, then not again in the same session
   s = new CityBlast.OfferState(); c = ctx(10, T0, 2);
-  check("L10 Home Starter", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "Timed:starter");
+  check("L10 Home Starter", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "Timed:starter");
   s.starter.done = true; c = ctx(20, T0 + 7200, 2);
-  check("same session, Builder due", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "none");
+  check("same session, Builder due", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "none");
   c = ctx(20, T0 + 7200, 3);
-  check("next session Builder", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "Timed:progress_1");
+  check("next session Builder", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "Timed:progress_1");
   // 2 per day: a third pack on the same day waits
   s.progress1.done = true; c = ctx(30, T0 + 4 * 3600, 4);
   bool sameDay = (int)((T0 + 4 * 3600) / 86400) == (int)(T0 / 86400);
-  check("3rd pack same day", pk(CityBlast.OfferTiming.OnHome(ref s, c)), sameDay ? "none" : "Timed:progress_2");
+  check("3rd pack same day", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), sameDay ? "none" : "Timed:progress_2");
   c = ctx(30, T0 + 26 * 3600, 5);
-  check("next day Master", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "Timed:progress_2");
+  check("next day Master", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "Timed:progress_2");
   // N5: one real purchase 1 h ago -> quiet; 73 h ago -> ok
   s = new CityBlast.OfferState(); c = ctx(10, T0, 6); c.livePays = 1; c.lastPayT = T0 - 3600;
-  check("N5 1h after first buy", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "none");
+  check("N5 1h after first buy", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "none");
   c.lastPayT = T0 - 73 * 3600;
-  check("N5 73h after first buy", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "Timed:starter");
+  check("N5 73h after first buy", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "Timed:starter");
   // N6: 3 purchases, last pack 2 h ago -> waits 3 days
   s = new CityBlast.OfferState(); s.lastPop = T0 - 7200; c = ctx(10, T0, 7); c.livePays = 3; c.lastPayT = T0 - 10 * 86400;
-  check("N6 2h after a pack", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "none");
+  check("N6 2h after a pack", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "none");
   s.lastPop = T0 - 3 * 86400 - 1;
-  check("N6 3d after a pack", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "Timed:starter");
+  check("N6 3d after a pack", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "Timed:starter");
   // pending purchase -> nothing by itself
   s = new CityBlast.OfferState(); c = ctx(10, T0, 8); c.buying = true;
-  check("buying", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "none");
+  check("buying", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "none");
   // N7: back after 3 days -> gift, that session sells nothing (Home nor Lose card); not again within 14 days
   s = new CityBlast.OfferState(); s.lastSeenDay = D0 - 3;
   check("N7 back 3d", CityBlast.OfferTiming.OnSession(ref s, D0, 9, 12).ToString(), "True");
   c = ctx(12, T0, 9);
-  check("N7 session Home", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "none");
+  check("N7 session Home", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "none");
   check("N7 session Lose packs", CityBlast.OfferTiming.Rescue(ref s, 12, 0.8f, false, true, true, true, 9, D0).Length.ToString(), "0");
   s.lastSeenDay = D0 + 2;
   check("N7 again 5d later (<14)", CityBlast.OfferTiming.OnSession(ref s, D0 + 5, 10, 12).ToString(), "False");
@@ -52,11 +52,11 @@ try {
   // Piggy: asks once at 3,000, again when full
   s = new CityBlast.OfferState(); s.starter.done = true; s.progress1.done = true; s.progress2.done = true;
   c = ctx(22, T0, 12); c.piggy = 3000;
-  check("piggy 3000", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "Piggy:piggy_bank");
+  check("piggy 3000", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "Piggy:piggy_bank");
   c = ctx(24, T0 + 2 * 86400, 13); c.piggy = 3300;
-  check("piggy 3300 again", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "none");
+  check("piggy 3300 again", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "none");
   c = ctx(34, T0 + 4 * 86400, 14); c.piggy = 5000;
-  check("piggy full", pk(CityBlast.OfferTiming.OnHome(ref s, c)), "Piggy:piggy_bank");
+  check("piggy full", pk(CityBlast.OfferTiming.OnHome(ref s, ref c)), "Piggy:piggy_bank");
   // Lose card packs: near loss only, not on L32/33/35/36, 2 per session, Mega first from the 2nd near loss in a row
   s = new CityBlast.OfferState();
   CityBlast.OfferTiming.NoteLoss(ref s, 12, 0.65f, false);
