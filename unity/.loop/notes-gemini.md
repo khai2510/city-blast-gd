@@ -1,4 +1,4 @@
-# notes-gemini — PREP 2027-01-01 05:0x (`wt-gemini`, tiếp nối `3199d45d` `U-296`, nâng lên `2/3` mã U với **`U-237` skin `L45 Glass Keep` + `L46 Night Market`**; KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+# notes-gemini — PREP 2027-01-01 05:0x (`wt-gemini`, đã gộp sạch `last_good_tag: cg-good-20270101-044445-6750-4283` (`7d068615`, gồm `U-282 + U-272 + U-269` PASS); tiếp nối `3199d45d` `U-296`, nâng lên `2/3` mã U với **`U-237` skin `L45 Glass Keep` + `L46 Night Market`**; KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
 - **Đã chuẩn bị trọn bộ code skin `U-237` cho lô 2 màn đã PASS (`L45 Glass Keep` + `L46 Night Market`, đúng hạn tối đa 2 màn skin/lượt & `2/3` mã U cùng `U-296`; `100 %` vùng art `CityBackdrop.cs`, `0` `.meta` mới, `0` đổi vật lý/collider/JSON/camera/gameplay):**
   1. **`L45 Glass Keep` (`isGlassKeep`, khớp `U45/2-ART.md PA1` & `U-289`):**
      - Tháp kính vỏ đôi `G` (`g7uPtCore`): kính mặt dựng bạc–ngọc lam sáng (`#6EA8A4` `WindowGlass`, đỉnh lăng kính sáng `#96C8C4`) + hệ khung nhôm bạch kim (`#C6D4DE` / `#DCE4EB` `tx-steel`) + đèn đỉnh ấm (`#FFF3C2`), giữ trọn lớp vỏ kính phá được tầng trệt (`g7uGcov`/`g7uGcovR`) trong mờ dễ đọc và đồng bộ khung bạch kim `#DCE4EB`, trụ bê tông tầng trệt sáng ấm (`#D6CFC5`) nổi trên sảnh kính lùi `#2E4E56`; đăng ký `blockFragSpec` `L45_G` (`style=7`) để mảnh vỡ giữ đúng kính bạc–ngọc lam (0 hộp be).
@@ -30,6 +30,16 @@
   1. `refresh_unity` kiểm compile `0/0` (`0` `.meta` mới).
   2. Kiểm Unity Play Mode đủ 6 mục `U-296` ở `1320×2868` & `1080×1920` (gồm giá VND dài, đo số lề/khe/cỡ chữ theo `u296-plan.md`), chụp ảnh `unity/mac-shots/u296/` so với ảnh "Trước" có sẵn.
   3. Chạy `iap.cs` (`OK 372`), `u261.cs` (`OK 32`), `m6gate.py` (`0`), Console `0/0`, thoát Play Mode sạch, cập nhật `QUEUE.md`/`handoff.md`/report và nộp `relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2027-01-01 04:4x (`MERGED=5` · kiểm Play Mode, tinh chỉnh & chốt **3/3 mã U: `U-282` + `U-272` + `U-269`**, `100 %` vùng art/nhìn, `0` `.meta` mới, `0` đổi gameplay/JSON/vật lý/camera/giá/luồng):
+- **Kiểm & sửa thực tế trong Play Mode (`Quality = 2`, `1320×2868` & `1080×1920`):**
+  1. **`U-282`:** xác nhận `16/16` shader sạch (`bad=0`), `chip_overlap` **`keepHits=0, scoreHits=0`** trên toàn bộ `L14/L20/L35/L40` ở cả `1320` & `1080` (L35 hở **`+45.7 px @1320` / `+57.0 px @1080`** dưới chân nhà xanh `kg1`), `ΔE max = 4.26 ≤ 6.0`, FPS giảm `0.1–1.0 % ≤ 5 %`, UX `(d)` biểu tượng phim `26.5–27.6 pt` đồng nhất Thắng/Continue/Get More, `(e)` `TntXray.shader` viền trắng 2 pt + đỏ 65 % + đai đen rõ trên gạch đỏ L14 (`after-L14-tnt-xray.png`), `(f)` `TIMBER!` `LilitaOne 54 pt` & L1 `"One more TNT!"` `LilitaOne 24 pt #FFE038`. Bổ sung nâng `swipePillY` trong `Overlays.cs` (`Moment.Make`) theo `96*k` của dock K2 để giữ hồi quy **`U-295`** (`gap = 32.0 pt @1080 / 32.1 pt @1320 ≥ 24 pt`).
+  2. **`U-272`:** phát hiện từ ảnh Play Mode `VerticalLayoutGroup` đẩy chữ/icon đè viền vàng `ui-k-hex-plate` → thay bằng định vị tường minh trong `UIKit.cs` (`bannerH = 92*k`, title `+18*k`, rewards `-9*k` gọn trong lòng xanh); chạy `App.BackGift()` + `CheckHomeOffer(false)` thật ở `1320` & `1080`: `0.0` chồng lấn `logoStage`/`side_Chest`/`side_Daily`/`playWrap`, `minFs = 16–20 pt`, `@0.55s dailyOpen=False → @3.10s dailyOpen=True`, Day 3 Ball & Net sạch.
+  3. **`U-269`:** dựng ca L33 79 % không toà đứng ≥ 50 % ở `1320` & `1080`: Bước 2 `"So Close! | A few pieces are still up."`, Hold to See 3 vòng gọn U-268(c) trên cụm còn đứng & `gone1.5s = True`; hồi quy `L1` `"One building is still standing."` & `L15` OOPS giữ nguyên.
+- **Cổng kiểm cuối lượt:** compile `0/0`, Console `0/0`, `iap.cs` **`OK 372 (save same: True)`**, `u261.cs` **`OK 32`**, `m6gate.py` `0` chặn, thoát Play Mode sạch, tất cả PNG bằng chứng `≤ 919 KB`.
+- **Lượt kế tiếp (sau khi `U-282 + U-272 + U-269` PASS):** **`U-296`** (chỉnh nốt 6 thẻ UX 01/01 03:4x: `Level Chest!`, `Need More Coins`/`Lose Your Streak?` canh giữa, PreLevel 4 booster ~17 %, Shop `100,000 Coins` nhãn đỏ `Best Value`, `Cleared!` cách Home/ví ≥ 8 pt, Daily Gift nâng số thưởng + Day 1 chồng xu) → `U-259` → `U-237`.
 
 ---
 
