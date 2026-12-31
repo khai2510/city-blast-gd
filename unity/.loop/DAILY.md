@@ -1730,3 +1730,4 @@
 2027-01-01 03:57 | gemini | U-282 | done | unity: [U-282] art: K2 play HUD, 3D saturation/mist shaders, keep warn/broken, x4/SMASH/Fr
 2027-01-01 04:05 | claude | U-282 | test FAIL | chấm 20429dd8: L35 1080×1920 nút Sky Strike che ~¼ toà xanh (kg1); phần HUD/shader còn lại đạt, uxtour chạy lại; MCP cuối lượt ok
 2027-01-01 04:03 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0358.md), trả về cg-pre-20270101-034343-6750-2708
+2027-01-01 04:03 | claude | - | skip | nghỉ tới 04:33 (hạn mức)
