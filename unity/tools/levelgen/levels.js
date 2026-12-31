@@ -1686,4 +1686,35 @@ const U48k = Object.assign({}, U48, {
 });
 require('./levels-v2.js').VARIANTS.L48k = { 48: U48k };
 require('./levels-v2.js').VARIANTS.L48n = { 48: U48 };
-module.exports[48] = U48k;
+// ---- U-236 L48 build 01/01 05:0x: L48k FAILS the Lead's rule on Unity -> L48n (no blue building) went in (8c789284).
+//   Unity (Game.Tap, q0, 1080x1920): the hospital opens at the FRONT (bottom of the screen, viewport y 0.19-0.29), not the back.
+//   Right plan 10/10 + 5/5 WIN, 0 OOPS (one tap run 1/31 hospital piece, k 3.2 %). But the B x+ pair (spec §4: also a right face)
+//   OOPS 2/8 (B core fragment 10.5 t, the rest pass 0.2-4 m away) and A steel x14 OOPS 4/9 (an A core fragment at 19-27 m/s crosses
+//   17 m sideways). Not outside the throw range -> drop it ("otherwise drop it"). L48k stays as a variant.
+// ---- U-236 L48h (PREP 313, after FAIL test-20270101-0530: L48n blind 6/6 WIN, Hard wants 3-5/10). Harder by STRUCTURE, same 32 TNT,
+//   same towers / places / falls: the piers are visibly fatter and each takes a full pile.
+//   Why L48n was easy on Unity (Sim.Blast U-203 stack: dmg x N, radius x N^0.34, TNT 0.18 m off the face): a pier of T TNT has
+//   hp = per x (T - 0.4); a stack of N at the face deals ~0.97 N per. L48n T 4: x4 breaks it, x3 leaves 20 % hp and the x3 shove
+//   (push x 2.54 on a 114 t pier) finishes it (A fell on x3 2/2 in the tester run); x5 at the dark lobby (decor of the transfer deck,
+//   ~2 m from the pier) dealt ~94 % of the pier and A fell without a TNT on the pier (moi-2).
+//   L48h: A pier pw 2.6 -> 3.2 (+51 % mass, the shove per TNT drops), ptnt 4 -> 5.8 (hp 5.4 per: x6 breaks it even 0.6 m off on the
+//   head / foot decor, x5 leaves 10 %, x4 / lobby x5 leave >= 30 %); B piers pw 2.6 -> 3.0, pierTnt 4 -> 5.8 (same: x6 a pier, two
+//   neighbours); B shove 7 -> 9 (web: the fatter piers held B's back half, B alone 27.6 %, plan 88.4; shove 9 -> 33.0 / 99.5).
+//   Plan 6 + 6 + 6 = 18 / 32 (tester asked ~16-18). Steel ftnt 14 and the deck unchanged. L48h5 = B pierTnt 4.8 (x5 a pier, plan
+//   16 / 32): the softer step if Unity blind falls under 3/10. L48h28 = B pw 2.8, shove 7 (web plan 100, B alone 33.0): the step if
+//   m6phys 48:S:B SLIDEs / WRONGSIDEs with shove 9.
+const U48hParts = U48.parts.map(p => Object.assign({}, p, p.id === 'A' ? { pw: 3.2, ptnt: 5.8 } : { pw: 3.0 }));
+const U48hB = (pt, sh) => ({ A: 'none', B: Object.assign({}, U48.base.B, { pierTnt: pt, shove: sh }), '*': Object.assign({}, U48.base['*'], { pierTnt: pt, shove: sh }) });
+const U48hw = (nb) => { const w = [], add = (s, i, n) => { for(let k = 0; k < n; k++) w.push(['tnt', s, 0, i]); };
+  add('A:x+', 0, 6); add('B:z+', 2, nb); add('B:z+', 1, nb); return w; };
+const U48h = Object.assign({}, U48, {
+  base: U48hB(5.8, 9), parts: U48hParts, sol: U48hw(6), solW: [U48hw(6)],
+  pattern: 'ground, concrete + steel, hard, two clusters: a 62 m smoked-glass tower braced with steel stands on a steel frame and one very fat concrete pier; across the square a 58 m sand concrete exchange stands on six fat piers; pile a full stack on the one pier and on two neighbour piers, and save enough for both towers',
+  u42: Object.assign({}, U48.u42, { occInfo: 'L48h: A x+ pier (pw 3.2) and B z+ / x+ piers (pw 3.0) show; A x- is the steel frame (by design)' })
+});
+const U48h5 = Object.assign({}, U48h, { base: U48hB(4.8, 9), sol: U48hw(5), solW: [U48hw(5)] });
+const U48h28 = Object.assign({}, U48h, { base: U48hB(5.8, 7), parts: U48.parts.map(p => Object.assign({}, p, p.id === 'A' ? { pw: 3.2, ptnt: 5.8 } : { pw: 2.8 })) });
+require('./levels-v2.js').VARIANTS.L48h = { 48: U48h };
+require('./levels-v2.js').VARIANTS.L48h5 = { 48: U48h5 };
+require('./levels-v2.js').VARIANTS.L48h28 = { 48: U48h28 };
+module.exports[48] = U48h;

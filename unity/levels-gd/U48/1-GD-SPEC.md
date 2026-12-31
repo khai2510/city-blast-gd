@@ -117,3 +117,33 @@ Lệch dải: dễ quá (mù ≥ 6/10) → `pierTnt 4 → 5` ở B **và** `pw 2
 | B x+ [0] + z+ [2], z+ [2] ×6, x+ [1] ×8, 3+3+3 | 0–1.4 | B đứng |
 
 - Khoảng trống lời giải → bệnh viện (x 13..19, z 12.3..15.7): **≥ 15 m** cả hai toà. Rủi ro Unity: L47k cho thấy mảnh vỡ Unity có thể văng ngược xa hơn web → lượt build phải đo chạm bệnh viện; chạm ≥ 1/10 lượt lời giải hoặc bài đúng của tester → lùi `L48n` (bỏ nhà xanh, theo Lead), KHÔNG dời toà, KHÔNG bớt bom.
+
+## 11. Unity (build 01/01 04:57–05:3x, `reports/build-20270101-u236-L48n.md`)
+- **L48k trượt:** bệnh viện mở ở phía TRƯỚC (đáy màn, viewport y 0.19–0.29), không phải góc sau. Lời giải 10/10 + chạm 5/5 WIN, 0 OOPS (1 lượt hỏng 1/31 khối). Nhưng B x+ cặp (mặt đúng thứ hai, §4) **OOPS 2/8**, A thép ×14 **OOPS 4/9**; `Sim.keepHitLog`: mảnh lõi `g7uPtCore` 9.8–10.5 t (A 19–27 m/s, B 8.6 m/s). Web không thấy vì mảnh web không văng xa vậy.
+- **L48n vào game** (`module.exports[48] = U48`; JSON trùng byte bản PREP 301): 80 / 158, 32 TNT, Khó, keep 0.
+  Đứng yên 158/158. Khung 1080×1920 x 0.231–0.773 y 0.238–0.861; 1320×2868 x 0.172–0.834 y 0.238–0.861.
+  Lời giải 10/10 WIN đợt 1 TB 98.1. Bẫy: B z+ hai góc không kề 3/3 LOSE ~30 % (B đứng); A ×3 3/3 LOSE ~33 % (A đứng); B x+ cặp 3/3 WIN; A thép ×14 2 WIN / 1 LOSE 81 %.
+  `m6phys 48:S` A và B OK(tipped); `48:T` lowKeep 100. Mù bên dựng 3/3 (moi đợt 3, thuong đợt 2, gioi đợt 1).
+- Rủi ro: có thể dễ so với dải Khó; tester 10 lượt > 5/10 → làm khó bằng kết cấu B (`pierTnt`, `reach`), không bớt bom.
+
+## 12. L48h: khó hơn bằng kết cấu (PREP 313, sau FAIL `test-20270101-0530`: L48n mù 6/6 WIN, Khó cần 3–5/10)
+- Lý do L48n dễ trên Unity (`Sim.Blast` U-203: chồng N quả = sát thương × N, bán kính × N^0.34, TNT cách mặt 0.18 m): trụ `T` TNT có hp = per × (T − 0.4); một chồng N sát mặt gây ~0.97 N per. L48n T 4: ×4 gãy; ×3 còn 20 % hp và cú xô ×3 (lực × 2.54 lên trụ 114 t) làm nốt (tester: A sập 2/2 với ×3); ×5 ở sảnh kính tối (decor của sàn chuyển, cách trụ ~2 m) gây ~94 % hp trụ → A sập dù không quả nào trên trụ (`moi-2`).
+- **L48h** (`levels.js` `U48h`, `module.exports[48] = U48h`): cùng 32 TNT, cùng hai toà / vị trí / hướng ngã.
+  - A: trụ bê tông `pw 2.6 → 3.2` (to hơn thấy rõ, +51 % khối → cú xô mỗi quả yếu đi), `ptnt 4 → 5.8` (hp 1330 = 5.4 per): ×6 gãy kể cả cách mặt 0.6 m (đặt trên đầu / chân trụ), ×5 còn ~10 %, ×4 hay ×5 ở sảnh còn ≥ 30 %.
+  - B: 6 trụ `pw 2.6 → 3.0`, `pierTnt 4 → 5.8` (hp 1330, ×6 mỗi trụ, vẫn hai trụ kề), `shove 7 → 9` (web: trụ to giữ nửa sau của B, B riêng 27.6 %, lời giải 88.4; xô 9 → 33.0 / 99.5).
+  - Thép `ftnt 14`, sàn chuyển, chữ, khung: không đổi. Lời giải `A:x+ ×6 + B:z+ [2] ×6 + [1] ×6` = **18 / 32** (tester gợi ý 16–18).
+- Biến thể (`VARIANT=`): `L48h5` = B `pierTnt 4.8` (×5 mỗi trụ, lời giải 16/32) nếu Unity mù < 3/10; `L48h28` = B `pw 2.8`, xô 7 (web lời giải 100, B riêng 33.0) nếu `m6phys 48:S:B` SLIDE / WRONGSIDE với xô 9; `L48n` = bản cũ.
+- Web (`/tmp/u236-48h/`, `check.js 48` exit 0, `fails []`): 80 / 158, đứng yên drift 0.011, lời giải **99.5 %**, far 18.5 / padR 19, occ45 web 7/7. Spread 20: TB 99.5 min 99.5.
+
+| Bài (web, quả rời) | % | |
+|---|---|---|
+| lời giải 18 | 99.5 | cả hai đổ |
+| A ×6 / ×5 / ×4 | 28.5 / 0 / 0 | A cần cả chồng 6 |
+| B 6+6 / 5+5 / 4+4 (z+ [2]+[1]) | 33.0 / 0 / 0 | |
+| B x+ cặp 6+6 | 34.1 | mặt đúng thứ hai, A không bị chạm |
+| B không kề 6+6, 1 quả × 6 trụ, 3 × 4 trụ | 3.5 / 0 / 1.8 | B đứng |
+| L48n cũ 4+4+4 (gioi thắng đợt 1) | 0 | |
+| A ×3 + B 4+4 (gioi-2 thắng đợt 1) | 0 | |
+| A thép ×14 | 26.0 | A ngã −x (web), như L48n |
+
+- Xuất thử: `/tmp/u236-48h/exp-48h/L48.json` (97 KB; trụ hp 1330, B xô 9), `exp-48h5/`, `exp-48h28/`.
