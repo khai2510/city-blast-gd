@@ -198,7 +198,7 @@ namespace CityBlast
             UI.Place(pauseR, new Vector2(0, 1), new Vector2(14, -36), new Vector2(44, 44), new Vector2(0, 0.5f));
             var pb = pBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             pb.navigation = new Navigation { mode = Navigation.Mode.None };
-            pb.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); onPause?.Invoke(); });
+            pb.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); onPause?.Invoke(); });
             var pIc = UI.Img("ic", pauseR, "ui-ic-white-pause");
             pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
             UI.Stretch(pIc.rectTransform, 10f, 10f, 10f, 10f);
@@ -488,7 +488,7 @@ namespace CityBlast
             fSh.effectDistance = new Vector2(0f, -4f);
             var b = frame.gameObject.AddComponent<UnityEngine.UI.Button>();
             b.navigation = new Navigation { mode = Navigation.Mode.None };
-            b.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); onChip?.Invoke(key); });
+            b.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); onChip?.Invoke(key); });
 
             var ic = UI.Img("ic", r, def.icon);
             ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;

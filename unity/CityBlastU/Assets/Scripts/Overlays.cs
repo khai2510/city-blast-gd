@@ -103,7 +103,7 @@ namespace CityBlast
                         UI.Bump(toRt, 1.16f, 0.13f);
                         SpawnWalletHitSparkles(overlayRoot, p1);
                     }
-                    if (AudioMan.I != null) AudioMan.I.Sfx("coin", landed == count ? 0.88f : 0.50f);
+                    if (AudioMan.I != null) AudioMan.I.Sfx("coin", landed == count ? 1f : 0.57f);   // U-291: the last coin is the full one
                     if (landed >= count) { Services.Haptics.Play("coin_last"); onComplete?.Invoke(); }
                     else if (landed % 2 == 1 && landed < count - 1) Services.Haptics.Play("coin_tick");   // U-109: web glue coin
                 }));
@@ -367,7 +367,7 @@ namespace CityBlast
                 UI.Place(pBg.rectTransform, new Vector2(1f, 0.5f), new Vector2(-5f * s, 0f), new Vector2(pSz, pSz), new Vector2(1f, 0.5f));
                 var pb = pBg.gameObject.AddComponent<UnityEngine.UI.Button>();
                 pb.navigation = new Navigation { mode = Navigation.Mode.None };
-                pb.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); onPlus?.Invoke(); });
+                pb.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); onPlus?.Invoke(); });
                 var pIc = UI.Img("ic", pBg.transform, "ui-ic-white-plus");
                 pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
                 UI.Stretch(pIc.rectTransform, 5f * s, 5f * s, 5f * s, 5f * s);
@@ -536,7 +536,7 @@ namespace CityBlast
             homeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             homeBtn.onClick.AddListener(() =>
             {
-                AudioMan.I.Sfx("tap", 0.6f);
+                AudioMan.I.Sfx("tap");
                 UnityEngine.Object.Destroy(r.gameObject);
                 MockAds.TryShowPostWinInterstitial(levelN, "win_home", watchedRvThisWin, onHome);
             });
@@ -717,7 +717,7 @@ namespace CityBlast
             {
                 if (!nextGuard.AllowClick()) return;
                 if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
-                if (AudioMan.I != null) AudioMan.I.Sfx("tap", 0.6f);
+                if (AudioMan.I != null) AudioMan.I.Sfx("tap");
                 Services.Haptics.Play("ui_tap");
                 UnityEngine.Object.Destroy(r.gameObject);
                 MockAds.TryShowPostWinInterstitial(levelN, "win_next", watchedRvThisWin, lastLv ? onHome : onNext);
@@ -745,7 +745,7 @@ namespace CityBlast
                 claimed2x = true;
                 Save.D.coins += x2Pay; Save.Write();
                 Economy.TrackCoins(x2Pay, "win_x2", levelN);
-                AudioMan.I.Sfx("coin", 0.9f);
+                AudioMan.I.Sfx("coin");
                 cn.text = "+" + (totalCoins * 2);
                 UI.Bump(cn.transform, 1.22f, 0.22f);
                 if (chestOpen && chestPay > 0 && chestOpenedDone && cLblRight != null)
@@ -1205,7 +1205,7 @@ namespace CityBlast
             if (newNotch != null)
             {
                 UI.Bump(newNotch, 1.32f, 0.22f);
-                if (AudioMan.I != null) AudioMan.I.Sfx("tap", 0.75f);
+                if (AudioMan.I != null) AudioMan.I.Sfx("tap");
                 if (chestView != null)
                 {
                     UI.Bump(chestView.root, chestOpen ? 1.24f : 1.16f, 0.24f);
@@ -1233,7 +1233,7 @@ namespace CityBlast
                 yield return new WaitForSecondsRealtime(chestOpen && chestPay > 0 ? 0.36f : (Save.D.rm ? 0.40f : 0.68f));
                 if (r == null) yield break;
                 if (streakChestRt != null) UI.Bump(streakChestRt, 1.18f, 0.24f);
-                if (AudioMan.I != null) AudioMan.I.Sfx("coin", 0.9f);
+                if (AudioMan.I != null) AudioMan.I.Sfx("coin");
                 FlyCoinsDelta(r, streakChestRt ?? cardRt, walletRt, streakChestCoins, addShownWallet, 6, 0.04f);
             }
         }
@@ -1374,7 +1374,7 @@ namespace CityBlast
                         hero.Shake(8f + taps * 4f, 0.24f);
                         UI.Bump(hero.root, 1.14f + taps * 0.04f, 0.18f);
                         if (promptTxt != null) promptTxt.text = "Tap to Open! (" + taps + "/3)";
-                        if (AudioMan.I != null) AudioMan.I.Sfx("tap", 0.85f);
+                        if (AudioMan.I != null) AudioMan.I.Sfx("tap");
                         Services.Haptics.Play(taps == 2 ? "upgrade" : "ui_tap");
                     }
                 }
@@ -1408,7 +1408,7 @@ namespace CityBlast
                 rewardTxt.rectTransform.localScale = Vector3.zero;
                 UI.Run(UI.Tween(0.26f, x => { if (rewardTxt != null) rewardTxt.rectTransform.localScale = Vector3.one * Motion.OutBack(x); }));
             }
-            if (AudioMan.I != null) { AudioMan.I.Sfx("star", 0.9f); AudioMan.I.Sfx("coin", 0.95f); }
+            if (AudioMan.I != null) { AudioMan.I.Sfx("star"); AudioMan.I.Sfx("coin"); }
             Services.Haptics.Play("win");
             FlyCoinsDelta(winRoot, hero != null ? hero.root : null, walletRt, chestPay, addShownWallet, 10, 0.05f);
 
@@ -2259,7 +2259,7 @@ namespace CityBlast
                     {
                         var sw = UI.Btn("nextOffer", offerPager, null, null, 0, () =>
                         {
-                            AudioMan.I.Sfx("tap", 0.5f);
+                            AudioMan.I.Sfx("tap");
                             offerPage = (offerPage + 1) % activeOfferIds.Length;
                             refreshRescueSlot?.Invoke();
                         });
@@ -2311,7 +2311,7 @@ namespace CityBlast
 
             closeXBtn.onClick.AddListener(() =>
             {
-                AudioMan.I.Sfx("tap", 0.6f);
+                AudioMan.I.Sfx("tap");
                 if (isOops || inStep2) onHome?.Invoke();
                 else streakGate(declineStep);
             });
@@ -2347,7 +2347,7 @@ namespace CityBlast
                     {
                         if (!have)
                         {
-                            AudioMan.I.Sfx("tap", 0.6f);
+                            AudioMan.I.Sfx("tap");
                             var nd = Boosters.Get("net");
                             if (nd != null) GetMore(nd, () =>
                             {
@@ -2446,7 +2446,7 @@ namespace CityBlast
             if (!Save.D.rm)
                 UI.Run(UI.Tween(Motion.PopIn, x => { if (loseStage != null) loseStage.localScale = Vector3.one * (stageTargetScale * Mathf.Lerp(0.82f, 1f, Motion.OutBack(x))); }));
             else if (loseStage != null) loseStage.localScale = Vector3.one * stageTargetScale;
-            AudioMan.I.Sting("lose"); Services.Haptics.Play(isOops ? "lose_rule" : "lose");
+            AudioMan.I.Sting(isOops ? "oops" : "lose"); Services.Haptics.Play(isOops ? "lose_rule" : "lose");
             return lc;
         }
 
@@ -2502,7 +2502,7 @@ namespace CityBlast
             UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(44, 44), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); onResume?.Invoke(); });
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); onResume?.Invoke(); });
             var closeIc = UI.Img("ic", closeBg.transform, "ui-ic-white-x");
             closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
             UI.Stretch(closeIc.rectTransform, 10f, 10f, 10f, 10f);
@@ -2827,7 +2827,7 @@ namespace CityBlast
             UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(44, 44), new Vector2(1, 1));   // U-230: Apple HIG >= 44 pt
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); UnityEngine.Object.Destroy(r.gameObject); });
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); UnityEngine.Object.Destroy(r.gameObject); });
             var closeIc = UI.Img("ic", closeBg.transform, "ui-ic-white-x");
             closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
             UI.Stretch(closeIc.rectTransform, 10f, 10f, 10f, 10f);
@@ -2867,7 +2867,7 @@ namespace CityBlast
             {
                 if (Save.D.coins < b.packCost)
                 {
-                    AudioMan.I.Sfx("tap", 0.6f);
+                    AudioMan.I.Sfx("tap");
                     CoinShortage(b.packCost, b.name, () =>
                     {
                         if (r != null) UnityEngine.Object.Destroy(r.gameObject);
@@ -2921,7 +2921,7 @@ namespace CityBlast
                             if (!ok) { UI.Toast("Finish video for +1 " + b.name); return; }
                             MockAds.MarkFreeBoosterClaimed(b.key);
                             Boosters.Add(b.key, 1); Save.Write();
-                            AudioMan.I.Sfx("coin", 0.8f);
+                            AudioMan.I.Sfx("coin");
                             UI.Toast("+1 " + b.name + "!");
                             if (r != null) UnityEngine.Object.Destroy(r.gameObject);
                             bought?.Invoke();
@@ -3057,7 +3057,7 @@ namespace CityBlast
             {
                 if (keepUsed) return;
                 keepUsed = true;
-                AudioMan.I.Sfx("tap", 0.6f);
+                AudioMan.I.Sfx("tap");
                 if (r != null) UnityEngine.Object.Destroy(r.gameObject);
                 restoreBehind();
                 if (playOn && Save.D.coins >= Economy.RescueCost) onPlayOn();
@@ -3094,7 +3094,7 @@ namespace CityBlast
             noWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f * k;
             var no = UI.Btn("giveUp", noWrap, "ui-k-btn-blue", null, 0, () =>
             {
-                AudioMan.I.Sfx("tap", 0.6f);
+                AudioMan.I.Sfx("tap");
                 if (r != null) UnityEngine.Object.Destroy(r.gameObject);
                 restoreBehind();
                 go?.Invoke();
@@ -3172,7 +3172,7 @@ namespace CityBlast
             UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(44, 44), new Vector2(1, 1));   // U-230: Apple HIG >= 44 pt
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); UnityEngine.Object.Destroy(r.gameObject); });
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); UnityEngine.Object.Destroy(r.gameObject); });
             var closeIc = UI.Img("ic", closeBg.transform, "ui-ic-white-x");
             closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
             UI.Stretch(closeIc.rectTransform, 10f, 10f, 10f, 10f);
@@ -3224,10 +3224,10 @@ namespace CityBlast
                 string rewSummary = "+" + pickPack.coins.ToString("N0") + " Coins";
                 var buyBtn = UI.Btn("buyCoinPack", pin, "ui-btn-green-rect", null, 0, () =>
                 {
-                    AudioMan.I.Sfx("tap", 0.6f);
+                    AudioMan.I.Sfx("tap");
                     BuyInline(r, pickPack.id, pickPack.name, rewSummary, () =>
                     {
-                        AudioMan.I.Sfx("coin", 0.9f); Services.Haptics.Play("upgrade");
+                        AudioMan.I.Sfx("coin"); Services.Haptics.Play("upgrade");
                         UI.Toast((Store.Live ? "" : "[Mock] ") + "+" + pickPack.coins.ToString("N0") + " Coins!");
                         if (r != null) UnityEngine.Object.Destroy(r.gameObject);
                         onReturn?.Invoke();
@@ -3282,7 +3282,7 @@ namespace CityBlast
                 dt.font = UI.bodyBold; UI.Stretch(dt.rectTransform, 6f, 6f, 6f, 3f);
             }
 
-            var close = UI.Btn("close", card.transform, null, null, 0, () => { AudioMan.I.Sfx("tap", 0.5f); UnityEngine.Object.Destroy(r.gameObject); });
+            var close = UI.Btn("close", card.transform, null, null, 0, () => { AudioMan.I.Sfx("tap"); UnityEngine.Object.Destroy(r.gameObject); });
             ((UnityEngine.UI.Image)close.targetGraphic).color = new Color(0, 0, 0, 0);
             close.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
             var ct3 = UI.Txt("t", close.transform, "Not Now", 15, C.Hex("#425474"), true); ct3.font = UI.bodyBold; UI.Stretch(ct3.rectTransform);
@@ -3362,7 +3362,7 @@ namespace CityBlast
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.gameObject.AddComponent<UIPressSpring>();
-            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); teachOff(); closed = true; done = true; });
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); teachOff(); closed = true; done = true; });
 
             // Hard / Boss subtitle & tilted BONUS tag on top-left shoulder (exact K1/pre.png)
             UnityEngine.UI.Image bonusTag = null;
