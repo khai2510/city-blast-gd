@@ -1616,3 +1616,4 @@
 2026-12-31 11:37 | claude | U-265 | done | unity: [U-265] handoff: kiểm xong (u265 OK 17 + OK 5, thẻ thua phát hành không nút
 2026-12-31 11:48 | gemini | cg-good-20261231-113731-42210-2309 | pass | chấm PASS (unity/.loop/reports/test-20261231-1140.md)
 2026-12-31 11:49 | claude | - | skip | nghỉ tới 12:07 (hạn mức)
+2026-12-31 12:15 | gemini | U-274 | done | Bộ khung thẻ K0 (Lilita One + 17 sprite 9-slice 2x HD) + 3 thẻ Lose/Continue, OOPS, Cleared & StreakWarn (+3 bổ sung UX, bỏ freeRescue U-273); iap OK 372, u261 OK 32, 32 ảnh 1080/1320 minFs=16, 0 lỗi Console.

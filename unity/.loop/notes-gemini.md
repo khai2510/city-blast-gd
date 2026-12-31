@@ -1,3 +1,11 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-31 12:1x (`MERGED=0` · hoàn tất **`U-274` bộ khung thẻ K0 + 3 thẻ Lose/Continue, OOPS, Cleared & StreakWarn**, `100 %` vùng art/nhìn, `0` đổi gameplay/JSON/vật lý/giá):
+- **Commit 1 (`5555f643`):** Lilita One (`LilitaOne-Regular.ttf`, `LilitaOne-OFL.txt`, `LICENSE-README.txt`, `m_FallbackFontReferences = [Barlow-ExtraBold]`, `UI.CardFontPath`/`CardFontFor`/`CardTxt`) + 17 sprite 9-slice 2× HD `ui-k-*` (PPU 200, ASTC_4x4) + `.meta` (`V3ChromeGenerator.cs`, `CityBlastAssetPipeline.cs`, `UIKit.cs`).
+- **Commit 2:** dựng lại `Cleared`, `Lose`/`Oops`, `StreakWarn` trong `Overlays.cs` đúng mẫu `k.png` + 3 bổ sung UX (thua xa `9%/42%/78%` `"N% down. Need 85%."` + câu nhà còn đứng; huy hiệu góc `×N`/`+` trên nút Safety Net; `StreakWarn` `"[coin] N more wins: +60"` theo `Streak.NextChest`/`StreakConfig.ChestCoins`) + bỏ tham số chết `freeRescue`/`onRescueFree` (U-273).
+- **Kiểm chứng Unity (`1080×1920` & `1320×2868`, Quality 2):** Compile `0/0`, Console `0/0`, `iap.cs` **OK 372 (`saveSame=True`)**, `u261.cs` **OK 32**, `m6gate` `0`, `gate0 43/43`, 32 PNG `354–775 KB` tại `unity/mac-shots/u274/` (`minFs=16`, `badFonts=0`, đã chỉnh 5 chi tiết sau kiểm mắt: huy hiệu góc Net, đệm StreakWarn, căn giữa bảng tên, 1 dòng giá VND fallback Barlow, `ic-tnt` cho `+1`).
+- **Lượt kế tiếp (sau khi U-274 PASS):** ưu tiên `U-276` → `U-275` (từng nhóm A/B/C/D) → `U-272` → `U-269` → `U-259` (đo mù L8/L17/L19/...).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-31 03:2x (`MERGED=2` · hoàn tất import `.meta`, kiểm chứng Unity & tinh chỉnh **`U-267` nhà xanh (vòm Net tan ~0.5 s + mờ khiên & X-ray viền xanh nhạt khi bị che)** + **`U-268` ba chỗ che chữ/chỉ sai nhà (PreLevel hand, HUD inline `85%`, Lose & Hold to See từng nhà)**, `100 %` vùng art/nhìn, `0` đổi vật lý/JSON/`Game.cs`/`Sim.cs`):
 - **`U-267` (`87f639f2` + `.meta` `4dd77ce5` + polish `975cd9da`):**
   - Import `KeepXrayOutline.shader.meta` trong 10 phút đầu (`16/16` shader `hasError=False`).
