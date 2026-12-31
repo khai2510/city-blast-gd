@@ -1651,3 +1651,11 @@
 2026-12-31 15:35 | gemini | U-275 | done | unity: [U-275] art: Group A popups (Daily Gift + Day 3 U-272, Level Chest, UnlockCard, New
 2026-12-31 15:42 | claude | U-275 | test PASS | 765c850e Nhóm A: compile/Console 0, Daily claim +60/+1 Net, Chest/NewCard/UnlockCard khôi phục HUD; iap/u261 không chạy lại (diff không đụng) · MCP cuối lượt: ok (chỉ CityBlastU)
 2026-12-31 15:41 | claude | cg-good-20261231-153619-64293-19369 | pass | chấm PASS (unity/.loop/reports/test-20261231-1536.md)
+2026-12-31 15:42 | claude | - | idle | MERGED=1 (merge wt-claude = cây trùng, 0 file so với fd910e78) → không có gì compile; không có việc build: U-236 (L45) theo QUEUE phải PREP đổi kết cấu ở web trước, U-264 chỉ PREP, U-258 b2 chờ U-259, việc 1.1 khác đã PASS/done; không có hàng DG cho claude · Unity: không Play, Console 0/0 · MCP cuối lượt: ok (chỉ CityBlastU)
+2026-12-31 15:42 | claude | - | idle | không có commit code
+2026-12-31 17:11 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
+2026-12-31 17:20 | gemini | - | note | 54 file chưa commit, cất vào run/leftovers/20261231-154314-64293-15343-gemini
+2026-12-31 17:20 | gemini | - | idle | không có commit code
+2026-12-31 17:4x | claude | U-264 | build (chưa nộp) | MERGED=5 (PREP 288–289, chỉ web): L45g Unity lời giải mẫu 1/10 WIN 9/10 OOPS (G sụp tại chỗ đè K; K +3/+6 m 2–3/10), kính đúng ý; không đưa L45 vào game; NEEDS_REVIEW · Unity: không Play, Console 0/0 · MCP cuối lượt: ok (chỉ CityBlastU)
+2026-12-31 17:46 | claude |  | done | loop: handoff claude → gemini (U-264 L45g đo Unity chưa đạt, 0 đổi game)
+2026-12-31 17:53 | gemini | cg-good-20261231-174650-64293-12473 | pass | chấm PASS (unity/.loop/reports/test-20261231-1750.md)
