@@ -79,6 +79,7 @@ namespace CityBlast.EditorTools
         {
             if (fileNameNoExt.StartsWith("ui-k2-")
                 && fileNameNoExt != "ui-k2-gift-bg" && fileNameNoExt != "ui-k2-gift-glow"
+                && fileNameNoExt != "ui-k2-shop-bg" && fileNameNoExt != "ui-k2-shop-hero-bg"
                 && fileNameNoExt != "ui-k2-win-glow" && fileNameNoExt != "ui-k2-fw-gold" && fileNameNoExt != "ui-k2-fw-ice") return true;
             if (fileNameNoExt.StartsWith("ui-k-")
                 && fileNameNoExt != "ui-k-well-rays" && fileNameNoExt != "ui-k-skyline-tile" && fileNameNoExt != "ui-k-dim-bot"
@@ -110,12 +111,21 @@ namespace CityBlast.EditorTools
         // Exact 9-slice borders in source texture pixels: Vector4(left, bottom, right, top)
         public static Vector4 GetSpriteBorder(string fileNameNoExt, int w, int h)
         {
+            // U-281 K2 Shop & Sales Kit (2x HD, PPU 200; matches DG-2/K2/mk2.py)
+            if (fileNameNoExt == "ui-k2-shop-pill-red") return new Vector4(66, 74, 66, 58);
+            if (fileNameNoExt == "ui-k2-shop-bar-orange" || fileNameNoExt == "ui-k2-shop-bar-blue") return new Vector4(50, 50, 50, 16);
+            if (fileNameNoExt == "ui-k2-shop-one-pink" || fileNameNoExt == "ui-k2-shop-one-blue" || fileNameNoExt == "ui-k2-shop-one-orange")
+                return new Vector4(78, 86, 78, 76);
+            if (fileNameNoExt == "ui-k2-btn-grey") return new Vector4(76, 82, 76, 68);
+            if (fileNameNoExt == "ui-k2-shop-bg" || fileNameNoExt == "ui-k2-shop-hero-bg") return Vector4.zero;
+
             // U-287 K2 Shading & Celebration Kit (2x HD, PPU 200; matches DG-2/K2/mk2.py)
             if (fileNameNoExt == "ui-k2-offer-frame") return new Vector4(78, 92, 78, 76);
             if (fileNameNoExt == "ui-k2-offer-tile") return new Vector4(42, 42, 42, 42);
             if (fileNameNoExt == "ui-k2-chest-frame") return new Vector4(78, 86, 78, 76);
             if (fileNameNoExt == "ui-k2-gift-day7") return new Vector4(78, 86, 78, 76);
-            if (fileNameNoExt == "ui-k2-bar-track" || fileNameNoExt == "ui-k2-bar-green")
+            if (fileNameNoExt == "ui-k2-bar-track" || fileNameNoExt == "ui-k2-bar-green"
+                || fileNameNoExt == "ui-k2-piggy-track" || fileNameNoExt == "ui-k2-piggy-fill")
             {
                 float cap = Mathf.Min(Mathf.Round(h * 0.5f), Mathf.Floor(w * 0.45f));
                 return new Vector4(cap, 0, cap, 0);
