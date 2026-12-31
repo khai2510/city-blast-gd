@@ -3980,3 +3980,4 @@
   6. Bẫy 5 lượt mỗi bài: A trụ ×3 → A đứng; B 3 + 3 → B đứng; B không kề (z+ [x−] + [x+]) → B đứng (`reach 1.1 → 1.0` nếu đổ); thép A 14 → ghi % và hướng ngã (web −x, Unity L38 +x).
   7. Mù 10 lượt 3 vai: Khó 3–5/10; ghi số thua ≈ 30 % (bỏ một cụm) và số thua vì đốt thép. Lệch dải: §7 phiếu (dễ → `pierTnt 4 → 5` + `pw 3.0`; khó → `ftnt 14 → 11` hoặc NEEDS_REVIEW). KHÔNG bớt bom.
 - L49: §0 vẫn NEEDS_REVIEW → không xuất.
+- Máy ảo (PREP 303): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
