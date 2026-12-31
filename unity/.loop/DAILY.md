@@ -1609,3 +1609,4 @@
 2026-12-31 10:57 | claude | U-273+U-263 | built | MERGED=4: compile 0 lỗi; u261 OK 32, u263 OK 10, iap OK 372, m6gate 0; L5 thua 72 %: không rescueFree, có ▶ + Play On 900; L12 thẻ +3 TNT Claim → TNT 24→27 kho 1; L14 bảng 4 ô, chọn → TNT 23 kho 0, hết → toast; L8 ô khoá Lv.12; save trả lại; không Play · MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-31 10:57 | claude | U-263 | done | unity: [U-273][U-263] handoff: kiểm xong (bench u261/u263/iap OK, thẻ thua L5, thẻ +
 2026-12-31 11:11 | gemini | cg-good-20261231-105733-42210-19042 | pass | chấm PASS (unity/.loop/reports/test-20261231-1100.md)
+2026-12-31 11:16 | claude | U-277+U-270 | built | MERGED=4: compile 0 lỗi, Console Play 0; u277 OK 2; L14 HUD/bảng 0 ô Net, 3 ô canh giữa; L35 = ffe8be84 trùng byte (đè vòng 4), 362 khối, TNT 28, HUD+bảng có Net; m6gate 0; save không đổi; không Play · MCP cuối lượt ok (CityBlastU duy nhất)
