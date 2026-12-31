@@ -981,36 +981,44 @@ namespace CityBlast
         }
     }
 
-    // Smooth 8/16-angle circular outline + grounded drop shadow for legacy Text (eliminates blocky/stair-step outline artifacts)
+    // U-284(B): Smooth 24-angle circular outline + optional mid-ring + 9-angle rounded drop shadow (0 stair-stepping at 1320x2868)
     public class CartoonOutline : BaseMeshEffect
     {
         public Color outlineColor = new Color(0.055f, 0.141f, 0.4f, 1f);
         public float thickness = 2.0f;
         public float shadowDrop = 1.5f;
 
-        static readonly Vector2[] Dirs =
-        {
-            new Vector2( 1f,  0f), new Vector2(-1f,  0f),
-            new Vector2( 0f,  1f), new Vector2( 0f, -1f),
-            new Vector2( 0.707f,  0.707f), new Vector2(-0.707f,  0.707f),
-            new Vector2( 0.707f, -0.707f), new Vector2(-0.707f, -0.707f),
-        };
+        static readonly Vector2[] Dirs8 = BuildRing(8);
+        static readonly Vector2[] Dirs12 = BuildRing(12);
+        static readonly Vector2[] Dirs24 = BuildRing(24);
+        static readonly Vector2[] ShadowArc9 = BuildBottomArc(9);
 
-        // U-117d UX round 7: 16-direction circular ring for thick hero titles (CLEARED!, Level Chest!) -> zero stair-stepping
-        static readonly Vector2[] Dirs16 =
+        static Vector2[] BuildRing(int n)
         {
-            new Vector2( 1.000f,  0.000f), new Vector2( 0.924f,  0.383f),
-            new Vector2( 0.707f,  0.707f), new Vector2( 0.383f,  0.924f),
-            new Vector2( 0.000f,  1.000f), new Vector2(-0.383f,  0.924f),
-            new Vector2(-0.707f,  0.707f), new Vector2(-0.924f,  0.383f),
-            new Vector2(-1.000f,  0.000f), new Vector2(-0.924f, -0.383f),
-            new Vector2(-0.707f, -0.707f), new Vector2(-0.383f, -0.924f),
-            new Vector2( 0.000f, -1.000f), new Vector2( 0.383f, -0.924f),
-            new Vector2( 0.707f, -0.707f), new Vector2( 0.924f, -0.383f),
-        };
+            var a = new Vector2[n];
+            for (int i = 0; i < n; i++)
+            {
+                float ang = i * (2f * Mathf.PI / n);
+                a[i] = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            }
+            return a;
+        }
+
+        // 9 evenly spaced points along the lower semicircle [-165 deg .. -15 deg] -> smooth rounded drop shadow, 0 stair-step ledges
+        static Vector2[] BuildBottomArc(int n)
+        {
+            var a = new Vector2[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = n > 1 ? (float)i / (n - 1) : 0.5f;
+                float ang = Mathf.Lerp(-165f, -15f, t) * Mathf.Deg2Rad;
+                a[i] = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            }
+            return a;
+        }
 
         readonly List<UIVertex> verts = new List<UIVertex>(256);
-        readonly List<UIVertex> outVerts = new List<UIVertex>(2560);
+        readonly List<UIVertex> outVerts = new List<UIVertex>(4096);
 
         public override void ModifyMesh(VertexHelper vh)
         {
@@ -1020,25 +1028,39 @@ namespace CityBlast
             int baseCount = verts.Count;
             if (baseCount == 0) return;
 
-            var dirs = thickness > 2.2f ? Dirs16 : Dirs;
-            int shSteps = shadowDrop > 0.1f ? (thickness > 2.2f ? 2 : 1) : 0;
-            int total = baseCount * (dirs.Length + shSteps + 1);
+            var dirs = thickness > 1.4f ? Dirs24 : Dirs8;
+            bool needMidRing = thickness >= 4.5f;
+            bool hasShadow = shadowDrop > 0.1f;
+            bool twoStepShadow = hasShadow && shadowDrop > Mathf.Max(2.2f, thickness * 0.75f);
+            int shPasses = twoStepShadow ? ShadowArc9.Length * 2 : (hasShadow ? ShadowArc9.Length : 0);
+            int midPasses = needMidRing ? Dirs12.Length : 0;
+            int total = baseCount * (dirs.Length + midPasses + shPasses + 1);
             outVerts.Clear();
             if (outVerts.Capacity < total) outVerts.Capacity = total;
 
             Color32 col32 = outlineColor;
-            float layerCount = Mathf.Max(1f, dirs.Length * 0.75f);
-            if (shSteps == 2)
+            float layerCount = Mathf.Max(1f, dirs.Length * 0.65f);
+            if (hasShadow)
             {
-                Color32 shFar = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.55f));
-                Color32 shMid = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.85f));
-                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop, shFar, layerCount);
-                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop * 0.5f, shMid, layerCount);
+                if (twoStepShadow)
+                {
+                    Color32 shFar = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.78f));
+                    for (int d = 0; d < ShadowArc9.Length; d++)
+                        AppendOffset(outVerts, baseCount, ShadowArc9[d].x * thickness, ShadowArc9[d].y * thickness - shadowDrop, shFar, layerCount);
+                    for (int d = 0; d < ShadowArc9.Length; d++)
+                        AppendOffset(outVerts, baseCount, ShadowArc9[d].x * thickness, ShadowArc9[d].y * thickness - shadowDrop * 0.5f, col32, layerCount);
+                }
+                else
+                {
+                    for (int d = 0; d < ShadowArc9.Length; d++)
+                        AppendOffset(outVerts, baseCount, ShadowArc9[d].x * thickness, ShadowArc9[d].y * thickness - shadowDrop, col32, layerCount);
+                }
             }
-            else if (shSteps == 1)
+            if (needMidRing)
             {
-                Color32 sh = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.65f));
-                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop, sh, layerCount);
+                float midR = thickness * 0.55f;
+                for (int d = 0; d < Dirs12.Length; d++)
+                    AppendOffset(outVerts, baseCount, Dirs12[d].x * midR, Dirs12[d].y * midR, col32, layerCount);
             }
             for (int d = 0; d < dirs.Length; d++)
             {

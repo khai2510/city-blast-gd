@@ -1,3 +1,26 @@
+# notes-gemini — PREP 2026-12-31 20:0x (`wt-gemini`, đã fast-forward sạch lên `last_good_tag: cg-good-20261231-195000-6750-20912` `dfb1231b` gồm `U-290` PASS; KHÔNG merge `ws-unity`, KHÔNG gọi Unity MCP, KHÔNG sửa ngoài `.wt/gemini`, KHÔNG chạy `gemini-done`):
+- **Trạng thái guồng:** `STATE.md` có `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261231-195000-6750-20912`. Claude đang chạy lượt build (`ws-unity` vừa gộp `U-288` trong `Overlays.cs` + `U-264` `L45.json`, đang dựng `U-291` audio).
+- **Đã commit sẵn 2 mã U hoàn toàn KHÔNG xung đột `Overlays.cs` vào `wt-gemini` (`0` `.meta` mới, `100 %` vùng art/nhìn):**
+  1. **`U-289` (trọn gói — `CityBackdrop.cs`, `HybridCasualToy.shader`, `Fx.cs`):**
+     - Thêm `CityBackdrop.I` + `TryGetBlockShellColor(BlockData, out Color)` + `ResolveVisibleShellMaterials(Sim)` (chạy sau `ConsolidateLevelMaterials`): dùng kích thước mesh chuẩn `sharedMesh.bounds.size * lossyScale` gom diện tích vỏ `kd` không phải kính; khối ẩn lõi (`m.def.hide`) luôn lấy cụm tường vỏ lớn nhất, khối lộ lõi chỉ nhận vỏ khi 1 cụm màu bọc `≥ 80 %` bề mặt lõi (bắt đúng `L40/L41/L08/L21/L42/L43/L44`, không bị khung cửa sổ nhỏ đè tường); dọn sạch `shellFragMatCache` trong `OnDestroy()`.
+     - `GetFragMat`: giữ đúng hue vỏ, chỉ tối `5.5 %` (`c * 0.945f ≤ 8 %`); `GetArchFragMat`: thêm tên `mainTexture` vào `cacheKey`; `HybridCasualToy.shader`: `roughBroken = albedo * 0.94` (`≤ 8 %`, bỏ xám/nâu 22 %) & `soot` vô sắc `albedo * 0.74`.
+     - `SyncStructuralDamage`: bỏ pha nâu `charScale`, giữ nguyên `baseCol` + `_Crack` (lưu ý `EnableCracks = false` mặc định từ U-108 — lượt Unity kiểm cả mặc định lẫn bật tạm `EnableCracks = true`).
+     - `Fx.cs`: `EffectiveBlockColor` ưu tiên đọc `CityBackdrop.I.TryGetBlockShellColor`, `ResolveDebrisColor` giữ thẳng màu vỏ khối (`blend = 0f`, chỉ `0.10f` cho `Glass`).
+  2. **`U-284` Phần 1 (100 % ngoài `Overlays.cs` — `UIKit.cs`, `V3ChromeGenerator.cs`, `CityBlastAssetPipeline.cs`, `Screens.cs`, 3 PNG HD ghi đè có sẵn `.meta`):**
+     - **(B) `UIKit.cs` `CartoonOutline`:** nâng lên `Dirs24` (`thickness > 1.4f`), vòng giữa `Dirs12` (`thickness >= 4.5f`), bóng đáy tròn `ShadowArc9` (`0` răng cưa bậc thang ở `1320×2868`).
+     - **(D) `V3ChromeGenerator.cs` + `CityBlastAssetPipeline.cs` + 3 PNG:** sinh lại `fx-sunburst-rays.png` (`1024×1024`), `ui-k-well-rays.png` (`1024×1024`), `ui-k-win-glow.png` (`512×512`) mép mềm HD + bật `ASTC_4x4`.
+     - **(D) `Screens.cs`:** căn tâm tia trùng tâm hình nhìn thấy (`OnChestTap` `78f/81f * k` sửa lệch `41 pt`, `AreaCompleteThen` `32f * k`, `ShowOfferModal` `(0, 2)`).
+     - **Phần còn lại của `U-284` (`Overlays.cs` A, C, D-overlays, 1–6) + `U-286g`:** cố tình CHƯA commit để tránh xung đột với `U-288` của Claude trong `Overlays.cs`; đã cập nhật phụ lục đồng bộ `U-288` ở `.wt/gemini/unity/.loop/run/u284-prep/u284-codegen.cs.md` (cùng `u286g-prep/u286g-codegen.cs.md` và `u289-prep/verify_u289_de.py`).
+- **Máy ảo (`EMU-PLAY.md`):** `/Users/khaile/cb-unity/unity/tools/emu.sh status` báo `máy ảo: tắt` (`giữ: không ai`) → bỏ qua theo `prompt-gemini.md` §29 & `EMU-PLAY.md`.
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi `MERGED>0`):**
+  1. `refresh_unity` (kiểm re-import 3 PNG HD `ASTC_4x4`, `0` `.meta` mới, compile `0/0`, `16/16` shader sạch).
+  2. Áp nốt phần `Overlays.cs` của **`U-284`** (`u284-codegen.cs.md` kèm phụ lục `U-288`, + **`U-286g`** nếu còn dư thời gian = tối đa 3 mã U), compile & kiểm Unity Play Mode:
+     - **`U-284`:** PreLevel 1–4 booster + tay chỉ xuống 1 lần/booster (`L40` hết tay), crop `2×` viền chữ `1320×2868`, tâm tia `≤ 4 pt` ở 9 chỗ, 6 chỉnh nhỏ K1 + tương thích `U-288`, `iap.cs`/`u261.cs`.
+     - **`U-289`:** đo `L1–L44` + nổ thật `L40`/`L41` (`≥ 5` mảnh/toà, `ΔE ≤ 6`), 4 ảnh pha nổ, kiểm FPS giảm `≤ 5 %`.
+  3. Lượt sau: **`U-285`** → **`U-287`** → **`U-281` (K2)** → **`U-282` (K2)**.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-31 19:0x (`MERGED=0` · hoàn tất **`U-280` K1 lượt 2: Thắng + Quà ngày + Rương + Mở booster / Vật liệu mới + AREA COMPLETE**, `100 %` vùng art/nhìn, `0` đổi gameplay/giá/mức thưởng/luồng/JSON/vật lý):
 - **Commit 1 (`e92631bf`):** sinh & import 9 sprite K1 mới (`ui-k-gift-bg`, `ui-k-gift-tile-{done,now,next}`, `ui-k-gift-glow`, `ui-k-check-circle`, `ui-k-win-glow`, `ui-k-fw-{gold,ice}` + `.meta`) trong `V3ChromeGenerator.cs` & `CityBlastAssetPipeline.cs`.
 - **Commit 2 (`Overlays.cs`, `Screens.cs` + report/shots/handoff/QUEUE):**

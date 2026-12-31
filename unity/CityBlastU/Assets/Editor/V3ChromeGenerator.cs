@@ -197,8 +197,8 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ic-coin-gold.png", MakeBrightGoldCoin(128));
             Save(UiDir, "ui-shop-bg.png", MakeShopBackdrop(512, 852));
 
-            // 18. Radiant golden sunburst rays + 4-point cartoon sparkle + semantic badges (red dot, navy stock, green +, green notch, mini check)
-            Save(UiDir, "fx-sunburst-rays.png", MakeSunburst(256));
+            // 18. Radiant golden sunburst rays (U-284(D): 1024px soft-edged HD) + 4-point cartoon sparkle + semantic badges
+            Save(UiDir, "fx-sunburst-rays.png", MakeSunburst(1024));
             Save(UiDir, "fx-sparkle-4pt.png", MakeSparkle4Pt(96));
             Save(UiDir, "ui-dot-red.png", MakeCircleBadge(96, Hex("#FF594A"), Hex("#D91E18"), Color.white, Hex("#7A0F0C")));
             Save(UiDir, "ui-badge-stock-navy.png", MakeCircleBadge(96, Hex("#2E4B80"), Hex("#14264A"), Color.white, Hex("#0C1833")));
@@ -577,11 +577,15 @@ namespace CityBlast.EditorTools
                 {
                     float dx = (x - c0) / c0, dy = (y - c0) / c0;
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (r >= 1f) { px[y * n + x] = Color.clear; continue; }
                     float ang = Mathf.Atan2(dy, dx);
                     float rays = 0.5f + 0.5f * Mathf.Cos(ang * 14f);
+                    float softBeam = rays * rays * (3f - 2f * rays);
                     float rad = Mathf.Clamp01(1f - r);
-                    float alpha = rad * rad * (0.28f + 0.55f * rays * rays);
-                    px[y * n + x] = new Color(1f, 0.86f, 0.34f, alpha);
+                    rad = rad * rad * (3f - 2f * rad);
+                    float coreGlow = Mathf.Exp(-r * r * 5.5f) * 0.55f;
+                    float alpha = Mathf.Clamp01(rad * (0.18f + 0.62f * softBeam) + coreGlow);
+                    px[y * n + x] = new Color(1f, 0.88f, 0.40f, alpha);
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -1532,11 +1536,14 @@ namespace CityBlast.EditorTools
                     float ang = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
                     if (ang < 0f) ang += 360f;
                     float m = ang % 24f;
-                    float edge = Mathf.Clamp(1.0f / Mathf.Max(0.08f, r * 3.0f), 0.35f, 3.0f);
+                    // U-284(D): Smooth wide-feathered ray edges & soft center halo (zero pixelation or aliasing at 1320x2868)
+                    float edge = Mathf.Clamp(2.8f / Mathf.Max(0.08f, r * 2.2f), 1.35f, 5.5f);
                     float beam = Mathf.Clamp01(Mathf.Min(m, 11f - m) / edge + 0.5f);
-                    float radial = Mathf.Clamp01(1f - r / 0.92f);
+                    beam = beam * beam * (3f - 2f * beam);
+                    float radial = Mathf.Clamp01(1f - r / 0.96f);
                     radial = radial * radial * (3f - 2f * radial);
-                    float a = beam * radial;
+                    float coreSoft = Mathf.Exp(-r * r * 6.0f) * 0.35f;
+                    float a = Mathf.Clamp01(beam * radial + coreSoft * (1f - r));
                     px[y * sz + x] = new Color(rayCol.r, rayCol.g, rayCol.b, a);
                 }
             t.SetPixels(px); t.Apply(); return t;
@@ -1949,7 +1956,7 @@ namespace CityBlast.EditorTools
             // 3. Cream well + interior mask + golden sunburst rays
             Save(UiDir, "ui-k-well-cream.png", MakeK0WellCream(256, 256));
             Save(UiDir, "ui-k-well-mask.png", MakeK0WellMask(256, 256));
-            Save(UiDir, "ui-k-well-rays.png", MakeK0WellRays(512));
+            Save(UiDir, "ui-k-well-rays.png", MakeK0WellRays(1024));
 
             // 4. K1 Primary Green & Secondary Blue Puffy Buttons
             Save(UiDir, "ui-k-btn-green.png", MakeK1Button(360, 228, Hex("#79EA40"), Hex("#4FCF25"), Hex("#36B012"), Hex("#1F8A0C"), 0.55f));
@@ -2003,7 +2010,7 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-k-gift-tile-next.png", MakeK1GiftTile(244, 324, Hex("#FFF6E2"), Hex("#ECD3A6"), Hex("#0A2358")));
             Save(UiDir, "ui-k-gift-glow.png", MakeK1GiftGlow(256, 256));
             Save(UiDir, "ui-k-check-circle.png", MakeK1CheckCircle(96));
-            Save(UiDir, "ui-k-win-glow.png", MakeK1WinGlow(256));
+            Save(UiDir, "ui-k-win-glow.png", MakeK1WinGlow(512));
             Save(UiDir, "ui-k-fw-gold.png", MakeK1FireworkBurst(320, 41, new[] { Hex("#FFF3B0"), Hex("#FFD23C"), Hex("#FF9A2A") }));
             Save(UiDir, "ui-k-fw-ice.png", MakeK1FireworkBurst(320, 42, new[] { Hex("#CFEFFF"), Hex("#59C2FF"), Color.white }));
 

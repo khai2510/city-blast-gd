@@ -211,7 +211,8 @@ namespace CityBlast
             head.resizeTextForBestFit = true; head.resizeTextMinSize = 20; head.resizeTextMaxSize = hdrFs;
             UI.Stretch(head.rectTransform, 32f * k, 24f * k, 32f * k, 14f * k);
 
-            var well = Overlays.BuildK0Well(card.transform, out var wellContent, raysOffsetY: 16f * k, withRays: true, k: k);
+            // U-284(D): Align sunburst rays with visual center of 3-star cluster (+32*k vs old +16*k)
+            var well = Overlays.BuildK0Well(card.transform, out var wellContent, raysOffsetY: 32f * k, withRays: true, k: k);
             well.gameObject.AddComponent<LayoutElement>().preferredHeight = 228f * k;
             var wVlg = wellContent.gameObject.AddComponent<VerticalLayoutGroup>();
             wVlg.spacing = 10f * k;
@@ -316,7 +317,8 @@ namespace CityBlast
             heroWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 136f;
             var rays = UI.Img("rays", heroWrap, "fx-sunburst-rays", OfferRayTint(d.id));
             rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
-            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210f, 210f));
+            // U-284(D): Center rays directly behind heroArt at (0, 2)
+            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(210f, 210f));
             rays.gameObject.AddComponent<SlowSpin>();
             string heroSpr = OfferHeroSprite(d.id);
             var heroArt = UI.Img("heroArt", heroWrap, heroSpr);
@@ -1289,8 +1291,8 @@ namespace CityBlast
             closeBtn.gameObject.AddComponent<UIPressSpring>();
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.5f); closeChest(); });
 
-            // Sunburst cream well: hero chest WITH LID cleanly separated above caption (fixes u275a/after-chest-1320.png overlap)
-            var well = Overlays.BuildK0Well(panel.transform, out var wellContent, raysOffsetY: 38f * k, withRays: true, k: k);
+            // U-284(D): Align sunburst rays directly behind chest hero visual center (was 38*k, ~41pt below chest)
+            var well = Overlays.BuildK0Well(panel.transform, out var wellContent, raysOffsetY: (shortScr ? 78f : 81f) * k, withRays: true, k: k);
             well.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 286f : 316f) * k;
             var wVlg = wellContent.gameObject.AddComponent<VerticalLayoutGroup>();
             wVlg.spacing = (shortScr ? 8f : 10f) * k;
