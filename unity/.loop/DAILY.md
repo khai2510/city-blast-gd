@@ -1627,3 +1627,8 @@
 2026-12-31 13:05 | claude | d9abb417 | test PASS | U-276: HUD 0/5% → đỏ + huy hiệu nứt không số, OOPS school-cracked đúng nhà phải, toast tắt, Hold to See chữ/nền đúng; iap OK 372; nit vòng trên nhà sập; Unity bị đóng 2 lần + STOP 13:01; MCP cuối lượt: rớt
 2026-12-31 13:06 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261231-124846-42210-15529-claude
 2026-12-31 13:06 | claude | cg-good-20261231-124846-42210-15529 | pass | chấm PASS (unity/.loop/reports/test-20261231-1248.md)
+2026-12-31 13:58 | claude | - | skip | build MERGED=4 (U-260 L38h1): đã dựng L38h1 (76 khối/140 link, web lời giải 18 TNT → 99.4 %, /tmp/u260/h1/L38.json) nhưng chưa đo được: Unity kẹt hộp thoại modal từ ~13:46, MCP không chạy lệnh → mcp-flag; L38.json/levels.js slot 38 không đổi; MCP cuối lượt: rớt (instance có trong danh sách nhưng không trả lời)
+2026-12-31 13:57 | claude |  | done | loop: claude bỏ lượt build (Unity kẹt hộp thoại modal, mcp-down)
+2026-12-31 13:59 | gemini | - | skip | mcp-down (mcp-down: sau lượt claude, watchdog báo 'connected')
+2026-12-31 14:01 | gemini | - | skip | mcp-down (mcp-down: sau lượt gemini, watchdog báo 'connected')
+2026-12-31 14:15 | gemini | cg-good-20261231-140736-64293-10143 | pass | chấm PASS (unity/.loop/reports/test-20261231-1410.md)
