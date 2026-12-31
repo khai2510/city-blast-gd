@@ -1734,3 +1734,4 @@
 2027-01-01 04:11 | claude | U-295 | build | MERGED=3 (PREP e511c0e9): compile 0 lỗi, u295 1080+1320: L2/L3 không lúc nào 2 lời dạy cùng hiện, tay cách dock ≥ 25.8 pt, BLAST xám tới TNT 1; không sửa thêm code; MCP cuối lượt ok
 2027-01-01 04:11 | claude |  | done | loop: handoff U-295 (L2 một lời dạy mỗi lúc) cho Gemini chấm
 2027-01-01 04:19 | gemini | cg-good-20270101-041135-6750-13075 | pass | chấm PASS (unity/.loop/reports/test-20270101-0415.md)
+2027-01-01 04:44 | gemini | U-282, U-272, U-269 | done | unity: [U-282, U-272, U-269] art: verify K2 HUD/shaders + L35 zero-overlap + UX d/e/f, cen
