@@ -1666,3 +1666,4 @@
 2026-12-31 18:17 | claude | - | idle | không có commit code
 2026-12-31 18:34 | gemini | U-279 | done | unity: [U-279] art: hoàn thiện K1 lượt 1 (thẻ thua, chuỗi thắng, trước màn
 2026-12-31 18:45 | claude | U-279 | test PASS | e7ac5b11: compile/Console sạch, iap OK 372, đi qua thẻ thua/chuỗi/trước màn ở 1080 + 1320, ảnh mac-shots/e7ac5b11 · Unity: không Play, Console 0 lỗi · MCP cuối lượt: ok (CityBlastU duy nhất)
+2026-12-31 18:43 | claude | cg-good-20261231-183506-6750-5489 | pass | chấm PASS (unity/.loop/reports/test-20261231-1835.md)
