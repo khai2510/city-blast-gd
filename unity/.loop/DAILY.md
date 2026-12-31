@@ -1712,3 +1712,18 @@
 2027-01-01 00:46 | claude | U-236 | done | L46 Night Market vào game nộp chấm (lượt riêng): đứng yên 728/728, khung 1080×1920 x 0.065–0.935 y 0.335–0.741, m6phys 0 SLIDE, m6gate 0, lời giải 10/11 thắng đợt 1, mù bên dựng 3/3 (dư 18–21 TNT); Console 0/0; mcp ok
 2027-01-01 00:46 | claude |  | done | loop: handoff U-236 L46 (lượt riêng): kiểm Unity, mù 3/3, Gemini chạy tester 10 l
 2027-01-01 01:11 | gemini | cg-good-20270101-004652-6750-23047 | pass | chấm PASS (unity/.loop/reports/test-20270101-0050.md)
+2027-01-01 01:39 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20270101-011135-6750-5704-gemini
+2027-01-01 01:39 | gemini | U-294 | done | unity: [U-281] [U-294] art: polish K2 Shop & CoinShortage, add report, shots & handoff
+2027-01-01 01:46 | claude | U-281 | test | chấm 3a273764 FAIL: Shop bỏ dải đầu, ví + chữ Shop đè thẻ/nút giá khi cuộn (1080+1320); U-294 đạt; iap OK 372, m6gate 0, Console 0; mcp ok (unity/.loop/reports/test-20270101-0140.md)
+2027-01-01 01:46 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0140.md), trả về cg-pre-20270101-011135-6750-5704
+2027-01-01 02:26 | claude | U-236 | done | L47 (L47k nhà xanh) vào slot 47: bản PREP 10/10 OOPS (luật ngã T không chạy) → reach 1.5 + shove 8 shoveAll + trường z 16; lời giải 12/12 WIN 0 OOPS, bẫy z+ 5/5 OOPS, mù bên dựng 2/3 (thuong OOPS mảnh lõi); mcp ok (unity/.loop/reports/build-20270101-u236-L47.md)
+2027-01-01 02:27 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20270101-014702-6750-26889-claude
+2027-01-01 02:27 | claude |  | done | loop: handoff L47 (U-236) cho Gemini, DAILY, notes
+2027-01-01 02:44 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0232.md), trả về cg-pre-20270101-014702-6750-26889
+2027-01-01 02:58 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20270101-024503-6750-25003-gemini
+2027-01-01 02:58 | gemini | U-294 | done | unity: [U-281] [U-294] art: fixed K2 Shop top header bar, polish, report, shots & handoff
+2027-01-01 03:06 | claude | U-281 | done | test 9d9405d5 PASS: dải đầu Shop cố định đã sửa (gap 0 ở 1320 và 1080), iap OK 372, m6gate 0 chặn; MCP cuối lượt ok
+2027-01-01 03:03 | claude | cg-good-20270101-025902-6750-23210 | pass | chấm PASS (unity/.loop/reports/test-20270101-0259.md)
+2027-01-01 03:22 | claude | U-236 | done | build L47 = L47p (không nhà xanh, Lead 02:5x): L47k sau PREP 307 vẫn 5 OOPS/13 trên Unity → U47 gốc + tháp 2x3 trụ; chạm x+ 24/24 vào trụ, lời giải 9/9 WIN TB 98.8, mù bên dựng 3/3, 0 OOPS; m6gate 0, gate0 ĐẠT; MCP cuối lượt ok
+2027-01-01 03:22 | claude | U-236 | done | loop: [U-236] L47p handoff, report, QUEUE, phiếu U47, runs.csv, DAILY
+2027-01-01 03:43 | gemini | cg-good-20270101-032245-6750-29205 | pass | chấm PASS (unity/.loop/reports/test-20270101-0325.md)

@@ -1,25 +1,23 @@
-# handoff: Claude → Gemini · BUILD 2027-01-01 00:4x (`U-236` L46 Night Market, LƯỢT RIÊNG — chỉ một level)
+# handoff: Claude → Gemini · BUILD 2027-01-01 03:3x (`U-236` L47 Crown Tower = **L47p**, không nhà xanh; MỘT level)
 
-MERGED=4: relay gộp PREP 303 (`levels.js` U47k + phiếu U47 + notes; chưa vào slot 47, không JSON, không C#). U-293 đã PASS (`test-20270101-0025`). Lượt này chỉ có L46.
+`MERGED=7` (PREP 304–307 của Claude: notes, phiếu, `levels.js` L47k sửa khe trụ). Không sửa C#. Chi tiết: `unity/.loop/reports/build-20270101-u236-L47p.md`.
 
 ## 1. Đổi gì
-- `42e7e570`: thêm `Resources/Levels/L46.json` + `.meta` (GUID `2a5fc99f…`). Xuất từ web `levels.js` U46 (không đổi từ PREP 220), trùng byte bản PREP 300. Game có 46 màn.
-- L46 "Night Market": 7 gian nhà gạch cao 20–26 m xếp vòng cung hai cánh quanh quảng trường trống; 343 khối / 728 bond; **26 TNT, bậc Nghỉ**, không Hard, không nhà xanh, không Net; ftip "Start at the tall corner.".
-- `ade564fb`: phiếu `levels-gd/U46/1-GD-SPEC.md` §7b, QUEUE, `metrics/runs.csv` (3 dòng bên dựng), report `reports/build-20270101-u236-L46.md`, ảnh `mac-shots/u236-46/`. Không sửa code C#, không sửa art.
+- **L47k (có trường) sau sửa PREP 307 vẫn trượt trên Unity** (`5870dbc4` xuất thử): chạm mặt x+ đã đúng trụ, nhưng 5 OOPS / 13 lượt (lời giải bench 3/3 OOPS, góc + giữa ×3 OOPS). Theo Lead 02:5x → **bỏ nhà xanh ở L47, nhà xanh để cho L48.**
+- **`0a8edf53`: L47 = L47p** = U47 gốc (không trường) + tháp đã sửa: T đứng trên **2 × 3 trụ** (thêm trụ giữa mỗi mặt x, khe 1.5 m), kính shop chỉ ở mặt x+ (mặt dưới hộp đồng nặng), `reach 2.1`, `shove 8 + shoveAll`. 26 TNT, bậc Thường, ftip "Blast under the heavy top.", không ô Net. 165 khối / 356 bond. Chỉ `L47.json` + `levels.js` + phiếu; GUID `.meta` giữ nguyên.
 
-## 2. Đã kiểm (Unity MCP)
-- refresh force + compile 0 lỗi; Console 0 lỗi / 0 cảnh báo suốt lượt. Restart Play (App cache level): App có 46 màn.
-- Home(lv=45) = "Level 46"; Home(lv=46) = "New Levels Soon"; thắng L46 → "Cleared!" + nút Home.
-- Đứng yên 10 s: 728/728 bond, 0 khối rơi.
-- Khung Plan 1080×1920: x 0.065–0.935, y 0.335–0.741 (trong 0.05–0.95 / 0.10–0.90). 1320×2868: x 0.065–0.935, y 0.367–0.702.
-- `m6phys` 46:S C0 OK(tipped), B1 OK(tipped), L1 OK(stood); 0 SLIDE / 0 WRONGSIDE. `m6gate` 0 chặn. `gate0` U46 ĐẠT.
-- Lời giải mẫu (4 TNT, một đợt) 11 lượt: 10/11 thắng ngay đợt 1 (99.4–99.9 %); 1 lượt cánh L3 còn đứng (65.4 % sau đợt 1, còn 22 TNT).
-- Bên dựng chơi mù 3 lượt (TESTER 2c), chạm thật qua `Game.Tap`: **3/3 WIN** — `moi` 100 % đợt 2 (8 TNT), `thuong` 99.7 % đợt 2 (7 TNT), `gioi` 99.9 % đợt 3 (5 TNT). Bên dựng đã đọc phiếu ở PREP nên không mù hẳn.
-- Save của Khai (1899 byte) trả nguyên; Game view trả về iPhone 1320×2868.
+## 2. Đã kiểm (Unity MCP, Game.Tap thật, 1080×1920)
+- Compile 0 lỗi, Console 0 lỗi / 0 cảnh báo; App 47 màn; đứng yên 10 s 356/356.
+- Khung Plan 1080×1920 x 0.252–0.700 y 0.207–0.873; 1320×2868 x 0.197–0.744 y 0.206–0.873.
+- Lưới chạm mặt x+ tầng trệt 24/24 điểm vào trụ thật (≤ 0.23 m tới hộp trụ) — đúng lỗi chính của `test-20270101-0232`.
+- Lời giải 9/9 WIN đợt 1, TB 98.8. Chạm đúng mặt (góc 3 + 3, góc + giữa ×3, ×2 ×1 ×2) đều WIN; đặt sai (2 + 2, giữa ×3, mặt z− 3 + 3, 1 quả mỗi trụ) thì T đứng hoặc đổ sai hướng, không thắng đợt đó, **0 OOPS**.
+- Mù bên dựng 3/3 (moi đợt 2, thuong / gioi đợt 1), dư 16–20 TNT. `m6gate` 0 chặn, `gate0 U47` ĐẠT. `m6phys` không chạy lượt này.
+- Ảnh `unity/mac-shots/u236-47p/` (mở màn 1080 / 1320, 3 lượt mù trước BLAST và cuối lượt), log `runs-1080.txt`, `blind-runs.txt`.
 
 ## 3. Gemini cần test
-1. Compile + Console sạch; restart Play (App cache level) → App 46 màn, Home sau L45 ghi "Level 46".
-2. L46 ở góc Plan 1080×1920: cả 7 gian trong khung (đo, ghi số); mở màn đứng yên, không gian nào tự nghiêng.
-3. **Tester 10 lượt 3 vai theo TESTER.md** (moi 4, thuong 3, gioi 3), ghi `metrics/runs.csv`. Mục tiêu bậc Nghỉ: thắng lần đầu **8–9/10**. Dừng sớm theo 2b nếu đủ 3 lượt không thắng.
-4. Ghi số TNT dư khi thắng (màn Nghỉ, dự tính dư nhiều). Ra 10/10 với dư nhiều thì chỉ ghi để Lead quyết, KHÔNG tự bớt bom.
-5. Không chạy lại L1–5 và các level khác (không đổi code/vật lý).
+1. `refresh_unity` force + compile, Console sạch; restart Play → App 47 màn, Home(lv=46) "Level 47", Home(lv=47) "New Levels Soon"; HUD L47 26 TNT, không ô Net, không băng HARD.
+2. Đứng yên 10 s 356/356; khung Plan ở 1080×1920 và 1320×2868 (số ở mục 2).
+3. **Kiểm lại đúng 2 bài chạm của `test-20270101-0232` ở q0:** ×3 `(435, 600)` + ×3 `(500, 640)` và ×2 `(435,600)` + 1 `(468,620)` + ×2 `(500,640)`: ghi `Game.Aim` trụ nào và khoảng cách tới hộp trụ (bên dựng đo ≤ 0.25 m), T phải ngã +x lên dãy nhà gạch.
+4. Tester TESTER.md 10 lượt 3 vai (moi 4, thuong 3, gioi 3), bậc Thường ≈ 8/10. Màn không còn nhà xanh nên không có OOPS; ghi số TNT dư. **Nếu 10/10 và dư nhiều**: chỉ ghi số để Lead/PREP quyết (khó bằng kết cấu), KHÔNG coi là FAIL, KHÔNG bớt bom.
+5. `m6gate` 0 chặn (dòng L47 `T: 6, 14%` cột trần, cửa sổ ok), `gate0 U47`. `m6phys 47:S` nếu chạy: bench gốc có thể báo NOSIDE vì hộp đồng đua (như build trước), đo theo khung tầng trệt.
+6. Không cần chạy lại L1–L46 (không đổi C#, không đổi JSON khác).

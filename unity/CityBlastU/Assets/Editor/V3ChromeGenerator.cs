@@ -2406,6 +2406,178 @@ namespace CityBlast.EditorTools
             Debug.Log("[V3ChromeGenerator] Generated U-287 K2 Shading & Celebration Kit (15 PNGs) in Assets/Resources/UI/.");
         }
 
+        // U-281 K2 Shop hero radial sky (#8FE0FF -> #2B86EE 45% -> #0F3F9F at 50% 78% from top)
+        static Texture2D MakeK2ShopHeroBg(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = w * 0.5f, cy = h * 0.22f;
+            float maxR = Mathf.Sqrt((w * 0.5f) * (w * 0.5f) + (h * 0.78f) * (h * 0.78f));
+            Color c0 = Hex("#8FE0FF"), c1 = Hex("#2B86EE"), c2 = Hex("#0F3F9F");
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float r = Mathf.Clamp01(Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) / maxR);
+                    px[y * w + x] = r <= 0.45f ? Color.Lerp(c0, c1, r / 0.45f) : Color.Lerp(c1, c2, (r - 0.45f) / 0.55f);
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-281 K2 Shop bottom bar for multi-item bundle cards (top flat, bottom rounded r=46px, inset sheen & shade)
+        static Texture2D MakeK2ShopBar(int w, int h, Color topC, Color botC, float rBot = 46f)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f, bx = w * 0.5f - 1f, by = h * 0.5f - 1f;
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / Mathf.Max(1, h - 1);
+                Color baseC = Color.Lerp(botC, topC, ny);
+                float distTop = (h - 1) - y;
+                if (distTop < 7f) baseC = Color.Lerp(baseC, Color.white, (1f - Mathf.SmoothStep(1f, 7f, distTop)) * 0.28f);
+                if (y < 22f) baseC = Color.Lerp(baseC, new Color(0f, 0f, 0.12f, 1f), (1f - Mathf.SmoothStep(0f, 22f, y)) * 0.35f);
+                for (int x = 0; x < w; x++)
+                {
+                    float a = SmoothAlpha(SdRoundedBoxAsym(x - cx, y - cy, bx, by, 0f, rBot));
+                    px[y * w + x] = a > 0.001f ? new Color(baseC.r, baseC.g, baseC.b, a) : Color.clear;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK2GoldFrameCustom(int w, int h, float r, Color fillTop, Color fillBot,
+            float strokePx, float rimPx, float padX, float padTop, float padBot, float topGlossA, float botShadeA)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, bx = (w - padX * 2f) * 0.5f, by = (h - padTop - padBot) * 0.5f, cy = padBot + by;
+            Color outerCol = Hex("#5E2F05");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    Color outC = Color.clear;
+                    float ds = SdRoundedBox(rx, ry + 18f, bx + 4f, by + 4f, r + 4f);
+                    float ashd = Mathf.Clamp01(0.5f - ds / 18f);
+                    ashd = ashd * ashd * (3f - 2f * ashd);
+                    if (ashd > 0.002f) outC = new Color(0f, 0f, 0f, 0.42f * ashd);
+                    float dOut = SdRoundedBox(rx, ry, bx, by, r);
+                    float aOut = SmoothAlpha(dOut);
+                    if (aOut > 0.001f)
+                    {
+                        float dRim = dOut + strokePx, dFill = dRim + rimPx;
+                        Color fill = Color.Lerp(fillBot, fillTop, ny);
+                        if (dFill < 0f)
+                        {
+                            float innerTop = (cy + by) - strokePx - rimPx, innerBot = (cy - by) + strokePx + rimPx;
+                            if (topGlossA > 0.001f && innerTop - y >= 0f && innerTop - y < 9f)
+                                fill = Color.Lerp(fill, Color.white, (1f - Mathf.SmoothStep(2f, 9f, innerTop - y)) * topGlossA);
+                            if (botShadeA > 0.001f && y - innerBot >= 0f && y - innerBot < 22f)
+                                fill = Color.Lerp(fill, new Color(0f, 0f, 0.12f, 1f), (1f - Mathf.SmoothStep(0f, 22f, y - innerBot)) * botShadeA);
+                        }
+                        Color c = Color.Lerp(fill, GoldGradK2(ny), Mathf.Clamp01(0.5f + dFill * 0.9f));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        c.a = aOut;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * w + x] = outC;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK2PillBar(int w, int h, Color topC, Color botC, float insetTopDark, float botRimAlpha)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f + (botRimAlpha > 0f ? 2f : 0f);
+            float bx = w * 0.5f - 2f, by = h * 0.5f - (botRimAlpha > 0f ? 4f : 2f), r = by;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    Color outC = Color.clear;
+                    if (botRimAlpha > 0.001f)
+                    {
+                        float ab = SmoothAlpha(SdRoundedBox(rx, ry + 4f, bx, by, r));
+                        if (ab > 0.001f) outC = new Color(1f, 1f, 1f, botRimAlpha * ab);
+                    }
+                    float a = SmoothAlpha(SdRoundedBox(rx, ry, bx, by, r));
+                    if (a > 0.001f)
+                    {
+                        float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
+                        Color c = Color.Lerp(botC, topC, ny);
+                        if (insetTopDark > 0.001f && (cy + by) - y < 12f)
+                            c = Color.Lerp(c, Color.black, Mathf.Clamp01(1f - ((cy + by) - y) / 12f) * insetTopDark);
+                        c.a = a;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * w + x] = outC;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeK2BtnGrey(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float padX = 16f, padTop = 10f, padBot = 26f;
+            float cx = (w - 1) * 0.5f, bx = (w - padX * 2f) * 0.5f, by = (h - padTop - padBot) * 0.5f, cy = padBot + by;
+            float r = Mathf.Min(by, 56f), strokePx = 6f, rimPx = 12f, inPx = 8f;
+            Color c0 = Hex("#94A6C2"), c1 = Hex("#687B99"), c2 = Hex("#4B5B76"), inCol = Hex("#35435B"), rimLo = Hex("#9BAAC2"), rimHi = Hex("#E2EAF5"), outCol = Hex("#243047");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
+                float td = 1f - ny;
+                Color baseC = td <= 0.5f ? Color.Lerp(c0, c1, td / 0.5f) : Color.Lerp(c1, c2, (td - 0.5f) / 0.5f);
+                Color rimC = Color.Lerp(rimLo, rimHi, ny);
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    Color outC = new Color(0f, 0f, 0f, 0.34f * Mathf.Clamp01(0.5f - SdRoundedBox(rx, ry + 14f, bx + 2f, by + 2f, r + 2f) / 10f));
+                    float dOut = SdRoundedBox(rx, ry, bx, by, r);
+                    float aOut = SmoothAlpha(dOut);
+                    if (aOut > 0.001f)
+                    {
+                        float dRim = dOut + strokePx, dIn = dRim + rimPx, dFill = dIn + inPx;
+                        Color fill = baseC;
+                        if (dFill < 0f)
+                        {
+                            float sp = Mathf.Clamp01(1f - Mathf.Sqrt(((rx + bx * 0.55f) / 68f) * ((rx + bx * 0.55f) / 68f) + ((ry - by * 0.52f) / 18f) * ((ry - by * 0.52f) / 18f))) * 0.30f;
+                            fill = Color.Lerp(fill, Color.white, sp);
+                        }
+                        Color c = Color.Lerp(fill, inCol, Mathf.Clamp01(0.5f + dFill * 0.9f));
+                        c = Color.Lerp(c, rimC, Mathf.Clamp01(0.5f + dIn * 0.9f));
+                        c = Color.Lerp(c, outCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        c.a = aOut;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * w + x] = outC;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        [MenuItem("CityBlast/Generate U-281 K2 Shop & Sales Kit")]
+        public static void GenerateK2ShopKit()
+        {
+            Save(UiDir, "ui-k2-shop-bg.png", MakeK1VerticalGrad(256, 512, Hex("#1A55BF"), Hex("#081D52")));
+            Save(UiDir, "ui-k2-shop-hero-bg.png", MakeK2ShopHeroBg(256, 256));
+            Save(UiDir, "ui-k2-shop-pill-red.png", MakeK2GoldFrameCustom(280, 148, 48f, Hex("#FF6A4A"), Hex("#C81E14"), 6f, 12f, 14f, 8f, 24f, 0.28f, 0.24f));
+            Save(UiDir, "ui-k2-shop-bar-orange.png", MakeK2ShopBar(280, 160, Hex("#FF9D2A"), Hex("#C9560A"), 46f));
+            Save(UiDir, "ui-k2-shop-bar-blue.png", MakeK2ShopBar(280, 160, Hex("#3B8BFF"), Hex("#123F9C"), 46f));
+            Save(UiDir, "ui-k2-shop-one-pink.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#E0529A"), Hex("#8A1C58"), 6f, 16f, 16f, 10f, 30f, 0.30f, 0.30f));
+            Save(UiDir, "ui-k2-shop-one-blue.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#3B8BFF"), Hex("#123F9C"), 6f, 16f, 16f, 10f, 30f, 0.30f, 0.30f));
+            Save(UiDir, "ui-k2-shop-one-orange.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#FF9D2A"), Hex("#C9560A"), 6f, 16f, 16f, 10f, 30f, 0.30f, 0.30f));
+            Save(UiDir, "ui-k2-piggy-track.png", MakeK2PillBar(240, 68, Hex("#2C0420"), Hex("#2C0420"), 0.45f, 0.18f));
+            Save(UiDir, "ui-k2-piggy-fill.png", MakeK2PillBar(240, 52, Hex("#FFE88A"), Hex("#F59A14"), 0f, 0f));
+            Save(UiDir, "ui-k2-btn-grey.png", MakeK2BtnGrey(280, 160));
+            AssetDatabase.Refresh();
+            Debug.Log("[V3ChromeGenerator] Generated U-281 K2 Shop & Sales Kit (11 PNGs) in Assets/Resources/UI/.");
+        }
+
         static Texture2D FloodFillCrop(Texture2D src, int x0, int y0, int w, int h, int maxOut, bool keepAspect)
         {
             var pix = src.GetPixels(x0, y0, w, h);

@@ -1662,4 +1662,11 @@ require('./levels-v2.js').VARIANTS.L47k = { 47: U47k };
 //   0 school hits (U47 same tool: 93.5 / 85.9); z+ 3 + 3 = OOPS 68.5 % (school 78 %); x- 3 + 3 = 69.8 % no OOPS (as U47).
 //   Slot 47 = L47k; the way back (no blue building) is VARIANT=L47n.
 require('./levels-v2.js').VARIANTS.L47n = { 47: U47 };
-module.exports[47] = U47k;
+// ---- U-236 L47p (build 01/01 03:1x, Lead 01/01 02:5x "if it still fails: no blue building in L47, the original L47, the blue
+//   building goes to L48"). Unity, L47k after PREP 307 (Game.Tap, q0): the x+ tap grid is fixed (24/24 points on a real column,
+//   <= 0.23 m off its box) but the school still takes hits: bench plan 3/3 OOPS (school 61-86 %), corner + middle x3 OOPS (14 %),
+//   z+ 3 + 3 OOPS (by design) -> 5 OOPS / 13, over the Lead's 1 / 6. L47p = U47 (no school, U47 pad) + the PREP 307 tower fix
+//   (2 x 3 columns gz 3, reach 2.1, glass on x+ only) + the build 01/01 tip (shove 8 + shoveAll). Same 26 TNT, pierTnt 3, plan.
+const U47p = Object.assign({}, U47, { base: U47k.base, parts: U47k.parts, sol: U47k.sol, solW: U47k.solW });
+require('./levels-v2.js').VARIANTS.L47p = { 47: U47p };
+module.exports[47] = U47p;

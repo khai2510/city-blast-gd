@@ -79,7 +79,9 @@ namespace CityBlast.EditorTools
         {
             if (fileNameNoExt.StartsWith("ui-k2-")
                 && fileNameNoExt != "ui-k2-gift-bg" && fileNameNoExt != "ui-k2-gift-glow"
-                && fileNameNoExt != "ui-k2-win-glow" && fileNameNoExt != "ui-k2-fw-gold" && fileNameNoExt != "ui-k2-fw-ice") return true;
+                && fileNameNoExt != "ui-k2-shop-bg" && fileNameNoExt != "ui-k2-shop-hero-bg"
+                && fileNameNoExt != "ui-k2-win-glow" && fileNameNoExt != "ui-k2-fw-gold" && fileNameNoExt != "ui-k2-fw-ice"
+                && fileNameNoExt != "ui-k2-title-cleared" && fileNameNoExt != "ui-k2-star-gold") return true;
             if (fileNameNoExt.StartsWith("ui-k-")
                 && fileNameNoExt != "ui-k-well-rays" && fileNameNoExt != "ui-k-skyline-tile" && fileNameNoExt != "ui-k-dim-bot"
                 && fileNameNoExt != "ui-k-gift-bg" && fileNameNoExt != "ui-k-gift-glow" && fileNameNoExt != "ui-k-win-glow"
@@ -110,12 +112,36 @@ namespace CityBlast.EditorTools
         // Exact 9-slice borders in source texture pixels: Vector4(left, bottom, right, top)
         public static Vector4 GetSpriteBorder(string fileNameNoExt, int w, int h)
         {
+            // U-282 K2 Play HUD Kit (2x HD, PPU 200; matches DG-2/K2/mk2.py)
+            if (fileNameNoExt == "ui-k2-hud-pause") return new Vector4(48, 52, 48, 44);
+            if (fileNameNoExt == "ui-k2-hud-pill-normal" || fileNameNoExt == "ui-k2-hud-pill-hard" || fileNameNoExt == "ui-k2-hud-pill-boss")
+                return new Vector4(52, 0, 52, 0);
+            if (fileNameNoExt == "ui-k2-hud-meter") return new Vector4(50, 0, 50, 0);
+            if (fileNameNoExt == "ui-k2-hud-notch") return new Vector4(0, 18, 0, 18);
+            if (fileNameNoExt == "ui-k2-hud-boost-off" || fileNameNoExt == "ui-k2-hud-boost-on")
+                return new Vector4(64, 70, 64, 60);
+            if (fileNameNoExt == "ui-k2-hud-dock" || fileNameNoExt == "ui-k2-hud-dock-mask")
+                return new Vector4(80, 90, 80, 74);
+            if (fileNameNoExt == "ui-k2-btn-blast-red" || fileNameNoExt == "ui-k2-btn-blast-grey")
+                return new Vector4(76, 82, 76, 68);
+            if (fileNameNoExt == "ui-k2-hud-badge-red" || fileNameNoExt.StartsWith("ic-hud-keep-") || fileNameNoExt == "ui-ic-white-crack-light")
+                return Vector4.zero;
+
+            // U-281 K2 Shop & Sales Kit (2x HD, PPU 200; matches DG-2/K2/mk2.py)
+            if (fileNameNoExt == "ui-k2-shop-pill-red") return new Vector4(66, 74, 66, 58);
+            if (fileNameNoExt == "ui-k2-shop-bar-orange" || fileNameNoExt == "ui-k2-shop-bar-blue") return new Vector4(50, 50, 50, 16);
+            if (fileNameNoExt == "ui-k2-shop-one-pink" || fileNameNoExt == "ui-k2-shop-one-blue" || fileNameNoExt == "ui-k2-shop-one-orange")
+                return new Vector4(78, 86, 78, 76);
+            if (fileNameNoExt == "ui-k2-btn-grey") return new Vector4(76, 82, 76, 68);
+            if (fileNameNoExt == "ui-k2-shop-bg" || fileNameNoExt == "ui-k2-shop-hero-bg") return Vector4.zero;
+
             // U-287 K2 Shading & Celebration Kit (2x HD, PPU 200; matches DG-2/K2/mk2.py)
             if (fileNameNoExt == "ui-k2-offer-frame") return new Vector4(78, 92, 78, 76);
             if (fileNameNoExt == "ui-k2-offer-tile") return new Vector4(42, 42, 42, 42);
             if (fileNameNoExt == "ui-k2-chest-frame") return new Vector4(78, 86, 78, 76);
             if (fileNameNoExt == "ui-k2-gift-day7") return new Vector4(78, 86, 78, 76);
-            if (fileNameNoExt == "ui-k2-bar-track" || fileNameNoExt == "ui-k2-bar-green")
+            if (fileNameNoExt == "ui-k2-bar-track" || fileNameNoExt == "ui-k2-bar-green"
+                || fileNameNoExt == "ui-k2-piggy-track" || fileNameNoExt == "ui-k2-piggy-fill")
             {
                 float cap = Mathf.Min(Mathf.Round(h * 0.5f), Mathf.Floor(w * 0.45f));
                 return new Vector4(cap, 0, cap, 0);
@@ -123,7 +149,8 @@ namespace CityBlast.EditorTools
             if (fileNameNoExt == "ui-k2-gift-tile-done" || fileNameNoExt == "ui-k2-gift-tile-now" || fileNameNoExt == "ui-k2-gift-tile-next")
                 return new Vector4(74, 80, 74, 68);
             if (fileNameNoExt == "ui-k2-gift-bg" || fileNameNoExt == "ui-k2-gift-glow" || fileNameNoExt == "ui-k2-check-circle"
-                || fileNameNoExt == "ui-k2-win-glow" || fileNameNoExt == "ui-k2-fw-gold" || fileNameNoExt == "ui-k2-fw-ice")
+                || fileNameNoExt == "ui-k2-win-glow" || fileNameNoExt == "ui-k2-fw-gold" || fileNameNoExt == "ui-k2-fw-ice"
+                || fileNameNoExt == "ui-k2-title-cleared" || fileNameNoExt == "ui-k2-star-gold")
                 return Vector4.zero;
 
             // U-279 K1 Card Kit (2x HD, PPU 200)
