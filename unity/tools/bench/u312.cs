@@ -55,7 +55,7 @@ System.Action<int, int> setSize = (w, h) => {
   Func<CityBlast.OfferPick, string> pk = p => p.kind == CityBlast.OfferKind.None ? "none" : p.kind + (p.id != null ? ":" + p.id : "");
   Func<CityBlast.OfferState, bool[], bool[], string> seq = (s0, gifts, losses) => {
     var s = s0; var r = new List<string>();
-    for (int i = 0; i < gifts.Length; i++) { var c = ctx(10, gifts[i], losses[i], 7); r.Add(pk(CityBlast.OfferTiming.OnHome(ref s, c))); }
+    for (int i = 0; i < gifts.Length; i++) { var c = ctx(10, gifts[i], losses[i], 7); r.Add(pk(CityBlast.OfferTiming.OnHome(ref s, ref c))); }
     return string.Join(", ", r.ToArray()); };
   var sNew = new CityBlast.OfferState(); sNew.giftDay = D0 - 1;
   string g1 = seq(sNew, new[] { true, true, false }, new[] { false, false, false });
@@ -70,12 +70,12 @@ System.Action<int, int> setSize = (w, h) => {
   string g4 = seq(sLoss, new[] { true, true, true }, new[] { true, true, false });
   check("logic loss: gift, none, then (a win) Starter", g4 == "DailyGift, none, Timed:starter", g4);
   var sEarly = new CityBlast.OfferState(); var ce = ctx(4, true, false, 7);
-  check("logic 4 beaten: nothing (gift opens by itself from L6)", pk(CityBlast.OfferTiming.OnHome(ref sEarly, ce)) == "none", "");
+  check("logic 4 beaten: nothing (gift opens by itself from L6)", pk(CityBlast.OfferTiming.OnHome(ref sEarly, ref ce)) == "none", "");
   var sBack = new CityBlast.OfferState(); sBack.giftDay = D0 - 1; sBack.noSellSess = 7;
   string g5 = seq(sBack, new[] { true, true }, new[] { false, false });
   check("logic N7 session (return gift): gift, then none", g5 == "DailyGift, none", g5);
   var sBuy = new CityBlast.OfferState(); sBuy.giftDay = D0 - 1; var cb0 = ctx(10, true, false, 7); cb0.buying = true;
-  string g6 = pk(CityBlast.OfferTiming.OnHome(ref sBuy, cb0)); string g6b = pk(CityBlast.OfferTiming.OnHome(ref sBuy, cb0));
+  string g6 = pk(CityBlast.OfferTiming.OnHome(ref sBuy, ref cb0)); string g6b = pk(CityBlast.OfferTiming.OnHome(ref sBuy, ref cb0));
   check("logic purchase waiting: gift (free), then none", g6 + ", " + g6b == "DailyGift, none", g6 + ", " + g6b);
 }
 const int IDX = 13;   // position 14 (the warning jobs)
@@ -83,7 +83,7 @@ string jf = "/tmp/cbm/u312-jobs.txt";
 var jobs = System.IO.File.Exists(jf) ? new List<string>(System.IO.File.ReadAllText(jf).Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries))
   : new List<string> { "size:1080x1920", "warn:coins", "warn:short", "warn:noads", "warn:back", "pause:x", "home:newday", "home:sameday", "home:bought", "home:loss",
       "size:1320x2868", "warn:coins", "warn:short", "pause:x", "home:newday" };
-int k = 0, stage = 0, sub = 0, coins0 = 0; double t0 = 0, tJob = 0; string line = "";
+int k = 0, stage = 0, sub = 0, coins0 = 0, viewW = 0, viewH = 0; double t0 = 0, tJob = 0; string line = "";
 var want = new List<string>(); var arrivals = new List<bool>();   // home: the cards wanted, afterLoss of each arrival
 System.Func<double> now = () => EditorApplication.timeSinceStartup;
 System.Func<CityBlast.Game> game = () => fGame.GetValue(CityBlast.App.I) as CityBlast.Game;
@@ -93,7 +93,10 @@ System.Func<Transform, string> texts = t => { if (t == null) return "-"; var s =
 System.Func<string> streakS = () => { var s = CityBlast.Save.D.shop.streak; return "count " + s.count + " step " + s.step + " tried " + s.tried + " failed " + s.failed; };
 System.Func<Transform> loseT = () => { var g = game(); var lc = g != null ? fLose.GetValue(g) as CityBlast.Overlays.LoseCard : null; return lc != null && lc.r != null ? (Transform)lc.r : null; };
 System.Func<Transform> pauseT = () => CityBlast.UI.root != null ? CityBlast.UI.root.Find("pause") : null;
-System.Func<string, string> shotName = (what) => "/tmp/cbm/u312-" + jobs[k].Replace(':', '_') + "-" + Screen.width + "x" + Screen.height + "-" + what + ".png";
+// the size the last size: job set (Screen.width in an editor callback is the editor window's, build 01/01 19:2x: every shot was
+// named 2412x1318 and the 1320 jobs wrote over the 1080 shots)
+System.Func<string> view = () => viewW > 0 ? viewW + "x" + viewH : "view?";
+System.Func<string, string> shotName = (what) => "/tmp/cbm/u312-" + jobs[k].Replace(':', '_') + "-" + view() + "-" + what + ".png";
 System.Func<string> cardUp = () => {
   var d = fDaily.GetValue(CityBlast.Screens.I) as RectTransform; var o = fOffer.GetValue(CityBlast.Screens.I) as RectTransform;
   bool dv = d != null && d.gameObject.activeInHierarchy, ov = o != null && o.gameObject.activeInHierarchy;
@@ -117,15 +120,15 @@ cb = () => {
   if (now() - tJob > 90 && stage > 0) { check(nm + ": no timeout", false, "TIMEOUT stage " + stage + " sub " + sub); if (game() != null) CityBlast.App.I.GoHome(0, true, true); next(); return; }
   // ---- size
   if (kind == "size") {
-    if (stage == 0) { var wh = arg.Split('x'); setSize(int.Parse(wh[0]), int.Parse(wh[1])); t0 = tJob = now(); stage = 1; return; }
+    if (stage == 0) { var wh = arg.Split('x'); viewW = int.Parse(wh[0]); viewH = int.Parse(wh[1]); setSize(viewW, viewH); t0 = tJob = now(); stage = 1; return; }
     if (now() - t0 < 1.2) return;
-    W("== " + nm + " screen " + Screen.width + "x" + Screen.height); next(); return; }
+    W("== " + nm + " view " + view() + " (camera " + (Camera.main != null ? Camera.main.pixelWidth + "x" + Camera.main.pixelHeight : "-") + ")"); next(); return; }
   // ---- 0: a fresh start
   if (stage == 0) {
     if ((bool)fBusy.GetValue(CityBlast.App.I)) return;
     var d = CityBlast.Save.D;
     CityBlast.Store.asRelease = kind == "warn" && arg == "noads";
-    line = "== " + nm + " screen " + Screen.width + "x" + Screen.height;
+    line = "== " + nm + " view " + view();
     if (kind == "home") {
       if (game() != null) { CityBlast.App.I.GoHome(0, true, true); return; }
       clearCards(); CityBlast.Screens.I.areaPending = 0;
