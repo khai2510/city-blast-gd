@@ -1773,3 +1773,4 @@
 2027-01-01 15:50 | claude | dffc2f6c | pass | test PASS U-317+U-316+U-320 (unity/.loop/reports/test-20270101-1541.md); iap OK 372, u261 OK 32, Console 0/0; MCP cuối lượt ok (chỉ CityBlastU)
 2027-01-01 15:50 | claude | cg-good-20270101-154143-61157-7057 | pass | chấm PASS (unity/.loop/reports/test-20270101-1541.md)
 2027-01-01 16:48 | claude | U-318+U-307+U-314 | done | MERGED=79 compile 0/0; U-318 bảng thứ tự 27↔28 34↔35 37↔38 + L8/L14/L18 Thường + L8 28→38 TNT mù 29/30 (2584c26c) + wallet.cs 69/69 (bc8e792b), u318 OK 55; U-307 (a)(b)(c) u307a/b/c OK 64/6/10, (d) còn ready; U-314 chép resaudit.cs + tnt.png texel trong suốt trắng (2f76f78f); U-310 theo tay 0/10 ở nổ 2 nên giữ TẮT, chờ Lead; đuôi 9: L19 23/30, L39 19/30 báo Lead; YIELD cho gemini; MCP cuối lượt ok (chỉ CityBlastU, Edit mode, không Error Pause, Console 0 lỗi)
+2027-01-01 16:49 | claude |  | done | loop: DAILY build U-318 U-307 U-314 (U-310 tắt), MCP ok
