@@ -4085,13 +4085,13 @@ namespace CityBlast
                     {
                         teachIdx = i;
                         teachX = xOff;
-                        // U-299(4): Keep row identical to no-hand card; fingertip touches upper rim cleanly below "Select Boosters"
-                        teachTopY = slotCenterY + boxSz * (cnt <= 2 ? 0.26f : 0.34f);
+                        // U-299(4): Keep row identical to no-hand card; clamp fingertip so 1.4x hand + outline stays >= 5.5*k below "Select Boosters" (+76*k)
+                        teachTopY = slotCenterY + boxSz * 0.22f;
                     }
                 }
 
-                // U-284(A) + U-299(4): ~1.4x larger teach hand (59*k vs 42*k) with bold dark-blue outline, ON TOP of all tiles,
-                // pointing down at upper rim while keeping booster row identical to no-hand card & clear of "Select Boosters"
+                // U-284(A) + U-299(4): ~1.4x larger teach hand (58*k vs 42*k) with bold dark-blue outline, ON TOP of all tiles,
+                // pointing cleanly down onto upper tile while wrist stays <= +70.5*k (0 px overlap with "Select Boosters", neighbors, or badges)
                 if (teachIdx >= 0)
                 {
                     bool isRightEdge = cnt >= 2 && teachIdx == cnt - 1;
@@ -4101,15 +4101,17 @@ namespace CityBlast
                     handOl.outlineColor = C.Hex("#0A2358");
                     handOl.thickness = 2.6f * k;
                     handOl.shadowDrop = 1.6f * k;
-                    float handSz = 59f * k;
-                    UI.Place(hand.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(teachX, teachTopY), new Vector2(handSz, handSz), new Vector2(0.18f, 0.93f));
+                    float handSz = 58f * k;
+                    float tipX = teachX + (isRightEdge ? 20f : -20f) * k;
+                    float tipY = Mathf.Min(teachTopY, 70.5f * k - 0.90f * handSz - 2.6f * k);
+                    UI.Place(hand.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(tipX, tipY), new Vector2(handSz, handSz), new Vector2(0.18f, 0.93f));
                     hand.rectTransform.localScale = new Vector3(isRightEdge ? -1f : 1f, 1f, 1f);
-                    hand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isRightEdge ? -130f : 130f);
+                    hand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isRightEdge ? -98f : 98f);
                     hand.transform.SetAsLastSibling();
                     if (!Save.D.rm)
                     {
                         var bob = hand.gameObject.AddComponent<PreHandBob>();
-                        bob.ampY = 4f * k;
+                        bob.ampY = -3.5f * k; // bobs downward into tile so wrist never rises above +70.5*k
                     }
                 }
             };
