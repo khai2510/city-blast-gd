@@ -3540,8 +3540,8 @@ namespace CityBlast
                 }
                 else if (isGlassKeep && m.def.hide && k == "g7uPtCore")
                 {
-                    // L45 Glass Keep (U-237 + U-298(1) + U-304): brightened (+15%) silver-sage glass tower G (#88B8B5 WindowGlass) + platinum mullions + matched silver-sage fracture base (#6A8283, 0 neon mint, 0 brown/beige chunks)
-                    m.mr.sharedMaterial = GetSkinMat(null, Hex32(0x6A, 0x82, 0x83), 0f, 0.78f, 0.12f);
+                    // L45 Glass Keep (U-237 + U-298(1) + U-304 + U-317): brightened (+15%) silver-sage glass tower G (#88B8B5 WindowGlass) + platinum mullions + matched cool blue-slate fracture core (#6E8494, 0 neon mint, 0 olive/brown chunks)
+                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0x6E, 0x84, 0x94), 0.72f, 0.78f, 0.14f);
                     if (m.go != null)
                         RetintGlassKeepCore(m);
                 }
@@ -9071,12 +9071,15 @@ namespace CityBlast
             };
         }
 
+        static readonly List<CutSeg> s_cutSegs = new List<CutSeg>(32);
+
         // Sutherland-Hodgman clip of triangle list against half-space dot(p, planeN) >= planeD, with optional solid convex cross-section cap.
         static void ClipTrianglesByPlane(
             List<SliceTri> src, List<SliceTri> dst, Vector3 planeN, float planeD, bool addCap, Color32 capCol)
         {
             dst.Clear();
-            List<CutSeg> segs = addCap ? new List<CutSeg>(16) : null;
+            List<CutSeg> segs = null;
+            if (addCap) { s_cutSegs.Clear(); segs = s_cutSegs; }
             const float eps = -1e-4f;
 
             for (int i = 0; i < src.Count; i++)
@@ -9518,7 +9521,7 @@ namespace CityBlast
                         if (rec.member != null && rec.member.go == null && !rec.member.rubble)
                         {
                             rec.ghostSpawned = true;
-                            if (blockShellSnaps.TryGetValue(rec.data, out var snap) && snap != null && !snap.isKeepOrBarrel)
+                            if (dissolveGhosts.Count < 36 && blockShellSnaps.TryGetValue(rec.data, out var snap) && snap != null && !snap.isKeepOrBarrel)
                             {
                                 var whole = BuildSlicedCellMeshes(snap, 1, 1, 1);
                                 if (whole != null && whole.Length > 0 && whole[0].valid)
@@ -9543,7 +9546,7 @@ namespace CityBlast
 
         void SpawnDissolveGhost(Mesh mesh, Material[] mats, Vector3 pos, Quaternion rot, Vector3 vel, Vector3 angVel, bool ballistic, float duration, Vector3 halfExt, float groundY)
         {
-            if (mesh == null || mats == null || mats.Length == 0 || dissolveGhosts.Count >= 48) return;
+            if (mesh == null || mats == null || mats.Length == 0 || dissolveGhosts.Count >= 36) return;
             var go = new GameObject("frag_dissolve");
             go.transform.SetPositionAndRotation(pos, rot);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -9688,11 +9691,14 @@ namespace CityBlast
             Vector3 ch = new Vector3(H.x / nx, H.y / ny, H.z / nz);
             float fullCellVol = Mathf.Max(1e-4f, 8f * ch.x * ch.y * ch.z);
 
-            // Pre-extract all enabled kd pieces once in parent-block space
+            // Pre-extract all enabled kd pieces once in parent-block space + compute per-piece bounds for outer-envelope clipping
             var pieceTrisList = new List<List<SliceTri>>(snap.pieces.Count);
             var pieceMats = new List<Material>(snap.pieces.Count);
             var pieceCapCols = new List<Color32>(snap.pieces.Count);
             var pieceIsGlass = new List<bool>(snap.pieces.Count);
+            var pieceSkinnyPole = new List<bool>(snap.pieces.Count);
+            var pieceMins = new List<Vector3>(snap.pieces.Count);
+            var pieceMaxs = new List<Vector3>(snap.pieces.Count);
 
             for (int p = 0; p < snap.pieces.Count; p++)
             {
@@ -9703,16 +9709,33 @@ namespace CityBlast
                 var list = new List<SliceTri>(sp.mesh.triangles.Length / 3 + 4);
                 ExtractTriangles(sp.mesh, sp.localToBlock, sp.lossyScale, sp.isCurved, sp.hasBakedUv, sp.isVertColor, sp.color, list);
                 if (list.Count == 0) continue;
+                Vector3 pMin = new Vector3(1e9f, 1e9f, 1e9f), pMax = new Vector3(-1e9f, -1e9f, -1e9f);
+                for (int t = 0; t < list.Count; t++)
+                {
+                    var tr = list[t];
+                    pMin = Vector3.Min(pMin, Vector3.Min(tr.a.p, Vector3.Min(tr.b.p, tr.c.p)));
+                    pMax = Vector3.Max(pMax, Vector3.Max(tr.a.p, Vector3.Max(tr.b.p, tr.c.p)));
+                }
+                Vector3 pSz = pMax - pMin;
+                bool isSkinnyPole = Mathf.Min(pSz.x, pSz.z) < 1.15f && pSz.y > H.y * 2.4f;
                 pieceTrisList.Add(list);
                 pieceMats.Add(sp.isGlass ? sp.mat : GetVertColorFragMat(sp.mat));
                 pieceCapCols.Add(ScaleRgb32(sp.color, 0.935f, 128));
                 pieceIsGlass.Add(sp.isGlass);
+                pieceSkinnyPole.Add(isSkinnyPole);
+                pieceMins.Add(pMin);
+                pieceMaxs.Add(pMax);
             }
+
+            float outerPadX = Mathf.Clamp(H.x * 0.55f, 0.45f, 1.85f);
+            float outerPadZ = Mathf.Clamp(H.z * 0.55f, 0.45f, 1.85f);
+            float outerPadYMin = Mathf.Clamp(H.y * 0.35f, 0.30f, 1.00f);
+            float outerPadYMaxRoof = Mathf.Min(5.0f, Mathf.Max(1.60f, H.y * 1.50f));
 
             var bufA = new List<SliceTri>(64);
             var bufB = new List<SliceTri>(64);
             var buckets = new Dictionary<Material, List<SliceTri>>(4);
-            var planes = new List<KeyValuePair<Vector3, float>>(6);
+            var planes = new List<KeyValuePair<Vector3, float>>(8);
 
             Material coreVcMat = snap.coreMat != null ? GetVertColorFragMat(snap.coreMat) : null;
             bool coreBrick = snap.coreMat != null && snap.coreMat.mainTexture != null && snap.coreMat.mainTexture.name == "tx-brick";
@@ -9759,12 +9782,22 @@ namespace CityBlast
                     EmitCellCoreBox(bl, bMin, bMax, H, cutNX, cutPX, cutNY, cutPY, cutNZ, cutPZ, coreExtCol, coreCapCol, coreBrick);
                 }
 
-                // (2) Slice every kd shell piece against ONLY internal split planes (preserves protruding curves/arches/staves/windows)
+                // (2) Slice every kd shell piece against internal split planes + generous outer envelope
+                // (preserves curved walls/arches/windows/roof domes while cleanly clipping oversized multi-storey poles/beams/canopies like L05 29m chutes & L51 27m awnings)
                 Vector3 kdMin = new Vector3(1e9f, 1e9f, 1e9f), kdMax = new Vector3(-1e9f, -1e9f, -1e9f);
                 int kdTriTotal = 0;
 
                 for (int p = 0; p < pieceTrisList.Count; p++)
                 {
+                    Vector3 pmMin = pieceMins[p], pmMax = pieceMaxs[p];
+                    // Fast AABB reject: skip pieces completely outside this cell's internal split planes
+                    if (cutNX && pmMax.x < cellO.x - ch.x) continue;
+                    if (cutPX && pmMin.x > cellO.x + ch.x) continue;
+                    if (cutNY && pmMax.y < cellO.y - ch.y) continue;
+                    if (cutPY && pmMin.y > cellO.y + ch.y) continue;
+                    if (cutNZ && pmMax.z < cellO.z - ch.z) continue;
+                    if (cutPZ && pmMin.z > cellO.z + ch.z) continue;
+
                     bufA.Clear();
                     bufA.AddRange(pieceTrisList[p]);
                     bool isGlass = pieceIsGlass[p];
@@ -9774,6 +9807,15 @@ namespace CityBlast
                         ClipTrianglesByPlane(bufA, bufB, planes[pl].Key, planes[pl].Value, !isGlass, capC);
                         var sw = bufA; bufA = bufB; bufB = sw;
                     }
+                    // Only clip outer faces when piece AABB actually exceeds the outer envelope (skips 95% of normal pieces at 0 cost)
+                    float limX = H.x + outerPadX, limZ = H.z + outerPadZ, limYMin = H.y + outerPadYMin;
+                    float limYMax = pieceSkinnyPole[p] ? (H.y + 0.35f) : (H.y + outerPadYMaxRoof);
+                    if (!cutNX && pmMin.x < -limX && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.right, -limX, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
+                    if (!cutPX && pmMax.x >  limX && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.left,  -limX, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
+                    if (!cutNZ && pmMin.z < -limZ && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.forward, -limZ, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
+                    if (!cutPZ && pmMax.z >  limZ && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.back,    -limZ, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
+                    if (!cutNY && pmMin.y < -limYMin && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.up, -limYMin, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
+                    if (!cutPY && pmMax.y >  limYMax && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.down, -limYMax, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
                     if (bufA.Count == 0) continue;
 
                     var pm = pieceMats[p];
