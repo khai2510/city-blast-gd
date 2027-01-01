@@ -38,6 +38,20 @@ namespace CityBlast
         string liveOfferId, shopShownOfferId, offerModalId;
         long liveOfferSecs, shopOfferSecs, offerModalSecs;
         float liveOfferRefT, shopOfferRefT, offerModalRefT, homeBuiltW, homeBuiltH;
+        // U-338: Cached Map & Shop shells + staggered warmup + live dual-page horizontal tab swipe
+        float mapBuiltW, mapBuiltH, shopBuiltW, shopBuiltH;
+        string mapBuiltKey, shopDynKey, shopCoinKey;
+        RectTransform mapCol, mapNodesLayer, mapTabBarRt;
+        UnityEngine.UI.Text mapAreaChipTxt;
+        GameObject mapPrevChGo, mapNextChGo, mapPlayBtnGo;
+        UISwipeGesture mapSwipeComp;
+        Action mapLayoutBottom;
+        ScrollRect shopScrollRef;
+        RectTransform shopContentRt, shopListHostRt, shopTabBarRt;
+        readonly List<GameObject> shopDynItems = new List<GameObject>();
+        readonly List<GameObject> shopCoinItems = new List<GameObject>();
+        Coroutine tabWarmCo, tabSlideCo;
+        int swipeFromTab = -1, swipeNeighborTab = -1;
         Action homeRefresher;
         readonly List<Action> refreshers = new List<Action>();
 
@@ -1017,10 +1031,25 @@ namespace CityBlast
             lastActiveTab = 1;
             HideAll();
             AudioMan.I.Music("menu");
+            EnsureHomeBuilt();
+            home.gameObject.SetActive(true);
+            home.SetAsLastSibling();
+            Refresh();
+            if (prevTab >= 0 && prevTab != 1)
+            {
+                var actIc = homeTabBarRt != null ? homeTabBarRt.Find("inner/tab1/ic") as RectTransform : null;
+                Motion.TabEnter(homeCol, actIc, 1 > prevTab ? 1f : -1f);
+            }
+            ScheduleTabWarmup();
+        }
+
+        void EnsureHomeBuilt()
+        {
             if (home != null && (Mathf.Abs(UI.Size.x - homeBuiltW) > 1f || Mathf.Abs(UI.Size.y - homeBuiltH) > 1f))
             {
                 home.name = "_oldHome";
                 home.gameObject.SetActive(false);
+                home.SetParent(null, false);
                 Destroy(home.gameObject);
                 home = null;
                 homeCol = null;
@@ -1029,17 +1058,314 @@ namespace CityBlast
                 homeRefresher = null;
             }
             if (home == null) BuildHome();
-            home.gameObject.SetActive(true);
-            Refresh();
-            if (prevTab >= 0 && prevTab != 1)
+        }
+
+        static void ClearChildrenImmediateSafe(Transform host)
+        {
+            if (host == null) return;
+            for (int i = host.childCount - 1; i >= 0; i--)
             {
-                var actIc = homeTabBarRt != null ? homeTabBarRt.Find("inner/tab1/ic") as RectTransform : null;
-                Motion.TabEnter(homeCol, actIc, 1 > prevTab ? 1f : -1f);
+                var ch = host.GetChild(i);
+                ch.gameObject.SetActive(false);
+                ch.SetParent(null, false);
+                Destroy(ch.gameObject);
+            }
+        }
+
+        static void DestroyAndDetachList(List<GameObject> items)
+        {
+            if (items == null) return;
+            for (int i = items.Count - 1; i >= 0; i--)
+            {
+                var go = items[i];
+                if (go == null) continue;
+                go.SetActive(false);
+                go.transform.SetParent(null, false);
+                Destroy(go);
+            }
+            items.Clear();
+        }
+
+        void StopTabTransitions()
+        {
+            if (tabWarmCo != null) { StopCoroutine(tabWarmCo); tabWarmCo = null; }
+            if (tabSlideCo != null) { UI.Stop(tabSlideCo); tabSlideCo = null; }
+            swipeFromTab = -1;
+            swipeNeighborTab = -1;
+            if (home != null) home.anchoredPosition = Vector2.zero;
+            if (map != null) map.anchoredPosition = Vector2.zero;
+            if (shop != null) shop.anchoredPosition = Vector2.zero;
+        }
+
+        void ScheduleTabWarmup()
+        {
+            if (tabWarmCo != null) { StopCoroutine(tabWarmCo); tabWarmCo = null; }
+            if (!gameObject.activeInHierarchy) return;
+            tabWarmCo = StartCoroutine(WarmupTabsRoutine());
+        }
+
+        IEnumerator WarmupTabsRoutine()
+        {
+            // Yield 2 frames so Home finishes its first render with 0 added latency
+            yield return null;
+            yield return null;
+            if (!HomeVisible) { tabWarmCo = null; yield break; }
+
+            // Slice 1: Map static shell
+            if (map == null || Mathf.Abs(UI.Size.x - mapBuiltW) > 1f || Mathf.Abs(UI.Size.y - mapBuiltH) > 1f)
+            {
+                EnsureMapShell();
+                yield return null;
+                if (!HomeVisible) { tabWarmCo = null; yield break; }
+            }
+
+            // Slice 2: Map level nodes & CTA
+            if (map != null && mapBuiltKey != ComputeMapKey())
+            {
+                RebuildMapDynamic(out _, out _, out _);
+                yield return null;
+                if (!HomeVisible) { tabWarmCo = null; yield break; }
+            }
+
+            // Slice 3: Shop static shell + hero
+            if (shop == null || Mathf.Abs(UI.Size.x - shopBuiltW) > 1f || Mathf.Abs(UI.Size.y - shopBuiltH) > 1f)
+            {
+                EnsureShopShell();
+                yield return null;
+                if (!HomeVisible) { tabWarmCo = null; yield break; }
+            }
+
+            // Slice 4: Shop dynamic offers / bundles / boosters (read-only Live check, no Save.Write)
+            if (shop != null)
+            {
+                var liveOffer = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
+                if (shopDynKey != ComputeShopDynKey(liveOffer))
+                {
+                    RebuildShopDynamic(liveOffer, trackOfferShow: false);
+                    yield return null;
+                    if (!HomeVisible) { tabWarmCo = null; yield break; }
+                }
+            }
+
+            // Slice 5: Shop coin packs + footer
+            if (shop != null && shopCoinKey != ComputeShopCoinKey())
+            {
+                RebuildShopCoinsAndFooter();
+            }
+            tabWarmCo = null;
+        }
+
+        RectTransform TabRootOf(int tab)
+        {
+            if (tab == 0) return shop;
+            if (tab == 1) return home;
+            if (tab == 2) return map;
+            return null;
+        }
+
+        RectTransform TabBarOf(int tab)
+        {
+            if (tab == 0) return shopTabBarRt;
+            if (tab == 1) return homeTabBarRt;
+            if (tab == 2) return mapTabBarRt;
+            return null;
+        }
+
+        RectTransform PrepareTabForSwipe(int tab)
+        {
+            if (tab == 1)
+            {
+                EnsureHomeBuilt();
+                if (home != null)
+                {
+                    home.gameObject.SetActive(true);
+                    Refresh();
+                }
+                return home;
+            }
+            if (tab == 2)
+            {
+                mapChapterOffset = 0;
+                EnsureMapShell();
+                RebuildMapDynamic(out _, out _, out _);
+                if (map != null)
+                {
+                    map.gameObject.SetActive(true);
+                    if (mapCoins != null) mapCoins.text = Save.D.coins.ToString("N0");
+                }
+                return map;
+            }
+            if (tab == 0)
+            {
+                var shopOffer = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
+                EnsureShopShell();
+                RebuildShopDynamic(shopOffer, trackOfferShow: false);
+                RebuildShopCoinsAndFooter();
+                if (shop != null)
+                {
+                    shop.gameObject.SetActive(true);
+                    if (shopCoins != null) shopCoins.text = Save.D.coins.ToString("N0");
+                }
+                return shop;
+            }
+            return null;
+        }
+
+        // U-338(b): Interactive side-by-side tab drag — neighbor page is immediately visible next to the finger (zero blank gap, zero mixed backgrounds)
+        void OnTabHorizDrag(int fromTab, float dxPt)
+        {
+            if (tabSlideCo != null) { UI.Stop(tabSlideCo); tabSlideCo = null; }
+            if (tabWarmCo != null) { StopCoroutine(tabWarmCo); tabWarmCo = null; }
+            var fromRt = TabRootOf(fromTab);
+            if (fromRt == null) return;
+            float pageW = Mathf.Max(320f, UI.Size.x);
+            int wantNeighbor = dxPt > 0.5f ? fromTab - 1 : (dxPt < -0.5f ? fromTab + 1 : -1);
+            swipeFromTab = fromTab;
+
+            if (wantNeighbor < 0 || wantNeighbor > 2)
+            {
+                if (swipeNeighborTab >= 0 && swipeNeighborTab != fromTab)
+                {
+                    var oldN = TabRootOf(swipeNeighborTab);
+                    if (oldN != null) { oldN.anchoredPosition = Vector2.zero; oldN.gameObject.SetActive(false); }
+                    swipeNeighborTab = -1;
+                }
+                fromRt.anchoredPosition = new Vector2(UISwipeGesture.RubberBand(dxPt, 140f), 0f);
+                return;
+            }
+
+            if (swipeNeighborTab != wantNeighbor)
+            {
+                if (swipeNeighborTab >= 0 && swipeNeighborTab != fromTab)
+                {
+                    var oldN = TabRootOf(swipeNeighborTab);
+                    if (oldN != null) { oldN.anchoredPosition = Vector2.zero; oldN.gameObject.SetActive(false); }
+                }
+                PrepareTabForSwipe(wantNeighbor);
+                swipeNeighborTab = wantNeighbor;
+            }
+
+            var nbRt = TabRootOf(wantNeighbor);
+            float clamped = Mathf.Clamp(dxPt, -pageW, pageW);
+            fromRt.anchoredPosition = new Vector2(clamped, 0f);
+            if (nbRt != null)
+            {
+                if (!nbRt.gameObject.activeSelf) nbRt.gameObject.SetActive(true);
+                float nbOff = wantNeighbor > fromTab ? pageW : -pageW;
+                nbRt.anchoredPosition = new Vector2(clamped + nbOff, 0f);
+            }
+        }
+
+        void OnTabHorizEnd(int fromTab, float dxPt, float velXPt)
+        {
+            if (tabSlideCo != null) { UI.Stop(tabSlideCo); tabSlideCo = null; }
+            var fromRt = TabRootOf(fromTab);
+            if (fromRt == null) { swipeFromTab = -1; swipeNeighborTab = -1; return; }
+            float pageW = Mathf.Max(320f, UI.Size.x);
+            float thresh = Mathf.Max(68f, pageW * 0.22f);
+            bool rm = Save.D != null && Save.D.rm;
+
+            int targetTab = -1;
+            if (fromTab < 2 && (dxPt < -thresh || (velXPt < -420f && dxPt < -22f))) targetTab = fromTab + 1;
+            else if (fromTab > 0 && (dxPt > thresh || (velXPt > 420f && dxPt > 22f))) targetTab = fromTab - 1;
+
+            if (targetTab >= 0)
+            {
+                // Hide any opposite neighbor if direction reversed right before release
+                if (swipeNeighborTab >= 0 && swipeNeighborTab != targetTab && swipeNeighborTab != fromTab)
+                {
+                    var wrongN = TabRootOf(swipeNeighborTab);
+                    if (wrongN != null) { wrongN.anchoredPosition = Vector2.zero; wrongN.gameObject.SetActive(false); }
+                }
+                var toRt = PrepareTabForSwipe(targetTab);
+                if (toRt == null) { fromRt.anchoredPosition = Vector2.zero; swipeFromTab = -1; swipeNeighborTab = -1; return; }
+
+                if (Services.Haptics != null) Services.Haptics.Play("ui_tap");
+                lastActiveTab = targetTab;
+
+                if (targetTab == 0)
+                {
+                    var shopOffer = OfferTiming.Open(ref Save.D.shop.offer, OfferNow(false));
+                    Save.Write();
+                    RebuildShopDynamic(shopOffer, trackOfferShow: true);
+                    int unlockedBoosterCount = 0;
+                    foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) unlockedBoosterCount++;
+                    if (Services.Analytics != null) Services.Analytics.Event("shop_view", new Dictionary<string, object> { { "level", Save.D.level + 1 }, { "coins", Save.D.coins }, { "boosters_open", unlockedBoosterCount } });
+                }
+                else if (targetTab == 1)
+                {
+                    AudioMan.I.Music("menu");
+                    Refresh();
+                }
+
+                float sideSign = targetTab > fromTab ? 1f : -1f; // target starts at +pageW (Map) or -pageW (Shop)
+                float fromStart = fromRt.anchoredPosition.x;
+                float toStart = (swipeNeighborTab == targetTab) ? toRt.anchoredPosition.x : (fromStart + sideSign * pageW);
+                float fromEnd = -sideSign * pageW;
+                swipeFromTab = -1;
+                swipeNeighborTab = -1;
+
+                Action finishCommit = () =>
+                {
+                    tabSlideCo = null;
+                    if (fromRt != null) { fromRt.anchoredPosition = Vector2.zero; fromRt.gameObject.SetActive(false); }
+                    if (toRt != null) { toRt.anchoredPosition = Vector2.zero; toRt.SetAsLastSibling(); }
+                    var tb = TabBarOf(targetTab);
+                    var actIc = tb != null ? tb.Find("inner/tab" + targetTab + "/ic") as RectTransform : null;
+                    if (actIc != null && !rm) UI.Bump(actIc, 1.16f, 0.22f);
+                    if (targetTab == 1) ScheduleTabWarmup();
+                };
+
+                if (rm)
+                {
+                    finishCommit();
+                    return;
+                }
+
+                tabSlideCo = UI.Run(UI.Tween(0.20f, u =>
+                {
+                    float e = Motion.OutCubic(u);
+                    if (fromRt != null) fromRt.anchoredPosition = new Vector2(Mathf.Lerp(fromStart, fromEnd, e), 0f);
+                    if (toRt != null) toRt.anchoredPosition = new Vector2(Mathf.Lerp(toStart, 0f, e), 0f);
+                    if (u >= 0.999f) finishCommit();
+                }));
+            }
+            else
+            {
+                int nbTab = swipeNeighborTab;
+                var nbRt = (nbTab >= 0 && nbTab != fromTab) ? TabRootOf(nbTab) : null;
+                float fromStart = fromRt.anchoredPosition.x;
+                float nbStart = nbRt != null ? nbRt.anchoredPosition.x : 0f;
+                float nbEnd = nbTab > fromTab ? pageW : -pageW;
+                swipeFromTab = -1;
+                swipeNeighborTab = -1;
+
+                Action finishCancel = () =>
+                {
+                    tabSlideCo = null;
+                    if (fromRt != null) fromRt.anchoredPosition = Vector2.zero;
+                    if (nbRt != null) { nbRt.anchoredPosition = Vector2.zero; nbRt.gameObject.SetActive(false); }
+                };
+
+                if (rm || Mathf.Abs(fromStart) < 0.5f)
+                {
+                    finishCancel();
+                    return;
+                }
+
+                tabSlideCo = UI.Run(UI.Tween(0.18f, u =>
+                {
+                    float e = Motion.OutCubic(u);
+                    if (fromRt != null) fromRt.anchoredPosition = new Vector2(Mathf.Lerp(fromStart, 0f, e), 0f);
+                    if (nbRt != null) nbRt.anchoredPosition = new Vector2(Mathf.Lerp(nbStart, nbEnd, e), 0f);
+                    if (u >= 0.999f) finishCancel();
+                }));
             }
         }
 
         public void HideAll()
         {
+            StopTabTransitions();
             if (waitDailyAfterToastCo != null) { StopCoroutine(waitDailyAfterToastCo); waitDailyAfterToastCo = null; }
             shopShownOfferId = null;
             if (chestModal != null) { chestModal.gameObject.SetActive(false); Destroy(chestModal.gameObject); chestModal = null; }   // never left open over the next screen
@@ -1086,8 +1412,12 @@ namespace CityBlast
             home = UI.Full("home", UI.root);
             home.SetAsFirstSibling();
 
+            // U-338(b): Clip oversized PlateCover backdrop/diorama strictly to this screen's rect so sliding pages never bleed backgrounds
+            var homeBgClip = UI.Full("bgClip", home);
+            homeBgClip.gameObject.AddComponent<RectMask2D>();
+
             // Full-bleed atmospheric backdrop (covers wide tablets cleanly; U-113 brighter sunlit sky tint)
-            var backdrop = UI.Img("backdrop", home, "Home/e1-plate-864x1536", new Color(0.88f, 0.95f, 1f, 1f));
+            var backdrop = UI.Img("backdrop", homeBgClip, "Home/e1-plate-864x1536", new Color(0.88f, 0.95f, 1f, 1f));
             backdrop.type = UnityEngine.UI.Image.Type.Simple;
             backdrop.raycastTarget = false;
             backdrop.rectTransform.anchorMin = backdrop.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
@@ -1095,7 +1425,7 @@ namespace CityBlast
             backdrop.gameObject.AddComponent<PlateCover>().alwaysCover = true;
 
             // Main sunlit 4-way diorama plate
-            var plate = UI.Node("plate", home);
+            var plate = UI.Node("plate", homeBgClip);
             plate.anchorMin = plate.anchorMax = new Vector2(0.5f, 0.5f);
             plate.pivot = new Vector2(0.5f, 0.5f);
             plate.sizeDelta = new Vector2(864, 1536);
@@ -1424,14 +1754,16 @@ namespace CityBlast
             var homeTabFit = TabBar(home, 1);
             homeTabBarRt = homeTabFit != null ? (RectTransform)homeTabFit.transform : null;
 
-            // U-321(2): Horizontal swipe on Home to switch tabs (swipe right -> Shop, swipe left -> Map; attached on `home` so drags over buttons bubble up cleanly)
+            // U-321(2) + U-338(b): Live side-by-side horizontal swipe on Home (right -> Shop, left -> Map)
             var homeSwipeHit = UI.Rect("homeSwipe", home, new Color(0f, 0f, 0f, 0f));
             homeSwipeHit.rectTransform.SetAsFirstSibling();
             var homeSwipe = home.gameObject.AddComponent<UISwipeGesture>();
             homeSwipe.mode = UISwipeGesture.Mode.HorizontalTab;
-            homeSwipe.trackRt = col;
+            homeSwipe.trackRt = home;
             homeSwipe.canSwipeRight = true;
             homeSwipe.canSwipeLeft = true;
+            homeSwipe.onHorizDrag = dx => OnTabHorizDrag(1, dx);
+            homeSwipe.onHorizEnd = (dx, vx) => OnTabHorizEnd(1, dx, vx);
             homeSwipe.onSwipeRight = () => ShowShop();
             homeSwipe.onSwipeLeft = () => { mapChapterOffset = 0; ShowMap(); };
 
@@ -2543,18 +2875,60 @@ namespace CityBlast
         // ---------------------------------------------------------------- City Map (Seamless Single-Plate Chapter Map — Zero Seams, All 7 Road Bends Populated!)
         int mapChapterOffset = 0;
 
-        public void ShowMap()
+        static readonly Vector2[] MapRoadPts =
         {
-            int prevTab = lastActiveTab;
-            lastActiveTab = 2;
-            HideAll();
-            if (map != null) Destroy(map.gameObject);
+            new Vector2(-0.18f, 0.135f), // 0: Lower-left beach road (node + label cleanly above CTA button!)
+            new Vector2( 0.21f, 0.250f), // 1: Lower-right bend near Red Barn
+            new Vector2(-0.19f, 0.380f), // 2: Mid-left bend by Windmills
+            new Vector2( 0.16f, 0.510f), // 3: Center-right Stone Bridge & Lighthouse curve
+            new Vector2(-0.22f, 0.640f), // 4: Upper-left S-curve
+            new Vector2( 0.23f, 0.770f), // 5: Upper-right coastal cliff curve
+            new Vector2(-0.04f, 0.900f), // 6: Top-center harbor avenue (cleanly below CITY MAP ribbon!)
+        };
+
+        string ComputeMapKey()
+        {
+            int totalLv = App.I != null && App.I.levels != null ? App.I.levels.Count : 0;
+            return Save.D.level + "|" + mapChapterOffset + "|" + totalLv;
+        }
+
+        void EnsureMapShell()
+        {
+            if (map != null && (Mathf.Abs(UI.Size.x - mapBuiltW) > 1f || Mathf.Abs(UI.Size.y - mapBuiltH) > 1f))
+            {
+                map.name = "_oldMap";
+                map.gameObject.SetActive(false);
+                map.SetParent(null, false);
+                Destroy(map.gameObject);
+                map = null;
+                mapCol = null;
+                mapNodesLayer = null;
+                mapTabBarRt = null;
+                mapAreaChipTxt = null;
+                mapCoins = null;
+                mapPrevChGo = null;
+                mapNextChGo = null;
+                mapPlayBtnGo = null;
+                mapSoonRt = null;
+                mapSwipeComp = null;
+                mapLayoutBottom = null;
+                mapBuiltKey = null;
+            }
+            if (map != null) return;
+
+            mapBuiltW = UI.Size.x;
+            mapBuiltH = UI.Size.y;
+            mapBuiltKey = null;
+
             map = UI.Full("map", UI.root);
+            map.gameObject.SetActive(false);
 
             var bg = UI.Rect("bg", map, C.Hex("#56BFE6")); UI.Stretch(bg.rectTransform);
 
-            // Full-bleed seamless illustrated coastal world map (ZERO vertical tile seams!)
-            var plate = UI.Node("mapPlate", map);
+            // Full-bleed seamless illustrated coastal world map (ZERO vertical tile seams; clipped strictly to page bounds during U-338 tab slide!)
+            var mapBgClip = UI.Full("bgClip", map);
+            mapBgClip.gameObject.AddComponent<RectMask2D>();
+            var plate = UI.Node("mapPlate", mapBgClip);
             plate.anchorMin = plate.anchorMax = new Vector2(0.5f, 0.5f);
             plate.pivot = new Vector2(0.5f, 0.5f);
             plate.sizeDelta = new Vector2(864, 1536);
@@ -2565,44 +2939,119 @@ namespace CityBlast
             mapBg.raycastTarget = false;
             UI.Stretch(mapBg.rectTransform);
 
-            var col = UI.SafeColumn("col", map, UI.MaxContentWidth);
+            mapCol = UI.SafeColumn("col", map, UI.MaxContentWidth);
+            mapNodesLayer = UI.Node("nodes", mapCol);
+            UI.Stretch(mapNodesLayer, 0f, 218f, 0f, 104f);
+
+            // ---------------- FLOATING TOP HEADER (U-322 / F066 / F067: K1 centered "City Map" plaque + Area sub-pill + K1 gold-rimmed coin pill!) ----------------
+            float mapK = HomeK1Scale(out _);
+            var top = UI.Node("top", mapCol);
+            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
+            top.anchoredPosition = new Vector2(0, -24); top.sizeDelta = new Vector2(0, 68);
+
+            var backBg = UI.Img("back", top, "ui-k-btn-blue");
+            Overlays.ApplyK1Slice(backBg, mapK, 1.6f);
+            UI.Place(backBg.rectTransform, new Vector2(0, 0.5f), new Vector2(10f * mapK, 0f), new Vector2(48f * mapK, 48f * mapK), new Vector2(0, 0.5f));
+            var backBtn = backBg.gameObject.AddComponent<UnityEngine.UI.Button>();
+            backBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            backBtn.gameObject.AddComponent<UIPressSpring>();
+            backBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); mapChapterOffset = 0; ShowHome(); });
+            var backIc = UI.Img("ic", backBg.transform, "ui-ic-white-back");
+            backIc.type = UnityEngine.UI.Image.Type.Simple; backIc.preserveAspect = true; backIc.raycastTarget = false;
+            UI.Stretch(backIc.rectTransform, 10f * mapK, 12f * mapK, 12f * mapK, 8f * mapK);
+
+            var mapTitlePlaque = UI.Img("mapTitlePlaque", top, "ui-k-hex-plate");
+            mapTitlePlaque.raycastTarget = false;
+            Overlays.ApplyK1Slice(mapTitlePlaque, mapK, 1.25f);
+            UI.Place(mapTitlePlaque.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 3f * mapK), new Vector2(148f * mapK, 50f * mapK), new Vector2(0.5f, 0.5f));
+            int mtFs = Mathf.Max(18, Mathf.RoundToInt(23f * mapK));
+            var mapTitleTxt = UI.CardTxt("t", mapTitlePlaque.transform, "City Map", mtFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#071C4C"), 3.0f * mapK, 1.4f * mapK);
+            mapTitleTxt.raycastTarget = false;
+            mapTitleTxt.resizeTextForBestFit = true; mapTitleTxt.resizeTextMinSize = 16; mapTitleTxt.resizeTextMaxSize = mtFs;
+            UI.Stretch(mapTitleTxt.rectTransform, 12f * mapK, 12f * mapK, 12f * mapK, 6f * mapK);
+
+            var areaChip = UI.Img("mapAreaChip", top, "ui-k-hex-subpill");
+            areaChip.raycastTarget = false;
+            Overlays.ApplyK1Slice(areaChip, mapK, 1.25f);
+            UI.Place(areaChip.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -11f * mapK), new Vector2(138f * mapK, 24f * mapK), new Vector2(0.5f, 0.5f));
+            int acFs = Mathf.Max(13, Mathf.RoundToInt(13.5f * mapK));
+            mapAreaChipTxt = UI.CardTxt("t", areaChip.transform, "", acFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter, C.Hex("#071C4C"), 1.8f * mapK, 0.8f * mapK);
+            mapAreaChipTxt.raycastTarget = false;
+            mapAreaChipTxt.resizeTextForBestFit = true; mapAreaChipTxt.resizeTextMinSize = 12; mapAreaChipTxt.resizeTextMaxSize = acFs;
+            UI.Stretch(mapAreaChipTxt.rectTransform, 8f * mapK, 3f * mapK, 8f * mapK, 2f * mapK);
+
+            mapCoins = Overlays.BuildK0CoinPill(top, new Vector2(1, 0.5f), new Vector2(-10f * mapK, 0f), out _, showPlus: false, onPlus: null, k: mapK * 0.88f);
+
+            // Consistent 3-tab bottom navigation dock (MAP active!) matching Home & Shop IA 100%!
+            var mapTabFit = TabBar(map, 2);
+            mapTabBarRt = mapTabFit != null ? (RectTransform)mapTabFit.transform : null;
+
+            // U-321(2,3) + U-338(b): Live side-by-side horizontal swipe to Home + vertical chapter swipe
+            mapSwipeComp = map.gameObject.AddComponent<UISwipeGesture>();
+            mapSwipeComp.mode = UISwipeGesture.Mode.HorizontalAndVertical;
+            mapSwipeComp.trackRt = map;
+            mapSwipeComp.verticalRt = mapNodesLayer;
+            mapSwipeComp.canSwipeRight = true;
+            mapSwipeComp.canSwipeLeft = false;
+            mapSwipeComp.onHorizDrag = dx => OnTabHorizDrag(2, dx);
+            mapSwipeComp.onHorizEnd = (dx, vx) => OnTabHorizEnd(2, dx, vx);
+            mapSwipeComp.onSwipeRight = () => { mapChapterOffset = 0; ShowHome(); };
+            mapSwipeComp.onSwipeDown = () => { mapChapterOffset += 5; ShowMap(); };
+            mapSwipeComp.onSwipeUp = () => { mapChapterOffset -= 5; ShowMap(); };
+
+            float mapKs = HomeK1Scale(out _);
+            mapLayoutBottom = () =>
+            {
+                if (mapCol == null || mapPlayBtnGo == null) return;
+                bool isPast = PastLast;
+                float botSafe = mapCol.anchorMin.y > 0.001f ? mapCol.anchorMin.y * UI.Size.y : UI.BotSafeCss;
+                TabBarSafeFitter.ComputeMetrics(botSafe, mapKs, out _, out _, out float activeTopScreen);
+                float ctaY = (activeTopScreen - botSafe) + (isPast ? 18f : 16f) * mapKs;
+                ((RectTransform)mapPlayBtnGo.transform).anchoredPosition = new Vector2(0f, ctaY);
+                if (mapPrevChGo != null) ((RectTransform)mapPrevChGo.transform).anchoredPosition = new Vector2(16f, ctaY + 16f * mapKs);
+            };
+            if (mapTabFit != null) mapTabFit.onLayoutUpdated = mapLayoutBottom;
+        }
+
+        void RebuildMapDynamic(out RectTransform curNodeRt, out int prevSlotIdx, out int curSlotIdx)
+        {
+            curNodeRt = null;
+            prevSlotIdx = -1;
+            curSlotIdx = -1;
+            if (map == null || mapCol == null || mapNodesLayer == null) return;
+
+            string key = ComputeMapKey();
+            if (mapBuiltKey == key && mapPlayBtnGo != null)
+            {
+                if (mapCoins != null) mapCoins.text = Save.D.coins.ToString("N0");
+                mapLayoutBottom?.Invoke();
+                return;
+            }
+            mapBuiltKey = key;
+
+            ClearChildrenImmediateSafe(mapNodesLayer);
+            if (mapPrevChGo != null) { mapPrevChGo.SetActive(false); mapPrevChGo.transform.SetParent(null, false); Destroy(mapPrevChGo); mapPrevChGo = null; }
+            if (mapNextChGo != null) { mapNextChGo.SetActive(false); mapNextChGo.transform.SetParent(null, false); Destroy(mapNextChGo); mapNextChGo = null; }
+            if (mapPlayBtnGo != null) { mapPlayBtnGo.SetActive(false); mapPlayBtnGo.transform.SetParent(null, false); Destroy(mapPlayBtnGo); mapPlayBtnGo = null; }
+            mapSoonRt = null;
 
             var lv = App.I.levels;
             int totalLv = lv.Count;
-            // cur = next level to play; past the last exported level every node is beaten and none is "current" (PORT-NOTES D1)
             int cur = Mathf.Max(0, Save.D.level);
             int curView = Mathf.Min(cur, Mathf.Max(0, totalLv - 1));
 
-            // Pick a clean 7-level chapter window ending near `cur` so ALL 7 S-curve road bends are richly populated!
             int windowSize = 7;
             int maxStart = Mathf.Max(0, totalLv - windowSize);
             int defaultStart = Mathf.Clamp(curView - 5, 0, maxStart);
             int startIdx = Mathf.Clamp(defaultStart + mapChapterOffset, 0, maxStart);
             int endIdx = Mathf.Min(totalLv - 1, startIdx + windowSize - 1);
 
-            // S-curve asphalt road centerline coordinates inside the safe nodesLayer (U-249(4): bottom margin 188 pt clears CTA top 180 pt on every aspect ratio)
-            Vector2[] roadPts =
-            {
-                new Vector2(-0.18f, 0.135f), // 0: Lower-left beach road (node + label cleanly above CTA button!)
-                new Vector2( 0.21f, 0.250f), // 1: Lower-right bend near Red Barn
-                new Vector2(-0.19f, 0.380f), // 2: Mid-left bend by Windmills
-                new Vector2( 0.16f, 0.510f), // 3: Center-right Stone Bridge & Lighthouse curve
-                new Vector2(-0.22f, 0.640f), // 4: Upper-left S-curve
-                new Vector2( 0.23f, 0.770f), // 5: Upper-right coastal cliff curve
-                new Vector2(-0.04f, 0.900f), // 6: Top-center harbor avenue (cleanly below CITY MAP ribbon!)
-            };
-
-            var nodesLayer = UI.Node("nodes", col);
-            UI.Stretch(nodesLayer, 0f, 218f, 0f, 104f);
-
-            RectTransform curNodeRt = null;
-            int prevSlotIdx = -1, curSlotIdx = -1;
-            for (int slot = 0; slot <= endIdx - startIdx && slot < roadPts.Length; slot++)
+            for (int slot = 0; slot <= endIdx - startIdx && slot < MapRoadPts.Length; slot++)
             {
                 int i = startIdx + slot;
                 int k = i;
                 var li = lv[i];
-                Vector2 rp = roadPts[slot];
+                Vector2 rp = MapRoadPts[slot];
 
                 bool isCur = i == cur;
                 bool isLock = i > cur;
@@ -2620,14 +3069,13 @@ namespace CityBlast
 
                 var nodeAnchor = new Vector2(0.5f + rp.x, rp.y);
 
-                // Radiant golden glow + 4-point sparkles behind the active current level node!
                 UnityEngine.UI.Image curGlow = null;
                 UnityEngine.UI.Image[] curSparkles = null;
                 if (isCur)
                 {
                     curSlotIdx = slot;
                     if (slot > 0) prevSlotIdx = slot - 1;
-                    var glow = UI.Img("glow", nodesLayer, "fx-sunburst-rays");
+                    var glow = UI.Img("glow", mapNodesLayer, "fx-sunburst-rays");
                     glow.type = UnityEngine.UI.Image.Type.Simple; glow.preserveAspect = true; glow.raycastTarget = false;
                     UI.Place(glow.rectTransform, nodeAnchor, Vector2.zero, new Vector2(166, 166), new Vector2(0.5f, 0.5f));
                     glow.gameObject.AddComponent<SlowSpin>();
@@ -2638,14 +3086,14 @@ namespace CityBlast
                     curSparkles = new UnityEngine.UI.Image[spOff.Length];
                     for (int s = 0; s < spOff.Length; s++)
                     {
-                        var sp = UI.Img("sp" + s, nodesLayer, "fx-sparkle-4pt");
+                        var sp = UI.Img("sp" + s, mapNodesLayer, "fx-sparkle-4pt");
                         sp.type = UnityEngine.UI.Image.Type.Simple; sp.preserveAspect = true; sp.raycastTarget = false;
                         UI.Place(sp.rectTransform, nodeAnchor, spOff[s], new Vector2(spSz[s], spSz[s]), new Vector2(0.5f, 0.5f));
                         curSparkles[s] = sp;
                     }
                 }
 
-                var node = UI.Btn("node" + i, nodesLayer, spr, (i + 1).ToString(), isCur ? 32 : 26,
+                var node = UI.Btn("node" + i, mapNodesLayer, spr, (i + 1).ToString(), isCur ? 32 : 26,
                     () => { if (k <= Save.D.level) { Motion.FlashTransition(); App.I.PlayLevel(k); } },
                     isLock ? C.Hex("#DDE5F0") : Color.white, numOl);
                 if (isCur)
@@ -2655,7 +3103,6 @@ namespace CityBlast
                     pulse.glowImg = curGlow;
                     pulse.sparkles = curSparkles;
                 }
-                // Keep locked orb 100% OPAQUE glossy metallic silver (prevent Unity default 50% disabled alpha!)
                 var nc = node.colors; nc.disabledColor = Color.white; node.colors = nc;
                 var nImg = node.targetGraphic as UnityEngine.UI.Image;
                 if (nImg != null) { nImg.type = UnityEngine.UI.Image.Type.Simple; nImg.preserveAspect = true; }
@@ -2682,7 +3129,6 @@ namespace CityBlast
                 }
                 else
                 {
-                    // Mini green completion checkmark badge on already-cleared nodes so completed vs current reads at a glance!
                     if (!isCur)
                     {
                         var ck = UI.Img("doneCk", node.transform, "ui-badge-check-green");
@@ -2709,85 +3155,49 @@ namespace CityBlast
                 }
             }
 
-            // Chapter scroll buttons so players can actually browse earlier levels (1-5) and upcoming chapters!
-            RectTransform prevChRt = null;
             if (startIdx > 0)
             {
-                var prevBtn = UI.Btn("prevCh", col, "ui-pill-dark-trans", null, 0, () => { mapChapterOffset -= 5; ShowMap(); });
-                prevChRt = (RectTransform)prevBtn.transform;
-                UI.Place(prevChRt, new Vector2(0, 0), new Vector2(16, 152), new Vector2(44, 44), new Vector2(0, 0));
+                var prevBtn = UI.Btn("prevCh", mapCol, "ui-pill-dark-trans", null, 0, () => { mapChapterOffset -= 5; ShowMap(); });
+                mapPrevChGo = prevBtn.gameObject;
+                UI.Place((RectTransform)prevBtn.transform, new Vector2(0, 0), new Vector2(16, 152), new Vector2(44, 44), new Vector2(0, 0));
                 var pIc = UI.Img("ic", prevBtn.transform, "ui-ic-white-back"); pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
                 UI.Stretch(pIc.rectTransform, 10f, 10f, 10f, 10f); pIc.transform.localRotation = Quaternion.Euler(0, 0, 90f);
             }
             if (endIdx < totalLv - 1)
             {
-                // U-302 / F006: keep scroll-up button clearly >= 30 pt below Back button bottom (-84) and center-aligned (x=16, w=44 -> cx=38)
-                var nextChBtn = UI.Btn("nextCh", col, "ui-pill-dark-trans", null, 0, () => { mapChapterOffset += 5; ShowMap(); });
+                var nextChBtn = UI.Btn("nextCh", mapCol, "ui-pill-dark-trans", null, 0, () => { mapChapterOffset += 5; ShowMap(); });
+                mapNextChGo = nextChBtn.gameObject;
                 UI.Place((RectTransform)nextChBtn.transform, new Vector2(0, 1), new Vector2(16, -118), new Vector2(44, 44), new Vector2(0, 1));
                 var nIc = UI.Img("ic", nextChBtn.transform, "ui-ic-white-back"); nIc.type = UnityEngine.UI.Image.Type.Simple; nIc.preserveAspect = true; nIc.raycastTarget = false;
                 UI.Stretch(nIc.rectTransform, 10f, 10f, 10f, 10f); nIc.transform.localRotation = Quaternion.Euler(0, 0, -90f);
             }
 
-            // ---------------- FLOATING TOP HEADER (U-322 / F066 / F067: K1 centered "City Map" plaque + Area sub-pill + K1 gold-rimmed coin pill!) ----------------
-            float mapK = HomeK1Scale(out _);
-            var top = UI.Node("top", col);
-            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
-            top.anchoredPosition = new Vector2(0, -24); top.sizeDelta = new Vector2(0, 68);
+            // F083: Show Area number matching current level (when visible in this page) or page midpoint so Home and City Map always agree
+            int focusLv = (curView >= startIdx && curView <= endIdx) ? curView : (startIdx + endIdx) / 2;
+            int mapAreaNum = (focusLv / 10) + 1;
+            if (mapAreaChipTxt != null)
+                mapAreaChipTxt.text = "Area " + mapAreaNum + " · Lv." + (startIdx + 1) + "–" + (endIdx + 1);
+            if (mapCoins != null)
+                mapCoins.text = Save.D.coins.ToString("N0");
 
-            var backBg = UI.Img("back", top, "ui-k-btn-blue");
-            Overlays.ApplyK1Slice(backBg, mapK, 1.6f);
-            UI.Place(backBg.rectTransform, new Vector2(0, 0.5f), new Vector2(10f * mapK, 0f), new Vector2(48f * mapK, 48f * mapK), new Vector2(0, 0.5f));
-            var backBtn = backBg.gameObject.AddComponent<UnityEngine.UI.Button>();
-            backBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            backBtn.gameObject.AddComponent<UIPressSpring>();
-            backBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); mapChapterOffset = 0; ShowHome(); });
-            var backIc = UI.Img("ic", backBg.transform, "ui-ic-white-back");
-            backIc.type = UnityEngine.UI.Image.Type.Simple; backIc.preserveAspect = true; backIc.raycastTarget = false;
-            UI.Stretch(backIc.rectTransform, 10f * mapK, 12f * mapK, 12f * mapK, 8f * mapK);
+            // Keep top header above newly added scroll arrows
+            var mapTopTr = mapCol.Find("top");
+            if (mapTopTr != null) mapTopTr.SetAsLastSibling();
 
-            // Strictly centered K1 blue-gold title plaque (cx = 50.0%W, 0% center error, >= 11 pt clear of coin pill at 1320/1080/SE)
-            var mapTitlePlaque = UI.Img("mapTitlePlaque", top, "ui-k-hex-plate");
-            mapTitlePlaque.raycastTarget = false;
-            Overlays.ApplyK1Slice(mapTitlePlaque, mapK, 1.25f);
-            UI.Place(mapTitlePlaque.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 3f * mapK), new Vector2(148f * mapK, 50f * mapK), new Vector2(0.5f, 0.5f));
-            int mtFs = Mathf.Max(18, Mathf.RoundToInt(23f * mapK));
-            var mapTitleTxt = UI.CardTxt("t", mapTitlePlaque.transform, "City Map", mtFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#071C4C"), 3.0f * mapK, 1.4f * mapK);
-            mapTitleTxt.raycastTarget = false;
-            mapTitleTxt.resizeTextForBestFit = true; mapTitleTxt.resizeTextMinSize = 16; mapTitleTxt.resizeTextMaxSize = mtFs;
-            UI.Stretch(mapTitleTxt.rectTransform, 12f * mapK, 12f * mapK, 12f * mapK, 6f * mapK);
-
-            // F066: crisp Area & level-range chip directly under City Map plaque so chapter navigation always has clear context
-            int mapAreaNum = (startIdx / 10) + 1;
-            var areaChip = UI.Img("mapAreaChip", top, "ui-k-hex-subpill");
-            areaChip.raycastTarget = false;
-            Overlays.ApplyK1Slice(areaChip, mapK, 1.25f);
-            UI.Place(areaChip.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -11f * mapK), new Vector2(138f * mapK, 24f * mapK), new Vector2(0.5f, 0.5f));
-            int acFs = Mathf.Max(13, Mathf.RoundToInt(13.5f * mapK));
-            var areaChipTxt = UI.CardTxt("t", areaChip.transform, "Area " + mapAreaNum + " · Lv." + (startIdx + 1) + "–" + (endIdx + 1), acFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter, C.Hex("#071C4C"), 1.8f * mapK, 0.8f * mapK);
-            areaChipTxt.raycastTarget = false;
-            areaChipTxt.resizeTextForBestFit = true; areaChipTxt.resizeTextMinSize = 12; areaChipTxt.resizeTextMaxSize = acFs;
-            UI.Stretch(areaChipTxt.rectTransform, 8f * mapK, 3f * mapK, 8f * mapK, 2f * mapK);
-
-            // F067: unified K1 gold-rimmed coin pill matching Home / Shop / Daily / Chest
-            mapCoins = Overlays.BuildK0CoinPill(top, new Vector2(1, 0.5f), new Vector2(-10f * mapK, 0f), out _, showPlus: false, onPlus: null, k: mapK * 0.88f);
-
-            // ---------------- FLOATING BOTTOM CTA: Optically centered [Play ▶] + "LEVEL N" floating cleanly above 3-Tab Dock! ----------------
-            // U-250(1) / U-251(1): past last level, flat status label gives a gentle 1-beat bounce with no duplicate "More levels soon" toast
             int nx = Mathf.Max(0, Save.D.level);
             bool mapPast = PastLast;
             var nxInfo = App.I.Info(nx);
             bool nxBoss = !mapPast && nxInfo != null && nxInfo.boss;
             bool nxHard = !mapPast && nxInfo != null && nxInfo.hard && !nxBoss;
             UnityEngine.UI.Button play = null;
-            // U-322(m) (F059): K1 blue-gold frame for "New Levels Soon" on City Map instead of legacy flat grey box
-            play = UI.Btn("play", col, mapPast ? "ui-k-btn-blue" : nxBoss ? "btn-boss" : nxHard ? "btn-hard" : "ui-btn-play-green", null, 0, () =>
+            play = UI.Btn("play", mapCol, mapPast ? "ui-k-btn-blue" : nxBoss ? "btn-boss" : nxHard ? "btn-hard" : "ui-btn-play-green", null, 0, () =>
             {
                 if (mapPast) { Services.Haptics.Play("play_tap"); BumpSoonLabel(play != null ? (RectTransform)play.transform : null); return; }
                 Motion.FlashTransition();
                 App.I.PlayLevel(nx);
             });
+            mapPlayBtnGo = play.gameObject;
             mapSoonRt = mapPast ? (RectTransform)play.transform : null;
-            // U-302 / LEAD-2: wider CTA (260x78) with >=12% horizontal and >=18% vertical padding around [Play] + "Level N"
             UI.Place((RectTransform)play.transform, new Vector2(0.5f, 0), new Vector2(0, mapPast ? 138f : 128f), mapPast ? new Vector2(236f, 56f) : new Vector2(260f, 78f), new Vector2(0.5f, 0));
             if (mapPast)
             {
@@ -2817,57 +3227,48 @@ namespace CityBlast
             playT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             playT.rectTransform.sizeDelta = new Vector2(140, 38);
 
-            // Consistent 3-tab bottom navigation dock (MAP active!) matching Home & Shop IA 100%!
-            var mapTabFit = TabBar(map, 2);
-
-            // U-321(2,3): City Map swipe — attached on `map` so drags over level nodes bubble up cleanly; horizontal right -> Home, vertical -> prev/next chapter
-            var mapSwipe = map.gameObject.AddComponent<UISwipeGesture>();
-            mapSwipe.mode = UISwipeGesture.Mode.HorizontalAndVertical;
-            mapSwipe.trackRt = col;
-            mapSwipe.verticalRt = nodesLayer;
-            mapSwipe.canSwipeRight = true;
-            mapSwipe.canSwipeLeft = false;
-            mapSwipe.onSwipeRight = () => { mapChapterOffset = 0; ShowHome(); };
-            mapSwipe.canSwipeDown = endIdx < totalLv - 1;   // drag down reveals higher levels above
-            mapSwipe.canSwipeUp = startIdx > 0;             // drag up reveals earlier levels below
-            mapSwipe.onSwipeDown = () => { mapChapterOffset += 5; ShowMap(); };
-            mapSwipe.onSwipeUp = () => { mapChapterOffset -= 5; ShowMap(); };
-            var mapPlayRt = (RectTransform)play.transform;
-            float mapKs = HomeK1Scale(out _);
-            Action layoutMapBottom = () =>
+            if (mapSwipeComp != null)
             {
-                if (col == null || mapPlayRt == null) return;
-                float botSafe = col.anchorMin.y > 0.001f ? col.anchorMin.y * UI.Size.y : UI.BotSafeCss;
-                TabBarSafeFitter.ComputeMetrics(botSafe, mapKs, out _, out _, out float activeTopScreen);
-                float ctaY = (activeTopScreen - botSafe) + (mapPast ? 18f : 16f) * mapKs;
-                mapPlayRt.anchoredPosition = new Vector2(0f, ctaY);
-                if (prevChRt != null) prevChRt.anchoredPosition = new Vector2(16f, ctaY + 16f * mapKs);
-            };
-            layoutMapBottom();
-            mapTabFit.onLayoutUpdated = layoutMapBottom;
+                mapSwipeComp.canSwipeDown = endIdx < totalLv - 1;
+                mapSwipeComp.canSwipeUp = startIdx > 0;
+            }
+            mapLayoutBottom?.Invoke();
+        }
+
+        public void ShowMap()
+        {
+            int prevTab = lastActiveTab;
+            lastActiveTab = 2;
+            HideAll();
+            EnsureMapShell();
+            RebuildMapDynamic(out var curNodeRt, out int prevSlotIdx, out int curSlotIdx);
+            map.gameObject.SetActive(true);
+            map.SetAsLastSibling();
+            if (mapCoins != null) mapCoins.text = Save.D.coins.ToString("N0");
 
             // U-305 Batch 2: Tab slide + active icon bounce when switching from Shop/Home
             if (prevTab >= 0 && prevTab != 2)
             {
-                var actIc = mapTabFit != null ? mapTabFit.transform.Find("inner/tab2/ic") as RectTransform : null;
-                Motion.TabEnter(col, actIc, 1f);
+                var actIc = mapTabBarRt != null ? mapTabBarRt.Find("inner/tab2/ic") as RectTransform : null;
+                Motion.TabEnter(mapCol, actIc, 1f);
             }
 
             // U-305 Batch 2: When opening Map after advancing a level, run a golden light trail from previous node to new current node (0.42 s OutCubic, <= 6 particles, RM-safe)
+            int cur = Mathf.Max(0, Save.D.level);
             bool justAdvanced = lastMapCurLevel >= 0 && cur > lastMapCurLevel && prevSlotIdx >= 0 && curSlotIdx >= 0;
             lastMapCurLevel = cur;
-            if (justAdvanced && !Save.D.rm && nodesLayer != null)
+            if (justAdvanced && !Save.D.rm && mapNodesLayer != null)
             {
-                Vector2 a0 = new Vector2(0.5f + roadPts[prevSlotIdx].x, roadPts[prevSlotIdx].y);
-                Vector2 a1 = new Vector2(0.5f + roadPts[curSlotIdx].x, roadPts[curSlotIdx].y);
+                Vector2 a0 = new Vector2(0.5f + MapRoadPts[prevSlotIdx].x, MapRoadPts[prevSlotIdx].y);
+                Vector2 a1 = new Vector2(0.5f + MapRoadPts[curSlotIdx].x, MapRoadPts[curSlotIdx].y);
                 Vector2 mid = (a0 + a1) * 0.5f + new Vector2((a1.x - a0.x) * -0.18f, 0.025f);
-                var orb = UI.Img("pathOrb", nodesLayer, "ui-glow-round-soft", new Color(1f, 0.92f, 0.40f, 0.95f));
+                var orb = UI.Img("pathOrb", mapNodesLayer, "ui-glow-round-soft", new Color(1f, 0.92f, 0.40f, 0.95f));
                 orb.type = UnityEngine.UI.Image.Type.Simple; orb.raycastTarget = false;
                 UI.Place(orb.rectTransform, a0, Vector2.zero, new Vector2(44f, 44f), new Vector2(0.5f, 0.5f));
                 var trail = new UnityEngine.UI.Image[4];
                 for (int ti = 0; ti < trail.Length; ti++)
                 {
-                    var dot = UI.Img("pathDot" + ti, nodesLayer, "fx-sparkle-4pt", C.Hex("#FFE65C"));
+                    var dot = UI.Img("pathDot" + ti, mapNodesLayer, "fx-sparkle-4pt", C.Hex("#FFE65C"));
                     dot.type = UnityEngine.UI.Image.Type.Simple; dot.preserveAspect = true; dot.raycastTarget = false;
                     UI.Place(dot.rectTransform, a0, Vector2.zero, new Vector2(18f - ti * 2f, 18f - ti * 2f), new Vector2(0.5f, 0.5f));
                     trail[ti] = dot;
@@ -3226,19 +3627,74 @@ namespace CityBlast
             Motion.ModalOpen(card.transform);
         }
 
-        // ---------------------------------------------------------------- U-281: K2 Shop (matching DG-2/K2/shop.png, mk2.py S2, spec.md & iap.cs contract)
-        public void ShowShop() { ShowShop(null); }
-
-        public void ShowShop(string focusCardName)
+        // ---------------------------------------------------------------- U-281 + U-338: Cached K2 Shop (shell + dynamic offers/bundles/boosters + coin packs/footer)
+        string ComputeShopDynKey(OfferPick shopOffer)
         {
-            int prevTab = lastActiveTab;
-            lastActiveTab = 0;
-            bool shopWasOpen = shop != null && shop.gameObject.activeSelf;
-            string prevShownOffer = shopWasOpen ? shopShownOfferId : null;
-            HideAll();
-            shopShownOfferId = prevShownOffer;
-            if (iapModal != null) { iapModal.name = "_oldIap"; iapModal.gameObject.SetActive(false); Destroy(iapModal.gameObject); iapModal = null; }
-            if (shop != null) { shop.name = "_oldShop"; shop.gameObject.SetActive(false); Destroy(shop.gameObject); }
+            GameClock.Read();
+            int piggy = SyncPiggyBank(false);
+            bool dailyCan = DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day);
+            var sb = new System.Text.StringBuilder(256);
+            sb.Append(Save.D.level).Append('|').Append(Save.D.coins).Append('|')
+              .Append(Save.D.shop.noAds ? '1' : '0').Append(Save.D.shop.starter ? '1' : '0')
+              .Append('|').Append(piggy).Append('|').Append(dailyCan ? '1' : '0')
+              .Append(':').Append(Save.D.shop.gift.claims).Append(':').Append(GameClock.Day)
+              .Append('|').Append((int)shopOffer.kind).Append(':').Append(shopOffer.id ?? "").Append(':').Append(shopOffer.secsLeft > 0 ? '1' : '0')
+              .Append('|').Append(Store.asRelease ? '1' : '0').Append(Store.CanSell ? '1' : '0').Append(Store.NoAdsForSale ? '1' : '0')
+              .Append(Services.RewardedOn ? '1' : '0');
+            if (!string.IsNullOrEmpty(shopOffer.id))
+                sb.Append('|').Append(Store.Sellable(shopOffer.id) ? '1' : '0').Append(':').Append(Store.Price(shopOffer.id) ?? "");
+            sb.Append('|').Append(Store.Sellable(Iap.Piggy.id) ? '1' : '0').Append(':').Append(Store.Price(Iap.Piggy.id) ?? "")
+              .Append('|').Append(Store.Price(Iap.NoAds.id) ?? "")
+              .Append('|').Append(Store.Sellable(Iap.BundleSmall.id) ? '1' : '0').Append(':').Append(Store.Price(Iap.BundleSmall.id) ?? "")
+              .Append('|').Append(Store.Sellable(Iap.BundleMega.id) ? '1' : '0').Append(':').Append(Store.Price(Iap.BundleMega.id) ?? "");
+            foreach (var b in Boosters.All)
+                sb.Append('|').Append(b.key).Append(':').Append(Boosters.Unlocked(b.key) ? '1' : '0').Append(':').Append(Boosters.Stock(b.key));
+            return sb.ToString();
+        }
+
+        string ComputeShopCoinKey()
+        {
+            var sb = new System.Text.StringBuilder(256);
+            sb.Append(Store.asRelease ? '1' : '0').Append(Store.CanSell ? '1' : '0')
+              .Append(Store.CanRestore ? '1' : '0').Append(Store.Sandbox ? '1' : '0')
+              .Append(Store.Live ? '1' : '0').Append(Store.Waiting ? '1' : '0');
+            for (int i = 0; i < Iap.Coins.Length; i++)
+            {
+                string id = Iap.Coins[i].id;
+                sb.Append('|').Append(Store.Sellable(id) ? '1' : '0').Append(':').Append(Store.Price(id) ?? "");
+            }
+            return sb.ToString();
+        }
+
+        void EnsureShopShell()
+        {
+            if (shop != null && (Mathf.Abs(UI.Size.x - shopBuiltW) > 1f || Mathf.Abs(UI.Size.y - shopBuiltH) > 1f))
+            {
+                shop.name = "_oldShop";
+                shop.gameObject.SetActive(false);
+                shop.SetParent(null, false);
+                Destroy(shop.gameObject);
+                shop = null;
+                shopScrollRef = null;
+                shopContentRt = null;
+                shopListHostRt = null;
+                shopTabBarRt = null;
+                shopCoins = null;
+                shopCoinPill = null;
+                starterTimerTxt = null;
+                shopDynItems.Clear();
+                shopCoinItems.Clear();
+                shopDynKey = null;
+                shopCoinKey = null;
+            }
+            if (shop != null) return;
+
+            shopBuiltW = UI.Size.x;
+            shopBuiltH = UI.Size.y;
+            shopDynKey = null;
+            shopCoinKey = null;
+            shopDynItems.Clear();
+            shopCoinItems.Clear();
             starterTimerTxt = null;
 
             float k = Overlays.K1Scale();
@@ -3246,6 +3702,7 @@ namespace CityBlast
             bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
 
             shop = UI.Full("shop", UI.root);
+            shop.gameObject.SetActive(false);
             // Fullscreen K2 royal-blue vertical gradient (#1A55BF -> #081D52) + 45-deg diagonal stripes
             var bg = UI.Img("bg", shop, "ui-k2-shop-bg");
             bg.type = UnityEngine.UI.Image.Type.Simple;
@@ -3270,12 +3727,15 @@ namespace CityBlast
             TabBarSafeFitter.ComputeMetrics(UI.BotSafeCss, ks, out _, out float initTabTotalH, out _);
             float colW = Mathf.Min(UI.Size.x, UI.MaxContentWidth);
             var listHost = UI.Node("listHost", shop);
+            shopListHostRt = listHost;
             listHost.anchorMin = new Vector2(0.5f, 0f); listHost.anchorMax = new Vector2(0.5f, 1f);
             listHost.pivot = new Vector2(0.5f, 0.5f);
             listHost.offsetMin = new Vector2(-colW * 0.5f, Mathf.Max(0f, initTabTotalH - 6f * ks));
             listHost.offsetMax = new Vector2(colW * 0.5f, -headerTotalH);
             int padX = Mathf.RoundToInt(14f * k);
             var shopScroll = UI.ScrollList("scroll", listHost, out var content, Mathf.Max(14f, 16f * k), new RectOffset(padX, padX, 0, Mathf.RoundToInt(74f * k)));
+            shopScrollRef = shopScroll;
+            shopContentRt = content;
 
             // -------- HERO HEADER (K2/shop.png: radial sky + rays + hero builder + coin packs + red "Special Offers" pill) --------
             float heroSkyH = (shortScr ? 186f : 212f) * k;
@@ -3322,20 +3782,130 @@ namespace CityBlast
             offersTxt.resizeTextForBestFit = true; offersTxt.resizeTextMinSize = 18; offersTxt.resizeTextMaxSize = pillFs;
             UI.Stretch(offersTxt.rectTransform, 28f * k, 22f * k, 28f * k, 12f * k);
 
+            // Fixed K2 royal-blue top header strip behind wallet pill and "Shop" title (never overlapped by scrolling cards)
+            var topBar = UI.Node("shopTopBar", shop);
+            topBar.anchorMin = new Vector2(0f, 1f); topBar.anchorMax = new Vector2(1f, 1f); topBar.pivot = new Vector2(0.5f, 1f);
+            topBar.anchoredPosition = Vector2.zero; topBar.sizeDelta = new Vector2(0f, headerTotalH);
+            var topBarBg = topBar.gameObject.AddComponent<UnityEngine.UI.Image>();
+            topBarBg.sprite = UI.S("ui-k2-shop-bg");
+            topBarBg.type = UnityEngine.UI.Image.Type.Simple;
+            topBarBg.raycastTarget = true;
+            var topBarClip = UI.Node("clip", topBar);
+            UI.Stretch(topBarClip);
+            topBarClip.gameObject.AddComponent<RectMask2D>();
+            var topBarStripes = UI.Node("stripes", topBarClip);
+            UI.Stretch(topBarStripes);
+            var topBarRaw = topBarStripes.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+            topBarRaw.raycastTarget = false;
+            if (stripeTex != null) topBarRaw.texture = stripeTex;
+            var topBarTiler = topBarStripes.gameObject.AddComponent<K1SkylineTiler>();
+            topBarTiler.tileW = 56f * k; topBarTiler.tileH = 56f * k; topBarTiler.RefreshNow();
+            var topGold = UI.Img("goldRim", topBar, null, C.Hex("#F5B82E"));
+            topGold.raycastTarget = false;
+            topGold.rectTransform.anchorMin = new Vector2(0f, 0f); topGold.rectTransform.anchorMax = new Vector2(1f, 0f); topGold.rectTransform.pivot = new Vector2(0.5f, 0f);
+            topGold.rectTransform.anchoredPosition = new Vector2(0f, 2f * k); topGold.rectTransform.sizeDelta = new Vector2(0f, 3f * k);
+            var topRim = UI.Img("rim", topBar, null, C.Hex("#05153A"));
+            topRim.raycastTarget = false;
+            topRim.rectTransform.anchorMin = new Vector2(0f, 0f); topRim.rectTransform.anchorMax = new Vector2(1f, 0f); topRim.rectTransform.pivot = new Vector2(0.5f, 0f);
+            topRim.rectTransform.anchoredPosition = Vector2.zero; topRim.rectTransform.sizeDelta = new Vector2(0f, 2f * k);
+            var topDrop = UI.Img("drop", topBar, null, new Color(0.01f, 0.05f, 0.16f, 0.42f));
+            topDrop.raycastTarget = false;
+            topDrop.rectTransform.anchorMin = new Vector2(0f, 0f); topDrop.rectTransform.anchorMax = new Vector2(1f, 0f); topDrop.rectTransform.pivot = new Vector2(0.5f, 1f);
+            topDrop.rectTransform.anchoredPosition = Vector2.zero; topDrop.rectTransform.sizeDelta = new Vector2(0f, 6f * k);
+
+            col.SetAsLastSibling();
+            var top = UI.Node("top", col);
+            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
+            top.anchoredPosition = new Vector2(0f, -coinTopY); top.sizeDelta = new Vector2(0f, topBarRowH);
+
+            shopCoins = Overlays.BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(18f * k, 0f), out shopCoinPill, showPlus: false, onPlus: null, k: k);
+            int shopTitleFs = Mathf.Max(28, Mathf.RoundToInt(38f * k));
+            var shopTitle = UI.CardTxt("shopTitle", top, "Shop", shopTitleFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.0f * k, 2.0f * k);
+            shopTitle.raycastTarget = false;
+            UI.Place(shopTitle.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(180f * k, 50f * k), new Vector2(0.5f, 0.5f));
+
+            var topSync = shop.gameObject.AddComponent<ShopTopSafeFitter>();
+            topSync.col = col;
+            topSync.topBar = topBar;
+            topSync.listHost = listHost;
+            topSync.baseBelowSafe = coinTopY + topBarRowH + (shortScr ? 8f : 10f) * k;
+            topSync.ApplyNow();
+
+            var shopTabFit = TabBar(shop, 0);
+            shopTabBarRt = shopTabFit != null ? (RectTransform)shopTabFit.transform : null;
+            shopTabFit.onLayoutUpdated = () =>
+            {
+                if (listHost == null) return;
+                var om = listHost.offsetMin;
+                listHost.offsetMin = new Vector2(om.x, Mathf.Max(0f, shopTabFit.CurrentBarHeight - 6f * ks));
+            };
+            shopTabFit.onLayoutUpdated();
+
+            var botFade = UI.Img("shopBotFade", listHost, null, Color.white);
+            botFade.sprite = UI.BottomFadeSprite();
+            botFade.type = UnityEngine.UI.Image.Type.Simple;
+            botFade.raycastTarget = false;
+            botFade.rectTransform.anchorMin = new Vector2(0f, 0f);
+            botFade.rectTransform.anchorMax = new Vector2(1f, 0f);
+            botFade.rectTransform.pivot = new Vector2(0.5f, 0f);
+            botFade.rectTransform.anchoredPosition = Vector2.zero;
+            botFade.rectTransform.sizeDelta = new Vector2(0f, 34f * k);
+            var botFadeCg = botFade.gameObject.AddComponent<CanvasGroup>();
+            botFadeCg.blocksRaycasts = false;
+            botFadeCg.interactable = false;
+
+            var shopRouter = shopScroll.viewport != null
+                ? shopScroll.viewport.gameObject.AddComponent<UIScrollSwipeRouter>()
+                : shopScroll.gameObject.AddComponent<UIScrollSwipeRouter>();
+            shopRouter.scrollRect = shopScroll;
+            shopRouter.tabSlideRt = shop;
+            shopRouter.bottomFadeCg = botFadeCg;
+            shopRouter.canSwipeLeft = true;
+            shopRouter.canSwipeRight = false;
+            shopRouter.onHorizDrag = dx => OnTabHorizDrag(0, dx);
+            shopRouter.onHorizEnd = (dx, vx) => OnTabHorizEnd(0, dx, vx);
+            shopRouter.onSwipeLeft = () => ShowHome();
+        }
+
+        void RebuildShopDynamic(OfferPick shopOffer, bool trackOfferShow)
+        {
+            if (shop == null || shopContentRt == null) return;
+            string key = ComputeShopDynKey(shopOffer);
+            if (shopDynKey == key)
+            {
+                if (shopCoins != null) shopCoins.text = Save.D.coins.ToString("N0");
+                if (shopOffer.kind == OfferKind.Timed && shopOffer.secsLeft > 0)
+                {
+                    shopOfferSecs = shopOffer.secsLeft;
+                    shopOfferRefT = Time.realtimeSinceStartup;
+                    if (starterTimerTxt != null) starterTimerTxt.text = FormatCountdown(shopOfferSecs);
+                    if (trackOfferShow && !string.IsNullOrEmpty(shopOffer.id) && shopShownOfferId != shopOffer.id)
+                    {
+                        shopShownOfferId = shopOffer.id;
+                        if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", shopOffer.id }, { "trigger", "shop" }, { "level", Save.D.level + 1 }, { "secs_left", shopOffer.secsLeft } });
+                    }
+                }
+                return;
+            }
+            shopDynKey = key;
+            starterTimerTxt = null;
+            DestroyAndDetachList(shopDynItems);
+
+            float k = Overlays.K1Scale();
+            var content = shopContentRt;
+            int startChildCount = content.childCount;
+
             int unlockedBoosterCount = 0;
             foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) unlockedBoosterCount++;
-            if (!shopWasOpen && Services.Analytics != null) Services.Analytics.Event("shop_view", new Dictionary<string, object> { { "level", Save.D.level + 1 }, { "coins", Save.D.coins }, { "boosters_open", unlockedBoosterCount } });
 
             // -------- SECTION 1: SPECIAL OFFERS (Starter/Timed -> Piggy Bank -> Remove Ads -> Daily Gift) --------
             // 1a) ACTIVE TIMED OFFER (Starter after L9, Builder after L20, Master after L30 — 48 h real timer)
-            var shopOffer = OfferTiming.Open(ref Save.D.shop.offer, OfferNow(false));
-            Save.Write();
             if (shopOffer.kind == OfferKind.Timed && shopOffer.secsLeft > 0 && Store.Sellable(shopOffer.id))   // U-228
             {
                 var od = Iap.Get(shopOffer.id);
                 if (od != null)
                 {
-                    if (shopShownOfferId != od.id)
+                    if (trackOfferShow && shopShownOfferId != od.id)
                     {
                         shopShownOfferId = od.id;
                         if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", od.id }, { "trigger", "shop" }, { "level", Save.D.level + 1 }, { "secs_left", shopOffer.secsLeft } });
@@ -3692,6 +4262,25 @@ namespace CityBlast
                 });
             }
 
+            // Collect dynamic section items and place them right after shopHero (sibling 1..N) above cached Coin Packs
+            for (int ci = startChildCount; ci < content.childCount; ci++)
+                shopDynItems.Add(content.GetChild(ci).gameObject);
+            for (int di = 0; di < shopDynItems.Count; di++)
+                shopDynItems[di].transform.SetSiblingIndex(1 + di);
+        }
+
+        void RebuildShopCoinsAndFooter()
+        {
+            if (shop == null || shopContentRt == null) return;
+            string key = ComputeShopCoinKey();
+            if (shopCoinKey == key) return;
+            shopCoinKey = key;
+            DestroyAndDetachList(shopCoinItems);
+
+            float k = Overlays.K1Scale();
+            var content = shopContentRt;
+            int startChildCount = content.childCount;
+
             // -------- SECTION 4: COIN PACKS (K2 2-column cards + full-width Best Value solo card) --------
             var coinIdx = new List<int>();
             for (int i = 0; i < Iap.Coins.Length; i++) if (Store.Sellable(Iap.Coins[i].id)) coinIdx.Add(i);
@@ -3822,100 +4411,52 @@ namespace CityBlast
                 }
             }
 
-            // Fixed K2 royal-blue top header strip behind wallet pill and "Shop" title (never overlapped by scrolling cards)
-            var topBar = UI.Node("shopTopBar", shop);
-            topBar.anchorMin = new Vector2(0f, 1f); topBar.anchorMax = new Vector2(1f, 1f); topBar.pivot = new Vector2(0.5f, 1f);
-            topBar.anchoredPosition = Vector2.zero; topBar.sizeDelta = new Vector2(0f, headerTotalH);
-            var topBarBg = topBar.gameObject.AddComponent<UnityEngine.UI.Image>();
-            topBarBg.sprite = UI.S("ui-k2-shop-bg");
-            topBarBg.type = UnityEngine.UI.Image.Type.Simple;
-            topBarBg.raycastTarget = true;
-            var topBarClip = UI.Node("clip", topBar);
-            UI.Stretch(topBarClip);
-            topBarClip.gameObject.AddComponent<RectMask2D>();
-            var topBarStripes = UI.Node("stripes", topBarClip);
-            UI.Stretch(topBarStripes);
-            var topBarRaw = topBarStripes.gameObject.AddComponent<UnityEngine.UI.RawImage>();
-            topBarRaw.raycastTarget = false;
-            if (stripeTex != null) topBarRaw.texture = stripeTex;
-            var topBarTiler = topBarStripes.gameObject.AddComponent<K1SkylineTiler>();
-            topBarTiler.tileW = 56f * k; topBarTiler.tileH = 56f * k; topBarTiler.RefreshNow();
-            // Crisp gold divider + dark rim + soft drop separating fixed header from scroll viewport (U-322(a) / F052)
-            var topGold = UI.Img("goldRim", topBar, null, C.Hex("#F5B82E"));
-            topGold.raycastTarget = false;
-            topGold.rectTransform.anchorMin = new Vector2(0f, 0f); topGold.rectTransform.anchorMax = new Vector2(1f, 0f); topGold.rectTransform.pivot = new Vector2(0.5f, 0f);
-            topGold.rectTransform.anchoredPosition = new Vector2(0f, 2f * k); topGold.rectTransform.sizeDelta = new Vector2(0f, 3f * k);
-            var topRim = UI.Img("rim", topBar, null, C.Hex("#05153A"));
-            topRim.raycastTarget = false;
-            topRim.rectTransform.anchorMin = new Vector2(0f, 0f); topRim.rectTransform.anchorMax = new Vector2(1f, 0f); topRim.rectTransform.pivot = new Vector2(0.5f, 0f);
-            topRim.rectTransform.anchoredPosition = Vector2.zero; topRim.rectTransform.sizeDelta = new Vector2(0f, 2f * k);
-            var topDrop = UI.Img("drop", topBar, null, new Color(0.01f, 0.05f, 0.16f, 0.42f));
-            topDrop.raycastTarget = false;
-            topDrop.rectTransform.anchorMin = new Vector2(0f, 0f); topDrop.rectTransform.anchorMax = new Vector2(1f, 0f); topDrop.rectTransform.pivot = new Vector2(0.5f, 1f);
-            topDrop.rectTransform.anchoredPosition = Vector2.zero; topDrop.rectTransform.sizeDelta = new Vector2(0f, 6f * k);
+            for (int ci = startChildCount; ci < content.childCount; ci++)
+                shopCoinItems.Add(content.GetChild(ci).gameObject);
+        }
 
-            // Fixed top overlay (inside SafeColumn, above shopTopBar): K1 coin wallet pill top-left + centered "Shop" title matching competitors
-            col.SetAsLastSibling();
-            var top = UI.Node("top", col);
-            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
-            top.anchoredPosition = new Vector2(0f, -coinTopY); top.sizeDelta = new Vector2(0f, topBarRowH);
+        public void ShowShop() { ShowShop(null); }
 
-            shopCoins = Overlays.BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(18f * k, 0f), out shopCoinPill, showPlus: false, onPlus: null, k: k);
-            int shopTitleFs = Mathf.Max(28, Mathf.RoundToInt(38f * k));
-            var shopTitle = UI.CardTxt("shopTitle", top, "Shop", shopTitleFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.0f * k, 2.0f * k);
-            shopTitle.raycastTarget = false;
-            UI.Place(shopTitle.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(180f * k, 50f * k), new Vector2(0.5f, 0.5f));
+        public void ShowShop(string focusCardName)
+        {
+            int prevTab = lastActiveTab;
+            lastActiveTab = 0;
+            bool shopWasOpen = shop != null && shop.gameObject.activeSelf;
+            string prevShownOffer = shopWasOpen ? shopShownOfferId : null;
+            HideAll();
+            shopShownOfferId = prevShownOffer;
+            if (iapModal != null) { iapModal.name = "_oldIap"; iapModal.gameObject.SetActive(false); Destroy(iapModal.gameObject); iapModal = null; }
 
-            // U-322(a) (F052): keep shopTopBar & listHost top clip strictly synced to SafeColumn's live top inset (real notch & simulated safe area)
-            var topSync = shop.gameObject.AddComponent<ShopTopSafeFitter>();
-            topSync.col = col;
-            topSync.topBar = topBar;
-            topSync.listHost = listHost;
-            topSync.baseBelowSafe = coinTopY + topBarRowH + (shortScr ? 8f : 10f) * k;
-            topSync.ApplyNow();
+            var shopOffer = OfferTiming.Open(ref Save.D.shop.offer, OfferNow(false));
+            Save.Write();
 
-            var shopTabFit = TabBar(shop, 0);
-            shopTabFit.onLayoutUpdated = () =>
+            EnsureShopShell();
+            RebuildShopDynamic(shopOffer, trackOfferShow: true);
+            RebuildShopCoinsAndFooter();
+
+            shop.gameObject.SetActive(true);
+            shop.SetAsLastSibling();
+            if (shopCoins != null) shopCoins.text = Save.D.coins.ToString("N0");
+
+            int unlockedBoosterCount = 0;
+            foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) unlockedBoosterCount++;
+            if (!shopWasOpen && Services.Analytics != null) Services.Analytics.Event("shop_view", new Dictionary<string, object> { { "level", Save.D.level + 1 }, { "coins", Save.D.coins }, { "boosters_open", unlockedBoosterCount } });
+
+            if (!shopWasOpen && string.IsNullOrEmpty(focusCardName) && shopScrollRef != null)
             {
-                if (listHost == null) return;
-                var om = listHost.offsetMin;
-                listHost.offsetMin = new Vector2(om.x, Mathf.Max(0f, shopTabFit.CurrentBarHeight - 6f * ks));
-            };
-            shopTabFit.onLayoutUpdated();
-
-            // U-321(2,4): Bottom scroll gradient affordance (fades out at end of list) + direction-locked horizontal swipe to Home
-            var botFade = UI.Img("shopBotFade", listHost, null, Color.white);
-            botFade.sprite = UI.BottomFadeSprite();
-            botFade.type = UnityEngine.UI.Image.Type.Simple;
-            botFade.raycastTarget = false;
-            botFade.rectTransform.anchorMin = new Vector2(0f, 0f);
-            botFade.rectTransform.anchorMax = new Vector2(1f, 0f);
-            botFade.rectTransform.pivot = new Vector2(0.5f, 0f);
-            botFade.rectTransform.anchoredPosition = Vector2.zero;
-            botFade.rectTransform.sizeDelta = new Vector2(0f, 34f * k);
-            var botFadeCg = botFade.gameObject.AddComponent<CanvasGroup>();
-            botFadeCg.blocksRaycasts = false;
-            botFadeCg.interactable = false;
-
-            var shopRouter = shopScroll.viewport != null
-                ? shopScroll.viewport.gameObject.AddComponent<UIScrollSwipeRouter>()
-                : shopScroll.gameObject.AddComponent<UIScrollSwipeRouter>();
-            shopRouter.scrollRect = shopScroll;
-            shopRouter.tabSlideRt = listHost;
-            shopRouter.bottomFadeCg = botFadeCg;
-            shopRouter.canSwipeLeft = true;
-            shopRouter.canSwipeRight = false;
-            shopRouter.onSwipeLeft = () => ShowHome();
+                shopScrollRef.StopMovement();
+                shopScrollRef.verticalNormalizedPosition = 1f;
+            }
 
             // U-305 Batch 2: Tab slide + active icon bounce when switching from Home/Map
             if (prevTab >= 0 && prevTab != 0)
             {
-                var actIc = shopTabFit != null ? shopTabFit.transform.Find("inner/tab0/ic") as RectTransform : null;
-                Motion.TabEnter(listHost, actIc, -1f);
+                var actIc = shopTabBarRt != null ? shopTabBarRt.Find("inner/tab0/ic") as RectTransform : null;
+                Motion.TabEnter(shopListHostRt, actIc, -1f);
             }
 
-            if (!string.IsNullOrEmpty(focusCardName))
-                UI.Run(FocusShopCardRoutine(shopScroll, content, focusCardName));
+            if (!string.IsNullOrEmpty(focusCardName) && shopScrollRef != null && shopContentRt != null)
+                UI.Run(FocusShopCardRoutine(shopScrollRef, shopContentRt, focusCardName));
         }
 
         // U-145: Return to & highlight the exact Shop card the player tried to buy after topping up coins
