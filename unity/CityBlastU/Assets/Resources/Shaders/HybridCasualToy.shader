@@ -24,7 +24,7 @@ Shader "CityBlast/HybridCasualToy"
         _UseWorldUV ("Use Physical-Meter World/Cyl UV (0=Off, 1=Box/Cyl)", Range(0, 1)) = 0.0
         _Dissolve ("Fragment Dissolve (0=Solid, 1=Gone)", Range(0, 1)) = 0.0
         _FragHalf ("Frag Mesh Real Half Extents (xyz, w=1 active)", Vector) = (0, 0, 0, 0)
-        _HeroRim ("Hero Sun Rim (Strength, Power, ChromaBoost, 0)", Vector) = (0.30, 2.4, 0.16, 0.0)
+        _HeroRim ("Hero Sun Rim (Strength, Power, ChromaBoost, 0)", Vector) = (0.30, 2.4, 0.58, 0.0)
         _FragFacade ("Frag Facade (Style, WinScale, LedgeScale, Accent)", Vector) = (0, 1.0, 1.0, 0.0)
         _FragWinCol ("Frag Window Glass Color", Color) = (0.22, 0.34, 0.44, 1)
         _FragLedgeCol ("Frag Ledge/Trim Color", Color) = (0.88, 0.90, 0.92, 1)
@@ -258,7 +258,7 @@ Shader "CityBlast/HybridCasualToy"
                 float isHero = (1.0 - _BackdropMode) * blockMask;
                 float isBackdropBlock = _BackdropMode * blockMask;
                 float isLawn = isGroundPlane * step(200.0, maxH);
-                float heroSatLift = lerp(1.0 + 0.04 + _HeroRim.z * 0.40, 1.12, isKeep);
+                float heroSatLift = lerp(1.0 + 0.08 + _HeroRim.z * 0.45, 1.12, isKeep);
                 float satBoost = lerp(1.0, heroSatLift, isHero * (1.0 - isBarrel));
                 albedo = saturate(lerp(fixed3(luma, luma, luma), albedo, satBoost));
 
@@ -770,14 +770,9 @@ Shader "CityBlast/HybridCasualToy"
                 if (isHero > 0.5)
                 {
                     float cLum = dot(col, fixed3(0.299, 0.587, 0.114));
-                    float cMax = max(col.r, max(col.g, col.b));
-                    float cMin = min(col.r, min(col.g, col.b));
-                    float curSat = (cMax - cMin) / max(0.001, cMax);
-                    // U-346: Vibrance-style hero lift (+14% on stone/concrete/wood, smoothly tapered on already-warm brick/copper so walls NEVER clip to neon #FF1F00)
-                    float basePostSat = lerp(1.14, 1.10, max(isKeep, isBarrel));
-                    float postSat = lerp(basePostSat, 1.0, smoothstep(0.42, 0.82, curSat) * (1.0 - max(isKeep, isBarrel)));
+                    float postSat = lerp(1.44, 1.16, max(isKeep, isBarrel));
                     col = saturate(lerp(fixed3(cLum, cLum, cLum), col, postSat));
-                    float postCon = lerp(1.05, 1.02, isKeep);
+                    float postCon = lerp(1.07, 1.02, isKeep);
                     col = saturate((col - 0.48) * postCon + 0.49);
                 }
                 else if (isBackdropBlock > 0.5)
