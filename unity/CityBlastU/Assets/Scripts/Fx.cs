@@ -2233,13 +2233,6 @@ namespace CityBlast
             {
                 var go = tmpSceneRoots[i];
                 if (go == null || !go.activeInHierarchy) continue;
-                // U-340: Hide the dashed white ground blast ring on placed TNT (visual-only; preserves Game.cs ringGo lifecycle)
-                if (go.name == "TntBlastRing")
-                {
-                    var rr = go.GetComponent<MeshRenderer>();
-                    if (rr != null && rr.enabled) rr.enabled = false;
-                    continue;
-                }
                 if (go.name != "TNT") continue;
                 LiveTntRoots.Add(go.transform);
                 var art = go.transform.Find("art");
