@@ -67,6 +67,10 @@ namespace CityBlast
         string armed;   // "wreck" | "sky" waiting for a tap
         bool netOn;     // Safety Net armed for the next BLAST (U-23a: its own flag, so a picked Ball and Net can both be armed)
         int ballSwings;
+        // U-303(1) (web ballLeft, "Ball put away · 1 left this level"): swings left this try on the Ball already paid for. The Ball
+        // is paid at its first swing; putting it away or arming Sky Strike keeps the 2nd swing, re-arming spends nothing, and the
+        // chip still re-arms it at 0 stock (it was set back to 2 swings and the next swing paid a second Ball).
+        int ballLeft;
         bool rvBoosterUsed;   // U-132 / U-147.7: at most one rewarded booster per try across all boosters (chip + GetMore)
         public bool RvBoosterUsed { get { return rvBoosterUsed; } }
         public void MarkRvBoosterUsed() { rvBoosterUsed = true; RefreshChips(); }
@@ -1282,7 +1286,7 @@ namespace CityBlast
             if (Hud.I == null) return;
             foreach (var b in Boosters.All)
             {
-                int have = Have(b.key);
+                int have = ChipN(b.key);
                 bool rv = OfferTiming.RvBooster(levelIdx + 1, Boosters.Unlocked(b.key), have, MockAds.RewardedAvailable(), rvBoosterUsed);
                 Hud.I.ChipState(b.key, have, armed == b.key || (b.key == "net" && netOn), rv);
             }
@@ -1498,7 +1502,7 @@ namespace CityBlast
             var def = Boosters.Get(key);
             if (!Boosters.Unlocked(key)) { Hud.I.Wiggle(key); UI.Toast("Unlocks at Level " + def.unlockAt); return; }
             if (phase != Phase.Plan) return;
-            if (Have(key) <= 0)
+            if (Have(key) <= 0 && !(key == "wreck" && ballLeft > 0))   // U-303(1): a Ball swing still owed re-arms, no Get More
             {
                 if (OfferTiming.RvBooster(levelIdx + 1, Boosters.Unlocked(key), Have(key), MockAds.RewardedAvailable(), rvBoosterUsed))
                 {
@@ -1526,7 +1530,9 @@ namespace CityBlast
             Services.Haptics.Play("booster_arm");   // U-109: web selectBooster hg("play", "booster_arm")
             armed = armed == key ? null : key;
             RefreshChips();
-            if (armed == "wreck") ballSwings = 2;   // U-135(7): the dock line says what to tap and goes with the tap; a toast outlived it
+            // U-135(7): the dock line says what to tap and goes with the tap; a toast outlived it.
+            // U-303(1): a Ball already swung once this try comes back with the swing it has left, not 2 new ones
+            if (armed == "wreck") ballSwings = ballLeft > 0 ? ballLeft : 2;
         }
 
         void NetUp()
@@ -1589,6 +1595,9 @@ namespace CityBlast
 
         // U-23a: owned uses + the credit paid at the level start; a use takes the credit first
         int Have(string k) { int c; paid.TryGetValue(k, out c); return Boosters.Stock(k) + c; }
+        // U-303(1): the chip's number. A Ball with a swing still owed and no use left in stock shows that swing (not "+" or the
+        // ad offer: a tap on it re-arms the Ball)
+        int ChipN(string k) { int h = Have(k); return k == "wreck" && h <= 0 && ballLeft > 0 ? ballLeft : h; }
         void Spend(string k)
         {
             int c;
@@ -1643,8 +1652,9 @@ namespace CityBlast
             if ((armed == "wreck" || armed == "sky") && netOn) { NetDown(); NetUp(); }
             if (armed == "wreck")
             {
-                if (ballSwings == 2) Spend("wreck");
-                ballSwings--;
+                // U-303(1): one use = 2 swings for this try, paid at the first of them (the credit of a pre-level pick first)
+                if (ballLeft <= 0) { Spend("wreck"); ballLeft = 2; }
+                ballLeft--; ballSwings = ballLeft;
                 StartCoroutine(Ball(point, s));
                 if (ballSwings <= 0) armed = null;
                 RefreshChips();
