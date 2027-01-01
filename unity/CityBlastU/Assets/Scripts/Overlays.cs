@@ -5330,6 +5330,7 @@ namespace CityBlast
         public bool dim = true; public float radius = 40f;
         public bool noHand;          // U-256: ring only (lose card "still standing" ring)
         public bool labelBelow;      // U-292(1): the words go under the ring instead of over it
+        public bool chipSpot;        // U-323: ring and hand on a booster chip as the forced first use has them, without its dim
         public float life = -1f;     // U-256: > 0 = destroy itself after this many unscaled seconds
         Texture2D ringTex, standTex;
         Sprite standSpr;
@@ -5616,7 +5617,7 @@ namespace CityBlast
             bool nearBottom = (p.y - (-size.y * 0.5f)) < 96f;
             bool nearRight = (size.x * 0.5f - p.x) < 68f;
             bool isBlastCue = nearBottom && !dim && label != null && !string.IsNullOrEmpty(label.text) && label.text.IndexOf("BLAST", StringComparison.OrdinalIgnoreCase) >= 0;
-            bool isBoostSpot = dim && (p.y - (-size.y * 0.5f)) < 320f && Mathf.Abs(p.x) > size.x * 0.25f;
+            bool isBoostSpot = (dim || chipSpot) && (p.y - (-size.y * 0.5f)) < 320f && Mathf.Abs(p.x) > size.x * 0.25f;
             if (isBlastCue)
             {
                 float ks = Overlays.K1Scale();

@@ -249,6 +249,7 @@ namespace CityBlast
             foreach (var c in charges) { if (c.go != null) Destroy(c.go); if (c.ringGo != null) Destroy(c.ringGo); }
             if (tutor != null) Destroy(tutor.gameObject);
             if (seeRing != null) Destroy(seeRing.gameObject);   // U-256
+            if (boostTutor != null) Destroy(boostTutor.gameObject);   // U-323
             if (moment != null) Destroy(moment.gameObject);   // U-92: leaving the level while it shows: not saved, shows again
             if (againPill != null) Destroy(againPill.gameObject);   // U-310: same (the lesson is set only at the second BLAST)
             if (pauseR != null) Destroy(pauseR.gameObject);
@@ -329,6 +330,7 @@ namespace CityBlast
             if (phase == Phase.Plan && planLive && !swinging && !Volleying) PlanLive();
             if (phase == Phase.Plan) { Lessons(udt); ForcedUse(udt); }
             Again(udt);   // U-310
+            BoostStep(udt);   // U-323
             Moments(udt);
             KeepHud();
             HandleInput();
@@ -1184,7 +1186,7 @@ namespace CityBlast
                 }
                 return;
             }
-            if (phase != Phase.Plan || tutor != null || forcing || armed != null || (againStep >= 1 && againStep <= 4)) { momWait = 0; return; }   // U-310: one lesson at a time
+            if (phase != Phase.Plan || tutor != null || forcing || armed != null || (againStep >= 1 && againStep <= 4) || boostWait) { momWait = 0; return; }   // U-310 / U-323: one lesson at a time
             momWait += udt;
             if (swipeDef != null && momWait > 0.8f)
             {
@@ -1735,6 +1737,32 @@ namespace CityBlast
             return false;
         }
 
+        // U-323 (tester vòng 1 bản 108, 3/3): the last TNT gone with a Wrecking Ball (or a Sky Strike) left, 17-22 s of a still
+        // screen went by (WaveDone's caps, the U-186 wait, a slow device) before Continue?, and nothing said the booster could
+        // still be used (Chip takes taps only in Plan). Now, out of TNT (not of waves) with a Ball / Strike that can go: the wave
+        // ends once the world has been nearly still (< 3 fast bodies) for BoostStill s of game time, the level goes back to Plan
+        // as after any wave (PlanLive keeps scoring: a slow lean that comes down still counts, a win is a win) and the booster is
+        // shown: its chip wiggles every 1.6 s, a ring and hand (no dim, off the badge, nothing swallowed) point at it and the dock
+        // line says the booster's own line. Not used within BoostWait s (the clock starts again when a booster is armed; it waits while a finger
+        // is down, a lesson points or the game is paused) -> once the world is calm (0.5 s; at most BoostCalmMax s more, the U-186
+        // wait) the Lose card as before. No new words, the same Lose / win rules, no booster spent. Statics for tools/bench/u323.cs.
+        public static float BoostStill = 1f, BoostWait = 6f, BoostCalmMax = 3f;
+        bool boostWait, boostArmed; float boostT, boostWiggleT, boostLowT = -1f; string boostKey; Tutor boostTutor;
+        public bool BoostWaiting { get { return boostWait; } }
+        public string BoostKey { get { return boostWait ? boostKey : null; } }
+        public float lastBoostLowT = -1f, lastBoostNudgeT = -1f;   // bench: sim.gameT the still hold began / the booster was shown
+
+        // U-323: a Ball / Strike that can bring something down now (unlocked, a use in stock or paid at the start, or a Ball swing
+        // still owed, its chip on screen). The Net only guards.
+        bool Usable(string k)
+        {
+            if (k == "net" || k == Boosters.Tnt3.key || !Boosters.Unlocked(k)) return false;
+            if (Have(k) <= 0 && !(k == "wreck" && ballLeft > 0)) return false;
+            return ChipScreen(k).HasValue;
+        }
+        string UsableBooster() { foreach (var b in Boosters.All) if (Usable(b.key)) return b.key; return null; }
+        bool OutOfTnt() { return stock == 0 && !charges.Exists(c => !c.fired); }
+
         bool WaveDone()
         {
             float t = sim.gameT - lastBlastT;
@@ -1744,6 +1772,13 @@ namespace CityBlast
             int k = sim.stepsThisFrame;
             if (k > 0) stableT = sim.calmSteps >= k ? stableT + k * L.dt : sim.calmSteps * L.dt;
             if (stableT > 0.5f && t > 1f) return true;
+            // U-323: out of TNT with a Ball / Strike left: nearly still for BoostStill s -> the wave ends (the booster is shown)
+            if (t > 1f && moving < 3 && OutOfTnt() && wave < L.maxWaves && UsableBooster() != null)
+            {
+                if (boostLowT < 0f || boostLowT < lastBlastT) boostLowT = sim.gameT;
+                if (sim.gameT - boostLowT >= BoostStill) { lastBoostLowT = boostLowT; return true; }
+            }
+            else boostLowT = -1f;
             // the main collapse has run 2.5 s and the world is nearly still (web waveDone: l6Since(l6TimberT) > 150 steps)
             if (timberT >= 0 && sim.gameT - timberT > 2.5f && moving < 3) return true;
             return (t > 4f && moving < 3) || t > 10f;
@@ -1757,19 +1792,23 @@ namespace CityBlast
             if (ok) { Win(); return; }
             // U-124: out of TNT = none in stock AND none still on the building (a booster used after placing the last one lost the level)
             bool outOf = (stock == 0 && !charges.Exists(c => !c.fired)) || wave >= L.maxWaves;
+            // U-323: out of TNT (waves left) with a Ball / Strike that can go: back to Plan with it shown, no Lose yet, no U-186
+            // wait (PlanLive goes on scoring in Plan)
+            bool boost = outOf && OutOfTnt() && wave < L.maxWaves && coll <= L.keepMax && UsableBooster() != null;
             // U-186: out of TNT / waves while something is still coming down (WaveDone lets a slow lean or the t > 10 s cap
             // through): wait until the world is calm, at most 3 s after the first such call, then judge again (stays Settle)
-            if (outOf && coll <= L.keepMax && sim.calmSteps * L.dt < 0.5f)
+            if (outOf && !boost && coll <= L.keepMax && sim.calmSteps * L.dt < 0.5f)
             {
                 if (loseWaitT < lastBlastT) loseWaitT = sim.gameT;   // a stamp from before the last blast is stale
                 if (sim.gameT - loseWaitT < 3f) return;
             }
-            if (coll > L.keepMax || outOf) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
+            if (coll > L.keepMax || (outOf && !boost)) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
             planLive = true; planLiveT0 = sim.gameT; planTgtT = -1f;   // U-186: keep scoring all through Plan
             wave++; phase = Phase.Plan; rig.collapseMode = false;
             Fx.I.SettleCloud(new Vector3(L.padX, 0, L.padZ), 4f);
             AudioMan.I.Sfx("dust"); Services.Haptics.Play("wave_ready");   // U-109: web hg("play", "wave_ready")
             Hud.I.ShowBlast(true, charges.Exists(c => !c.fired));
+            if (boost) { stepDef = null; momWait = 0; BoostStart(); return; }   // U-323: its words replace "Hit what still stands."
             // U-92 (web inStepDue): a TNT blast that was not enough, TNT left -> "Blast again!" (its pill replaces the toast)
             stepDef = charges.Exists(c => c.fired) && (stock > 0 || charges.Exists(c => !c.fired)) ? Intros.MomentDue(levelIdx + 1, L.hard || L.boss, "wave") : null;
             momWait = 0;
@@ -1796,6 +1835,51 @@ namespace CityBlast
             if (tutor != null) return;   // a lesson card is up: judge when it is gone
             planLive = false;
             Win();
+        }
+
+        // ------------------------------------------------------------------ U-323: out of TNT, a booster left (see WaveDone)
+        void BoostStart()
+        {
+            boostWait = true; boostT = 0f; boostWiggleT = 0f; boostKey = UsableBooster(); boostArmed = armed != null;
+            lastBoostNudgeT = sim.gameT;
+        }
+
+        // the ring and hand on the chip as the forced first use places them (above it, off its badge), no dim; the words are the
+        // booster's own line in the dock line (Hud.RefreshPlaceHint reads BoostKey: "Smash a whole chunk." / "Drop it from the
+        // sky."). A Tutor of its own, not `tutor` (PlanLive must still judge a win while it is up; taps and the other lessons do
+        // not see it), and not named "tutor" (that name hides the dock line)
+        void BoostUi()
+        {
+            if (boostTutor != null || boostKey == null || !Usable(boostKey)) return;
+            string k = boostKey;
+            boostTutor = Tutor.Make("", false); boostTutor.radius = 30f; boostTutor.chipSpot = true;
+            boostTutor.gameObject.name = "boostRing";
+            boostTutor.target = () => ChipScreen(k);
+        }
+
+        void BoostUiOff() { if (boostTutor != null) Destroy(boostTutor.gameObject); boostTutor = null; }
+
+        void BoostStep(float udt)
+        {
+            if (!boostWait) return;
+            if (phase != Phase.Plan) { BoostUiOff(); boostWait = false; return; }   // the booster went off (or the level is over)
+            if (boostKey == null || !Usable(boostKey)) boostKey = UsableBooster();   // e.g. the Ball's second swing is used up
+            bool other = forcing || tutor != null;   // a lesson points somewhere: it goes first, the clock waits
+            if (armed != null) { if (!boostArmed) { boostArmed = true; boostT = 0f; } BoostUiOff(); }   // the dock line says what to tap
+            else { boostArmed = false; if (other) BoostUiOff(); else BoostUi(); }
+            if (other) return;
+            if (armed == null && boostKey != null)
+            {
+                boostWiggleT -= udt;
+                if (boostWiggleT <= 0f) { boostWiggleT = 1.6f; foreach (var b in Boosters.All) if (Usable(b.key)) Hud.I.Wiggle(b.key); }
+            }
+            boostT += udt;
+            if (boostT < BoostWait || downId != int.MinValue || pinching || pct >= L.target) return;   // a win is PlanLive's to call
+            // not while anything is still coming down (a slow lean under 1 m/s too); a world that never calms waits BoostCalmMax s
+            if (sim.calmSteps * L.dt < 0.5f && boostT < BoostWait + BoostCalmMax) return;
+            BoostUiOff(); boostWait = false; planLive = false;
+            wave--;   // the wave WaveEnd opened for the booster was never played: the Lose card and level_end see the last one
+            Lose(null);
         }
 
         void HideOrphanCharges()
@@ -1841,6 +1925,7 @@ namespace CityBlast
         void Win()
         {
             phase = Phase.Done;
+            BoostUiOff(); boostWait = false;   // U-323: a slow lean that came down while the booster was shown
             HideOrphanCharges();
             GameClock.Read();
             App.I.NoteResult(levelIdx, true);   // U-23a
@@ -1887,6 +1972,7 @@ namespace CityBlast
         void Lose(string reason)
         {
             phase = Phase.Done;
+            BoostUiOff(); boostWait = false;   // U-323 (an OOPS while the booster was shown, or its time ran out)
             HideOrphanCharges();
             App.I.NoteResult(levelIdx, false);   // U-23a
             if (levelIdx <= 2) { Save.D.Intro("tipL" + (levelIdx + 1)).c = 1; Save.Write(); }   // U-292(2): the top tip shows from the next try

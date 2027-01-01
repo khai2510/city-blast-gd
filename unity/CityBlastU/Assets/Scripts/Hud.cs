@@ -675,6 +675,11 @@ namespace CityBlast
                 txt = blastArmedVisual ? "Net is up! Tap BLAST!" : "Net is up! Place TNT";
                 colTxt = C.Hex("#8EF6FF");
             }
+            else if (activeGame != null && activeGame.BoostKey != null && Boosters.Get(activeGame.BoostKey) != null)
+            {
+                // U-323: out of TNT with a Ball / Strike left: that booster's own line (the ring points at its chip)
+                show = true; txt = Boosters.Get(activeGame.BoostKey).line; colTxt = C.Hex("#FFE47A");
+            }
             else
             {
                 show = blastVisibleVisual && !blastArmedVisual;
