@@ -24,7 +24,8 @@ PREP gộp đầu lượt (`474a1c5f`, 14 commit wt-claude): notes PREP 310–31
 2. **U-300:** đi đúng 5 bước ở cột "cách kiểm nhanh" trên (mỗi phần một commit; phần nào trượt thì `REJECT:` đúng sha đó).
 3. **L49 (vị trí 48) và L51 (vị trí 49), mỗi màn 10 lượt mù 3 vai**, dải Nghỉ (PLAN-51-100: 9–10/10; phiếu U49 §1: 8–9/10 và §8 "> 9/10 vẫn giữ"). Khung góc mở trong x 0.05–0.95, y 0.10–0.90. Cả hai là màn mới nên chơi ở vị trí hiện tại: `PlayLevel(47)` = L49, `PlayLevel(48)` = L51.
 4. **`m6phys` cho L51: đừng đọc máy móc.** Phép S hạ khối tầng trệt phía +x. Nhà L51 dẹt 4.6 m theo z nên hễ mất trụ là đổ theo trục z. A1 / A3 ra WRONGSIDE **chỉ do dấu của lean10 = 0.00** (dxAll −0.08 … +0.15 m, ngưỡng −0.5; footSlide ≤ 0.04). B1–B3 ra OK(stood) với 0 khối chết: phép S không kích được luật lật ở dãy B, trong khi 1 quả thật vào B1 / B2 / B3 làm toà đổ trọn. Không toà nào SLIDE. Chi tiết và số ở phiếu U51 §9. L49: `48:S:T` là phép đúng (tháp ngã +x).
-5. Cuối game: Home "Level 48" = Spiral Row, "Level 49" = Lantern Street, hết thì "New Levels Soon"; Map ô 48 / 49 đúng tên (`mac-shots/u301-51/L51-map-49.png`).
+5. Hiệu năng (Play, 1320×2868, Quality 2, góc mở): L49 SetPass 45, draw call 147, 101.6k tam giác; L51 SetPass 54, draw call 186, 98.3k tam giác (dưới ngưỡng SetPass 100).
+6. Cuối game: Home "Level 48" = Spiral Row, "Level 49" = Lantern Street, hết thì "New Levels Soon"; Map ô 48 / 49 đúng tên (`mac-shots/u301-51/L51-map-49.png`).
 
 ## 3. Ghi chú
 - **Bậc Thường của xưởng:** L52, L53 đạt trên web (bot lệch tay 16/18) nhưng Unity bot mù 30/30, nên chưa nộp; chờ Lead chọn thước đo (NEEDS_REVIEW 10:3x).
