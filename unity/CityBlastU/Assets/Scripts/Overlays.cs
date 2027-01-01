@@ -2592,13 +2592,13 @@ namespace CityBlast
                         mainHeadRef.gameObject.SetActive(showMainHead);
                         if (showMainHead)
                         {
-                            bool standSub = inStep2 && (!string.IsNullOrEmpty(standLine) || isNearRemnant);
-                            int mFs = Mathf.Max(16, Mathf.RoundToInt((standSub ? 19f : 29f) * k));
+                            // F119: U-333 dropped the standing-building line in Step 2, so "Only N% to go!" is the sole caption in So Close! — keep crisp navy weight instead of stale muted 19*k grey
+                            int mFs = Mathf.Max(18, Mathf.RoundToInt((inStep2 ? 27f : 29f) * k));
                             mainHeadRef.fontSize = mFs;
                             mainHeadRef.resizeTextMinSize = 16;
                             mainHeadRef.resizeTextMaxSize = mFs;
-                            mainHeadRef.color = standSub ? C.Hex("#4D6288") : C.Hex("#17357D");
-                            if (mainHeadLe != null) mainHeadLe.preferredHeight = (standSub ? 26f : 36f) * k;
+                            mainHeadRef.color = C.Hex("#17357D");
+                            if (mainHeadLe != null) mainHeadLe.preferredHeight = (inStep2 ? 34f : 36f) * k;
                         }
                     }
                 }
@@ -4270,19 +4270,20 @@ namespace CityBlast
         {
             if (host == null) return;
             var cue = UI.Node("lifeLossCue", host);
-            UI.Place(cue, new Vector2(0.5f, 0.78f), Vector2.zero, new Vector2(116f * k, 64f * k));
+            // F120: widen cue & separate heart right edge (0*k) from "-1" left edge (+8*k) so outline never collides into heart lobe
+            UI.Place(cue, new Vector2(0.5f, 0.78f), Vector2.zero, new Vector2(136f * k, 64f * k));
             cue.SetAsLastSibling();
             var cg = cue.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false; cg.interactable = false;
 
             var heart = UI.Img("heart", cue, "ic-heart", C.Hex("#E84048"));
             heart.type = UnityEngine.UI.Image.Type.Simple; heart.preserveAspect = true; heart.raycastTarget = false;
-            UI.Place(heart.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-18f * k, 0f), new Vector2(54f * k, 54f * k));
+            UI.Place(heart.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-26f * k, 0f), new Vector2(52f * k, 52f * k));
 
             int fs = Mathf.Max(22, Mathf.RoundToInt(30f * k));
             var txt = UI.CardTxt("t", cue, "-1", fs, C.Hex("#FF6666"), TextAnchor.MiddleLeft, C.Hex("#5A080C"), 3.0f * k, 1.4f * k);
             txt.raycastTarget = false;
-            UI.Place(txt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(28f * k, 0f), new Vector2(54f * k, 44f * k));
+            UI.Place(txt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(36f * k, 0f), new Vector2(56f * k, 44f * k));
 
             bool rm = Save.D != null && Save.D.rm;
             UI.Run(LifeLossCueRoutine(cue, heart.rectTransform, cg, k, rm));
@@ -4462,21 +4463,22 @@ namespace CityBlast
             if (playOn)
             {
                 bool shortSw = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
-                var kRow = UI.Node("row", keep.transform); UI.Stretch(kRow, 38f * k, 22f * k, 38f * k, 14f * k);
+                // F118 (LEAD-2 / F103 parity): match Continue? Play On 900 proportions so side padding >= 12% on both 1320 and 1080
+                var kRow = UI.Node("row", keep.transform); UI.Stretch(kRow, 42f * k, 22f * k, 42f * k, 14f * k);
                 var kHlg = kRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                kHlg.spacing = 8f * k; kHlg.childAlignment = TextAnchor.MiddleCenter;
+                kHlg.spacing = 7f * k; kHlg.childAlignment = TextAnchor.MiddleCenter;
                 kHlg.childControlWidth = true; kHlg.childControlHeight = false;
                 kHlg.childForceExpandWidth = false; kHlg.childForceExpandHeight = false;
-                int poFs = Mathf.Max(24, Mathf.RoundToInt((shortSw ? 37f : 39f) * k));
-                var po1 = UI.CardTxt("t1", kRow, "Play On", poFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.8f * k, 1.8f * k);
+                int poFs = Mathf.Max(22, Mathf.RoundToInt((shortSw ? 32f : 35f) * k));
+                var po1 = UI.CardTxt("t1", kRow, "Play On", poFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.4f * k, 1.5f * k);
                 po1.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                po1.rectTransform.sizeDelta = new Vector2(128f * k, 50f * k);
-                float poCoinSz = (shortSw ? 46f : 48f) * k;
+                po1.rectTransform.sizeDelta = new Vector2(114f * k, 42f * k);
+                float poCoinSz = (shortSw ? 38f : 42f) * k;
                 var poC = UI.Img("c", kRow, "ic-coin-gold"); poC.type = UnityEngine.UI.Image.Type.Simple; poC.preserveAspect = true; poC.raycastTarget = false;
                 var poCLe = poC.gameObject.AddComponent<LayoutElement>(); poCLe.preferredWidth = poCoinSz; poCLe.preferredHeight = poCoinSz;
-                var po2 = UI.CardTxt("t2", kRow, Economy.RescueCost.ToString("N0"), poFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.8f * k, 1.8f * k);
+                var po2 = UI.CardTxt("t2", kRow, Economy.RescueCost.ToString("N0"), poFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.4f * k, 1.5f * k);
                 po2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                po2.rectTransform.sizeDelta = new Vector2(68f * k, 50f * k);
+                po2.rectTransform.sizeDelta = new Vector2(60f * k, 42f * k);
                 UISheenSweep.Attach(keep.transform, 10f * k, 44f * k, 180f * k);
             }
             else
