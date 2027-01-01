@@ -1647,8 +1647,8 @@ namespace CityBlast
             homeChestProgTxt.rectTransform.sizeDelta = new Vector2(26f * ks, 17f * ks);
             SyncHomeChestProgress(Save.D.level % Economy.ChestEvery);
 
-            // Left Bottom: Starter / Builder / Master amber hex + countdown sub-pill (U-333(a): icon +10%, nameplate dropped, timer snug under hex)
-            offerChipGo = HomeHexBadge(col, "Starter", "offer-starter-hero", true, ks, new Vector2(0, 1), new Vector2(10f * ks, -yBotHex), new Vector2(0, 1), 94f, new Vector2(0f, 1f), false, () =>
+            // Left Bottom: Starter / Builder / Master amber hex + countdown sub-pill (U-333(a) + F117: icon 76f/y+3f stays cleanly inside hex rims and above timer pill)
+            offerChipGo = HomeHexBadge(col, "Starter", "offer-starter-hero", true, ks, new Vector2(0, 1), new Vector2(10f * ks, -yBotHex), new Vector2(0, 1), 76f, new Vector2(0f, 3f), false, () =>
             {
                 var live = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
                 if (live.kind != OfferKind.Timed) { Refresh(); return; }
@@ -2413,7 +2413,7 @@ namespace CityBlast
             float gridW = 392f * k;
             float tileH = (shortScr ? 136f : 154f) * k;
             float tileGap = 16f * k;
-            float rowGap = shortScr ? 14f * k : 22f * k;
+            float rowGap = shortScr ? 16f * k : 22f * k;
             float tileW = (gridW - tileGap * 2f) / 3f;
             float gridH = tileH * 2f + rowGap;
             var gridBox = UI.Node("grid", stage);
@@ -2522,13 +2522,13 @@ namespace CityBlast
                         vLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 28f : 32f) * k;
                     }
 
-                    // U-287 K2: radial green checkmark at bottom-right corner so it NEVER overlaps "Day N"!
+                    // U-287 K2 + F116: radial green checkmark tucked cleanly on bottom-right corner so it clears Day 4..6 (even at 1.09x on 1080) & adjacent tiles without touching Day 3 "×1"
                     if (past)
                     {
                         var chk = UI.Img("chk", slot, "ui-k2-check-circle");
                         chk.type = UnityEngine.UI.Image.Type.Simple; chk.preserveAspect = true; chk.raycastTarget = false;
-                        float ckSz = (shortScr ? 36f : 42f) * k;
-                        UI.Place(chk.rectTransform, new Vector2(1f, 0f), new Vector2(9f * k, -9f * k), new Vector2(ckSz, ckSz), new Vector2(1f, 0f));
+                        float ckSz = (shortScr ? 30f : 34f) * k;
+                        UI.Place(chk.rectTransform, new Vector2(1f, 0f), new Vector2(5f * k, -2f * k), new Vector2(ckSz, ckSz), new Vector2(1f, 0f));
                     }
                 }
             }
@@ -2913,13 +2913,13 @@ namespace CityBlast
 
         static readonly Vector2[] MapRoadPts =
         {
-            new Vector2(-0.18f, 0.135f), // 0: Lower-left beach road (node + label cleanly above CTA button!)
-            new Vector2( 0.21f, 0.250f), // 1: Lower-right bend near Red Barn
-            new Vector2(-0.19f, 0.380f), // 2: Mid-left bend by Windmills
+            new Vector2(-0.18f, 0.155f), // 0: Lower-left beach road (F115: node + label cleanly above 106pt CTA button even when current!)
+            new Vector2( 0.21f, 0.265f), // 1: Lower-right bend near Red Barn
+            new Vector2(-0.19f, 0.385f), // 2: Mid-left bend by Windmills
             new Vector2( 0.16f, 0.510f), // 3: Center-right Stone Bridge & Lighthouse curve
-            new Vector2(-0.22f, 0.640f), // 4: Upper-left S-curve
-            new Vector2( 0.23f, 0.770f), // 5: Upper-right coastal cliff curve
-            new Vector2(-0.04f, 0.875f), // 6: Top-center harbor avenue (F098: clean gap below Area chip even for Hard/Boss/padlock)
+            new Vector2(-0.22f, 0.635f), // 4: Upper-left S-curve
+            new Vector2( 0.23f, 0.755f), // 5: Upper-right coastal cliff curve
+            new Vector2(-0.04f, 0.865f), // 6: Top-center harbor avenue (F098/F115: clean gap below Area chip even for Hard/Boss/padlock)
         };
 
         string ComputeMapKey()
@@ -3045,6 +3045,12 @@ namespace CityBlast
                 TabBarSafeFitter.ComputeMetrics(botSafe, mapKs, out _, out _, out float activeTopScreen);
                 float ctaY = (activeTopScreen - botSafe) + (isPast ? 18f : 16f) * mapKs;
                 ((RectTransform)mapPlayBtnGo.transform).anchoredPosition = new Vector2(0f, ctaY);
+                if (mapNodesLayer != null)
+                {
+                    // F115: keep bottom node label pill cleanly above live CTA top across 1320, 1080, and SE (even when slot 0 is current 90pt)
+                    float ctaTopInCol = ctaY + (isPast ? 56f : 106f);
+                    mapNodesLayer.offsetMin = new Vector2(0f, Mathf.Max(218f, ctaTopInCol + 14f));
+                }
                 if (mapPrevChGo != null) ((RectTransform)mapPrevChGo.transform).anchoredPosition = new Vector2(34f * mapKs - 22f, ctaY + 16f * mapKs);
             };
             if (mapTabFit != null) mapTabFit.onLayoutUpdated = mapLayoutBottom;
@@ -4081,38 +4087,38 @@ namespace CityBlast
                 var naCard = UI.Img("iap_noads", content, "ui-k2-shop-one-blue");
                 Overlays.ApplyK1Slice(naCard, k);
                 Overlays.AttachK2Stripes(naCard.transform, k, 6f * k, 13f * k, 6f * k, 3f * k);
-                naCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 132f * k;
-                var naIn = UI.Node("inner", naCard.transform); UI.Stretch(naIn, 22f * k, 26f * k, 22f * k, 16f * k);
+                naCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 136f * k;
+                var naIn = UI.Node("inner", naCard.transform); UI.Stretch(naIn, 18f * k, 24f * k, 18f * k, 14f * k);
 
-                var naTile = Overlays.BuildK2ItemTile(naIn, "tile", "ui-ic-no-ads", null, k, iconSz: 70f * k);
-                UI.Place(naTile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(90f * k, 84f * k), new Vector2(0f, 0.5f));
+                var naTile = Overlays.BuildK2ItemTile(naIn, "tile", "ui-ic-no-ads", null, k, iconSz: 66f * k);
+                UI.Place(naTile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(82f * k, 82f * k), new Vector2(0f, 0.5f));
 
                 string naPrice = Store.Price(Iap.NoAds.id);
-                float naBtnW = (!ownedNoAds && naPrice != null && naPrice.Length > 7 ? 148f : 140f) * k;
-                var naInfo = UI.Node("info", naIn); UI.Stretch(naInfo, 98f * k, 2f * k, naBtnW + 8f * k, 2f * k);
+                float naBtnW = (!ownedNoAds && naPrice != null && naPrice.Length > 7 ? 140f : 130f) * k;
+                var naInfo = UI.Node("info", naIn); UI.Stretch(naInfo, 88f * k, 2f * k, naBtnW + 6f * k, 2f * k);
                 var naV = naInfo.gameObject.AddComponent<VerticalLayoutGroup>();
                 naV.spacing = 2f * k; naV.childAlignment = TextAnchor.MiddleLeft;
                 naV.childControlWidth = true; naV.childControlHeight = true;
                 naV.childForceExpandWidth = true; naV.childForceExpandHeight = false;
 
-                int naFs = Mathf.Max(20, Mathf.RoundToInt(27f * k));
+                int naFs = Mathf.Max(20, Mathf.RoundToInt(26f * k));
                 var naTitle = UI.CardTxt("nm", naInfo, "Remove Ads", naFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.0f * k, 1.4f * k);
                 naTitle.verticalOverflow = VerticalWrapMode.Truncate;
                 naTitle.resizeTextForBestFit = true; naTitle.resizeTextMinSize = 17; naTitle.resizeTextMaxSize = naFs;
                 naTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
 
-                // U-316(3) (F034): <= 6 English words making clear forced ads stop while optional reward ads remain
-                int naSubFs = Mathf.Max(14, Mathf.RoundToInt((ownedNoAds ? 18f : 15f) * k));
+                // U-316(3) (F034) + F113: keep "No forced ads.\nReward ads optional." on 2 complete lines across 1320/1080/SE & USD/VND without truncating "optional."
+                int naSubFs = Mathf.Max(13, Mathf.RoundToInt((ownedNoAds ? 18f : 14.5f) * k));
                 var naDesc = UI.CardTxt("ln", naInfo, ownedNoAds ? "Active" : "No forced ads.\nReward ads optional.", naSubFs, C.Hex("#FFE27A"), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 1.8f * k, 0.8f * k);
                 if (!ownedNoAds)
                 {
                     naDesc.font = UI.bodyBold;
-                    naDesc.lineSpacing = 0.96f;
+                    naDesc.lineSpacing = 0.94f;
                 }
                 naDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
                 naDesc.verticalOverflow = VerticalWrapMode.Truncate;
-                naDesc.resizeTextForBestFit = true; naDesc.resizeTextMinSize = 13; naDesc.resizeTextMaxSize = naSubFs;
-                naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = (ownedNoAds ? 24f : 40f) * k;
+                naDesc.resizeTextForBestFit = true; naDesc.resizeTextMinSize = 12; naDesc.resizeTextMaxSize = naSubFs;
+                naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = (ownedNoAds ? 24f : 44f) * k;
 
                 if (ownedNoAds)
                 {
@@ -4377,7 +4383,8 @@ namespace CityBlast
                         var bvTxt = UI.CardTxt("t", bvPill.transform, "Best Value", bvFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#6E0B08"), 2.2f * k, 1.0f * k);
                         bvTxt.verticalOverflow = VerticalWrapMode.Truncate;
                         bvTxt.resizeTextForBestFit = true; bvTxt.resizeTextMinSize = 14; bvTxt.resizeTextMaxSize = bvFs;
-                        UI.Stretch(bvTxt.rectTransform, 18f * k, 12f * k, 18f * k, 6f * k);
+                        // F121 (R5-S8): symmetric 8*k vertical inset centers "Best Value" optically inside red ribbon (fixes -6.55px@1080 upward shift)
+                        UI.Stretch(bvTxt.rectTransform, 18f * k, 8f * k, 18f * k, 8f * k);
                     }
                     continue;
                 }
@@ -4576,7 +4583,8 @@ namespace CityBlast
             UI.Place((RectTransform)bt.transform, new Vector2(1f, 0.5f), new Vector2(rightOff * k, -2.8f * k), new Vector2(w, btnH), new Vector2(1f, 0.5f));
 
             var bh = UI.Node("c", bt.transform);
-            UI.Stretch(bh, 14f * k, 13f * k, 14f * k, 8f * k);
+            // F122 (R5-S8): -1.3*k left optical shift compensates ic-coin-gold.png 7.8% transparent left pad vs right outline (dcx +3.27->~0px@1080)
+            UI.Stretch(bh, 12.7f * k, 13f * k, 15.3f * k, 8f * k);
             var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
             hlg.spacing = 5f * k; hlg.childAlignment = TextAnchor.MiddleCenter;
             hlg.childControlWidth = true; hlg.childControlHeight = false;
