@@ -1327,6 +1327,7 @@ namespace CityBlast
                     tabSlideCo = null;
                     if (fromRt != null) { fromRt.anchoredPosition = Vector2.zero; fromRt.gameObject.SetActive(false); }
                     if (toRt != null) { toRt.anchoredPosition = Vector2.zero; toRt.SetAsLastSibling(); }
+                    if (targetTab != 0) shopShownOfferId = null;
                     var tb = TabBarOf(targetTab);
                     var actIc = tb != null ? tb.Find("inner/tab" + targetTab + "/ic") as RectTransform : null;
                     if (actIc != null && !rm) UI.Bump(actIc, 1.16f, 0.22f);
