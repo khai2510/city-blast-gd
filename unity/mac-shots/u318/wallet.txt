@@ -1,0 +1,64 @@
+ok   replay L3 | save 1020 | wallet right after 1.8 s
+ok   replay L5, bar at 2 | save 1020 | wallet right after 1.8 s
+ok   replay L24 Hard, skip | save 1050 | wallet right after 1.9 s
+ok   replay L5 x2 | save 1040 | wallet right after 3.9 s
+ok   replay L3, reduce motion | save 1020 | wallet right after 0.0 s
+ok   L5 chest, opens alone | save 1120 | wallet right after 8.0 s
+ok   L24 Hard, streak 3 | save 1090 | wallet right after 2.8 s
+ok   L10 chest + streak 5 | save 1180 | wallet right after 9.5 s
+ok   L12 streak 7 | save 1120 | wallet right after 2.7 s
+ok   L20 Boss, chest + streak 5, x2 | save 1460 | wallet right after 10.4 s
+ok   L5 chest, opens alone, reduce motion | save 1120 | wallet right after 0.0 s
+ok   L24 Hard, streak 3, reduce motion | save 1090 | wallet right after 0.0 s
+ok   L10 chest + streak 5, reduce motion | save 1180 | wallet right after 0.0 s
+ok   L12 streak 7, reduce motion | save 1120 | wallet right after 0.0 s
+ok   L20 Boss, chest + streak 5, x2, reduce motion | save 1460 | wallet right after 1.1 s
+ok   L10 chest + streak 5, 3 taps | save 1180 | wallet right after 5.2 s
+ok   L10 chest + streak 5, SKIP | save 1180 | wallet right after 4.0 s
+ok   L10 chest + streak 5, tap at 0.05 | save 1180 | wallet right after 0.1 s
+ok   L10 chest + streak 5, tap at 0.25 | save 1180 | wallet right after 0.3 s
+ok   L10 chest + streak 5, tap at 0.45 | save 1180 | wallet right after 9.4 s
+ok   L10 chest + streak 5, tap at 0.6 | save 1180 | wallet right after 9.4 s
+ok   L10 chest + streak 5, tap at 0.75 | save 1180 | wallet right after 9.4 s
+ok   L12 streak 7, x2 while coins fly | save 1140 | wallet right after 2.7 s
+ok   L12 streak 7, Home at 1 | save 1120 | left at 1
+ok   L12 streak 7, Home at 1.4 | save 1120 | left at 1.4
+ok   L12 streak 7, Home at 2.2 | save 1120 | left at 2.2
+ok   L12 streak 7, NEXT at 1.1 | save 1120 | left at 1.1
+ok   daily 1 | save 1100
+ok   daily 6 | save 1100
+ok   daily 7, Ball open | save 1000
+ok   daily 7, no booster | save 1300
+ok   daily 1 in the Shop | save 1100
+ok   daily 1, reduce motion | save 1100
+ok   daily 1, reduce motion, skip | save 1100
+ok   daily 1, skip at 0.1 | save 1100
+ok   daily 6, skip at 0.560 | save 1100
+ok   daily 6, skip at 0.581 | save 1100
+ok   daily 6, skip at 0.602 | save 1100
+ok   daily 6, skip at 0.623 | save 1100
+ok   daily 6, skip at 0.644 | save 1100
+ok   daily 6, skip at 0.665 | save 1100
+ok   daily 6, skip at 0.686 | save 1100
+ok   daily 6, skip at 0.707 | save 1100
+ok   daily 6, skip at 0.728 | save 1100
+ok   daily 6, skip at 0.749 | save 1100
+ok   daily 6, skip at 0.770 | save 1100
+ok   daily 6, skip at 0.791 | save 1100
+ok   daily 6, skip at 0.812 | save 1100
+ok   daily 6, skip at 0.833 | save 1100
+ok   daily 6, skip at 0.854 | save 1100
+ok   daily 6, skip at 0.875 | save 1100
+ok   daily 6, skip at 0.896 | save 1100
+ok   daily 6, skip at 0.917 | save 1100
+ok   daily 6, skip at 0.938 | save 1100
+ok   daily 6, skip at 0.959 | save 1100
+calm rm1 home | 235 frames, 0 moves
+calm rm1 daily-card | 220 frames, 0 moves
+calm rm1 daily-open | 234 frames, 0 moves
+calm rm1 chest-popup | 204 frames, 0 moves
+calm rm1 win | 209 frames, 0 moves
+MOVE rm1 win-x2 | 207 frames, 24 moves: card/chestWrap/cr x13, phase#/top/coinPill x10, claim#x/h/t x1
+calm rm1 lose | 204 frames, 0 moves
+save same True, console errors 0, taps not by the EventSystem 57 (home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing skipChest<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-nothing home<-n
+DONE all ok

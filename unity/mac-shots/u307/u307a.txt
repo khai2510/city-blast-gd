@@ -1,0 +1,83 @@
+level 27 = L28 Tank Farm hard True boss False
+== home picks wreck,net,tnt3
+paid     wreck 1 net 1 tnt3 1 | hold L28 wreck+net+tnt3 | credits 2
+ok   home: hold after the pick | L28 wreck+net+tnt3
+ok   home: stock after leaving | wreck 2 net 2 tnt3 2
+ok   home: hold after leaving | empty
+== restart picks wreck,net,tnt3
+paid     wreck 1 net 1 tnt3 1 | hold L28 wreck+net+tnt3 | credits 2
+ok   restart: hold after the pick | L28 wreck+net+tnt3
+ok   restart: credits in the new try | 0
+ok   restart: stock after leaving | wreck 2 net 2 tnt3 2
+ok   restart: hold after leaving | empty
+== backpause picks wreck,net,tnt3
+paid     wreck 1 net 1 tnt3 1 | hold L28 wreck+net+tnt3 | credits 2
+ok   backpause: hold after the pick | L28 wreck+net+tnt3
+ok   backpause: stock after leaving | wreck 2 net 2 tnt3 2
+ok   backpause: hold after leaving | empty
+== killed picks wreck,net,tnt3
+paid     wreck 1 net 1 tnt3 1 | hold L28 wreck+net+tnt3 | credits 2
+ok   killed: hold after the pick | L28 wreck+net+tnt3
+ok   killed: refunds at relaunch, then again | 3 then 0
+ok   killed: stock after leaving | wreck 2 net 2 tnt3 2
+ok   killed: hold after leaving | empty
+== blasthome picks net,tnt3
+paid     wreck 2 net 1 tnt3 1 | hold L28 net+tnt3 | credits 1
+ok   blasthome: hold after the pick | L28 net+tnt3
+ok   blasthome: hold after the try is spent | empty
+ok   blasthome: stock after leaving | wreck 2 net 1 tnt3 1
+ok   blasthome: hold after leaving | empty
+== swinghome picks wreck
+paid     wreck 1 net 2 tnt3 2 | hold L28 wreck | credits 1
+ok   swinghome: hold after the pick | L28 wreck
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: hold after the try is spent | empty
+ok   swinghome: stock after leaving | wreck 1 net 2 tnt3 2
+ok   swinghome: hold after leaving | empty
+== blastkilled picks wreck,tnt3
+paid     wreck 1 net 2 tnt3 1 | hold L28 wreck+tnt3 | credits 1
+ok   blastkilled: hold after the pick | L28 wreck+tnt3
+ok   blastkilled: hold after the try is spent | empty
+ok   blastkilled: refund at relaunch | 0
+ok   blastkilled: stock after leaving | wreck 1 net 2 tnt3 1
+ok   blastkilled: hold after leaving | empty
+== l12card picks tnt3
+paid     wreck 2 net 2 tnt3 1 | hold empty | credits 0
+ok   l12card: hold after the pick | empty
+ok   l12card: stock after leaving | wreck 2 net 2 tnt3 1
+ok   l12card: hold after leaving | empty
+OK 64
+DONE

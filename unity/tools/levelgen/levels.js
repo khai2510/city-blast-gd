@@ -288,6 +288,8 @@ const U7 = {
 // U-318 (Khai 01/01/2027, the two competitors' curve: no Hard before 20): Normal, blind bots >= 9/10 without removing or
 // replacing a building; more TNT first (22 -> 28: blind 23/12 at 22 = moi 2/10, thuong 8/10, gioi 10/10, the losses all out of
 // TNT), the keep's stone-clad rows (hard k 2) only if TNT alone stays short. The Unity build measures and sets the final count.
+// Unity build 01/01 16:2x, BotBench blind 10 x 3, no rescue: 28 TNT 18/30 (moi 0/10 at 6 %: it spreads ~60 % of the stock over the
+// keep's ground storey and breaks nothing), 36 27/30 (moi 9, thuong 8, gioi 10), 38 29/30 (moi 10, thuong 9, gioi 10) -> 38, hard rows kept.
 const U8 = {
   name: 'Star Fort', bp: 'U8', slot: 8, tier: 'N', f: 9, kind: 'scene', hero: 'A,T,B,C,D', heroId: 'U-U8', teaches: 'stack',
   target: 0.85, yaw: 0, d: 1,
@@ -306,7 +308,7 @@ const U8 = {
     { id: 'L', kind: 'g7uFortWall', x: -10, z: 0.25, ax: 'z', len: 8.3, ns: 2, fh: 4.0, bg: 136 },
     { id: 'F', kind: 'g7uFortWall', x: 0.5, z: 6, ax: 'x', len: 15.8, ns: 2, fh: 3.0, bg: 138 }
   ],
-  charges: { tnt: 28 }, tntStart: 28,
+  charges: { tnt: 38 }, tntStart: 38,
   tip: '', dud: 'Not yet. Stack them on one tower!',
   ftip: 'Brick is tough: stack TNT on one corner tower.',
   // x+ faces, floor 0, z descending: [1] = mid pier; z+ faces, x ascending: [2] = right corner
