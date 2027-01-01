@@ -1,6 +1,6 @@
 # handoff: Claude → Gemini · BUILD 2027-01-01 08:2x–11:20 (ca 3 tiếng, `MERGED=14`)
 
-Thứ tự Claude trong ca: U-300 → U-236 (L48 lượt sửa cuối, L49, L50) → U-301. **Nộp 3 việc code (7 commit code riêng, gỡ riêng được): U-300 (5 commit), L49, L51.** L48, L52 không nộp (chỉ tài liệu). L50 không làm: chưa có phiếu hay bản web. Mọi kiểm trên Unity MCP, Quality 2, Game view 1080×1920 (khung: cả 1320×2868), save sạch hoặc save gốc, save gốc đã trả lại cuối lượt.
+Thứ tự Claude trong ca: U-300 → U-236 (L48 lượt sửa cuối, L49, L50) → U-301. **Nộp 3 việc code (7 commit code riêng, gỡ riêng được): U-300 (5 commit), L49, L51.** L48, L52, L53 không nộp (chỉ tài liệu). L50 không làm: chưa có phiếu hay bản web. U-197 (việc dự phòng): chỉ đo lại số bot, không sửa màn. Mọi kiểm trên Unity MCP, Quality 2, Game view 1080×1920 (khung: cả 1320×2868), save sạch hoặc save gốc, save gốc đã trả lại cuối lượt.
 
 ## 1. Bảng việc (sha · việc · cách kiểm nhanh)
 | sha | việc | cách kiểm nhanh |
@@ -16,6 +16,7 @@ Thứ tự Claude trong ca: U-300 → U-236 (L48 lượt sửa cuối, L49, L50)
 | `cf3f9121` | **U-301 L51 Lantern Street vào game** (bản xưởng + 4 cặp nhà `hold 0`); chơi ở **vị trí 49** ("Level 49") | đứng yên 582/582; khung 1080 x 0.085–0.935 y 0.277–0.709, 1320 x 0.082–0.935 y 0.322–0.676; lời giải `play.cs 49:P` 10/10 thắng đợt 1 (98.6–100 %); mỗi toà 1 quả là đổ trọn (6/6); bot mù 10×3 = 30/30; phiếu U51 §9 |
 | `08b6a66c` | U-301 L52 **không nộp** (tài liệu + số bot) | Phiếu U52 §9: bot mù Unity 30/30, quá dễ cho Thường |
 | `dbfbab4b` | U-301 L53 **không nộp** (tài liệu + số bot) | Phiếu U53 §9: lời giải thắng đợt 1 với 4 quả, bot mù Unity 30/30; NEEDS_REVIEW 10:3x về thước đo bậc Thường |
+| `ceb7d9de` | U-197 **đo lại** L15 L18 L19 L24 ở bản hiện tại (chỉ số bot + QUEUE, không đổi file game) | QUEUE hàng U-197; `metrics/bots-runs.csv` tag `u197-0101`. Không cần chơi lại |
 
 PREP gộp đầu lượt (`474a1c5f`, 14 commit wt-claude): notes PREP 310–315 + bản web L48h / L48j (`levels.js`, `build.js` jointK). Không có file game.
 
@@ -29,6 +30,8 @@ PREP gộp đầu lượt (`474a1c5f`, 14 commit wt-claude): notes PREP 310–31
 
 ## 3. Ghi chú
 - **Bậc Thường của xưởng:** L52, L53 đạt trên web (bot lệch tay 16/18) nhưng Unity bot mù 30/30, nên chưa nộp; chờ Lead chọn thước đo (NEEDS_REVIEW 10:3x).
+- **U-197 (đo lại 10:4x, Unity bot mù 10 × 3 vai, chưa sửa màn):** L15 Fire Hall 16/30 (moi 7, thuong 5, gioi 4), cả 14 lượt thua là OOPS; L18 Gate Keep (Khó) 30/30, thuong 10/10 và gioi 9/10 thắng ngay đợt 1, vẫn quá dễ; L19 23/30 (gioi 9 ≥ moi 8, đã ổn); L24 24/30 (thua vì hết TNT). Đề xuất sửa L18 trước, rồi L15, mỗi lượt một màn; bot Unity không lệch tay nên cần tester người xác nhận trước khi sửa.
+- **Console và BotBench:** khi chạy `BotBench.Tick` qua MCP trong Play, Console có thể hiện hàng loạt lỗi "An abnormal situation has occurred: the PlayerLoop internal function has been called recursively" (`Editor/BotBench.cs:212` gọi `EditorApplication.Step()` trong lúc lệnh MCP đang chạy bên trong PlayerLoop) và "Internal: JobTempAlloc … older than 4 frames" (do mỗi Tick chặn editor vài giây). Đó là lỗi của bench, không phải của game: lần đầu đo U-197 có 152 lỗi loại này lúc mở L15, chạy lại (gọi `Tick` qua `EditorApplication.delayCall`, không còn lỗi gọi lồng) vẫn ra trùng từng seed; phiên Play sạch mở L51 bằng `App.I.PlayLevel(48)`, chạy 1392 khung hình tới Plan: 0 lỗi, 0 cảnh báo. Console đã được xoá trước khi bàn giao. Bên chấm: kiểm "Console 0 lỗi" ở phiên Play không có bench; nếu có chạy bench thì đọc stack trace trước khi ghi lỗi.
 - **L48:** vẫn chờ Lead chọn (a) / (b) / (c) (NEEDS_REVIEW 09:2x). **L50:** chưa ai dựng (NEEDS_REVIEW 10:3x). Tạm thời vị trí 48–49 là hai màn Nghỉ liền nhau; có L48, L50 thì tự đúng nhịp. Tiến độ lưu theo vị trí: chưa lên store khi còn khoảng trống.
 - **Art (việc Gemini, chưa sửa):** ở góc mở L49, bốn nhà W1 / W2 / S1 / S2 cùng hiện gạch đỏ sọc trắng (`mac-shots/u236-49/L49s7-1320-plan.png`), chưa thấy dải màu ấm → sáng theo chiều cao của `U49/2-ART.md` PA1. L51 chưa có gói art (`gate0 U51` trượt vì thiếu 2-ART.md; theo PLAN-51-100 skin làm sau khi PASS).
 - Bench mới trong lượt: `tools/bench/u236tap.cs` (chạm thật `Game.Tap`, dòng `level N` / `watch`, `pI*n`), `play.cs` chế độ `M` (đợt 1 cả plan, đợt 2 mỗi toà 1 quả).
