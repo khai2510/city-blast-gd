@@ -50,7 +50,7 @@ Func<bool> idle = () => !(bool)fBusy.GetValue(CityBlast.App.I);
 var A = new List<Action>(); var C = new List<Func<bool>>(); var T = new List<float>(); var N = new List<string>(); var X = new List<string>();
 Action<Action, Func<bool>, float, string, string> S = (a, c, t, n, x) => { A.Add(a); C.Add(c); T.Add(t); N.Add(n); X.Add(x); };
 S(null, () => CityBlast.App.I != null && CityBlast.Screens.I != null && CityBlast.Screens.I.HomeVisible && !up("studio"), 0.8f, "00-home-offer", "Home vừa mở, gói tự chào");
-S(() => drop("offerModal"), null, 0.3f, "01-home", "Home, màn kế là L14");
+S(() => { drop("offerModal"); drop("dailyModal"); }, null, 0.3f, "01-home", "Home, màn kế là L14");   // U-344(3): no card left on Home
 S(() => typeof(CityBlast.Screens).GetMethod("OnDailyTap", F).Invoke(CityBlast.Screens.I, null), null, 0.4f, "02-daily-gift", "Vừa bấm DAILY (+100)");
 S(() => { drop("dailyModal"); typeof(CityBlast.Screens).GetMethod("OnChestTap", F).Invoke(CityBlast.Screens.I, null); }, null, 0.4f, "03-chest", "Vừa bấm CHEST ở Home");
 S(() => drop("chestModal"), idle, 0.05f, null, null);
@@ -138,6 +138,11 @@ cb = () => { try {
     EditorApplication.update += go; }
 } catch (Exception e) { fail = "" + (e.InnerException ?? e); if (stage < 2) { stage = 2; EditorApplication.isPlaying = false; } else { stage = 3; EditorApplication.update -= cb; System.IO.File.AppendAllText(log, "ERR " + fail + "\n"); } } };
 System.IO.File.WriteAllText(bak, orig);
-PlayerPrefs.SetString(KEY, JsonUtility.ToJson(mk(13, 1240, 2, "wreck", null))); PlayerPrefs.Save();
+// U-344(3) (F084): since U-312(c) the free Daily Gift opens by itself first on an arrival, so 00 and 01 both showed it. The first save
+// marks today's gift as already shown (OfferTiming.OnHome, giftDay = GameClock.Day for a fresh clock): the first arrival opens the pack
+// as before (00), 01 is Home with no card, 02 opens the gift with its button (still claimable: giftDay is not the claim)
+var s0 = mk(13, 1240, 2, "wreck", null);
+s0.shop.offer.giftDay = CityBlast.GuardedClock.Day(DateTimeOffset.UtcNow.ToUnixTimeSeconds(), (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalSeconds);
+PlayerPrefs.SetString(KEY, JsonUtility.ToJson(s0)); PlayerPrefs.Save();
 QualitySettings.SetQualityLevel(2, false); pSel.SetValue(gv, gi, null); Application.logMessageReceived += onLog; EditorApplication.update += cb; EditorApplication.isPlaying = true;
 return "tour started: " + N.Count(n => n != null) + " pictures; wait for DONE in " + log;
