@@ -2,7 +2,7 @@
 // front cell is the market square. Two neighbour piers of a quarter bring all four of its houses down. The ground piers are rusticated stone,
 // 1.3 m thick, two bombs each. Spec unity/levels-gd/U98/1-GD-SPEC.md.
 'use strict';
-const N = +(process.env.N98 || 32), K = +(process.env.K98 || 2.1), GP = +(process.env.GP98 || 1.3), NK = Math.ceil(K - 0.4001), B = 5.0, D = B + +(process.env.G98 || 3.4)/2;
+const N = +(process.env.N98 || 32), K = +(process.env.K98 || 2.2), GP = +(process.env.GP98 || 1.3), NK = Math.ceil(K - 0.4001), B = 5.0, D = B + +(process.env.G98 || 3.4)/2;
 const P1 = (b, i) => Array.from({ length: NK }, () => ['tnt', b, 0, i]);
 const w1 = P1('A:z+', 1).concat(P1('A:z+', 2), P1('B:x+', 0), P1('B:x+', 1), P1('C:z+', 1), P1('C:z+', 2));
 const RO = { tile: 0xB85C3A, tileD: 0x9A4A33, slate: 0x66707C, brown: 0x80503A };
