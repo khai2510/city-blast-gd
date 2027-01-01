@@ -197,6 +197,8 @@ namespace CityBlast
         int ballHitBursts;
         float ballElapsed, ballTrailFade, ballSparkAcc, ballWorldRadius;
         Vector3 ballSwingFwd, ballPrevPos;
+        // U-334 (Claude, size only): the ball against the U-223 one (4.36 m across); the chain's links at one size (m each, x BallSizeK)
+        const float BallSizeK = Game.BallVisD / 4.36f, BallChainPitch = 0.95f; const int BallChainLinks = 200;
         const int MaxBallTrailPts = 36;
         readonly List<Vector3> ballTrailPts = new List<Vector3>(MaxBallTrailPts);
         GameObject ballTrailGo, ballChainGo, skyBeamGo;
@@ -1290,7 +1292,7 @@ namespace CityBlast
                 ballChainGo = new GameObject("u223_ball_chain3d");
                 ballChainGo.transform.SetParent(transform, false);
                 var mf = ballChainGo.AddComponent<MeshFilter>();
-                ballChainMesh = BuildBallChainMesh(12);
+                ballChainMesh = BuildBallChainMesh(BallChainLinks);
                 mf.sharedMesh = ballChainMesh;
                 ballChainMr = ballChainGo.AddComponent<MeshRenderer>();
                 ballChainMr.sharedMaterial = ballSteelMat;
@@ -1340,8 +1342,9 @@ namespace CityBlast
                 if (origMr != null) origMr.enabled = false;
                 float parentSc = Mathf.Max(0.5f, ball.localScale.x);
                 // U-223: match visual diameter (~4.36 m) to physics core BallRc = 2.2 m (+30% diameter / 2.2x volume over old 3.3 m)
-                float shellD = 4.36f / parentSc;
-                ballWorldRadius = 2.18f;
+                // U-334 (Claude, size only): the diameter is Game.BallVisD (6.0 m, core BallRc 3.0 m); shackle, X-ray disc, trail and chain follow it
+                float shellD = Game.BallVisD / parentSc;
+                ballWorldRadius = Game.BallVisD * 0.5f;
                 var vis = new GameObject("u201_ball_vis").transform;
                 vis.SetParent(ball, false);
                 trackedBallVis = vis;
@@ -1378,8 +1381,8 @@ namespace CityBlast
             {
                 // Keep LineRenderer as a crisp X-ray fallback guide when occluded; unobstructed chain uses 3D forged link mesh (ballChainGo)
                 if (ballChainMat != null) chain.sharedMaterial = ballChainMat;
-                chain.startWidth = 0.28f;
-                chain.endWidth = 0.26f;
+                chain.startWidth = 0.28f * BallSizeK;
+                chain.endWidth = 0.26f * BallSizeK;
                 chain.startColor = new Color32(0xFF, 0xC8, 0x52, 255);
                 chain.endColor = new Color32(0xFF, 0xE2, 0x8A, 255);
             }
@@ -1600,8 +1603,8 @@ namespace CityBlast
                 if (Vector3.Dot(side, prevSide) < 0f) side = -side;
                 prevSide = side;
 
-                // Match heavy ball radius (BallRc 2.2 m) with tapered sculpted motion wake
-                float halfW = Mathf.Lerp(0.36f, 2.12f, Mathf.Pow(u, 1.35f)) * rmWidth;
+                // Match heavy ball radius (BallRc 2.2 m) with tapered sculpted motion wake (U-334: scaled to the 6.0 m ball)
+                float halfW = Mathf.Lerp(0.36f, 2.12f, Mathf.Pow(u, 1.35f)) * rmWidth * BallSizeK;
                 ballRibbonVerts[vi] = p + side * halfW;
                 ballRibbonVerts[vi + 1] = p - side * halfW;
                 ballRibbonUvs[vi] = new Vector2(u, 0f);
@@ -1745,11 +1748,14 @@ namespace CityBlast
                             trackedBallVis.rotation = Quaternion.FromToRotation(Vector3.up, upDir);
                         if (ballChainGo != null)
                         {
+                            // U-334 (Claude, size only): the chain's top is now off the top of the screen (Game.ChainTopH), tens of m
+                            // away: the links keep one size (BallChainPitch, scaled with the ball) instead of 12 links stretched over
+                            // the whole length; the chain runs from the shackle past its top (the part beyond is off-screen)
                             float startOff = Mathf.Min(dist * 0.45f, ballWorldRadius * 1.24f);
-                            float chainLen = Mathf.Max(0.25f, dist - startOff);
+                            float runLen = Mathf.Max(BallChainLinks * BallChainPitch * BallSizeK, dist - startOff);
                             ballChainGo.transform.position = bp + upDir * startOff;
                             ballChainGo.transform.rotation = Quaternion.FromToRotation(Vector3.up, upDir);
-                            ballChainGo.transform.localScale = new Vector3(1.12f, chainLen, 1.12f);
+                            ballChainGo.transform.localScale = new Vector3(1.12f * BallSizeK, runLen, 1.12f * BallSizeK);
                             ballChainGo.SetActive(true);
                         }
                     }
