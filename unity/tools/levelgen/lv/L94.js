@@ -4,11 +4,11 @@
 'use strict';
 const N = +(process.env.N94 || 26), KT = +(process.env.KT94 || 3), KP = +(process.env.KP94 || 2.4), D = +(process.env.D94 || 9.4);
 const Tn = (b, i, n) => Array.from({ length: n }, () => ['tnt', b, 0, i]);
-const w1 = Tn('T:z+', 1, 4).concat(Tn('T:z+', 2, 4)), w2 = Tn('P:z+', 1, 3).concat(Tn('Q:x+', 0, 3));
+const w1 = Tn('T:z+', 1, 4).concat(Tn('T:z+', 2, 4)), w2 = process.env.PB94 === 'stiff' ? Tn('P:z+', 0, 3).concat(Tn('P:z+', 1, 3), Tn('Q:x+', 0, 3), Tn('Q:x+', 1, 3)) : Tn('P:z+', 1, 3).concat(Tn('Q:x+', 0, 3));
 module.exports = {
   name: 'Steel Lattice', bp: 'U94', slot: 94, tier: 'H', f: 9, kind: 'scene', hero: 'T', heroId: 'U-U94', teaches: 'L6',
   target: 0.85, yaw: 0, d: 1, kits: ['K94-lattice.js'],
-  base: { T: { preset: 'stiff-tip', reach: +(process.env.R94 || 2.6), shove: +(process.env.V94 || 1.5), pierTnt: KT, hold: 2.5, force: true }, '*': { preset: 'weak', pierTnt: KP, shove: +(process.env.SP94 || 2.5), force: true } },
+  base: { T: { preset: 'stiff-tip', reach: +(process.env.R94 || 2.6), shove: +(process.env.V94 || 1.5), pierTnt: KT, hold: 2.5, force: true }, '*': { preset: process.env.PB94 || 'weak', pierTnt: KP, shove: +(process.env.SP94 || 2.5), force: true } },
   sf: [],
   u70: { bond: +(process.env.BD94 || 1) },
   pattern: 'ground, steel: one tall lattice tower on a wide closed foot between two lower lattice blocks, all on the diagonal across the view; every steel pier takes a stack of bombs, and only two neighbours bring a building down',

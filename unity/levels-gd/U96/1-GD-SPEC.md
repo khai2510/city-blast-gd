@@ -1,6 +1,9 @@
 # Màn 96 · Hanging Gardens · phiếu (U-301)
 
-Bậc: **Thường (N)**. Bài: **L4 phá trên, gỡ dưới**. Web: **đạt** (01/01/2027). Chưa chạy Unity.
+Bậc: **Thường (N)**. Bài: **L4 phá trên, gỡ dưới**. Web: **chưa đạt, đang dở**. Chưa chạy Unity.
+
+**CHƯA ĐẠT, ĐANG DỞ (tạm dừng 01/01 12:50).** Đo lại 01/01 theo cách mới (KEEPHP=1, vết nứt giữ giữa các đợt), `blind 4` chính thức, 12 lượt: **12/12 = 100 %, dễ hơn dải Thường (70–90 %)**; `thuong` thắng ngay đợt 1 với 10–11 TNT. Số trong phiếu là của bản đang nằm trong tệp.
+Thử trên máy mô phỏng Node (không phải số chính thức): siết trụ, giữ bệ ba tầng → 9/11 = 82 % nhưng `gioi` 1/3 thua `moi` 4/4 (bệ lớn còn sót 10–15 m); bệ hai tầng, `pierTnt` cột vườn 1.8, P 3.3, Q 2.4 → 12/12, `gioi` 4/4 ở 85–88 %. Bước kế tiếp: bệ hai tầng, mỗi tầng cao 5.6 m (`NP96=2 HS96=5.6 KT96=1.8 KP96=3.3 KQ96=2.4 PP96=stiff`), check rồi `blind 4`. Các câu về `moi` ở mục 1 và 6 viết theo cách đo cũ, sẽ sửa khi chốt.
 
 ## 1. Người chơi thấy gì
 - **Cảm giác:** hai toà văn phòng trắng quấn ban công cây xanh, đứng trên một tầng vườn hở cột mảnh, dưới cùng là bệ đá đặc.
@@ -39,11 +42,11 @@ Khác màn kề và L40–L50: L95 hai dãy vuông góc quanh sân, L97 ba toà 
 | TNT | 28 |
 | Lời giải đợt 1 / đợt 2 | 67.2 % / 92.6 % |
 | Sai cách (rải bom lên tường bệ) | 5.1 % (12 TNT, hết chỗ đặt) |
-| Chơi mù `moi` (`blind 6`, NOISE=1) | 3/6, TB 83.3 %, dùng 23.3 TNT; ba ván thua 74, 78, 84 % |
-| Chơi mù `thuong` | 6/6, TB 92.8 %, dùng 11.0 TNT (thắng ngay đợt 1) |
-| Chơi mù `gioi` | 6/6, TB 87.5 %, dùng 23.8 TNT |
+| Chơi mù `moi` (`blind 4`, NOISE=1, KEEPHP=1) | 4/4, TB 92.3 %, dùng 13.5 TNT |
+| Chơi mù `thuong` | 4/4, TB 91.6 %, dùng 10.5 TNT (thắng ngay đợt 1) |
+| Chơi mù `gioi` | 4/4, TB 86.9 %, dùng 23.3 TNT |
 
-Cả ba vai 15/18 (83 %).
+Cả ba vai 12/12 (100 %).
 Tự phá, dồn cả 28 quả vào một chỗ: cột vườn T 54 %, cột vườn S 70.5 %, trụ bệ P 1.1 %, trụ bệ Q 17.3 %. Không chỗ nào thắng.
 
 ## 6. Rủi ro khi sang Unity

@@ -1,6 +1,9 @@
 # Màn 92 · Split Tower · phiếu (U-301)
 
-Bậc: **Thường (N)**. Bài: **L1 ngắm hướng đổ**. Web: **đạt** (01/01/2027). Chưa chạy Unity.
+Bậc: **Thường (N)**. Bài: **L1 ngắm hướng đổ**. Web: **chưa đạt, đang dở**. Chưa chạy Unity.
+
+**CHƯA ĐẠT, ĐANG DỞ (tạm dừng 01/01 12:50).** Đo lại 01/01 theo cách mới (KEEPHP=1, vết nứt giữ giữa các đợt), `blind 4` chính thức, 12 lượt: **12/12 = 100 %, dễ hơn dải Thường (70–90 %)**; lời giải 6 TNT (27 % số bom) thắng ngay đợt 1, trái luật ≤ 1/3. Số trong phiếu là của bản đang nằm trong tệp.
+Thử trên máy mô phỏng Node (không phải số chính thức): `pierTnt` A, B 3.3 → 8/11 = 73 % nhưng 6 TNT vẫn thắng đợt 1; 3.6 → `thuong` 1/4, hai vai kia chưa chạy xong. Bước kế tiếp: giữ 3.3 và chuyển cánh đế C sang đầu kia của hàng (`FL92=1 K92=3`: đợt 1 dừng ở 77.5 %), sửa để C không mất trụ vì mảnh vỡ ở đợt 1, rồi check và `blind 4`. Các câu về `moi` ở mục 1 và 6 viết theo cách đo cũ, sẽ sửa khi chốt.
 
 ## 1. Người chơi thấy gì
 - **Cảm giác:** một toà tháp 62 m bị xẻ đôi, khe giữa 5 m sáng đèn, phần đế thấp nối dài phía sau.
@@ -35,11 +38,11 @@ Khác màn kề và L40–L50: L91 là hai dãy phố song song, L93 là toà á
 | TNT | 22 |
 | Lời giải đợt 1 | 92.8 % |
 | Sai cách (22 TNT lên tường) | 29.8 % |
-| Chơi mù `moi` (`blind 6`, NOISE=1) | 5/6, TB 81.3 %, dùng 12.8 TNT |
-| Chơi mù `thuong` | 5/6, TB 91.6 %, dùng 18.2 TNT |
-| Chơi mù `gioi` | 6/6, TB 95.3 %, dùng 20.0 TNT |
+| Chơi mù `moi` (`blind 4`, NOISE=1, KEEPHP=1) | 4/4, TB 95.4 %, dùng 11.0 TNT |
+| Chơi mù `thuong` | 4/4, TB 95.1 %, dùng 17.8 TNT |
+| Chơi mù `gioi` | 4/4, TB 95.7 %, dùng 18.5 TNT |
 
-Cả ba vai 16/18 (89 %). Tự phá: dồn hết bom một trụ không đổ (cần hai trụ cùng mặt).
+Cả ba vai 12/12 (100 %). Tự phá: dồn hết bom một trụ không đổ (cần hai trụ cùng mặt).
 
 ## 6. Rủi ro khi sang Unity
 - Lệch khi đứng yên 0.049 m, sát ngưỡng: tháp mảnh 62 m. Unity rung hơn thì hạ `hs` từ 6.8 xuống 6.4.

@@ -1,6 +1,9 @@
 # Màn 94 · Steel Lattice · phiếu (U-301)
 
-Bậc: **Khó (H)**. Bài: **L6 dồn bom vào chỗ cứng**. Web: **đạt** dải thắng (01/01/2027). Chưa chạy Unity.
+Bậc: **Khó (H)**. Bài: **L6 dồn bom vào chỗ cứng**. Web: **chưa đạt, đang dở**. Chưa chạy Unity.
+
+**CHƯA ĐẠT, ĐANG DỞ (tạm dừng 01/01 12:50).** Đo lại 01/01 theo cách mới (KEEPHP=1, vết nứt giữ giữa các đợt), `blind 4` chính thức, 12 lượt: **9/12 = 75 %, dễ hơn dải Khó (30–50 %)**, và `gioi` 3/4 thua `moi` 4/4. Số trong phiếu là của bản đang nằm trong tệp.
+Thử trên máy mô phỏng Node (không phải số chính thức) với P, Q phải gãy hai trụ cạnh nhau (`PB94=stiff`): `pierTnt` P, Q 2.4 → 3/11 = 27 %; 2.0 → 6/11 = 55 % (lời giải 63.7 → 87.7 %, 20 TNT); phần lớn ván thua ở 71–82 %. Bước kế tiếp: `PB94=stiff KP94=2.2`, check rồi `blind 4`. Các câu về `moi` ở mục 1 và 6 viết theo cách đo cũ, sẽ sửa khi chốt.
 
 ## 1. Người chơi thấy gì
 - **Cảm giác:** một tháp thép giằng chéo cao 63 m, chân xoè rộng đóng kín cửa cuốn, hai khối thép thấp đứng hai bên.
@@ -39,11 +42,11 @@ Khác màn kề và L40–L50: L93 một tháp giữa bốn góc, L95 hai dãy v
 | TNT | 26 |
 | Lời giải đợt 1 / đợt 2 | 63.7 % / 86.6 % |
 | Sai cách (rải bom lên tường) | 1.4 % (6 TNT, hết chỗ đặt) |
-| Chơi mù `moi` (`blind 6`, NOISE=1) | 0/6, TB 6.0 %, dùng 26.0 TNT |
-| Chơi mù `thuong` | 3/6, TB 81.9 %, dùng 26.0 TNT; ba ván thua 72, 72, 73 % |
-| Chơi mù `gioi` | 4/6, TB 88.0 %, dùng 25.3 TNT; hai ván thua 72, 77 % |
+| Chơi mù `moi` (`blind 4`, NOISE=1, KEEPHP=1) | 4/4, TB 89.4 %, dùng 22.3 TNT |
+| Chơi mù `thuong` | 2/4, TB 84.9 %, dùng 26.0 TNT; hai ván thua 72, 82 % |
+| Chơi mù `gioi` | 3/4, TB 89.5 %, dùng 25.0 TNT; ván thua 77 % |
 
-Cả ba vai 7/18 (39 %). Ván thua sát nút (70–84 %): 5/11; sáu ván còn lại là `moi` rải từng quả, chỉ được 2–10 %.
+Cả ba vai 9/12 (75 %). Ván thua sát nút (70–84 %): 3/3.
 Tự phá: dồn hết 26 quả vào một trụ của T được 1.7–10.1 %; vào một trụ của P hoặc Q được 8 %.
 
 ## 6. Rủi ro khi sang Unity

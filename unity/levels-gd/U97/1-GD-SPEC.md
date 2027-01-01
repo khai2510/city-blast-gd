@@ -1,6 +1,9 @@
 # Màn 97 · Triple Gate · phiếu (U-301)
 
-Bậc: **Khó (H)**. Bài: **L3 dọn trước, mở sau + L5 thứ tự nổ**. Web: **đạt** dải thắng (01/01/2027). Chưa chạy Unity.
+Bậc: **Khó (H)**. Bài: **L3 dọn trước, mở sau + L5 thứ tự nổ**. Web: **chưa đạt, đang dở**. Chưa chạy Unity.
+
+**CHƯA ĐẠT, ĐANG DỞ (tạm dừng 01/01 12:50).** Đo lại 01/01 theo cách mới (KEEPHP=1, vết nứt giữ giữa các đợt), `blind 4` chính thức, 12 lượt: **7/12 = 58 %, hơi dễ hơn dải Khó (30–50 %)**. Số trong phiếu là của bản đang nằm trong tệp.
+Thử trên máy mô phỏng Node (không phải số chính thức): `pierTnt` A 2.8, B và C 3.3 → 4/12 = 33 % nhưng 6/8 ván thua xa (3–42 %). Bước kế tiếp: chỉ siết cổng trước, `KA97=2.8`, giữ B và C 3 (chưa chạy), check rồi `blind 4`. Các câu về `moi` ở mục 1 và 6 viết theo cách đo cũ, sẽ sửa khi chốt.
 
 ## 1. Người chơi thấy gì
 - **Cảm giác:** ba toà cổng xếp sau nhau như ba lớp cửa thành, lớp sau cao gấp rưỡi lớp trước.
@@ -40,12 +43,11 @@ Khác màn kề và L40–L50: L96 hai toà trên đường chéo, L98 ba khu ph
 | TNT | 26 |
 | Lời giải đợt 1 / đợt 2 | 65.4 % / 91 % |
 | Sai cách (rải bom lên tường cả ba cổng) | 8.7 % (26 TNT) |
-| Chơi mù `moi` (`blind 6`, NOISE=1) | 0/6, TB 2.4 %, dùng 26.0 TNT |
-| Chơi mù `thuong` | 5/6, TB 90.1 %, dùng 21.0 TNT; ván thua 77 % |
-| Chơi mù `gioi` | 3/6, TB 83.0 %, dùng 26.0 TNT; ba ván thua 74, 75, 75 % |
+| Chơi mù `moi` (`blind 4`, NOISE=1, KEEPHP=1) | 2/4, TB 60.1 %, dùng 24.8 TNT; hai ván thua 29, 30 % |
+| Chơi mù `thuong` | 3/4, TB 89.3 %, dùng 22.3 TNT; ván thua 76 % |
+| Chơi mù `gioi` | 2/4, TB 85.2 %, dùng 26.0 TNT; hai ván thua 75, 83 % |
 
-Cả ba vai 8/18 (44 %). Ván thua sát nút (70–84 %): 4/10; sáu ván còn lại là `moi` rải từng quả, chỉ được 2–4 %.
-`gioi` thua `thuong` vì luôn dồn vào toà cao nhất trước và để dành quá ít bom cho cổng trước.
+Cả ba vai 7/12 (58 %). Ván thua sát nút (70–84 %): 3/5.
 Tự phá, dồn cả 26 quả vào một trụ: cổng C 0.5 %, cổng A 0.4 %, cổng B 23.8 %.
 
 ## 6. Rủi ro khi sang Unity

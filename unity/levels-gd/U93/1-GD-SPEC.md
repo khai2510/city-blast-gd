@@ -1,6 +1,9 @@
 # Màn 93 · Court of Bricks · phiếu (U-301)
 
-Bậc: **Thường (N)**. Bài: **L3 dọn trước, mở sau**. Web: **đạt** (01/01/2027). Chưa chạy Unity.
+Bậc: **Thường (N)**. Bài: **L3 dọn trước, mở sau**. Web: **chưa đạt, đang dở**. Chưa chạy Unity.
+
+**CHƯA ĐẠT, ĐANG DỞ (tạm dừng 01/01 12:50).** Đo lại 01/01 theo cách mới (KEEPHP=1, vết nứt giữ giữa các đợt), `blind 4` chính thức, 12 lượt: **12/12 = 100 %, dễ hơn dải Thường (70–90 %)**. Số trong phiếu là của bản đang nằm trong tệp.
+Thử trên máy mô phỏng Node (không phải số chính thức): `pierTnt` toà án 2.4 → 8/11 = 73 %, 2.8 → 7/11 = 64 %; 2.2 kèm toà góc 1.8 → 12/12. Bản 2.4 đã qua `check` chính thức (21.1 → 96.4 %, đợt 2 mỗi trụ ba quả), `blind 4` bị dừng giữa chừng. Bước kế tiếp: `K93=2.4 lv.sh 93 blind 4`; trong dải thì đặt 2.4 làm mặc định. Các câu về `moi` ở mục 1 và 6 viết theo cách đo cũ, sẽ sửa khi chốt.
 
 ## 1. Người chơi thấy gì
 - **Cảm giác:** một toà án gạch đỏ có tháp đồng hồ 62 m, bốn toà nhỏ đứng kín bốn góc như lính gác.
@@ -38,11 +41,11 @@ Khác màn kề và L40–L50: L42 là sân sau của một khối chữ U; ở 
 | TNT | 26 |
 | Lời giải đợt 1 / đợt 2 | 21.1 % / 97.4 % |
 | Sai cách (rải bom lên tường toà án) | 63.7 % (18 TNT) |
-| Chơi mù `moi` (`blind 6`, NOISE=1) | 1/6, TB 61.4 %, dùng 26.0 TNT; 3 ván thua ở 78–83 % |
-| Chơi mù `thuong` | 6/6, TB 94.5 %, dùng 18.0 TNT |
-| Chơi mù `gioi` | 6/6, TB 98.0 %, dùng 21.7 TNT |
+| Chơi mù `moi` (`blind 4`, NOISE=1, KEEPHP=1) | 4/4, TB 97.1 %, dùng 18.3 TNT |
+| Chơi mù `thuong` | 4/4, TB 95.9 %, dùng 18.8 TNT |
+| Chơi mù `gioi` | 4/4, TB 98.2 %, dùng 21.5 TNT |
 
-Cả ba vai 13/18 (72 %). Tự phá: dồn hết bom một trụ không đổ. Một quả ở toà góc đổ đúng toà đó (5.2 %).
+Cả ba vai 12/12 (100 %). Tự phá: dồn hết bom một trụ không đổ. Một quả ở toà góc đổ đúng toà đó (5.2 %).
 
 ## 6. Rủi ro khi sang Unity
 - Người mới rải từng quả thua nhiều (1/6). Nếu Unity khó hơn web: hạ `pierTnt` của C xuống 1.7 (web `moi` 5/6).
