@@ -11,7 +11,7 @@ module.exports = {
   sf: [],
   pattern: 'ground, brick, a blue school far behind: a brick civic tower with a clock on three thick brick piers, its two far sides solid stone walls, two low annexes in front of it; the tower goes over towards the side that loses two piers, so it must lose them on the side away from the school',
   parts: [
-    { id: 'T', kind: 'g7uCivic63', x: V.tx, z: V.tz, hx: V.th, hz: V.th, gh: 7.5, hs: V.hs, ns: 6, n: V.n, pw: V.pw, pt: V.pt, bk: V.bk, butt: V.butt, walls: V.walls, wl: V.wl, wt: V.wt, cb: V.cb, bg: 6301 },
+    { id: 'T', kind: 'g7uCivic63', x: V.tx, z: V.tz, hx: V.th, hz: V.th, gh: 7.5, hs: V.hs, ns: 6, n: V.n, pw: V.pw, pt: V.pt, bk: V.bk, butt: V.butt, walls: V.walls, wl: V.wl, wt: V.wt, cb: V.cb, sk: 12, bg: 6301 },
     { id: 'E', kind: 'g7uBrickHouse', x: 12.0, z: -6.4, hx: 2.6, hz: 3.4, fh: 4.2, ns: V.ns, flat: 1, gn: 3, bg: 6302, tw: 0xE2B277, pc: 0xF3E8D0, tp: 0xC07A52, awn: 0x5E8C74, awnX: 1 },
     { id: 'S', kind: 'g7uBrickHouse', x: V.ax, z: V.az, hx: 3.4, hz: 2.6, fh: 4.2, ns: V.ns, flat: 1, gn: 3, bg: 6303, tw: 0xE8C08A, pc: 0xF3E8D0, tp: 0xB9683F, awn: 0x5E8C74 } ],
   keepMax: 0.05,
