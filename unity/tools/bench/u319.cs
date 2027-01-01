@@ -19,6 +19,7 @@
 //               negative; its X back to More Lives; X: Home. Shot of the card.
 //   refill      0 lives, 900 coins: Home Play, Refill: exactly 900 spent, 5 lives, the level starts
 //   ad          0 lives: Home Play, Free +1, the mock ad completed: 1 life, the level starts
+//   noads       0 lives, no ad ready (Store.asRelease: a store build, rewarded off): More Lives has Refill and no Free +1. Shot
 //   restart0    1 life, BLAST: Pause > Restart opens More Lives over the pause card (still paused), its X back there; Restart
 //               again, Refill (900): the old try's life taken, then 5, the level again
 //   skip0       a beaten L20, 1 life, lose: Next Level opens More Lives; X, Home: 0 lives
@@ -28,9 +29,13 @@
 //   pill        the Home pill: hidden before L20 and with LivesConfig.On off; "Full" (tap: no card), 3 lives + timer + "+" (tap:
 //               More Lives). Shot of Home.
 //   oldsave     a save without "lives" (builds <= 107) loads: full, nothing owed, the rest of it kept
+//   lose0       1 life, BLAST, lose, Try Again: More Lives over the Lose card (0). Shot of the card (the 1320 run of out5's shot)
+//   size:WxH    the Game view to W x H for the jobs after it (as u312.cs); put back at the end
+// Default: size:1080x1920, every job above but lose0, then size:1320x2868 with lose0, homeplay0, pill (the shots at both sizes).
 // Boosters are cleared for every job (no Hard-level pick card, no U-323 booster wait), the streak is 0. The real save
-// (PlayerPrefs string + Save.D) and LivesConfig are put back at the end. Writes /tmp/cbm/u319.txt: "ok"/"FAIL" lines, "OK n" or
-// "FAIL bad/all", "DONE" last. Shots: /tmp/cbm/u319-<what>-<W>x<H>.png (run once at 1080x1920 and once at 1320x2868).
+// (PlayerPrefs string + Save.D), LivesConfig and the Game view size are put back at the end. Writes /tmp/cbm/u319.txt: "ok"/"FAIL"
+// lines, "OK n" or "FAIL bad/all", "DONE" last. Shots: /tmp/cbm/u319-<what>-<W>x<H>.png, W x H = the last size: job (Screen.width
+// in an editor callback is the editor window's, build 01/01 19:2x).
 Application.runInBackground = true;
 var BF = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
 var tG = typeof(CityBlast.Game);
@@ -42,15 +47,30 @@ foreach (var o in new object[] { fGame, fBusy, fStock, fPaused, mPlace, mBlast, 
   if (o == null) return "a private member was renamed: read the GetField / GetMethod lines";
 string outp = "/tmp/cbm/u319.txt"; System.IO.Directory.CreateDirectory("/tmp/cbm"); System.IO.File.WriteAllText(outp, "");
 string key0 = CityBlast.Save.Key, save0 = PlayerPrefs.GetString(key0, ""), d0 = JsonUtility.ToJson(CityBlast.Save.D);
+bool rel0 = CityBlast.Store.asRelease;
 System.IO.File.WriteAllText("/tmp/cbm/u319-save.txt", save0);
 System.Action<string> W = s => System.IO.File.AppendAllText(outp, s + "\n");
 int bad = 0, all = 0;
 string jobName = "";
 System.Action<string, bool, string> check = (name, ok, got) => { all++; if (!ok) bad++; W((ok ? "ok   " : "FAIL ") + jobName + ": " + name + " | " + got); };
+// ---- Game view size (as u312.cs / uxtour.cs)
+var ea = typeof(Editor).Assembly; var tGV = ea.GetType("UnityEditor.GameView"); var tGS = ea.GetType("UnityEditor.GameViewSizes"); var tS = ea.GetType("UnityEditor.GameViewSize"); var tT = ea.GetType("UnityEditor.GameViewSizeType");
+var sizes = typeof(ScriptableSingleton<>).MakeGenericType(tGS).GetProperty("instance").GetValue(null, null);
+var grp = tGS.GetProperty("currentGroup", BF).GetValue(sizes, null); var tGr = grp.GetType();
+var gv = EditorWindow.GetWindow(tGV); var pSel = tGV.GetProperty("selectedSizeIndex", BF); int gi0 = (int)pSel.GetValue(gv, null);
+System.Action<int, int> setSize = (w, h) => {
+  int cnt = (int)tGr.GetMethod("GetTotalCount").Invoke(grp, null), gi = -1;
+  for (int i = 0; i < cnt; i++) { var z = tGr.GetMethod("GetGameViewSize").Invoke(grp, new object[] { i }); if ((int)tS.GetProperty("width").GetValue(z, null) == w && (int)tS.GetProperty("height").GetValue(z, null) == h) { gi = i; break; } }
+  if (gi < 0) { tGr.GetMethod("AddCustomSize").Invoke(grp, new[] { System.Activator.CreateInstance(tS, new object[] { System.Enum.Parse(tT, "FixedResolution"), w, h, "u319 " + w + "x" + h }) }); gi = cnt; }
+  pSel.SetValue(gv, gi, null); gv.Repaint(); };
+System.Action sizeBack = () => { pSel.SetValue(gv, gi0, null); gv.Repaint(); };
+int viewW = 0, viewH = 0;
+System.Func<string> view = () => viewW > 0 ? viewW + "x" + viewH : "view";
 string jf = "/tmp/cbm/u319-jobs.txt";
 var jobs = System.IO.File.Exists(jf) ? new List<string>(System.IO.File.ReadAllText(jf).Split(new[] { ' ', '\n' }, System.StringSplitOptions.RemoveEmptyEntries))
-  : new List<string> { "logic", "l19", "l20lose", "quitpre", "quitpost", "quitrestart", "relaunch", "playonwin", "win", "out5",
-      "homeplay0", "refill", "ad", "restart0", "skip0", "map", "regen", "clockback", "pill", "oldsave" };
+  : new List<string> { "size:1080x1920", "logic", "l19", "l20lose", "quitpre", "quitpost", "quitrestart", "relaunch", "playonwin", "win", "out5",
+      "homeplay0", "refill", "ad", "noads", "restart0", "skip0", "map", "regen", "clockback", "pill", "oldsave",
+      "size:1320x2868", "lose0", "homeplay0", "noads", "pill" };
 System.Func<double> now = () => EditorApplication.timeSinceStartup;
 System.Func<CityBlast.Game> game = () => fGame.GetValue(CityBlast.App.I) as CityBlast.Game;
 System.Func<bool> busy = () => (bool)fBusy.GetValue(CityBlast.App.I);
@@ -67,7 +87,7 @@ System.Func<string, string> pillTxt = n => { var p = pill(); var t = p != null ?
 System.Func<string> cardN = () => { var c = find("moreLives"); var tk = c != null ? c.GetComponent<CityBlast.LivesTicker>() : null; return tk != null && tk.n != null ? tk.n.text : "?"; };
 System.Func<string> cardTm = () => { var c = find("moreLives"); var tk = c != null ? c.GetComponent<CityBlast.LivesTicker>() : null; return tk != null && tk.tm != null ? tk.tm.text : "?"; };
 System.Func<bool> homeUp = () => game() == null && CityBlast.Screens.I != null && CityBlast.Screens.I.HomeVisible;
-System.Action<string> shotAs = what => ScreenCapture.CaptureScreenshot("/tmp/cbm/u319-" + what + "-" + Screen.width + "x" + Screen.height + ".png");
+System.Action<string> shotAs = what => ScreenCapture.CaptureScreenshot("/tmp/cbm/u319-" + what + "-" + view() + ".png");
 System.Action clearCards = () => { if (CityBlast.UI.root == null) return;
   foreach (var n in new[] { "offerModal", "dailyModal", "chestModal", "moreLives", "coinShortage", "mockAdModal", "getmore", "areaDone" }) {
     var t = CityBlast.UI.root.Find(n); if (t != null) UnityEngine.Object.DestroyImmediate(t.gameObject); } };
@@ -79,7 +99,7 @@ System.Action<int, int, long, int> prep = (level, lost, nextIn, coins) => {
   CityBlast.GameClock.Read();
   d.lives = new CityBlast.LivesState { lost = lost, owe = 0, next = lost > 0 ? CityBlast.GameClock.Now + nextIn : 0 };
   CityBlast.Save.Write(); };
-System.Action restore = () => { CityBlast.LivesConfig.Reset(); PlayerPrefs.SetString(key0, save0); PlayerPrefs.Save(); CityBlast.Save.D = JsonUtility.FromJson<CityBlast.SaveData>(d0); };
+System.Action restore = () => { CityBlast.LivesConfig.Reset(); CityBlast.Store.asRelease = rel0; PlayerPrefs.SetString(key0, save0); PlayerPrefs.Save(); CityBlast.Save.D = JsonUtility.FromJson<CityBlast.SaveData>(d0); };
 
 // ---------------------------------------------------------------- steps: each returns true when done (checked every frame)
 bool abort = false; CityBlast.Game g0 = null; int n0 = 0, n1 = 0; double tStep = 0;
@@ -121,6 +141,23 @@ System.Func<bool, System.Func<bool>> CardUp = up => () => (find("moreLives") != 
 System.Func<string, List<System.Func<bool>>> build = name => {
   var L = new List<System.Func<bool>>();
   var D = (System.Func<CityBlast.SaveData>)(() => CityBlast.Save.D);
+  if (name.StartsWith("size:")) {
+    var wh = name.Substring(5).Split('x'); int sw, sh;
+    if (wh.Length != 2 || !int.TryParse(wh[0], out sw) || !int.TryParse(wh[1], out sh)) { L.Add(Do(() => check("a size W x H", false, name))); return L; }
+    L.Add(Do(() => { viewW = sw; viewH = sh; setSize(sw, sh); })); L.Add(Wait(1.2));
+    L.Add(Do(() => W("   view " + view() + " (camera " + (Camera.main != null ? Camera.main.pixelWidth + "x" + Camera.main.pixelHeight : "-") + ")")));
+    return L; }
+  if (name == "lose0") {
+    L.Add(Do(() => { prep(19, 4, 1000, 0); g0 = null; CityBlast.App.I.PlayLevel(19, true, true); }));
+    L.Add(InLevel(19, false)); L.Add(Blast(1)); L.Add(LoseUp()); L.Add(Step2());
+    L.Add(Do(() => { g0 = game(); })); L.Add(Press("lose", "retry")); L.Add(Wait(0.8));
+    L.Add(Do(() => { var g = game();
+      check("the last life spent, Try Again: More Lives over the Lose card, 0", find("moreLives") != null && g == g0 && g != null && g.LoseOpen && cardN() == "0" && D().lives.lost == 4 && D().lives.owe == 20,
+        "card " + (find("moreLives") != null) + " n " + cardN() + " | " + LS());
+      shotAs("card-lose"); }));
+    L.Add(Wait(0.3)); L.Add(Press("moreLives", "closeX")); L.Add(Wait(0.6)); L.Add(Press("lose", "loseClose")); L.Add(Wait(1.0));
+    L.Add(Do(() => { clearCards(); check("Home: 0 lives", homeUp() && D().lives.lost == 5 && D().lives.owe == 0, LS()); }));
+    return L; }
   if (name == "logic") {
     L.Add(Do(() => {
       CityBlast.LivesConfig.Reset(); long T = 1800000000L; var s = new CityBlast.LivesState();
@@ -283,6 +320,17 @@ System.Func<string, List<System.Func<bool>>> build = name => {
       L.Add(Do(() => CityBlast.App.I.GoHome(0, true, true)));
     }
     return L; }
+  if (name == "noads") {
+    L.Add(Do(() => { prep(19, 5, 1000, 1200); g0 = null; CityBlast.Store.asRelease = true; CityBlast.App.I.GoHome(0, true, true); clearCards(); })); L.Add(Wait(0.5));
+    L.Add(Press("home", "play")); L.Add(Wait(0.7));
+    L.Add(Do(() => { var c = find("moreLives"); bool adNode = false;
+      if (c != null) foreach (var t in c.GetComponentsInChildren<Transform>(true)) if (t.name == "lifeAd" || t.name == "rvWrap") adNode = true;
+      check("no ad ready (store build, rewarded off): More Lives with Refill, no Free +1", c != null && btnIn(c, "refill") != null && !adNode && game() == null,
+        "card " + (c != null) + " refill " + (c != null && btnIn(c, "refill") != null) + " ad " + adNode);
+      shotAs("card-noads"); }));
+    L.Add(Wait(0.3)); L.Add(Press("moreLives", "closeX")); L.Add(Wait(0.6));
+    L.Add(Do(() => { CityBlast.Store.asRelease = rel0; check("X: Home", find("moreLives") == null && homeUp(), "home " + homeUp()); }));
+    return L; }
   if (name == "restart0") {
     L.Add(Do(() => { prep(19, 4, 1000, 900); g0 = null; CityBlast.App.I.PlayLevel(19, true, true); }));
     L.Add(InLevel(19, false)); L.Add(Blast(3));
@@ -371,16 +419,17 @@ cb = () => {
   EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate();
   if (steps == null) {
     if (k >= jobs.Count) {
-      restore(); clearCards(); CityBlast.App.I.GoHome(0, true, true); System.IO.File.Delete("/tmp/cbm/u319-save.txt");
+      restore(); clearCards(); CityBlast.App.I.GoHome(0, true, true); sizeBack(); System.IO.File.Delete("/tmp/cbm/u319-save.txt");
       W(bad > 0 ? "FAIL " + bad + "/" + all : "OK " + all); W("DONE"); EditorApplication.update -= cb; return; }
     if (busy()) return;
-    jobName = jobs[k]; W("== " + jobName); abort = false; steps = build(jobName); si = 0; tStep = now(); return; }
+    jobName = jobs[k]; W("== " + jobName + " (view " + view() + ")"); abort = false; CityBlast.Store.asRelease = rel0; CityBlast.LivesConfig.Reset();   // a job stopped midway leaves nothing set
+    steps = build(jobName); si = 0; tStep = now(); return; }
   if (now() - tStep > 120) { check("step " + si + " in time", false, "TIMEOUT | " + LS()); abort = true; }
   if (!abort && si < steps.Count && steps[si]()) { si++; tStep = now(); }
   if (abort || si >= steps.Count) {
     clearCards(); if (game() != null) CityBlast.App.I.GoHome(0, true, true);
     steps = null; k++; }
-  } catch (System.Exception e) { W("ERR " + (k < jobs.Count ? jobs[k] : "-") + " " + e); restore(); EditorApplication.update -= cb; }
+  } catch (System.Exception e) { W("ERR " + (k < jobs.Count ? jobs[k] : "-") + " " + e); restore(); sizeBack(); EditorApplication.update -= cb; }
 };
 EditorApplication.update += cb;
 return "on " + jobs.Count + " jobs -> " + outp;
