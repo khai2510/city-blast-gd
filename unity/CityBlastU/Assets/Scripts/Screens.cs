@@ -2136,10 +2136,11 @@ namespace CityBlast
             Overlays.ApplyK1Slice(claimBtn.targetGraphic as UnityEngine.UI.Image, k);
             if (!canClaim && claimBtn.targetGraphic is UnityEngine.UI.Image dimIm) dimIm.color = new Color(0.76f, 0.84f, 0.96f, 1f);
             UI.Stretch((RectTransform)claimBtn.transform);
-            int cbFs = Mathf.Max(22, Mathf.RoundToInt((canClaim ? 43f : 26f) * k));
-            var cbt = UI.CardTxt("t", claimBtn.transform, canClaim ? "Claim" : "Come Back Tomorrow", cbFs, Color.white, TextAnchor.MiddleCenter, canClaim ? C.Hex("#0F5A06") : C.Hex("#0A3A80"), (canClaim ? 4.2f : 3.0f) * k, (canClaim ? 2.2f : 1.5f) * k);
-            cbt.resizeTextForBestFit = true; cbt.resizeTextMinSize = 18; cbt.resizeTextMaxSize = cbFs;
-            UI.Stretch(cbt.rectTransform, 18f * k, 12f * k, 18f * k, 14f * k);
+            int cbFs = Mathf.Max(20, Mathf.RoundToInt((canClaim ? 40f : 24f) * k));
+            var cbt = UI.CardTxt("t", claimBtn.transform, canClaim ? "Claim" : "Come Back Tomorrow", cbFs, Color.white, TextAnchor.MiddleCenter, canClaim ? C.Hex("#0F5A06") : C.Hex("#0A3A80"), (canClaim ? 4.0f : 2.8f) * k, (canClaim ? 2.0f : 1.4f) * k);
+            cbt.resizeTextForBestFit = true; cbt.resizeTextMinSize = 16; cbt.resizeTextMaxSize = cbFs;
+            // U-302 / LEAD-2: compensate K1 bottom shadow (bot 22*k > top 14*k) & >=12% horizontal margin (40/326=12.3%)
+            UI.Stretch(cbt.rectTransform, 40f * k, 22f * k, 40f * k, 14f * k);
             if (canClaim) UISheenSweep.Attach(claimBtn.transform, 8f, 38f, 170f);
 
             if (!Save.D.rm)
