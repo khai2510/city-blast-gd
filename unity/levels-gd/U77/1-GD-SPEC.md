@@ -1,8 +1,9 @@
 # Màn 77 · Chapel Watch · phiếu (U-301, lô L71–L80)
 
 Bậc **Khó (H)**. Bài **L7 + L1**: tránh nhà xanh, ngắm hướng đổ. Slot 77. Kiểu nhà mới trong `lv/K77-watch.js`: `g7uWatch77` (tháp canh đá), `g7uLodge77` (nhà cổng đá). Nhà xanh dùng kiểu `keep6` có sẵn trong game. Không cơ chế mới, không thùng đỏ.
-**CHƯA ĐẠT: chơi mù 3/18 = 17 %, khó hơn dải Khó (30–50 %).** Mọi cổng kiểm khác đạt. Chỗ hụt: hạ xong cả hai tháp mới được 81 %, bảy lượt thua dừng ở 71–82 % vì nhà cổng cần đúng 3 + 3 quả ở hai chân cạnh nhau trong cùng một lượt. Bản trước (nhà cổng thấp hơn 1 m, 14,1 m, trái luật ≥ 15 m) là 3/9. Cách gần nhất nếu chỉnh tiếp: `base.C.pierTnt` 3 → 2.4, hoặc đổi C sang `weak-tip` (một chân là ngã). Đã hết 4 vòng chỉnh. Chưa thử trên Unity.
-Trạng thái: chưa đạt dải, 01/01.
+**CHƯA ĐẠT, ĐANG DỞ (tạm dừng 01/01 12:50).** Đo lại theo cách mới (vết nứt giữ giữa các đợt, 12 lượt): **7/12 = 58 %, dễ hơn dải Khó (30–50 %)**, moi 4/4, thuong 2/4, gioi 1/4, tức vai gioi thua vai moi. Lý do: moi rải mỗi chân một quả, vết nứt cộng dồn nên chân nào cũng chết sau ba, bốn đợt; gioi hạ được hai tháp rồi hết bom ở nhà cổng (80–81 %).
+Bước kế tiếp: chân hai tháp `pierTnt` 1.8 → 2.6 và dày hơn (ba quả một chân, rải đều sẽ hết bom), chân nhà cổng C 3 → 2.6. Lời giải mẫu với số này đã chạy thử: 24.8 → 81.4 → 94.2 %; chưa đo chơi mù nên chưa đưa vào màn. Chưa dùng vòng chỉnh nào sau 11:35.
+Số dưới đây là cách đo cũ: chơi mù 3/18 = 17 %. Mọi cổng kiểm khác đạt. Chỗ hụt: hạ xong cả hai tháp mới được 81 %, bảy lượt thua dừng ở 71–82 % vì nhà cổng cần đúng 3 + 3 quả ở hai chân cạnh nhau trong cùng một lượt. Bản trước (nhà cổng thấp hơn 1 m, 14,1 m, trái luật ≥ 15 m) là 3/9. Cách gần nhất nếu chỉnh tiếp: `base.C.pierTnt` 3 → 2.4, hoặc đổi C sang `weak-tip` (một chân là ngã). Đã hết 4 vòng chỉnh. Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |

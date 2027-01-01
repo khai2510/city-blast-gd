@@ -1,7 +1,7 @@
 # Màn 80 · Iron Parliament · phiếu (U-301, lô L71–L80)
 
 Bậc **Boss (B)**. Bài **L6 + L2**: dồn bom chỗ cứng, đổ chùm. Slot 80. Kiểu nhà mới trong `lv/K80-iron.js`: `g7uParlTower80` (tháp gân sắt), `g7uParlWing80` (cánh đá trên chân thép), `g7uParlBlock80` (nửa khối dài, hai gian). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐẠT dải trên web** (01/01). Lưu ý: chỉ 4 trong 12 lượt thua dừng ở 70–84 %, phần lớn thua sớm hơn (56–69 %). Chưa thử trên Unity.
+Trạng thái: **CẦN ĐO LẠI (tạm dừng 01/01 12:50).** Số trong phiếu đạt dải theo cách đo cũ (mỗi lần BLAST hồi đầy độ bền). Cách mới giữ vết nứt giữa các đợt như Unity, màn thường dễ hơn; chưa đo lại nên chưa tính là đạt. Bước kế tiếp: `lv.sh 80 blind 4`; lệch dải thì siết kết cấu, tối đa 3 vòng. Lưu ý (số cũ): chỉ 4 trong 12 lượt thua dừng ở 70–84 %, phần lớn thua sớm hơn (56–69 %). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -25,7 +25,7 @@ Góc xa nhất 16.1 m. Khác màn bên: L79 là toà báo và hai xưởng in, L
 
 ## 3. Vật liệu và bảng màu
 Đá kem `#E2D9C6` / `#F3EDDF`, gân sắt xanh đen `#3F4A46`, mái đồng rêu `#5E8C7C`, kính mái vòm `#7FA9A6`, chóp vàng `#D9A441`.
-Chịu lực: bốn chân tháp bê tông 2 m `pierTnt 1.3`, `stiff-tip`, `reach 1.5`, `shove 4`; chân cánh bằng thép thật của game (mỗi chân 2 quả), `stiff-tip`, `reach 1.35`: mất hai chân cạnh nhau là cánh ngã; hai nửa khối dài trụ đá 1.7 m có đai, `weak-tip`, `pierTnt 2`: dồn đủ bom vào một trụ là nửa đó ngã.
+Chịu lực: bốn chân tháp bê tông 2 m `pierTnt 1.3`, `stiff-tip`, `reach 1.5`, `shove 4`; chân cánh bằng thép thật của game (mỗi chân 2 quả), `stiff-tip`, `reach 1.45`: mất hai chân cạnh nhau là cánh ngã; hai nửa khối dài trụ đá 1.7 m có đai, `weak-tip`, `pierTnt 2`: dồn đủ bom vào một trụ là nửa đó ngã.
 
 ## 4. Lời giải mẫu (14 TNT)
 1. Tháp mặt x+: 2 + 2 quả vào hai chân phải. Tháp ngã sang phải, đè cánh phải (55–64 % cánh đó): 53.9 %.

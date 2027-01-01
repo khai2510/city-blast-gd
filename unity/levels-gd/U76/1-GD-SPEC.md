@@ -1,7 +1,7 @@
 # Màn 76 · Leaning Ledger · phiếu (U-301, lô L71–L80)
 
 Bậc **Thường (N)**. Bài **L1**: ngắm hướng đổ. Slot 76. Kiểu nhà mới trong `lv/K76-ledger.js`: `g7uLedger76` (chồng sổ), `g7uLift76` (tháp thang máy thép), `g7uAnnex76` (toà thấp). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐẠT dải trên web** (01/01). Lưu ý: ở lượt chốt vai giỏi 5/6, vai mới 6/6, chênh đúng một lượt; lượt đo ngay trước đó (chỉ khác U3 mềm hơn) là 6/6 và 5/6. Chưa thử trên Unity.
+Trạng thái: **CẦN ĐO LẠI (tạm dừng 01/01 12:50).** Số trong phiếu đạt dải theo cách đo cũ (mỗi lần BLAST hồi đầy độ bền). Cách mới giữ vết nứt giữa các đợt như Unity, màn thường dễ hơn; chưa đo lại nên chưa tính là đạt. Bước kế tiếp: `lv.sh 76 blind 4`; lệch dải thì siết kết cấu, tối đa 3 vòng. Lưu ý (số cũ): ở lượt chốt vai giỏi 5/6, vai mới 6/6, chênh đúng một lượt; lượt đo ngay trước đó (chỉ khác U3 mềm hơn) là 6/6 và 5/6. Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
