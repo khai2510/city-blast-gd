@@ -49,7 +49,7 @@ Khác màn kề và L40–L50: màn 91 (Festival Blocks) hai dãy vuông góc qu
 
 Cả ba vai 15/18 (83 %). Ván thua sát nút (70–84 %): 1/3.
 Tự phá: dồn cả 26 quả vào một trụ thì A được 0.5 %, B 1.7 %, C 6.6 % (chỉ cánh đế sập). Mối nối gãy lúc vào màn: 0/755.
-Quét lối thắng rẻ: 89 chỗ đặt 8 quả (31 % số bom) quanh hai tháp, không chỗ nào thắng đợt 1, cao nhất 79.7 %. Trong 14 cách đặt thử riêng có một cách vẫn lọt: 4 + 4 quả vào trụ 1 và 2 mặt trong của B được 88.8 %, vì mảnh tháp văng trúng cánh đế; cũng cặp trụ đó, đặt lệch vài phân, máy quét chỉ được dưới 80 %. Bắn gộp lời giải một đợt tốn 9 quả (35 %), được 92.2 %.
+Quét lối thắng rẻ: 89 chỗ đặt 8 quả (31 % số bom) quanh hai tháp, không chỗ nào thắng đợt 1, cao nhất 79.7 %. Trong 14 cách đặt thử riêng có một cách vẫn lọt: 4 + 4 quả vào trụ 1 và 2 mặt trong của B được 88.8 %, vì mảnh tháp văng trúng cánh đế; cũng cặp trụ đó, điểm đặt hơi khác, máy quét chỉ được dưới 80 %. Kết quả ở đây tuỳ mảnh văng, nên phải thử lại trên Unity. Bắn gộp lời giải một đợt tốn 9 quả (35 %), được 92.2 %.
 
 ## 6. Rủi ro khi sang Unity
 - A phải tì được vào B. Nếu Unity làm A vỡ trước khi chạm, tăng `u70.bond` lên 2 hoặc thu khe còn 4 m.
