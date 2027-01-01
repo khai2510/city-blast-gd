@@ -17,7 +17,7 @@ Bậc: **Rất dễ (R)**, ngay trước màn Siêu khó 100. Bài: không. Web:
 | B dãy trước | 0 | +5.2 | 28.2 × 5.0 m | 14–19.5 m | 4 3 4 3 4 3, mỗi tầng 4.6 m |
 
 Phố giữa rộng 5.4 m. Bãi (0, 0) r 19, góc xa nhất 16.1 m.
-Khác màn kề và L39–L50: L39 là lưới 9 toà, L46 là cung 7 gian rời; ở đây chỉ có hai khối dài, ngã theo bề ngang cả dãy. Màn 98 (Old Town) là ba khu vuông quanh quảng trường, màn 100 (City Crown) là một tháp giữa vòng sáu toà.
+Khác màn kề và L39–L50: L39 là lưới 9 toà, L46 là cung 7 gian rời; ở đây chỉ có hai khối dài, ngã theo bề ngang cả dãy. Màn 98 (The Overture) là bốn tháp ống một hàng, màn 100 (City Crown) là một tháp giữa vòng sáu toà.
 
 ## 3. Kết cấu và vật liệu
 - Kit `K91-confetti.js`, kiểu `g7uConfetti91`: trụ gạch 0.9 m trên mỗi vách chung (7 trụ một mặt), tường gạch mặt phố, sàn gạch thép, mái nhẹ riêng từng nhà.
