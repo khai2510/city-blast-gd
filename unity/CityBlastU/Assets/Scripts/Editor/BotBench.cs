@@ -72,6 +72,11 @@ namespace CityBlast.Bench
         // per plan quarter (Unity x, z signs). Only the log text changes, never a tap.
         public static bool detail = false;
 
+        // U-301: 1 = the blind testers aim like the workshop's web bot with NOISE=1 (unity/tools/levelgen/blind.js): a chosen point
+        // slips to another visible member within 130 px (moi 35 %, thuong 22 %, gioi 12 %; a stack slips as one) and one wave in three
+        // places 1-2 TNT fewer. 0 = the exact aim of before (every earlier number). A variant like tntOverride: Stop() resets it.
+        public static int noise = 0;
+
         static GameObject simGo; static Sim sim;
         static GameObject camGo; static Camera cam;   // = view 0 (the opening camera)
         // U-93: the four quarter-turn views. 0 = opening, 1 = +90 deg, 2 = 180 deg, 3 = -90 deg (yaw about the look point).
@@ -108,9 +113,9 @@ namespace CityBlast.Bench
         public static string Start(string levels, int casualRuns, int expertRuns, bool withGates, int randomPlans, int halfPlans, int pairCap, string buildTag, int blindRuns)
         {
             if (!EditorApplication.isPlaying || App.I == null) return "enter Play mode first (App.I is null)";
-            int vT = tntOverride, vR = rotFrom, vRe = rescueTnt; float vH = hpMul, vB = bondMul; string vL = levelRes; int vS = levelResSlot;   // Stop() resets the variant: keep the one set for this run
+            int vT = tntOverride, vR = rotFrom, vRe = rescueTnt, vN = noise; float vH = hpMul, vB = bondMul; string vL = levelRes; int vS = levelResSlot;   // Stop() resets the variant: keep the one set for this run
             Stop();
-            tntOverride = vT; hpMul = vH; bondMul = vB; rotFrom = vR; levelRes = vL; levelResSlot = vS; rescueTnt = vRe;   // U-127b: the trial file was lost here (the 20/12 "L14v2" run played the old L14: stock 26, not 20)
+            tntOverride = vT; hpMul = vH; bondMul = vB; rotFrom = vR; levelRes = vL; levelResSlot = vS; rescueTnt = vRe; noise = vN;   // U-127b: the trial file was lost here (the 20/12 "L14v2" run played the old L14: stock 26, not 20)
             nCasual = casualRuns; nExpert = expertRuns; gates = withGates; nRandom = randomPlans; nHalf = halfPlans; maxPairs = pairCap; nBlind = Mathf.Max(0, blindRuns);
             build = string.IsNullOrEmpty(buildTag) ? GitHead() : buildTag;
             int n = App.I.levels.Count;
@@ -126,7 +131,7 @@ namespace CityBlast.Bench
                 }
             levelsDone = 0; summary.Length = 0;
             EditorApplication.isPaused = true;
-            return "queued " + queue.Count + " levels (casual " + nCasual + ", loigiai " + nExpert + ", blind " + nBlind + "x3, gates " + gates + ", build " + build + "). Call Tick(20) until DONE.";
+            return "queued " + queue.Count + " levels (casual " + nCasual + ", loigiai " + nExpert + ", blind " + nBlind + "x3" + (noise > 0 ? " noise " + noise : "") + ", gates " + gates + ", build " + build + "). Call Tick(20) until DONE.";
         }
 
         public static string Status()
@@ -136,7 +141,7 @@ namespace CityBlast.Bench
 
         public static string Stop()
         {
-            job = null; cur = null; queue.Clear(); stage = ""; tntOverride = 0; hpMul = 1f; bondMul = 1f; rotFrom = 16; levelRes = null; levelResSlot = 0; rescueTnt = 0;
+            job = null; cur = null; queue.Clear(); stage = ""; tntOverride = 0; hpMul = 1f; bondMul = 1f; rotFrom = 16; levelRes = null; levelResSlot = 0; rescueTnt = 0; noise = 0;
             if (simGo != null) UnityEngine.Object.Destroy(simGo); simGo = null; sim = null;
             for (int v = 0; v < 4; v++) { if (camGos[v] != null) UnityEngine.Object.Destroy(camGos[v]); camGos[v] = null; cams[v] = null; }
             camGo = null; cam = null;
@@ -836,6 +841,27 @@ namespace CityBlast.Bench
                     if (heads.Count < nh) { float y0 = stand.Min(m => m.anchorY); EvenAdd(stand.Where(m => m.anchorY < y0 + 0.8f).ToList(), nh - heads.Count, heads, 0.5f); }
                     foreach (var h in heads) tried.Add(h.m);
                     want = Stack(heads, quota);
+                }
+                // U-301 noise = 1 (see the field): blind.js after its "want", same draws in the same order. A drawn index is clamped:
+                // Rnd() can round up to 1f in float, the web's double never does.
+                if (noise > 0 && want.Count > 0)
+                {
+                    float pr = prof == "moi" ? 0.35f : prof == "thuong" ? 0.22f : 0.12f;
+                    var src = stand.Count > 0 ? stand : M.Where(o => Tgt(o.m)).ToList();
+                    var slip = new Dictionary<Mem, Mem>();
+                    foreach (var m in want)
+                    {
+                        if (slip.ContainsKey(m)) continue;
+                        var to = m;
+                        if (Rnd() < pr)
+                        {
+                            var nb = src.Where(o => o != m && Vector2.Distance(o.s, m.s) < 130f * px).ToList();
+                            if (nb.Count > 0) to = nb[Math.Min(nb.Count - 1, (int)(Rnd() * nb.Count))];
+                        }
+                        slip[m] = to;
+                    }
+                    want = want.Select(m => slip[m]).ToList();
+                    if (left > want.Count && want.Count > 5 && Rnd() < 0.34f) want = want.Take(want.Count - 1 - Math.Min(1, (int)(Rnd() * 2))).ToList();
                 }
                 if (want.Count == 0 && prof == "moi" && !lookAround) { lookAround = true; continue; }   // nothing to tap here: look around
                 if (want.Count == 0) { code = "no target"; break; }
