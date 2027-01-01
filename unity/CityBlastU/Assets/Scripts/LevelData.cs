@@ -104,9 +104,27 @@ namespace CityBlast
         // is the level's slot (L.slot): CityBackdrop / Fx / keep sprite / best scores / analytics "slot" follow it, never the position.
         // null = every exported file in number order (the order of build 105). A listed slot without a file ends the path there
         // (later positions not built yet). Never rename the JSON files.
-        static readonly int[] Order = null;
+        // U-318 (Khai 01/01/2027: "theo đúng curve" of the two competitors, run/rd-competitors/play-emu/*/kb.md): no Hard before 20;
+        // Hard at 20, 24, 27, 34, 37, 44, 47; Super Hard at 30, 40, 50; from 51 on tails 4 and 7 Hard, round tens Super Hard; tail 9
+        // very easy. The Hard slots 28, 35, 38 trade places with the level before them (27 <-> 28, 34 <-> 35, 37 <-> 38). No position
+        // with a card moves: every material still opens before its first use (brick 4, blue building 15, concrete 21, barrels 25,
+        // steel 36) and the boosters open where they did (Ball 9, +3 TNT 12, Net 19, Strike 31). Old saves keep their count of
+        // levels beaten (Save.D.level is a position).
+        // Files not in the list come after it in number order (a new export shows at the end until it is placed here), unless the
+        // list stopped at a missing file. Workshop plan for 48-60 (unity/.loop/run/plan-3010/levels/thu-tu-48-60.md): 48 L54, 49 L49,
+        // 50 L50, 51 L51, 52 L52, 53 L53, 54 L48, 55 L58, 56 L56, 57 L57, 58 L59, 59 L55, 60 L60; a slot goes in here with its file
+        // (until L54 is in the game, 48 = L49 and 49 = L51 as in build 106).
+        static readonly int[] Order =
+        {
+             1,  2,  3,  4,  5,  6,  7,  8,  9, 10,
+            11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+            21, 22, 23, 24, 25, 26, 28, 27, 29, 30,
+            31, 32, 33, 35, 34, 36, 38, 37, 39, 40,
+            41, 42, 43, 44, 45, 46, 47, 49, 51,
+        };
 
-        // every exported level in Resources/Levels (Lxx.json), in number order: adding a level = exporting it, no code change
+        // every exported level in Resources/Levels (Lxx.json), in number order: adding a level = exporting it (and placing its slot
+        // in Order above; unplaced it plays after the listed ones)
         static int[] slots, fileSlots;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { slots = null; fileSlots = null; }
         public static int[] FileSlots
@@ -128,8 +146,9 @@ namespace CityBlast
                 if (slots != null) return slots;
                 var files = FileSlots;
                 if (Order == null) { slots = (int[])files.Clone(); return slots; }
-                var have = new HashSet<int>(files); var l = new List<int>();
-                foreach (var s in Order) { if (!have.Contains(s)) break; if (!l.Contains(s)) l.Add(s); }
+                var have = new HashSet<int>(files); var l = new List<int>(); bool cut = false;
+                foreach (var s in Order) { if (!have.Contains(s)) { cut = true; break; } if (!l.Contains(s)) l.Add(s); }
+                if (!cut) foreach (var s in files) if (!l.Contains(s)) l.Add(s);   // U-318: an unplaced export still gets played, at the end
                 slots = l.ToArray(); return slots;
             }
         }
