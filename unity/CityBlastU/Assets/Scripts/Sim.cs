@@ -642,7 +642,6 @@ namespace CityBlast
         }
 
         public void Later(float s, Action a) { timers.Add(new KeyValuePair<float, Action>(gameT + s, a)); }
-        public int PendingTimers { get { return timers.Count; } }   // U-344(2): something still due (a pier line, a drum, a volley step)
         public void QueueCrush(Member m) { if (live && !m.dead) crushQueue.Add(m); }
 
         // ------------------------------------------------------------------ bonds
