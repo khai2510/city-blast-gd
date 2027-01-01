@@ -1,0 +1,18 @@
+== 170 shown 17% coins 1000 :: 1,000 | Not Quite! | 85% | 17% | 5 buildings are still standing. | Try Again | Next Level › | Hold to See
+ok   170: first step | try
+ok   170: no Play On on it | False
+== 495 shown 49% coins 1000 :: 1,000 | Not Quite! | 85% | 49% | 5 buildings are still standing. | Try Again | Next Level › | Hold to See
+ok   495: first step | try
+ok   495: no Play On on it | False
+== 500 shown 49% coins 1000 :: 1,000 | Not Quite! | 85% | 49% | 5 buildings are still standing. | Try Again | Next Level › | Hold to See
+ok   500: first step | try
+ok   500: no Play On on it | False
+== 500 shown 50% coins 1000 :: 1,000 | Continue? | +3 | 50% down. Need <color=#E02A22>85%</color>. | 5 buildings are still standing. | Play On | 900 | Free +3 TNT | Hold to See
+ok   500: first step | continue
+== 700 shown 70% coins 1000 :: 1,000 | Continue? | +3 | Only <color=#E02A22>15%</color> to go! | Play On | 900 | Free +3 TNT | 1,000 | +3 | This level | ×1 | Ball | Rescue Pack | $3.99 | Hold to See
+ok   700: first step | continue
+== oops-700 shown 70% coins 1000 :: 1,000 | Oops! | You hit the <color=#1C6FE0>blue building!</color> | Try Again | Next Level › | Hold to See
+ok   oops-700: first step | try
+ok   oops-700: no Play On on it | False
+OK 10
+DONE
