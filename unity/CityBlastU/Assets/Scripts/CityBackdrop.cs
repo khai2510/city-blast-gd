@@ -117,6 +117,21 @@ namespace CityBlast
         readonly Dictionary<Material, Material> fragMatCache = new Dictionary<Material, Material>();
         readonly Dictionary<string, Material> archFragMatCache = new Dictionary<string, Material>();
         readonly Dictionary<string, Material> shellFragMatCache = new Dictionary<string, Material>();
+        // U-317: General shell-sliced fragment visuals, shared hidden-core Voronoi partitioning & smooth >= 0.4 s over-maxFrag dissolve
+        readonly Dictionary<string, Material> vertColorFragMatCache = new Dictionary<string, Material>();
+        readonly List<Mesh> ownedFragMeshes = new List<Mesh>();
+        readonly Dictionary<BlockData, BlockShellSnap> blockShellSnaps = new Dictionary<BlockData, BlockShellSnap>();
+        readonly Dictionary<BlockData, List<FailedBlockRecord>> failedBlockQueue = new Dictionary<BlockData, List<FailedBlockRecord>>();
+        readonly Dictionary<BlockData, SlicedCellResult[]> slicedCellCache = new Dictionary<BlockData, SlicedCellResult[]>();
+        readonly HashSet<Member> skinnedFragSet = new HashSet<Member>();
+        readonly List<TrackedFragVis> trackedFrags = new List<TrackedFragVis>();
+        readonly List<DissolveGhost> dissolveGhosts = new List<DissolveGhost>();
+        readonly List<GameObject> partitionedKdObjects = new List<GameObject>();
+        Sim hookedFailSim;
+        static readonly int PropDissolve = Shader.PropertyToID("_Dissolve");
+        static readonly int PropFragHalf = Shader.PropertyToID("_FragHalf");
+        static readonly int PropUseWorldUV = Shader.PropertyToID("_UseWorldUV");
+        static readonly int PropUseVertColor = Shader.PropertyToID("_UseVertColor");
 
         // U-289: Allow Fx.cs debris particles to query the resolved visible exterior shell color of any block
         public bool TryGetBlockShellColor(BlockData d, out Color col)
@@ -354,6 +369,7 @@ namespace CityBlast
             ClearSafetyNetMeshes();
             ClearKeepZoneVisuals();
             ClearLevelRoofVisuals();
+            ClearFragmentVisuals();
             blockMatByData.Clear();
             blockShellColorByData.Clear();
             blockFragSpec.Clear();
@@ -415,24 +431,14 @@ namespace CityBlast
                 }
             }
 
-            // U-75 / U-180: keep newly spawned fragments visually matched to their parent block's exact material/skin
-            // and apply architectural facade faces (windows/ledges on 1-2 exterior walls + ~20% darker rough concrete fractures)
-            if (activeSim != null && activeSim.frags != null && activeSim.frags.Count > 0 && blockMatByData.Count > 0)
+            // U-317: True shell-sliced fragments (preserve real kd geometry/curves/brick/wood/glass + full >=0.95 cell visual + smooth >=0.48 s over-maxFrag dissolve)
+            if (activeSim != null)
             {
-                var frags = activeSim.frags;
-                for (int i = 0; i < frags.Count; i++)
-                {
-                    var fr = frags[i];
-                    if (fr == null || fr.mr == null || fr.d == null) continue;
-                    if (!blockMatByData.TryGetValue(fr.d, out var parentMat) || parentMat == null) continue;
-                    bool hasSpec = blockFragSpec.TryGetValue(fr.d, out var spec);
-                    var fMat = hasSpec ? GetArchFragMat(parentMat, spec) : GetFragMat(parentMat);
-                    if (fr.mr.sharedMaterial != fMat)
-                    {
-                        fr.mr.sharedMaterial = fMat;
-                        if (hasSpec) ApplyFragFaceMask(fr, spec);
-                    }
-                }
+                SyncShellSlicedFragments(activeSim);
+            }
+            else if (dissolveGhosts.Count > 0)
+            {
+                UpdateDissolveGhosts();
             }
 
             // U-43 / layer7 & concrete damage: show crisp cracks & chipped edges on surviving damaged piers/blocks (zero GC, only updates when hp changes)
@@ -1558,6 +1564,7 @@ namespace CityBlast
             ClearSafetyNetMeshes();
             ClearKeepZoneVisuals();
             ClearLevelRoofVisuals();
+            ClearFragmentVisuals();
             if (roofGravelTex != null) { Destroy(roofGravelTex); roofGravelTex = null; }
             foreach (var kv in skinMatCache)
                 if (kv.Value != null) Destroy(kv.Value);
@@ -1577,6 +1584,9 @@ namespace CityBlast
             foreach (var kv in shellFragMatCache)
                 if (kv.Value != null) Destroy(kv.Value);
             shellFragMatCache.Clear();
+            foreach (var kv in vertColorFragMatCache)
+                if (kv.Value != null) Destroy(kv.Value);
+            vertColorFragMatCache.Clear();
             blockMatByData.Clear();
             blockShellColorByData.Clear();
             blockFragSpec.Clear();
@@ -2606,6 +2616,7 @@ namespace CityBlast
         void SkinLevelMaterials(Sim sim)
         {
             ClearLevelRoofVisuals();
+            ClearFragmentVisuals();
             activeSim = sim;
             blockMatByData.Clear();
             blockShellColorByData.Clear();
@@ -2664,6 +2675,11 @@ namespace CityBlast
                 {
                     // Keep m.mr.enabled false (intact core hidden), but assign ivory limestone material so shattered frags/debris match the tower shell
                     m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xE4, 0xDC, 0xCA), 0.92f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0xE8, 0xDD), 0.08f, Hex32(0xEE, 0xE8, 0xDD), -1f, 0.04f, "tx-stone", 0.92f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xDA, 0xCC), 0.08f, Hex32(0xE2, 0xDA, 0xCC), -1f, 0.04f, "tx-stone", 0.92f);
+                    }
                 }
                 else if (isMillChimneys && m.def.hide && k == "g7uChCore")
                 {
@@ -2671,8 +2687,8 @@ namespace CityBlast
                     m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xE8, 0xC4, 0xB4), 0.06f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xDB, 0x9A, 0x84), 0.10f, Hex32(0xC8, 0x5C, 0x40));
-                        RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0x84, 0x71), 0.10f, Hex32(0xA3, 0x44, 0x2F));
+                        RetintKdMatches(m.go, m.mr, Hex32(0xDB, 0x9A, 0x84), 0.10f, Hex32(0xDC, 0x6A, 0x4C), -1f, 0.04f, "tx-brick", 0.82f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0x84, 0x71), 0.10f, Hex32(0xB8, 0x50, 0x38), -1f, 0.04f, "tx-brick", 0.82f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0xE8, 0xDD), 0.10f, Hex32(0x4A, 0x58, 0x6A));
                         RetintKdMatches(m.go, m.mr, Hex32(0x84, 0x7D, 0x79), 0.10f, Hex32(0x3A, 0x40, 0x48));
                     }
@@ -2690,13 +2706,13 @@ namespace CityBlast
                 }
                 else if (isStarFort && m.def.hide && k == "g7uChCore")
                 {
-                    // L8 Star Fort corner round towers (A/B/C/D): terracotta brick core for shattered debris + matte kiln brick drums, terracotta tile cones, ivory stone parapet & orange flags
+                    // L8 Star Fort corner round towers (A/B/C/D): U-317 brick-textured cylindrical drums (tx-brick + world/cyl UV), terracotta tile cones, ivory stone parapet & orange flags
                     m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xEB, 0xC6, 0xB4), 0.06f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xA9, 0x93), 0.09f, Hex32(0xC8, 0x6A, 0x4D), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x94, 0x80), 0.09f, Hex32(0xA7, 0x52, 0x3A), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE8, 0xDC), 0.09f, Hex32(0xEC, 0xE4, 0xD3), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xA9, 0x93), 0.09f, Hex32(0xE0, 0x7C, 0x5C), -1f, 0.04f, "tx-brick", 0.80f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x94, 0x80), 0.09f, Hex32(0xBE, 0x62, 0x48), -1f, 0.04f, "tx-brick", 0.80f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE8, 0xDC), 0.09f, Hex32(0xEC, 0xE4, 0xD3), -1f, 0.04f, "tx-stone", 0.92f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x97, 0xA3, 0xB6), 0.09f, Hex32(0xC4, 0x53, 0x34), -1f, 0.03f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x93, 0xA6), 0.09f, Hex32(0x9E, 0x3E, 0x26), -1f, 0.03f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0x80, 0x75), 0.09f, Hex32(0xF2, 0x6A, 0x1B), -1f, 0.05f);
@@ -2704,27 +2720,27 @@ namespace CityBlast
                 }
                 else if (isStarFort && m.def.hide && k == "g7uBkCore")
                 {
-                    // L8 Star Fort central keep (T, 45 m): deep fortress brick core for shattered debris + warm terracotta keep walls, relief bands, terracotta tile spire & orange banner
+                    // L8 Star Fort central keep (T, 45 m): U-317 brick-textured keep walls (tx-brick + world UV), relief bands, terracotta tile spire & orange banner
                     m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xE6, 0xBE, 0xAC), 0.08f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xA9, 0x93), 0.09f, Hex32(0xC2, 0x62, 0x46), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x94, 0x80), 0.09f, Hex32(0x9D, 0x4B, 0x34), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE8, 0xDC), 0.09f, Hex32(0xED, 0xE5, 0xD4), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xA9, 0x93), 0.09f, Hex32(0xDA, 0x74, 0x56), -1f, 0.04f, "tx-brick", 0.80f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x94, 0x80), 0.09f, Hex32(0xB4, 0x5B, 0x42), -1f, 0.04f, "tx-brick", 0.80f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE8, 0xDC), 0.09f, Hex32(0xED, 0xE5, 0xD4), -1f, 0.04f, "tx-stone", 0.92f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x97, 0xA3, 0xB6), 0.09f, Hex32(0xC4, 0x53, 0x34), -1f, 0.03f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0x80, 0x75), 0.09f, Hex32(0xF2, 0x6A, 0x1B), -1f, 0.05f);
                     }
                 }
                 else if (isWedgeTower && m.def.hide && k == "g7uWgCore")
                 {
-                    // L9 Wedge Tower shaft (floors 2-9): terracotta brick core for shattered fragments + warm historical terracotta facade, slate-blue glass windows & ivory limestone trim
+                    // L9 Wedge Tower shaft (floors 2-9): terracotta brick core & brick-textured facade
                     m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xEB, 0xC6, 0xB2), 0.10f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xD5, 0x9D, 0x87), 0.08f, Hex32(0xCC, 0x68, 0x4A), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xD5, 0x9D, 0x87), 0.08f, Hex32(0xE2, 0x7A, 0x5A), -1f, 0.04f, "tx-brick", 0.82f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.08f, Hex32(0x52, 0x7E, 0x9B), -1f, 0.14f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xE8, 0xE0, 0xCF), 0.08f, Hex32(0xE6, 0xDD, 0xC9), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF0, 0xE4), 0.08f, Hex32(0xF2, 0xEB, 0xDC), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE8, 0xE0, 0xCF), 0.08f, Hex32(0xE6, 0xDD, 0xC9), -1f, 0.04f, "tx-stone", 0.92f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF0, 0xE4), 0.08f, Hex32(0xF2, 0xEB, 0xDC), -1f, 0.04f, "tx-stone", 0.92f);
                     }
                 }
                 else if (isWedgeTower && m.def.hide && k == "g7uWgHead")
@@ -2750,7 +2766,7 @@ namespace CityBlast
                     {
                         RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.06f, Hex32(0x4A, 0x58, 0x6A), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.06f, Hex32(0x3A, 0x46, 0x56), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0x9A, 0x83), 0.06f, Hex32(0xC4, 0x5E, 0x42), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0x9A, 0x83), 0.06f, Hex32(0xDA, 0x6E, 0x50), -1f, 0.04f, "tx-brick", 0.82f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xB5, 0xD2, 0xE2), 0.06f, Hex32(0x58, 0x86, 0xA4), -1f, 0.14f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE3, 0xD5), 0.06f, Hex32(0xE6, 0xDD, 0xCC), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xEA), 0.06f, Hex32(0xF0, 0xE8, 0xD8), -1f, 0.04f);
@@ -2931,8 +2947,8 @@ namespace CityBlast
                     m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xD8, 0x7A, 0x68), 0.06f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0x8B, 0x7A), 0.06f, Hex32(0xB8, 0x42, 0x32), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0x7C, 0x6C), 0.06f, Hex32(0x8C, 0x30, 0x24), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0x8B, 0x7A), 0.06f, Hex32(0xCE, 0x50, 0x3E), -1f, 0.04f, "tx-brick", 0.82f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0x7C, 0x6C), 0.06f, Hex32(0xA0, 0x3B, 0x2E), -1f, 0.04f, "tx-brick", 0.82f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x38, 0x56, 0x6E), -1f, 0.15f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xF0, 0xE7, 0xD4), -1f, 0.04f);
                     }
@@ -2970,7 +2986,7 @@ namespace CityBlast
                     m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xDC, 0x86, 0x70), 0.08f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xBE, 0x4B, 0x39), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xD4, 0x5A, 0x46), -1f, 0.04f, "tx-brick", 0.82f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x42, 0x68, 0x82), -1f, 0.15f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
                     }
@@ -2996,7 +3012,7 @@ namespace CityBlast
                     m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xCC, 0x72, 0x5E), 0.08f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xA6, 0x45, 0x32), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xBC, 0x54, 0x3E), -1f, 0.04f, "tx-brick", 0.82f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xEB, 0xD9, 0xB2), -1f, 0.04f);
                     }
@@ -3022,7 +3038,7 @@ namespace CityBlast
                     m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0x9C, 0x94, 0x86), 0.90f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0x9B, 0x93, 0x85), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0x9B, 0x93, 0x85), -1f, 0.04f, "tx-stone", 0.92f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3A, 0x5B, 0x74), -1f, 0.15f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xCC, 0xC4, 0xB4), -1f, 0.04f);
                     }
@@ -3064,7 +3080,7 @@ namespace CityBlast
                     m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xC8, 0x6C, 0x58), 0.08f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xA8, 0x4D, 0x38), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xBE, 0x5B, 0x44), -1f, 0.04f, "tx-brick", 0.82f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x7D, 0x63), 0.06f, Hex32(0x6E, 0x44, 0x27), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xB8, 0x9A, 0x7A), 0.06f, Hex32(0x8C, 0x5D, 0x38), -1f, 0.04f);
@@ -3080,7 +3096,7 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.05f, Hex32(0x8E, 0x4B, 0x32), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.05f, Hex32(0x5E, 0x33, 0x22), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x7F, 0x7A), 0.05f, Hex32(0x3D, 0x42, 0x4A), -1f, 0.08f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xA8, 0x4D, 0x38), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xBE, 0x5B, 0x44), -1f, 0.04f, "tx-brick", 0.82f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x7D, 0x63), 0.06f, Hex32(0x6A, 0x40, 0x24), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xB8, 0x9A, 0x7A), 0.06f, Hex32(0xC8, 0x92, 0x3E), -1f, 0.14f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD9, 0xA8, 0x4E), -1f, 0.16f);
@@ -3524,8 +3540,8 @@ namespace CityBlast
                 }
                 else if (isGlassKeep && m.def.hide && k == "g7uPtCore")
                 {
-                    // L45 Glass Keep (U-237 + U-298(1) + U-304): brightened (+15%) silver-sage glass tower G (#88B8B5 WindowGlass) + platinum mullions + matched silver-sage fracture base (#6A8283, 0 neon mint, 0 brown/beige chunks)
-                    m.mr.sharedMaterial = GetSkinMat(null, Hex32(0x6A, 0x82, 0x83), 0f, 0.78f, 0.12f);
+                    // L45 Glass Keep (U-237 + U-298(1) + U-304 + U-317): brightened (+15%) silver-sage glass tower G (#88B8B5 WindowGlass) + platinum mullions + matched cool blue-slate fracture core (#6E8494, 0 neon mint, 0 olive/brown chunks)
+                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0x6E, 0x84, 0x94), 0.72f, 0.78f, 0.14f);
                     if (m.go != null)
                         RetintGlassKeepCore(m);
                 }
@@ -4323,7 +4339,7 @@ namespace CityBlast
                                 skin = GetSkinMat("tx-brick", Hex32(0xD8, 0x8A, 0x74), 0.10f);
                                 if (m.go != null)
                                 {
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xBE, 0x4B, 0x39), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xD4, 0x5A, 0x46), -1f, 0.04f, "tx-brick", 0.82f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x42, 0x68, 0x82), -1f, 0.15f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x5A, 0x42, 0x34), -1f, 0.05f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xE2, 0xD8, 0xC4), -1f, 0.04f);
@@ -4400,7 +4416,7 @@ namespace CityBlast
                                 {
                                     RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEC, 0xDC, 0xB6), -1f, 0.04f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xA6, 0x45, 0x32), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xBC, 0x54, 0x3E), -1f, 0.04f, "tx-brick", 0.82f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x5A, 0x3E, 0x2E), -1f, 0.05f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xE2, 0xD0, 0xA8), -1f, 0.04f);
@@ -6278,11 +6294,17 @@ namespace CityBlast
             // U-95: Upgrade framed window panes on main buildings to reflective architectural glass & register window blocks with Fx
             UpgradeWindowGlass(sim);
 
+            // U-317: Partition shared multi-block hidden-core kd shells (e.g. L08 round towers, L06/L14/L20 drums) across peer quadrants
+            PartitionSharedHiddenShells(sim);
+
             // U-105: Quantize & merge near-duplicate HybridCasualToy materials across level blocks/decor to slash SetPass calls (< 100 on L19/L20)
             ConsolidateLevelMaterials(sim);
 
             // U-289: Map each block's fragment & debris material to its dominant visible non-glass exterior shell wall across L1-L44
             ResolveVisibleShellMaterials(sim);
+
+            // U-317: Capture lightweight per-block shell blueprints & hook Sim.onFail for true shell-sliced fragments & smooth dissolve
+            CaptureBlockShellSnapshots(sim);
         }
 
         // U-105: Reduce SetPass/DrawCalls on complex buildings (L19/L20 < 100 SP):
@@ -6306,6 +6328,8 @@ namespace CityBlast
                     if (kr == null) continue;
                     var mat = kr.sharedMaterial;
                     if (mat == null || mat.shader == null || mat.shader.name != "CityBlast/HybridCasualToy") continue;
+                    // U-317: Already GPU-instanced via vertColorFragMatCache (mesh.colors32 + baked UVs + _FragHalf MPB)
+                    if (mat.HasProperty(PropUseVertColor) && mat.GetFloat(PropUseVertColor) > 0.5f) continue;
 
                     Color c = RendererBaseColor(kr);
                     // Never quantize or re-pool special keep/barrel color keys recognized by HybridCasualToy.shader
@@ -6316,12 +6340,13 @@ namespace CityBlast
                     int qDesat = mat.HasProperty("_TexDesat") ? Mathf.RoundToInt(mat.GetFloat("_TexDesat") * 10f) : 0;
                     int qHemi  = mat.HasProperty("_HemiStrength") ? Mathf.RoundToInt(mat.GetFloat("_HemiStrength") * 20f) : 13;
                     int qSpec  = mat.HasProperty("_SpecStrength") ? Mathf.RoundToInt(mat.GetFloat("_SpecStrength") * 20f) : 2;
+                    int qWuv   = (mat.HasProperty(PropUseWorldUV) && mat.GetFloat(PropUseWorldUV) > 0.5f) ? 1 : 0;
                     string texId = mat.mainTexture != null ? mat.mainTexture.name : "plain";
 
                     if (kr != m.mr)
                     {
                         // Decor renderer: 1 shared instanced material per texture/surface preset, exact RGB in MaterialPropertyBlock
-                        string dKey = "d_" + texId + "_" + qDesat + "_" + qHemi + "_" + qSpec;
+                        string dKey = "d_" + texId + "_" + qDesat + "_" + qHemi + "_" + qSpec + "_" + qWuv;
                         if (!consolidatedMatCache.TryGetValue(dKey, out var dPooled) || dPooled == null)
                         {
                             dPooled = new Material(mat) { color = Color.white, enableInstancing = true };
@@ -6437,7 +6462,8 @@ namespace CityBlast
                     {
                         ms = mf.sharedMesh.bounds.size;
                         var uvs = mf.sharedMesh.uv;
-                        noUv = uvs == null || uvs.Length == 0;
+                        bool hasWorldUv = mat.HasProperty(PropUseWorldUV) && mat.GetFloat(PropUseWorldUV) > 0.5f;
+                        noUv = (uvs == null || uvs.Length == 0) && !hasWorldUv;
                     }
                     Vector3 ls = kr.transform.lossyScale;
                     float sx = Mathf.Abs(ms.x * ls.x), sy = Mathf.Abs(ms.y * ls.y), sz = Mathf.Abs(ms.z * ls.z);
@@ -8178,6 +8204,7 @@ namespace CityBlast
         void RetintKdMatches(GameObject blockGo, MeshRenderer mainMr, Color fromCol, float tol, Color toCol, float hemiOverride = -1f, float specOverride = -1f, string texName = null, float texDesat = 0f)
         {
             var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            bool useWorldUv = !string.IsNullOrEmpty(texName);
             for (int i = 0; i < mrs.Length; i++)
             {
                 var r = mrs[i];
@@ -8185,14 +8212,14 @@ namespace CityBlast
                 Color c = r.sharedMaterial.color;
                 float diff = Mathf.Abs(c.r - fromCol.r) + Mathf.Abs(c.g - fromCol.g) + Mathf.Abs(c.b - fromCol.b);
                 if (diff <= tol)
-                    r.sharedMaterial = GetSkinMat(texName, toCol, texDesat, hemiOverride, specOverride);
+                    r.sharedMaterial = GetSkinMat(texName, toCol, texDesat, hemiOverride, specOverride, useWorldUv);
             }
         }
 
-        Material GetSkinMat(string texName, Color col, float texDesat, float hemiOverride = -1f, float specOverride = -1f)
+        Material GetSkinMat(string texName, Color col, float texDesat, float hemiOverride = -1f, float specOverride = -1f, bool useWorldUv = false)
         {
             string key = (texName ?? "plain") + "_" + ColorUtility.ToHtmlStringRGBA(col) + "_" + Mathf.RoundToInt(texDesat * 100f)
-                + "_" + Mathf.RoundToInt(hemiOverride * 100f) + "_" + Mathf.RoundToInt(specOverride * 100f);
+                + "_" + Mathf.RoundToInt(hemiOverride * 100f) + "_" + Mathf.RoundToInt(specOverride * 100f) + (useWorldUv ? "_wuv" : "");
             if (skinMatCache.TryGetValue(key, out var m) && m != null) return m;
             m = new Material(matBase) { color = col, enableInstancing = true };
             if (!string.IsNullOrEmpty(texName))
@@ -8209,6 +8236,7 @@ namespace CityBlast
                 m.mainTexture = null;
             }
             if (m.HasProperty("_TexDesat")) m.SetFloat("_TexDesat", texDesat);
+            if (m.HasProperty(PropUseWorldUV)) m.SetFloat(PropUseWorldUV, (useWorldUv && !string.IsNullOrEmpty(texName)) ? 1f : 0f);
             if (hemiOverride >= 0f && m.HasProperty("_HemiStrength")) m.SetFloat("_HemiStrength", hemiOverride);
             if (specOverride >= 0f && m.HasProperty("_SpecStrength")) m.SetFloat("_SpecStrength", specOverride);
             skinMatCache[key] = m;
@@ -8742,5 +8770,1160 @@ namespace CityBlast
                 AddRoofBox(tt, "vent_top", new Vector3(vx, hy + 0.31f, vz), new Vector3(0.82f, 0.03f, 0.56f), matL33RoofDark, false);
             }
         }
+
+        #region U-317 Shell-Sliced Fragments
+
+        struct ShellPieceSnap
+        {
+            public Mesh mesh;
+            public Matrix4x4 localToBlock;
+            public Vector3 lossyScale;
+            public Material mat;
+            public Color color;
+            public bool isGlass;
+            public bool isCurved;
+            public bool hasBakedUv;
+            public bool isVertColor;
+            public MeshRenderer sourceMr;
+        }
+
+        class BlockShellSnap
+        {
+            public BlockData data;
+            public Vector3 half;
+            public bool isGlassBlock;
+            public bool isKeepOrBarrel;
+            public bool coreVisible;
+            public Material coreMat;
+            public Color coreColor;
+            public Material backingMat;
+            public Color backingColor;
+            public readonly List<ShellPieceSnap> pieces = new List<ShellPieceSnap>(8);
+        }
+
+        class FailedBlockRecord
+        {
+            public Member member;
+            public BlockData data;
+            public Vector3 pos;
+            public Quaternion rot;
+            public Vector3 vel;
+            public Vector3 angVel;
+            public float failTime;
+            public int matchedFrags;
+            public bool ghostSpawned;
+        }
+
+        struct SlicedCellResult
+        {
+            public Mesh mesh;
+            public Material[] mats;
+            public Vector3 boundsHalf;
+            public bool valid;
+        }
+
+        class TrackedFragVis
+        {
+            public Member frag;
+            public Vector3 lastPos;
+            public Quaternion lastRot;
+            public Mesh mesh;
+            public Material[] mats;
+            public Vector3 halfExt;
+        }
+
+        class DissolveGhost
+        {
+            public GameObject go;
+            public MeshRenderer mr;
+            public MaterialPropertyBlock mpb;
+            public Vector3 pos;
+            public Quaternion rot;
+            public Vector3 vel;
+            public Vector3 angVel;
+            public float age;
+            public float duration;
+            public bool ballistic;
+            public float groundY;
+            public Vector3 halfExt;
+        }
+
+        struct SliceVert
+        {
+            public Vector3 p;
+            public Vector3 n;
+            public Vector2 uv;
+        }
+
+        struct SliceTri
+        {
+            public SliceVert a, b, c;
+            public Color32 col;
+            public bool isCap;
+        }
+
+        struct CutSeg
+        {
+            public Vector3 a, b;
+        }
+
+        void ClearFragmentVisuals()
+        {
+            if (hookedFailSim != null)
+            {
+                hookedFailSim.onFail -= OnSimBlockFail;
+                hookedFailSim = null;
+            }
+            for (int i = 0; i < dissolveGhosts.Count; i++)
+                if (dissolveGhosts[i] != null && dissolveGhosts[i].go != null) Destroy(dissolveGhosts[i].go);
+            dissolveGhosts.Clear();
+            for (int i = 0; i < partitionedKdObjects.Count; i++)
+                if (partitionedKdObjects[i] != null) Destroy(partitionedKdObjects[i]);
+            partitionedKdObjects.Clear();
+            for (int i = 0; i < ownedFragMeshes.Count; i++)
+                if (ownedFragMeshes[i] != null) Destroy(ownedFragMeshes[i]);
+            ownedFragMeshes.Clear();
+            blockShellSnaps.Clear();
+            failedBlockQueue.Clear();
+            slicedCellCache.Clear();
+            skinnedFragSet.Clear();
+            trackedFrags.Clear();
+        }
+
+        static Color32 ScaleRgb32(Color c, float factor, byte alpha = 255)
+        {
+            return new Color32(
+                (byte)Mathf.Clamp(Mathf.RoundToInt(c.r * factor * 255f), 0, 255),
+                (byte)Mathf.Clamp(Mathf.RoundToInt(c.g * factor * 255f), 0, 255),
+                (byte)Mathf.Clamp(Mathf.RoundToInt(c.b * factor * 255f), 0, 255),
+                alpha);
+        }
+
+        static bool IsCurvedKdName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            return name.IndexOf("cyl", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("cone", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("dome", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("sph", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        static void ComputeFragGrid(Vector3 half, bool isGlass, int fragCap, out int nx, out int ny, out int nz)
+        {
+            Vector3 ext = half * 2f;
+            float piece = isGlass ? 0.8f : 1f;
+            int n0 = Mathf.Max(1, Mathf.Min(fragCap > 4 ? 4 : 3, Mathf.RoundToInt(ext.x / piece)));
+            int n1 = Mathf.Max(1, Mathf.Min(fragCap > 4 ? 4 : 3, Mathf.RoundToInt(ext.y / piece)));
+            int n2 = Mathf.Max(1, Mathf.Min(fragCap > 4 ? 4 : 3, Mathf.RoundToInt(ext.z / piece)));
+            int cap = Mathf.Max(2, fragCap);
+            while (n0 * n1 * n2 > cap)
+            {
+                if (n0 >= n1 && n0 >= n2) n0--;
+                else if (n1 >= n2) n1--;
+                else n2--;
+            }
+            if (n0 * n1 * n2 == 1)
+            {
+                if (ext.x >= ext.y && ext.x >= ext.z) n0 = 2;
+                else if (ext.y >= ext.z) n1 = 2;
+                else n2 = 2;
+            }
+            nx = n0; ny = n1; nz = n2;
+        }
+
+        Material GetVertColorFragMat(Material srcMat)
+        {
+            if (srcMat == null) srcMat = matBase;
+            if (srcMat == null) return null;
+            if (srcMat.shader != null && srcMat.shader.name == "CityBlast/WindowGlass")
+                return srcMat;
+            int qDesat = srcMat.HasProperty("_TexDesat") ? Mathf.RoundToInt(srcMat.GetFloat("_TexDesat") * 10f) : 0;
+            int qHemi  = srcMat.HasProperty("_HemiStrength") ? Mathf.RoundToInt(srcMat.GetFloat("_HemiStrength") * 20f) : 13;
+            int qSpec  = srcMat.HasProperty("_SpecStrength") ? Mathf.RoundToInt(srcMat.GetFloat("_SpecStrength") * 20f) : 2;
+            string texId = srcMat.mainTexture != null ? srcMat.mainTexture.name : "plain";
+            string key = "vc_" + texId + "_" + qDesat + "_" + qHemi + "_" + qSpec;
+            if (vertColorFragMatCache.TryGetValue(key, out var cached) && cached != null) return cached;
+            var m = new Material(matBase != null ? matBase : srcMat)
+            {
+                color = Color.white,
+                enableInstancing = true
+            };
+            m.mainTexture = srcMat.mainTexture;
+            if (m.HasProperty("_TexDesat") && srcMat.HasProperty("_TexDesat")) m.SetFloat("_TexDesat", srcMat.GetFloat("_TexDesat"));
+            if (m.HasProperty("_HemiStrength") && srcMat.HasProperty("_HemiStrength")) m.SetFloat("_HemiStrength", srcMat.GetFloat("_HemiStrength"));
+            if (m.HasProperty("_SpecStrength") && srcMat.HasProperty("_SpecStrength")) m.SetFloat("_SpecStrength", srcMat.GetFloat("_SpecStrength"));
+            if (m.HasProperty(PropUseVertColor)) m.SetFloat(PropUseVertColor, 1f);
+            if (m.HasProperty(PropUseWorldUV)) m.SetFloat(PropUseWorldUV, 0f);
+            vertColorFragMatCache[key] = m;
+            return m;
+        }
+
+        static Vector2 ComputeMeterUv(Vector3 qMeter, Vector3 halfMeter, Vector3 localN, bool isCurved)
+        {
+            const float tile = 3.2f;
+            Vector3 an = new Vector3(Mathf.Abs(localN.x), Mathf.Abs(localN.y), Mathf.Abs(localN.z));
+            if (isCurved && an.y < 0.72f && Mathf.Max(an.x, an.z) < 0.96f)
+            {
+                float r = Mathf.Max(0.25f, Mathf.Max(halfMeter.x, halfMeter.z));
+                float tiles = Mathf.Max(1f, Mathf.Round(6.2831853f * r / tile));
+                float a = Mathf.Atan2(qMeter.x, qMeter.z);
+                return new Vector2((a / 6.2831853f) * tiles, (qMeter.y + halfMeter.y) / tile);
+            }
+            if (an.y >= an.x && an.y >= an.z)
+                return new Vector2((qMeter.x + halfMeter.x) / tile, (qMeter.z + halfMeter.z) / tile);
+            if (an.x >= an.z)
+                return new Vector2((qMeter.z + halfMeter.z) / tile, (qMeter.y + halfMeter.y) / tile);
+            return new Vector2((qMeter.x + halfMeter.x) / tile, (qMeter.y + halfMeter.y) / tile);
+        }
+
+        static void ExtractTriangles(
+            Mesh src, Matrix4x4 xform, Vector3 pieceScale, bool isCurved, bool hasBakedUv, bool hasVertCol,
+            Color baseCol, List<SliceTri> dst)
+        {
+            if (src == null) return;
+            var verts = src.vertices;
+            var norms = src.normals;
+            var tris = src.triangles;
+            if (verts == null || tris == null || tris.Length < 3) return;
+            var uvs = hasBakedUv ? src.uv : null;
+            var cols = hasVertCol ? src.colors32 : null;
+            bool flipWind = xform.determinant < 0f;
+            Matrix4x4 nMat = xform.inverse.transpose;
+            Vector3 absS = new Vector3(Mathf.Abs(pieceScale.x), Mathf.Abs(pieceScale.y), Mathf.Abs(pieceScale.z));
+            Vector3 halfM = absS * 0.5f;
+            Color32 c32 = ScaleRgb32(baseCol, 1f, 255);
+            const float tile = 3.2f;
+            float cylR = Mathf.Max(0.25f, Mathf.Max(halfM.x, halfM.z));
+            float cylTiles = Mathf.Max(1f, Mathf.Round(6.2831853f * cylR / tile));
+
+            for (int t = 0; t + 2 < tris.Length; t += 3)
+            {
+                int i0 = tris[t];
+                int i1 = flipWind ? tris[t + 2] : tris[t + 1];
+                int i2 = flipWind ? tris[t + 1] : tris[t + 2];
+
+                Vector3 lv0 = verts[i0], lv1 = verts[i1], lv2 = verts[i2];
+                Vector3 ln0 = (norms != null && norms.Length == verts.Length) ? norms[i0] : Vector3.up;
+                Vector3 ln1 = (norms != null && norms.Length == verts.Length) ? norms[i1] : Vector3.up;
+                Vector3 ln2 = (norms != null && norms.Length == verts.Length) ? norms[i2] : Vector3.up;
+
+                Vector3 p0 = xform.MultiplyPoint3x4(lv0);
+                Vector3 p1 = xform.MultiplyPoint3x4(lv1);
+                Vector3 p2 = xform.MultiplyPoint3x4(lv2);
+
+                Vector3 n0 = nMat.MultiplyVector(ln0).normalized;
+                Vector3 n1 = nMat.MultiplyVector(ln1).normalized;
+                Vector3 n2 = nMat.MultiplyVector(ln2).normalized;
+                if (n0.sqrMagnitude < 0.01f) n0 = Vector3.Cross(p1 - p0, p2 - p0).normalized;
+                if (n1.sqrMagnitude < 0.01f) n1 = n0;
+                if (n2.sqrMagnitude < 0.01f) n2 = n0;
+
+                Vector2 uv0, uv1, uv2;
+                if (uvs != null && uvs.Length == verts.Length)
+                {
+                    uv0 = uvs[i0]; uv1 = uvs[i1]; uv2 = uvs[i2];
+                }
+                else
+                {
+                    Vector3 q0 = Vector3.Scale(lv0, absS), q1 = Vector3.Scale(lv1, absS), q2 = Vector3.Scale(lv2, absS);
+                    Vector3 fn = (ln0 + ln1 + ln2).normalized;
+                    if (fn.sqrMagnitude < 0.01f) fn = Vector3.Cross(q1 - q0, q2 - q0).normalized;
+                    Vector3 afn = new Vector3(Mathf.Abs(fn.x), Mathf.Abs(fn.y), Mathf.Abs(fn.z));
+                    if (isCurved && afn.y < 0.72f)
+                    {
+                        float a0 = Mathf.Atan2(q0.x, q0.z);
+                        float a1 = Mathf.Atan2(q1.x, q1.z);
+                        float a2 = Mathf.Atan2(q2.x, q2.z);
+                        if (a1 - a0 > Mathf.PI) a1 -= 6.2831853f; else if (a1 - a0 < -Mathf.PI) a1 += 6.2831853f;
+                        if (a2 - a0 > Mathf.PI) a2 -= 6.2831853f; else if (a2 - a0 < -Mathf.PI) a2 += 6.2831853f;
+                        uv0 = new Vector2((a0 / 6.2831853f) * cylTiles, (q0.y + halfM.y) / tile);
+                        uv1 = new Vector2((a1 / 6.2831853f) * cylTiles, (q1.y + halfM.y) / tile);
+                        uv2 = new Vector2((a2 / 6.2831853f) * cylTiles, (q2.y + halfM.y) / tile);
+                    }
+                    else
+                    {
+                        uv0 = ComputeMeterUv(q0, halfM, fn, false);
+                        uv1 = ComputeMeterUv(q1, halfM, fn, false);
+                        uv2 = ComputeMeterUv(q2, halfM, fn, false);
+                    }
+                }
+
+                Color32 tc = (cols != null && cols.Length == verts.Length) ? cols[i0] : c32;
+                dst.Add(new SliceTri
+                {
+                    a = new SliceVert { p = p0, n = n0, uv = uv0 },
+                    b = new SliceVert { p = p1, n = n1, uv = uv1 },
+                    c = new SliceVert { p = p2, n = n2, uv = uv2 },
+                    col = tc,
+                    isCap = tc.a < 180
+                });
+            }
+        }
+
+        static SliceVert LerpSliceVert(SliceVert u, SliceVert v, float t)
+        {
+            Vector3 n = Vector3.Lerp(u.n, v.n, t);
+            return new SliceVert
+            {
+                p = Vector3.Lerp(u.p, v.p, t),
+                n = n.sqrMagnitude > 1e-6f ? n.normalized : u.n,
+                uv = Vector2.Lerp(u.uv, v.uv, t)
+            };
+        }
+
+        static readonly List<CutSeg> s_cutSegs = new List<CutSeg>(32);
+
+        // Sutherland-Hodgman clip of triangle list against half-space dot(p, planeN) >= planeD, with optional solid convex cross-section cap.
+        static void ClipTrianglesByPlane(
+            List<SliceTri> src, List<SliceTri> dst, Vector3 planeN, float planeD, bool addCap, Color32 capCol)
+        {
+            dst.Clear();
+            List<CutSeg> segs = null;
+            if (addCap) { s_cutSegs.Clear(); segs = s_cutSegs; }
+            const float eps = -1e-4f;
+
+            for (int i = 0; i < src.Count; i++)
+            {
+                var tr = src[i];
+                float da = Vector3.Dot(tr.a.p, planeN) - planeD;
+                float db = Vector3.Dot(tr.b.p, planeN) - planeD;
+                float dc = Vector3.Dot(tr.c.p, planeN) - planeD;
+                bool ia = da >= eps, ib = db >= eps, ic = dc >= eps;
+                int inside = (ia ? 1 : 0) + (ib ? 1 : 0) + (ic ? 1 : 0);
+                if (inside == 0) continue;
+                if (inside == 3) { dst.Add(tr); continue; }
+
+                if (inside == 1)
+                {
+                    SliceVert v0, v1, v2;
+                    float d0, d1, d2;
+                    if (ia) { v0 = tr.a; v1 = tr.b; v2 = tr.c; d0 = da; d1 = db; d2 = dc; }
+                    else if (ib) { v0 = tr.b; v1 = tr.c; v2 = tr.a; d0 = db; d1 = dc; d2 = da; }
+                    else { v0 = tr.c; v1 = tr.a; v2 = tr.b; d0 = dc; d1 = da; d2 = db; }
+
+                    float t1 = Mathf.Clamp01(d0 / (d0 - d1));
+                    float t2 = Mathf.Clamp01(d0 / (d0 - d2));
+                    SliceVert m1 = LerpSliceVert(v0, v1, t1);
+                    SliceVert m2 = LerpSliceVert(v0, v2, t2);
+                    dst.Add(new SliceTri { a = v0, b = m1, c = m2, col = tr.col, isCap = tr.isCap });
+                    if (segs != null && (m2.p - m1.p).sqrMagnitude > 1e-6f)
+                        segs.Add(new CutSeg { a = m1.p, b = m2.p });
+                }
+                else
+                {
+                    SliceVert v0, v1, v2;
+                    float d0, d1, d2;
+                    if (!ia) { v0 = tr.b; v1 = tr.c; v2 = tr.a; d0 = db; d1 = dc; d2 = da; }
+                    else if (!ib) { v0 = tr.c; v1 = tr.a; v2 = tr.b; d0 = dc; d1 = da; d2 = db; }
+                    else { v0 = tr.a; v1 = tr.b; v2 = tr.c; d0 = da; d1 = db; d2 = dc; }
+
+                    float t02 = Mathf.Clamp01(d0 / (d0 - d2));
+                    float t12 = Mathf.Clamp01(d1 / (d1 - d2));
+                    SliceVert m0 = LerpSliceVert(v0, v2, t02);
+                    SliceVert m1 = LerpSliceVert(v1, v2, t12);
+                    dst.Add(new SliceTri { a = v0, b = v1, c = m1, col = tr.col, isCap = tr.isCap });
+                    dst.Add(new SliceTri { a = v0, b = m1, c = m0, col = tr.col, isCap = tr.isCap });
+                    if (segs != null && (m1.p - m0.p).sqrMagnitude > 1e-6f)
+                        segs.Add(new CutSeg { a = m0.p, b = m1.p });
+                }
+            }
+
+            if (segs != null && segs.Count >= 3)
+            {
+                Vector3 center = Vector3.zero;
+                for (int i = 0; i < segs.Count; i++) center += (segs[i].a + segs[i].b) * 0.5f;
+                center /= segs.Count;
+                Vector3 capN = -planeN;
+                Vector3 tangU = Mathf.Abs(capN.y) < 0.9f ? Vector3.Cross(Vector3.up, capN).normalized : Vector3.right;
+                Vector3 tangV = Vector3.Cross(capN, tangU).normalized;
+                const float tile = 3.2f;
+                Vector2 cUv = new Vector2(Vector3.Dot(center, tangU) / tile, Vector3.Dot(center, tangV) / tile);
+                SliceVert vc = new SliceVert { p = center, n = capN, uv = cUv };
+
+                float totalArea = 0f;
+                for (int i = 0; i < segs.Count; i++)
+                    totalArea += Vector3.Cross(segs[i].a - center, segs[i].b - center).magnitude * 0.5f;
+                if (totalArea >= 0.004f)
+                {
+                    for (int i = 0; i < segs.Count; i++)
+                    {
+                        Vector3 pa = segs[i].a, pb = segs[i].b;
+                        Vector3 cr = Vector3.Cross(pa - center, pb - center);
+                        if (cr.sqrMagnitude < 1e-8f) continue;
+                        if (Vector3.Dot(cr, capN) < 0f) { var tmp = pa; pa = pb; pb = tmp; }
+                        SliceVert va = new SliceVert { p = pa, n = capN, uv = new Vector2(Vector3.Dot(pa, tangU) / tile, Vector3.Dot(pa, tangV) / tile) };
+                        SliceVert vb = new SliceVert { p = pb, n = capN, uv = new Vector2(Vector3.Dot(pb, tangU) / tile, Vector3.Dot(pb, tangV) / tile) };
+                        dst.Add(new SliceTri { a = vc, b = va, c = vb, col = capCol, isCap = true });
+                    }
+                }
+            }
+        }
+
+        // U-317: Partition shared multi-block hidden-core kd shells (e.g. L08 round towers, L06/L14/L20 drums) into exact peer Voronoi slices
+        // so breaking one quadrant shatters ONLY that quadrant into curved brick/stone arc fragments while standing peers stay intact.
+        void PartitionSharedHiddenShells(Sim sim)
+        {
+            if (sim == null || sim.blocks == null) return;
+            var byBid = new Dictionary<string, List<Member>>(8);
+            for (int i = 0; i < sim.blocks.Count; i++)
+            {
+                var m = sim.blocks[i];
+                if (m == null || m.d == null || m.def == null || !m.def.hide || m.keep || m.prop || m.anchor || m.go == null) continue;
+                string bid = m.d.bid ?? "";
+                if (string.IsNullOrEmpty(bid)) continue;
+                if (!byBid.TryGetValue(bid, out var list)) { list = new List<Member>(16); byBid[bid] = list; }
+                list.Add(m);
+            }
+
+            var bufA = new List<SliceTri>(128);
+            var bufB = new List<SliceTri>(128);
+            var peers = new List<Member>(8);
+            var mrs = new List<MeshRenderer>(16);
+
+            foreach (var kv in byBid)
+            {
+                var grp = kv.Value;
+                if (grp.Count < 2) continue;
+                for (int oi = 0; oi < grp.Count; oi++)
+                {
+                    var owner = grp[oi];
+                    mrs.Clear();
+                    owner.go.GetComponentsInChildren(false, mrs);
+                    float ownerFoot = 4f * owner.half.x * owner.half.z;
+
+                    for (int ri = 0; ri < mrs.Count; ri++)
+                    {
+                        var kr = mrs[ri];
+                        if (kr == null || kr == owner.mr || !kr.enabled) continue;
+                        if (kr.gameObject.name == "kd slice") continue;
+                        var mf = kr.GetComponent<MeshFilter>();
+                        if (mf == null || mf.sharedMesh == null || kr.sharedMaterial == null) continue;
+                        Bounds kb = kr.bounds;
+                        float kdFoot = kb.size.x * kb.size.z;
+                        if (kdFoot < ownerFoot * 1.35f) continue;
+
+                        peers.Clear();
+                        for (int pi = 0; pi < grp.Count; pi++)
+                        {
+                            var p = grp[pi];
+                            float yLo = Mathf.Max(kb.min.y, p.spawn.y - p.half.y);
+                            float yHi = Mathf.Min(kb.max.y, p.spawn.y + p.half.y);
+                            float minH = Mathf.Min(kb.size.y, p.half.y * 2f);
+                            if (yHi - yLo < minH * 0.25f) continue;
+                            if (p.spawn.x + p.half.x + 0.15f < kb.min.x || p.spawn.x - p.half.x - 0.15f > kb.max.x) continue;
+                            if (p.spawn.z + p.half.z + 0.15f < kb.min.z || p.spawn.z - p.half.z - 0.15f > kb.max.z) continue;
+                            peers.Add(p);
+                        }
+                        if (peers.Count < 2) continue;
+
+                        Color baseCol = RendererBaseColor(kr);
+                        bool isGlass = kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass";
+                        bool isCurved = IsCurvedKdName(kr.gameObject.name);
+                        var srcMesh = mf.sharedMesh;
+                        bool hasUv = srcMesh.uv != null && srcMesh.uv.Length == srcMesh.vertexCount;
+                        Material sliceMat = isGlass ? kr.sharedMaterial : GetVertColorFragMat(kr.sharedMaterial);
+                        Color32 capCol = ScaleRgb32(baseCol, 0.935f, 128);
+
+                        var baseTris = new List<SliceTri>(srcMesh.triangles.Length / 3 + 8);
+                        ExtractTriangles(srcMesh, kr.transform.localToWorldMatrix, kr.transform.lossyScale, isCurved, hasUv, false, baseCol, baseTris);
+                        if (baseTris.Count == 0) continue;
+
+                        bool anyPlaced = false;
+                        for (int pi = 0; pi < peers.Count; pi++)
+                        {
+                            var peer = peers[pi];
+                            bufA.Clear();
+                            bufA.AddRange(baseTris);
+
+                            for (int oj = 0; oj < peers.Count; oj++)
+                            {
+                                if (oj == pi || bufA.Count == 0) continue;
+                                var other = peers[oj];
+                                Vector3 delta = peer.spawn - other.spawn;
+                                if (Mathf.Abs(delta.y) < 0.45f) delta.y = 0f;
+                                if (delta.sqrMagnitude < 1e-4f) continue;
+                                Vector3 pN = delta.normalized;
+                                Vector3 mid = (peer.spawn + other.spawn) * 0.5f;
+                                float pD = Vector3.Dot(mid, pN);
+                                ClipTrianglesByPlane(bufA, bufB, pN, pD, !isGlass, capCol);
+                                var swap = bufA; bufA = bufB; bufB = swap;
+                            }
+
+                            if (bufA.Count == 0) continue;
+                            Mesh peerMesh = BuildSingleSubmeshFromWorldTris(bufA, peer.go.transform.worldToLocalMatrix);
+                            if (peerMesh == null) continue;
+                            ownedFragMeshes.Add(peerMesh);
+
+                            var sliceGo = new GameObject("kd slice");
+                            sliceGo.transform.SetParent(peer.go.transform, false);
+                            sliceGo.AddComponent<MeshFilter>().sharedMesh = peerMesh;
+                            var smr = sliceGo.AddComponent<MeshRenderer>();
+                            smr.sharedMaterial = sliceMat;
+                            smr.shadowCastingMode = kr.shadowCastingMode;
+                            smr.receiveShadows = kr.receiveShadows;
+                            if (!isGlass)
+                            {
+                                instancedDecorColor[smr] = baseCol;
+                                if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+                                crackMpb.Clear();
+                                Vector3 eh = peerMesh.bounds.extents;
+                                crackMpb.SetVector(PropFragHalf, new Vector4(eh.x, eh.y, eh.z, 1f));
+                                smr.SetPropertyBlock(crackMpb);
+                            }
+                            partitionedKdObjects.Add(sliceGo);
+                            anyPlaced = true;
+                        }
+
+                        if (anyPlaced) kr.enabled = false;
+                    }
+                }
+            }
+        }
+
+        static Mesh BuildSingleSubmeshFromWorldTris(List<SliceTri> tris, Matrix4x4 worldToLocal)
+        {
+            if (tris == null || tris.Count == 0) return null;
+            int vc = tris.Count * 3;
+            var verts = new Vector3[vc];
+            var norms = new Vector3[vc];
+            var uvs = new Vector2[vc];
+            var cols = new Color32[vc];
+            var idx = new int[vc];
+            Matrix4x4 nMat = worldToLocal.inverse.transpose;
+            bool flip = worldToLocal.determinant < 0f;
+
+            for (int i = 0; i < tris.Count; i++)
+            {
+                var t = tris[i];
+                int b = i * 3;
+                verts[b]     = worldToLocal.MultiplyPoint3x4(t.a.p);
+                verts[b + 1] = worldToLocal.MultiplyPoint3x4(flip ? t.c.p : t.b.p);
+                verts[b + 2] = worldToLocal.MultiplyPoint3x4(flip ? t.b.p : t.c.p);
+                norms[b]     = nMat.MultiplyVector(t.a.n).normalized;
+                norms[b + 1] = nMat.MultiplyVector(flip ? t.c.n : t.b.n).normalized;
+                norms[b + 2] = nMat.MultiplyVector(flip ? t.b.n : t.c.n).normalized;
+                uvs[b]       = t.a.uv;
+                uvs[b + 1]   = flip ? t.c.uv : t.b.uv;
+                uvs[b + 2]   = flip ? t.b.uv : t.c.uv;
+                cols[b]      = t.col;
+                cols[b + 1]  = t.col;
+                cols[b + 2]  = t.col;
+                idx[b] = b; idx[b + 1] = b + 1; idx[b + 2] = b + 2;
+            }
+
+            var mesh = new Mesh { name = "kd_slice" };
+            if (vc > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.vertices = verts;
+            mesh.normals = norms;
+            mesh.uv = uvs;
+            mesh.colors32 = cols;
+            mesh.triangles = idx;
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        void CaptureBlockShellSnapshots(Sim sim)
+        {
+            blockShellSnaps.Clear();
+            if (sim == null || sim.blocks == null) return;
+            var mrs = new List<MeshRenderer>(16);
+
+            for (int i = 0; i < sim.blocks.Count; i++)
+            {
+                var m = sim.blocks[i];
+                if (m == null || m.d == null || m.def == null || m.go == null) continue;
+                if (m.anchor || m.prop || m.def.isVolatile) continue;
+
+                var snap = new BlockShellSnap
+                {
+                    data = m.d,
+                    half = m.half,
+                    isGlassBlock = m.def.glass,
+                    isKeepOrBarrel = m.keep || m.def.key == "tank",
+                    coreVisible = !m.def.hide && m.mr != null && m.mr.enabled,
+                    coreMat = m.mr != null ? m.mr.sharedMaterial : null,
+                    coreColor = m.mr != null ? RendererBaseColor(m.mr) : m.color,
+                    backingMat = blockMatByData.TryGetValue(m.d, out var bm) && bm != null ? bm : (m.mr != null ? m.mr.sharedMaterial : null),
+                    backingColor = blockShellColorByData.TryGetValue(m.d, out var bc) ? bc : (m.mr != null ? RendererBaseColor(m.mr) : m.color)
+                };
+
+                Matrix4x4 w2b = m.go.transform.worldToLocalMatrix;
+                mrs.Clear();
+                m.go.GetComponentsInChildren(false, mrs);
+                for (int r = 0; r < mrs.Count; r++)
+                {
+                    var kr = mrs[r];
+                    if (kr == null || kr == m.mr || !kr.enabled || kr.sharedMaterial == null) continue;
+                    var mf = kr.GetComponent<MeshFilter>();
+                    if (mf == null || mf.sharedMesh == null) continue;
+                    var sm = mf.sharedMesh;
+                    bool isGlass = kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass";
+                    bool isVc = kr.sharedMaterial.HasProperty(PropUseVertColor) && kr.sharedMaterial.GetFloat(PropUseVertColor) > 0.5f;
+                    Color krCol = RendererBaseColor(kr);
+                    snap.pieces.Add(new ShellPieceSnap
+                    {
+                        mesh = sm,
+                        localToBlock = w2b * kr.transform.localToWorldMatrix,
+                        lossyScale = kr.transform.lossyScale,
+                        mat = kr.sharedMaterial,
+                        color = krCol,
+                        isGlass = isGlass,
+                        isCurved = IsCurvedKdName(kr.gameObject.name),
+                        hasBakedUv = sm.uv != null && sm.uv.Length == sm.vertexCount,
+                        isVertColor = isVc && sm.colors32 != null && sm.colors32.Length == sm.vertexCount,
+                        sourceMr = kr
+                    });
+                }
+
+                blockShellSnaps[m.d] = snap;
+            }
+
+            if (hookedFailSim != null) hookedFailSim.onFail -= OnSimBlockFail;
+            sim.onFail += OnSimBlockFail;
+            hookedFailSim = sim;
+        }
+
+        void OnSimBlockFail(Member b, string cause)
+        {
+            if (b == null || b.d == null || b.def == null || b.def.isVolatile) return;
+            var rec = new FailedBlockRecord
+            {
+                member = b,
+                data = b.d,
+                pos = b.P,
+                rot = b.Q,
+                vel = b.rb != null ? b.rb.linearVelocity : Vector3.zero,
+                angVel = b.rb != null ? b.rb.angularVelocity : Vector3.zero,
+                failTime = Time.time,
+                matchedFrags = 0,
+                ghostSpawned = false
+            };
+            if (!failedBlockQueue.TryGetValue(b.d, out var list))
+            {
+                list = new List<FailedBlockRecord>(1);
+                failedBlockQueue[b.d] = list;
+            }
+            list.Add(rec);
+        }
+
+        void SyncShellSlicedFragments(Sim sim)
+        {
+            // 1. Skin newly spawned fragments in sim.frags with their exact sliced shell meshes
+            if (sim.frags != null && sim.frags.Count > 0)
+            {
+                int fragCap = sim.fragCap;
+                for (int i = 0; i < sim.frags.Count; i++)
+                {
+                    var fr = sim.frags[i];
+                    if (fr == null || fr.go == null || fr.d == null || skinnedFragSet.Contains(fr)) continue;
+                    skinnedFragSet.Add(fr);
+
+                    if (!blockShellSnaps.TryGetValue(fr.d, out var snap) || snap == null || snap.isKeepOrBarrel)
+                    {
+                        if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var fallbackParent) && fallbackParent != null)
+                            fr.mr.sharedMaterial = GetFragMat(fallbackParent);
+                        continue;
+                    }
+
+                    ComputeFragGrid(snap.half, snap.isGlassBlock, fragCap, out int nx, out int ny, out int nz);
+                    int cellCount = nx * ny * nz;
+                    if (!slicedCellCache.TryGetValue(fr.d, out var cells) || cells == null || cells.Length != cellCount)
+                    {
+                        cells = BuildSlicedCellMeshes(snap, nx, ny, nz);
+                        slicedCellCache[fr.d] = cells;
+                    }
+
+                    FailedBlockRecord rec = null;
+                    if (failedBlockQueue.TryGetValue(fr.d, out var rlist) && rlist != null && rlist.Count > 0)
+                        rec = rlist[rlist.Count - 1];
+
+                    int cellIdx = 0;
+                    if (rec != null)
+                    {
+                        Vector3 loc = Quaternion.Inverse(rec.rot) * (fr.spawn - rec.pos);
+                        Vector3 ch = new Vector3(snap.half.x / nx, snap.half.y / ny, snap.half.z / nz);
+                        int cx = Mathf.Clamp(Mathf.FloorToInt((loc.x + snap.half.x) / Mathf.Max(1e-4f, 2f * ch.x)), 0, nx - 1);
+                        int cy = Mathf.Clamp(Mathf.FloorToInt((loc.y + snap.half.y) / Mathf.Max(1e-4f, 2f * ch.y)), 0, ny - 1);
+                        int cz = Mathf.Clamp(Mathf.FloorToInt((loc.z + snap.half.z) / Mathf.Max(1e-4f, 2f * ch.z)), 0, nz - 1);
+                        cellIdx = (cx * ny + cy) * nz + cz;
+                        rec.matchedFrags++;
+                    }
+                    else
+                    {
+                        // Deterministic fallback: match closest cell to spawn offset
+                        cellIdx = Mathf.Abs(i) % cellCount;
+                    }
+
+                    var cell = cells[cellIdx];
+                    if (cell.valid && cell.mesh != null && cell.mats != null && cell.mats.Length > 0)
+                    {
+                        if (fr.mr != null) fr.mr.enabled = false;
+                        var shellGo = new GameObject("frag_shell");
+                        shellGo.transform.SetParent(fr.go.transform, false);
+                        shellGo.AddComponent<MeshFilter>().sharedMesh = cell.mesh;
+                        var smr = shellGo.AddComponent<MeshRenderer>();
+                        smr.sharedMaterials = cell.mats;
+                        if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+                        crackMpb.Clear();
+                        crackMpb.SetVector(PropFragHalf, new Vector4(cell.boundsHalf.x, cell.boundsHalf.y, cell.boundsHalf.z, 1f));
+                        smr.SetPropertyBlock(crackMpb);
+
+                        trackedFrags.Add(new TrackedFragVis
+                        {
+                            frag = fr,
+                            lastPos = fr.P,
+                            lastRot = fr.Q,
+                            mesh = cell.mesh,
+                            mats = cell.mats,
+                            halfExt = cell.boundsHalf
+                        });
+                    }
+                    else if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var pMat) && pMat != null)
+                    {
+                        fr.mr.sharedMaterial = GetFragMat(pMat);
+                    }
+                }
+            }
+
+            // 2. Detect evicted fragments (removed by Sim.FreeFragSlots -> RemoveFrag) and fade smoothly over >= 0.48 s
+            for (int i = trackedFrags.Count - 1; i >= 0; i--)
+            {
+                var tf = trackedFrags[i];
+                if (tf.frag == null || tf.frag.go == null || tf.frag.rb == null)
+                {
+                    SpawnDissolveGhost(tf.mesh, tf.mats, tf.lastPos, tf.lastRot, Vector3.zero, Vector3.zero, false, 0.48f, tf.halfExt, sim.L != null ? sim.L.groundY : 0f);
+                    trackedFrags.RemoveAt(i);
+                }
+                else
+                {
+                    tf.lastPos = tf.frag.P;
+                    tf.lastRot = tf.frag.Q;
+                }
+            }
+
+            // 3. Detect blocks removed over maxFrag (0 fragments spawned) and spawn smooth ballistic dissolve ghost (>= 0.48 s)
+            if (failedBlockQueue.Count > 0)
+            {
+                float now = Time.time;
+                float gY = sim.L != null ? sim.L.groundY : 0f;
+                List<BlockData> toPrune = null;
+                foreach (var kv in failedBlockQueue)
+                {
+                    var list = kv.Value;
+                    for (int r = list.Count - 1; r >= 0; r--)
+                    {
+                        var rec = list[r];
+                        if (rec.matchedFrags > 0 || rec.ghostSpawned)
+                        {
+                            if (now - rec.failTime > 0.5f) list.RemoveAt(r);
+                            continue;
+                        }
+                        if (rec.member != null && rec.member.go == null && !rec.member.rubble)
+                        {
+                            rec.ghostSpawned = true;
+                            if (dissolveGhosts.Count < 36 && blockShellSnaps.TryGetValue(rec.data, out var snap) && snap != null && !snap.isKeepOrBarrel)
+                            {
+                                var whole = BuildSlicedCellMeshes(snap, 1, 1, 1);
+                                if (whole != null && whole.Length > 0 && whole[0].valid)
+                                    SpawnDissolveGhost(whole[0].mesh, whole[0].mats, rec.pos, rec.rot, rec.vel, rec.angVel, true, 0.50f, whole[0].boundsHalf, gY);
+                            }
+                            list.RemoveAt(r);
+                        }
+                        else if (now - rec.failTime > 0.5f)
+                        {
+                            list.RemoveAt(r);
+                        }
+                    }
+                    if (list.Count == 0) (toPrune ?? (toPrune = new List<BlockData>())).Add(kv.Key);
+                }
+                if (toPrune != null)
+                    for (int p = 0; p < toPrune.Count; p++) failedBlockQueue.Remove(toPrune[p]);
+            }
+
+            // 4. Advance active dissolve ghosts
+            if (dissolveGhosts.Count > 0) UpdateDissolveGhosts();
+        }
+
+        void SpawnDissolveGhost(Mesh mesh, Material[] mats, Vector3 pos, Quaternion rot, Vector3 vel, Vector3 angVel, bool ballistic, float duration, Vector3 halfExt, float groundY)
+        {
+            if (mesh == null || mats == null || mats.Length == 0 || dissolveGhosts.Count >= 36) return;
+            var go = new GameObject("frag_dissolve");
+            go.transform.SetPositionAndRotation(pos, rot);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterials = mats;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var mpb = new MaterialPropertyBlock();
+            mpb.SetVector(PropFragHalf, new Vector4(halfExt.x, halfExt.y, halfExt.z, 1f));
+            mpb.SetFloat(PropDissolve, 0f);
+            mr.SetPropertyBlock(mpb);
+            dissolveGhosts.Add(new DissolveGhost
+            {
+                go = go, mr = mr, mpb = mpb,
+                pos = pos, rot = rot, vel = vel, angVel = angVel,
+                age = 0f, duration = Mathf.Max(0.42f, duration),
+                ballistic = ballistic, groundY = groundY, halfExt = halfExt
+            });
+        }
+
+        void UpdateDissolveGhosts()
+        {
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            for (int i = dissolveGhosts.Count - 1; i >= 0; i--)
+            {
+                var g = dissolveGhosts[i];
+                g.age += dt;
+                if (g.go == null || g.mr == null || g.age >= g.duration)
+                {
+                    if (g.go != null) Destroy(g.go);
+                    dissolveGhosts.RemoveAt(i);
+                    continue;
+                }
+                float t = Mathf.Clamp01(g.age / g.duration);
+                if (g.ballistic)
+                {
+                    g.vel.y -= 9.81f * dt;
+                    g.pos += g.vel * dt;
+                    float floorY = g.groundY + Mathf.Min(g.halfExt.y, 0.35f);
+                    if (g.pos.y < floorY) { g.pos.y = floorY; g.vel *= 0.45f; g.vel.y = 0f; g.angVel *= 0.6f; }
+                    if (g.angVel.sqrMagnitude > 1e-4f)
+                        g.rot = Quaternion.AngleAxis(g.angVel.magnitude * Mathf.Rad2Deg * dt, g.angVel.normalized) * g.rot;
+                    g.go.transform.SetPositionAndRotation(g.pos, g.rot);
+                }
+                else
+                {
+                    g.pos.y -= dt * 0.12f;
+                    g.go.transform.position = g.pos;
+                }
+                float sc = t > 0.65f ? Mathf.Lerp(1f, 0.86f, (t - 0.65f) / 0.35f) : 1f;
+                g.go.transform.localScale = new Vector3(sc, sc, sc);
+                g.mpb.SetFloat(PropDissolve, t * t);
+                g.mr.SetPropertyBlock(g.mpb);
+            }
+        }
+
+        // Emit one oriented quad as 2 triangles with exact parent-space 3.2 m UVs
+        static void EmitBoxFace(
+            List<SliceTri> dst, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3,
+            Vector3 normal, Vector3 parentHalf, Color32 col, bool isCap)
+        {
+            const float tile = 3.2f;
+            Vector3 an = new Vector3(Mathf.Abs(normal.x), Mathf.Abs(normal.y), Mathf.Abs(normal.z));
+            Vector2 UvOf(Vector3 p)
+            {
+                if (an.y >= an.x && an.y >= an.z) return new Vector2((p.x + parentHalf.x) / tile, (p.z + parentHalf.z) / tile);
+                if (an.x >= an.z) return new Vector2((p.z + parentHalf.z) / tile, (p.y + parentHalf.y) / tile);
+                return new Vector2((p.x + parentHalf.x) / tile, (p.y + parentHalf.y) / tile);
+            }
+            var v0 = new SliceVert { p = p0, n = normal, uv = UvOf(p0) };
+            var v1 = new SliceVert { p = p1, n = normal, uv = UvOf(p1) };
+            var v2 = new SliceVert { p = p2, n = normal, uv = UvOf(p2) };
+            var v3 = new SliceVert { p = p3, n = normal, uv = UvOf(p3) };
+            // Ensure Unity clockwise front-face winding matches outward normal
+            if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), normal) >= 0f)
+            {
+                dst.Add(new SliceTri { a = v0, b = v1, c = v2, col = col, isCap = isCap });
+                dst.Add(new SliceTri { a = v0, b = v2, c = v3, col = col, isCap = isCap });
+            }
+            else
+            {
+                dst.Add(new SliceTri { a = v0, b = v2, c = v1, col = col, isCap = isCap });
+                dst.Add(new SliceTri { a = v0, b = v3, c = v2, col = col, isCap = isCap });
+            }
+        }
+
+        // Build full-cell visual box (with stepped brick-course teeth along internal vertical cuts when brick-textured)
+        static void EmitCellCoreBox(
+            List<SliceTri> dst, Vector3 bMin, Vector3 bMax, Vector3 parentHalf,
+            bool cutNX, bool cutPX, bool cutNY, bool cutPY, bool cutNZ, bool cutPZ,
+            Color32 extCol, Color32 capCol, bool brickTeeth)
+        {
+            float sx = bMax.x - bMin.x, sy = bMax.y - bMin.y, sz = bMax.z - bMin.z;
+            if (sx < 1e-3f || sy < 1e-3f || sz < 1e-3f) return;
+
+            bool stepX = brickTeeth && (cutNX || cutPX) && sy >= 0.65f && sx >= 0.35f;
+            bool stepZ = brickTeeth && !stepX && (cutNZ || cutPZ) && sy >= 0.65f && sz >= 0.35f;
+            int courses = (stepX || stepZ) ? Mathf.Clamp(Mathf.RoundToInt(sy / 0.40f), 2, 6) : 1;
+            float toothX = stepX ? Mathf.Min(0.065f, sx * 0.12f) : 0f;
+            float toothZ = stepZ ? Mathf.Min(0.065f, sz * 0.12f) : 0f;
+
+            for (int r = 0; r < courses; r++)
+            {
+                float y0 = Mathf.Lerp(bMin.y, bMax.y, r / (float)courses);
+                float y1 = Mathf.Lerp(bMin.y, bMax.y, (r + 1) / (float)courses);
+                float odd = (r & 1) == 1 ? 1f : -1f;
+                float x0 = bMin.x + (cutNX ? odd * toothX : 0f);
+                float x1 = bMax.x + (cutPX ? odd * toothX : 0f);
+                float z0 = bMin.z + (cutNZ ? odd * toothZ : 0f);
+                float z1 = bMax.z + (cutPZ ? odd * toothZ : 0f);
+
+                Vector3 p000 = new Vector3(x0, y0, z0), p100 = new Vector3(x1, y0, z0);
+                Vector3 p110 = new Vector3(x1, y1, z0), p010 = new Vector3(x0, y1, z0);
+                Vector3 p001 = new Vector3(x0, y0, z1), p101 = new Vector3(x1, y0, z1);
+                Vector3 p111 = new Vector3(x1, y1, z1), p011 = new Vector3(x0, y1, z1);
+
+                EmitBoxFace(dst, p000, p010, p110, p100, Vector3.back,    parentHalf, cutNZ ? capCol : extCol, cutNZ);
+                EmitBoxFace(dst, p101, p111, p011, p001, Vector3.forward, parentHalf, cutPZ ? capCol : extCol, cutPZ);
+                EmitBoxFace(dst, p001, p011, p010, p000, Vector3.left,    parentHalf, cutNX ? capCol : extCol, cutNX);
+                EmitBoxFace(dst, p100, p110, p111, p101, Vector3.right,   parentHalf, cutPX ? capCol : extCol, cutPX);
+
+                if (r == 0)
+                    EmitBoxFace(dst, p001, p000, p100, p101, Vector3.down, parentHalf, cutNY ? capCol : extCol, cutNY);
+                else if (stepX || stepZ)
+                {
+                    // Cap horizontal brick step ledge between courses
+                    EmitBoxFace(dst, p001, p000, p100, p101, Vector3.down, parentHalf, capCol, true);
+                }
+                if (r == courses - 1)
+                    EmitBoxFace(dst, p010, p011, p111, p110, Vector3.up, parentHalf, cutPY ? capCol : extCol, cutPY);
+                else if (stepX || stepZ)
+                {
+                    EmitBoxFace(dst, p010, p011, p111, p110, Vector3.up, parentHalf, capCol, true);
+                }
+            }
+        }
+
+        SlicedCellResult[] BuildSlicedCellMeshes(BlockShellSnap snap, int nx, int ny, int nz)
+        {
+            int total = nx * ny * nz;
+            var results = new SlicedCellResult[total];
+            Vector3 H = snap.half;
+            Vector3 ch = new Vector3(H.x / nx, H.y / ny, H.z / nz);
+            float fullCellVol = Mathf.Max(1e-4f, 8f * ch.x * ch.y * ch.z);
+
+            // Pre-extract all enabled kd pieces once in parent-block space + compute per-piece bounds for outer-envelope clipping
+            var pieceTrisList = new List<List<SliceTri>>(snap.pieces.Count);
+            var pieceMats = new List<Material>(snap.pieces.Count);
+            var pieceCapCols = new List<Color32>(snap.pieces.Count);
+            var pieceIsGlass = new List<bool>(snap.pieces.Count);
+            var pieceSkinnyPole = new List<bool>(snap.pieces.Count);
+            var pieceMins = new List<Vector3>(snap.pieces.Count);
+            var pieceMaxs = new List<Vector3>(snap.pieces.Count);
+
+            for (int p = 0; p < snap.pieces.Count; p++)
+            {
+                var sp = snap.pieces[p];
+                if (sp.mesh == null || sp.mat == null) continue;
+                // Skip decor hidden before failure (e.g., U-194 Sim.CheckSharedDecor)
+                if (sp.sourceMr != null && !sp.sourceMr.enabled) continue;
+                var list = new List<SliceTri>(sp.mesh.triangles.Length / 3 + 4);
+                ExtractTriangles(sp.mesh, sp.localToBlock, sp.lossyScale, sp.isCurved, sp.hasBakedUv, sp.isVertColor, sp.color, list);
+                if (list.Count == 0) continue;
+                Vector3 pMin = new Vector3(1e9f, 1e9f, 1e9f), pMax = new Vector3(-1e9f, -1e9f, -1e9f);
+                for (int t = 0; t < list.Count; t++)
+                {
+                    var tr = list[t];
+                    pMin = Vector3.Min(pMin, Vector3.Min(tr.a.p, Vector3.Min(tr.b.p, tr.c.p)));
+                    pMax = Vector3.Max(pMax, Vector3.Max(tr.a.p, Vector3.Max(tr.b.p, tr.c.p)));
+                }
+                Vector3 pSz = pMax - pMin;
+                bool isSkinnyPole = Mathf.Min(pSz.x, pSz.z) < 1.15f && pSz.y > H.y * 2.4f;
+                pieceTrisList.Add(list);
+                pieceMats.Add(sp.isGlass ? sp.mat : GetVertColorFragMat(sp.mat));
+                pieceCapCols.Add(ScaleRgb32(sp.color, 0.935f, 128));
+                pieceIsGlass.Add(sp.isGlass);
+                pieceSkinnyPole.Add(isSkinnyPole);
+                pieceMins.Add(pMin);
+                pieceMaxs.Add(pMax);
+            }
+
+            float outerPadX = Mathf.Clamp(H.x * 0.55f, 0.45f, 1.85f);
+            float outerPadZ = Mathf.Clamp(H.z * 0.55f, 0.45f, 1.85f);
+            float outerPadYMin = Mathf.Clamp(H.y * 0.35f, 0.30f, 1.00f);
+            float outerPadYMaxRoof = Mathf.Min(5.0f, Mathf.Max(1.60f, H.y * 1.50f));
+
+            var bufA = new List<SliceTri>(64);
+            var bufB = new List<SliceTri>(64);
+            var buckets = new Dictionary<Material, List<SliceTri>>(4);
+            var planes = new List<KeyValuePair<Vector3, float>>(8);
+
+            Material coreVcMat = snap.coreMat != null ? GetVertColorFragMat(snap.coreMat) : null;
+            bool coreBrick = snap.coreMat != null && snap.coreMat.mainTexture != null && snap.coreMat.mainTexture.name == "tx-brick";
+            Color32 coreExtCol = ScaleRgb32(snap.coreColor, 1f, 255);
+            Color32 coreCapCol = ScaleRgb32(snap.coreColor, 0.935f, 128);
+
+            Material backVcMat = snap.backingMat != null ? GetVertColorFragMat(snap.backingMat) : coreVcMat;
+            bool backBrick = snap.backingMat != null && snap.backingMat.mainTexture != null && snap.backingMat.mainTexture.name == "tx-brick";
+            Color32 backCapCol = ScaleRgb32(snap.backingColor, 0.940f, 128);
+
+            for (int cx = 0; cx < nx; cx++)
+            for (int cy = 0; cy < ny; cy++)
+            for (int cz = 0; cz < nz; cz++)
+            {
+                int idx = (cx * ny + cy) * nz + cz;
+                Vector3 cellO = new Vector3(
+                    -H.x + ch.x * (2 * cx + 1),
+                    -H.y + ch.y * (2 * cy + 1),
+                    -H.z + ch.z * (2 * cz + 1));
+
+                bool cutNX = cx > 0, cutPX = cx < nx - 1;
+                bool cutNY = cy > 0, cutPY = cy < ny - 1;
+                bool cutNZ = cz > 0, cutPZ = cz < nz - 1;
+
+                planes.Clear();
+                if (cutNX) planes.Add(new KeyValuePair<Vector3, float>(Vector3.right,   cellO.x - ch.x));
+                if (cutPX) planes.Add(new KeyValuePair<Vector3, float>(Vector3.left,   -(cellO.x + ch.x)));
+                if (cutNY) planes.Add(new KeyValuePair<Vector3, float>(Vector3.up,      cellO.y - ch.y));
+                if (cutPY) planes.Add(new KeyValuePair<Vector3, float>(Vector3.down,   -(cellO.y + ch.y)));
+                if (cutNZ) planes.Add(new KeyValuePair<Vector3, float>(Vector3.forward, cellO.z - ch.z));
+                if (cutPZ) planes.Add(new KeyValuePair<Vector3, float>(Vector3.back,   -(cellO.z + ch.z)));
+
+                buckets.Clear();
+
+                // (1) Visible core box at full visual cell size (>= 0.95 of cell, exact outer faces at +-H)
+                if (snap.coreVisible && coreVcMat != null)
+                {
+                    float ix = H.x < 0.13f ? 0f : ch.x * 0.025f;
+                    float iy = H.y < 0.13f ? 0f : ch.y * 0.025f;
+                    float iz = H.z < 0.13f ? 0f : ch.z * 0.025f;
+                    Vector3 bMin = new Vector3(cellO.x - ch.x + (cutNX ? ix : 0f), cellO.y - ch.y + (cutNY ? iy : 0f), cellO.z - ch.z + (cutNZ ? iz : 0f));
+                    Vector3 bMax = new Vector3(cellO.x + ch.x - (cutPX ? ix : 0f), cellO.y + ch.y - (cutPY ? iy : 0f), cellO.z + ch.z - (cutPZ ? iz : 0f));
+                    if (!buckets.TryGetValue(coreVcMat, out var bl)) { bl = new List<SliceTri>(32); buckets[coreVcMat] = bl; }
+                    EmitCellCoreBox(bl, bMin, bMax, H, cutNX, cutPX, cutNY, cutPY, cutNZ, cutPZ, coreExtCol, coreCapCol, coreBrick);
+                }
+
+                // (2) Slice every kd shell piece against internal split planes + generous outer envelope
+                // (preserves curved walls/arches/windows/roof domes while cleanly clipping oversized multi-storey poles/beams/canopies like L05 29m chutes & L51 27m awnings)
+                Vector3 kdMin = new Vector3(1e9f, 1e9f, 1e9f), kdMax = new Vector3(-1e9f, -1e9f, -1e9f);
+                int kdTriTotal = 0;
+
+                for (int p = 0; p < pieceTrisList.Count; p++)
+                {
+                    Vector3 pmMin = pieceMins[p], pmMax = pieceMaxs[p];
+                    // Fast AABB reject: skip pieces completely outside this cell's internal split planes
+                    if (cutNX && pmMax.x < cellO.x - ch.x) continue;
+                    if (cutPX && pmMin.x > cellO.x + ch.x) continue;
+                    if (cutNY && pmMax.y < cellO.y - ch.y) continue;
+                    if (cutPY && pmMin.y > cellO.y + ch.y) continue;
+                    if (cutNZ && pmMax.z < cellO.z - ch.z) continue;
+                    if (cutPZ && pmMin.z > cellO.z + ch.z) continue;
+
+                    bufA.Clear();
+                    bufA.AddRange(pieceTrisList[p]);
+                    bool isGlass = pieceIsGlass[p];
+                    Color32 capC = pieceCapCols[p];
+                    for (int pl = 0; pl < planes.Count && bufA.Count > 0; pl++)
+                    {
+                        ClipTrianglesByPlane(bufA, bufB, planes[pl].Key, planes[pl].Value, !isGlass, capC);
+                        var sw = bufA; bufA = bufB; bufB = sw;
+                    }
+                    // Only clip outer faces when piece AABB actually exceeds the outer envelope (skips 95% of normal pieces at 0 cost)
+                    float limX = H.x + outerPadX, limZ = H.z + outerPadZ, limYMin = H.y + outerPadYMin;
+                    float limYMax = pieceSkinnyPole[p] ? (H.y + 0.35f) : (H.y + outerPadYMaxRoof);
+                    if (!cutNX && pmMin.x < -limX && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.right, -limX, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
+                    if (!cutPX && pmMax.x >  limX && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.left,  -limX, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
+                    if (!cutNZ && pmMin.z < -limZ && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.forward, -limZ, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
+                    if (!cutPZ && pmMax.z >  limZ && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.back,    -limZ, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
+                    if (!cutNY && pmMin.y < -limYMin && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.up, -limYMin, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
+                    if (!cutPY && pmMax.y >  limYMax && bufA.Count > 0) { ClipTrianglesByPlane(bufA, bufB, Vector3.down, -limYMax, !isGlass, capC); var sw = bufA; bufA = bufB; bufB = sw; }
+                    if (bufA.Count == 0) continue;
+
+                    var pm = pieceMats[p];
+                    if (pm == null) continue;
+                    if (!buckets.TryGetValue(pm, out var bl)) { bl = new List<SliceTri>(bufA.Count); buckets[pm] = bl; }
+                    for (int t = 0; t < bufA.Count; t++)
+                    {
+                        var tr = bufA[t];
+                        bl.Add(tr);
+                        kdMin = Vector3.Min(kdMin, Vector3.Min(tr.a.p, Vector3.Min(tr.b.p, tr.c.p)));
+                        kdMax = Vector3.Max(kdMax, Vector3.Max(tr.a.p, Vector3.Max(tr.b.p, tr.c.p)));
+                    }
+                    kdTriTotal += bufA.Count;
+                }
+
+                // (3) Hidden-core thin-cladding backing: if kd is only thin facade plates (e.g. L40/L45 curtain wall), add recessed same-tone core
+                // Volumetric curved shells (e.g. L08 round brick arcs) skip this so they stay pure curved chunks.
+                if (!snap.coreVisible && backVcMat != null)
+                {
+                    bool needBacking = kdTriTotal == 0;
+                    if (!needBacking)
+                    {
+                        Vector3 kdSz = kdMax - kdMin;
+                        float kdVol = Mathf.Max(0f, kdSz.x) * Mathf.Max(0f, kdSz.y) * Mathf.Max(0f, kdSz.z);
+                        float minKdAxis = Mathf.Min(kdSz.x, Mathf.Min(kdSz.y, kdSz.z));
+                        float minCellAxis = Mathf.Min(ch.x, Mathf.Min(ch.y, ch.z)) * 2f;
+                        if (kdVol < fullCellVol * 0.28f || minKdAxis < minCellAxis * 0.32f)
+                            needBacking = true;
+                    }
+                    if (needBacking)
+                    {
+                        Vector3 bMin = cellO - ch * 0.90f;
+                        Vector3 bMax = cellO + ch * 0.90f;
+                        if (!buckets.TryGetValue(backVcMat, out var bl)) { bl = new List<SliceTri>(24); buckets[backVcMat] = bl; }
+                        EmitCellCoreBox(bl, bMin, bMax, H, true, true, true, true, true, true, backCapCol, backCapCol, backBrick);
+                    }
+                }
+
+                // (4) Assemble single multi-submesh Mesh centered at cellO
+                int subCount = 0, totalTris = 0;
+                foreach (var kv in buckets)
+                {
+                    if (kv.Value != null && kv.Value.Count > 0) { subCount++; totalTris += kv.Value.Count; }
+                }
+                if (subCount == 0 || totalTris == 0) continue;
+
+                int vc = totalTris * 3;
+                var verts = new Vector3[vc];
+                var norms = new Vector3[vc];
+                var uvs = new Vector2[vc];
+                var cols = new Color32[vc];
+                var mats = new Material[subCount];
+                var mesh = new Mesh { name = "u317_frag" };
+                if (vc > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.subMeshCount = subCount;
+
+                int vOff = 0, sIdx = 0;
+                var subIdxLists = new int[subCount][];
+                foreach (var kv in buckets)
+                {
+                    var tl = kv.Value;
+                    if (tl == null || tl.Count == 0) continue;
+                    mats[sIdx] = kv.Key;
+                    var sIdxArr = new int[tl.Count * 3];
+                    for (int t = 0; t < tl.Count; t++)
+                    {
+                        var tr = tl[t];
+                        int b = vOff;
+                        verts[b]     = tr.a.p - cellO;
+                        verts[b + 1] = tr.b.p - cellO;
+                        verts[b + 2] = tr.c.p - cellO;
+                        norms[b]     = tr.a.n;
+                        norms[b + 1] = tr.b.n;
+                        norms[b + 2] = tr.c.n;
+                        uvs[b]       = tr.a.uv;
+                        uvs[b + 1]   = tr.b.uv;
+                        uvs[b + 2]   = tr.c.uv;
+                        cols[b]      = tr.col;
+                        cols[b + 1]  = tr.col;
+                        cols[b + 2]  = tr.col;
+                        int ti = t * 3;
+                        sIdxArr[ti] = b; sIdxArr[ti + 1] = b + 1; sIdxArr[ti + 2] = b + 2;
+                        vOff += 3;
+                    }
+                    subIdxLists[sIdx] = sIdxArr;
+                    sIdx++;
+                }
+
+                mesh.vertices = verts;
+                mesh.normals = norms;
+                mesh.uv = uvs;
+                mesh.colors32 = cols;
+                for (int s = 0; s < subCount; s++) mesh.SetTriangles(subIdxLists[s], s);
+                mesh.RecalculateBounds();
+                ownedFragMeshes.Add(mesh);
+
+                results[idx] = new SlicedCellResult
+                {
+                    mesh = mesh,
+                    mats = mats,
+                    boundsHalf = mesh.bounds.extents,
+                    valid = true
+                };
+            }
+
+            return results;
+        }
+
+        #endregion
     }
 }
