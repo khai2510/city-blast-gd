@@ -828,13 +828,23 @@ namespace CityBlast
             BuildKeepDomeVisuals();
         }
 
-        // U-267(b): Purely visual occluded light-blue silhouette outline for protected buildings behind towers (0 colliders, 1 mesh)
+        // U-267(b) / U-298(3): Purely visual occluded light-blue silhouette (27% ghost fill + 2pt outer outline, 0 internal wireframe seams, 0 colliders, 1 mesh)
         void BuildKeepXrayVisuals(List<Member> ks)
         {
             if (matKeepXray == null || ks == null || ks.Count == 0) return;
-            var verts = new List<Vector3>(ks.Count * 8);
-            var norms = new List<Vector3>(ks.Count * 8);
-            var tris = new List<int>(ks.Count * 36);
+            var groups = new Dictionary<int, List<Member>>();
+            for (int i = 0; i < ks.Count; i++)
+            {
+                var o = ks[i];
+                if (o == null) continue;
+                int kg = o.kg >= 0 ? o.kg : 0;
+                if (!groups.TryGetValue(kg, out var list)) { list = new List<Member>(); groups[kg] = list; }
+                list.Add(o);
+            }
+
+            var verts = new List<Vector3>(groups.Count * 16);
+            var norms = new List<Vector3>(groups.Count * 16);
+            var tris = new List<int>(groups.Count * 72);
             float invS3 = 0.57735027f;
             Vector3[] unitCorners =
             {
@@ -851,21 +861,97 @@ namespace CityBlast
                 0, 1, 5, 0, 5, 4, // -Y
             };
 
-            for (int i = 0; i < ks.Count; i++)
+            System.Action<Vector3, Quaternion, Vector3, Vector3> appendObb = (origin, basis, lo, hi) =>
             {
-                var o = ks[i];
-                if (o == null) continue;
+                Vector3 cLocal = (lo + hi) * 0.5f;
+                Vector3 hLocal = Vector3.Max((hi - lo) * 0.5f, new Vector3(0.05f, 0.05f, 0.05f));
+                Vector3 center = origin + basis * cLocal;
                 int vBase = verts.Count;
-                Quaternion rot = o.go != null ? o.go.transform.rotation : Quaternion.identity;
-                Vector3 pos = o.go != null ? o.P : o.spawn;
                 for (int c = 0; c < 8; c++)
                 {
                     Vector3 s = unitCorners[c];
-                    Vector3 localOff = new Vector3(s.x * o.half.x, s.y * o.half.y, s.z * o.half.z);
-                    verts.Add(pos + rot * localOff);
-                    norms.Add(rot * (s * invS3));
+                    Vector3 localOff = new Vector3(s.x * hLocal.x, s.y * hLocal.y, s.z * hLocal.z);
+                    verts.Add(center + basis * localOff);
+                    norms.Add(basis * (s * invS3));
                 }
                 for (int t = 0; t < boxTris.Length; t++) tris.Add(vBase + boxTris[t]);
+            };
+
+            foreach (var kv in groups)
+            {
+                var list = kv.Value;
+                if (list.Count == 0) continue;
+
+                // Pick building's yaw orientation from its largest non-roof base/wall member
+                Quaternion basis = Quaternion.identity;
+                Vector3 origin = Vector3.zero;
+                float bestFoot = -1f;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var o = list[i];
+                    Vector3 p = o.go != null ? o.P : o.spawn;
+                    origin += p;
+                    float foot = o.half.x * o.half.z;
+                    string dk = o.def != null ? (o.def.key ?? "") : "";
+                    if (!dk.StartsWith("kroof") && foot > bestFoot)
+                    {
+                        bestFoot = foot;
+                        Quaternion rq = o.go != null ? o.go.transform.rotation : Quaternion.identity;
+                        basis = Quaternion.Euler(0f, rq.eulerAngles.y, 0f);
+                    }
+                }
+                origin /= list.Count;
+                Quaternion invBasis = Quaternion.Inverse(basis);
+
+                Vector3 bodyLo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+                Vector3 bodyHi = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+                bool hasBody = false;
+
+                Vector3 roofLo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+                Vector3 roofHi = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+                bool hasRoof = false;
+
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var o = list[i];
+                    string dk = o.def != null ? (o.def.key ?? "") : "";
+                    bool isRoof = dk.StartsWith("kroof");
+                    Quaternion rot = o.go != null ? o.go.transform.rotation : Quaternion.identity;
+                    Vector3 pos = o.go != null ? o.P : o.spawn;
+                    for (int c = 0; c < 8; c++)
+                    {
+                        Vector3 s = unitCorners[c];
+                        Vector3 wp = pos + rot * new Vector3(s.x * o.half.x, s.y * o.half.y, s.z * o.half.z);
+                        Vector3 lp = invBasis * (wp - origin);
+                        if (isRoof)
+                        {
+                            roofLo = Vector3.Min(roofLo, lp);
+                            roofHi = Vector3.Max(roofHi, lp);
+                            hasRoof = true;
+                        }
+                        else
+                        {
+                            bodyLo = Vector3.Min(bodyLo, lp);
+                            bodyHi = Vector3.Max(bodyHi, lp);
+                            hasBody = true;
+                        }
+                    }
+                }
+
+                if (hasBody)
+                {
+                    appendObb(origin, basis, bodyLo, bodyHi);
+                    if (hasRoof && roofHi.y > bodyHi.y + 0.15f)
+                    {
+                        // Overlap rooftop massing slightly into body top so there is ZERO internal gap line
+                        roofLo.y = Mathf.Min(roofLo.y, bodyHi.y - 0.25f);
+                        appendObb(origin, basis, roofLo, roofHi);
+                    }
+                }
+                else if (hasRoof)
+                {
+                    appendObb(origin, basis, roofLo, roofHi);
+                }
             }
             if (verts.Count == 0) return;
 
@@ -3438,16 +3524,17 @@ namespace CityBlast
                 }
                 else if (isGlassKeep && m.def.hide && k == "g7uPtCore")
                 {
-                    // L45 Glass Keep (U-237, U45/2-ART.md PA1 + U-289): silver-seafoam double-skin glass tower G (#6EA8A4 WindowGlass) + satin platinum mullions (#DCE4EB) + matching seafoam/platinum fragments (0 beige boxes, 0 keep blue)
-                    m.mr.sharedMaterial = GetSkinMat(null, Hex32(0x6E, 0xA8, 0xA4), 0f, 0.74f, 0.14f);
+                    // L45 Glass Keep (U-237 + U-298(1)): brightened (+15%) silver-sage glass tower G (#88B8B5 WindowGlass) + satin platinum mullions (#E4EBF0) + matching fragments (0 beige boxes, 0 keep blue)
+                    m.mr.sharedMaterial = GetSkinMat(null, Hex32(0x88, 0xB8, 0xB5), 0f, 0.80f, 0.14f);
                     if (m.go != null)
                         RetintGlassKeepCore(m);
                 }
                 else if (isGlassKeep && m.def.glass && (k == "g7uGcov" || k == "g7uGcovR"))
                 {
-                    // L45 Glass Keep (U-237): keep breakable outer ground glass shell translucent & unmistakable, harmonize metal mullions to satin platinum (#DCE4EB)
+                    // L45 Glass Keep (U-298(1)): replace bright cyan #8AD6F2 base glass shell with desaturated (~1/2 sat) frosted silver-sage matching the tower shaft so it NEVER resembles a blue protected building!
+                    m.mr.sharedMaterial = GetSkinMat("tx-glass", Hex32(0xB4, 0xC6, 0xC5), 0.72f, 0.84f, 0.16f);
                     if (m.go != null)
-                        RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xF6, 0xF8), 0.05f, Hex32(0xDC, 0xE4, 0xEB), 0.82f, 0.22f, "tx-steel", 0.74f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xF6, 0xF8), 0.05f, Hex32(0xE0, 0xE7, 0xED), 0.84f, 0.20f, "tx-steel", 0.72f);
                 }
                 else if (isCrownTower && m.def.hide && (k == "g7uPtCore" || k == "g7uXcCrown"))
                 {
@@ -5885,49 +5972,67 @@ namespace CityBlast
                             }
                         }
                     }
-                    else if (isNightMarket) // L46 Night Market (U-237, U46/2-ART.md PA1): 7 arc shophouses w/ 3 alternating warm wall palettes (cream plaster / terracotta brick / sand-ochre) + deep timber framing + charcoal-slate pitched roofs + multi-color awnings + glowing amber lanterns + stone plaza (0 neon red, 0 keep blue)
+                    else if (isNightMarket) // L46 Night Market (U-237 + U-298(2)): >=50% warm cream plaster walls (5/7 stalls C0/B2/L2/B3/L3) + desaturated muted terracotta (B1/L1) + +28% brighter & half-thick honey-oak timber bands so 26 red TNT bundles pop clearly
                     {
                         string bid = m.d != null ? (m.d.bid ?? "") : "";
                         bool isBrickStall = bid == "B1" || bid == "L1";
-                        bool isOchreStall = bid == "B3" || bid == "L3";
+                        bool isSoftSand = bid == "B3" || bid == "L3";
                         if (k == "base")
                         {
-                            skin = GetSkinMat("tx-stone", Hex32(0xD8, 0xCC, 0xB6), 0.92f, 0.80f, 0.04f);
+                            skin = GetSkinMat("tx-stone", Hex32(0xDF, 0xD5, 0xC3), 0.92f, 0.82f, 0.04f);
                             if (bid == "C0" && m.go != null)
                                 BuildNightMarketPlaza(m);
                         }
                         else if (k == "bk")
                         {
-                            // Deep warm night-market timber corner framing (#6E4932) replacing white-striped Lego pillars
-                            skin = GetSkinMat("tx-wood", Hex32(0x6E, 0x49, 0x32), 0.78f, 0.72f, 0.05f);
+                            // U-298(2): +28% brighter warm honey-oak corner timber (#A68262 vs old #6E4932) + corner bands thinned to 50% height (0 collider change)
+                            skin = GetSkinMat("tx-wood", Hex32(0xA6, 0x82, 0x62), 0.78f, 0.80f, 0.04f);
                             if (m.go != null)
                             {
-                                Color bandCol = isBrickStall ? Hex32(0x7C, 0x53, 0x39) : Hex32(0x5B, 0x3B, 0x27);
-                                RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, bandCol, 0.70f, 0.05f, "tx-wood", 0.78f);
+                                Color bandCol = isBrickStall ? Hex32(0xAE, 0x8B, 0x6E) : Hex32(0x9A, 0x76, 0x58);
+                                var bandMat = GetSkinMat("tx-wood", bandCol, 0.78f, 0.78f, 0.04f);
+                                var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
+                                for (int ri = 0; ri < mrs.Length; ri++)
+                                {
+                                    var r = mrs[ri];
+                                    if (r == null || r == m.mr || r.sharedMaterial == null) continue;
+                                    if (ColorDiff(r.sharedMaterial.color, Hex32(0xED, 0xE9, 0xE2)) <= 0.05f)
+                                    {
+                                        r.sharedMaterial = bandMat;
+                                        Vector3 ls = r.transform.localScale;
+                                        r.transform.localScale = new Vector3(ls.x, ls.y * 0.5f, ls.z);
+                                    }
+                                }
                             }
                         }
                         else if (k == "bkw")
                         {
                             if (isBrickStall)
-                                skin = GetSkinMat("tx-brick", Hex32(0xB5, 0x61, 0x4A), 0.82f, 0.76f, 0.04f);
-                            else if (isOchreStall)
-                                skin = GetSkinMat("tx-stone", Hex32(0xE1, 0xBC, 0x82), 0.90f, 0.82f, 0.04f);
+                                skin = GetSkinMat("tx-brick", Hex32(0xB8, 0x84, 0x74), 0.86f, 0.80f, 0.04f); // U-298(2): desaturated ~25-35% dusty terracotta so red TNT stands out
+                            else if (isSoftSand)
+                                skin = GetSkinMat("tx-stone", Hex32(0xEF, 0xE3, 0xC8), 0.92f, 0.85f, 0.04f); // U-298(2): warm sand-cream plaster (lifts cream wall area to >70%)
                             else
-                                skin = GetSkinMat("tx-stone", Hex32(0xEF, 0xE3, 0xCE), 0.92f, 0.84f, 0.04f);
+                                skin = GetSkinMat("tx-stone", Hex32(0xF3, 0xEA, 0xDC), 0.92f, 0.86f, 0.04f); // warm ivory cream plaster
                             if (m.go != null)
                                 RetintNightMarketWall(m, bid);
                         }
                         else if (k == "a1mdB")
                         {
-                            Color beltCol = isBrickStall ? Hex32(0x88, 0x55, 0x3B)
-                                : isOchreStall ? Hex32(0x9E, 0x77, 0x46)
-                                : Hex32(0x7D, 0x56, 0x3A);
-                            skin = GetSkinMat("tx-wood", beltCol, 0.78f, 0.74f, 0.05f);
+                            // U-298(2): +28% brighter honey-oak floor belt, visually thinned to 55% height on child mesh (physics BoxCollider untouched)
+                            Color beltCol = isBrickStall ? Hex32(0xB0, 0x8A, 0x6C)
+                                : isSoftSand ? Hex32(0xB8, 0x97, 0x70)
+                                : Hex32(0xAD, 0x89, 0x68);
+                            skin = GetSkinMat("tx-wood", beltCol, 0.78f, 0.80f, 0.04f);
+                            if (m.mr != null)
+                            {
+                                Vector3 ms = m.mr.transform.localScale;
+                                m.mr.transform.localScale = new Vector3(ms.x, ms.y * 0.55f, ms.z);
+                            }
                         }
                         else if (k == "g7uShin")
                         {
-                            // Deep charcoal-slate pitched roof tiles (#4E5563) + under-eave amber night-market lanterns
-                            skin = GetSkinMat("tx-stone", Hex32(0x4A, 0x52, 0x60), 0.90f, 0.72f, 0.08f);
+                            // Deep charcoal-slate pitched roof tiles (#565E6D) + under-eave amber night-market lanterns
+                            skin = GetSkinMat("tx-stone", Hex32(0x56, 0x5E, 0x6D), 0.90f, 0.76f, 0.08f);
                             if (m.go != null)
                                 SkinNightMarketRoof(m, bid);
                         }
@@ -6126,9 +6231,9 @@ namespace CityBlast
                         else if (isGlassKeep)
                         {
                             if (k == "g7uPtCore" && bid == "G")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L45_G", style = 7, winScale = 0.96f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x6E, 0xA8, 0xA4), ledgeCol = Hex32(0xDC, 0xE4, 0xEB), accentCol = Hex32(0x9A, 0xB6, 0xB8) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L45_G", style = 7, winScale = 0.96f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x88, 0xB8, 0xB5), ledgeCol = Hex32(0xE4, 0xEB, 0xF0), accentCol = Hex32(0xB2, 0xC6, 0xC8) };
                             else if (bid == "G" && (k == "a1mdC" || k == "concrete"))
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L45_GC", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2E, 0x4E, 0x56), ledgeCol = Hex32(0xD6, 0xCF, 0xC5), accentCol = Hex32(0xCF, 0xD8, 0xE2) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L45_GC", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x46, 0x62, 0x68), ledgeCol = Hex32(0xD6, 0xCF, 0xC5), accentCol = Hex32(0xCF, 0xD8, 0xE2) };
                             else if (bid == "A" && (k == "g7uGwPier" || k == "g7uGwWall" || k == "a1mdB"))
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L45_A", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x3C, 0x56, 0x62), ledgeCol = Hex32(0xEC, 0xE4, 0xD4), accentCol = Hex32(0xD5, 0xCB, 0xB8) };
                             else if (bid == "B" && (k == "g7uGwPier" || k == "g7uGwWall" || k == "a1mdB"))
@@ -6137,19 +6242,19 @@ namespace CityBlast
                         else if (isNightMarket)
                         {
                             if (k == "g7uShin")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L46_RF", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x38, 0x3E, 0x4A), ledgeCol = Hex32(0x4E, 0x56, 0x64), accentCol = Hex32(0x38, 0x3E, 0x4A) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L46_RF", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x42, 0x48, 0x55), ledgeCol = Hex32(0x56, 0x5E, 0x6D), accentCol = Hex32(0x42, 0x48, 0x55) };
                             else if (k == "bk" || k == "a1mdB")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L46_BK", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x5B, 0x3B, 0x27), ledgeCol = Hex32(0x6E, 0x49, 0x32), accentCol = Hex32(0x5B, 0x3B, 0x27) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L46_BK", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x9A, 0x76, 0x58), ledgeCol = Hex32(0xA6, 0x82, 0x62), accentCol = Hex32(0x9A, 0x76, 0x58) };
                             else if (k == "bkw")
                             {
                                 bool isBrickStall = bid == "B1" || bid == "L1";
-                                bool isOchreStall = bid == "B3" || bid == "L3";
+                                bool isSoftSand = bid == "B3" || bid == "L3";
                                 if (isBrickStall)
-                                    blockFragSpec[m.d] = new FragFacadeSpec { key = "L46_BR", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x4A, 0x3A, 0x30), ledgeCol = Hex32(0xB5, 0x61, 0x4A), accentCol = Hex32(0x6E, 0x49, 0x32) };
-                                else if (isOchreStall)
-                                    blockFragSpec[m.d] = new FragFacadeSpec { key = "L46_OC", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x4A, 0x3A, 0x30), ledgeCol = Hex32(0xE1, 0xBC, 0x82), accentCol = Hex32(0x6E, 0x49, 0x32) };
+                                    blockFragSpec[m.d] = new FragFacadeSpec { key = "L46_BR", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x5A, 0x4A, 0x40), ledgeCol = Hex32(0xB8, 0x84, 0x74), accentCol = Hex32(0xA6, 0x82, 0x62) };
+                                else if (isSoftSand)
+                                    blockFragSpec[m.d] = new FragFacadeSpec { key = "L46_OC", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x5A, 0x4A, 0x40), ledgeCol = Hex32(0xEF, 0xE3, 0xC8), accentCol = Hex32(0xA6, 0x82, 0x62) };
                                 else
-                                    blockFragSpec[m.d] = new FragFacadeSpec { key = "L46_CR", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x4A, 0x3A, 0x30), ledgeCol = Hex32(0xEF, 0xE3, 0xCE), accentCol = Hex32(0x6E, 0x49, 0x32) };
+                                    blockFragSpec[m.d] = new FragFacadeSpec { key = "L46_CR", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x5A, 0x4A, 0x40), ledgeCol = Hex32(0xF3, 0xEA, 0xDC), accentCol = Hex32(0xA6, 0x82, 0x62) };
                             }
                         }
                         else if (isCrownTower)
@@ -7624,12 +7729,13 @@ namespace CityBlast
         // U-237: L45 Glass Keep (U45/2-ART.md PA1) — silver-seafoam double-skin curtain glass tower G + satin platinum aluminum mullions & skylight prism crown (0 colliders, 0 keep blue)
         void RetintGlassKeepCore(Member m)
         {
-            var matGlass = GetWindowGlassMat(Hex32(0x6E, 0xA8, 0xA4), true, true);
-            var matCrownGlass = GetWindowGlassMat(Hex32(0x96, 0xC8, 0xC4), true, true);
-            var matMullion = GetSkinMat("tx-steel", Hex32(0xC6, 0xD4, 0xDE), 0.75f, 0.80f, 0.24f);
-            var matPlatinum = GetSkinMat("tx-steel", Hex32(0xDC, 0xE4, 0xEB), 0.72f, 0.84f, 0.22f);
-            var matTruss = GetSkinMat("tx-steel", Hex32(0xB4, 0xC4, 0xD2), 0.76f, 0.78f, 0.24f);
-            var matLit = GetSkinMat(null, Hex32(0xFF, 0xF3, 0xC2), 0f, 0.96f, 0.24f);
+            // U-298(1): brightened (+15%) muted silver-sage tower shaft glass so neither shaft nor base looks like a bright-blue protected building
+            var matGlass = GetWindowGlassMat(Hex32(0x88, 0xB8, 0xB5), true, true);
+            var matCrownGlass = GetWindowGlassMat(Hex32(0xAC, 0xD2, 0xCF), true, true);
+            var matMullion = GetSkinMat("tx-steel", Hex32(0xD0, 0xDC, 0xE4), 0.74f, 0.84f, 0.22f);
+            var matPlatinum = GetSkinMat("tx-steel", Hex32(0xE4, 0xEB, 0xF0), 0.72f, 0.88f, 0.20f);
+            var matTruss = GetSkinMat("tx-steel", Hex32(0xBF, 0xCD, 0xD8), 0.76f, 0.82f, 0.22f);
+            var matLit = GetSkinMat(null, Hex32(0xFF, 0xF5, 0xCC), 0f, 0.96f, 0.24f);
 
             var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
             for (int i = 0; i < mrs.Length; i++)
@@ -7709,20 +7815,20 @@ namespace CityBlast
             }
         }
 
-        // U-237: L46 Night Market (U46/2-ART.md PA1) — dark timber frames, warm amber-lit night windows, multi-color shop awnings & hanging amber lanterns (0 colliders)
+        // U-237 / U-298(2): L46 Night Market — brighter (+28%) warm honey-oak frames, soft muted awnings & hanging amber lanterns (0 colliders)
         void RetintNightMarketWall(Member m, string bid)
         {
-            var matTimber = GetSkinMat("tx-wood", Hex32(0x5C, 0x3D, 0x28), 0.78f, 0.72f, 0.05f);
-            var matGlassDark = GetWindowGlassMat(Hex32(0x3B, 0x3A, 0x44), false, true);
-            var matGlassWarm = GetSkinMat(null, Hex32(0xE8, 0xB4, 0x56), 0f, 0.96f, 0.24f);
-            var matAwnCream = GetSkinMat("tx-stone", Hex32(0xF4, 0xEA, 0xD6), 0.92f, 0.84f, 0.04f);
+            var matTimber = GetSkinMat("tx-wood", Hex32(0x9A, 0x76, 0x58), 0.78f, 0.78f, 0.04f);
+            var matGlassDark = GetWindowGlassMat(Hex32(0x4A, 0x4C, 0x56), false, true);
+            var matGlassWarm = GetSkinMat(null, Hex32(0xEE, 0xC6, 0x74), 0f, 0.96f, 0.22f);
+            var matAwnCream = GetSkinMat("tx-stone", Hex32(0xF6, 0xEE, 0xDE), 0.92f, 0.86f, 0.04f);
 
             Color awnCol;
-            if (bid == "C0") awnCol = Hex32(0x2F, 0x6E, 0x56);
-            else if (bid == "B1" || bid == "L1") awnCol = Hex32(0xC4, 0x6A, 0x34);
-            else if (bid == "B2" || bid == "L2") awnCol = Hex32(0xA6, 0x46, 0x3B);
-            else awnCol = Hex32(0x3E, 0x70, 0x58);
-            var matAwnMain = GetSkinMat("tx-wood", awnCol, 0.72f, 0.82f, 0.05f);
+            if (bid == "C0") awnCol = Hex32(0x52, 0x82, 0x6E);
+            else if (bid == "B1" || bid == "L1") awnCol = Hex32(0xC2, 0x86, 0x58);
+            else if (bid == "B2" || bid == "L2") awnCol = Hex32(0xA8, 0x6E, 0x66);
+            else awnCol = Hex32(0x5C, 0x84, 0x70);
+            var matAwnMain = GetSkinMat("tx-wood", awnCol, 0.74f, 0.82f, 0.05f);
 
             int fl = m.d != null ? m.d.floor : 0;
             bool warmPane = fl == 0 || ((fl + Mathf.Abs(Mathf.RoundToInt(m.spawn.x * 2f + m.spawn.z * 2f))) % 3 == 0);
