@@ -1927,13 +1927,13 @@ namespace CityBlast
             bgImg.raycastTarget = true;
             UI.Stretch(bgImg.rectTransform);
 
-            // Subtle rotating golden radial rays matching K2/gift.png (opacity 0.22 over radial blue)
-            var bgRays = UI.Img("giftRays", dailyModal, "ui-k-well-rays", new Color(1f, 0.88f, 0.56f, 0.22f));
-            bgRays.type = UnityEngine.UI.Image.Type.Simple; bgRays.preserveAspect = true; bgRays.raycastTarget = false;
-            UI.Place(bgRays.rectTransform, new Vector2(0.5f, 0.58f), Vector2.zero, new Vector2(1300f * k, 1300f * k));
-            bgRays.gameObject.AddComponent<SlowSpin>();
-
             var col = UI.SafeColumn("col", dailyModal, UI.MaxContentWidth);
+
+            // U-304(4): Center rotating radial rays strictly on the safe-column center (0 px left/right drift across every aspect ratio)
+            var bgRays = UI.Img("giftRays", col, "ui-k-well-rays", new Color(1f, 0.88f, 0.56f, 0.22f));
+            bgRays.type = UnityEngine.UI.Image.Type.Simple; bgRays.preserveAspect = true; bgRays.raycastTarget = false;
+            UI.Place(bgRays.rectTransform, new Vector2(0.5f, 0.56f), Vector2.zero, new Vector2(1300f * k, 1300f * k));
+            bgRays.gameObject.AddComponent<SlowSpin>();
 
             // Top bar: K1 Coin Pill at top-left + clean K1 red/gold X button at top-right (allows closing without claiming)
             float coinTopY = shortScr ? 12f * k : Mathf.Max(14f, 54f * k - UI.TopSafeCss);
@@ -2901,7 +2901,7 @@ namespace CityBlast
             ToggleRowLayout(wellContent, "Sound", () => !Save.D.mute, v => { Save.D.mute = !v; Save.Write(); }, "ui-ic-white-sound");
             ToggleRowLayout(wellContent, "Music", () => Save.D.music, v => { Save.D.music = v; Save.Write(); }, "ui-ic-white-music");
             if (Application.isMobilePlatform)
-                ToggleRowLayout(wellContent, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-motion");   // U-109
+                ToggleRowLayout(wellContent, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-vib");   // U-109 + U-304(5)
             // U-240(2): no "Confirm Boosters" row — nothing ever read Save.D.bconf (the field stays so old saves load)
             ToggleRowLayout(wellContent, "Reduce Motion", () => Save.D.rm, v => { Save.D.rm = v; App.I.ApplyReduceMotion(); }, "ui-ic-white-motion");
 
