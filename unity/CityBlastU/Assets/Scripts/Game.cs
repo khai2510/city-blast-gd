@@ -374,6 +374,12 @@ namespace CityBlast
         // Ball can break), at 0.4 of its height on the face toward the camera, on a part the Ball breaks (not steel) that the
         // camera actually sees there. Before, it took the front of the whole level's box at 0.3 H, which on L14 is the steel
         // deck of a low wing (4.7 % for two swings against 56 % on the dome).
+        // U-303(4) (vòng tester bản 107): the aim now goes to the FOOT of the main building first (RetAimH of its height above its
+        // lowest part), RetAimSide toward a front corner (-1 left .. 1 right across the view, 0 = the middle of the face). At 0.4 H a
+        // new player who swung at once got 1 % on L9 (the tower stands on its ground-floor columns) and 0 % on L26 / L45 (concrete
+        // cores of 1040 hp against the Ball's 650). No foot part in sight (a low wing in front): the U-161 aim at 0.4 H, as before.
+        // Statics so tools/bench/u303.cs can sweep them without a compile.
+        public static float RetAimH = 0.1f, RetAimSide = 0f;
         Vector3 RetDefault()
         {
             var f = cam.transform.forward; f.y = 0f;
@@ -401,19 +407,38 @@ namespace CityBlast
             c /= n;
             float front = 0f;   // how far the nearest part of the main building stands in front of its centre, toward the camera
             foreach (var b in sim.blocks) if (RetPart(b) && RetBid(b) == main) front = Mathf.Max(front, Vector3.Dot(c - b.P, f));
-            var aim = new Vector3(c.x, Mathf.Max(1.4f, mTop * 0.4f), c.z) - f * front;
+            // U-303(4): its lowest point and how far it reaches right / left of its centre across the view (r = the camera's right)
+            var r = new Vector3(f.z, 0f, -f.x);
+            float baseY = float.MaxValue, sideR = 0f, sideL = 0f;
+            foreach (var b in sim.blocks)
+            {
+                if (!RetPart(b) || RetBid(b) != main) continue;
+                baseY = Mathf.Min(baseY, b.P.y - RetDepth(b, Vector3.up));
+                float o = Vector3.Dot(b.P - c, r), e = RetDepth(b, r);
+                sideR = Mathf.Max(sideR, o + e); sideL = Mathf.Max(sideL, e - o);
+            }
+            baseY = Mathf.Clamp(baseY, 0f, mTop);
             // breakable parts of the main building, nearest the aim point first; the first one the camera sees at its front face wins
             var cand = new List<Member>();
             foreach (var b in sim.blocks) if (RetPart(b) && RetBid(b) == main && Sim.Breakable(b)) cand.Add(b);
-            cand.Sort((x, y) => (x.P - aim).sqrMagnitude.CompareTo((y.P - aim).sqrMagnitude));
-            for (int i = 0; i < cand.Count && i < 16; i++)
+            var aim = Vector3.zero;
+            for (int pass = 0; pass < 2; pass++)
             {
-                var b = cand[i];
-                var p = b.P - f * (RetDepth(b, f) * 0.9f);
-                var sp = cam.WorldToScreenPoint(p);
-                if (sp.z <= 0f) continue;
-                Member m; Vector3 pt, nm;
-                if (PickAt(new Vector2(sp.x, sp.y), out m, out pt, out nm) && m != null && !m.keep && !m.anchor && Sim.Breakable(m) && RetBid(m) == main) return pt;
+                // pass 0: the foot (or corner) of U-303(4); pass 1: the U-161 aim, 0.4 H in the middle of the face
+                float h = pass == 0 ? RetAimH : 0.4f, sd = pass == 0 ? RetAimSide : 0f;
+                if (pass == 1 && Mathf.Abs(RetAimH - 0.4f) < 1e-3f && RetAimSide == 0f) break;   // pass 0 was that aim already
+                aim = new Vector3(c.x, Mathf.Max(1.4f, baseY + (mTop - baseY) * h), c.z) + r * ((sd >= 0f ? sideR : sideL) * sd) - f * front;
+                var a = aim;
+                cand.Sort((x, y) => (x.P - a).sqrMagnitude.CompareTo((y.P - a).sqrMagnitude));
+                for (int i = 0; i < cand.Count && i < 16; i++)
+                {
+                    var b = cand[i];
+                    var p = b.P - f * (RetDepth(b, f) * 0.9f);
+                    var sp = cam.WorldToScreenPoint(p);
+                    if (sp.z <= 0f) continue;
+                    Member m; Vector3 pt, nm;
+                    if (PickAt(new Vector2(sp.x, sp.y), out m, out pt, out nm) && m != null && !m.keep && !m.anchor && Sim.Breakable(m) && RetBid(m) == main) return pt;
+                }
             }
             return aim;
         }
