@@ -10,10 +10,23 @@
   // a decor box on face q (sx, sz = the face's box): u along the face, y its centre, w x h, t thick, off = proud of the face
   function onF(hst, q, g, c, sx, sz, u, y, w, h, t, off){ var n = FN[q], X = !!n[0], d = (X ? sx : sz) + (off || 0) + t/2; kd(hst, g, c, X ? n[0]*d : u, y, X ? u : n[1]*d, X ? t : w, h, X ? w : t); }
 
+  // the ground storey (same record as H.boxSt) with one SLIM side: the piers of face o.slim are o.sw wide instead of o.pw and hold o.sk x the
+  // strength, so a block shows by eye which side gives way first
+  function slimSt(o){ var ch = o.h - o.dk, xs = [], zs = [], i, j, out = { piers:[], decks:[], panes:[], walls:[], o:o }, at = {}, slim = function(i, j){ return o.slim === "x+" ? i === o.nx - 1 : o.slim === "x-" ? i === 0 : o.slim === "z+" ? j === o.nz - 1 : j === 0; };
+    for(i = 0; i < o.nx; i++) xs.push(-o.hx + o.pw/2 + i*(2*o.hx - o.pw)/(o.nx - 1)); for(j = 0; j < o.nz; j++) zs.push(-o.hz + o.pw/2 + j*(2*o.hz - o.pw)/(o.nz - 1));
+    for(i = 0; i < o.nx; i++) for(j = 0; j < o.nz; j++){ if(i > 0 && i < o.nx - 1 && j > 0 && j < o.nz - 1) continue; var s = slim(i, j), w = s ? o.sw : (i === 0 || i === o.nx - 1) && (j === 0 || j === o.nz - 1) ? o.pw : o.mw, x = i === 0 ? -o.hx + w/2 : i === o.nx - 1 ? o.hx - w/2 : xs[i], z = j === 0 ? -o.hz + w/2 : j === o.nz - 1 ? o.hz - w/2 : zs[j];
+      var p = mem(o.MT.pier, x, o.y0 + ch/2, z, w, ch, w, o.fl, i, j, o.tp); p.a1x = x; p.a1z = z; if(s) p.hpK = o.sk || 1; out.piers.push(p); at[i + "," + j] = [x, z, w/2]; }
+    var d = mem("a1mdC", 0, o.y0 + ch + o.dk/2, 0, 2*o.hx - 0.06, o.dk, 2*o.hz - 0.06, o.fl); d.tint = o.td; out.decks.push(d);
+    function pan(face, x, z, lx, lz){ if(Math.max(lx, lz) < 0.4) return; var b = mem(o.wall, x, o.y0 + (ch - 0.05)/2, z, lx, ch - 0.05, lz, o.fl, null, null, o.tw); b.a1face = face; out.walls.push(b); }
+    [["z+", o.nz - 1], ["z-", 0]].forEach(function(q){ for(i = 0; i < o.nx - 1; i++){ var a = at[i + "," + q[1]], b = at[(i + 1) + "," + q[1]], u = a[0] + a[2] + 0.02, v = b[0] - b[2] - 0.02; pan(q[0], (u + v)/2, (q[1] ? 1 : -1)*(o.hz - o.th/2 - 0.02), v - u, o.th); } });
+    [["x+", o.nx - 1], ["x-", 0]].forEach(function(q){ for(j = 0; j < o.nz - 1; j++){ var a = at[q[1] + "," + j], b = at[q[1] + "," + (j + 1)], u = a[1] + a[2] + 0.02, v = b[1] - b[2] - 0.02; pan(q[0], (q[1] ? 1 : -1)*(o.hx - o.th/2 - 0.02), (u + v)/2, o.th, v - u); } });
+    return out; }
+
   V5_PARTS.g7uGallery83 = function(P){
     var n0 = blocks.length, hx = P.hx || 3.6, hz = P.hz || 4.2, gh = P.gh || 7, H0 = P.h || 40, ns = P.ns || 3, pw = P.pw || 1.3, nx = P.nx || 3, nz = P.nz || 3, c = P.c || 0xB5583C, ban = P.ban || [0x2F7F86, 0xD9A336, 0xA63A3A], k, i, j, f;
     var base = addBlock(0, -0.25, 0, 2*hx + 1.0, 0.5, 2*hz + 1.0, "base", {anchor:true}); kd(base, "box", C.stoneD, 0, 0.1, 0, 2*hx + 0.9, 0.2, 2*hz + 0.9);
-    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:nx, nz:nz, pw:pw, mw:P.mw || pw*0.9, fl:0, MT:api.mat("concrete"), mat:"concrete", skin:"wall", wall:"bkw", dk:0.9, th:0.35, tp:C.cream, td:C.cream, tw:c });
+    var go = { y0:0, h:gh, hx:hx, hz:hz, nx:nx, nz:nz, pw:pw, mw:P.mw || pw*0.9, fl:0, MT:api.mat("concrete"), mat:"concrete", skin:"wall", wall:"bkw", dk:0.9, th:0.35, tp:C.cream, td:C.cream, tw:c };
+    var g = P.slim ? slimSt(Object.assign(go, { slim:P.slim, sw:P.sw || pw*0.8, sk:P.sk })) : H.boxSt(go);
     g.piers.forEach(function(p){ var wx = 2*p.half[0], wz = 2*p.half[2], x = p.spawn.x, z = p.spawn.z; kd(p, "box", C.cream, x, p.spawn.y, z, wx + 0.12, gh - 0.9, wz + 0.12); kd(p, "box", C.stoneD, x, 0.4, z, wx + 0.34, 0.8, wz + 0.34); kd(p, "box", C.stone, x, gh - 1.25, z, wx + 0.34, 0.5, wz + 0.34);
       for(k = 1; k < 5; k++) kd(p, "ibox", C.stoneD, x, 0.8 + k*(gh - 2.4)/5, z, wx + 0.16, 0.08, wz + 0.16); });
     g.walls.forEach(function(w){ var q = w.a1face, X = q[0] === "x", L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1], n = FN[q], d = X ? w.half[0] : w.half[2], yb = w.spawn.y - w.half[1];
