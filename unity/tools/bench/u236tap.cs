@@ -2,19 +2,24 @@
 // The real Game.Tap at screen pixels of a 1080 x 1920 Game view, opening camera (q0), clean save (next level = LEVEL, no upgrades, no
 // boosters, every lesson done), Volley.stack on, Quality 2, 0.45 s between taps (no double tap), like test-20270101-0640 §3.
 // Jobs: /tmp/cbm/u236tap-jobs.txt, one job per line "<name> <wave> [| <wave> ...]"; a wave = taps "x,y*n" (screen px, origin bottom
-// left) or "bI*n" (the level's plan point on block I, put on screen) separated by spaces; every wave ends with BLAST.
+// left) or "bI*n" (the level's plan point on block I, put on screen) or "pI*n" (no tap: Game.Place on block I, centre of its face that
+// looks most at the camera) separated by spaces; every wave ends with BLAST. Lines "level N" (play position, default 48) and
+// "watch I J ..." (blocks whose hp is printed, default 1 2 3) set the run up. "mv" = mean shift (x, z) of WATCH[0]'s building.
 // After each wave: score %, per building down / total (dead, or dropped > 1.5 m), the hp of blocks WATCH, Sim.ProbeBreaks() bond1s /
 // fail1s. Results /tmp/cbm/u236tap.txt (DONE or ERR at the end), pictures /tmp/cbm/u236tap/<name>-w<k>.png when the name ends in "!".
 if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return "leave Play / wait for the compile first";
 if (!EditorSettings.enterPlayModeOptionsEnabled || (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) == 0) return "needs Enter Play Mode without domain reload";
-const int LEVEL = 48, W = 1080, H = 1920; int[] WATCH = { 1, 2, 3 };
+const int W = 1080, H = 1920; int LEVEL = 48; int[] WATCH = { 1, 2, 3 };
 string KEY = CityBlast.Save.Key, dir = "/tmp/cbm/u236tap/", log = "/tmp/cbm/u236tap.txt", bak = "/tmp/cbm/uxtour-save.txt", jf = "/tmp/cbm/u236tap-jobs.txt";
 if (System.IO.File.Exists(bak)) return "a tour died half way: " + bak + " holds the real save. Put it back into PlayerPrefs " + KEY + ", delete the file, start again";
 if (!System.IO.File.Exists(jf)) return "no " + jf;
 var F = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public;
 System.IO.Directory.CreateDirectory(dir); System.IO.File.WriteAllText(log, "");
 string orig = PlayerPrefs.GetString(KEY, ""); bool had = PlayerPrefs.HasKey(KEY); int q0 = QualitySettings.GetQualityLevel(); bool bg0 = Application.runInBackground;
-var jobs = new List<string>(); foreach (var ln in System.IO.File.ReadAllLines(jf)) if (ln.Trim().Length > 0 && !ln.TrimStart().StartsWith("#")) jobs.Add(ln.Trim());
+var jobs = new List<string>(); foreach (var ln in System.IO.File.ReadAllLines(jf)) { var lt = ln.Trim(); if (lt.Length == 0 || lt.StartsWith("#")) continue;
+  if (lt.StartsWith("level ")) { LEVEL = int.Parse(lt.Substring(6)); continue; }
+  if (lt.StartsWith("watch ")) { var ws = lt.Substring(6).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); WATCH = new int[ws.Length]; for (int i = 0; i < ws.Length; i++) WATCH[i] = int.Parse(ws[i]); continue; }
+  jobs.Add(lt); }
 // Game view -> W x H
 var ea = typeof(Editor).Assembly; var tGV = ea.GetType("UnityEditor.GameView"); var tGS = ea.GetType("UnityEditor.GameViewSizes"); var tS = ea.GetType("UnityEditor.GameViewSize"); var tT = ea.GetType("UnityEditor.GameViewSizeType");
 var sizes = typeof(ScriptableSingleton<>).MakeGenericType(tGS).GetProperty("instance").GetValue(null, null);
@@ -35,13 +40,16 @@ Func<string> bld = () => { var g = game(); var tot = new SortedDictionary<string
   foreach (var b in g.sim.blocks) { if (b.anchor || b.prop || b.d == null) continue; string q = b.keep ? "KEEP" : b.d.bid; if (string.IsNullOrEmpty(q)) q = "?";
     int v; tot.TryGetValue(q, out v); tot[q] = v + 1; if (b.dead || b.spawn.y - b.P.y > 1.5f) { dn.TryGetValue(q, out v); dn[q] = v + 1; } }
   string s = ""; foreach (var kv in tot) { int v; dn.TryGetValue(kv.Key, out v); s += " " + kv.Key + ":" + v + "/" + kv.Value; } return s; };
+Func<string> mv = () => { var g = game(); string b0 = g.sim.blocks[WATCH[0]].d.bid; Vector3 sum = Vector3.zero; int n = 0;
+  foreach (var b in g.sim.blocks) { if (b.anchor || b.d == null || b.d.bid != b0 || b.rb == null) continue; sum += b.P - b.spawn; n++; }
+  return n == 0 ? " mv " + b0 + " -" : " mv " + b0 + " x" + (sum.x / n).ToString("+0.0;-0.0") + " z" + (sum.z / n).ToString("+0.0;-0.0") + " (" + n + ")"; };
 Func<string> hp = () => { var g = game(); string s = ""; foreach (int i in WATCH) { var b = g.sim.blocks[i]; s += " " + i + ":" + b.d.key + "=" + b.hp.ToString("0") + (b.dead ? "X" : "") + (b.spawn.y - b.P.y > 1.5f ? "v" : ""); } return s; };
 Func<string, Vector2> pt = tok => { if (tok[0] == 'b') { int bi = int.Parse(tok.Substring(1)); var g = game(); foreach (var kv in g.L.plan) if (kv.Key == bi) { var m = g.sim.blocks[bi];
       var pw = m.P + m.Q * (Quaternion.Inverse(m.d.q) * (kv.Value - m.d.p)); var s = Camera.main.WorldToScreenPoint(pw); return new Vector2(s.x, s.y); } throw new Exception("no plan point on block " + bi); }
   var xy = tok.Split(','); return new Vector2(float.Parse(xy[0]), float.Parse(xy[1])); };
 // ---- run
 int job = -1, waveK = 0, tapI = 0, errs = 0, stage = 0, w0 = 0, st0 = 0; string st = "load", errTxt = "", fail = null, name = "", line = ""; double t0 = 0, start = EditorApplication.timeSinceStartup, tNext = 0;
-var taps = new List<Vector2>(); string[] waves = null;
+var taps = new List<Vector2>(); var plc = new List<int>(); string[] waves = null; var mPlace = tG.GetMethod("Place", F);
 Func<double> now = () => EditorApplication.timeSinceStartup;
 Action<string> say = s => System.IO.File.AppendAllText(log, s + "\n");
 Application.LogCallback onLog = (m, s, ty) => { if (ty == LogType.Error || ty == LogType.Exception || ty == LogType.Assert) { errs++; if (errTxt.Length < 1500) errTxt += m + "\n"; } };
@@ -67,11 +75,17 @@ cb = () => { try {
   if (st == "load") { if (!CityBlast.Screens.I.HomeVisible || g != null || up("studio") || (bool)typeof(CityBlast.App).GetField("busy", F).GetValue(CityBlast.App.I)) return; CityBlast.Volley.stack = true; CityBlast.Save.D = mk(); CityBlast.Save.Write(); CityBlast.App.I.PlayLevel(LEVEL - 1, true, true); t0 = now(); st = "plan"; return; }
   if (g == null || g.levelIdx != LEVEL - 1 || g.L == null) { if (now() - t0 > 60) throw new Exception(name + ": level never loaded"); return; }
   if (st == "plan") { if (g.phase != CityBlast.Game.Phase.Plan || now() - t0 < 2.5) return;
-    taps.Clear(); foreach (var tok in waves[waveK].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)) { var p = tok.Split('*'); int n = p.Length > 1 ? int.Parse(p[1]) : 1; var v = pt(p[0]); for (int i = 0; i < n; i++) taps.Add(v); }
+    taps.Clear(); plc.Clear(); foreach (var tok in waves[waveK].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)) { var p = tok.Split('*'); int n = p.Length > 1 ? int.Parse(p[1]) : 1;
+      int pb = p[0][0] == 'p' ? int.Parse(p[0].Substring(1)) : -1; var v = pb >= 0 ? Vector2.zero : pt(p[0]); for (int i = 0; i < n; i++) { taps.Add(v); plc.Add(pb); } }
     tapI = 0; tNext = now(); st0 = (int)fStock.GetValue(g); st = "tap"; return; }
   if (st == "tap") { if (now() < tNext) return;
-    if (tapI < taps.Count) { mTap.Invoke(g, new object[] { taps[tapI] }); tapI++; tNext = now() + 0.45; return; }
+    if (tapI < taps.Count) { if (plc[tapI] < 0) mTap.Invoke(g, new object[] { taps[tapI] });
+      else { var m = g.sim.blocks[plc[tapI]]; if (!m.dead && m.rb != null) { var toC = Camera.main.transform.position - m.P; Vector3 ax = Vector3.zero; float best = -1e9f; float hh = 0;
+          foreach (var a in new[] { m.Q * Vector3.right, m.Q * Vector3.left, m.Q * Vector3.forward, m.Q * Vector3.back }) { float d = Vector3.Dot(a, toC); if (d > best) { best = d; ax = a; } }
+          hh = Mathf.Abs(Vector3.Dot(ax, m.Q * Vector3.right)) > 0.5f ? m.half.x : m.half.z; mPlace.Invoke(g, new object[] { m, m.P + ax * hh, ax }); } }
+      tapI++; tNext = now() + 0.45; return; }
     int used = st0 - (int)fStock.GetValue(g); w0 = (int)fWave.GetValue(g);
+    if (used == 0) { line += " W" + (waveK + 1) + " nothing placed (all targets gone)"; st = "tohome"; t0 = now(); return; }
     var hosts = new SortedDictionary<string, int>(); foreach (var c in (System.Collections.IEnumerable)tG.GetField("charges", F).GetValue(g)) { var tc = c.GetType(); if ((bool)tc.GetField("fired", F).GetValue(c)) continue;
       var hm = tc.GetField("host", F).GetValue(c) as CityBlast.Member; string hk = hm == null ? "-" : hm.i + ":" + hm.d.bid + ":" + hm.d.key; int hn; hosts.TryGetValue(hk, out hn); hosts[hk] = hn + 1; }
     string hs = ""; foreach (var kv in hosts) hs += " " + kv.Key + "x" + kv.Value;
@@ -80,7 +94,7 @@ cb = () => { try {
   if (st == "boom") {
     bool end = (g.phase == CityBlast.Game.Phase.Plan && (int)fWave.GetValue(g) > w0) || g.phase == CityBlast.Game.Phase.Done || up("lose") || up("cleared");
     if (!end && now() - t0 < 40) return;
-    line += " -> " + (g.sim.Score() * 100f).ToString("0.0") + "% " + g.phase + (up("cleared") ? " WIN" : up("lose") ? " LOSE" : "") + bld() + " hp" + hp() + " " + g.sim.ProbeBreaks().Split(new[] { ",\"fail\"" }, StringSplitOptions.None)[0].Replace("\"bond\":", "") + " fail1s" + g.sim.ProbeBreaks().Split(new[] { "\"fail1s\":" }, StringSplitOptions.None)[1].Split('}')[0] + "}" + (now() - t0 > 40 ? " TIMEOUT" : "");
+    line += " -> " + (g.sim.Score() * 100f).ToString("0.0") + "% " + g.phase + (up("cleared") ? " WIN" : up("lose") ? " LOSE" : "") + bld() + mv() + " hp" + hp() + " " + g.sim.ProbeBreaks().Split(new[] { ",\"fail\"" }, StringSplitOptions.None)[0].Replace("\"bond\":", "") + " fail1s" + g.sim.ProbeBreaks().Split(new[] { "\"fail1s\":" }, StringSplitOptions.None)[1].Split('}')[0] + "}" + (now() - t0 > 40 ? " TIMEOUT" : "");
     if (name.EndsWith("!")) ScreenCapture.CaptureScreenshot(dir + name.TrimEnd('!') + "-w" + (waveK + 1) + "-end.png");
     waveK++;
     if (waveK < waves.Length && g.phase == CityBlast.Game.Phase.Plan) { st = "plan"; t0 = now() - 2.0; return; }

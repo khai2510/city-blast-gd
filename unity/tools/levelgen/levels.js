@@ -1759,6 +1759,11 @@ const U48j = U48jMk(U48jK(8, 0), 'L48j'), U48j4 = U48jMk(U48jK(4, 0), 'L48j4'), 
   U48jc = U48jMk([{ bid: 'A', floorMax: 99, k: 8, skip: ['steel'] }], 'L48jc'),
   U48jb = U48jMk(U48jK(8, 8), 'L48jb'), U48jb83 = U48jMk(U48jK(8, 3), 'L48jb83'),
   U48jbf = U48jMk(U48jK(8, 0).concat([{ bid: 'B', floorMax: 0, k: 8, skip: ['a1mdC'] }]), 'L48jbf');
+// U-236 L49 (build 01/01 09:3x): on Unity m6phys 48:S:T (L49 plays at position 48 while L48 is parked) went WRONGSIDE (lean10 -0.19)
+//   1 of 2 and crumbled in place (OK(stood), maxTilt 5) 1 of 2: T's tip spin is w 0.14 rad/s (shove 3 x deck mass / mass x height),
+//   too weak to beat the far piers' hold; L47 T (shove 8) and L45 G (shove 7) tip fine. L49s7 = T shove 7, nothing else.
+const U49s7 = Object.assign({}, U49, { base: Object.assign({}, U49.base, { T: Object.assign({}, U49.base.T, { shove: 7 }) }) });
+require('./levels-v2.js').VARIANTS.L49s7 = { 49: U49s7 };
 require('./levels-v2.js').VARIANTS.L48h2 = { 48: U48h2 };
 require('./levels-v2.js').VARIANTS.L48j = { 48: U48j };
 require('./levels-v2.js').VARIANTS.L48j4 = { 48: U48j4 };
@@ -1775,3 +1780,4 @@ require('./levels-v2.js').VARIANTS.L48h28 = { 48: U48h28 };
 // (pier 43 gets x6 from two panes + the x3 on A's x- face reaches B 4 m away), blind bots 9/30 with far losses -> NOT in the game
 // (no L48.json): slot 48 = the draft L48jc, waiting for the Lead.
 module.exports[48] = U48jc;
+module.exports[49] = U49s7;   // build 01/01 09:4x: m6phys 48:S:T OK(tipped) 3/3 on Unity (U49 shove 3: WRONGSIDE 1/2)
