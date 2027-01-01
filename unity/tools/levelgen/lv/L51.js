@@ -8,7 +8,11 @@ const T = 0x8E4636, S = 0x55606E;
 module.exports = {
   name: 'Lantern Street', bp: 'U51', slot: 51, tier: 'R', f: 9, kind: 'scene', hero: 'A1,A2,A3,B1,B2,B3', heroId: 'U-U51', teaches: '',
   target: 0.85, yaw: 0, d: 1,
-  base: { '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } }, sf: [],
+  // Build 01/01 10:0x (Unity): with weak-tip's hold 2.5 the far (back) pier line of a PAIR holds the 8.4 m two-house body up as a
+  // cantilever after the street piers go: the solution (1 TNT per building) scored 37.5 % 3/3, A2 / B2 down, all four pairs standing
+  // on their back piers. hold 0 on the pairs (the far line crushes at 0.7 s, the 'weak' preset's value) -> 99.1-100 % 3/3, every pair tips.
+  base: { '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 }, A1: { preset: 'weak-tip', shove: 1.5, pierTnt: 1, hold: 0 }, A3: { preset: 'weak-tip', shove: 1.5, pierTnt: 1, hold: 0 },
+    B1: { preset: 'weak-tip', shove: 1.5, pierTnt: 1, hold: 0 }, B3: { preset: 'weak-tip', shove: 1.5, pierTnt: 1, hold: 0 } }, sf: [],
   pattern: 'ground, brick and timber, rest: ten town houses in two facing rows, pairs with a party wall and a tall single in the middle of each row',
   parts: [
     pair('A1', -9.5, -7.2, 1, [0xF2E3C6, 0xD98C5F], [T, S], 511), tall('A2', 0, -7.2, 1, 0xF0D48A, T, 512), pair('A3', 9.5, -7.2, 1, [0xC9D2B4, 0xF2E3C6], [S, T], 513),

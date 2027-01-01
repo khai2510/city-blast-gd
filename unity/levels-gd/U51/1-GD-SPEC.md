@@ -1,7 +1,8 @@
 # Màn 51 · Lantern Street · phiếu (U-301, lô L51–L60)
 
 Bậc **Nghỉ (R)**, ngay sau Boss L50. Bài: không. Slot 51. Kiểu nhà mới `g7uLantern51` (file `lv/K51-lantern.js`), không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
+Trạng thái: **vào game 01/01 build 10:2x, chờ chấm** (số Unity ở §9). Sửa 1 lần trên Unity: 4 cặp nhà `hold 0` (§9). Chưa có L48 / L50 nên **L51 đang chơi ở vị trí 49** ("Level 49"; bench `49:…`), ngay sau L49 (Nghỉ) ở vị trí 48; thêm L48, L50 thì tự về vị trí 51.
+Trước: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -52,3 +53,15 @@ Tham khảo (bot cũ không lệch tay, 28 TNT, luật nổ mô phỏng kiểu U
 1. Phố cổ khung gỗ buổi chập tối: vữa ấm nhiều màu, cửa sổ sáng, đèn lồng cam treo giữa đường.
 2. Mái ngói hai màu xen kẽ (đỏ gạch, xám đá), ống khói gạch có chóp đá; mỗi nhà một cửa gỗ xanh rêu.
 3. Nền đá cuội, viền vỉa hè sáng; ngoài bãi chỉ có bồn hoa thấp, không cột cao che nhà.
+
+## 9. Số Unity (build 01/01 09:5x–10:2x, chơi ở vị trí 49)
+- **Bản xưởng (weak-tip `hold 2.5`) trượt lời giải trên Unity:** 1 quả mỗi toà → **37.5 % 3/3 lượt**: A2, B2 đổ, cả 4 cặp nhà mất trụ mặt trước rồi **tựa trên hàng trụ sau như công-xôn**, không ngã (`mac-shots/u301-51/L51-hold25-sol-end.png`). Nhà cặp 8.4 m có 3 trụ sau; preset `weak-tip` cho hàng trụ xa giữ 2.5 s, và mối nối của 3 trụ sau đỡ nổi cả thân.
+- **Sửa (lần 1, chỉ `lv/L51.js`):** `base` A1, A3, B1, B3 thêm `hold: 0` (giá trị của preset `weak`: luật lật hạ hàng trụ xa ở 0.7 s). A2, B2 giữ nguyên. Web dựng lại: `check.js 51` **exit 0**, 272 / 582, đứng yên 0 (drift 0.001), far 16.9 / padR 19, lời giải **93.7 %** đợt 1 (trước 94.9). JSON xuất lại chỉ khác bản xưởng ở 4 ô `hold` và trường `web`.
+- Đứng yên 10 s: **582 / 582** bond. Khung góc mở: **1080×1920 x 0.085–0.935, y 0.277–0.709**; **1320×2868 x 0.082–0.935, y 0.322–0.676**.
+- Lời giải (`play.cs 49:P`, 6 quả một đợt): **10/10 thắng ngay đợt 1**, 98.6–100 %, cả 6 toà đổ; các cặp nhà lật nghiêng ra đường và ra sau (`L51-sol-mid.png`).
+- Mỗi toà riêng 1 quả của lời giải (lượt riêng, không quả nào khác): B1 47/47, B3 47/47, A1 47/47, A2 39/39, **B2 39/39 và đè A2 36/39 bên kia đường**: toà nào trúng chân là đổ trọn.
+- Bot mù `BotBench 49` 10 × 3 vai: **moi 10/10** (11.0 TNT), **thuong 10/10** (24.7 TNT, 1 lượt thắng đợt 1), **gioi 10/10** (26.0 TNT); cổng 1 (đứng yên) PASS. Dải Nghỉ 9–10/10: đạt.
+- `m6gate` 0 chặn (dòng L51: 6 toà, chính A1, rời 0, treo 0, lệch 0.51). `gate0 U51` trượt vì chưa có gói art (2-ART.md, ảnh concept / elevation / plan): theo PLAN-51-100, skin làm sau khi PASS, không cần 3 PA.
+- **`m6phys 49:S` không dùng được cho màn này (ghi để bên chấm khỏi đọc nhầm):** phép S hạ các khối tầng trệt phía +x của một toà. A1 / A3 ra **WRONGSIDE chỉ vì dấu của lean10 = 0.00** (nhà dẹt 4.6 m theo z, hạ trụ là đổ sập theo trục z, không theo x): dxAll −0.08 / +0.10 / +0.15 m (ngưỡng −0.5), footSlide ≤ 0.04 m, không trượt. A2 OK(tipped) (lean10 0.00, dz −2.6). B1–B3 ra OK(stood) với 0 khối chết, 0 m rơi (chạy lại trong phiên Play mới vẫn vậy): phép S không kích được luật lật ở dãy B, trong khi 1 quả thật vào B1 / B3 / B2 đều làm toà đổ trọn (dòng trên). Cả 6 toà không SLIDE.
+- Vị trí: chưa có L48 (cất nháp) và L50 (chưa có phiếu) nên hiện hai màn Nghỉ đứng liền (L49 ở vị trí 48, L51 ở vị trí 49). Có L48, L50 thì tự đúng nhịp.
+- Ảnh `mac-shots/u301-51/`: góc mở 1320, lời giải giữa nổ và cuối, bản `hold 2.5` cuối lời giải (4 cặp nhà còn đứng).
