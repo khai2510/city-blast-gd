@@ -73,6 +73,8 @@ Shader "CityBlast/HybridCasualToy"
             fixed4 _FragWinCol;
             fixed4 _FragLedgeCol;
             fixed4 _FragAccentCol;
+            float4 _CityLotOrigin;
+            float _CityFenceR;
 
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(fixed4, _Color)
@@ -182,22 +184,24 @@ Shader "CityBlast/HybridCasualToy"
                 float isBarrel = max(isBarrelIntact, isBarrelDmg);
                 float specialDmgDark = lerp(1.0, 0.78, max(isKeepDmg, isBarrelDmg));
 
-                // U-282: Keep albedo clean pre-lighting (hero/backdrop/lawn saturation & mist tuned post-lighting for exact HSV accuracy)
+                // U-297: Keep target buildings (isHero) identical to U-282; gate backdrop desat & mist strictly behind the fence (away from camera)
+                // so foreground/side grass, roads & sidewalks stay lush and vivid like approved DG-2/K1/play.png
+                float2 lotOrigin = _CityLotOrigin.xy;
+                float2 relXZ = i.worldPos.xz - lotOrigin;
+                float2 camAway = lotOrigin - _WorldSpaceCameraPos.xz;
+                float camLen = max(0.001, length(camAway));
+                float depthPastCenter = dot(relXZ, camAway / camLen);
+                float fenceR = _CityFenceR > 1.0 ? _CityFenceR : 28.0;
+                float farCityK = smoothstep(fenceR + 0.5, fenceR + 9.0, depthPastCenter);
+
                 float luma = dot(albedo, fixed3(0.299, 0.587, 0.114));
                 float isHero = (1.0 - _BackdropMode) * blockMask;
                 float isBackdropBlock = _BackdropMode * blockMask;
                 float isLawn = isGroundPlane * step(200.0, maxH);
                 float heroSatLift = lerp(1.0 + 0.08 + _HeroRim.z * 0.45, 1.12, isKeep);
                 float satBoost = lerp(1.0, heroSatLift, isHero * (1.0 - isBarrel));
-                satBoost = lerp(satBoost, 0.48, isBackdropBlock);
-                satBoost = lerp(satBoost, 0.55, isLawn);
+                satBoost = lerp(satBoost, lerp(1.0, 0.48, farCityK), isBackdropBlock);
                 albedo = saturate(lerp(fixed3(luma, luma, luma), albedo, satBoost));
-                if (isLawn > 0.5)
-                {
-                    // Soften lawn grass texture grain contrast before lighting (UX 31/12 18:4x #5)
-                    fixed3 softGrass = fixed3(0.62, 0.68, 0.53);
-                    albedo = lerp(softGrass, albedo, 0.42);
-                }
 
                 // --- Special readability pass 1: Explosive Red Fuel Barrel (tank) ---
                 if (isBarrel > 0.5)
@@ -702,8 +706,8 @@ Shader "CityBlast/HybridCasualToy"
 
                 fixed3 col = albedo * lightTerm * grad + _LightColor0.rgb * satin + _RimColor.rgb * keepFresnel + heroRimCol + albedo * keepGlow;
 
-                // U-282: Post-lighting K2 readability grading (matches DG-2/K2/mk2.py: hero saturate ~1.42 + gentle contrast;
-                // backdrop city desaturated ~50% + airy pale-sky mist; lawn softened <= 0.40 HSV; keep stays brightest cyan-blue)
+                // U-282 + U-297: Keep hero buildings identical to U-282; apply desaturation & sky mist ONLY behind the fence
+                // so foreground/side grass, dirt, roads & sidewalks stay vibrant like DG-2/K1/play.png
                 if (isHero > 0.5)
                 {
                     float cLum = dot(col, fixed3(0.299, 0.587, 0.114));
@@ -715,19 +719,18 @@ Shader "CityBlast/HybridCasualToy"
                 else if (isBackdropBlock > 0.5)
                 {
                     float bLum = dot(col, fixed3(0.299, 0.587, 0.114));
-                    col = lerp(fixed3(bLum, bLum, bLum), col, 0.36);
-                    float distLot = length(i.worldPos.xz);
-                    float mistK = saturate(smoothstep(20.0, 88.0, distLot) * 0.52 + 0.28);
+                    col = lerp(fixed3(bLum, bLum, bLum), col, lerp(1.0, 0.36, farCityK));
+                    float mistK = farCityK * saturate(smoothstep(fenceR + 2.0, fenceR + 68.0, depthPastCenter) * 0.52 + 0.28);
                     fixed3 skyMist = fixed3(0.77, 0.87, 0.96);
                     col = lerp(col, skyMist, mistK);
                 }
                 else if (isLawn > 0.5)
                 {
+                    float lawnFarK = smoothstep(fenceR + 1.0, fenceR + 48.0, depthPastCenter);
                     float gLum = dot(col, fixed3(0.299, 0.587, 0.114));
-                    col = lerp(fixed3(gLum, gLum, gLum), col, 0.54);
-                    col = lerp(fixed3(0.64, 0.69, 0.55), col, 0.68);
-                    float distLot = length(i.worldPos.xz);
-                    float lawnMist = saturate(smoothstep(32.0, 115.0, distLot) * 0.45);
+                    float lawnSat = lerp(1.07, 0.56, lawnFarK);
+                    col = saturate(lerp(fixed3(gLum, gLum, gLum), col, lawnSat));
+                    float lawnMist = lawnFarK * saturate(smoothstep(fenceR + 2.0, fenceR + 74.0, depthPastCenter) * 0.52 + 0.14);
                     col = lerp(col, fixed3(0.77, 0.87, 0.96), lawnMist);
                 }
 

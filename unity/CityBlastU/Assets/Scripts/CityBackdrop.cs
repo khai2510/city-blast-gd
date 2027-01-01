@@ -1545,8 +1545,8 @@ namespace CityBlast
             float quadSpan = (curLotR + 3.0f) * 2f;
             var padMesh = BuildGroundQuad(quadSpan, quadSpan);
             if (matSandPad.HasProperty("_PadRadius")) matSandPad.SetFloat("_PadRadius", curLotR);
-            if (matSandPad.HasProperty("_ShadowRadius")) matSandPad.SetFloat("_ShadowRadius", Mathf.Max(6.5f, curFootR * 1.05f));
-            if (matSandPad.HasProperty("_ShadowStrength")) matSandPad.SetFloat("_ShadowStrength", 0.44f);
+            if (matSandPad.HasProperty("_ShadowRadius")) matSandPad.SetFloat("_ShadowRadius", Mathf.Max(6f, curFootR * 0.92f));
+            if (matSandPad.HasProperty("_ShadowStrength")) matSandPad.SetFloat("_ShadowStrength", 0.20f);
             AddMesh("OrganicSandPad", padMesh, new Vector3(0f, 0.008f, 0f), Vector3.one, matSandPad, false, true);
 
             // 3) U-190: 360-deg two-lane asphalt road grid + concrete sidewalks around the lot
@@ -1555,6 +1555,9 @@ namespace CityBlast
             float vRoad = curLotR + 6.8f;
             float vRoadSide = Mathf.Max(curLotR + 12.5f, 27.0f);
             float roadW = 7.2f;
+            // U-297: Expose lot origin & perimeter fence radius to shaders so mist/desaturation applies ONLY behind the fence
+            Shader.SetGlobalVector("_CityLotOrigin", new Vector4(curPadX, curPadZ, fwd.x, fwd.z));
+            Shader.SetGlobalFloat("_CityFenceR", vRoad + roadW * 0.5f + 2.5f);
             float roadLen = Mathf.Max(360f, skyR * 2f + 16f);
             float roadHalf = roadW * 0.5f;
             Quaternion roadRot = Quaternion.LookRotation(fwd, Vector3.up);
@@ -2470,10 +2473,10 @@ namespace CityBlast
             float[] rs = { innerR, Mathf.Lerp(innerR, outerR, 0.24f), Mathf.Lerp(innerR, outerR, 0.58f), outerR };
             Color[] cs =
             {
-                new Color(0.62f, 0.69f, 0.51f, 0.00f),
-                new Color(0.64f, 0.72f, 0.58f, 0.52f),
-                new Color(0.66f, 0.77f, 0.74f, 0.86f),
-                new Color(0.66f, 0.81f, 0.92f, 0.98f),
+                new Color(0.54f, 0.74f, 0.47f, 0.00f),
+                new Color(0.60f, 0.76f, 0.58f, 0.52f),
+                new Color(0.66f, 0.78f, 0.74f, 0.86f),
+                new Color(0.68f, 0.82f, 0.93f, 0.98f),
             };
             int rings = rs.Length;
             var verts = new Vector3[rings * (segs + 1)];

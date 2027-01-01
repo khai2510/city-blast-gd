@@ -27,6 +27,8 @@ Shader "CityBlast/BackdropPropSprite"
             sampler2D _MainTex;
             fixed4 _Tint;
             half _Cutoff;
+            float4 _CityLotOrigin;
+            float _CityFenceR;
 
             struct appdata
             {
@@ -71,11 +73,19 @@ Shader "CityBlast/BackdropPropSprite"
                 fixed4 c = tex2D(_MainTex, i.uv);
                 clip(c.a - _Cutoff);
                 c.rgb *= i.col.rgb;
-                // U-282: Desaturate backdrop trees/props (~50%) & blend airy pale-sky mist by distance from demolition lot
+                // U-297: Fog & desaturation ONLY behind the perimeter fence (away from camera); foreground trees, bushes, fence, cars & site props stay vivid like DG-2/K1/play.png
+                float2 lotOrigin = _CityLotOrigin.xy;
+                float2 relXZ = i.worldPos.xz - lotOrigin;
+                float2 camAway = lotOrigin - _WorldSpaceCameraPos.xz;
+                float camLen = max(0.001, length(camAway));
+                float depthPastCenter = dot(relXZ, camAway / camLen);
+                float fenceR = _CityFenceR > 1.0 ? _CityFenceR : 28.0;
+                float farPropK = smoothstep(fenceR + 1.5, fenceR + 24.0, depthPastCenter);
+
                 float pLum = dot(c.rgb, fixed3(0.299, 0.587, 0.114));
-                c.rgb = lerp(fixed3(pLum, pLum, pLum), c.rgb, 0.42);
-                float distLot = length(i.worldPos.xz);
-                float mistK = saturate(smoothstep(20.0, 86.0, distLot) * 0.52 + 0.20);
+                float propSat = lerp(1.06, 0.48, farPropK);
+                c.rgb = saturate(lerp(fixed3(pLum, pLum, pLum), c.rgb, propSat));
+                float mistK = farPropK * saturate(smoothstep(fenceR + 1.5, fenceR + 64.0, depthPastCenter) * 0.52 + 0.16);
                 c.rgb = lerp(c.rgb, fixed3(0.77, 0.87, 0.96), mistK);
                 UNITY_APPLY_FOG(i.fogCoord, c);
                 return c;
