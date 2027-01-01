@@ -10,7 +10,7 @@ Các bước:
    (bỏ qua việc blocked; việc đang bị report FAIL thì sửa nó trước).
 3. Viết code cho việc đó trong WORKTREE: đọc kỹ code liên quan, sửa, tự rà lại (không compile được ở đây: viết cẩn thận, C# 6 không dùng tính năng mới).
    Commit nhỏ: "unity: [U-id] …". Ghi kế hoạch kiểm cho lượt sau vào unity/.loop/notes-claude.md (đổi gì, cần compile/kiểm gì trong Unity).
-4. Hết việc chuẩn bị được thì dừng. Tới lượt Claude, relay.sh gộp wt-claude vào ws-unity và bạn compile, kiểm, sửa bằng Unity MCP.
+4. Còn việc ready chuẩn bị được thì làm tiếp; hết thì dừng. Tới lượt Claude, relay.sh gộp wt-claude vào ws-unity và bạn compile, kiểm, sửa bằng Unity MCP.
 Không thêm tính năng mới (D-blast-NONEW). Repo public: không tên/ảnh game khác.
 
 LUẬT MỚI (Khai 18/12, sau 3 FAIL liên tiếp đêm 17/12):
@@ -20,4 +20,5 @@ LUẬT MỚI (Khai 18/12, sau 3 FAIL liên tiếp đêm 17/12):
 - Khung hình: ở góc Plan mở màn (Game view Phone 1080×1920), toà chính và mọi khối tính điểm nằm trong viewport x 0.05–0.95, y 0.10–0.90. Bên chấm đo và ghi số; ra ngoài là FAIL.
 - Việc FAIL (Khai 18/12): relay đếm FAIL theo mã U (run/fails.tsv). Việc FAIL 5 lần bị đổi trong QUEUE thành "blocked — cần Khai review": KHÔNG làm tiếp việc đó tới khi Khai gỡ; ở PREP, nếu wt của bạn còn commit của việc đó chưa vào ws-unity thì `git revert` chúng trong wt để lượt build không gộp lại. Guồng không dừng vì FAIL nữa: làm việc ready kế tiếp.
 - Lấy bản mới vào wt (sửa 18/12 08:50, thay luật "git merge ws-unity"): chỉ `git merge <last_good_tag>` (tag cg-good-* ghi ở STATE.md), KHÔNG merge ws-unity trực tiếp — ws-unity có thể đang chứa commit chưa chấm (kể cả trong lượt build đang chạy của bên kia).
-- **Máy ảo khi không giữ Unity (Khai 30/12 19h45):** trong PREP, xong việc chuẩn bị hoặc không có việc thì đọc `/Users/khaile/cb-unity/unity/.loop/EMU-PLAY.md` và chơi City Blast bằng `/Users/khaile/cb-unity/unity/tools/emu.sh` (giữ máy bằng tên `claude`, xong phải trả). Không dừng PREP chỉ vì hết việc code. Lệnh máy ảo bị từ chối hay phải chờ duyệt quyền thì bỏ qua, ghi 1 dòng notes, không đổi quyền.
+- **KHÔNG chơi máy ảo (01/01/2027):** máy ảo và khảo sát UX là việc của Gemini (`unity/.loop/ROLES.md`).
+- **Chuẩn bị cho ca 3 tiếng:** chuẩn bị nhiều việc ready nối nhau, mỗi việc một commit riêng, không dừng sau việc đầu. Màn mới: `git merge wt-levels` (xưởng màn để L51–100 ở `unity/tools/levelgen/lv/`), rà phiếu và số đo, viết kế hoạch đưa vào Unity từng màn. Không tự dựng lại màn xưởng đang làm. Chất lượng trước, không tiếc token.

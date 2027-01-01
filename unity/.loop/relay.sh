@@ -30,7 +30,11 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="${RELAY_REPO:-$(cd "$HERE/../.." && pwd)}"
 LOOP="$REPO/unity/.loop"
 RUN="$LOOP/run"                       # không commit (.gitignore)
-TURN_SEC="${RELAY_TURN_SEC:-4500}"   # Khai 17/12: 75 phút/lượt (trước 50)
+TURN_SEC="${RELAY_TURN_SEC:-4500}"   # lượt CHẤM: tối đa 75 phút
+SHIFT_SEC="${RELAY_SHIFT_SEC:-10800}" # Khai 01/01/2027: CA 3 TIẾNG. Một bên chấm commit đang chờ rồi dựng liên tục tới hết ca, xong mới tới bên kia
+SHIFT_MIN="${RELAY_SHIFT_MIN:-3600}"  # chấm lâu thì phần dựng vẫn có ít nhất ngần này
+ROUND_MIN="${RELAY_ROUND_MIN:-2700}"  # còn hơn ngần này thì mở thêm vòng dựng trong cùng ca
+LIMIT=$TURN_SEC                       # hạn của lượt đang chạy (turn() đặt)
 PICKUP_SEC="${RELAY_PICKUP_SEC:-2100}"   # 35 phút: automation 15 phút/lần + mạng chập chờn
 BRANCH=ws-unity
 MAX_FAILS=3   # không còn dùng để dừng guồng (Khai 18/12)
@@ -43,7 +47,7 @@ cd "$REPO" || exit 1
 ts()   { date +%Y%m%d-%H%M%S; }
 now()  { date '+%Y-%m-%d %H:%M'; }
 log()  { echo "$(now) $*" >> "$RUN/relay.log"; }
-LAST_RESULT=""
+LAST_RESULT=""; LAST_ROLE=""
 daily(){ LAST_RESULT="$3"; echo "$(now) | $1 | $2 | $3 | $4" >> "$LOOP/DAILY.md"; }   # ai | id | kết quả | 1 câu
 review(){ echo "- $(now) relay: $*" >> "$LOOP/NEEDS_REVIEW.md"; }
 
@@ -152,10 +156,10 @@ push_good(){
 
 agent_cmd(){
   # Khai 31/12 09h: lượt build của Claude chạy effort high, lượt chấm giữ mặc định
-  local eff=""; [ "${role:-}" = build ] && eff="--effort high "
+  local eff="--effort high "; [ "${role:-}" = build ] && eff="--effort max "
   if [ "$1" = claude ]; then
     if [ -n "${RELAY_AGENT_CLAUDE:-}" ]; then echo "$RELAY_AGENT_CLAUDE"; return; fi
-    echo "claude -p @PROMPT@ $eff--max-turns 400 --strict-mcp-config --mcp-config $LOOP/mcp-claude.json --permission-mode acceptEdits --allowedTools Bash Read Edit Write Glob Grep mcp__UnityMCP --disallowedTools Bash(git@push:*) Bash(git@reset:*) Bash(git@stash:*) Bash(git@tag:*) Bash(git@checkout@main:*) Bash(rm@-rf:*)"
+    echo "claude -p @PROMPT@ $eff--max-turns 1200 --strict-mcp-config --mcp-config $LOOP/mcp-claude.json --permission-mode acceptEdits --allowedTools Bash Read Edit Write Glob Grep mcp__UnityMCP --disallowedTools Bash(git@push:*) Bash(git@reset:*) Bash(git@stash:*) Bash(git@tag:*) Bash(git@checkout@main:*) Bash(rm@-rf:*)"
   else
     if [ -n "${RELAY_AGENT_GEMINI:-}" ]; then echo "$RELAY_AGENT_GEMINI"; return; fi
     echo "gemini -p @PROMPT@ --approval-mode yolo"
@@ -249,11 +253,13 @@ PY
 # Claude chuẩn bị (chạy nền trong .wt/claude, không MCP) suốt lượt Gemini
 claude_prep_cmd(){
   if [ -n "${RELAY_AGENT_CLAUDE_PREP:-}" ]; then echo "$RELAY_AGENT_CLAUDE_PREP"; return; fi
-  echo "claude -p @PROMPT@ --effort high --max-turns 200 --strict-mcp-config --permission-mode acceptEdits --allowedTools Bash Read Edit Write Glob Grep --disallowedTools Bash(git@push:*) Bash(git@reset:*) Bash(git@stash:*) Bash(git@tag:*) Bash(git@checkout:*) Bash(git@rebase:*) Bash(rm@-rf:*)"
+  echo "claude -p @PROMPT@ --effort max --max-turns 800 --strict-mcp-config --permission-mode acceptEdits --allowedTools Bash Read Edit Write Glob Grep --disallowedTools Bash(git@push:*) Bash(git@reset:*) Bash(git@stash:*) Bash(git@tag:*) Bash(git@checkout:*) Bash(git@rebase:*) Bash(rm@-rf:*)"
 }
 start_claude_prep(){
   [ -n "${RELAY_NO_PREP:-}" ] && return
-  stop_claude_prep
+  local op; op=$(cat "$RUN/claude-prep.pid" 2>/dev/null)
+  [ -n "$op" ] && kill -0 "$op" 2>/dev/null && return   # đang chuẩn bị dở trong ca này: để chạy tiếp
+  rm -f "$RUN/claude-prep.pid"
   local until; until=$(cat "$RUN/cooldown-claude" 2>/dev/null || echo 0)
   [ "$(date +%s)" -lt "$until" ] && return
   local prompt cmd a argv=() stamp; stamp=$(ts)
@@ -262,7 +268,7 @@ start_claude_prep(){
   # shellcheck disable=SC2086
   set -- $cmd
   for a in "$@"; do if [ "$a" = @PROMPT@ ]; then argv+=("$prompt"); else argv+=("${a//@/ }"); fi; done
-  ( cd "$WT/claude" && AGENT=claude MODE=PREP run_limited "$TURN_SEC" "$RUN/claude-prep-$stamp.log" "${argv[@]}" ) &
+  ( cd "$WT/claude" && AGENT=claude MODE=PREP run_limited "$SHIFT_SEC" "$RUN/claude-prep-$stamp.log" "${argv[@]}" ) &
   echo $! > "$RUN/claude-prep.pid"
   log "claude: bắt đầu chuẩn bị trong .wt/claude"
 }
@@ -282,8 +288,8 @@ T="$RUN/gemini-turn"
 ticket_wait(){   # 0 = Gemini báo xong, 3 = không ai nhận vé, 4 = quá hạn lượt
   local role="$1" subject="$2" pre="$3" stamp="$4" merged="${5:-0}" t0 started=""
   rm -f "$T".started "$T".done
-  printf 'ROLE=%s SUBJECT=%s PRE=%s MERGED=%s STAMP=%s DEADLINE=%s\n' "$role" "$subject" "$pre" "$merged" "$stamp" \
-    "$(date -r $(( $(date +%s) + PICKUP_SEC + TURN_SEC )) +%H:%M)" > "$T"
+  printf 'ROLE=%s SUBJECT=%s PRE=%s MERGED=%s STAMP=%s LIMIT=%s%s DEADLINE=%s\n' "$role" "$subject" "$pre" "$merged" "$stamp" "$LIMIT" "${CONT:+ CONT=$CONT}" \
+    "$(date -r $(( $(date +%s) + PICKUP_SEC + LIMIT )) +%H:%M)" > "$T"
   log "gemini: ghi vé $role $subject, chờ Antigravity"
   t0=$(date +%s)
   while :; do
@@ -291,8 +297,8 @@ ticket_wait(){   # 0 = Gemini báo xong, 3 = không ai nhận vé, 4 = quá hạ
     [ -f "$T.done" ] && { log "gemini: báo xong"; rm -f "$T" "$T".started "$T".done; return 0; }
     if [ -f "$T.started" ]; then
       [ -z "$started" ] && { started=$(cat "$T.started"); log "gemini: Antigravity nhận vé"; }
-      if [ $(( $(date +%s) - started )) -gt "$TURN_SEC" ]; then
-        log "gemini: quá hạn lượt"; rm -f "$T" "$T".started; daily gemini - note "quá hạn $((TURN_SEC/60)) phút, chấm phần đã commit"; return 4
+      if [ $(( $(date +%s) - started )) -gt "$LIMIT" ]; then
+        log "gemini: quá hạn lượt"; rm -f "$T" "$T".started; daily gemini - note "quá hạn $((LIMIT/60)) phút, chấm phần đã commit"; return 4
       fi
     elif [ $(( $(date +%s) - t0 )) -gt "$PICKUP_SEC" ]; then
       rm -f "$T"; return 3
@@ -303,26 +309,60 @@ P="$RUN/gemini-prep"
 gemini_poll(){   # chạy bởi automation Antigravity
   if [ -f "$LOOP/STOP" ]; then echo "SKIP: guồng đang dừng (STOP). Dừng hội thoại."; return 0; fi
   if [ ! -f "$T" ] || [ -f "$T.started" ]; then
-    if [ -f "$P" ] && [ ! -f "$P.started" ]; then
+    if [ -f "$P" ] && { [ ! -f "$P.started" ] || [ $(( $(date +%s) - $(cat "$P.started") )) -gt "${RELAY_PREP_AGAIN:-4500}" ]; }; then
       date +%s > "$P.started"
       echo "PREP WORKTREE=$WT/gemini BRANCH=wt-gemini"
       echo "Chưa tới lượt bạn (Claude đang dùng Unity và repo). Làm CHUẨN BỊ theo mục PREP trong unity/.loop/prompt-gemini.md:"
       echo "chỉ làm trong $WT/gemini, commit vào nhánh wt-gemini, KHÔNG gọi Unity MCP, KHÔNG sửa /Users/khaile/cb-unity ngoài .wt/gemini."
-      echo "Xong hoặc hết việc chuẩn bị: chơi City Blast trên máy ảo theo $LOOP/EMU-PLAY.md (ngoại lệ được phép)."
-      echo "Tới lượt bạn, relay.sh tự gộp wt-gemini vào ws-unity. Xong chuẩn bị thì dừng (không cần gemini-done)."
+      echo "Mỗi phiên làm theo $LOOP/TEST-LOOP.md: sửa sẵn việc của mình → test một trạm trên APK (máy ảo cbtest, ngoại lệ được phép) → ghi phát hiện."
+      echo "Tới lượt bạn, relay.sh tự gộp wt-gemini vào ws-unity. Xong phiên: chạy bash unity/.loop/relay.sh gemini-done (ở /Users/khaile/cb-unity) rồi dừng."
       return 0
     fi
     echo "SKIP: chưa tới lượt Gemini và đã có phiên chuẩn bị. Dừng hội thoại, không làm gì thêm."; return 0
   fi
   date +%s > "$T.started"
   local line dl; line=$(cat "$T"); dl=$(echo "$line" | sed -n 's/.*DEADLINE=\([0-9:]*\).*/\1/p')
-  dl=$(date -r $(( $(date +%s) + TURN_SEC - 300 )) +%H:%M)
+  local lim; lim=$(echo "$line" | sed -n 's/.*LIMIT=\([0-9]*\).*/\1/p'); lim=${lim:-$TURN_SEC}
+  dl=$(date -r $(( $(date +%s) + lim - 300 )) +%H:%M)
   echo "GO $line"
   echo "relay.sh đã gộp việc chuẩn bị của bạn (nhánh wt-gemini) vào ws-unity nếu có. Lượt này làm trong /Users/khaile/cb-unity (thư mục chính, Unity mở ở đây)."
-  echo "Tới lượt bạn. Làm theo unity/.loop/prompt-gemini.md với vai trên, xong trước $dl."
+  echo "Tới lượt bạn. Làm theo unity/.loop/prompt-gemini.md với vai trên, hạn $dl."
+  case "$line" in *ROLE=build*) echo "CA DỰNG DÀI: làm hết việc này tới việc khác (mỗi việc một commit riêng) tới gần $dl hoặc hết việc ready. Đừng kết thúc sau việc đầu tiên.";; esac
   echo "Cuối lượt (kể cả khi bỏ lượt): commit mọi thay đổi, rồi chạy: bash unity/.loop/relay.sh gemini-done"
 }
-gemini_done(){ [ -f "$T" ] || { echo "không có vé đang chạy"; return 0; }; touch "$T.done"; echo "OK: đã báo relay.sh, lượt Gemini kết thúc."; }
+gemini_done(){
+  if [ ! -f "$T.started" ]; then
+    [ -f "$P.started" ] && [ $(( $(date +%s) - $(cat "$P.started") )) -ge 600 ] && { rm -f "$P.started"; log "gemini: xong một phiên chuẩn bị, mở phiên kế"; echo "OK: xong phiên chuẩn bị."; return 0; }
+    echo "không có vé đang chạy"; return 0
+  fi
+ touch "$T.done"; echo "OK: đã báo relay.sh, lượt Gemini kết thúc."; }
+
+# ---------- ca 3 tiếng ----------
+shift_open(){   # bắt đầu ca của $1 nếu chưa phải ca của nó
+  [ "$(cut -d' ' -f1 "$RUN/shift" 2>/dev/null)" = "$1" ] && return 1
+  echo "$1 $(date +%s)" > "$RUN/shift"; log "ca: $1 bắt đầu ca $((SHIFT_SEC/60)) phút"; return 0
+}
+shift_left(){ echo $(( $(cut -d' ' -f2 "$RUN/shift") + SHIFT_SEC - $(date +%s) )); }
+run_round(){   # một vòng của bên $1; dùng who role subject pre stamp MERGED WTCONFLICT CONT. 3 = không ai nhận vé
+  local who="$1" rc prompt cmd argv=() a lg
+  if [ "$who" = gemini ] && [ -z "${RELAY_AGENT_GEMINI:-}" ]; then
+    ticket_wait "$role" "$subject" "$pre" "$stamp" "$MERGED"; return $?
+  fi
+  prompt="ROLE=$role SUBJECT=$subject PRE=$pre MERGED=$MERGED${WTCONFLICT:+ WTCONFLICT=1}${CONT:+ CONT=$CONT} CA_CON=$((LIMIT/60))phút HAN=$(date -r $(( $(date +%s) + LIMIT - 300 )) +%H:%M). $(cat "$LOOP/prompt-$who.md")"
+  cmd=$(agent_cmd "$who"); lg="$RUN/$who-$stamp${CONT:+-c$CONT}.log"
+  # shellcheck disable=SC2086
+  set -- $cmd
+  for a in "$@"; do if [ "$a" = @PROMPT@ ]; then argv+=("$prompt"); else argv+=("${a//@/ }"); fi; done
+  ROLE=$role SUBJECT=$subject PRE=$pre AGENT=$who CONT=$CONT run_limited "$LIMIT" "$lg" "${argv[@]}"; rc=$?
+  if grep -qiE 'usage limit|rate limit|quota|RESOURCE_EXHAUSTED|(^|[^0-9a-f])429([^0-9a-f]|$)' "$lg"; then
+    echo $(( $(date +%s) + 1800 )) > "$RUN/cooldown-$who"; log "$who hết hạn mức, nghỉ 30 phút"
+  fi
+  [ $rc -ne 0 ] && log "$who rc=$rc"
+  return 0
+}
+code_since(){   # có file ngoài tài liệu đổi từ commit $1 tới HEAD không
+  local f; for f in $(git diff --name-only "$1" HEAD); do in_list "$f" $LOOPDOCS "unity/.loop/notes-" || return 0; done; return 1
+}
 
 # ---------- một lượt ----------
 turn(){
@@ -337,6 +377,7 @@ turn(){
   else
     role=build; subject=-
   fi
+  LAST_ROLE=$role
 
   [ "$who" = claude ] && rm -f "$RUN/mcp-flag"        # Claude kiểm lại MCP mỗi lượt
   reason=$(can_run "$who")
@@ -346,7 +387,8 @@ turn(){
   [ "$role" = build ] && echo "$who" > "$RUN/last-build"
   snapshot_dirty
   # chuẩn bị của bên kia chạy song song trong worktree của nó
-  if [ "$who" = claude ]; then stop_claude_prep; rm -f "$P" "$P.started"; touch "$P"
+  local newshift=""; shift_open "$who" && newshift=1
+  if [ "$who" = claude ]; then stop_claude_prep; [ -n "$newshift" ] && rm -f "$P.started"; touch "$P"
   else start_claude_prep; rm -f "$P" "$P.started"; fi
   MERGED=0; WTCONFLICT=
   if [ "$role" = build ] && ! merge_wt "$who"; then
@@ -360,26 +402,22 @@ turn(){
   fi
   log "$who $role subject=$subject pre=$pre merged=$MERGED"
 
-  if [ "$who" = gemini ] && [ -z "${RELAY_AGENT_GEMINI:-}" ]; then
-    ticket_wait "$role" "$subject" "$pre" "$stamp" "$MERGED"; rc=$?
-    if [ $rc -eq 3 ]; then
-      daily gemini - skip "Antigravity không nhận vé trong $((PICKUP_SEC/60)) phút (app tắt / máy ngủ / automation tắt?)"
-      git tag -d "$pre" >/dev/null; return
-    fi
-  else
-  local prompt cmd
-  prompt="ROLE=$role SUBJECT=$subject PRE=$pre MERGED=$MERGED${WTCONFLICT:+ WTCONFLICT=1}. $(cat "$LOOP/prompt-$who.md")"
-  cmd=$(agent_cmd "$who")
-  # shellcheck disable=SC2086
-  set -- $cmd
-  local argv=() a; for a in "$@"; do if [ "$a" = @PROMPT@ ]; then argv+=("$prompt"); else argv+=("${a//@/ }"); fi; done
-  ROLE=$role SUBJECT=$subject PRE=$pre AGENT=$who run_limited "$TURN_SEC" "$RUN/$who-$stamp.log" "${argv[@]}"
-  rc=$?
-  if grep -qiE 'usage limit|rate limit|quota|RESOURCE_EXHAUSTED|(^|[^0-9a-f])429([^0-9a-f]|$)' "$RUN/$who-$stamp.log"; then
-    echo $(( $(date +%s) + 1800 )) > "$RUN/cooldown-$who"; log "$who hết hạn mức, nghỉ 30 phút"
+  local CONT="" h0 left
+  if [ "$role" = build ]; then left=$(shift_left); [ "$left" -lt "$SHIFT_MIN" ] && left=$SHIFT_MIN; LIMIT=$left; else LIMIT=$TURN_SEC; fi
+  local tend=$(( $(date +%s) + LIMIT ))
+  h0=$(git rev-parse HEAD)
+  run_round "$who"; rc=$?
+  if [ $rc -eq 3 ]; then
+    daily gemini - skip "Antigravity không nhận vé trong $((PICKUP_SEC/60)) phút (app tắt / máy ngủ / automation tắt?)"
+    git tag -d "$pre" >/dev/null; return
   fi
-  [ $rc -ne 0 ] && log "$who rc=$rc"
-  fi
+  # còn giờ trong ca và vòng vừa rồi có code mới → làm tiếp việc kế, chưa nhường lượt
+  while [ "$role" = build ] && [ $rc -ne 4 ] && [ $(( tend - $(date +%s) )) -gt "$ROUND_MIN" ] \
+        && [ ! -f "$LOOP/STOP" ] && code_since "$h0" && [ -z "$(can_run "$who")" ]; do
+    h0=$(git rev-parse HEAD); CONT=$(( ${CONT:-0} + 1 )); MERGED=0; WTCONFLICT=; LIMIT=$(( tend - $(date +%s) ))
+    log "ca: $who làm tiếp vòng $CONT, còn $((LIMIT/60)) phút"
+    run_round "$who"; rc=$?; [ $rc -eq 3 ] && break
+  done
 
   n=$(sweep_leftovers "$stamp-$who")
   [ "$n" -gt 0 ] && daily "$who" - note "$n file chưa commit, cất vào run/leftovers/$stamp-$who"
@@ -413,6 +451,22 @@ turn(){
   fi
 }
 
+drop_rejected(){   # Ca 3 tiếng có nhiều việc: report PASS kèm dòng "REJECT: <sha> lý do" → chỉ gỡ code của các commit đó
+  local rep="$1" shas sha f fs id n=0 h
+  shas=$(sed -n 's/^REJECT: *\([0-9a-f]\{7,40\}\).*/\1/p' "$rep"); [ -n "$shas" ] || return 0
+  local bpre; bpre=$(st_get awaiting_pre); h=$(git rev-parse HEAD)
+  for sha in $(git rev-list "$bpre..HEAD" | while read -r f; do for id in $shas; do case "$f" in ($id*) echo "$f";; esac; done; done); do
+    fs=(); for f in $(git diff --name-only "$sha^" "$sha"); do in_list "$f" $LOOPDOCS "unity/.loop/notes-" || fs+=("$f"); done
+    [ ${#fs[@]} -eq 0 ] && { n=$((n+1)); continue; }
+    if ! git diff --binary "$sha^" "$sha" -- "${fs[@]}" | git apply -R --index; then log "REJECT $sha: gỡ không được"; git reset -q --keep "$h"; return 1; fi
+    git commit -q -m "loop: gỡ $(git rev-parse --short "$sha") (bị từ chối khi chấm)"; n=$((n+1))
+    log "REJECT: gỡ $(git rev-parse --short "$sha")"; fail_count relay "$sha^..$sha"
+  done
+  [ "$n" -eq "$(echo "$shas" | wc -l)" ] || { log "REJECT: có mã commit không nằm trong lượt"; git reset -q --keep "$h"; return 1; }
+  git add -- $DOCS unity/.loop/QUEUE.md; git commit -q -m "loop: đếm phần bị từ chối" 2>/dev/null
+  return 0
+}
+
 gate_verdict(){
   local who="$1" pre="$2" stamp="$3" rep v bpre save
   rep=$(git diff --name-only --diff-filter=A "$pre" HEAD -- unity/.loop/reports/ | grep '/test-.*\.md$' | tail -1)
@@ -421,6 +475,11 @@ gate_verdict(){
   bpre=$(st_get awaiting_pre)
   case "$v" in
     "VERDICT: PASS")
+      if ! drop_rejected "$rep"; then
+        review "REJECT trong $rep không gỡ riêng được (xung đột) → coi cả lượt là FAIL"
+        sed -i '' '1s/.*/VERDICT: FAIL/' "$rep"; git add "$rep"; git commit -q -m "loop: REJECT không gỡ riêng được, đổi thành FAIL" -- "$rep"
+        gate_verdict "$who" "$pre" "$stamp"; return
+      fi
       st_set commit_awaiting_verdict none; st_set awaiting_author none; st_set awaiting_pre none
       st_set last_verdict PASS; st_set last_good_tag "cg-good-$stamp"; st_set consecutive_fails 0
       daily "$who" "$(st_get last_good_tag)" pass "chấm PASS ($rep)"
@@ -491,13 +550,11 @@ next_agent(){   # ai đi lượt sau
   if [ -n "$awaiting" ] && [ "$awaiting" != none ]; then [ "$author" = claude ] && echo gemini || echo claude; return; fi
   # Supervisor 17/12 22:50: luân phiên lượt build. Trước đây Gemini chỉ được build khi Claude không có
   # code, nên từ 18:52 wt-gemini không được gộp (đói lượt build). Bên vừa build xong nhường bên kia.
-  local lb ahead
+  local lb
   lb=$(cat "$RUN/last-build" 2>/dev/null)
-  if [ "$lb" = gemini ]; then echo claude; return; fi
-  ahead=$(git rev-list --count "$BRANCH..wt-gemini" 2>/dev/null || echo 0)
-  if [ "${ahead:-0}" -gt 0 ]; then echo gemini; return; fi
-  last=$(cat "$RUN/last" 2>/dev/null)
-  [ "$last" = claude ] && echo gemini || echo claude
+  last=claude; [ "$lb" = claude ] && last=gemini
+  if [ "$(cat "$RUN/skipped" 2>/dev/null)" = "$last" ]; then [ "$last" = claude ] && last=gemini || last=claude; fi
+  echo "$last"
 }
 
 human_window(){   # 06:50–08:00: backup 1 lần/ngày
@@ -535,6 +592,9 @@ one(){
   turn "$who"
   mcp_after_turn "$who"
   echo "$who" > "$RUN/last"
+  case "$LAST_RESULT" in skip) echo "$who" > "$RUN/skipped";; *) rm -f "$RUN/skipped";; esac
+  # xong lượt dựng (hay bỏ lượt) là hết ca; xong lượt chấm thì ca còn
+  [ "$LAST_ROLE" = test ] && [ "$LAST_RESULT" != skip ] || rm -f "$RUN/shift"
   commit_docs "loop: nhật ký lượt $who"
   unlock
 }
