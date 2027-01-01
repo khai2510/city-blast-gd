@@ -4,11 +4,11 @@ Shader "CityBlast/TntXray"
     {
         _MainTex ("TNT Sprite (RGBA)", 2D) = "white" {}
         _Color ("Visible Tint", Color) = (1, 1, 1, 1)
-        _XrayColor ("Occluded Fill (Crimson Red, ~65% Alpha)", Color) = (0.88, 0.10, 0.09, 0.65)
-        _XrayRimColor ("Occluded Rim Outline", Color) = (1.0, 1.0, 1.0, 0.98)
-        _XrayRimPx ("Outline Width (Screen Px, ~2pt)", Range(1.0, 10.0)) = 5.5
-        _DetailMix ("Silhouette Detail Subtlety", Range(0.0, 1.0)) = 0.65
-        _PulseAmp ("Breath Pulse Amplitude", Range(0.0, 0.15)) = 0.03
+        _XrayColor ("Occluded Fill (Light Red, 40-60% Alpha)", Color) = (1.0, 0.26, 0.24, 0.48)
+        _XrayRimColor ("Occluded Rim Outline", Color) = (1.0, 1.0, 1.0, 0.92)
+        _XrayRimPx ("Outline Width (Screen Px)", Range(1.0, 8.0)) = 2.0
+        _DetailMix ("Silhouette Detail Subtlety", Range(0.0, 1.0)) = 0.55
+        _PulseAmp ("Breath Pulse Amplitude", Range(0.0, 0.15)) = 0.04
         _PulseSpeed ("Breath Pulse Speed", Range(0.0, 8.0)) = 3.0
         _XrayStrength ("X-Ray Strength (0=Off, 1=On)", Range(0.0, 1.0)) = 1.0
         _VisibleStrength ("Visible Pass Strength (0=X-Ray Only, 1=Normal)", Range(0.0, 1.0)) = 1.0
@@ -103,9 +103,9 @@ Shader "CityBlast/TntXray"
                 clip(xrayOn - 0.001h);
                 clip(tex.a - 0.04h);
 
-                // 8-tap screen-space isotropic alpha erosion (~2pt crisp white rim invariant to nPOTScale and quad aspect)
+                // 8-tap screen-space isotropic alpha erosion (invariant to nPOTScale and quad aspect)
                 float2 d = float2(length(float2(duvX.x, duvY.x)), length(float2(duvX.y, duvY.y))) * _XrayRimPx;
-                d = clamp(d, float2(0.032, 0.022), float2(0.105, 0.072));
+                d = clamp(d, float2(0.012, 0.008), float2(0.075, 0.050));
                 float2 diag = d * 0.70710678;
                 half minA = SampleAlphaBounded(i.uv + float2(d.x, 0.0), duvX, duvY);
                 minA = min(minA, SampleAlphaBounded(i.uv - float2(d.x, 0.0), duvX, duvY));
@@ -115,30 +115,26 @@ Shader "CityBlast/TntXray"
                 minA = min(minA, SampleAlphaBounded(i.uv + float2(-diag.x, diag.y), duvX, duvY));
                 minA = min(minA, SampleAlphaBounded(i.uv + float2(diag.x, -diag.y), duvX, duvY));
                 minA = min(minA, SampleAlphaBounded(i.uv + float2(-diag.x, -diag.y), duvX, duvY));
-                half edgeRim = smoothstep(0.02h, 0.42h, (half)tex.a - minA);
+                half edgeRim = smoothstep(0.05h, 0.55h, (half)tex.a - minA);
 
-                // Also highlight baked white rim on Charges/tnt.png so outline reads cleanly over red brick & stone
+                // Also highlight baked white rim (u61c_tnt.py RIM_R=0.034 UV) on Charges/tnt.png so outline reads cleanly at 393 px over brick & stone
                 half minRGB = min(tex.r, min(tex.g, tex.b));
                 half maxRGB = max(tex.r, max(tex.g, tex.b));
                 half sat = maxRGB - minRGB;
                 half bakedRim = smoothstep(0.82h, 0.95h, minRGB) * (1.0h - smoothstep(0.06h, 0.18h, sat));
-                half rim = saturate(max(edgeRim, bakedRim * 0.92h));
+                half rim = saturate(max(edgeRim, bakedRim * 0.88h));
 
-                // U-282 (UX 01/01 03:4x e): Keep dark charcoal strap/wires clearly visible over ~65% crimson-red sticks + 2pt white rim,
-                // never washing out to pale pink on red brick while staying translucent & distinct from opaque vivid front TNT.
-                half isDarkBelt = (1.0h - smoothstep(0.32h, 0.48h, maxRGB)) * (1.0h - smoothstep(0.10h, 0.24h, (half)tex.r - (half)tex.b));
-                half bodyVal = smoothstep(0.18h, 0.78h, maxRGB);
-                half shade = lerp(1.0h, 0.64h + 0.38h * bodyVal, _DetailMix);
+                // Preserve clear internal TNT bundle contrast (bright sticks vs dark belt/clock/gaps) so silhouette reads as TNT at 393 px
+                half bodyVal = smoothstep(0.18h, 0.72h, maxRGB);
+                half shade = lerp(1.0h, 0.48h + 0.60h * bodyVal, _DetailMix);
                 half pulse = 1.0h + sin(_Time.y * _PulseSpeed) * _PulseAmp;
 
-                fixed3 redRgb = saturate(_XrayColor.rgb * shade);
-                fixed3 beltRgb = fixed3(0.10, 0.11, 0.16);
-                fixed3 fillRgb = lerp(redRgb, beltRgb, isDarkBelt);
+                // U-181(2): Keep interior fill soft translucent red (~48% alpha) while thin white rim outline pops crisply over brick & windows
+                fixed3 fillRgb = saturate(_XrayColor.rgb * shade);
                 fixed3 rgb = lerp(fillRgb, _XrayRimColor.rgb, rim);
-                half maxFill = lerp(0.68h, 0.88h, _IgnoreSuppress);
-                half baseFillA = min((half)_XrayColor.a * pulse, maxFill);
-                half fillA = lerp(baseFillA, max(baseFillA, 0.78h), isDarkBelt);
-                half rimA = min((half)_XrayRimColor.a, 0.98h);
+                half maxFill = lerp(0.56h, 0.86h, _IgnoreSuppress);
+                half fillA = min((half)_XrayColor.a * pulse, maxFill);
+                half rimA = min((half)_XrayRimColor.a, 0.94h);
                 half alpha = lerp(fillA, rimA, rim) * (half)tex.a * (half)i.color.a * xrayOn;
                 alpha = saturate(alpha);
                 return fixed4(rgb, alpha);
