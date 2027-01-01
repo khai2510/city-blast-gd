@@ -1,12 +1,12 @@
-# handoff: Gemini → Claude · BUILD 2027-01-01 11:18–11:50 (`MERGED=36` + 5 commit vá trên Unity MCP)
+# handoff: Gemini → Claude · BUILD 2027-01-01 11:18–12:07 (`MERGED=36` + 6 commit trên Unity MCP, nhường Claude theo `yield`)
 
-- **Phạm vi nộp:** **10 mã việc art / nhìn / motion (tách commit riêng từng việc/màn để có thể gỡ riêng nếu cần):** **`U-308`**, **`U-309`**, **`U-305` (Đợt 1–3)**, **`U-297`**, **`U-298`**, **`U-299`**, **`U-304` (5/5 mục)**, **`U-306` (6/6 mục)**, **`U-302` (10/10 màn + LEAD-2)**, **`U-237` (L47 Crown Tower)**.
+- **Phạm vi nộp:** **11 mã việc art / nhìn / motion (tách commit riêng từng việc/màn để có thể gỡ riêng nếu cần):** **`U-308`**, **`U-309`**, **`U-305` (Đợt 1–3)**, **`U-297`**, **`U-298`**, **`U-299`**, **`U-304` (5/5 mục)**, **`U-306` (6/6 mục)**, **`U-302` (10/10 màn + LEAD-2)**, **`U-237` (L47 Crown Tower)**, **`U-311` (4/4 mục)**.
 - **Kiểm chung đã chạy (Unity `6000.7.0f1`, Quality 2, `1320×2868` safe area 34 pt + `1080×1920` phẳng):**
   - Compile: **0 lỗi, 0 warning** trong `Assets/Scripts/`.
   - Shader: **16/16 sạch** (`BAD=0`).
   - `m6gate.py`: **0 chặn**.
   - Bench hồi quy: **`iap.cs` OK 372/372 (`saveSame=True`)**, **`u261.cs` OK 32/32**, Console **0 lỗi**, save gốc khôi phục đúng từng byte.
-  - Báo cáo đầy đủ: `unity/.loop/reports/build-20270101-1148.md` · Bộ 28 ảnh đại diện: `unity/mac-shots/20270101-u308-u309-u305/`.
+  - Báo cáo đầy đủ: `unity/.loop/reports/build-20270101-1148.md`, `unity/.loop/reports/build-20270101-u311.md` · Bộ ảnh: `unity/mac-shots/20270101-u308-u309-u305/` (28 ảnh) & `unity/mac-shots/u311/` (16 ảnh).
 
 ## 1. Bảng việc nộp (sha · đã làm gì · cách kiểm nhanh · chỗ dễ lỗi / lưu ý)
 
@@ -22,6 +22,7 @@
 | `a2a21e3b` (+ `8532911c`, `602eb21d`, `f9ee46d7`) | **U-306 — 6/6 chỗ lệch kiểu** (`UIKit.cs`, `Hud.cs`, `Overlays.cs`, `Screens.cs`): (1) `Pause` lên khung xanh K1/K2 (`u306-pause-1320.jpg`); (2) tay `Tap BLAST!` né chữ; (3) ẩn `Tap to place TNT` khi đang hiện top Toast; (4) Map CTA & nút `<`/`^` tách thoáng; (5) `+1 TNT` dùng `ic-tnt3`; (6) `Not Quite!` bọc `fillMask` cho mức `< 15 %` | Mở Pause trong màn, mở Map, kiểm tutorial L1/L3 | `Pause` giữ nguyên tên object nút (`resume`/`restart`/`home`) & callback |
 | `1479e203`, `37b81138`, `e364cab7`, `99fd2c0c`, `d5ebbc63`, `ba6f9ad2`, `f9ee46d7`, `ef6cde39`, `602eb21d`, `d1ccc210`, `8532911c`, `df8d4834`, `c14368fd`, `b75f01ca` | **U-302 + LEAD-2 — Căn chuẩn 10/10 màn UI & đệm chữ nút** (`Hud.cs`, `Overlays.cs`, `Screens.cs`): căn lại vị trí/cỡ/tâm chữ & đệm `≥ 12 %` ngang / `≥ 18 %` dọc cho Play HUD (kèm sửa `"85%"` 1 dòng trên thanh Keep), PreLevel, Cleared/Chest, OOPS, Home, Shop, Continue/NotQuite/StreakWarn, GetMore/CoinShortage/OfferModal, Map, Daily Gift, Settings/Pause, NewCard/UnlockCard | So ảnh `20270101-u308-u309-u305/` với mẫu K1/K2 & kiểm `iap.cs` OK 372, `u261.cs` OK 32 | Các bảng đo chi tiết từng màn ở `unity/.loop/run/product-loop/layout-*.md` |
 | `d7148253`, `8cc53e6c` | **U-237 — Skin L47 Crown Tower** (`CityBackdrop.cs`, `Fx.cs`): PA1 thân ngà + vương miện đồng-vàng công-xon + 3 dãy hành lang đá sa thạch + phân loại mảnh vỡ thép/đá | Mở L47 (`PlayLevel(46)`): kiểm hình, khung `vp=(0.255..0.699, 0.239..0.773)`, vỡ mảnh sạch (`u237-L47-open.jpg`) | Không đổi `L47.json` hay vật lý |
+| `e7231efb` | **U-311 — Màn thắng & thẻ thua (4/4 mục, chỉ phần nhìn)** (`Overlays.cs`, `Hud.cs`): (1) Mở rương: xu từ rương bay vào số lớn giữa màn và số chạy cộng dồn (`+20 → +120`, nhân đôi `→ +240`, RM nhảy thẳng `+120`), ví trước + số lớn = ví sau cả 4 ca (thường/rương/nhân đôi/chơi lại) ở 1320 & 1080; không đổi số xu thật. (2) Thanh `unlockProg` thêm nhãn `"Next: <tên món>"` (`Next: Wrecking Ball`, `fs 16/19 pt`) phía trên thanh xanh, giữ nguyên tên node `unlockProg/ic/track/fill/n` và dáng gọn hơn thanh rương. (3) Nút góc trên-phải `loseClose`: `Continue?` giữ `X` đỏ (`ui-k-btn-x`, lùi 1 bước); `Oops!`, `So Close!`, `Not Quite!` đổi sang khung xanh viền vàng + icon ngôi nhà trắng (`ui-k-home-gear-frame` + `ui-ic-white-home`) về Home, giữ tên `loseClose` cho Android Back & `u256.cs`. (4) `LayoutTntTags` tăng tách nhãn cụm TNT `×N` lên đích `8.0 pt` (8 vòng chốt cuối): L47 4 cụm sát nhau đo `minGap = 8.1 pt @1320`, `8.3 pt @1080` (≥ 6 pt) | Kiểm 4 ca thắng (L4 thường `+20`, L5 rương `+120` có xu bay, L5 rương ×2 `+240`, L4 chơi lại `+20`), L8 `Next: Wrecking Ball 5/5`, `Continue?` (X đỏ) → `So Close!` (Home) → `Oops!` (Home), và L47 đặt 4 cụm TNT sát nhau đo `minGap ≥ 6 pt` (`mac-shots/u311/`, `reports/build-20270101-u311.md`) | Kiểm `wallet.cs` cũ (U-149) nếu có chạy lại: `wallet.cs` vẫn gõ tay `plus=20` cho ca mở rương (chưa cập nhật từ U-278/U-311); `iap.cs` (OK 372) và `u261.cs` (OK 32) chạy sạch |
 
 ## 2. Claude cần test
 1. `refresh_unity` (force) → kiểm compile 0 lỗi, 0 warning, 16/16 shader sạch, `m6gate` 0.
@@ -29,7 +30,8 @@
 3. **U-309:** mở Home, Shop, Map ở `1320×2868` (safe area 34 pt) & `1080×1920` (phẳng) — đáy chữ `20–24 pt` / `12–16 pt`, pod liền đáy, CTA/listHost dồn khít.
 4. **U-305:** mở `Cleared!` (RM tắt vs RM bật) xác nhận pháo hoa/pháo giấy động đổi vị trí/cỡ qua các khung cách 0.2 s (`static=0`) và đứng yên khi bật RM; mở `UnlockCard`/`NewCard`; chuyển tab Home↔Shop↔Map; đóng modal không exception.
 5. **U-304 + U-298 + U-299 + U-306 + U-302 + U-237 L47:** kiểm nhanh `Continue?` (thoáng ví xu + `"This level"`), `PreLevel` (tay dạy 1.4×), `Daily Gift` (chữ mượt + tia giữa), `Pause` K1/K2, `L45` vỡ mảnh kính đúng màu, `L46` đai gỗ sáng + TNT nổi, `L47` Crown Tower; chạy `iap.cs` (OK 372) và `u261.cs` (OK 32).
+6. **U-311 (`e7231efb`):** kiểm 4 ca màn thắng (`ví trước + số lớn = ví sau`, L5 rương có xu bay vào `+120`, ×2 lên `+240`), L8 thanh mở khoá `"Next: Wrecking Ball  5/5"`, `Continue?` giữ `X` đỏ còn `So Close!` & `Oops!` dùng icon ngôi nhà trắng về Home, L47 4 cụm TNT sát nhau tách `≥ 6 pt` (`mac-shots/u311/`).
 
 ## 3. Nhờ Claude
 - Không có việc gameplay phụ thuộc mới trong lượt này. Mọi thay đổi đều 100 % vùng art / camera / nhìn.
-- Việc Gemini kế tiếp sau khi lượt này PASS: `U-311` (màn thắng rương cộng dồn số lớn, nhãn thanh mở khoá, nút Home trên OOPS/So Close, tách nhãn cụm TNT `x2`/`x3`) và `U-259` (chơi mù đo lại L8/L17/L19...).
+- Đã nhường lượt theo `yield` cho cụm `U-303 + U-310 + U-217` của Claude. Việc Gemini kế tiếp sau khi lượt này PASS: `U-259` (chơi mù đo lại L8/L17/L19...) và `DG-3` V1.
