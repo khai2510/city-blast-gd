@@ -47,6 +47,16 @@ namespace CityBlast
             if (Counts(level, isNew) && s.tried == level) Break(ref s, level);
         }
 
+        // U-300(3): the app starts (no level is open, and a level never resumes): an attempt of the next new level that was spent
+        // and not won breaks now rather than at that level's next start (Begin), so Home shows the streak there really is.
+        // next = Save.D.level + 1. True = save now.
+        public static bool Leave(ref StreakState s, int next)
+        {
+            if (!Counts(next, true) || s.tried != next) return false;
+            Break(ref s, next);
+            return true;
+        }
+
         // returns the chest this win opens, or nothing. A second call for the same win pays nothing.
         public static Gift Win(ref StreakState s, int level, bool isNew, int day)
         {

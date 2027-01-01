@@ -43,6 +43,13 @@ namespace CityBlast
             I = this;
             Application.targetFrameRate = 60; QualitySettings.vSyncCount = 0; Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Save.Load();
+            // U-300(3): a try of the next new level spent before the app closed can't go on: Home shows the streak as it is
+            int streakWas = Streak.Shown(Save.D.shop.streak);
+            if (Streak.Leave(ref Save.D.shop.streak, Save.D.level + 1))
+            {
+                Save.Write();
+                if (streakWas > 0 && Services.Analytics != null) Services.Analytics.Event("streak_end", new Dictionary<string, object> { { "n", streakWas } });
+            }
             gameObject.AddComponent<AudioMan>();
             UI.Init(this);
             gameObject.AddComponent<Screens>();

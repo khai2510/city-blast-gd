@@ -1513,7 +1513,19 @@ namespace CityBlast
             paused = true; Time.timeScale = 0f;
             if (retShown) { Hud.I.Reticle(false, Vector2.zero, false, 0); retShown = false; }   // U-61b: web body.paused #bRet
             int idx = levelIdx;
-            pauseR = Overlays.Pause(Resume, () => { Resume(); App.I.PlayLevel(idx, true, true); }, () => { Resume(); App.I.GoHome(0, true); });
+            pauseR = Overlays.Pause(Resume, () => { Resume(); App.I.PlayLevel(idx, true, true); }, () => { Resume(); LeaveStreak(); App.I.GoHome(0, true); });
+        }
+
+        // U-300(3): Pause > Home after the try was spent (a BLAST or a booster) and not won: the next start of this level breaks
+        // the streak anyway (Streak.Begin), so it goes now and Home shows the streak there really is. Rules unchanged.
+        void LeaveStreak()
+        {
+            var was = Save.D.shop.streak; int prev = Streak.Shown(was);
+            Streak.GiveUp(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level);
+            var now = Save.D.shop.streak;
+            if (was.count == now.count && was.step == now.step && was.failed == now.failed) return;
+            Save.Write();
+            if (prev > 0 && Services.Analytics != null) Services.Analytics.Event("streak_end", new Dictionary<string, object> { { "n", prev } });
         }
         void Resume() { paused = false; if (pauseR != null) Destroy(pauseR.gameObject); pauseR = null; }
 
