@@ -2078,18 +2078,18 @@ namespace CityBlast
             headerBand.type = UnityEngine.UI.Image.Type.Simple;
             headerBand.raycastTarget = false;
             headerBand.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(headerBand.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 45f * k), new Vector2(424f * k, 118f * k), new Vector2(0.5f, 1f));
+            UI.Place(headerBand.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 45f * k), new Vector2(412f * k, 118f * k), new Vector2(0.5f, 1f));
 
             int hdrFs = Mathf.Max(26, Mathf.RoundToInt(46f * k));
             var ribTxt = UI.CardTxt("t", headerBand.transform, step2Title, hdrFs, Color.white, TextAnchor.MiddleCenter, isOops ? C.Hex("#6B0C0C") : C.Hex("#0A2358"), 4.2f * k, 2.2f * k);
             ribTxt.resizeTextForBestFit = true; ribTxt.resizeTextMinSize = 24; ribTxt.resizeTextMaxSize = hdrFs;
             UI.Stretch(ribTxt.rectTransform, 32f * k, 24f * k, 32f * k, 14f * k);
 
-            // Top-right circular red/gold X button (visible 64x64*k, matching K1/cont.png)
+            // Top-right circular red/gold X button (U-302: 88*k @ (14*k, 55*k) compensates sprite transparent shadow so visible X matches K1 64x64)
             var closeXBg = UI.Img("loseClose", card.transform, "ui-k-btn-x");
             closeXBg.type = UnityEngine.UI.Image.Type.Simple; closeXBg.preserveAspect = true;
             closeXBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeXBg.rectTransform, new Vector2(1f, 1f), new Vector2(22f * k, 52f * k), new Vector2(78f * k, 78f * k), new Vector2(1f, 1f));
+            UI.Place(closeXBg.rectTransform, new Vector2(1f, 1f), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1f, 1f));
             var closeXBtn = closeXBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeXBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeXBtn.gameObject.AddComponent<UIPressSpring>();
@@ -2803,13 +2803,14 @@ namespace CityBlast
             if (retry.targetGraphic is UnityEngine.UI.Image retIm) ApplyK1Slice(retIm, k);
             UI.Stretch((RectTransform)retry.transform);
             UISheenSweep.Attach(retry.transform, 10f * k, 44f * k, 180f * k);
-            var retryT = UI.CardTxt("t", retry.transform, "Try Again", Mathf.Max(26, Mathf.RoundToInt(43f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.0f * k);
-            UI.Stretch(retryT.rectTransform, 18f * k, 16f * k, 18f * k, 8f * k);
+            var retryT = UI.CardTxt("t", retry.transform, "Try Again", Mathf.Max(26, Mathf.RoundToInt(40f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.0f * k, 2.0f * k);
+            // U-302 / LEAD-2 (F023): >= 12% L/R & >= 18% T/B margins + optical vertical centering above bottom shadow
+            UI.Stretch(retryT.rectTransform, 42f * k, 22f * k, 42f * k, 14f * k);
 
-            // Secondary Blue "Use/Get Safety Net" button BELOW Try Again (OOPS L19+ only, U-271 + U-274 UX (2) corner badge "×N" or "+")
+            // Secondary Blue "Use/Get Safety Net" button BELOW Try Again (OOPS L19+ only, U-271 + U-274 UX (2) + U-302/LEAD-2 F023)
             if (showOopsNetSlot)
             {
-                float netW = 314f * k, netH = 74f * k;
+                float netW = 318f * k, netH = 80f * k;
                 var netWrap = UI.Node("oopsNetWrap", step2Group);
                 netWrap.sizeDelta = new Vector2(netW, netH);
                 var netLe = netWrap.gameObject.AddComponent<LayoutElement>();
@@ -2843,32 +2844,32 @@ namespace CityBlast
                     if (netBtn.targetGraphic is UnityEngine.UI.Image nIm) ApplyK1Slice(nIm, k, 1.38f);
                     UI.Stretch((RectTransform)netBtn.transform);
 
-                    var nRow = UI.Node("row", netBtn.transform); UI.Stretch(nRow, 14f * k, 14f * k, 14f * k, 6f * k);
+                    var nRow = UI.Node("row", netBtn.transform); UI.Stretch(nRow, 38f * k, 16f * k, 38f * k, 10f * k);
                     var nHlg = nRow.gameObject.AddComponent<HorizontalLayoutGroup>();
                     nHlg.spacing = 10f * k; nHlg.childAlignment = TextAnchor.MiddleCenter;
                     nHlg.childControlWidth = true; nHlg.childControlHeight = false;
                     nHlg.childForceExpandWidth = false; nHlg.childForceExpandHeight = false;
 
                     var icSlot = UI.Node("icSlot", nRow);
-                    icSlot.sizeDelta = new Vector2(52f * k, 48f * k);
+                    icSlot.sizeDelta = new Vector2(50f * k, 44f * k);
                     var icSlotLe = icSlot.gameObject.AddComponent<LayoutElement>();
-                    icSlotLe.preferredWidth = 52f * k; icSlotLe.preferredHeight = 48f * k;
+                    icSlotLe.preferredWidth = 50f * k; icSlotLe.preferredHeight = 44f * k;
                     var netIc = UI.Img("ic", icSlot, "ic-net");
                     netIc.type = UnityEngine.UI.Image.Type.Simple; netIc.preserveAspect = true; netIc.raycastTarget = false;
-                    UI.Place(netIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-4f * k, 1f * k), new Vector2(42f * k, 42f * k));
+                    UI.Place(netIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-4f * k, 2f * k), new Vector2(40f * k, 40f * k));
 
-                    // U-274 UX (2): corner badge ("×1" when owned, "+" when empty; >= 16 pt, anchored inside icSlot corner)
+                    // U-274 UX (2) + F023: corner badge ("×1" when owned, "+" when empty; lifted +3*k clear of bottom rim)
                     var badge = UI.Img("badge", icSlot, have ? "ui-k-badge-navy" : "ui-k-badge-green");
                     badge.raycastTarget = false;
-                    UI.Place(badge.rectTransform, new Vector2(1f, 0f), new Vector2(4f * k, 0f), have ? new Vector2(36f * k, 22f * k) : new Vector2(24f * k, 24f * k), new Vector2(1f, 0f));
+                    UI.Place(badge.rectTransform, new Vector2(1f, 0f), new Vector2(4f * k, 3f * k), have ? new Vector2(36f * k, 22f * k) : new Vector2(24f * k, 24f * k), new Vector2(1f, 0f));
                     var bTxt = UI.CardTxt("bt", badge.transform, have ? ("×" + stock) : "+", Mathf.Max(16, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, have ? C.Hex("#081B4A") : C.Hex("#135E24"), 1.6f * k, 0.6f * k);
                     UI.Stretch(bTxt.rectTransform, 1f, 0f, 1f, 0f);
 
-                    int ntFs = Mathf.Max(18, Mathf.RoundToInt(25f * k));
+                    int ntFs = Mathf.Max(18, Mathf.RoundToInt(24f * k));
                     var nTitle = UI.CardTxt("t", nRow, have ? "Use Safety Net" : "Get Safety Net", ntFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 2.8f * k, 1.4f * k);
                     nTitle.resizeTextForBestFit = true; nTitle.resizeTextMinSize = 16; nTitle.resizeTextMaxSize = ntFs;
                     nTitle.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                    nTitle.rectTransform.sizeDelta = new Vector2(186f * k, 34f * k);
+                    nTitle.rectTransform.sizeDelta = new Vector2(176f * k, 32f * k);
                 };
                 buildNet();
             }
