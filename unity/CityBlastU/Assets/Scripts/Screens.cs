@@ -1848,7 +1848,8 @@ namespace CityBlast
                 offerChipRt.anchoredPosition = new Vector2(10f * ks, -curBotHex);
 
                 bool showNoAdsNow = noAdsGo != null && noAdsGo.activeSelf;
-                if (showNoAdsNow)
+                bool showBoostsNow = boostsGo != null && boostsGo.activeSelf;
+                if (showNoAdsNow && showBoostsNow)
                 {
                     float rMaxBot = ctaTopFromColTop - 118f * ks - 14f * ks;
                     float span = Mathf.Max(180f * ks, rMaxBot - railMinTop);
@@ -1859,6 +1860,13 @@ namespace CityBlast
                     dailyRt.anchoredPosition = new Vector2(-10f * ks, -r0);
                     boostsRt.anchoredPosition = new Vector2(-10f * ks, -r1);
                     noAdsRt.anchoredPosition = new Vector2(-10f * ks, -r2);
+                }
+                else if (showNoAdsNow)
+                {
+                    // F097: when No Ads is visible (L7+) while Boosters is hidden (L7-L8 or un-unlocked),
+                    // stack Daily & No Ads cleanly in the 2-tier slots aligned with the left rail (no ~230 px mid-rail gap)
+                    dailyRt.anchoredPosition = new Vector2(-10f * ks, -curTopHex);
+                    noAdsRt.anchoredPosition = new Vector2(-10f * ks, -curBotHex);
                 }
                 else
                 {

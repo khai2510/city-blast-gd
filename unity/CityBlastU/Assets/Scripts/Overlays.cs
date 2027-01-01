@@ -3057,7 +3057,7 @@ namespace CityBlast
                     float curCoinTopY = shortScr ? 10f * k : (topSafeNow > 20f ? 10f * k : Mathf.Max(12f * k, 54f * k - topSafeNow));
                     if (top != null) top.anchoredPosition = new Vector2(0f, -curCoinTopY);
 
-                    stageVlg.spacing = (shortScr ? 8f : (offerPager != null && offerPager.gameObject.activeSelf ? 12f : 16f)) * k;
+                    stageVlg.spacing = (shortScr ? 6f : (offerPager != null && offerPager.gameObject.activeSelf ? 8f : 16f)) * k;
                     LayoutRebuilder.ForceRebuildLayoutImmediate(card.rectTransform);
                     LayoutRebuilder.ForceRebuildLayoutImmediate(loseStage);
                     float safeH = col.rect.height > 100f ? col.rect.height : (UI.Size.y - topSafeNow - UI.BotSafeCss);
@@ -3070,7 +3070,8 @@ namespace CityBlast
                     float availVisualH = Mathf.Max(200f, maxTopY - minBotY);
                     float overhangTop = 58f * k;   // covers both headerBand (45*k) and closeX (55*k) + arched rim above card top
                     float visualH = loseStage.rect.height + overhangTop;
-                    stageTargetScale = visualH > availVisualH ? Mathf.Clamp(availVisualH / visualH, 0.88f, 1f) : 1f;
+                    // F094: allow scaling down to 0.80f when Continue? + multiOffer pager is tall so offerPager NEVER overlaps Hold to See eyePill
+                    stageTargetScale = visualH > availVisualH ? Mathf.Clamp(availVisualH / visualH, 0.80f, 1f) : 1f;
                     loseStage.localScale = Vector3.one * stageTargetScale;
                     float targetMidY = (maxTopY + minBotY) * 0.5f;
                     float targetY = targetMidY - overhangTop * 0.5f * stageTargetScale;
