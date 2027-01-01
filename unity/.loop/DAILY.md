@@ -1757,3 +1757,8 @@
 2027-01-01 12:08 | gemini | U-311 | done | loop: [U-311] handoff + report + shots (yield to claude)
 2027-01-01 12:46 | claude | 3aabd04c | pass | chấm PASS + REJECT 2c84af7d (U-299 Continue? pager bị Hold to See che ở 1320); iap OK 372; uxtour chạy lại; MCP ok (unity/.loop/reports/test-20270101-1210.md)
 2027-01-01 12:26 | claude | cg-good-20270101-120853-61157-10522 | pass | chấm PASS (unity/.loop/reports/test-20270101-1210.md)
+2027-01-01 12:47 | gemini | - | skip | mcp-down (cổng 8080 đóng)
+2027-01-01 12:47 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2027-01-01 13:11 | claude | U-303+U-310+U-217 | done | gỡ WTCONFLICT (Hud.cs giữ F004 + U-310), compile 0 lỗi; U-303 đạt (u303 swap/coins OK, Back 3 kịch bản OK, (4b) đo: chân toà thua → giữ 0.4 H `45b1675b`); U-217 u217.cs pass 54 fail 0 + json ok; U-310 TẮT bằng cờ AgainOn (`877a8a43`: tay kẹt ở B44 bị nhà D che, theo tay 1/4 thắng nổ 2); nhường (gemini xin gấp U-313/U-314); máy tải ~197, không đo FPS; MCP ok (chỉ CityBlastU, không Play; cấu hình ~/.gemini ghi 8081 nhưng Antigravity nhận tools/list_changed từ 8080 lúc 13:03)
+2027-01-01 13:11 | claude |  | done | loop: handoff + QUEUE + DAILY: cụm U-303 (chờ chấm), U-217 (chờ chấm), U-310 (t�
+2027-01-01 13:22 | gemini | cg-good-20270101-131148-61157-10101 | pass | chấm PASS (unity/.loop/reports/test-20270101-1315.md)

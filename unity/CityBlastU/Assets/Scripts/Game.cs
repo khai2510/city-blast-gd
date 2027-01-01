@@ -73,6 +73,13 @@ namespace CityBlast
         // bench: at most AgainMax spots, never so many that fewer than AgainKeep TNT are left after them; a building counts as
         // standing with >= AgainStandK of its mass up; the dock line stays AgainPillT s; a TNT within AgainNear m covers a spot
         public static int AgainMax = 4, AgainKeep = 3;
+        // U-310 OFF (build 01/01 13:1x, bench u310.cs): the hand stuck on a spot a tap cannot reach. After L2's first BLAST the
+        // rubble of the right house D lies in front of B44 (a tap at its screen point lands on D105, 7.9 m away), so that spot
+        // never counts as covered and the hand keeps pointing at it: 3 of 4 runs stacked 4 TNT there, C69 / C71 never came and
+        // blast 2 made 68-71 %; the 4th run (B44 down at blast 1: spots B41, C69, C71) won at blast 2 with 5 TNT left. Off until
+        // the spots are fixed (reachable spot or another post of the house, and a tap on the hand's spot always moves it on);
+        // the bench sets it on. Off = L2 plays as before U-310 ("Hit what still stands.").
+        public static bool AgainOn = false;
         public static float AgainStandK = 0.35f, AgainPillT = 1.2f, AgainNear = 1.6f;
         public int lastAgainSpots = -1;   // bench: spots the hand showed this try (-1 = not shown)
         public int AgainStep { get { return againStep; } }   // bench
@@ -157,7 +164,7 @@ namespace CityBlast
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
             lessonDbl = idx == 2 && Save.D.Intro("t2dbl").f == 0;   // U-286
-            lessonAgain = idx == 1 && Save.D.Intro("t2again").f == 0;   // U-310: until the second BLAST of a try on L2
+            lessonAgain = AgainOn && idx == 1 && Save.D.Intro("t2again").f == 0;   // U-310: until the second BLAST of a try on L2 (off: AgainOn)
             againStep = 0; againT = 0f; againTap = false; againResume = false; againPill = null; lastAgainSpots = -1;
             againHost.Clear(); againLocal.Clear();
             tutSent.Clear();
@@ -404,12 +411,16 @@ namespace CityBlast
         // Ball can break), at 0.4 of its height on the face toward the camera, on a part the Ball breaks (not steel) that the
         // camera actually sees there. Before, it took the front of the whole level's box at 0.3 H, which on L14 is the steel
         // deck of a low wing (4.7 % for two swings against 56 % on the dome).
-        // U-303(4) (vòng tester bản 107): the aim now goes to the FOOT of the main building first (RetAimH of its height above its
-        // lowest part), RetAimSide toward a front corner (-1 left .. 1 right across the view, 0 = the middle of the face). At 0.4 H a
-        // new player who swung at once got 1 % on L9 (the tower stands on its ground-floor columns) and 0 % on L26 / L45 (concrete
-        // cores of 1040 hp against the Ball's 650). No foot part in sight (a low wing in front): the U-161 aim at 0.4 H, as before.
-        // Statics so tools/bench/u303.cs can sweep them without a compile.
-        public static float RetAimH = 0.1f, RetAimSide = 0f;
+        // U-303(4) (vòng tester bản 107): RetAimH = the aim's height above the main building's lowest part (share of its height),
+        // RetAimSide = toward a front corner (-1 left .. 1 right across the view, 0 = the middle of the face); when no part the
+        // Ball breaks is in sight there, the U-161 aim at 0.4 H. Statics so tools/bench/u303.cs can sweep them without a compile.
+        // Measured in Unity (build 01/01, 1080x1920, 2 swings at the default reticle, score 6 s after each): 0.4 H in the middle:
+        // L9 64.4 / 62.5 / 58.7 % at swing 1 (94.1 / 99.1 % = won at swing 2), L20 69.6 / 33.3 / 37.1 % at swing 1 (two won by the
+        // late fall), L26 0 -> 77.9 / 70.3, L45 0 -> 79.1 (swing 1 dents the 1040 hp core, swing 2 breaks it); the foot (0.1 H):
+        // L9 1.2 % once and 63.3 % once at swing 1, L20 0 -> 46.0, L26 3.3 -> 5.2, L45 0.2 -> 2.3; corners split (L9 right 67.1,
+        // left 4.1). So the default stays 0.4 H in the middle. The tester's 1 % on L9 (107-r1/m51.jpg) was a swing at the ground
+        // floor (its glass broke, the face under the reticle did not): the Ball goes where the finger taps.
+        public static float RetAimH = 0.4f, RetAimSide = 0f;
         Vector3 RetDefault()
         {
             var f = cam.transform.forward; f.y = 0f;
