@@ -2380,27 +2380,23 @@ namespace CityBlast
                 mainHeadRef = mainHead;
             }
 
-            // Step 2 tipBox inside the cream well (kept exact name "tipBox" for u256.cs!)
+            // U-333: Step 2 ("Not Quite!") drops "N buildings still up!" — the progress bar & eye Hold-to-See button speak for themselves
             GameObject step2TipGo = null;
-            if (!isOops && (!string.IsNullOrEmpty(shortStand) || isNearRemnant || !string.IsNullOrEmpty(ftip)))
+            if (!isOops && string.IsNullOrEmpty(shortStand) && !isNearRemnant && !string.IsNullOrEmpty(ftip))
             {
-                bool isStandMsg = !string.IsNullOrEmpty(shortStand) || isNearRemnant;
-                string plainTip = !string.IsNullOrEmpty(shortStand) ? shortStand
-                    : isNearRemnant ? "A few pieces left."
-                    : PlainLoseTip(ftip);
+                string plainTip = PlainLoseTip(ftip);
                 var tipWrap = UI.Node("tipBox", wellContent);
                 var tipHlg = tipWrap.gameObject.AddComponent<HorizontalLayoutGroup>();
                 tipHlg.padding = new RectOffset(Mathf.RoundToInt(8f * k), Mathf.RoundToInt(8f * k), 2, 2);
                 tipHlg.childAlignment = TextAnchor.MiddleCenter;
                 tipHlg.childControlWidth = true; tipHlg.childControlHeight = true;
                 tipHlg.childForceExpandWidth = true; tipHlg.childForceExpandHeight = false;
-                int tipFs = Mathf.Max(16, Mathf.RoundToInt((isStandMsg ? 24f : 20f) * k));
-                var tip = UI.CardTxt("tip", tipWrap, plainTip, tipFs, isStandMsg ? C.Hex("#17357D") : C.Hex("#36528A"), TextAnchor.MiddleCenter);
-                if (isStandMsg) { tip.resizeTextForBestFit = true; tip.resizeTextMinSize = 16; tip.resizeTextMaxSize = tipFs; }
+                int tipFs = Mathf.Max(16, Mathf.RoundToInt(20f * k));
+                var tip = UI.CardTxt("tip", tipWrap, plainTip, tipFs, C.Hex("#36528A"), TextAnchor.MiddleCenter);
                 tip.horizontalOverflow = HorizontalWrapMode.Wrap;
                 tip.verticalOverflow = VerticalWrapMode.Overflow;
                 tip.lineSpacing = 1.08f;
-                tip.gameObject.AddComponent<LayoutElement>().minHeight = (isStandMsg ? 32f : 28f) * k;
+                tip.gameObject.AddComponent<LayoutElement>().minHeight = 28f * k;
                 step2TipGo = tipWrap.gameObject;
             }
 
@@ -2637,7 +2633,8 @@ namespace CityBlast
                     var rvSp = UI.Node("sp", rvRow);
                     var rvSpLe = rvSp.gameObject.AddComponent<LayoutElement>(); rvSpLe.preferredWidth = 4f * k; rvSpLe.preferredHeight = 4f * k;
                     int rvFs = Mathf.Max(18, Mathf.RoundToInt((height < 90f * k ? 25f : 34f) * k));
-                    var rTxt = UI.CardTxt("t", rvRow, "Free +" + addTnt + " TNT", rvFs, Color.white, TextAnchor.MiddleCenter, olCol, 2.8f * k, 1.4f * k);
+                    // U-333: TNT icon sits beside text so drop redundant "TNT" word -> "Free +3"
+                    var rTxt = UI.CardTxt("t", rvRow, "Free +" + addTnt, rvFs, Color.white, TextAnchor.MiddleCenter, olCol, 2.8f * k, 1.4f * k);
                     rTxt.resizeTextForBestFit = true; rTxt.resizeTextMinSize = 18; rTxt.resizeTextMaxSize = rvFs;
                     rTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
                     rTxt.rectTransform.sizeDelta = new Vector2(180f * k, 36f * k);
@@ -2670,40 +2667,32 @@ namespace CityBlast
                 bool rvFirst = playOnOk && !afford && showFreeRv && !inStep2;
                 if (rvFirst)
                 {
-                    int shortfallR = Mathf.Max(0, Economy.RescueCost - Save.D.coins);
-                    // U-322(k) (F054): taller secondary Play On + concise "Need N" lifted >= 6 pt clear of bottom gold rim
-                    float smallW = 316f * k, smallH = (shortScr && showOfferNow ? 78f : 86f) * k, gapR = 4f * k;
+                    // U-333: drop redundant "Need N" line (red 900 already communicates shortfall); keep secondary Play On vertically centered
+                    float smallW = 316f * k, smallH = (shortScr && showOfferNow ? 74f : 80f) * k, gapR = 4f * k;
                     rbWrapLe.preferredHeight = btnHNow + gapR + smallH;
                     buildFreeRvBtn(0f, priBtnW, btnHNow, "ui-k-btn-green", C.Hex("#0F5A06"));
                     var rbS = UI.Btn("rescue", rbWrap, "ui-k-btn-blue", null, 0, () => playOnTap());
                     if (rbS.targetGraphic is UnityEngine.UI.Image rbSIm) ApplyK1Slice(rbSIm, k, 1.38f);
                     UI.Place((RectTransform)rbS.transform, new Vector2(0.5f, 1f), new Vector2(0f, -(btnHNow + gapR)), new Vector2(smallW, smallH), new Vector2(0.5f, 1f));
                     var rowS = UI.Node("row", rbS.transform);
-                    UI.Stretch(rowS, 34f * k, (shortfallR > 0 ? 35f : 17f) * k, 34f * k, (shortfallR > 0 ? 8f : 11f) * k);
+                    UI.Stretch(rowS, 34f * k, 18f * k, 34f * k, 11f * k);
                     var hlgS = rowS.gameObject.AddComponent<HorizontalLayoutGroup>();
                     hlgS.spacing = 6f * k; hlgS.childAlignment = TextAnchor.MiddleCenter;
                     hlgS.childControlWidth = true; hlgS.childControlHeight = false;
                     hlgS.childForceExpandWidth = false; hlgS.childForceExpandHeight = false;
-                    int sFs = Mathf.Max(18, Mathf.RoundToInt((shortfallR > 0 ? 23f : 27f) * k));
+                    int sFs = Mathf.Max(18, Mathf.RoundToInt(27f * k));
                     var s1 = UI.CardTxt("t1", rowS, "Play On", sFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 2.6f * k, 1.2f * k);
                     s1.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                    s1.rectTransform.sizeDelta = new Vector2(92f * k, 30f * k);
-                    float sCoin = (shortfallR > 0 ? 26f : 32f) * k;
+                    s1.rectTransform.sizeDelta = new Vector2(92f * k, 32f * k);
+                    float sCoin = 32f * k;
                     var sc = UI.Img("c", rowS, "ic-coin-gold"); sc.type = UnityEngine.UI.Image.Type.Simple; sc.preserveAspect = true; sc.raycastTarget = false;
                     var scLe = sc.gameObject.AddComponent<LayoutElement>(); scLe.preferredWidth = sCoin; scLe.preferredHeight = sCoin;
                     var s2 = UI.CardTxt("t2", rowS, Economy.RescueCost.ToString("N0"), sFs, C.Hex("#FF4A4A"), TextAnchor.MiddleCenter, C.Hex("#640808"), 2.6f * k, 1.2f * k);
                     s2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                    s2.rectTransform.sizeDelta = new Vector2(52f * k, 30f * k);
-                    if (shortfallR > 0)
-                    {
-                        int ndFsR = Mathf.Max(14, Mathf.RoundToInt(15.5f * k));
-                        var needR = UI.CardTxt("needMore", rbS.transform, "Need " + shortfallR.ToString("N0"), ndFsR, C.Hex("#FFE2DE"), TextAnchor.MiddleCenter, C.Hex("#640808"), 2.0f * k, 0.9f * k);
-                        needR.raycastTarget = false;
-                        UI.Place(needR.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 19f * k), new Vector2(smallW - 56f * k, 20f * k), new Vector2(0.5f, 0f));
-                    }
+                    s2.rectTransform.sizeDelta = new Vector2(52f * k, 32f * k);
                     lc.rescue = null;
                 }
-                // U-279 + U-278(2) + U-299(3) + U-302/LEAD-2: Primary green "Play On [coin] 900" with >= 12% side padding & clean bottom rim clearance
+                // U-279 + U-278(2) + U-333: Primary green "Play On [coin] 900" (red 900 signals shortfall; no redundant "Need N" line)
                 else if (playOnOk)
                 {
                     int shortfall = Mathf.Max(0, Economy.RescueCost - Save.D.coins);
@@ -2716,32 +2705,23 @@ namespace CityBlast
                     UI.Place((RectTransform)rb.transform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(priBtnW, btnHNow), new Vector2(0.5f, 1f));
                     UISheenSweep.Attach(rb.transform, 10f * k, 44f * k, 180f * k);
 
-                    // U-284(1) + U-299(3) + LEAD-2: >= 12% horizontal margin & centered baseline; lift "Need N more" clear of bottom gold rim
                     var row = UI.Node("row", rb.transform);
-                    UI.Stretch(row, 38f * k, (shortCoins ? 36f : 22f) * k, 38f * k, (shortCoins ? 10f : 14f) * k);
+                    UI.Stretch(row, 38f * k, 22f * k, 38f * k, 14f * k);
                     var hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
                     hlg.spacing = 8f * k; hlg.childAlignment = TextAnchor.MiddleCenter;
                     hlg.childControlWidth = true; hlg.childControlHeight = false;
                     hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
-                    int btnFs = Mathf.Max(22, Mathf.RoundToInt((shortCoins ? (shortScr ? 30f : 33f) : (shortScr ? 34f : 38f)) * k));
+                    int btnFs = Mathf.Max(22, Mathf.RoundToInt((shortScr ? 34f : 38f) * k));
                     var t1 = UI.CardTxt("t1", row, "Play On", btnFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.6f * k, 1.6f * k);
                     t1.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
                     t1.rectTransform.sizeDelta = new Vector2(120f * k, 44f * k);
-                    float coinSz = (shortCoins ? (shortScr ? 34f : 38f) : (shortScr ? 42f : 46f)) * k;
+                    float coinSz = (shortScr ? 42f : 46f) * k;
                     var ci = UI.Img("c", row, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
                     var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = coinSz; ciLe.preferredHeight = coinSz;
                     var t2 = UI.CardTxt("t2", row, Economy.RescueCost.ToString("N0"), btnFs, shortCoins ? C.Hex("#FF4A4A") : Color.white, TextAnchor.MiddleCenter, shortCoins ? C.Hex("#640808") : C.Hex("#0F5A06"), 3.6f * k, 1.6f * k);
                     t2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
                     t2.rectTransform.sizeDelta = new Vector2(64f * k, 44f * k);
                     lc.rescue = afford ? rb : null;
-
-                    if (shortCoins)
-                    {
-                        int ndFs = Mathf.Max(15, Mathf.RoundToInt(16.5f * k));
-                        var needTxt = UI.CardTxt("needMore", rb.transform, "Need " + shortfall.ToString("N0"), ndFs, C.Hex("#FFE2DE"), TextAnchor.MiddleCenter, C.Hex("#640808"), 2.2f * k, 1.0f * k);
-                        needTxt.raycastTarget = false;
-                        UI.Place(needTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 21f * k), new Vector2(priBtnW - 64f * k, 21f * k), new Vector2(0.5f, 0f));
-                    }
 
                     if (showFreeRv && !inStep2)
                         buildFreeRvBtn(-(btnHNow + 4f * k), 308f * k, rvBtnH, "ui-k-btn-blue", C.Hex("#0A3A80"));
@@ -2863,7 +2843,8 @@ namespace CityBlast
                         {
                             if (!Boosters.Unlocked(b.key)) continue;
                             int n = fo.boosterEach + (b.key == "wreck" ? fo.ball : 0);
-                            if (n > 0) { packIcons.Add(b.icon); packVals.Add("×" + n); packSubs.Add(b.shortName); }
+                            // U-333(g): drop booster names under pack item tiles; icon + ×N speaks for itself
+                            if (n > 0) { packIcons.Add(b.icon); packVals.Add("×" + n); packSubs.Add(null); }
                         }
                         int packCount = packIcons.Count;
 
@@ -3189,17 +3170,23 @@ namespace CityBlast
 
             refreshRescueSlot();
 
-            // Clean floating "Hold to See" at bottom (matching K1/cont.png: 27px, >= 44 pt hit target)
+            // U-333: Replace "Hold to See" text with a compact eye icon pill (>= 44 pt hit target; keeps exact "hold" name for u312.cs)
             var hold = UI.Rect("hold", col, new Color(0f, 0f, 0f, 0f));
             holdGo = hold.gameObject;
-            UI.Place(hold.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, holdBotY), new Vector2(340f * k, holdH), new Vector2(0.5f, 0f));
-            var ht = UI.CardTxt("t", hold.transform, "Hold to See", Mathf.Max(20, Mathf.RoundToInt(27f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A1A44"), 3.0f * k, 1.4f * k);
-            UI.Stretch(ht.rectTransform);
+            float holdPillW = Mathf.Max(72f, 76f * k);
+            float holdPillH = Mathf.Max(46f, holdH);
+            UI.Place(hold.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, holdBotY), new Vector2(holdPillW, holdPillH), new Vector2(0.5f, 0f));
+            var eyePill = UI.Img("eyePill", hold.transform, "ui-pill-dark-trans");
+            eyePill.raycastTarget = false;
+            UI.Place(eyePill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(68f * k, 42f * k));
+            var eyeIc = UI.Img("eye", eyePill.transform, "ui-ic-white-eye");
+            eyeIc.type = UnityEngine.UI.Image.Type.Simple; eyeIc.preserveAspect = true; eyeIc.raycastTarget = false;
+            UI.Place(eyeIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f * k, 34f * k));
             var hs = hold.gameObject.AddComponent<HoldToSee>();
             hs.card = loseStage.gameObject;
             hs.dim = dim;
             hs.dimExtra = dimBotGo;
-            hs.label = ht;
+            hs.label = null;
             if (!isOops)
             {
                 if (onSeeDown != null)
@@ -3642,11 +3629,7 @@ namespace CityBlast
             vlg.childControlWidth = false; vlg.childControlHeight = true;
             vlg.childForceExpandWidth = false; vlg.childForceExpandHeight = false;
 
-            string nmLower = (name ?? "").ToLowerInvariant();
-            string catLine = nmLower.Contains("blue") || nmLower.Contains("building") ? "Building!"
-                : nmLower.Contains("barrel") ? "Element!" : "Material!";
-
-            // U-294(2): Rays & halo live at child index 0 (ignoreLayout) so they render strictly BEHIND "New Material!" title while staying centered 0 pt on artwork
+            // U-294(2): Rays & halo live at child index 0 (ignoreLayout) so they render strictly BEHIND title while staying centered 0 pt on artwork
             var raysBack = UI.Node("raysBack", card);
             raysBack.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             UI.Place(raysBack, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
@@ -3662,44 +3645,33 @@ namespace CityBlast
             float glowSz = (shortScr ? 360f : 430f) * k;
             UI.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(glowSz, glowSz));
 
+            // U-333(f): Drop redundant "New Material/Building!" top heading; promote item NAME as the main celebratory title above artwork
             var hdrBox = UI.Node("hdrBox", card);
-            float hdrH = (shortScr ? 128f : 154f) * k;
+            float hdrH = (shortScr ? 78f : 92f) * k;
             hdrBox.sizeDelta = new Vector2(412f * k, hdrH);
             var hdrLe = hdrBox.gameObject.AddComponent<LayoutElement>();
             hdrLe.minWidth = hdrLe.preferredWidth = 412f * k; hdrLe.minHeight = hdrLe.preferredHeight = hdrH;
-
-            var h1 = UI.CelebrateTxt("h1", hdrBox, "New", (shortScr ? 52f : 62f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f);
-            UI.Place(h1, new Vector2(0.5f, 1f), new Vector2(0f, -2f * k), new Vector2(400f * k, (shortScr ? 58f : 68f) * k), new Vector2(0.5f, 1f));
-            var h2 = UI.CelebrateTxt("h2", hdrBox, catLine, (shortScr ? 66f : 78f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f);
-            UI.Place(h2, new Vector2(0.5f, 0f), new Vector2(0f, 2f * k), new Vector2(408f * k, (shortScr ? 74f : 88f) * k), new Vector2(0.5f, 0f));
+            var itemNm = UI.CelebrateTxt("itemName", hdrBox, name ?? "", (shortScr ? 58f : 68f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f, bestFit: true, minFit: 30);
+            UI.Place(itemNm, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(404f * k, hdrH));
 
             // Center glowing hero stage (raysBack synced 0 pt to artWrap)
             var artWrap = UI.Node("artWrap", card);
-            float artStageH = (shortScr ? 216f : 264f) * k;
+            float artStageH = (shortScr ? 228f : 276f) * k;
             artWrap.sizeDelta = new Vector2(360f * k, artStageH);
             var artLe = artWrap.gameObject.AddComponent<LayoutElement>();
             artLe.minWidth = artLe.preferredWidth = 360f * k; artLe.minHeight = artLe.preferredHeight = artStageH;
             var raysSync = raysBack.gameObject.AddComponent<UISyncCenter>();
             raysSync.target = artWrap;
 
-            float artSz = (shortScr ? 196f : 230f) * k;
+            float artSz = (shortScr ? 204f : 240f) * k;
             var art = UI.Img("art", artWrap, NewCardArt(name));
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
             UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(artSz, artSz));
             UI.AddIconShadow(art, -10f * k, 0.46f);
             var artFloat = art.gameObject.AddComponent<UIIdleFloat>(); artFloat.amplitude = 3.0f; artFloat.period = 2.8f;
 
-            // Big 4-layer celebratory item name + short description below (spec.md: keep short description)
             string caption = !string.IsNullOrEmpty(line) ? line : NewCardFallbackLine(name);
             bool hasCaption = !string.IsNullOrEmpty(caption);
-
-            var nameBox = UI.Node("itemNameWrap", card);
-            float nmH = (shortScr ? 66f : 78f) * k;
-            nameBox.sizeDelta = new Vector2(408f * k, nmH);
-            var nmLe = nameBox.gameObject.AddComponent<LayoutElement>();
-            nmLe.minWidth = nmLe.preferredWidth = 408f * k; nmLe.minHeight = nmLe.preferredHeight = nmH;
-            var itemNm = UI.CelebrateTxt("itemName", nameBox, name ?? "", (shortScr ? 56f : 64f) * k, k, TextAnchor.MiddleCenter, rotDeg: 0f, bestFit: true, minFit: 30);
-            UI.Place(itemNm, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(404f * k, nmH));
 
             if (hasCaption)
             {
@@ -3799,41 +3771,30 @@ namespace CityBlast
             float glowSz = (shortScr ? 360f : 430f) * k;
             UI.Place(glow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(glowSz, glowSz));
 
+            // U-333(f): Drop redundant "New Booster!" top heading; promote booster NAME as the main celebratory title above icon
             var hdrBox = UI.Node("hdrBox", card);
-            float hdrH = (shortScr ? 128f : 154f) * k;
+            float hdrH = (shortScr ? 78f : 92f) * k;
             hdrBox.sizeDelta = new Vector2(412f * k, hdrH);
             var hdrLe = hdrBox.gameObject.AddComponent<LayoutElement>();
             hdrLe.minWidth = hdrLe.preferredWidth = 412f * k; hdrLe.minHeight = hdrLe.preferredHeight = hdrH;
-
-            var h1 = UI.CelebrateTxt("h1", hdrBox, "New", (shortScr ? 52f : 62f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f);
-            UI.Place(h1, new Vector2(0.5f, 1f), new Vector2(0f, -2f * k), new Vector2(400f * k, (shortScr ? 58f : 68f) * k), new Vector2(0.5f, 1f));
-            var h2 = UI.CelebrateTxt("h2", hdrBox, "Booster!", (shortScr ? 66f : 78f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f);
-            UI.Place(h2, new Vector2(0.5f, 0f), new Vector2(0f, 2f * k), new Vector2(408f * k, (shortScr ? 74f : 88f) * k), new Vector2(0.5f, 0f));
+            var un = UI.CelebrateTxt("u", hdrBox, b.name, (shortScr ? 54f : 64f) * k, k, TextAnchor.MiddleCenter, rotDeg: 2f, bestFit: true, minFit: 28);
+            UI.Place(un, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(404f * k, hdrH));
 
             // Center glowing hero stage (raysBack synced 0 pt to artWrap)
             var artWrap = UI.Node("artWrap", card);
-            float artStageH = (shortScr ? 212f : 258f) * k;
+            float artStageH = (shortScr ? 224f : 272f) * k;
             artWrap.sizeDelta = new Vector2(360f * k, artStageH);
             var artLe = artWrap.gameObject.AddComponent<LayoutElement>();
             artLe.minWidth = artLe.preferredWidth = 360f * k; artLe.minHeight = artLe.preferredHeight = artStageH;
             var raysSync = raysBack.gameObject.AddComponent<UISyncCenter>();
             raysSync.target = artWrap;
 
-            float artSz = (shortScr ? 188f : 220f) * k;
+            float artSz = (shortScr ? 198f : 232f) * k;
             var art = UI.Img("art", artWrap, b.icon);
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
             UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(artSz, artSz));
             UI.AddIconShadow(art, -10f * k, 0.46f);
             var artFloat = art.gameObject.AddComponent<UIIdleFloat>(); artFloat.amplitude = 3.2f; artFloat.period = 2.6f;
-
-            // Big 4-layer celebratory booster name + short description below (spec.md: keep description & "Claim ×2")
-            var nameBox = UI.Node("itemNameWrap", card);
-            float nmH = (shortScr ? 62f : 74f) * k;
-            nameBox.sizeDelta = new Vector2(388f * k, nmH);
-            var nmLe = nameBox.gameObject.AddComponent<LayoutElement>();
-            nmLe.minWidth = nmLe.preferredWidth = 388f * k; nmLe.minHeight = nmLe.preferredHeight = nmH;
-            var un = UI.CelebrateTxt("u", nameBox, b.name, (shortScr ? 46f : 54f) * k, k, TextAnchor.MiddleCenter, rotDeg: 0f, bestFit: true, minFit: 26);
-            UI.Place(un, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(384f * k, nmH));
 
             string bLine = UI.BoosterLine(b);
             int blFs = Mathf.Max(18, Mathf.RoundToInt((shortScr ? 21f : 24f) * k));
@@ -3935,38 +3896,28 @@ namespace CityBlast
             closeBtn.gameObject.AddComponent<UIPressSpring>();
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null); });
 
-            // Cream well with centered booster icon + count + 1-line utility
-            var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: 16f * k, withRays: true, k: k);
-            well.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 186f : 204f) * k;
+            // Cream well with centered booster icon + count (U-333(e): drop description line already taught in UnlockCard & center icon/rays)
+            var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: 0f, withRays: true, k: k);
+            well.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 154f : 168f) * k;
             var wVlg = wellContent.gameObject.AddComponent<VerticalLayoutGroup>();
             wVlg.padding = new RectOffset(Mathf.RoundToInt(10f * k), Mathf.RoundToInt(10f * k), Mathf.RoundToInt(10f * k), Mathf.RoundToInt(10f * k));
-            wVlg.spacing = 8f * k;
+            wVlg.spacing = 6f * k;
             wVlg.childAlignment = TextAnchor.MiddleCenter;
             wVlg.childControlWidth = true; wVlg.childControlHeight = true;
             wVlg.childForceExpandWidth = true; wVlg.childForceExpandHeight = false;
 
             var artWrap = UI.Node("artWrap", wellContent);
-            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 116f : 128f) * k;
+            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 124f : 136f) * k;
 
             var art = UI.Img("art", artWrap, b.icon);
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
-            float artSz = (shortScr ? 106f : 118f) * k;
+            float artSz = (shortScr ? 112f : 124f) * k;
             UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-38f * k, 0f), new Vector2(artSz, artSz));
             UI.AddIconShadow(art, -6f * k, 0.40f);
 
             int cntFs = Mathf.Max(32, Mathf.RoundToInt(56f * k));
             var x3 = UI.CardTxt("n", artWrap, "×" + b.packN, cntFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#5A2F08"), 4.4f * k, 2.0f * k);
             UI.Place(x3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(68f * k, 0f), new Vector2(110f * k, 70f * k));
-
-            string bDesc = UI.BoosterLine(b);
-            if (!string.IsNullOrEmpty(bDesc))
-            {
-                int dFs = Mathf.Max(16, Mathf.RoundToInt(20f * k));
-                var descT = UI.CardTxt("desc", wellContent, bDesc, dFs, C.Hex("#17357D"), TextAnchor.MiddleCenter);
-                descT.font = UI.bodyBold;
-                descT.resizeTextForBestFit = true; descT.resizeTextMinSize = 14; descT.resizeTextMaxSize = dFs;
-                descT.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f * k;
-            }
 
             // U-316(1) (F035): when short of coins AND rewarded ad ready -> "Free +1" is primary GREEN on top, coin buy is secondary BLUE below (matching Continue? U-288(2)).
             // Otherwise (can afford, or no ad / already used) -> keep coin buy primary GREEN on top and RV secondary BLUE below.
@@ -3982,7 +3933,7 @@ namespace CityBlast
                 float bw = isPrimary ? priW : secW;
                 float bhPx = isPrimary ? priH : secH;
                 var buyWrap = UI.Node("buyWrap", card.transform);
-                buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = afford ? bhPx : (bhPx + 26f * k);
+                buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = bhPx;
 
                 string btnSpr = isPrimary ? "ui-k-btn-green" : "ui-k-btn-blue";
                 var buy = UI.Btn("buy", buyWrap, btnSpr, null, 0, () =>
@@ -4014,19 +3965,11 @@ namespace CityBlast
                 var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = coinSz; ciLe.preferredHeight = coinSz;
                 int costFs = Mathf.Max(isPrimary ? 26 : 20, Mathf.RoundToInt((isPrimary ? 40f : 30f) * k));
                 Color costOl = afford ? C.Hex("#0F5A06") : C.Hex("#8B0E0A");
-                var ct = UI.CardTxt("cost", bh, b.packCost.ToString("N0"), costFs, afford ? Color.white : C.Hex("#FFE0DF"), TextAnchor.MiddleCenter, costOl, (isPrimary ? 3.8f : 3.0f) * k, (isPrimary ? 1.8f : 1.4f) * k);
+                var ct = UI.CardTxt("cost", bh, b.packCost.ToString("N0"), costFs, afford ? Color.white : C.Hex("#FF4A4A"), TextAnchor.MiddleCenter, costOl, (isPrimary ? 3.8f : 3.0f) * k, (isPrimary ? 1.8f : 1.4f) * k);
                 ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
                 ct.rectTransform.sizeDelta = new Vector2((isPrimary ? 100f : 84f) * k, (isPrimary ? 52f : 38f) * k);
                 if (afford && isPrimary) UISheenSweep.Attach(buy.transform, 10f * k, 40f * k, 175f * k);
                 buy.interactable = true;
-
-                if (!afford)
-                {
-                    int needCoins = Mathf.Max(1, b.packCost - Save.D.coins);
-                    int needFs = Mathf.Max(15, Mathf.RoundToInt(18f * k));
-                    var needT = UI.CardTxt("need", buyWrap, "Need " + needCoins.ToString("N0"), needFs, C.Hex("#FFBEBA"), TextAnchor.MiddleCenter, C.Hex("#4A080A"), 2.0f * k, 1.0f * k);
-                    UI.Place(needT.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(320f * k, 24f * k), new Vector2(0.5f, 0f));
-                }
             };
 
             Action<bool> buildRvSlot = isPrimary =>
@@ -4204,12 +4147,12 @@ namespace CityBlast
                 if (got != null) got();
             };
 
-            // Refill (green): full now for RefillCoins; "Need N" under it when short (the tap opens the coin shortage card)
+            // Refill (green): full now for RefillCoins (U-333: red cost signals shortfall, no redundant "Need N" line)
             bool afford = Save.D.coins >= cost;
             float priW = 336f * k, priH = (shortScr ? 96f : 106f) * k;
             float secW = 308f * k, secH = (shortScr ? 74f : 80f) * k;
             var buyWrap = UI.Node("buyWrap", card.transform);
-            buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = afford ? priH : (priH + 26f * k);
+            buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = priH;
             var buy = UI.Btn("refill", buyWrap, "ui-k-btn-green", null, 0, () =>
             {
                 AudioMan.I.Sfx("tap");
@@ -4254,16 +4197,10 @@ namespace CityBlast
             var ci = UI.Img("c", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
             var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = coinSz; ciLe.preferredHeight = coinSz;
             int costFs = Mathf.Max(24, Mathf.RoundToInt(36f * k));
-            var ct = UI.CardTxt("cost", bh, cost.ToString("N0"), costFs, afford ? Color.white : C.Hex("#FFE0DF"), TextAnchor.MiddleCenter, costOl, 3.6f * k, 1.8f * k);
+            var ct = UI.CardTxt("cost", bh, cost.ToString("N0"), costFs, afford ? Color.white : C.Hex("#FF4A4A"), TextAnchor.MiddleCenter, costOl, 3.6f * k, 1.8f * k);
             ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             ct.rectTransform.sizeDelta = new Vector2(90f * k, 48f * k);
             if (afford) UISheenSweep.Attach(buy.transform, 10f * k, 40f * k, 175f * k);
-            if (!afford)
-            {
-                int needFs = Mathf.Max(15, Mathf.RoundToInt(18f * k));
-                var needT = UI.CardTxt("need", buyWrap, "Need " + Mathf.Max(1, cost - Save.D.coins).ToString("N0"), needFs, C.Hex("#FFBEBA"), TextAnchor.MiddleCenter, C.Hex("#4A080A"), 2.0f * k, 1.0f * k);
-                UI.Place(needT.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(320f * k, 24f * k), new Vector2(0.5f, 0f));
-            }
 
             // Free +1 (blue): a rewarded ad, only when one is ready (Services.RewardedOn + a network; the Editor / test store: the mock)
             if (MockAds.RewardedAvailable())
@@ -4757,7 +4694,6 @@ namespace CityBlast
             string cardSpr = isBoss ? "ui-k-card-boss" : isHard ? "ui-k-card-hard" : "ui-k-card-blue";
             string hdrSpr = isBoss ? "ui-k-header-red" : isHard ? "ui-k-header-hard" : "ui-k-header-blue";
             Color hdrOl = isBoss ? C.Hex("#42060A") : isHard ? C.Hex("#2A0C66") : C.Hex("#0A2358");
-            Color subCol = isBoss ? C.Hex("#9E1A1E") : isHard ? C.Hex("#5B22B4") : C.Hex("#1C4FAE");
             Color diffOl = isBoss ? C.Hex("#42060A") : C.Hex("#1C0648");
 
             // Main K1 card (visible 388*k wide = 88.2% of screen width + 8*k shadow pad)
@@ -4827,27 +4763,20 @@ namespace CityBlast
             }
 
             // Clean K1 Cream Well (NO rays on PreLevel; U-299(4) + U-322 layout: taller well & larger booster tiles matching K1/pre.png 21.3%H & CHU.md)
+            // U-333(b): Drop "Boosters" heading, 4 booster names, and "Lv.N" pills on locked tiles (padlock speaks; tap toasts unlock level); tighten well height so tiles sit cleanly centered!
             var well = BuildK0Well(card.transform, out var wellContent, withRays: false, k: k);
             var wellLe = well.gameObject.AddComponent<LayoutElement>();
-            wellLe.preferredHeight = 218f * k;
+            wellLe.preferredHeight = 148f * k;
 
             var wVlg = wellContent.gameObject.AddComponent<VerticalLayoutGroup>();
             wVlg.padding = new RectOffset(Mathf.RoundToInt(4f * k), Mathf.RoundToInt(4f * k), Mathf.RoundToInt(8f * k), Mathf.RoundToInt(8f * k));
-            wVlg.spacing = 6f * k;
-            wVlg.childAlignment = TextAnchor.UpperCenter;
+            wVlg.spacing = 4f * k;
+            wVlg.childAlignment = TextAnchor.MiddleCenter;
             wVlg.childControlWidth = true; wVlg.childControlHeight = true;
             wVlg.childForceExpandWidth = true; wVlg.childForceExpandHeight = false;
 
-            bool anyUnlockedPre = false;
-            foreach (var b in tiles) if (Boosters.Unlocked(b.key)) { anyUnlockedPre = true; break; }
-            int subFs = Mathf.Max(18, Mathf.RoundToInt(27f * k));
-            var sub = UI.CardTxt("sub", wellContent, anyUnlockedPre ? "Boosters" : "Unlocks Lv.9", subFs, subCol, TextAnchor.MiddleCenter);
-            sub.raycastTarget = false;
-            sub.resizeTextForBestFit = true; sub.resizeTextMinSize = 16; sub.resizeTextMaxSize = subFs;
-            sub.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f * k;
-
             var row = UI.Node("tiles", wellContent);
-            float rowH = 152f * k;
+            float rowH = 116f * k;
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = rowH;
 
             // Primary K1 Green Play button (U-302: 332*k matches pre.png green interior 70.5%W within 0.5%)
@@ -4883,9 +4812,8 @@ namespace CityBlast
                 float sprW = boxSz * (232f / 208f), sprH = boxSz * (240f / 208f);
                 float iconSz = boxSz * 1.06f;
                 float badgeSz = (cnt <= 2 ? 38f : (cnt == 3 ? 34f : 30f)) * k;
-                int nameFs = Mathf.Max(16, Mathf.RoundToInt((cnt <= 2 ? 20f : (cnt == 3 ? 18f : 16f)) * k));
 
-                float slotCenterY = -rowH * 0.5f + (cnt >= 4 ? 42f : 38f) * k + boxSz * 0.5f;
+                float slotCenterY = 0f;
                 int teachIdx = -1;
                 float teachX = 0f, teachTopY = 0f;
 
@@ -4918,33 +4846,17 @@ namespace CityBlast
                     if (tileBtn.targetGraphic is UnityEngine.UI.Image tIm) { tIm.type = UnityEngine.UI.Image.Type.Simple; tIm.preserveAspect = true; }
                     UI.Place((RectTransform)tileBtn.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -3f * k), new Vector2(sprW, sprH), new Vector2(0.5f, 0.5f));
 
-                    // Overflowing booster icon (exact K1/pre.png tactile pop)
+                    // Overflowing booster icon (exact K1/pre.png tactile pop; U-333(b): no name text under tile)
                     var ic = UI.Img("ic", tileBtn.transform, b.icon);
                     ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
-                    UI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 8f * k), new Vector2(iconSz, iconSz), new Vector2(0.5f, 0.5f));
-
-                    // Short booster name cleanly below every tile (U-287 UX 21:4x c: bold navy for unlocked out-of-stock; muted only when locked)
-                    string shortLbl = !string.IsNullOrEmpty(b.shortName) ? b.shortName : b.name;
-                    Color lblCol = lck ? C.Hex("#5B6E94") : (sel ? C.Hex("#1A860C") : C.Hex("#17357D"));
-                    var nmTxt = UI.CardTxt("nm", slotN, shortLbl, nameFs, lblCol, TextAnchor.MiddleCenter);
-                    nmTxt.raycastTarget = false;
-                    nmTxt.resizeTextForBestFit = true; nmTxt.resizeTextMinSize = 16; nmTxt.resizeTextMaxSize = nameFs;
-                    UI.Place(nmTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -12f * k), new Vector2(boxSz + gap * 0.95f, 24f * k), new Vector2(0.5f, 1f));
+                    UI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 6f * k), new Vector2(iconSz, iconSz), new Vector2(0.5f, 0.5f));
 
                     if (lck)
                     {
                         ic.color = new Color(0.82f, 0.86f, 0.94f, 0.45f);
                         var miniLock = UI.Img("miniLock", tileBtn.transform, "ic-lock");
                         miniLock.type = UnityEngine.UI.Image.Type.Simple; miniLock.preserveAspect = true; miniLock.raycastTarget = false;
-                        UI.Place(miniLock.rectTransform, new Vector2(1f, 1f), new Vector2(2f * k, 2f * k), new Vector2(30f * k, 30f * k), new Vector2(1f, 1f));
-
-                        var lvPill = UI.Img("lvPill", tileBtn.transform, "ui-pill-node-label");
-                        lvPill.raycastTarget = false;
-                        UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 8f * k), new Vector2(Mathf.Max(boxSz * 0.86f, 58f * k), 24f * k), new Vector2(0.5f, 0f));
-                        UI.FitSlice(lvPill);
-                        var lv = UI.CardTxt("lv", lvPill.transform, "Lv." + b.unlockAt, Mathf.Max(16, Mathf.RoundToInt(16f * k)), C.Hex("#263A66"), TextAnchor.MiddleCenter);
-                        lv.resizeTextForBestFit = true; lv.resizeTextMinSize = 14; lv.resizeTextMaxSize = Mathf.Max(16, Mathf.RoundToInt(16f * k));
-                        UI.Stretch(lv.rectTransform, 4f * k, 1f, 4f * k, 1f);
+                        UI.Place(miniLock.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f * k), new Vector2(36f * k, 36f * k), new Vector2(0.5f, 0.5f));
                         continue;
                     }
 

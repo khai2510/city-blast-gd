@@ -28,9 +28,6 @@ namespace CityBlast
         Coroutine boostCaptionCo, captionCo, tntPulseCo;
         float hudK = 1f;
         int keepMaxPctNow = 5;
-        UnityEngine.UI.Text activeBoostPop;
-        int activeBoostPopTotal;
-        Coroutine activeBoostPopCo;
         RectTransform tntCard, tntIconR, meter, meterFillMask, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR, dockR;
         UISheenSweep blastSheen;
         static readonly int PropTntXraySuppress = Shader.PropertyToID("_TntXraySuppress");
@@ -684,10 +681,8 @@ namespace CityBlast
             }
             else if (chipLive.Contains("net"))
             {
-                show = true;
-                // U-227 + U-322(l) (F057): unified warm-gold high-contrast prompt matching Tap to Swing / Tap to Strike
-                txt = blastArmedVisual ? "Net up · Tap BLAST!" : "Net up · Place TNT";
-                colTxt = C.Hex("#FFE47A");
+                // U-333: dome visual on the blue building already shows Safety Net is active; drop "Net up · Place TNT" pill
+                show = false; txt = ""; colTxt = C.Hex("#FFE47A");
             }
             else if (activeGame != null && activeGame.BoostKey != null && Boosters.Get(activeGame.BoostKey) != null)
             {
@@ -873,63 +868,8 @@ namespace CityBlast
             }
         }
 
-        // U-201(b) / U-227: Coalesced "+N%" readout below the meter on booster damage (never stacks duplicate "+1%" labels!)
-        void SpawnBoosterPctPop(int gain)
-        {
-            if (meter == null || gain <= 0) return;
-            if (activeBoostPop != null)
-            {
-                activeBoostPopTotal += gain;
-                activeBoostPop.text = "+" + activeBoostPopTotal + "%";
-                if (activeBoostPopCo != null) { UI.Stop(activeBoostPopCo); fxCoros.Remove(activeBoostPopCo); activeBoostPopCo = null; }
-                activeBoostPopCo = UI.Run(BoosterPctPopRun(activeBoostPop, activeBoostPop.rectTransform));
-                if (activeBoostPopCo != null) fxCoros.Add(activeBoostPopCo);
-                return;
-            }
-            activeBoostPopTotal = gain;
-            var pop = UI.Txt("boostPctPop", meter, "+" + activeBoostPopTotal + "%", 18, C.Hex("#FFF36B"), true, TextAnchor.MiddleCenter, C.Hex("#5E2200"), 2.8f);
-            pop.font = UI.bodyBold;
-            pop.raycastTarget = false;
-            var popCg = pop.gameObject.AddComponent<CanvasGroup>();
-            popCg.blocksRaycasts = false; popCg.interactable = false;
-            var prt = pop.rectTransform;
-            UI.Place(prt, new Vector2(0.5f, 0.5f), new Vector2(0f, -34f), new Vector2(96f, 28f));
-            activeBoostPop = pop;
-            fxLayers.Add(pop.gameObject);
-            activeBoostPopCo = UI.Run(BoosterPctPopRun(pop, prt));
-            if (activeBoostPopCo != null) fxCoros.Add(activeBoostPopCo);
-        }
-
-        IEnumerator BoosterPctPopRun(UnityEngine.UI.Text pop, RectTransform prt)
-        {
-            if (pop == null || prt == null) yield break;
-            var popCg = pop.GetComponent<CanvasGroup>();
-            if (popCg != null) popCg.alpha = 1f;
-            if (Save.D.rm)
-            {
-                yield return new WaitForSecondsRealtime(0.45f);
-            }
-            else
-            {
-                yield return UI.Tween(0.60f, x =>
-                {
-                    if (pop == null || prt == null) return;
-                    float rise = UI.OutCubic(x);
-                    prt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-44f, -28f, rise));
-                    float sc = x < 0.22f ? Mathf.Lerp(0.75f, 1.20f, UI.OutCubic(x / 0.22f))
-                                         : Mathf.Lerp(1.20f, 0.94f, (x - 0.22f) / 0.78f);
-                    prt.localScale = Vector3.one * sc;
-                    float a = x < 0.65f ? 1f : Mathf.Clamp01(1f - (x - 0.65f) / 0.35f);
-                    if (popCg != null) popCg.alpha = a;
-                });
-            }
-            if (pop != null)
-            {
-                if (activeBoostPop == pop) { activeBoostPop = null; activeBoostPopTotal = 0; activeBoostPopCo = null; }
-                fxLayers.Remove(pop.gameObject);
-                Destroy(pop.gameObject);
-            }
-        }
+        // U-333: drop "+1%" / "+N%" pop over SMASH!/STRIKE! (the live meter bar already shows exact % gain)
+        void SpawnBoosterPctPop(int gain) { }
 
         void ApplyMeterVisual(float pct)
         {
@@ -1999,8 +1939,6 @@ namespace CityBlast
             if (boostCaptionCg != null) boostCaptionCg.alpha = 0f;
             if (captionR != null) UI.SetCelebrateText(captionR, "");
             if (captionCg != null) captionCg.alpha = 0f;
-            if (activeBoostPopCo != null) { UI.Stop(activeBoostPopCo); activeBoostPopCo = null; }
-            activeBoostPop = null; activeBoostPopTotal = 0;
             for (int i = 0; i < fxCoros.Count; i++) UI.Stop(fxCoros[i]);
             fxCoros.Clear();
             for (int i = 0; i < fxLayers.Count; i++)
