@@ -3551,7 +3551,7 @@ namespace CityBlast
                     var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-k2-shop-one-orange" : "ui-k2-shop-one-blue");
                     Overlays.ApplyK1Slice(card, k);
                     Overlays.AttachK2Stripes(card.transform, k, 19f * k, 26f * k, 19f * k, 16f * k);
-                    var cle = card.GetComponent<LayoutElement>() ?? card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
+                    var cle = card.GetComponent<LayoutElement>(); if (cle == null) cle = card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
 
                     var cin = UI.Node("inner", card.transform); UI.Stretch(cin, 24f * k, 30f * k, 24f * k, 20f * k);
                     var tile = Overlays.BuildK2ItemTile(cin, "tile", CoinPackSprite(idx), null, k, iconSz: 76f * k);
@@ -3602,7 +3602,7 @@ namespace CityBlast
                     bool highlight = idx == Iap.Coins.Length - 1;
                     var card = UI.Img("iap_" + def.id, gridRow, "ui-k2-offer-frame");
                     Overlays.ApplyK1Slice(card, k);
-                    var cle = card.GetComponent<LayoutElement>() ?? card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
+                    var cle = card.GetComponent<LayoutElement>(); if (cle == null) cle = card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
 
                     var cin = UI.Node("cin", card.transform);
                     UI.Stretch(cin, 17f * k, 25f * k, 17f * k, 14f * k);

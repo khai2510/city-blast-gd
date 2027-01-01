@@ -1081,7 +1081,8 @@ namespace CityBlast
             if (root == null) return;
             foreach (var g in root.GetComponents<PopupCleanupGuard>()) g.RestoreNow();
             root.name = "_closing_" + root.name;
-            var cg = root.GetComponent<CanvasGroup>() ?? root.AddComponent<CanvasGroup>();
+            var cg = root.GetComponent<CanvasGroup>();
+            if (cg == null) cg = root.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
             cg.interactable = false;
             if (Save.D != null && Save.D.rm) { UnityEngine.Object.Destroy(root); return; }
@@ -1106,7 +1107,8 @@ namespace CityBlast
             if (Save.D != null && Save.D.rm) return;
             if (content != null && Mathf.Abs(slideDir) > 0.01f)
             {
-                var cg = content.GetComponent<CanvasGroup>() ?? content.gameObject.AddComponent<CanvasGroup>();
+                var cg = content.GetComponent<CanvasGroup>();
+                if (cg == null) cg = content.gameObject.AddComponent<CanvasGroup>();
                 Vector2 basePos = content.anchoredPosition;
                 float startX = basePos.x + slideDir * TabSlideOffset;
                 content.anchoredPosition = new Vector2(startX, basePos.y);
