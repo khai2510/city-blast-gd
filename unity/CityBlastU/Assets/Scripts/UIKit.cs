@@ -1103,15 +1103,23 @@ namespace CityBlast
         // U-305 Batch 2: Standardized 0.22 s modal entrance (OutBack for standard modals, softer OutCubic for empathetic Lose/OOPS)
         public static void ModalOpen(Transform card, float targetScale = 1f, bool empathetic = false)
         {
+            ModalOpen(card, () => targetScale, empathetic);
+        }
+
+        // F094: Read targetScale lazily on every tween frame so SafeColumnFitter / RectHeightWatcher updates never get clobbered by a stale frame-0 scale.
+        public static void ModalOpen(Transform card, System.Func<float> getTargetScale, bool empathetic = false)
+        {
             if (card == null) return;
-            if (Save.D != null && Save.D.rm) { card.localScale = Vector3.one * targetScale; return; }
-            float startScale = targetScale * (empathetic ? 0.90f : 0.86f);
-            card.localScale = Vector3.one * startScale;
+            float tgt0 = getTargetScale != null ? getTargetScale() : 1f;
+            if (Save.D != null && Save.D.rm) { card.localScale = Vector3.one * tgt0; return; }
+            float startFrac = empathetic ? 0.90f : 0.86f;
+            card.localScale = Vector3.one * (tgt0 * startFrac);
             UI.Run(UI.Tween(ModalPopIn, x =>
             {
                 if (card == null) return;
+                float tgt = getTargetScale != null ? getTargetScale() : tgt0;
                 float ease = empathetic ? OutCubic(x) : OutBack(x);
-                card.localScale = Vector3.one * Mathf.Lerp(startScale, targetScale, ease);
+                card.localScale = Vector3.one * Mathf.Lerp(tgt * startFrac, tgt, ease);
             }));
         }
 
