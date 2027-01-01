@@ -10169,6 +10169,7 @@ namespace CityBlast
             var pieceMats = new List<Material>(snap.pieces.Count);
             var pieceCapCols = new List<Color32>(snap.pieces.Count);
             var pieceIsGlass = new List<bool>(snap.pieces.Count);
+            var pieceIsCurved = new List<bool>(snap.pieces.Count);
             var pieceSkinnyPole = new List<bool>(snap.pieces.Count);
             var pieceMins = new List<Vector3>(snap.pieces.Count);
             var pieceMaxs = new List<Vector3>(snap.pieces.Count);
@@ -10195,6 +10196,7 @@ namespace CityBlast
                 pieceMats.Add(sp.isGlass ? sp.mat : GetVertColorFragMat(sp.mat));
                 pieceCapCols.Add(ScaleRgb32(sp.color, 0.935f, 128));
                 pieceIsGlass.Add(sp.isGlass);
+                pieceIsCurved.Add(sp.isCurved);
                 pieceSkinnyPole.Add(isSkinnyPole);
                 pieceMins.Add(pMin);
                 pieceMaxs.Add(pMax);
@@ -10259,6 +10261,8 @@ namespace CityBlast
                 // (preserves curved walls/arches/windows/roof domes while cleanly clipping oversized multi-storey poles/beams/canopies like L05 29m chutes & L51 27m awnings)
                 Vector3 kdMin = new Vector3(1e9f, 1e9f, 1e9f), kdMax = new Vector3(-1e9f, -1e9f, -1e9f);
                 int kdTriTotal = 0;
+                float kdPieceVolSum = 0f;
+                bool hasVolumetricCurved = false;
 
                 for (int p = 0; p < pieceTrisList.Count; p++)
                 {
@@ -10294,18 +10298,28 @@ namespace CityBlast
                     var pm = pieceMats[p];
                     if (pm == null) continue;
                     if (!buckets.TryGetValue(pm, out var bl)) { bl = new List<SliceTri>(bufA.Count); buckets[pm] = bl; }
+                    Vector3 pClipMin = new Vector3(1e9f, 1e9f, 1e9f), pClipMax = new Vector3(-1e9f, -1e9f, -1e9f);
                     for (int t = 0; t < bufA.Count; t++)
                     {
                         var tr = bufA[t];
                         bl.Add(tr);
-                        kdMin = Vector3.Min(kdMin, Vector3.Min(tr.a.p, Vector3.Min(tr.b.p, tr.c.p)));
-                        kdMax = Vector3.Max(kdMax, Vector3.Max(tr.a.p, Vector3.Max(tr.b.p, tr.c.p)));
+                        Vector3 tMin = Vector3.Min(tr.a.p, Vector3.Min(tr.b.p, tr.c.p));
+                        Vector3 tMax = Vector3.Max(tr.a.p, Vector3.Max(tr.b.p, tr.c.p));
+                        pClipMin = Vector3.Min(pClipMin, tMin);
+                        pClipMax = Vector3.Max(pClipMax, tMax);
                     }
+                    kdMin = Vector3.Min(kdMin, pClipMin);
+                    kdMax = Vector3.Max(kdMax, pClipMax);
+                    Vector3 pClipSz = pClipMax - pClipMin;
+                    float pVol = Mathf.Max(0f, pClipSz.x) * Mathf.Max(0f, pClipSz.y) * Mathf.Max(0f, pClipSz.z);
+                    kdPieceVolSum += pVol;
+                    if (pieceIsCurved[p] && pVol >= fullCellVol * 0.25f)
+                        hasVolumetricCurved = true;
                     kdTriTotal += bufA.Count;
                 }
 
-                // (3) Hidden-core thin-cladding backing: if kd is only thin facade plates (e.g. L40/L45 curtain wall), add recessed same-tone core
-                // Volumetric curved shells (e.g. L08 round brick arcs) skip this so they stay pure curved chunks.
+                // (3) Hidden-core thin-cladding backing: if kd is only thin facade plates (e.g. L-shaped 2-wall corners on L23/L40/L42/L43/L45/L47), add recessed same-tone core (F077).
+                // Volumetric curved shells (e.g. L08 round brick arcs) skip this via hasVolumetricCurved so they stay pure curved chunks.
                 if (!snap.coreVisible && backVcMat != null)
                 {
                     bool needBacking = kdTriTotal == 0;
@@ -10315,7 +10329,8 @@ namespace CityBlast
                         float kdVol = Mathf.Max(0f, kdSz.x) * Mathf.Max(0f, kdSz.y) * Mathf.Max(0f, kdSz.z);
                         float minKdAxis = Mathf.Min(kdSz.x, Mathf.Min(kdSz.y, kdSz.z));
                         float minCellAxis = Mathf.Min(ch.x, Mathf.Min(ch.y, ch.z)) * 2f;
-                        if (kdVol < fullCellVol * 0.28f || minKdAxis < minCellAxis * 0.32f)
+                        float effVol = hasVolumetricCurved ? kdVol : Mathf.Min(kdVol, kdPieceVolSum);
+                        if (effVol < fullCellVol * 0.28f || minKdAxis < minCellAxis * 0.32f)
                             needBacking = true;
                     }
                     if (needBacking)
