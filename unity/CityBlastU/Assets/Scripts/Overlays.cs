@@ -3443,6 +3443,7 @@ namespace CityBlast
             bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
 
             var r = UI.Full("pause", UI.root); r.SetAsLastSibling();
+            if (Screens.I != null) Screens.I.HideBackdropHudForModal(r.gameObject);   // F085: hide in-level HUD cleanly behind Pause & PauseStreakWarn scrim
             BuildK1Backdrop(r, k, out _, 0.88f);
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
