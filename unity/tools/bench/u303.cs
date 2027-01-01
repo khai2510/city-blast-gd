@@ -63,7 +63,9 @@ cb = () => {
   if (stage == 1) { if (g.phase != CityBlast.Game.Phase.Plan || now() - t0 < 2.5) { if (now() - t0 > 40) { line += " NOPLAN"; next(); } return; }
     if (mEnd != null) mEnd.Invoke(g, null); stage = 2; step = 0; t0 = now(); line += " | plan " + snap(g) + " coins " + CityBlast.Save.D.coins; return; }
   if (kind == "swap") {
-    if (!idle(g)) { if (now() - t0 > 30) { line += " TIMEOUT"; next(); } return; }
+    // build 01/01: after swing 2 the level may end (a big fall, OOPS / win): wait only for the swing, not for Plan
+    bool ready = step == 5 ? !(bool)fSwinging.GetValue(g) : idle(g);
+    if (!ready) { if (now() - t0 > 30) { line += " TIMEOUT phase " + g.phase; next(); } return; }
     if (now() - t0 < 0.5) return;
     if (step == 0) { mChip.Invoke(g, new object[]{ "wreck" }); line += " | chip wreck: " + snap(g); }
     else if (step == 1) { tapRet(g); line += " | swing1"; }
@@ -74,7 +76,8 @@ cb = () => {
     step++; t0 = now(); return; }
   if (kind == "coins") {
     if (now() - t0 < 0.5) return;
-    if (step == 0) { mChip.Invoke(g, new object[]{ pr[2] }); step = 1; t0 = now(); return; }
+    // build 01/01: the Editor's mock rewarded ad made the empty chip open the ad ("▶+1"), not Get More: mark it used this try
+    if (step == 0) { g.MarkRvBoosterUsed(); mChip.Invoke(g, new object[]{ pr[2] }); step = 1; t0 = now(); return; }
     if (step == 1) { var b = btnIn("buy"); if (b == null) { if (now() - t0 > 5) { line += " NO GETMORE"; next(); } return; }
       b.onClick.Invoke(); var ct = fCoinN.GetValue(CityBlast.Hud.I) as UnityEngine.UI.Text;
       line += " | bought: save " + CityBlast.Save.D.coins + " hud \"" + (ct == null ? "-" : ct.text) + "\" -> " + (ct != null && ct.text == CityBlast.Save.D.coins.ToString("N0") ? "OK" : "FAIL") + " stock " + CityBlast.Boosters.Stock(pr[2]);
@@ -82,7 +85,8 @@ cb = () => {
     return; }
   // aim / dent: swing at the default reticle
   if (step == 0) { if (!idle(g) || now() - t0 < 0.5) return; mChip.Invoke(g, new object[]{ "wreck" }); step = 1; t0 = now(); return; }
-  if (step == 1 || step == 4) { if (now() - t0 < 0.3) return; var p = retScreen(g); if (!p.HasValue) { if (now() - t0 > 3) { line += " NO RETICLE"; next(); } return; }
+  // build 01/01: swing 2 waits until swing 1's fall is over (Plan again, reticle back), up to 25 s; it gave up after 3 s
+  if (step == 1 || step == 4) { if (now() - t0 < 0.3) return; var p = idle(g) ? retScreen(g) : null; if (!p.HasValue) { if (now() - t0 > (step == 4 ? 25 : 3)) { line += " NO RETICLE phase " + g.phase; next(); } return; }
     var rw = (Vector3)fRetW.GetValue(g);
     line += " | aim" + (step == 1 ? 1 : 2) + " y " + rw.y.ToString("0.0", inv) + " @ " + (p.Value.x / Camera.main.pixelWidth).ToString("0.00", inv) + "," + (p.Value.y / Camera.main.pixelHeight).ToString("0.00", inv);
     if (step == 1) ScreenCapture.CaptureScreenshot("/tmp/cbm/u303-" + jobs[k].Replace(':', '_') + "-aim.png");

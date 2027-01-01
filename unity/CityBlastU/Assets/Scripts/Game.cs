@@ -404,12 +404,16 @@ namespace CityBlast
         // Ball can break), at 0.4 of its height on the face toward the camera, on a part the Ball breaks (not steel) that the
         // camera actually sees there. Before, it took the front of the whole level's box at 0.3 H, which on L14 is the steel
         // deck of a low wing (4.7 % for two swings against 56 % on the dome).
-        // U-303(4) (vòng tester bản 107): the aim now goes to the FOOT of the main building first (RetAimH of its height above its
-        // lowest part), RetAimSide toward a front corner (-1 left .. 1 right across the view, 0 = the middle of the face). At 0.4 H a
-        // new player who swung at once got 1 % on L9 (the tower stands on its ground-floor columns) and 0 % on L26 / L45 (concrete
-        // cores of 1040 hp against the Ball's 650). No foot part in sight (a low wing in front): the U-161 aim at 0.4 H, as before.
-        // Statics so tools/bench/u303.cs can sweep them without a compile.
-        public static float RetAimH = 0.1f, RetAimSide = 0f;
+        // U-303(4) (vòng tester bản 107): RetAimH = the aim's height above the main building's lowest part (share of its height),
+        // RetAimSide = toward a front corner (-1 left .. 1 right across the view, 0 = the middle of the face); when no part the
+        // Ball breaks is in sight there, the U-161 aim at 0.4 H. Statics so tools/bench/u303.cs can sweep them without a compile.
+        // Measured in Unity (build 01/01, 1080x1920, 2 swings at the default reticle, score 6 s after each): 0.4 H in the middle:
+        // L9 64.4 / 62.5 / 58.7 % at swing 1 (94.1 / 99.1 % = won at swing 2), L20 69.6 / 33.3 / 37.1 % at swing 1 (two won by the
+        // late fall), L26 0 -> 77.9 / 70.3, L45 0 -> 79.1 (swing 1 dents the 1040 hp core, swing 2 breaks it); the foot (0.1 H):
+        // L9 1.2 % once and 63.3 % once at swing 1, L20 0 -> 46.0, L26 3.3 -> 5.2, L45 0.2 -> 2.3; corners split (L9 right 67.1,
+        // left 4.1). So the default stays 0.4 H in the middle. The tester's 1 % on L9 (107-r1/m51.jpg) was a swing at the ground
+        // floor (its glass broke, the face under the reticle did not): the Ball goes where the finger taps.
+        public static float RetAimH = 0.4f, RetAimSide = 0f;
         Vector3 RetDefault()
         {
             var f = cam.transform.forward; f.y = 0f;
