@@ -5620,8 +5620,9 @@ namespace CityBlast
                     float halfW = Mathf.Max(0f, size.x * 0.5f - (pill.sizeDelta.x * 0.5f + 3f) - 8f);
                     float px = Mathf.Clamp(p.x, -halfW, halfW);
                     float bob = Save.D.rm ? 0f : 1.5f * Mathf.Sin(t * 3.8f);
-                    // Sits at y = 84.5..130.5 CSS px above bottom (clears dock 80, hides placeHintR, and stays below Toast 132.7 at 1080x1920)
-                    pill.anchoredPosition = new Vector2(px, p.y + pill.sizeDelta.y * 0.5f + 14f + bob);
+                    // F105: TntRect top sits 12.25*k below the K2 dock's top gold rim; lift pill so the downward pointer chevron (tip at -pillH/2 - 20.5) clears the gold rim cleanly on both 1080 and 1320
+                    float kDock = Overlays.K1Scale();
+                    pill.anchoredPosition = new Vector2(px, p.y + 12.25f * kDock + pill.sizeDelta.y * 0.5f + 22f + bob);
                     if (ptr != null)
                     {
                         float ptrX = Mathf.Clamp(p.x - px, -pill.sizeDelta.x * 0.5f + 22f, pill.sizeDelta.x * 0.5f - 22f);
