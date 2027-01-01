@@ -2791,8 +2791,8 @@ namespace CityBlast
 
                     // U-284(2)&(6) + U-299(3): Guarantee "This level" >= 13 pt rendered (>= 14 pt base) on 3/4/5-tile Rescue packs at 1080 & 1320
                     float tileZoneH = Mathf.Max(74f * k, offerBannerLe.preferredHeight - 36f * k - barH - 10f * k);
-                    float lblZoneH = (shortScr ? 22f : 24f) * k;
-                    float subLineH = 20f * k;
+                    float lblZoneH = (shortScr ? 22f : 25f) * k;
+                    float subLineH = 18f * k;
                     int lblFs = Mathf.Max(16, Mathf.RoundToInt((packTiles.Count >= 5 ? 18f : (packTiles.Count == 4 ? 20f : (shortScr ? 22f : 25f))) * k));
                     int subFs = Mathf.Max(14, Mathf.RoundToInt((packTiles.Count >= 5 ? 14f : 15f) * k));
                     for (int ti = 0; ti < packTiles.Count; ti++)
@@ -2832,12 +2832,12 @@ namespace CityBlast
                             subL.font = UI.bodyBold;
                             subL.fontSize = subFs;
                             subL.horizontalOverflow = HorizontalWrapMode.Overflow;
-                            subL.verticalOverflow = VerticalWrapMode.Overflow;
-                            subL.resizeTextForBestFit = true; subL.resizeTextMinSize = 13; subL.resizeTextMaxSize = subFs;
+                            subL.verticalOverflow = VerticalWrapMode.Truncate;
+                            subL.resizeTextForBestFit = true; subL.resizeTextMinSize = 14; subL.resizeTextMaxSize = subFs;
                             subL.rectTransform.anchorMin = new Vector2(0f, 0f);
                             subL.rectTransform.anchorMax = new Vector2(1f, 0f);
-                            subL.rectTransform.offsetMin = new Vector2(2f * k, 1f * k);
-                            subL.rectTransform.offsetMax = new Vector2(-2f * k, 1f * k + subLineH);
+                            subL.rectTransform.offsetMin = new Vector2(2f * k, 2f * k);
+                            subL.rectTransform.offsetMax = new Vector2(-2f * k, 2f * k + subLineH);
                         }
                     }
 
@@ -2918,33 +2918,26 @@ namespace CityBlast
                 }
 
                 FitStage:
-                // U-279 UX(1) + U-284 + U-299(3): mathematically guarantee >= 10 pt clearance between coin pill bottom and header plaque/X top on both 1080x1920 & 1320x2868 (both real & simulated SafeColumn)
+                // U-279 UX(1) + U-284: mathematically guarantee >= 10 pt clearance between coin pill bottom and header plaque/X top on both 1080x1920 & 1320x2868 (and when SafeColumn resizes)
                 Action fitStage = () =>
                 {
                     if (card == null || loseStage == null || col == null) return;
-                    float topSafeNow = col.anchorMax.y < 0.999f ? (1f - col.anchorMax.y) * UI.Size.y : UI.TopSafeCss;
-                    float curCoinTopY = shortScr ? 12f * k : Mathf.Max(10f * k, 54f * k - topSafeNow);
-                    if (top != null) top.anchoredPosition = new Vector2(0f, -curCoinTopY);
-
                     LayoutRebuilder.ForceRebuildLayoutImmediate(card.rectTransform);
                     LayoutRebuilder.ForceRebuildLayoutImmediate(loseStage);
-                    float safeH = col.rect.height > 100f ? col.rect.height : (UI.Size.y - topSafeNow - UI.BotSafeCss);
-                    float coinBotFromTop = curCoinTopY + 58f * k;
-                    float holdTopFromBot = (shortScr ? 8f : 18f) * k + 40f * k;
+                    float safeH = col.rect.height > 100f ? col.rect.height : (UI.Size.y - UI.TopSafeCss - UI.BotSafeCss);
+                    float coinBotFromTop = coinTopY + 54f * k;
+                    float holdTopFromBot = (shortScr ? 8f : 28f) * k + Mathf.Max(44f, 48f * k);
                     float gapTop = Mathf.Max(12f, 14f * k);
                     float gapBot = Mathf.Max(12f, 14f * k); // F041: keep offerPager cleanly >= 12 pt clear above "Hold to See"
                     float maxTopY = safeH * 0.5f - coinBotFromTop - gapTop;
                     float minBotY = -safeH * 0.5f + holdTopFromBot + gapBot;
                     float availVisualH = Mathf.Max(200f, maxTopY - minBotY);
-                    float overhangTop = 58f * k;   // covers both headerBand (45*k) and closeX (55*k) + arched rim above card top
+                    float overhangTop = 52f * k;   // covers both headerBand (45*k) and closeX (52*k) + arched rim above card top
                     float visualH = loseStage.rect.height + overhangTop;
                     stageTargetScale = visualH > availVisualH ? Mathf.Clamp(availVisualH / visualH, 0.88f, 1f) : 1f;
                     loseStage.localScale = Vector3.one * stageTargetScale;
                     float targetMidY = (maxTopY + minBotY) * 0.5f;
-                    float targetY = targetMidY - overhangTop * 0.5f * stageTargetScale;
-                    float maxCenterY = maxTopY - (loseStage.rect.height * 0.5f + overhangTop) * stageTargetScale;
-                    if (targetY > maxCenterY) targetY = maxCenterY;
-                    loseStage.anchoredPosition = new Vector2(0f, targetY);
+                    loseStage.anchoredPosition = new Vector2(0f, targetMidY - overhangTop * 0.5f * stageTargetScale);
                 };
                 fitStage();
                 var fitWatch = loseStage.GetComponent<RectHeightWatcher>();
