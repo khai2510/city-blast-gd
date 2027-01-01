@@ -55,3 +55,9 @@ Bản trụ cần đúng hai quả nặng tay hơn (`pierTnt 2.0`) chỉ đượ
 1. Phố thợ may ban ngày, nắng ấm: gạch đỏ xen vữa màu kem, hồng đất, xanh lá nhạt; viền đá sáng quanh cửa sổ.
 2. Mỗi nhà một mặt tiền sơn màu đậm, mái che sọc, biển hình dụng cụ may (không chữ); dây cờ vải nhỏ treo ngang phố chỉ là hình vẽ nền.
 3. Ba kiểu mái xen kẽ (chóp đồng, đầu hồi bậc, chóp cụt) để bóng nhà lên xuống, không thành một hàng hộp.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 53, commit màn `2f51f519`. Đứng yên 10 s: 597 / 597 mối, điểm 0.00. Khung 1080×1920 x 0.070–0.849, y 0.273–0.717; 1320×2868 x 0.069–0.852, y 0.322–0.684 (đạt).
+- Luật đợt 1: `Yw10` (10/32) LOSE 27.0 % (đạt). `m6phys 53:S` L1 OK(stood); `53:T` lowKeep 64.6, điểm 2.4.
+- **Lời giải `V10,8` 0/2: LOSE 41.4 % và 45.7 %** (web 34.8 → 97.6). Đợt 1: 23.7 / 27.4 % (web 34.8): dãy L2–L4 đổ, L1 8/29 rồi 29/29, nhưng **B1 chỉ 8/29 và B2 1/29 ở cả hai lượt** (web: B1 kéo B2). Đợt 2: R2–R4 đổ, **R1 chỉ 8/29** ở cả hai lượt.
+- Gợi ý: trên Unity 2 quả vào trụ x+ của B1 không làm B1 ngã và không kéo B2; R1 với 2 quả cũng không ngã. Cần đường ngã chắc hơn cho B1 → B2 và R1 (hoặc lời giải thêm quả đúng chỗ), đo lại `L71:V10,8` trên Unity trước khi giao.

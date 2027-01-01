@@ -52,3 +52,9 @@ Chơi mù có độ lệch tay, 18 lượt: **16/18 = 89 %** (dải Thường 70
 1. Khu ở sinh viên buổi sáng: gạch đỏ, khung cửa kem, mỗi nhà một màu ban công để phân biệt.
 2. Mái có vườn cây bụi, tấm pin mặt trời, sân bóng nhỏ; sân chữ L lát cỏ, ghế gỗ, xe đạp vẽ phẳng trên nền.
 3. Kính màu ngọc nhạt có vệt sáng, ban đêm vài ô sáng vàng; không chữ, không biểu tượng trường thật.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 56, commit màn `e5a32d6c`. Đứng yên 10 s: 789 / 789, điểm 0.01. Khung 1080×1920 x 0.066–0.934, y 0.286–0.758; 1320×2868 x 0.065–0.935, y 0.329–0.721 (đạt).
+- Luật đợt 1: `Yw10` LOSE 46.1 % (đạt). `m6phys 56:S` A3 OK(stood); `56:T` lowKeep 36.1, điểm 6.2.
+- **Lời giải `V10,8` 1/2:** WIN 99.9 %, rồi **LOSE 55.0 %**: lượt 2 **A2 (2 quả mặt z+) chỉ 10/46 khối** ở đợt 1 (đợt 1 34.4 % thay vì 45.5 %) và vẫn đứng sau đợt 2.
+- Gợi ý: trụ góc A2 với 2 quả đang sát ngưỡng trên Unity; cho A2 ngã chắc với đúng 2 quả (như A1, A3), đo lại lời giải 2/2.

@@ -61,3 +61,9 @@ Quét lối thắng rẻ: 89 chỗ đặt 8 quả (31 % số bom) quanh hai thá
 1. Hai nửa phải đọc thành một toà bị xẻ: cùng nhịp cửa sổ, cùng mái, mép khe sáng đèn từ dưới lên đỉnh.
 2. Mặt ngoài đá trắng ngà có gân dọc; hai tầng đỉnh kính khung đồng bắt nắng.
 3. Cánh đế cùng đá, cùng khung đồng với hai tháp để đọc là một quần thể; mái vườn xanh là mảng mát duy nhất.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 66, commit màn `1c932e81`. Khung 1320×2868 x 0.192–0.847, y 0.243–0.870.
+- **Lối rẻ thắng đợt 1 (8/26):** `cheapB12` WIN 85.2 %, `cheapB01` WIN 97.2 %, `cheapB02` WIN 97.5 %, `cheapA44` WIN 97.4 % (web 88.8 / 66.1 / 76.0 / 76.9).
+- **Chính đợt 1 của lời giải thắng:** `Yw6` (6/26) **WIN 96.6 %**, `Yw8` WIN 93.9 %: A 131/131, B 131/131, C 40–43/43. Trên Unity A ngả vào B kéo cả B và gần hết C.
+- Không chạy tiếp vì đã trượt. Gợi ý: C phải đứng được khi A + B đổ (phiếu §6: dời cánh đế ra trước thêm 1 m), và lối B mặt trong không được thắng với 8 quả trên Unity.

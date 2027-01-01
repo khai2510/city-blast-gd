@@ -58,3 +58,9 @@ Bản đầu 17/18 (hơi dễ). Bốn lần chỉnh: (1) trụ A, C dày hơn: 1
 1. Phòng tranh hiện đại: khung bê tông kem, ô gạch ấm, cửa kính cao ở tầng trệt sáng đèn.
 2. Cờ triển lãm dài vàng, lục, đỏ là màu nhấn; mái răng cưa bằng kính lấy sáng.
 3. Sân trong lát đá sáng, tháp thang màu kem nhạt hơn bốn khối để khi lộ ra là thấy ngay.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 60, commit màn `e3c7b555`. Khung 1320×2868 x 0.181–0.811, y 0.214–0.868.
+- **Luật đợt 1 trượt:** `Yw10` (10/30 = 1/3) **WIN 91.6 % và 94.3 %** (web 36.5): A 31/31, B 23–24/29, C 27/27, D 18–20/25, Q 3–7/11. Trên Unity A ngã lên B và C ngã lên D hạ gần hết với 10 quả (web cần 12 quả mới 73.2 %).
+- `Yone` (15/30, > 1/3, chỉ ghi) WIN 95.5 %. Không chạy tiếp vì đã trượt.
+- Gợi ý: B và D phải đỡ được A, C ngã vào (trên Unity cú đè mạnh hơn web); đo `L83:Yw10` trên Unity < 85 % với khoảng ≥ 5 điểm.

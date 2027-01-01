@@ -60,3 +60,8 @@ Các mức đã thử (máy mô phỏng, cùng hạt giống, trụ 1.25–1.4 m
 1. Mười hai căn, mỗi căn một màu và một kiểu mái; tường trát vữa hơi loang, cửa chớp gỗ, bồn hoa dưới cửa sổ.
 2. Nhà khung gỗ: dầm nâu sẫm bắt chéo trên nền kem, đọc rõ từ xa; chân đá thô có mạch ngang, nhìn là biết chỗ cứng.
 3. Quảng trường lát đá vòng tròn đồng tâm, nước đài phun xanh ngọc nhạt; mái che cửa hàng sọc trắng và đỏ, vàng, xanh rêu.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 68, commit màn `111ab077`. Khung 1320×2868 x 0.084–0.920, y 0.342–0.734.
+- **Luật đợt 1 trượt:** `Yw10` (10 trong 12 quả của lời giải, 10/32) **WIN 88.6 % và 87.2 %** (web 38.2): A 105/105, B 99–102/102, C 110/126.
+- Không chạy tiếp vì đã trượt. Gợi ý: trên Unity bỏ 2 trong 6 trụ mà vẫn hạ cả ba toà; mỗi toà cần đủ hai trụ (hoặc lời giải nhiều đợt hơn), đo `L98:Yw10` < 85 % với khoảng ≥ 5 điểm.

@@ -59,3 +59,9 @@ Quét lối thắng rẻ (01/01 tối): 67 chỗ đặt 8–9 quả (dồn một
 1. Ống đàn tròn, bóng, sọc ngà xen màu toà; miệng ống tối, xếp bậc thang để đường chóp chạy liền từ toà thấp lên toà cao.
 2. Bốn toà cùng một kiểu, màu đậm dần theo chiều cao: kem, cam, cam đỏ, đỏ đô; nắng chiều hắt từ bên phải.
 3. Chân đá xám dày, riêng toà cao nhất có chân to gấp rưỡi và mạch đá ngang; sảnh kính sáng đèn vàng, mái hiên vải cùng màu toà.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs` / `u301blind.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 69, commit màn `acb623ba`. Đứng yên 10 s: 524 / 524, điểm 0.02. Khung 1080×1920 x 0.227–0.771, y 0.227–0.856; 1320×2868 x 0.196–0.803, y 0.255–0.828 (đạt).
+- Lời giải `Y` 2/2 (93.7 %, 93.7 %); `Yw6` LOSE 75.3 %, `Yw9` LOSE 71.6 % (3 quả dồn MỘT chân A). `m6phys 69:S` D OK(tipped); `69:T` điểm 0.1. Bot mù noise 0: 30/30, không lượt nào thắng đợt 1; noise 1: 18/18.
+- **Trượt luật đợt 1 bằng lối rẻ 9/28 (≤ 1/3), đặt ở mặt nhìn thấy:** chân D (khối 153, 154) 3 + 2 và hai chân A (khối 2, 4) 2 + 2: **WIN 93.4 %**; D 3 + 3, A 2 + 1: **WIN 93.0 %**. D 2 + 2 không đổ (7.0 %). D đổ kéo B, C; A (29 khối, hp trụ 295) đổ với 2 quả chia hai chân.
+- Gợi ý: A phải cần đủ 3 + 3 như lời giải (trụ A chắc hơn, nhìn thấy được), hoặc D cần nhiều hơn 3 + 2; đo lại lối "D 3 + 2, A 2 + 2" < 85 % trên Unity.
