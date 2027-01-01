@@ -123,6 +123,9 @@ namespace CityBlast
         readonly Dictionary<BlockData, BlockShellSnap> blockShellSnaps = new Dictionary<BlockData, BlockShellSnap>();
         readonly Dictionary<BlockData, List<FailedBlockRecord>> failedBlockQueue = new Dictionary<BlockData, List<FailedBlockRecord>>();
         readonly Dictionary<BlockData, SlicedCellResult[]> slicedCellCache = new Dictionary<BlockData, SlicedCellResult[]>();
+        readonly Dictionary<BlockData, SlicedCellResult> wholeCellCache = new Dictionary<BlockData, SlicedCellResult>();
+        const int MaxSliceBuildsPerFrame = 6;
+        const int MaxDissolveGhosts = 72;
         readonly HashSet<Member> skinnedFragSet = new HashSet<Member>();
         readonly List<TrackedFragVis> trackedFrags = new List<TrackedFragVis>();
         readonly List<DissolveGhost> dissolveGhosts = new List<DissolveGhost>();
@@ -9301,6 +9304,7 @@ namespace CityBlast
             blockShellSnaps.Clear();
             failedBlockQueue.Clear();
             slicedCellCache.Clear();
+            wholeCellCache.Clear();
             skinnedFragSet.Clear();
             trackedFrags.Clear();
         }
@@ -9823,7 +9827,9 @@ namespace CityBlast
 
         void SyncShellSlicedFragments(Sim sim)
         {
-            // 1. Skin newly spawned fragments in sim.frags with their exact sliced shell meshes
+            int sliceBuildsThisFrame = 0;
+
+            // 1. Skin newly spawned fragments in sim.frags with their exact sliced shell meshes (frame-budgeted to prevent collapse hitches — F073)
             if (sim.frags != null && sim.frags.Count > 0)
             {
                 int fragCap = sim.fragCap;
@@ -9831,12 +9837,28 @@ namespace CityBlast
                 {
                     var fr = sim.frags[i];
                     if (fr == null || fr.go == null || fr.d == null || skinnedFragSet.Contains(fr)) continue;
-                    skinnedFragSet.Add(fr);
 
                     if (!blockShellSnaps.TryGetValue(fr.d, out var snap) || snap == null || snap.isKeepOrBarrel)
                     {
+                        skinnedFragSet.Add(fr);
                         if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var fallbackParent) && fallbackParent != null)
-                            fr.mr.sharedMaterial = GetFragMat(fallbackParent);
+                        {
+                            var fMat = GetFragMat(fallbackParent);
+                            fr.mr.sharedMaterial = fMat;
+                            var fMf = fr.go.GetComponent<MeshFilter>();
+                            if (fMf != null && fMf.sharedMesh != null)
+                            {
+                                trackedFrags.Add(new TrackedFragVis
+                                {
+                                    frag = fr,
+                                    lastPos = fr.P,
+                                    lastRot = fr.Q,
+                                    mesh = fMf.sharedMesh,
+                                    mats = new[] { fMat },
+                                    halfExt = fr.half
+                                });
+                            }
+                        }
                         continue;
                     }
 
@@ -9844,9 +9866,18 @@ namespace CityBlast
                     int cellCount = nx * ny * nz;
                     if (!slicedCellCache.TryGetValue(fr.d, out var cells) || cells == null || cells.Length != cellCount)
                     {
+                        if (sliceBuildsThisFrame >= MaxSliceBuildsPerFrame)
+                        {
+                            // Apply matching fallback material on frame 0 and defer heavy CSG slicing to next frame
+                            if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var deferMat) && deferMat != null)
+                                fr.mr.sharedMaterial = GetFragMat(deferMat);
+                            continue;
+                        }
                         cells = BuildSlicedCellMeshes(snap, nx, ny, nz);
                         slicedCellCache[fr.d] = cells;
+                        sliceBuildsThisFrame++;
                     }
+                    skinnedFragSet.Add(fr);
 
                     FailedBlockRecord rec = null;
                     if (failedBlockQueue.TryGetValue(fr.d, out var rlist) && rlist != null && rlist.Count > 0)
@@ -9895,7 +9926,21 @@ namespace CityBlast
                     }
                     else if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var pMat) && pMat != null)
                     {
-                        fr.mr.sharedMaterial = GetFragMat(pMat);
+                        var fMat = GetFragMat(pMat);
+                        fr.mr.sharedMaterial = fMat;
+                        var fMf = fr.go.GetComponent<MeshFilter>();
+                        if (fMf != null && fMf.sharedMesh != null)
+                        {
+                            trackedFrags.Add(new TrackedFragVis
+                            {
+                                frag = fr,
+                                lastPos = fr.P,
+                                lastRot = fr.Q,
+                                mesh = fMf.sharedMesh,
+                                mats = new[] { fMat },
+                                halfExt = fr.half
+                            });
+                        }
                     }
                 }
             }
@@ -9936,11 +9981,24 @@ namespace CityBlast
                         if (rec.member != null && rec.member.go == null && !rec.member.rubble)
                         {
                             rec.ghostSpawned = true;
-                            if (dissolveGhosts.Count < 36 && blockShellSnaps.TryGetValue(rec.data, out var snap) && snap != null && !snap.isKeepOrBarrel)
+                            if (dissolveGhosts.Count < MaxDissolveGhosts && blockShellSnaps.TryGetValue(rec.data, out var snap) && snap != null && !snap.isKeepOrBarrel)
                             {
-                                var whole = BuildSlicedCellMeshes(snap, 1, 1, 1);
-                                if (whole != null && whole.Length > 0 && whole[0].valid)
-                                    SpawnDissolveGhost(whole[0].mesh, whole[0].mats, rec.pos, rec.rot, rec.vel, rec.angVel, true, 0.50f, whole[0].boundsHalf, gY);
+                                SlicedCellResult wholeCell;
+                                if (!wholeCellCache.TryGetValue(rec.data, out wholeCell))
+                                {
+                                    if (sliceBuildsThisFrame < MaxSliceBuildsPerFrame + 4)
+                                    {
+                                        var whole = BuildSlicedCellMeshes(snap, 1, 1, 1);
+                                        if (whole != null && whole.Length > 0 && whole[0].valid)
+                                        {
+                                            wholeCell = whole[0];
+                                            wholeCellCache[rec.data] = wholeCell;
+                                        }
+                                        sliceBuildsThisFrame++;
+                                    }
+                                }
+                                if (wholeCell.valid && wholeCell.mesh != null)
+                                    SpawnDissolveGhost(wholeCell.mesh, wholeCell.mats, rec.pos, rec.rot, rec.vel, rec.angVel, true, 0.50f, wholeCell.boundsHalf, gY);
                             }
                             list.RemoveAt(r);
                         }
@@ -9961,7 +10019,7 @@ namespace CityBlast
 
         void SpawnDissolveGhost(Mesh mesh, Material[] mats, Vector3 pos, Quaternion rot, Vector3 vel, Vector3 angVel, bool ballistic, float duration, Vector3 halfExt, float groundY)
         {
-            if (mesh == null || mats == null || mats.Length == 0 || dissolveGhosts.Count >= 36) return;
+            if (mesh == null || mats == null || mats.Length == 0 || dissolveGhosts.Count >= MaxDissolveGhosts) return;
             var go = new GameObject("frag_dissolve");
             go.transform.SetPositionAndRotation(pos, rot);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
