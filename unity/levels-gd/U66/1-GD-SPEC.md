@@ -29,7 +29,7 @@ Màu: trắng ngà `#FBF3E2`, lan can trắng, kính xanh ngọc `#5F9A98`, châ
 Đo với `KEEPHP=1` (vết nứt giữ giữa các đợt như Unity). Tổng 15/18 = 83 %, không ai thắng ở đợt 1. TNT trung bình khi chơi 77 % (`moi` 54 %, `thuong` 96 %, `gioi` 80 %).
 Đứng yên 8 s: 0 gãy, lệch 0.007.
 Bề rộng cột mảnh quyết định độ khó, và dốc rất gắt: 1.05 m (1 TNT) đúng dải, 1.25 m thì lời giải hỏng. Lõi thang máy thêm ngày 01/01 để bỏ lối thắng rẻ "chỉ dọn năm cột mảnh mặt trước".
-Tự phá: 22 quả dồn cột to đầu hồi: 1.5 %, dồn một cột mảnh: 1 %. Dồn cột to thứ hai: 8 quả 1 %, 12 quả 89.7 % (bằng số quả của lời giải, đúng bài "đánh dưới chỗ nặng"). Bốn cột to mỗi cột 2 quả: 0 %. Ba trong bốn cột to (9 quả): 2.2 %. Năm cột mảnh mặt trước (5 quả): 1.4 %. Mười cột mảnh cả hai mặt (10 quả): 2.8 %. Lõi thang máy 12 quả: 2 %. Lối rẻ nhất tìm được: năm cột mảnh mặt trước + lõi thang máy, 9 quả (41 %), 87.2 %.
+Tự phá: 22 quả dồn cột to đầu hồi: 1.5 %, dồn một cột mảnh: 1 %. Dồn cột to thứ hai: 8 quả 1 %, 12 quả 89.7 % (bằng số quả của lời giải, đúng bài "đánh dưới chỗ nặng"). Bốn cột to mỗi cột 2 quả: 0 %. Ba trong bốn cột to (9 quả): 2.2 %. Năm cột mảnh mặt trước (5 quả): 1.4 %. Mười cột mảnh cả hai mặt (10 quả): 2.8 %. Lõi thang máy 12 quả: 2 %. Lối rẻ nhất tìm được: năm cột mảnh mặt trước + lõi thang máy, 9 quả (41 %), 87.2 %. Quét thêm 149 cách bắn 8 quả (36 %): 10 cách thắng 89–96 %, tất cả nằm ngay thân tầng hai của đầu nặng, tức đúng bài; ngoài đầu nặng cao nhất chỉ 33 %.
 Chưa đẹp: khi cả khối lật dọc trục x, đống đổ còn cao nên lượt thắng thường chỉ 87–92 %. Ba lượt thua của `thuong` đều dừng ở 6–10 %: nhà chưa đổ, không có mức "gần thắng".
 
 ## Rủi ro khi sang Unity
