@@ -7,12 +7,17 @@
   var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
   function onF(b, g, c, u, v, w, h, t, off){ var n = FN[b.a1face]; if(!n) return; var X = !!n[0]; t = t || 0.06; var d = (X ? b.half[0] : b.half[2]) + (off || 0) + t/2;
     kd(b, g, c, b.spawn.x + (X ? n[0]*d : u), b.spawn.y + v, b.spawn.z + (X ? u : n[1]*d), X ? t : w, h, X ? w : t); }
+  // ground walls set back by s behind the faces of the piers, so every steel pier stands proud and is seen (and hit) from the corner of the view too
+  function inset(st, r, n, w0, m0, y, ch, s){ var i, t = 0.26, hh = ch - 0.05, xs = []; for(i = 0; i < n; i++) xs.push(-r + w0/2 + i*(2*r - w0)/(n - 1));
+    for(i = 0; i < n - 1; i++){ var a = (i === 0 ? -r + w0 : xs[i] + m0/2) + 0.02, b = (i === n - 2 ? r - w0 : xs[i + 1] - m0/2) - 0.02, d = r - t/2 - s;
+      [["z+", (a + b)/2, d], ["z-", (a + b)/2, -d], ["x+", d, (a + b)/2], ["x-", -d, (a + b)/2]].forEach(function(q){ var X = q[0].charAt(0) === "x", w = mem("cpan", q[1], y + hh/2, q[2], X ? t : b - a, hh, X ? b - a : t, 0, null, null); w.a1face = q[0]; st.walls.push(w); }); } }
   V5_PARTS.g7uLattice94 = function(P){
     var n0 = blocks.length, C = { st:P.c || 0xF2B134, stD:P.cD || 0xC98A1E, glass:0x2C3B40, glassL:0x45606A, lit:0xFFDF9A, pan:0xD8D3C6, panD:0xA9A497, foot:0x5B5F63, dark:0x33383B };
     var hx = P.hx || 4.5, foot = P.foot || 6.0, fs = P.fs || 2, gh = P.gh || 6.0, hs = P.hs || 5.6, ns = P.ns || 11, nn = P.nn || 3, dk = 0.5, y = 0, f, k, pw = P.pw || 1.5, seed = P.seed || 0;
     var base = addBlock(0, -0.25, 0, 2*foot + 1.4, 0.5, 2*foot + 1.4, "base", {anchor:true}); kd(base, "box", C.foot, 0, 0.1, 0, 2*foot + 1.4, 0.2, 2*foot + 1.4);
     for(f = 0; f < ns; f++){ var h = f ? hs : gh, hh = h - dk, r = f >= fs ? hx : foot - (foot - hx)*f/fs, r2 = f + 1 >= fs ? hx : foot - (foot - hx)*(f + 1)/fs, w0 = f ? (f < fs ? 1.2 : P.cw || 0.9) : pw, m0 = f ? (nn > 2 && f < fs ? 1.0 : 0.7) : pw*0.94, n = f < fs || P.midAll ? nn : 2;
-      var st = H.boxSt({ y0:y, h:h, hx:r, hz:r, nx:n, nz:n, pw:w0, mw:m0, fl:f, MT:api.mat("steel"), deck:"mdS", skin:f ? "glass" : "wall", mat:"concrete", wall:"cpan", split:[2, 2], dk:dk });
+      var st = H.boxSt({ y0:y, h:h, hx:r, hz:r, nx:n, nz:n, pw:w0, mw:m0, fl:f, MT:api.mat("steel"), deck:"mdS", skin:f ? "glass" : P.ws ? "open" : "wall", mat:"concrete", wall:"cpan", split:[2, 2], dk:dk });
+      if(!f && P.ws) inset(st, r, n, w0, m0, y, h - dk, P.ws);
       st.piers.forEach(function(p){ var sx = Math.sign(Math.round(p.a1x*10)), sz = Math.sign(Math.round(p.a1z*10)), cor = sx && sz, e = f ? 0.16 : 0.24;
         kd(p, "box", C.st, p.spawn.x + sx*0.06, y + h/2 - (f ? 0 : 0.2), p.spawn.z + sz*0.06, 2*p.half[0] + e, f ? h : hh, 2*p.half[2] + e);
         if(!f){ kd(p, "box", C.dark, p.spawn.x + sx*0.06, 0.45, p.spawn.z + sz*0.06, 2*p.half[0] + 0.6, 0.9, 2*p.half[2] + 0.6); kd(p, "box", C.stD, p.spawn.x + sx*0.06, hh - 0.5, p.spawn.z + sz*0.06, 2*p.half[0] + 0.5, 0.5, 2*p.half[2] + 0.5); return; }

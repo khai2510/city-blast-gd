@@ -5,7 +5,7 @@ const sol = [[...t(['T:z+', 0], 1, 2), ...t(['T:z+', 0], 2, 2)], [...t(['U3:x+',
 module.exports = {
   name: 'Leaning Ledger', bp: 'U76', slot: 76, tier: 'N', f: 11, kind: 'scene', hero: 'T', heroId: 'U-U76', teaches: '',
   target: 0.85, yaw: 0, d: 1,
-  base: { T: { preset: 'stiff-tip', reach: 1.5, pierTnt: 1.25, shove: 4 }, U3: { preset: 'weak-tip', pierTnt: 2.6, shove: 1.5 }, '*': { preset: 'weak-tip', pierTnt: 1.25, shove: 1.5 } },
+  base: { T: { preset: 'stiff-tip', reach: 1.5, pierTnt: 2.0, shove: 4 }, U3: { preset: 'weak-tip', pierTnt: 2.6, shove: 1.5 }, '*': { preset: 'weak-tip', pierTnt: 1.25, shove: 1.5 } },
   kits: ['K76-ledger.js'], sf: [],
   pattern: 'ground, concrete + steel: a T-plan office, a wide pile of account books leaning forward over two low blocks, a steel lift tower behind it',
   parts: [

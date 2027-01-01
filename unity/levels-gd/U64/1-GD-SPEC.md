@@ -28,7 +28,7 @@ Màu: A vàng cát `#F3D9A4`, B xanh bạc hà `#9CCDB0`, C cam san hô `#F29B74
 | 76 | 140 | 24 | 92.5 % | 2/6 (TB 81.7) | 4/6 (TB 89.1) | 3/6 (TB 86.2) |
 Đo với `KEEPHP=1` (vết nứt giữ giữa các đợt như Unity). Tổng 9/18 = 50 %, không ai thắng ở đợt 1. Cả 9 lượt thua nằm trong 74–81 %. TNT trung bình khi chơi 94 %.
 Đứng yên 8 s: 0 gãy, lệch 0.002.
-Tự phá: 1 quả mỗi cột giữa của A: 0 %. 12 quả dồn một cột A: A đổ, 73.3 %. 12 quả vào lõi A: 69.2 %, 24 quả: 74.5 %. Riêng A (4 quả): 71 %. Lõi B 5 quả: 0 %, 6 quả: B đổ, 10.4 %. 12 quả rải ba cột trước của B: 1.6 %. Lõi C 3 quả: 6.1 %. A đợt 1 rồi B đợt 2 (10 quả): 90.2 %. Không có cách thắng dưới 10 quả trong các cách đã thử.
+Tự phá: 1 quả mỗi cột giữa của A: 0 %. 12 quả dồn một cột A: A đổ, 73.3 %. 12 quả vào lõi A: 69.2 %, 24 quả: 74.5 %. Riêng A (4 quả): 71 %. Lõi B 5 quả: 0 %, 6 quả: B đổ, 10.4 %. 12 quả rải ba cột trước của B: 1.6 %. Lõi C 3 quả: 6.1 %. A đợt 1 rồi B đợt 2 (10 quả): 90.2 %. Quét thêm 80 cách bắn 8 quả quanh chân và thân nhà A: 2 cách thắng (90 % và 86 %), đều là 4 + 4 quả vào hai phía đối nhau của A (mặt x+ và mặt x− khuất), tức phải xoay máy; chấp nhận cho màn Khó.
 
 ## Rủi ro khi sang Unity
 - Tháp B và C đứng trên lõi lệch tâm và một hàng cột: lệch đứng yên trên web 0.002 (ngưỡng 0.05). Đo lại trước tiên.

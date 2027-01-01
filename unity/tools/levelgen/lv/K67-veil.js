@@ -20,7 +20,7 @@
       var w = u1 - u0, u = (u0 + u1)/2, nb = Math.max(2, Math.round(w/1.7)); T.on(ds, f, "box", C.lobby || C.glassD, u, ch/2 + 0.1, w, ch - 0.3, 0.12, -li - 0.1); for(i = 0; i <= nb; i++) T.on(ds, f, "box", C.veil, u0 + i*w/nb, ch/2 + 0.1, 0.14, ch - 0.3, 0.14, -li - 0.04); T.on(ds, f, "box", C.veil, u, ch*0.56, w, 0.14, 0.14, -li - 0.04);
       if(!far){ T.on(ds, f, "box", C.acc, u, 1.4, 1.6, 2.7, 0.14, -li); T.on(ds, f, "box", C.acc, u, 3.0, 2.8, 0.22, 1.2, -li); } });
     ds.forEach(function(e){ kd(e, "box", C.lit, e.spawn.x, ch - 0.16, e.spawn.z, 2*e.half[0] - 1.6, 0.14, 2*e.half[2] - 1.6); });
-    var secs = T.shaft({ y0:gh, y1:hs, ns:ns, hx:hx, hz:hz, gx:P.gx || 2, gz:P.gz || 2, fl:1, col:C.glassD, mono:P.mono }); ns = secs.length;
+    var secs = T.shaft({ y0:gh, y1:hs, ns:ns, hx:hx, hz:hz, gx:P.gx || 2, gz:P.gz || 2, fl:1, col:C.glassD, mono:P.mono, sk:P.sk || 12 }); ns = secs.length;
     secs.forEach(function(cs, n){ var y = cs.y, h = cs.h, nf = Math.max(1, Math.round(h/3.6)), fh = h/nf;
       F.forEach(function(f){ T.on(cs, f, "box", n % 2 ? C.glass : C.glassD, 0, y + h/2, f.L + 0.02, h, 0.08, 0); var nb = Math.max(2, Math.round(f.L/2.6));
         for(i = 0; i < nf; i++){ T.on(cs, f, "box", C.steelL, 0, y + i*fh + 0.12, f.L + 0.1, 0.2, 0.14, 0.05); if((i*3 + n*2 + f.s) % 4 === 0) T.on(cs, f, "box", C.lit, ((i + n) % nb - (nb - 1)/2)*f.L/nb, y + (i + 0.55)*fh, f.L/nb - 0.3, fh*0.66, 0.06, 0.07); }

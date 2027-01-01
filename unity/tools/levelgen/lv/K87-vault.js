@@ -16,7 +16,8 @@
   V5_PARTS.g7uVault87 = function(P){
     var n0 = blocks.length, hx = P.hx || 5.0, hz = P.hz || 4.6, gh = P.gh || 9, H0 = P.h || 58, ns = P.ns || 5, pw = P.pw || 1.7, dk = 1.2, ch = gh - dk, y = gh, i, j, k, f, cs, cc = P.c || C.conc, cl = P.cl || C.concL, SF = P.plain ? [] : (P.st || ["x+", "x-"]), skin = {};
     FS.forEach(function(q){ skin[q] = SF.indexOf(q) >= 0 ? "wall" : "glass"; });
-    function onSteel(x, z, w){ return SF.some(function(q){ var n = FN[q]; return n[0] ? n[0]*x > hx - w - 0.05 : n[1]*z > hz - w - 0.05; }); }
+    var BN = P.bare ? FN[P.bare] : null;   // P.bare = the one face whose piers stay bare concrete, its corner piers too
+    function onSteel(x, z, w){ if(BN && (BN[0] ? BN[0]*x > hx - w - 0.05 : BN[1]*z > hz - w - 0.05)) return false; return SF.some(function(q){ var n = FN[q]; return n[0] ? n[0]*x > hx - w - 0.05 : n[1]*z > hz - w - 0.05; }); }
     var base = addBlock(0, -0.25, 0, 2*hx + 1.2, 0.5, 2*hz + 1.2, "base", {anchor:true}); kd(base, "box", C.concD, 0, 0.12, 0, 2*hx + 1.1, 0.24, 2*hz + 1.1);
     var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:P.nx || 4, nz:P.nz || 3, pw:pw, mw:P.mw || 1.35, fl:0, MT:api.mat("concrete"), mat:"concrete", skin:skin, dk:dk, th:0.5, tp:cl, td:cl, tw:C.steel });
     g.piers.forEach(function(p){ var w = 2*p.half[0], x = p.spawn.x, z = p.spawn.z, st = onSteel(x, z, w); if(st){ p.hpK = P.hpK || 2.1; kd(p, "box", C.steel, x, p.spawn.y, z, w + 0.1, ch, w + 0.1); for(k = 0; k < 5; k++) kd(p, "ibox", k % 2 ? C.steelL : C.steelD, x, 0.4 + k*(ch - 0.8)/4, z, w + 0.34, 0.5, w + 0.34); }

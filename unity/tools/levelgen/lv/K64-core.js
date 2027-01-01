@@ -24,14 +24,17 @@
       T.on(dk0, f, "box", C.glass, u, ch/2 + 0.1, w, ch - 0.3, 0.12, -1.7); for(k = 0; k <= nb; k++) T.on(dk0, f, "box", C.fin, u - w/2 + k*w/nb, ch/2 + 0.1, 0.16, ch - 0.3, 0.14, -1.64); T.on(dk0, f, "box", C.fin, u, ch*0.55, w, 0.16, 0.14, -1.64);
       if(bk){ T.on(dk0, f, "box", C.acc, 0, 1.5, 1.7, 2.9, 0.14, -1.6); T.on(dk0, f, "box", C.acc, 0, 3.3, 3.0, 0.24, 1.3, -1.6); } });
     kd(dk0, "box", C.lit, 0, ch - 0.2, 0, 2*hx - 3.6, 0.16, 2*hz - 3.6);
-    var secs = T.shaft({ y0:gh, y1:hs, ns:ns, hx:hx, hz:hz, gx:P.gx || 2, gz:P.gz || 2, fl:1, col:C.body, chp:P.chp });
+    var secs = T.shaft({ y0:gh, y1:hs, ns:ns, hx:hx, hz:hz, gx:P.gx || 2, gz:P.gz || 2, fl:1, col:C.body, sk:P.sk, mono:P.mono }); ns = secs.length;
     secs.forEach(function(c, j){ var y = c.y, h = c.h, nf = Math.max(1, Math.round(h/3.5)), fh = h/nf;
       F.forEach(function(f){ var main = f.n === d && !P.mid; T.on(c, f, "box", C.body, 0, y + h/2, f.L + 0.02, h, 0.08, 0);
         if(main){ T.on(c, f, "box", C.core, 0, y + h/2, cs, h, 0.5, 0.05); for(i = 0; i < nf; i++) T.on(c, f, "ibox", (i + j) % 4 ? C.glass : C.lit, 0, y + (i + 0.5)*fh, cs*0.42, fh*0.42, 0.1, 0.52);      // the core goes on up the face as a dark spine
           [-1, 1].forEach(function(e){ var w = (f.L - cs)/2 - 0.5; for(i = 0; i < nf; i++) T.on(c, f, "box", (i*2 + j + e) % 5 ? C.glass : C.lit, e*(cs/2 + 0.25 + w/2), y + (i + 0.55)*fh, w, fh*0.55, 0.1, 0.06); }); }
         else { var nb = Math.max(2, Math.round(f.L/1.9)), bw = f.L/nb; for(i = 0; i < nf; i++) T.on(c, f, "box", C.glass, 0, y + (i + 0.55)*fh, f.L - 0.7, fh*0.55, 0.1, 0.04); for(k = 0; k <= nb; k++) T.on(c, f, "box", C.fin, -f.L/2 + k*bw, y + h/2, 0.3, h, 0.4, 0.04); } });
       F.forEach(function(f){ T.on(c, f, "box", C.fin, 0, y + 0.2, f.L + 0.5, 0.4, 0.34, 0.04); }); });
-    var tp = secs[ns - 1], tc = H.near(tp, 0, 0); kd(tc, "box", C.fin, 0, hs + 0.4, 0, 2*hx + 0.7, 0.8, 2*hz + 0.7); var z = P.mid ? [0, 0] : at(a - cs/2, 0); kd(H.near(tp, z[0], z[1]), "box", C.core, z[0], hs + 2.0, z[1], cs, 3.4, cs); kd(H.near(tp, z[0], z[1]), "box", C.acc, z[0], hs + 3.8, z[1], cs + 0.4, 0.4, cs + 0.4);
+    // P.drums = [[x, z], ...]: red fuel drums on the pavement; P.roof: a hipped roof with a small lantern instead of the flat top with the core's head
+    (P.drums || []).forEach(function(q){ var b = addBlock(q[0], 0.75, q[1], 1.1, 1.5, 1.1, "tank", { floor:0 }); b.tint = 0xD9302C; });
+    var tp = secs[ns - 1], tc = H.near(tp, 0, 0); kd(tc, "box", C.fin, 0, hs + 0.4, 0, 2*hx + 0.7, 0.8, 2*hz + 0.7);
+    if(P.roof){ kd(tc, "cone", C.roof || C.acc, 0, hs + 3.1, 0, 2*hx + 1.2, 4.6, 2*hz + 1.2); kd(tc, "box", C.fin, 0, hs + 4.7, 0, 1.3, 1.6, 1.3); kd(tc, "cone", C.acc, 0, hs + 6.3, 0, 1.9, 1.8, 1.9); T.bg(n0, P.bg); return { w:2*hx + 1, d:2*hz + 1 }; } var z = P.mid ? [0, 0] : at(a - cs/2, 0); kd(H.near(tp, z[0], z[1]), "box", C.core, z[0], hs + 2.0, z[1], cs, 3.4, cs); kd(H.near(tp, z[0], z[1]), "box", C.acc, z[0], hs + 3.8, z[1], cs + 0.4, 0.4, cs + 0.4);
     T.bg(n0, P.bg); return { w:2*hx + 1, d:2*hz + 1 };
   };
 })();
