@@ -956,9 +956,16 @@ namespace CityBlast
         public const float TabSlide = 0.18f;
         public const float Transition = 0.26f;
         public const float BreathePeriod = 1.60f;
-        public const float BreatheAmp = 0.036f;
+        public const float BreatheAmp = 0.030f;
         public const float SheenInterval = 3.00f;
         public const float SheenDuration = 0.58f;
+        // U-305 Batch 2: Home ambient, tab slide, modal open/close & Map progression
+        public const float GiftWigglePeriod = 4.00f;
+        public const float GiftWiggleDur = 0.38f;
+        public const float TabIconBounce = 0.18f;
+        public const float TabSlideOffset = 28f;
+        public const float MapNodePulsePeriod = 1.40f;
+        public const float MapPathRunDur = 0.42f;
 
         // U-305 Batch 1: Celebration choreography & particle budgets
         public const float TitleSlamDur = 0.18f;
@@ -1042,6 +1049,79 @@ namespace CityBlast
                 if (veil != null) veil.color = new Color(0.05f, 0.10f, 0.24f, Mathf.Lerp(0.72f, 0f, UI.OutCubic(x)));
             });
             if (veil != null) UnityEngine.Object.Destroy(veil.gameObject);
+        }
+
+        // U-305 Batch 2: Standardized 0.22 s modal entrance (OutBack for standard modals, softer OutCubic for empathetic Lose/OOPS)
+        public static void ModalOpen(Transform card, float targetScale = 1f, bool empathetic = false)
+        {
+            if (card == null) return;
+            if (Save.D != null && Save.D.rm) { card.localScale = Vector3.one * targetScale; return; }
+            float startScale = targetScale * (empathetic ? 0.90f : 0.86f);
+            card.localScale = Vector3.one * startScale;
+            UI.Run(UI.Tween(ModalPopIn, x =>
+            {
+                if (card == null) return;
+                float ease = empathetic ? OutCubic(x) : OutBack(x);
+                card.localScale = Vector3.one * Mathf.Lerp(startScale, targetScale, ease);
+            }));
+        }
+
+        // U-305 Batch 2: Non-blocking 0.14 s modal exit (renames immediately, restores backdrop guards & disables raycasts so UI/tests never stall or see stale modals)
+        public static void ModalClose(GameObject root, Transform card = null)
+        {
+            if (root == null) return;
+            foreach (var g in root.GetComponents<PopupCleanupGuard>()) g.RestoreNow();
+            root.name = "_closing_" + root.name;
+            var cg = root.GetComponent<CanvasGroup>() ?? root.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false;
+            cg.interactable = false;
+            if (Save.D != null && Save.D.rm) { UnityEngine.Object.Destroy(root); return; }
+            Vector3 s0 = card != null ? card.localScale : Vector3.one;
+            UI.Run(RunModalClose(root, cg, card, s0));
+        }
+
+        static IEnumerator RunModalClose(GameObject root, CanvasGroup cg, Transform card, Vector3 s0)
+        {
+            yield return UI.Tween(ModalPopOut, x =>
+            {
+                float e = InQuad(x);
+                if (cg != null) cg.alpha = 1f - e;
+                if (card != null) card.localScale = s0 * Mathf.Lerp(1f, 0.90f, e);
+            });
+            if (root != null) UnityEngine.Object.Destroy(root);
+        }
+
+        // U-305 Batch 2: 0.18 s horizontal slide + fade for tab content and 0.18 s bounce on active tab icon (0 layout drift)
+        public static void TabEnter(RectTransform content, RectTransform activeIcon, float slideDir)
+        {
+            if (Save.D != null && Save.D.rm) return;
+            if (content != null && Mathf.Abs(slideDir) > 0.01f)
+            {
+                var cg = content.GetComponent<CanvasGroup>() ?? content.gameObject.AddComponent<CanvasGroup>();
+                Vector2 basePos = content.anchoredPosition;
+                float startX = basePos.x + slideDir * TabSlideOffset;
+                content.anchoredPosition = new Vector2(startX, basePos.y);
+                cg.alpha = 0.80f;
+                UI.Run(UI.Tween(TabSlide, x =>
+                {
+                    if (content == null) return;
+                    float e = OutCubic(x);
+                    content.anchoredPosition = new Vector2(Mathf.Lerp(startX, basePos.x, e), basePos.y);
+                    if (cg != null) cg.alpha = Mathf.Lerp(0.80f, 1f, e);
+                }));
+            }
+            if (activeIcon != null)
+            {
+                activeIcon.localScale = Vector3.one;
+                UI.Run(UI.Tween(TabIconBounce, x =>
+                {
+                    if (activeIcon == null) return;
+                    float s = x < 0.45f
+                        ? Mathf.Lerp(1f, 1.16f, OutCubic(x / 0.45f))
+                        : Mathf.Lerp(1.16f, 1f, OutBack((x - 0.45f) / 0.55f));
+                    activeIcon.localScale = new Vector3(s, s, 1f);
+                }));
+            }
         }
     }
 
@@ -1580,5 +1660,212 @@ namespace CityBlast
             rt.position = target.TransformPoint(target.rect.center);
         }
         void LateUpdate() => SyncNow();
+    }
+
+    // U-305 Batch 2: Periodic attention wiggle for claimable gift/chest badges (every 4.0 s, 0.38 s burst; staggered off Level CTA breathe; RM-safe)
+    public class UIGiftWiggle : MonoBehaviour
+    {
+        public bool active;
+        public float period = Motion.GiftWigglePeriod;
+        public float duration = Motion.GiftWiggleDur;
+        public float phase = 1.8f;
+        public float maxAngle = 7.5f;
+        public float popScale = 0.08f;
+        bool appPaused;
+
+        void OnApplicationPause(bool paused) { appPaused = paused; }
+
+        void Update()
+        {
+            if (!active || appPaused || (Save.D != null && Save.D.rm))
+            {
+                if (transform.localRotation != Quaternion.identity) transform.localRotation = Quaternion.identity;
+                if (transform.localScale != Vector3.one) transform.localScale = Vector3.one;
+                return;
+            }
+            float cyc = Mathf.Repeat(Time.unscaledTime + phase, Mathf.Max(1f, period));
+            if (cyc < duration)
+            {
+                float u = cyc / duration;
+                float env = Mathf.Sin(u * Mathf.PI);
+                float ang = Mathf.Sin(u * Mathf.PI * 4f) * maxAngle * env;
+                float sc = 1f + popScale * env;
+                transform.localEulerAngles = new Vector3(0f, 0f, ang);
+                transform.localScale = new Vector3(sc, sc, 1f);
+            }
+            else
+            {
+                if (transform.localRotation != Quaternion.identity) transform.localRotation = Quaternion.identity;
+                if (transform.localScale != Vector3.one) transform.localScale = Vector3.one;
+            }
+        }
+    }
+
+    // U-305 Batch 2: Subtle sunlit ambient motion on Home diorama plate (drifting sky clouds, swaying rooftop pennant, soft window glints; 0 allocations/frame; off under Reduce Motion)
+    public class UIHomeAmbient : MonoBehaviour
+    {
+        RectTransform rootRt;
+        readonly RectTransform[] clouds = new RectTransform[3];
+        readonly float[] cloudSpeed = { 16f, 11f, 20f };
+        readonly float[] cloudY = { 575f, 510f, 448f };
+        readonly float[] cloudStartX = { -260f, 120f, -40f };
+        RectTransform pennantRt;
+        readonly UnityEngine.UI.Image[] glints = new UnityEngine.UI.Image[5];
+        readonly float[] glintPeriod = { 3.8f, 4.7f, 4.1f, 5.2f, 4.4f };
+        readonly float[] glintPhase = { 0.2f, 1.5f, 2.8f, 0.9f, 3.6f };
+        bool appPaused;
+
+        public static UIHomeAmbient Attach(RectTransform plate)
+        {
+            var node = UI.Node("homeAmbient", plate);
+            UI.Stretch(node);
+            var amb = node.gameObject.AddComponent<UIHomeAmbient>();
+            amb.Build(node);
+            return amb;
+        }
+
+        void Build(RectTransform host)
+        {
+            rootRt = host;
+            // 1) Three soft drifting sky clouds behind logo & upper diorama sky
+            Vector2[] cloudSizes = { new Vector2(280f, 82f), new Vector2(230f, 68f), new Vector2(190f, 56f) };
+            float[] cloudAlphas = { 0.30f, 0.24f, 0.20f };
+            for (int i = 0; i < clouds.Length; i++)
+            {
+                var c = UI.Img("cloud" + i, host, "ui-glow-round-soft", new Color(1f, 1f, 1f, cloudAlphas[i]));
+                c.type = UnityEngine.UI.Image.Type.Simple;
+                c.raycastTarget = false;
+                UI.Place(c.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(cloudStartX[i], cloudY[i]), cloudSizes[i]);
+                clouds[i] = c.rectTransform;
+            }
+
+            // 2) Subtle swaying pennant on the upper-right diorama skyline
+            var penHost = UI.Node("skyPennant", host);
+            UI.Place(penHost, new Vector2(0.5f, 0.5f), new Vector2(204f, 246f), new Vector2(36f, 14f), new Vector2(0f, 0.5f));
+            var penImg = UI.Rect("flag", penHost, new Color(1f, 0.84f, 0.26f, 0.58f));
+            penImg.raycastTarget = false;
+            UI.Stretch(penImg.rectTransform, 0f, 2f, 4f, 2f);
+            pennantRt = penHost;
+
+            // 3) Five staggered sunlit window glints across the diorama buildings
+            Vector2[] gPos = {
+                new Vector2(-220f, 86f), new Vector2(-95f, 165f), new Vector2(118f, 142f),
+                new Vector2(216f, 38f),  new Vector2(-148f, -64f)
+            };
+            float[] gSz = { 18f, 22f, 20f, 16f, 18f };
+            for (int i = 0; i < glints.Length; i++)
+            {
+                var g = UI.Img("glint" + i, host, "fx-sparkle-4pt", new Color(1f, 0.96f, 0.72f, 0f));
+                g.type = UnityEngine.UI.Image.Type.Simple;
+                g.preserveAspect = true;
+                g.raycastTarget = false;
+                UI.Place(g.rectTransform, new Vector2(0.5f, 0.5f), gPos[i], new Vector2(gSz[i], gSz[i]));
+                glints[i] = g;
+            }
+        }
+
+        void OnApplicationPause(bool paused) { appPaused = paused; }
+
+        void Update()
+        {
+            if (rootRt == null || appPaused) return;
+            bool rm = Save.D != null && Save.D.rm;
+            if (rm)
+            {
+                for (int i = 0; i < clouds.Length; i++)
+                    if (clouds[i] != null && clouds[i].gameObject.activeSelf) clouds[i].gameObject.SetActive(false);
+                if (pennantRt != null && pennantRt.gameObject.activeSelf) pennantRt.gameObject.SetActive(false);
+                for (int i = 0; i < glints.Length; i++)
+                    if (glints[i] != null && glints[i].gameObject.activeSelf) glints[i].gameObject.SetActive(false);
+                return;
+            }
+
+            float t = Time.unscaledTime;
+            for (int i = 0; i < clouds.Length; i++)
+            {
+                var c = clouds[i];
+                if (c == null) continue;
+                if (!c.gameObject.activeSelf) c.gameObject.SetActive(true);
+                float span = 1140f;
+                float x = Mathf.Repeat(cloudStartX[i] + 570f + t * cloudSpeed[i], span) - 570f;
+                c.anchoredPosition = new Vector2(x, cloudY[i] + Mathf.Sin(t * 0.45f + i * 1.7f) * 3.5f);
+            }
+
+            if (pennantRt != null)
+            {
+                if (!pennantRt.gameObject.activeSelf) pennantRt.gameObject.SetActive(true);
+                float ang = Mathf.Sin(t * 1.55f) * 6.5f + Mathf.Sin(t * 3.1f) * 2.2f;
+                pennantRt.localEulerAngles = new Vector3(0f, 0f, ang);
+                float sx = 0.88f + 0.12f * Mathf.Cos(t * 2.4f);
+                pennantRt.localScale = new Vector3(sx, 1f, 1f);
+            }
+
+            for (int i = 0; i < glints.Length; i++)
+            {
+                var g = glints[i];
+                if (g == null) continue;
+                if (!g.gameObject.activeSelf) g.gameObject.SetActive(true);
+                float cyc = Mathf.Repeat(t + glintPhase[i], glintPeriod[i]);
+                float a = 0f;
+                float sc = 0.7f;
+                if (cyc < 1.15f)
+                {
+                    float u = cyc / 1.15f;
+                    float w = Mathf.Sin(u * Mathf.PI);
+                    a = w * w * 0.34f;
+                    sc = 0.70f + 0.42f * w;
+                }
+                g.color = new Color(1f, 0.96f, 0.72f, a);
+                g.rectTransform.localScale = new Vector3(sc, sc, 1f);
+            }
+        }
+    }
+
+    // U-305 Batch 2: Gentle pulsing beacon for the active City Map node & its golden sparkles (RM-safe, pause-safe)
+    public class UIMapNodePulse : MonoBehaviour
+    {
+        public UnityEngine.UI.Image glowImg;
+        public UnityEngine.UI.Image[] sparkles;
+        public float period = Motion.MapNodePulsePeriod;
+        bool appPaused;
+
+        void OnApplicationPause(bool paused) { appPaused = paused; }
+
+        void Update()
+        {
+            if (appPaused) return;
+            bool rm = Save.D != null && Save.D.rm;
+            if (rm)
+            {
+                transform.localScale = Vector3.one;
+                if (glowImg != null) glowImg.color = Color.white;
+                if (sparkles != null)
+                    for (int i = 0; i < sparkles.Length; i++)
+                        if (sparkles[i] != null) { sparkles[i].rectTransform.localScale = Vector3.one; sparkles[i].color = Color.white; }
+                return;
+            }
+            float t = Time.unscaledTime;
+            float w = 0.5f - 0.5f * Mathf.Cos((t / Mathf.Max(0.4f, period)) * Mathf.PI * 2f);
+            float sc = 1f + 0.052f * w;
+            transform.localScale = new Vector3(sc, sc, 1f);
+            if (glowImg != null)
+            {
+                float gs = 0.96f + 0.10f * w;
+                glowImg.rectTransform.localScale = new Vector3(gs, gs, 1f);
+                glowImg.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.70f, 1f, w));
+            }
+            if (sparkles != null)
+            {
+                for (int i = 0; i < sparkles.Length; i++)
+                {
+                    var sp = sparkles[i];
+                    if (sp == null) continue;
+                    float sw = 0.5f + 0.5f * Mathf.Sin(t * 3.4f + i * 2.1f);
+                    float ss = 0.72f + 0.42f * sw;
+                    sp.rectTransform.localScale = new Vector3(ss, ss, 1f);
+                    sp.color = new Color(1f, 0.98f, 0.84f, 0.45f + 0.55f * sw);
+                }
+            }
+        }
     }
 }

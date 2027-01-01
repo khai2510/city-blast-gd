@@ -3250,8 +3250,7 @@ namespace CityBlast
             rsmT.resizeTextForBestFit = true; rsmT.resizeTextMinSize = 20; rsmT.resizeTextMaxSize = rsmFs;
             UI.Stretch(rsmT.rectTransform, 42f * k, 22f * k, 42f * k, 14f * k);
 
-            if (!Save.D.rm)
-                UI.Run(UI.Tween(Motion.PopIn, x => { if (p != null) p.transform.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, Motion.OutBack(x)); }));
+            Motion.ModalOpen(p.transform);
 
             return r;
         }
@@ -3633,7 +3632,7 @@ namespace CityBlast
             UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); UnityEngine.Object.Destroy(r.gameObject); });
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null); });
 
             // Cream well with centered booster icon + count + 1-line utility
             var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: 16f * k, withRays: true, k: k);
@@ -3768,14 +3767,13 @@ namespace CityBlast
                 }
             }
 
-            var close = UI.Btn("close", card.transform, null, null, 0, () => { AudioMan.I.Sfx("tap"); UnityEngine.Object.Destroy(r.gameObject); });
+            var close = UI.Btn("close", card.transform, null, null, 0, () => { AudioMan.I.Sfx("tap"); Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null); });
             ((UnityEngine.UI.Image)close.targetGraphic).color = new Color(0, 0, 0, 0);
             close.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
             var ct2 = UI.CardTxt("t", close.transform, "Not Now", Mathf.Max(16, Mathf.RoundToInt(20f * k)), new Color(0.82f, 0.90f, 1f, 0.95f), TextAnchor.MiddleCenter, C.Hex("#071C4C"), 2.0f * k, 1.0f * k);
             UI.Stretch(ct2.rectTransform);
 
-            if (!Save.D.rm)
-                UI.Run(UI.Tween(Motion.PopIn, x => { if (card != null) card.transform.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, Motion.OutBack(x)); }));
+            Motion.ModalOpen(card.transform);
         }
 
         // U-262(2) + U-274 UX (3) + U-278(3) + U-279: K1 streak loss warning ("Lose Your Streak?" + "N wins in a row" + reward + "Go Back" / "Give Up Streak"; hides underlying card so no X peeks behind)
@@ -3892,7 +3890,7 @@ namespace CityBlast
                 if (keepUsed) return;
                 keepUsed = true;
                 AudioMan.I.Sfx("tap");
-                if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null);
                 restoreBehind();
                 if (playOn && Save.D.coins >= Economy.RescueCost) onPlayOn();
             });
@@ -3931,7 +3929,7 @@ namespace CityBlast
             var no = UI.Btn("giveUp", noWrap, "ui-k-btn-blue", null, 0, () =>
             {
                 AudioMan.I.Sfx("tap");
-                if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null);
                 restoreBehind();
                 go?.Invoke();
             });
@@ -3939,6 +3937,7 @@ namespace CityBlast
             UI.Place((RectTransform)no.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(308f * k, 78f * k));
             var nt = UI.CardTxt("t", no.transform, "Give Up Streak", Mathf.Max(18, Mathf.RoundToInt(25f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 2.8f * k, 1.4f * k);
             UI.Stretch(nt.rectTransform, 38f * k, 18f * k, 38f * k, 12f * k);
+            Motion.ModalOpen(card.transform);
         }
 
         // U-262(1): the smallest coin pack the store can sell that covers a shortfall; null when nothing is short or none covers it
@@ -4024,7 +4023,7 @@ namespace CityBlast
             UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); UnityEngine.Object.Destroy(r.gameObject); });
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null); });
 
             // U-296(2): Cream well centered cleanly (>= 12 pt top/bottom margin, exact 6 pt gap between lines; fix 100px balIc minHeight trap)
             var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: 0f, withRays: false, k: k);
@@ -4152,14 +4151,13 @@ namespace CityBlast
                 });
             }
 
-            var close = UI.Btn("close", card.transform, null, null, 0, () => { AudioMan.I.Sfx("tap"); UnityEngine.Object.Destroy(r.gameObject); });
+            var close = UI.Btn("close", card.transform, null, null, 0, () => { AudioMan.I.Sfx("tap"); Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null); });
             ((UnityEngine.UI.Image)close.targetGraphic).color = new Color(0, 0, 0, 0);
             close.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
             var ct3 = UI.CardTxt("t", close.transform, "Not Now", Mathf.Max(16, Mathf.RoundToInt(20f * k)), new Color(0.82f, 0.90f, 1f, 0.95f), TextAnchor.MiddleCenter, C.Hex("#071C4C"), 2.0f * k, 1.0f * k);
             UI.Stretch(ct3.rectTransform);
 
-            if (!Save.D.rm)
-                UI.Run(UI.Tween(Motion.PopIn, x => { if (card != null) card.transform.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, Motion.OutBack(x)); }));
+            Motion.ModalOpen(card.transform);
         }
 
         // ---------------------------------------------------------------- pre-level booster pick (U-23a, web main/prelevel.js)
@@ -4453,12 +4451,16 @@ namespace CityBlast
             render();
 
             if (!Save.D.rm)
-                yield return UI.Tween(Motion.PopIn, x => { if (card != null) card.transform.localScale = Vector3.one * Mathf.Lerp(0.80f, 1.0f, Motion.OutBack(x)); });
+                yield return UI.Tween(Motion.ModalPopIn, x => { if (card != null) card.transform.localScale = Vector3.one * Mathf.Lerp(0.86f, 1.0f, Motion.OutBack(x)); });
             else if (card != null) card.transform.localScale = Vector3.one;
             while (!done && r != null) yield return null;
             if (screenCleanup != null) screenCleanup.RestoreNow();
             if (closed && Hud.I != null) Hud.I.Hide(false);
-            if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+            if (r != null)
+            {
+                if (closed) Motion.ModalClose(r.gameObject, card != null ? card.transform : null);
+                else UnityEngine.Object.Destroy(r.gameObject);
+            }
             row = null;
             if (closed || r == null) { if (onClose != null) onClose(); }
             else if (onPlay != null) onPlay(picks);

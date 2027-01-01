@@ -19,9 +19,12 @@ namespace CityBlast
     {
         public static Screens I;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { I = null; homeDotSpr = null; }
+        static void ResetStatics() { I = null; homeDotSpr = null; lastActiveTab = -1; lastMapCurLevel = -1; }
 
+        static int lastActiveTab = -1, lastMapCurLevel = -1;
         RectTransform home, map, settings, shop, iapModal, offerModal, dailyModal, chestModal, shopCoinPill, mapSoonRt;
+        RectTransform homeCol, homeTabBarRt;
+        UIGiftWiggle dailyWiggle;
         Coroutine soonBumpCo;
         SteelChestView homeChestView;
         UnityEngine.UI.Image homeChestPillImg, homeChestGlowImg, areaBarFill;
@@ -425,7 +428,13 @@ namespace CityBlast
             {
                 offerModalTimerTxt = null; offerModalId = null; offerModalSecs = 0;
                 if (cleanup != null) cleanup.RestoreNow();
-                if (offerModal != null) { Destroy(offerModal.gameObject); offerModal = null; }
+                if (offerModal != null)
+                {
+                    var go = offerModal.gameObject;
+                    var pTr = offerModal.Find("col/panel");
+                    offerModal = null;
+                    Motion.ModalClose(go, pTr);
+                }
             };
 
             float coinTopY = shortScr ? 12f * k : Mathf.Max(14f, 54f * k - UI.TopSafeCss);
@@ -562,8 +571,7 @@ namespace CityBlast
             FitPrice(buyT);
             UISheenSweep.Attach(buy.transform, 10f * k, 42f * k, 180f * k);
 
-            if (!Save.D.rm)
-                UI.Run(UI.Tween(Motion.PopIn, x => { if (panel != null) panel.transform.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, Motion.OutBack(x)); }));
+            Motion.ModalOpen(panel.transform);
         }
 
         // U-234(1): list exact granted items like Lose card ("1,500 Coins + 2 Ball + 2 Net") via Iap.ItemsLine
@@ -975,6 +983,8 @@ namespace CityBlast
         // ---------------------------------------------------------------- Home (U-285 K1 Option A)
         public void ShowHome()
         {
+            int prevTab = lastActiveTab;
+            lastActiveTab = 1;
             HideAll();
             AudioMan.I.Music("menu");
             if (home != null && (Mathf.Abs(UI.Size.x - homeBuiltW) > 1f || Mathf.Abs(UI.Size.y - homeBuiltH) > 1f))
@@ -983,11 +993,19 @@ namespace CityBlast
                 home.gameObject.SetActive(false);
                 Destroy(home.gameObject);
                 home = null;
+                homeCol = null;
+                homeTabBarRt = null;
+                dailyWiggle = null;
                 homeRefresher = null;
             }
             if (home == null) BuildHome();
             home.gameObject.SetActive(true);
             Refresh();
+            if (prevTab >= 0 && prevTab != 1)
+            {
+                var actIc = homeTabBarRt != null ? homeTabBarRt.Find("inner/tab1/ic") as RectTransform : null;
+                Motion.TabEnter(homeCol, actIc, 1 > prevTab ? 1f : -1f);
+            }
         }
 
         public void HideAll()
@@ -1058,6 +1076,9 @@ namespace CityBlast
             UI.Stretch(bg.rectTransform);
             bg.raycastTarget = true;
 
+            // U-305 Batch 2: Subtle sunlit ambient motion (drifting sky clouds, swaying rooftop pennant, soft window glints; RM-safe)
+            UIHomeAmbient.Attach(plate);
+
             // U-285 K1 subtle top sky contrast & edge framing vignette (mk.py line 25)
             var vig = UI.Img("vignette", home, "ui-k-home-vignette");
             vig.type = UnityEngine.UI.Image.Type.Simple;
@@ -1066,6 +1087,7 @@ namespace CityBlast
 
             // Safe foreground column
             var col = UI.SafeColumn("col", home, UI.MaxContentWidth);
+            homeCol = col;
 
             // ---------------- TOP BAR (U-285 K1 Option A: 70x70 gold-rimmed avatar, 156x46 cream Area+bar pill, 124x46 cream wallet + 58 coin + 27 green +, 56x56 gold-rimmed gear) ----------------
             var top = UI.Node("top", col);
@@ -1189,7 +1211,7 @@ namespace CityBlast
             logoImg.raycastTarget = false;
             UI.Stretch(logoImg.rectTransform);
             var logoFloat = logoImg.gameObject.AddComponent<UIIdleFloat>();
-            logoFloat.amplitude = 2.4f * ks; logoFloat.period = 3.4f;
+            logoFloat.amplitude = 1.8f * ks; logoFloat.period = 3.8f;
 
             // ---------------- SIDE HEXAGONAL BADGES (100x106 hex + 94x33 gold-rimmed nameplate, mk.py lines 13-20 & 30) ----------------
             float yTopHex = 318f * ks + sideShift;
@@ -1261,8 +1283,11 @@ namespace CityBlast
             UI.Stretch(offerChipTimerTxt.rectTransform, 8f * ks, 3f * ks, 8f * ks, 3f * ks);
             offerChipGo.SetActive(false);
 
-            // Right Top: Daily + red "!" badge (dynamic: only shown when unclaimed)
+            // Right Top: Daily + red "!" badge (dynamic: only shown when unclaimed; U-305 Batch 2 periodic 4 s gift wiggle)
             var dailyGo = HomeHexBadge(col, "Daily", "ic-daily", false, ks, new Vector2(1, 1), new Vector2(-8f * ks, -yTopHex), new Vector2(1, 1), 72f, new Vector2(0f, -2f), true, OnDailyTap, out dailyRedDot);
+            var dailyIcTr = dailyGo.transform.Find("ic");
+            dailyWiggle = dailyIcTr != null ? dailyIcTr.gameObject.AddComponent<UIGiftWiggle>() : null;
+            if (dailyWiggle != null) dailyWiggle.phase = 1.8f;
             // Right Bottom: Boosters
             var boostsGo = HomeHexBadge(col, "Boosters", LatestUnlockedBoosterIcon(), false, ks, new Vector2(1, 1), new Vector2(-8f * ks, -yBotHex), new Vector2(1, 1), 76f, new Vector2(2f, 1f), false, ShowShop, out _);
             var boostsIcImg = boostsGo.transform.Find("ic")?.GetComponent<UnityEngine.UI.Image>();
@@ -1362,6 +1387,7 @@ namespace CityBlast
 
             // Shared K1 3-tab bottom dock (Shop · Home · Map)
             var homeTabFit = TabBar(home, 1);
+            homeTabBarRt = homeTabFit != null ? (RectTransform)homeTabFit.transform : null;
 
             // Responsive safe-area vertical layout: matches mk.py exactly on tall phones (1320x2868) and guarantees 0 overlap on 1080x1920 + notched devices even with 5 side badges + Win Streak + Boss!
             Action layoutHomeVert = () =>
@@ -1437,7 +1463,9 @@ namespace CityBlast
                 int chestProg = Save.D.level % Economy.ChestEvery;
                 if (homeChestView != null) homeChestView.SetState(chestProg, Economy.ChestEvery);
                 SyncHomeChestProgress(chestProg);
-                if (dailyRedDot != null) dailyRedDot.gameObject.SetActive(DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day));
+                bool dailyCanClaim = DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day);
+                if (dailyRedDot != null) dailyRedDot.gameObject.SetActive(dailyCanClaim);
+                if (dailyWiggle != null) dailyWiggle.active = dailyCanClaim;
                 if (boostsIcImg != null) boostsIcImg.sprite = UI.S(LatestUnlockedBoosterIcon());
                 if (playStreakPill != null && playStreakTxt != null)
                 {
@@ -1672,7 +1700,13 @@ namespace CityBlast
             Action closeChest = () =>
             {
                 if (cleanup != null) cleanup.RestoreNow();
-                if (chestModal != null) { Destroy(chestModal.gameObject); chestModal = null; }
+                if (chestModal != null)
+                {
+                    var go = chestModal.gameObject;
+                    var pTr = chestModal.Find("col/panel");
+                    chestModal = null;
+                    Motion.ModalClose(go, pTr);
+                }
             };
             var dim = Overlays.BuildK1Backdrop(chestModal, k, out _, 0.90f);
             var dimBtn = dim.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -1811,8 +1845,7 @@ namespace CityBlast
             // U-302 / LEAD-2: >= 12% L/R & >= 18% T/B margins + optical vertical centering above 9-slice bottom shadow
             UI.Stretch(pt.rectTransform, 38f * k, 22f * k, 38f * k, 16f * k);
 
-            if (!Save.D.rm)
-                UI.Run(UI.Tween(Motion.PopIn, x => { if (panel != null) panel.transform.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, Motion.OutBack(x)); }));
+            Motion.ModalOpen(panel.transform);
         }
 
         static string PickDailyBooster()
@@ -1873,7 +1906,13 @@ namespace CityBlast
             Action closeDaily = () =>
             {
                 if (cleanup != null) cleanup.RestoreNow();
-                if (dailyModal != null) { Destroy(dailyModal.gameObject); dailyModal = null; }
+                if (dailyModal != null)
+                {
+                    var go = dailyModal.gameObject;
+                    var pTr = dailyModal.Find("col/panel");
+                    dailyModal = null;
+                    Motion.ModalClose(go, pTr);
+                }
             };
 
             // U-287 K2: Radial royal-blue backdrop (#2A78EA -> #0F3F9F -> #06184A) blocking clicks behind
@@ -2144,7 +2183,7 @@ namespace CityBlast
             if (canClaim) UISheenSweep.Attach(claimBtn.transform, 8f, 38f, 170f);
 
             if (!Save.D.rm)
-                UI.Run(UI.Tween(Motion.PopIn, x => { if (stage != null) stage.localScale = Vector3.one * Mathf.Lerp(0.92f, 1f, Motion.OutBack(x)); }));
+                UI.Run(UI.Tween(Motion.ModalPopIn, x => { if (stage != null) stage.localScale = Vector3.one * Mathf.Lerp(0.92f, 1f, Motion.OutBack(x)); }));
         }
 
         // U-131c batch 3: <= 1.2 s Daily Gift open ceremony (visual-only — reward is ALREADY written in Save.D!)
@@ -2415,6 +2454,8 @@ namespace CityBlast
 
         public void ShowMap()
         {
+            int prevTab = lastActiveTab;
+            lastActiveTab = 2;
             HideAll();
             if (map != null) Destroy(map.gameObject);
             map = UI.Full("map", UI.root);
@@ -2463,6 +2504,8 @@ namespace CityBlast
             var nodesLayer = UI.Node("nodes", col);
             UI.Stretch(nodesLayer, 0f, 218f, 0f, 104f);
 
+            RectTransform curNodeRt = null;
+            int prevSlotIdx = -1, curSlotIdx = -1;
             for (int slot = 0; slot <= endIdx - startIdx && slot < roadPts.Length; slot++)
             {
                 int i = startIdx + slot;
@@ -2487,26 +2530,40 @@ namespace CityBlast
                 var nodeAnchor = new Vector2(0.5f + rp.x, rp.y);
 
                 // Radiant golden glow + 4-point sparkles behind the active current level node!
+                UnityEngine.UI.Image curGlow = null;
+                UnityEngine.UI.Image[] curSparkles = null;
                 if (isCur)
                 {
+                    curSlotIdx = slot;
+                    if (slot > 0) prevSlotIdx = slot - 1;
                     var glow = UI.Img("glow", nodesLayer, "fx-sunburst-rays");
                     glow.type = UnityEngine.UI.Image.Type.Simple; glow.preserveAspect = true; glow.raycastTarget = false;
                     UI.Place(glow.rectTransform, nodeAnchor, Vector2.zero, new Vector2(166, 166), new Vector2(0.5f, 0.5f));
                     glow.gameObject.AddComponent<SlowSpin>();
+                    curGlow = glow;
 
                     Vector2[] spOff = { new Vector2(-46, 36), new Vector2(48, 28), new Vector2(40, -34) };
                     float[] spSz = { 24f, 20f, 18f };
+                    curSparkles = new UnityEngine.UI.Image[spOff.Length];
                     for (int s = 0; s < spOff.Length; s++)
                     {
                         var sp = UI.Img("sp" + s, nodesLayer, "fx-sparkle-4pt");
                         sp.type = UnityEngine.UI.Image.Type.Simple; sp.preserveAspect = true; sp.raycastTarget = false;
                         UI.Place(sp.rectTransform, nodeAnchor, spOff[s], new Vector2(spSz[s], spSz[s]), new Vector2(0.5f, 0.5f));
+                        curSparkles[s] = sp;
                     }
                 }
 
                 var node = UI.Btn("node" + i, nodesLayer, spr, (i + 1).ToString(), isCur ? 32 : 26,
-                    () => { if (k <= Save.D.level) App.I.PlayLevel(k); },
+                    () => { if (k <= Save.D.level) { Motion.FlashTransition(); App.I.PlayLevel(k); } },
                     isLock ? C.Hex("#DDE5F0") : Color.white, numOl);
+                if (isCur)
+                {
+                    curNodeRt = (RectTransform)node.transform;
+                    var pulse = node.gameObject.AddComponent<UIMapNodePulse>();
+                    pulse.glowImg = curGlow;
+                    pulse.sparkles = curSparkles;
+                }
                 // Keep locked orb 100% OPAQUE glossy metallic silver (prevent Unity default 50% disabled alpha!)
                 var nc = node.colors; nc.disabledColor = Color.white; node.colors = nc;
                 var nImg = node.targetGraphic as UnityEngine.UI.Image;
@@ -2609,6 +2666,7 @@ namespace CityBlast
             play = UI.Btn("play", col, mapPast ? "ui-pill-soon-flat" : nxBoss ? "btn-boss" : nxHard ? "btn-hard" : "ui-btn-play-green", null, 0, () =>
             {
                 if (mapPast) { Services.Haptics.Play("play_tap"); BumpSoonLabel(play != null ? (RectTransform)play.transform : null); return; }
+                Motion.FlashTransition();
                 App.I.PlayLevel(nx);
             });
             mapSoonRt = mapPast ? (RectTransform)play.transform : null;
@@ -2652,6 +2710,63 @@ namespace CityBlast
             };
             layoutMapBottom();
             mapTabFit.onLayoutUpdated = layoutMapBottom;
+
+            // U-305 Batch 2: Tab slide + active icon bounce when switching from Shop/Home
+            if (prevTab >= 0 && prevTab != 2)
+            {
+                var actIc = mapTabFit != null ? mapTabFit.transform.Find("inner/tab2/ic") as RectTransform : null;
+                Motion.TabEnter(col, actIc, 1f);
+            }
+
+            // U-305 Batch 2: When opening Map after advancing a level, run a golden light trail from previous node to new current node (0.42 s OutCubic, <= 6 particles, RM-safe)
+            bool justAdvanced = lastMapCurLevel >= 0 && cur > lastMapCurLevel && prevSlotIdx >= 0 && curSlotIdx >= 0;
+            lastMapCurLevel = cur;
+            if (justAdvanced && !Save.D.rm && nodesLayer != null)
+            {
+                Vector2 a0 = new Vector2(0.5f + roadPts[prevSlotIdx].x, roadPts[prevSlotIdx].y);
+                Vector2 a1 = new Vector2(0.5f + roadPts[curSlotIdx].x, roadPts[curSlotIdx].y);
+                Vector2 mid = (a0 + a1) * 0.5f + new Vector2((a1.x - a0.x) * -0.18f, 0.025f);
+                var orb = UI.Img("pathOrb", nodesLayer, "ui-glow-round-soft", new Color(1f, 0.92f, 0.40f, 0.95f));
+                orb.type = UnityEngine.UI.Image.Type.Simple; orb.raycastTarget = false;
+                UI.Place(orb.rectTransform, a0, Vector2.zero, new Vector2(44f, 44f), new Vector2(0.5f, 0.5f));
+                var trail = new UnityEngine.UI.Image[4];
+                for (int ti = 0; ti < trail.Length; ti++)
+                {
+                    var dot = UI.Img("pathDot" + ti, nodesLayer, "fx-sparkle-4pt", C.Hex("#FFE65C"));
+                    dot.type = UnityEngine.UI.Image.Type.Simple; dot.preserveAspect = true; dot.raycastTarget = false;
+                    UI.Place(dot.rectTransform, a0, Vector2.zero, new Vector2(18f - ti * 2f, 18f - ti * 2f), new Vector2(0.5f, 0.5f));
+                    trail[ti] = dot;
+                }
+                var targetNodeRef = curNodeRt;
+                UI.Run(UI.Tween(Motion.MapPathRunDur, x =>
+                {
+                    float e = Motion.OutCubic(x);
+                    float inv = 1f - e;
+                    Vector2 p = inv * inv * a0 + 2f * inv * e * mid + e * e * a1;
+                    if (orb != null)
+                    {
+                        orb.rectTransform.anchorMin = orb.rectTransform.anchorMax = p;
+                        orb.rectTransform.localScale = Vector3.one * (0.85f + 0.45f * Mathf.Sin(x * Mathf.PI));
+                        orb.color = new Color(1f, 0.92f, 0.40f, x < 0.85f ? 0.95f : Mathf.Lerp(0.95f, 0f, (x - 0.85f) / 0.15f));
+                    }
+                    for (int ti = 0; ti < trail.Length; ti++)
+                    {
+                        var dot = trail[ti];
+                        if (dot == null) continue;
+                        float te = Mathf.Clamp01(e - (ti + 1) * 0.08f);
+                        float tinv = 1f - te;
+                        Vector2 tp = tinv * tinv * a0 + 2f * tinv * te * mid + te * te * a1;
+                        dot.rectTransform.anchorMin = dot.rectTransform.anchorMax = tp;
+                        dot.color = new Color(1f, 0.92f, 0.45f, Mathf.Clamp01(1f - x) * (0.85f - ti * 0.15f));
+                    }
+                    if (x >= 0.999f)
+                    {
+                        if (targetNodeRef != null) UI.Bump(targetNodeRef, 1.18f, 0.22f);
+                        if (orb != null) Destroy(orb.gameObject);
+                        for (int ti = 0; ti < trail.Length; ti++) if (trail[ti] != null) Destroy(trail[ti].gameObject);
+                    }
+                }));
+            }
         }
 
         // Tall, wide curved ribbon so single-line titles ALWAYS fit inside the ribbon folds (U-77e, U-239(2) custom offer ribbon tint/sprite)
@@ -2702,7 +2817,13 @@ namespace CityBlast
             Action closeSettings = () =>
             {
                 if (cleanup != null) cleanup.RestoreNow();
-                if (settings != null) { Destroy(settings.gameObject); settings = null; }
+                if (settings != null)
+                {
+                    var go = settings.gameObject;
+                    var pTr = settings.Find("col/panel");
+                    settings = null;
+                    Motion.ModalClose(go, pTr);
+                }
                 Save.Write(); onClose?.Invoke(); Refresh();
             };
 
@@ -2825,8 +2946,7 @@ namespace CityBlast
             var rt = UI.CardTxt("t", restart.transform, "Reset Progress", Mathf.Max(16, Mathf.RoundToInt(18f * k)), C.Hex("#FFB0AC"), TextAnchor.MiddleCenter, C.Hex("#3A0A10"), 1.8f * k, 0.8f * k);
             UI.Stretch(rt.rectTransform, 8f, 2f, 8f, 2f);
 
-            if (!Save.D.rm)
-                UI.Run(UI.Tween(Motion.PopIn, x => { if (panel != null) panel.transform.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, Motion.OutBack(x)); }));
+            Motion.ModalOpen(panel.transform);
         }
 
         // U-229: URLs chốt bởi Khai 29/12; "" = the button is hidden (Settings)
@@ -2955,6 +3075,8 @@ namespace CityBlast
 
         public void ShowShop(string focusCardName)
         {
+            int prevTab = lastActiveTab;
+            lastActiveTab = 0;
             bool shopWasOpen = shop != null && shop.gameObject.activeSelf;
             string prevShownOffer = shopWasOpen ? shopShownOfferId : null;
             HideAll();
@@ -3556,6 +3678,13 @@ namespace CityBlast
                 listHost.offsetMin = new Vector2(om.x, Mathf.Max(0f, shopTabFit.CurrentBarHeight - 6f * ks));
             };
             shopTabFit.onLayoutUpdated();
+
+            // U-305 Batch 2: Tab slide + active icon bounce when switching from Home/Map
+            if (prevTab >= 0 && prevTab != 0)
+            {
+                var actIc = shopTabFit != null ? shopTabFit.transform.Find("inner/tab0/ic") as RectTransform : null;
+                Motion.TabEnter(listHost, actIc, -1f);
+            }
 
             if (!string.IsNullOrEmpty(focusCardName))
                 UI.Run(FocusShopCardRoutine(shopScroll, content, focusCardName));
