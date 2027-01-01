@@ -1793,7 +1793,9 @@ namespace CityBlast
             cardLe.minWidth = cardLe.preferredWidth = cardW;
 
             var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(Mathf.RoundToInt(20f * k), Mathf.RoundToInt(20f * k), Mathf.RoundToInt(74f * k), Mathf.RoundToInt(38f * k));
+            // U-302 + U-284(C): 26*k side padding matches DG-2/K1/pre.png well width (74.4%W); 22*k on 4-booster rows keeps >= 10.5 pt inner rim margin while staying <= 3% of ref
+            int padH = Mathf.RoundToInt((tiles.Count >= 4 ? 22f : 26f) * k);
+            vlg.padding = new RectOffset(padH, padH, Mathf.RoundToInt(74f * k), Mathf.RoundToInt(38f * k));
             vlg.spacing = 20f * k;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true;
@@ -3873,7 +3875,9 @@ namespace CityBlast
             AttachK1Skyline(card, k);
             UI.Place(card.rectTransform, new Vector2(0.5f, 0.49f), Vector2.zero, new Vector2(396f * k, 460f * k));
             var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(Mathf.RoundToInt(20f * k), Mathf.RoundToInt(20f * k), Mathf.RoundToInt(74f * k), Mathf.RoundToInt(38f * k));
+            // U-302 + U-284(C): 26*k side padding matches DG-2/K1/pre.png well width (74.4%W); 22*k on 4-booster rows keeps >= 10.5 pt inner rim margin while staying <= 3% of ref
+            int padH = Mathf.RoundToInt((tiles.Count >= 4 ? 22f : 26f) * k);
+            vlg.padding = new RectOffset(padH, padH, Mathf.RoundToInt(74f * k), Mathf.RoundToInt(38f * k));
             vlg.spacing = 16f * k;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true;
@@ -3884,21 +3888,21 @@ namespace CityBlast
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            // Gently Arched K1 Header Plaque (visible 412x98*k)
+            // Gently Arched K1 Header Plaque (U-302: 412*k matches pre.png 90.8%W within 0.3%)
             var header = UI.Img("headerBand", card.transform, hdrSpr);
             header.type = UnityEngine.UI.Image.Type.Simple; header.raycastTarget = false;
             header.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 45f * k), new Vector2(424f * k, 118f * k), new Vector2(0.5f, 1f));
+            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 45f * k), new Vector2(412f * k, 118f * k), new Vector2(0.5f, 1f));
             int hdrFs = Mathf.Max(26, Mathf.RoundToInt(46f * k));
             var titleTxt = UI.CardTxt("title", header.transform, "Level " + levelN, hdrFs, Color.white, TextAnchor.MiddleCenter, hdrOl, 4.2f * k, 2.2f * k);
             titleTxt.resizeTextForBestFit = true; titleTxt.resizeTextMinSize = 24; titleTxt.resizeTextMaxSize = hdrFs;
             UI.Stretch(titleTxt.rectTransform, 32f * k, 24f * k, 32f * k, 14f * k);
 
-            // Top-right circular red/gold X button (visible 64x64*k)
+            // Top-right circular red/gold X button (U-302: compensate ui-k-btn-x 82.1% solid & pull inward so cx=88.6%W matches pre.png)
             var closeBg = UI.Img("closeX", card.transform, "ui-k-btn-x");
             closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
             closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeBg.rectTransform, new Vector2(1f, 1f), new Vector2(22f * k, 52f * k), new Vector2(78f * k, 78f * k), new Vector2(1f, 1f));
+            UI.Place(closeBg.rectTransform, new Vector2(1f, 1f), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1f, 1f));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.gameObject.AddComponent<UIPressSpring>();
@@ -3962,8 +3966,8 @@ namespace CityBlast
             float rowH = 144f * k;
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = rowH;
 
-            // Primary K1 Green Play button (exact visible 324x98*k = 22.3% of screen width, 43*k font)
-            float priBtnW = 342f * k, priBtnH = 118f * k;
+            // Primary K1 Green Play button (U-302: 332*k matches pre.png green interior 70.5%W within 0.5%)
+            float priBtnW = 332f * k, priBtnH = 118f * k;
             var playWrap = UI.Node("playWrap", card.transform);
             playWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = priBtnH;
             playWrap.gameObject.AddComponent<UIBreathe>();
