@@ -66,7 +66,7 @@ G("daily 1", 0, false, "", 0, 1040); G("daily 6", 5, false, "", 0, 1100); G("dai
 G("daily 1 in the Shop", 0, false, "shop", 0, 1040); G("daily 1, reduce motion", 0, true, "", 0, 1040); G("daily 1, reduce motion, skip", 0, true, "skip", 0.3f, 1040);
 G("daily 1, skip at 0.1", 0, false, "skip", 0.1f, 1040);
 for (int i = 0; i < 20; i++) G("daily 6, skip at " + (0.56f + i * 0.021f).ToString("0.000"), 5, false, "skip", 0.56f + i * 0.021f, 1100);   // the coins land about 0.6 to 0.95 s after CLAIM
-foreach (var r in new[] { true, false }) foreach (var n in new[] { "home", "daily-card", "daily-open", "chest-popup", "win", "win-x2", "lose" }) Q(n, r);
+foreach (var r in new[] { true, false }) foreach (var n in new[] { "home", "daily-card", "daily-open", "chest-popup", "win", "win-x2", "lose" }) Q(n, r);   // U-307(c): "lose" at 62 % (a loss under 50 % has no Continue? card to watch any more)
 
 // ---- run
 int k = 0, st0 = 0, lastFrame = -1, taps = 0, bad = 0, frames = 0, errs = 0, prev = -1, moved = 0; float t0 = 0, tOk = -1, tTap = 0; bool acted = false, left = false, ad = false; string note = ""; UnityEngine.UI.Text wal = null;
@@ -116,7 +116,7 @@ cb = () => { try {
       if (a == "ball" && CityBlast.SaveData.Get(CityBlast.Save.D.bst, "wreck") != 2) note += " Ball " + CityBlast.SaveData.Get(CityBlast.Save.D.bst, "wreck"); }
     else { string n = name[k];
       if (n == "daily-card" || n == "daily-open") mDaily.Invoke(CityBlast.Screens.I, null); if (n == "daily-open") tap(btn(on("dailyModal"), "claimDaily"), null);
-      if (n == "chest-popup") mChest.Invoke(CityBlast.Screens.I, null); if (n.StartsWith("win")) win(); if (n == "lose") { var g = game(); mEnd.Invoke(g, null); fPct.SetValue(g, 0.42f); mLose.Invoke(g, new object[] { null }); } }
+      if (n == "chest-popup") mChest.Invoke(CityBlast.Screens.I, null); if (n.StartsWith("win")) win(); if (n == "lose") { var g = game(); mEnd.Invoke(g, null); fPct.SetValue(g, 0.62f); mLose.Invoke(g, new object[] { null }); } }
     t0 = now(); st0 = 2; return; }
   float t = now() - t0;
   if (q == 'd') {

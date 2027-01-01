@@ -40,6 +40,10 @@ namespace CityBlast
 
         // Rescue (Lose card, once per try): 900 coins, +3 TNT from L3 (buildings on the ground, 15+ TNT), +1 TNT at L1-2
         public const int RescueCost = 900;
+        // U-307(c) (Khai 01/01/2027, F013): a loss under this share (a deep loss: 17 % on L14 was asked for 900 coins) gets no
+        // Continue? card at all (no Play On 900, no free +3 TNT ad, no rescue pack): straight to Try Again. Read on the percent the
+        // card shows (UI.PctInt, floored): "49%" is not asked, "50%" is.
+        public const int RescueMinPct = 50;
         public static int RescueTnt(int levelN) { return levelN >= 3 ? 3 : 1; }
         public const int PreTnt = 3;   // U-263: the +3 TNT pre-level booster (Boosters.Tnt3) adds this many at the level start
 

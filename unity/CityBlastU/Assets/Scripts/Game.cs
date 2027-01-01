@@ -1867,6 +1867,7 @@ namespace CityBlast
             Services.Analytics.Event("level_end", endEv);
             bool placeable = sim.blocks.Exists(b => !b.dead && !b.anchor && !b.keep && b.rb != null);
             bool canRescue = !rescued && reason == null && placeable;   // U-132: rescue offered every time TNT runs out (no 15% cap)
+            if (UI.PctInt(pct) < Economy.RescueMinPct) canRescue = false;   // U-307(c): a deep loss goes straight to Try Again
             bool beaten = levelIdx < Save.D.level;
             int idx = levelIdx;
             // U-261: N3 near-loss row, packs only on a near loss with caps (U-273: no free rescue)
