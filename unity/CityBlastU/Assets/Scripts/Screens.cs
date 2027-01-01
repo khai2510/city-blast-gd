@@ -1248,12 +1248,12 @@ namespace CityBlast
             var logoFloat = logoImg.gameObject.AddComponent<UIIdleFloat>();
             logoFloat.amplitude = 1.8f * ks; logoFloat.period = 3.8f;
 
-            // ---------------- SIDE HEXAGONAL BADGES (100x106 hex + 94x33 gold-rimmed nameplate, mk.py lines 13-20 & 30) ----------------
-            float yTopHex = 318f * ks + sideShift;
-            float yBotHex = 488f * ks + sideShift;
+            // ---------------- SIDE HEXAGONAL BADGES (100x106 hex + 94x33 gold-rimmed nameplate, mk.py lines 13-20 & 30; U-322 layout rhythm) ----------------
+            float yTopHex = 296f * ks + sideShift;
+            float yBotHex = 452f * ks + sideShift;
 
             // Left Top: Chest + 5-dot sub-pill
-            var chestSideGo = HomeHexBadge(col, "Chest", null, false, ks, new Vector2(0, 1), new Vector2(8f * ks, -yTopHex), new Vector2(0, 1), 68f, Vector2.zero, false, OnChestTap, out _);
+            var chestSideGo = HomeHexBadge(col, "Chest", null, false, ks, new Vector2(0, 1), new Vector2(10f * ks, -yTopHex), new Vector2(0, 1), 68f, Vector2.zero, false, OnChestTap, out _);
             homeChestGlowImg = UI.Img("chestGlow4", chestSideGo.transform, "chest-steel-glow", new Color(1f, 0.90f, 0.36f, 0.92f));
             homeChestGlowImg.type = UnityEngine.UI.Image.Type.Simple; homeChestGlowImg.preserveAspect = true; homeChestGlowImg.raycastTarget = false;
             UI.Place(homeChestGlowImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -44f * ks), new Vector2(86f * ks, 86f * ks), new Vector2(0.5f, 0.5f));
@@ -1298,7 +1298,7 @@ namespace CityBlast
             SyncHomeChestProgress(Save.D.level % Economy.ChestEvery);
 
             // Left Bottom: Starter / Builder / Master amber hex + countdown sub-pill
-            offerChipGo = HomeHexBadge(col, "Starter", "offer-starter-hero", true, ks, new Vector2(0, 1), new Vector2(8f * ks, -yBotHex), new Vector2(0, 1), 88f, new Vector2(0f, 3f), false, () =>
+            offerChipGo = HomeHexBadge(col, "Starter", "offer-starter-hero", true, ks, new Vector2(0, 1), new Vector2(10f * ks, -yBotHex), new Vector2(0, 1), 88f, new Vector2(0f, 3f), false, () =>
             {
                 var live = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
                 if (live.kind != OfferKind.Timed) { Refresh(); return; }
@@ -1319,15 +1319,15 @@ namespace CityBlast
             offerChipGo.SetActive(false);
 
             // Right Top: Daily + red "!" badge (dynamic: only shown when unclaimed; U-305 Batch 2 periodic 4 s gift wiggle)
-            var dailyGo = HomeHexBadge(col, "Daily", "ic-daily", false, ks, new Vector2(1, 1), new Vector2(-8f * ks, -yTopHex), new Vector2(1, 1), 72f, new Vector2(0f, -2f), true, OnDailyTap, out dailyRedDot);
+            var dailyGo = HomeHexBadge(col, "Daily", "ic-daily", false, ks, new Vector2(1, 1), new Vector2(-10f * ks, -yTopHex), new Vector2(1, 1), 72f, new Vector2(0f, -2f), true, OnDailyTap, out dailyRedDot);
             var dailyIcTr = dailyGo.transform.Find("ic");
             dailyWiggle = dailyIcTr != null ? dailyIcTr.gameObject.AddComponent<UIGiftWiggle>() : null;
             if (dailyWiggle != null) dailyWiggle.phase = 1.8f;
             // Right Bottom: Boosters (LEAD-16: jump directly to Shop Boosters section)
-            var boostsGo = HomeHexBadge(col, "Boosters", LatestUnlockedBoosterIcon(), false, ks, new Vector2(1, 1), new Vector2(-8f * ks, -yBotHex), new Vector2(1, 1), 76f, new Vector2(2f, 1f), false, () => ShowShop("sec_Boosters"), out _);
+            var boostsGo = HomeHexBadge(col, "Boosters", LatestUnlockedBoosterIcon(), false, ks, new Vector2(1, 1), new Vector2(-10f * ks, -yBotHex), new Vector2(1, 1), 76f, new Vector2(2f, 1f), false, () => ShowShop("sec_Boosters"), out _);
             var boostsIcImg = boostsGo.transform.Find("ic")?.GetComponent<UnityEngine.UI.Image>();
             // 5th side button: No Ads (shown under Boosters on right rail when active; reflows right rail cleanly so all 5 clear CTA!)
-            var noAdsGo = HomeHexBadge(col, "No Ads", "ui-ic-no-ads", false, ks, new Vector2(1, 1), new Vector2(-8f * ks, -(530f * ks + sideShift)), new Vector2(1, 1), 62f, Vector2.zero, false, () =>
+            var noAdsGo = HomeHexBadge(col, "No Ads", "ui-ic-no-ads", false, ks, new Vector2(1, 1), new Vector2(-10f * ks, -(510f * ks + sideShift)), new Vector2(1, 1), 62f, Vector2.zero, false, () =>
             {
                 RequestIapPurchase(Iap.NoAds.id, "Remove Ads", "Removes all interstitial ads forever.\nRewarded bonuses stay free!");
             }, out _);
@@ -1462,32 +1462,33 @@ namespace CityBlast
 
                 float ctaTopFromColTop = colH - (ctaBotInCol + 116f * ks);
                 float railMinTop = curTopOff + 74f * ks;
-                float idealTopHex = Mathf.Max(railMinTop, 318f * ks - topSafe);
-                float idealBotHex = 488f * ks - topSafe;
-                float maxBotHex = ctaTopFromColTop - 142f * ks - 12f * ks;
+                // U-322 layout: tighten left/right hex rails (~2.2%H inter-badge gap matching CHU.md 2.0%H) & add breathing space above CTA Hard!/Boss! tab
+                float idealTopHex = Mathf.Max(railMinTop, 296f * ks - topSafe);
+                float idealBotHex = 452f * ks - topSafe;
+                float maxBotHex = ctaTopFromColTop - 148f * ks - 16f * ks;
                 float curBotHex = Mathf.Min(idealBotHex, maxBotHex);
-                float curTopHex = Mathf.Max(railMinTop, Mathf.Min(idealTopHex, curBotHex - 150f * ks));
+                float curTopHex = Mathf.Max(railMinTop, Mathf.Min(idealTopHex, curBotHex - 152f * ks));
 
-                chestRt.anchoredPosition = new Vector2(8f * ks, -curTopHex);
-                offerChipRt.anchoredPosition = new Vector2(8f * ks, -curBotHex);
+                chestRt.anchoredPosition = new Vector2(10f * ks, -curTopHex);
+                offerChipRt.anchoredPosition = new Vector2(10f * ks, -curBotHex);
 
                 bool showNoAdsNow = noAdsGo != null && noAdsGo.activeSelf;
                 if (showNoAdsNow)
                 {
-                    float rMaxBot = ctaTopFromColTop - 116f * ks - 12f * ks;
+                    float rMaxBot = ctaTopFromColTop - 118f * ks - 14f * ks;
                     float span = Mathf.Max(180f * ks, rMaxBot - railMinTop);
                     float step = Mathf.Min(134f * ks, span * 0.5f);
                     float r2 = rMaxBot;
                     float r1 = r2 - step;
                     float r0 = Mathf.Max(railMinTop, r2 - 2f * step);
-                    dailyRt.anchoredPosition = new Vector2(-8f * ks, -r0);
-                    boostsRt.anchoredPosition = new Vector2(-8f * ks, -r1);
-                    noAdsRt.anchoredPosition = new Vector2(-8f * ks, -r2);
+                    dailyRt.anchoredPosition = new Vector2(-10f * ks, -r0);
+                    boostsRt.anchoredPosition = new Vector2(-10f * ks, -r1);
+                    noAdsRt.anchoredPosition = new Vector2(-10f * ks, -r2);
                 }
                 else
                 {
-                    dailyRt.anchoredPosition = new Vector2(-8f * ks, -curTopHex);
-                    boostsRt.anchoredPosition = new Vector2(-8f * ks, -curBotHex);
+                    dailyRt.anchoredPosition = new Vector2(-10f * ks, -curTopHex);
+                    boostsRt.anchoredPosition = new Vector2(-10f * ks, -curBotHex);
                 }
             };
             var homeWatch = col.gameObject.AddComponent<RectHeightWatcher>();
@@ -2080,9 +2081,9 @@ namespace CityBlast
                     cv.childControlWidth = true; cv.childControlHeight = true;
                     cv.childForceExpandWidth = true; cv.childForceExpandHeight = false;
 
-                    // U-322(f): compact D1..D6 tags so icons & reward numbers dominate each tile
-                    int dayFs = Mathf.Max(17, Mathf.RoundToInt((shortScr ? 20f : 22f) * k));
-                    var dLbl = UI.CardTxt("d", contentHost, "D" + step, dayFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.4f * k, 1.2f * k);
+                    // U-322(f) + Lead 01/01 16:40: keep clear "Day 1..6" labels (not abbreviated "D1")
+                    int dayFs = Mathf.Max(16, Mathf.RoundToInt((shortScr ? 19f : 21f) * k));
+                    var dLbl = UI.CardTxt("d", contentHost, "Day " + step, dayFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.4f * k, 1.2f * k);
                     dLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 22f : 24f) * k;
 
                     float iconAlpha = past ? 0.50f : 1f;
@@ -2715,24 +2716,48 @@ namespace CityBlast
                 UI.Stretch(nIc.rectTransform, 10f, 10f, 10f, 10f); nIc.transform.localRotation = Quaternion.Euler(0, 0, -90f);
             }
 
-            // ---------------- FLOATING TOP HEADER (Symmetrically centered CITY MAP ribbon + unified rounded-square Back!) ----------------
+            // ---------------- FLOATING TOP HEADER (U-322 / F066 / F067: K1 centered "City Map" plaque + Area sub-pill + K1 gold-rimmed coin pill!) ----------------
+            float mapK = HomeK1Scale(out _);
             var top = UI.Node("top", col);
             top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
-            top.anchoredPosition = new Vector2(0, -26); top.sizeDelta = new Vector2(0, 68);
+            top.anchoredPosition = new Vector2(0, -24); top.sizeDelta = new Vector2(0, 68);
 
-            var backBg = UI.Img("back", top, "ui-sq-blue");
-            UI.Place(backBg.rectTransform, new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(48, 48), new Vector2(0, 0.5f));
+            var backBg = UI.Img("back", top, "ui-k-btn-blue");
+            Overlays.ApplyK1Slice(backBg, mapK, 1.6f);
+            UI.Place(backBg.rectTransform, new Vector2(0, 0.5f), new Vector2(10f * mapK, 0f), new Vector2(48f * mapK, 48f * mapK), new Vector2(0, 0.5f));
             var backBtn = backBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             backBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             backBtn.gameObject.AddComponent<UIPressSpring>();
             backBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); mapChapterOffset = 0; ShowHome(); });
             var backIc = UI.Img("ic", backBg.transform, "ui-ic-white-back");
             backIc.type = UnityEngine.UI.Image.Type.Simple; backIc.preserveAspect = true; backIc.raycastTarget = false;
-            UI.Stretch(backIc.rectTransform, 10f, 10f, 12f, 10f);
+            UI.Stretch(backIc.rectTransform, 10f * mapK, 12f * mapK, 12f * mapK, 8f * mapK);
 
-            Ribbon(top, "City Map", new Vector2(-24f, 2f), 168f, 60f);
+            // Strictly centered K1 blue-gold title plaque (cx = 50.0%W, 0% center error, >= 11 pt clear of coin pill at 1320/1080/SE)
+            var mapTitlePlaque = UI.Img("mapTitlePlaque", top, "ui-k-hex-plate");
+            mapTitlePlaque.raycastTarget = false;
+            Overlays.ApplyK1Slice(mapTitlePlaque, mapK, 1.25f);
+            UI.Place(mapTitlePlaque.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 3f * mapK), new Vector2(148f * mapK, 50f * mapK), new Vector2(0.5f, 0.5f));
+            int mtFs = Mathf.Max(18, Mathf.RoundToInt(23f * mapK));
+            var mapTitleTxt = UI.CardTxt("t", mapTitlePlaque.transform, "City Map", mtFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#071C4C"), 3.0f * mapK, 1.4f * mapK);
+            mapTitleTxt.raycastTarget = false;
+            mapTitleTxt.resizeTextForBestFit = true; mapTitleTxt.resizeTextMinSize = 16; mapTitleTxt.resizeTextMaxSize = mtFs;
+            UI.Stretch(mapTitleTxt.rectTransform, 12f * mapK, 12f * mapK, 12f * mapK, 6f * mapK);
 
-            mapCoins = BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-12, 0), out _, showPlus: false, onPlus: null);
+            // F066: crisp Area & level-range chip directly under City Map plaque so chapter navigation always has clear context
+            int mapAreaNum = (startIdx / 10) + 1;
+            var areaChip = UI.Img("mapAreaChip", top, "ui-k-hex-subpill");
+            areaChip.raycastTarget = false;
+            Overlays.ApplyK1Slice(areaChip, mapK, 1.25f);
+            UI.Place(areaChip.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -11f * mapK), new Vector2(138f * mapK, 24f * mapK), new Vector2(0.5f, 0.5f));
+            int acFs = Mathf.Max(13, Mathf.RoundToInt(13.5f * mapK));
+            var areaChipTxt = UI.CardTxt("t", areaChip.transform, "Area " + mapAreaNum + " · Lv." + (startIdx + 1) + "–" + (endIdx + 1), acFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter, C.Hex("#071C4C"), 1.8f * mapK, 0.8f * mapK);
+            areaChipTxt.raycastTarget = false;
+            areaChipTxt.resizeTextForBestFit = true; areaChipTxt.resizeTextMinSize = 12; areaChipTxt.resizeTextMaxSize = acFs;
+            UI.Stretch(areaChipTxt.rectTransform, 8f * mapK, 3f * mapK, 8f * mapK, 2f * mapK);
+
+            // F067: unified K1 gold-rimmed coin pill matching Home / Shop / Daily / Chest
+            mapCoins = Overlays.BuildK0CoinPill(top, new Vector2(1, 0.5f), new Vector2(-10f * mapK, 0f), out _, showPlus: false, onPlus: null, k: mapK * 0.88f);
 
             // ---------------- FLOATING BOTTOM CTA: Optically centered [Play ▶] + "LEVEL N" floating cleanly above 3-Tab Dock! ----------------
             // U-250(1) / U-251(1): past last level, flat status label gives a gentle 1-beat bounce with no duplicate "More levels soon" toast
@@ -3309,30 +3334,31 @@ namespace CityBlast
                     string barSpr = isStarter ? "ui-k2-shop-bar-orange" : "ui-k2-shop-bar-blue";
                     Color nameOl = isStarter ? C.Hex("#6E2D04") : C.Hex("#0A2358");
 
-                    BuildK2BundleShell(content, "iap_" + od.id, BuildPackItemTiles(od), barSpr, k, out var stBar, tileRowH: 114f * k, barH: 74f * k);
+                    BuildK2BundleShell(content, "iap_" + od.id, BuildPackItemTiles(od), barSpr, k, out var stBar, tileRowH: 114f * k, barH: 84f * k);
                     string priceStr = Store.Price(od.id);
-                    float btnW = (priceStr != null && priceStr.Length > 7 ? 152f : 140f) * k;
+                    // U-322 layout (K2/shop.png 33.4%W & CHU.md 34%W): prominent price CTA & bold pack title
+                    float btnW = (priceStr != null && priceStr.Length > 7 ? 166f : 156f) * k;
 
                     var stLeft = UI.Node("info", stBar.transform);
                     UI.Stretch(stLeft, 14f * k, 4f * k, btnW + 14f * k, 4f * k);
                     var stV = stLeft.gameObject.AddComponent<VerticalLayoutGroup>();
-                    stV.spacing = 1f * k; stV.childAlignment = TextAnchor.MiddleLeft;
+                    stV.spacing = 2f * k; stV.childAlignment = TextAnchor.MiddleLeft;
                     stV.childControlWidth = true; stV.childControlHeight = true;
                     stV.childForceExpandWidth = true; stV.childForceExpandHeight = false;
 
-                    int nmFs = Mathf.Max(20, Mathf.RoundToInt(27f * k));
-                    var stTitle = UI.CardTxt("nm", stLeft, od.name, nmFs, Color.white, TextAnchor.MiddleLeft, nameOl, 3.0f * k, 1.4f * k);
+                    int nmFs = Mathf.Max(22, Mathf.RoundToInt(30f * k));
+                    var stTitle = UI.CardTxt("nm", stLeft, od.name, nmFs, Color.white, TextAnchor.MiddleLeft, nameOl, 3.2f * k, 1.5f * k);
                     stTitle.verticalOverflow = VerticalWrapMode.Truncate;
-                    stTitle.resizeTextForBestFit = true; stTitle.resizeTextMinSize = 17; stTitle.resizeTextMaxSize = nmFs;
-                    stTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f * k;
+                    stTitle.resizeTextForBestFit = true; stTitle.resizeTextMinSize = 18; stTitle.resizeTextMaxSize = nmFs;
+                    stTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f * k;
 
-                    int tmFs = Mathf.Max(15, Mathf.RoundToInt(17f * k));
+                    int tmFs = Mathf.Max(15, Mathf.RoundToInt(17.5f * k));
                     starterTimerTxt = UI.CardTxt("tm", stLeft, FormatCountdown(shopOfferSecs), tmFs, C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, nameOl, 2.0f * k, 0.9f * k);
                     starterTimerTxt.verticalOverflow = VerticalWrapMode.Truncate;
                     starterTimerTxt.resizeTextForBestFit = true; starterTimerTxt.resizeTextMinSize = 14; starterTimerTxt.resizeTextMaxSize = tmFs;
                     starterTimerTxt.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
 
-                    var stBuy = Overlays.BuildK2PriceBtn(stBar.transform, "buy_" + od.id, priceStr, k, btnW, 64f * k, () => RequestIapPurchase(od.id, od.name, stSummary));
+                    var stBuy = Overlays.BuildK2PriceBtn(stBar.transform, "buy_" + od.id, priceStr, k, btnW, 72f * k, () => RequestIapPurchase(od.id, od.name, stSummary));
                     ((RectTransform)stBuy.transform).anchoredPosition = new Vector2(-8f * k, -1f * k);
                     UISheenSweep.Attach(stBuy.transform, 6f * k, 32f * k, 96f * k);
                 }
@@ -3353,18 +3379,18 @@ namespace CityBlast
                 UI.Place(pgTile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(90f * k, 84f * k), new Vector2(0f, 0.5f));
 
                 string pgPrice = Store.Price(Iap.Piggy.id);
-                float pgBtnW = (pgPrice != null && pgPrice.Length > 7 ? 138f : 130f) * k;
+                float pgBtnW = (pgPrice != null && pgPrice.Length > 7 ? 148f : 140f) * k;
                 var pgInfo = UI.Node("info", pgIn); UI.Stretch(pgInfo, 98f * k, 0f, pgBtnW + 8f * k, 0f);
                 var pgV = pgInfo.gameObject.AddComponent<VerticalLayoutGroup>();
                 pgV.spacing = 2f * k; pgV.childAlignment = TextAnchor.MiddleLeft;
                 pgV.childControlWidth = true; pgV.childControlHeight = true;
                 pgV.childForceExpandWidth = true; pgV.childForceExpandHeight = false;
 
-                int pgTitleFs = Mathf.Max(18, Mathf.RoundToInt(24f * k));
+                int pgTitleFs = Mathf.Max(20, Mathf.RoundToInt(27f * k));
                 var pgTitle = UI.CardTxt("nm", pgInfo, "Piggy Bank", pgTitleFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#4A0A30"), 3.0f * k, 1.4f * k);
                 pgTitle.verticalOverflow = VerticalWrapMode.Truncate;
-                pgTitle.resizeTextForBestFit = true; pgTitle.resizeTextMinSize = 16; pgTitle.resizeTextMaxSize = pgTitleFs;
-                pgTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f * k;
+                pgTitle.resizeTextForBestFit = true; pgTitle.resizeTextMinSize = 17; pgTitle.resizeTextMaxSize = pgTitleFs;
+                pgTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
 
                 // Dark plum bar + golden gradient fill + white Min 1,500 tick + real count / cap
                 var pgTrk = UI.Img("trk", pgInfo, "ui-k2-piggy-track");
@@ -3405,7 +3431,7 @@ namespace CityBlast
 
                 if (canBreak)
                 {
-                    Overlays.BuildK2PriceBtn(pgIn, "buyPiggy", pgPrice, k, pgBtnW, 64f * k, () => RequestIapPurchase(Iap.Piggy.id, "Piggy Bank", "Break bank for +" + SyncPiggyBank().ToString("N0") + " saved Coins!"));
+                    Overlays.BuildK2PriceBtn(pgIn, "buyPiggy", pgPrice, k, pgBtnW, 68f * k, () => RequestIapPurchase(Iap.Piggy.id, "Piggy Bank", "Break bank for +" + SyncPiggyBank().ToString("N0") + " saved Coins!"));
                 }
                 else
                 {
@@ -3427,18 +3453,18 @@ namespace CityBlast
                 UI.Place(naTile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(90f * k, 84f * k), new Vector2(0f, 0.5f));
 
                 string naPrice = Store.Price(Iap.NoAds.id);
-                float naBtnW = (!ownedNoAds && naPrice != null && naPrice.Length > 7 ? 138f : 130f) * k;
+                float naBtnW = (!ownedNoAds && naPrice != null && naPrice.Length > 7 ? 148f : 140f) * k;
                 var naInfo = UI.Node("info", naIn); UI.Stretch(naInfo, 98f * k, 2f * k, naBtnW + 8f * k, 2f * k);
                 var naV = naInfo.gameObject.AddComponent<VerticalLayoutGroup>();
                 naV.spacing = 2f * k; naV.childAlignment = TextAnchor.MiddleLeft;
                 naV.childControlWidth = true; naV.childControlHeight = true;
                 naV.childForceExpandWidth = true; naV.childForceExpandHeight = false;
 
-                int naFs = Mathf.Max(18, Mathf.RoundToInt(24f * k));
+                int naFs = Mathf.Max(20, Mathf.RoundToInt(27f * k));
                 var naTitle = UI.CardTxt("nm", naInfo, "Remove Ads", naFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.0f * k, 1.4f * k);
                 naTitle.verticalOverflow = VerticalWrapMode.Truncate;
-                naTitle.resizeTextForBestFit = true; naTitle.resizeTextMinSize = 16; naTitle.resizeTextMaxSize = naFs;
-                naTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f * k;
+                naTitle.resizeTextForBestFit = true; naTitle.resizeTextMinSize = 17; naTitle.resizeTextMaxSize = naFs;
+                naTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
 
                 // U-316(3) (F034): <= 6 English words making clear forced ads stop while optional reward ads remain
                 int naSubFs = Mathf.Max(14, Mathf.RoundToInt((ownedNoAds ? 18f : 15f) * k));
@@ -3463,7 +3489,7 @@ namespace CityBlast
                 }
                 else
                 {
-                    Overlays.BuildK2PriceBtn(naIn, "buyNoAds", naPrice, k, naBtnW, 64f * k, () => RequestIapPurchase(Iap.NoAds.id, "Remove Ads", "Removes all automatic interstitial ads forever.\nOptional reward ads stay available!"));
+                    Overlays.BuildK2PriceBtn(naIn, "buyNoAds", naPrice, k, naBtnW, 68f * k, () => RequestIapPurchase(Iap.NoAds.id, "Remove Ads", "Removes all automatic interstitial ads forever.\nOptional reward ads stay available!"));
                 }
             }
 
@@ -3490,10 +3516,10 @@ namespace CityBlast
                 dVlg.childControlWidth = true; dVlg.childControlHeight = true;
                 dVlg.childForceExpandWidth = true; dVlg.childForceExpandHeight = false;
 
-                int dFs = Mathf.Max(18, Mathf.RoundToInt(23f * k));
+                int dFs = Mathf.Max(20, Mathf.RoundToInt(26f * k));
                 var dtx = UI.CardTxt("tx", dInfo, "Daily Gift", dFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.8f * k, 1.3f * k);
-                dtx.resizeTextForBestFit = true; dtx.resizeTextMinSize = 16; dtx.resizeTextMaxSize = dFs;
-                dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
+                dtx.resizeTextForBestFit = true; dtx.resizeTextMinSize = 17; dtx.resizeTextMaxSize = dFs;
+                dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f * k;
 
                 int dSubFs = Mathf.Max(16, Mathf.RoundToInt(17f * k));
                 // U-300(4): claimed today -> the day just claimed ("Day 1/7", the button says Claimed), not tomorrow's step and gift.
@@ -3527,12 +3553,12 @@ namespace CityBlast
                     bunTiles.Add(new ShopItemTile { icon = "ic-lock", label = "Lv." + Boosters.All[0].unlockAt });
 
                 string bunItems = Iap.ItemsLine(new IapDef { boosterEach = Economy.BundleN });
-                BuildK2BundleShell(content, "bundleDeal", bunTiles, "ui-k2-shop-bar-blue", k, out var bBar, tileRowH: 118f * k, barH: 80f * k);
+                BuildK2BundleShell(content, "bundleDeal", bunTiles, "ui-k2-shop-bar-blue", k, out var bBar, tileRowH: 118f * k, barH: 84f * k);
                 int bunCost = Economy.BundlePrice(Mathf.Max(1, unlockedBoosterCount));
-                float bBtnW = 146f * k;
+                float bBtnW = 152f * k;
 
-                var bTitle = UI.CardTxt("nm", bBar.transform, "Booster Bundle", Mathf.Max(20, Mathf.RoundToInt(26f * k)), Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.0f * k, 1.4f * k);
-                bTitle.resizeTextForBestFit = true; bTitle.resizeTextMinSize = 16; bTitle.resizeTextMaxSize = bTitle.fontSize;
+                var bTitle = UI.CardTxt("nm", bBar.transform, "Booster Bundle", Mathf.Max(22, Mathf.RoundToInt(29f * k)), Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.2f * k, 1.5f * k);
+                bTitle.resizeTextForBestFit = true; bTitle.resizeTextMinSize = 17; bTitle.resizeTextMaxSize = bTitle.fontSize;
                 bTitle.rectTransform.anchorMin = new Vector2(0f, 0f); bTitle.rectTransform.anchorMax = new Vector2(1f, 1f);
                 bTitle.rectTransform.offsetMin = new Vector2(14f * k, 4f * k); bTitle.rectTransform.offsetMax = new Vector2(-(bBtnW + 14f * k), -4f * k);
 
@@ -3590,11 +3616,11 @@ namespace CityBlast
                 iVlg.childControlWidth = true; iVlg.childControlHeight = true;
                 iVlg.childForceExpandWidth = true; iVlg.childForceExpandHeight = false;
 
-                int nmFs = Mathf.Max(19, Mathf.RoundToInt(24f * k));
-                var nm = UI.CardTxt("nm", info, def.name, nmFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.8f * k, 1.3f * k);
+                int nmFs = Mathf.Max(20, Mathf.RoundToInt(26f * k));
+                var nm = UI.CardTxt("nm", info, def.name, nmFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.0f * k, 1.4f * k);
                 nm.verticalOverflow = VerticalWrapMode.Truncate;
-                nm.resizeTextForBestFit = true; nm.resizeTextMinSize = 16; nm.resizeTextMaxSize = nmFs;
-                nm.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
+                nm.resizeTextForBestFit = true; nm.resizeTextMinSize = 17; nm.resizeTextMaxSize = nmFs;
+                nm.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f * k;
 
                 int stFs = Mathf.Max(16, Mathf.RoundToInt(18f * k));
                 var st = UI.CardTxt("st", info, isUnlocked ? ("Owned: " + Boosters.Stock(def.key)) : ("Lv." + def.unlockAt), stFs, isUnlocked ? C.Hex("#FFE27A") : new Color(0.76f, 0.84f, 0.96f, 0.92f), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.0f * k, 0.9f * k);
@@ -3664,7 +3690,7 @@ namespace CityBlast
                     UI.Place(tile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(96f * k, 88f * k), new Vector2(0f, 0.5f));
 
                     string cPrice = Store.Price(def.id);
-                    float cBtnW = (cPrice != null && cPrice.Length > 7 ? 152f : 136f) * k;
+                    float cBtnW = (cPrice != null && cPrice.Length > 7 ? 156f : 146f) * k;
                     Color strokeCol = highlight ? C.Hex("#6E2D04") : C.Hex("#0A2358");
                     var info = UI.Node("info", cin); UI.Stretch(info, 104f * k, 4f * k, cBtnW + 8f * k, 4f * k);
                     var iv = info.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -3678,7 +3704,7 @@ namespace CityBlast
                     amt.resizeTextForBestFit = true; amt.resizeTextMinSize = 20; amt.resizeTextMaxSize = amtFs;
                     amt.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f * k;
 
-                    Overlays.BuildK2PriceBtn(cin, "buy", cPrice, k, cBtnW, 64f * k, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
+                    Overlays.BuildK2PriceBtn(cin, "buy", cPrice, k, cBtnW, 68f * k, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
 
                     if (highlight)
                     {
@@ -3708,14 +3734,14 @@ namespace CityBlast
                     var cin = UI.Node("cin", card.transform);
                     UI.Stretch(cin, 17f * k, 25f * k, 17f * k, 14f * k);
 
-                    float barH = 68f * k;
+                    float barH = 72f * k;
                     var tileWrap = UI.Node("tw", cin);
                     tileWrap.anchorMin = Vector2.zero; tileWrap.anchorMax = Vector2.one;
-                    tileWrap.offsetMin = new Vector2(6f * k, barH + 5f * k);
+                    tileWrap.offsetMin = new Vector2(6f * k, barH + 4f * k);
                     tileWrap.offsetMax = new Vector2(-6f * k, -6f * k);
 
                     float icSz = Mathf.Min(64f, 50f + idx * 2.2f) * k;
-                    var cTile = Overlays.BuildK2ItemTile(tileWrap, "tile", CoinPackSprite(idx), def.coins.ToString("N0"), k, iconSz: icSz, labelFs: Mathf.Max(18, Mathf.RoundToInt(23f * k)));
+                    var cTile = Overlays.BuildK2ItemTile(tileWrap, "tile", CoinPackSprite(idx), def.coins.ToString("N0"), k, iconSz: icSz, labelFs: Mathf.Max(20, Mathf.RoundToInt(27f * k)));
                     UI.Stretch(cTile.rectTransform);
 
                     var bar = UI.Img("bar", cin, highlight ? "ui-k2-shop-bar-orange" : "ui-k2-shop-bar-blue");
@@ -3728,8 +3754,8 @@ namespace CityBlast
                     Overlays.AttachK2Stripes(bar.transform, k, 2f * k, 2f * k, 2f * k, 2f * k);
 
                     string cPrice = Store.Price(def.id);
-                    var buyBtn = Overlays.BuildK2PriceBtn(bar.transform, "buy", cPrice, k, 148f * k, 58f * k, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
-                    UI.Place((RectTransform)buyBtn.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -1f * k), new Vector2(148f * k, 58f * k));
+                    var buyBtn = Overlays.BuildK2PriceBtn(bar.transform, "buy", cPrice, k, 152f * k, 62f * k, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
+                    UI.Place((RectTransform)buyBtn.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -1f * k), new Vector2(152f * k, 62f * k));
                 }
             }
 
@@ -3979,17 +4005,17 @@ namespace CityBlast
             if (unlockedCount == 0)
                 tiles.Add(new ShopItemTile { icon = "ic-lock", label = "Lv." + Boosters.All[0].unlockAt });
 
-            BuildK2BundleShell(content, "iap_" + internalId, tiles, "ui-k2-shop-bar-blue", k, out var bar, tileRowH: 118f * k, barH: 80f * k);
+            BuildK2BundleShell(content, "iap_" + internalId, tiles, "ui-k2-shop-bar-blue", k, out var bar, tileRowH: 118f * k, barH: 84f * k);
             string priceStr = Store.Price(internalId);
-            float btnW = (unlockedCount > 0 && priceStr != null && priceStr.Length > 7 ? 154f : 138f) * k;
+            float btnW = (unlockedCount > 0 && priceStr != null && priceStr.Length > 7 ? 164f : 152f) * k;
 
-            var nm = UI.CardTxt("nm", bar.transform, title, Mathf.Max(20, Mathf.RoundToInt(27f * k)), Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.0f * k, 1.4f * k);
-            nm.resizeTextForBestFit = true; nm.resizeTextMinSize = 17; nm.resizeTextMaxSize = nm.fontSize;
+            var nm = UI.CardTxt("nm", bar.transform, title, Mathf.Max(22, Mathf.RoundToInt(29f * k)), Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.2f * k, 1.5f * k);
+            nm.resizeTextForBestFit = true; nm.resizeTextMinSize = 18; nm.resizeTextMaxSize = nm.fontSize;
             nm.rectTransform.anchorMin = new Vector2(0f, 0f); nm.rectTransform.anchorMax = new Vector2(1f, 1f);
             nm.rectTransform.offsetMin = new Vector2(14f * k, 4f * k); nm.rectTransform.offsetMax = new Vector2(-(btnW + 14f * k), -4f * k);
 
             if (unlockedCount == 0) { ShopLockButton(bar.transform, Boosters.All[0].unlockAt, k, btnW); return; }   // U-129a: a booster pack with no booster in it is not sold
-            var buy = Overlays.BuildK2PriceBtn(bar.transform, "buy_" + internalId, priceStr, k, btnW, 64f * k, () => RequestIapPurchase(internalId, title, summary));
+            var buy = Overlays.BuildK2PriceBtn(bar.transform, "buy_" + internalId, priceStr, k, btnW, 70f * k, () => RequestIapPurchase(internalId, title, summary));
             ((RectTransform)buy.transform).anchoredPosition = new Vector2(-8f * k, -1f * k);
         }
 
