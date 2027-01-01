@@ -1,7 +1,7 @@
 # Màn 86 · Clock Arcade · phiếu (U-301, lô L81–L90)
 
 Bậc **Thường (N)**, vị trí 86. Bài **L3 dọn trước mở sau + L2 đổ chùm**. Slot 86. Kiểu nhà mới `g7uClock86`, `g7uArcade86`, `g7uArcadeCourt86` (file `lv/K86-clock.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **đạt trên web** (01/01, bố cục dựng lại: phố chợ rộng). Chưa thử trên Unity.
+Trạng thái: **đạt trên web** theo các cổng của dự án (01/01, bố cục dựng lại: phố chợ rộng). **Còn hở:** cố ý tìm thì đúng nửa số bom (13 trong 26 quả) thắng được trong một đợt (mục 6). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -27,7 +27,7 @@ Khác màn bên: L85 là sáu cụm nhà dệt; L87 là tháp kho bạc sau nhà
 
 ## 3. Vật liệu và bảng màu
 Gạch mật ong `#D3A057` (tháp, dãy chợ), gạch đất `#C07A4A` (hai nhà vòm), đá kem `#E1D5BD`, nẹp trắng `#F6EFE1`; mái đồng lục `#5E9C86`; bạt lục và đỏ `#B4483A`; mặt đồng hồ trắng ngà `#FBF7EC`.
-Chịu lực: T trụ bê tông ốp đá 2.1 m (`stiff-tip`, mất hai trụ cùng một mặt thì ngã về mặt đó, `pierTnt` 3.4: 3 + 3 quả ở hai trụ kề nhau); E trụ gạch 1.7 m (`weak-tip`, `pierTnt` 3.4: bốn quả một trụ); S, N trụ gạch 1.5 m (`weak-tip`, `pierTnt` 2.6: ba quả một trụ).
+Chịu lực: T trụ bê tông ốp đá 2.1 m (`stiff-tip`, mất hai trụ cùng một mặt thì ngã về mặt đó, `pierTnt` 3.4: 3 + 3 quả ở hai trụ kề nhau); E trụ gạch 1.7 m (`weak-tip`, `pierTnt` 3.4: ba quả một trụ); S, N trụ gạch 1.5 m (`weak-tip`, `pierTnt` 2.6: ba quả một trụ).
 
 ## 4. Lời giải mẫu (13 trong 26 quả, hai đợt)
 Đợt 1 (10 quả): T mặt +x, 3 + 3 quả ở hai chân phía phố, tháp nằm dọc phố; E mặt +x, 4 quả ở trụ giữa: 63.5 %.
@@ -44,7 +44,8 @@ Bốn lần chỉnh: (1) chợ đứng trước tháp, trụ rất dày: 2/18, q
 
 ## 6. Tự phá (đo trên vật lý web)
 - Quét lối thắng rẻ: dồn 8 quả vào từng khối của bốn toà và 4 + 4 quả vào hai trụ gần nhau, tổng 169 lần thử, **không lần nào thắng**; cao nhất 56.3 % (8 quả ở vách giữa hai chân tháp phía phố).
-- Nửa số bom (13 quả) trong một đợt: tháp 6 quả cộng 7 quả ở mọi mặt nhìn thấy được của S, N, E (78 cách), rồi tháp 6 + chợ 4 cộng 3 quả (78 cách): **không cách nào thắng**, cao nhất 73 %. Cổng `gate.js` chạy lại với 40 cách rải 13 quả ngẫu nhiên: cao nhất 53.3 %.
+- Nửa số bom (13 quả) trong một đợt: cổng `gate.js` với 40 cách rải ngẫu nhiên cao nhất 53.3 %; tháp 6 quả cộng 7 quả dồn ở một mặt bất kỳ nhìn thấy được của S, N, E (78 cách), rồi tháp 6 + chợ 4 cộng 3 quả (78 cách): không cách nào thắng, cao nhất 73 %.
+- **Lối rẻ nhất khi cố ý tìm:** đúng 13 quả, đặt đúng bốn chỗ (4 quả ở vách giữa hai chân tháp mặt +z, 3 quả ở một chân của mỗi nhà thấp) thì một đợt đổ hết, 100 %. Bot không lượt nào làm được. Nếu muốn chặn (chưa đo): cho chân chợ E chịu bốn quả thay vì ba, lối rẻ nhất lên 14 quả, quá nửa số bom.
 - Hạ riêng tháp: 50–52 %. Hạ riêng ba nhà thấp: khoảng 30 %, tháp còn đứng.
 - Chân trong của S mà lộ từ đầu thì 13 quả một đợt được 94 %: vì vậy hai nhà vòm ngắn lại để tháp và nhà đối diện che kín mặt trong.
 - Hay bực nhất: đánh ba nhà thấp trước, tới lúc còn 5–6 quả thì tháp không đổ nữa. `dud` và `ftip` nói về tháp và hai nhà vòm.
