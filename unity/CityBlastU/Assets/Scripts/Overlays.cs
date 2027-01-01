@@ -3368,7 +3368,7 @@ namespace CityBlast
 
             var rays = UI.Img("unlockRays", raysBack, "ui-k-well-rays", new Color(1f, 0.90f, 0.56f, 0.48f));
             rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
-            float raySz = (shortScr ? 580f : 720f) * k;
+            float raySz = (shortScr ? 600f : 756f) * k;
             UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(raySz, raySz));
             rays.gameObject.AddComponent<SlowSpin>();
 
@@ -3436,9 +3436,11 @@ namespace CityBlast
             ApplyK1Slice(ok.targetGraphic as UnityEngine.UI.Image, k);
             UI.Stretch((RectTransform)ok.transform);
             UISheenSweep.Attach(ok.transform, 8f, 38f, 170f);
-            int okFs = Mathf.Max(26, Mathf.RoundToInt(42f * k));
-            var okT = UI.CardTxt("t", ok.transform, "Got It", okFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.2f * k);
-            UI.Stretch(okT.rectTransform, 18f * k, 12f * k, 18f * k, 14f * k);
+            int okFs = Mathf.Max(26, Mathf.RoundToInt((shortScr ? 36f : 38f) * k));
+            var okT = UI.CardTxt("t", ok.transform, "Got It", okFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.0f * k, 2.0f * k);
+            okT.resizeTextForBestFit = true; okT.resizeTextMinSize = 22; okT.resizeTextMaxSize = okFs;
+            // U-302 / LEAD-2: >= 12% L/R & >= 18% T/B margins + optical vertical centering above ui-k-btn-green bottom shadow
+            UI.Stretch(okT.rectTransform, 40f * k, (shortScr ? 20f : 22f) * k, 40f * k, (shortScr ? 13f : 14f) * k);
 
             AudioMan.I.Sting("new");
             Canvas.ForceUpdateCanvases();
@@ -3503,7 +3505,7 @@ namespace CityBlast
 
             var rays = UI.Img("unlockRays", raysBack, "ui-k-well-rays", new Color(1f, 0.90f, 0.56f, 0.48f));
             rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
-            float raySz = (shortScr ? 580f : 720f) * k;
+            float raySz = (shortScr ? 600f : 756f) * k;
             UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(raySz, raySz));
             rays.gameObject.AddComponent<SlowSpin>();
 
@@ -3542,11 +3544,11 @@ namespace CityBlast
             // Big 4-layer celebratory booster name + short description below (spec.md: keep description & "Claim ×2")
             var nameBox = UI.Node("itemNameWrap", card);
             float nmH = (shortScr ? 62f : 74f) * k;
-            nameBox.sizeDelta = new Vector2(408f * k, nmH);
+            nameBox.sizeDelta = new Vector2(388f * k, nmH);
             var nmLe = nameBox.gameObject.AddComponent<LayoutElement>();
-            nmLe.minWidth = nmLe.preferredWidth = 408f * k; nmLe.minHeight = nmLe.preferredHeight = nmH;
-            var un = UI.CelebrateTxt("u", nameBox, b.name, (shortScr ? 50f : 58f) * k, k, TextAnchor.MiddleCenter, rotDeg: 0f, bestFit: true, minFit: 26);
-            UI.Place(un, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(404f * k, nmH));
+            nmLe.minWidth = nmLe.preferredWidth = 388f * k; nmLe.minHeight = nmLe.preferredHeight = nmH;
+            var un = UI.CelebrateTxt("u", nameBox, b.name, (shortScr ? 46f : 54f) * k, k, TextAnchor.MiddleCenter, rotDeg: 0f, bestFit: true, minFit: 26);
+            UI.Place(un, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(384f * k, nmH));
 
             string bLine = UI.BoosterLine(b);
             int blFs = Mathf.Max(18, Mathf.RoundToInt((shortScr ? 21f : 24f) * k));
@@ -3566,9 +3568,11 @@ namespace CityBlast
             ApplyK1Slice(ok.targetGraphic as UnityEngine.UI.Image, k);
             UI.Stretch((RectTransform)ok.transform);
             UISheenSweep.Attach(ok.transform, 8f, 38f, 170f);
-            int clFs = Mathf.Max(26, Mathf.RoundToInt(40f * k));
-            var okT = UI.CardTxt("t", ok.transform, "Claim ×" + Boosters.INTRO_FREE, clFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.2f * k);
-            UI.Stretch(okT.rectTransform, 18f * k, 12f * k, 18f * k, 14f * k);
+            int clFs = Mathf.Max(24, Mathf.RoundToInt((shortScr ? 34f : 36f) * k));
+            var okT = UI.CardTxt("t", ok.transform, "Claim ×" + Boosters.INTRO_FREE, clFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.0f * k, 2.0f * k);
+            okT.resizeTextForBestFit = true; okT.resizeTextMinSize = 22; okT.resizeTextMaxSize = clFs;
+            // U-302 / LEAD-2: >= 12% L/R & >= 18% T/B margins + optical vertical centering above ui-k-btn-green bottom shadow
+            UI.Stretch(okT.rectTransform, 40f * k, (shortScr ? 20f : 22f) * k, 40f * k, (shortScr ? 13f : 14f) * k);
 
             AudioMan.I.Sting("unlock"); Services.Haptics.Play("unlock_card");
             Canvas.ForceUpdateCanvases();

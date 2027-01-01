@@ -218,19 +218,19 @@ namespace CityBlast
             pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
             UI.Stretch(pIc.rectTransform, 19f * k, 20.5f * k, 19f * k, 17.5f * k);
 
-            // UX 31/12 18:4x #4 + U-302: K1 cream coin wallet pill aligned cleanly with Level pill (>= 10 pt clear of Hard pill)
+            // UX 31/12 18:4x #4 + U-302 + F019 / LEAD-2: K1 cream coin wallet pill aligned cleanly with Level pill (>= 14 pt visible gap) with >= 5 pt inner right margin for 1/3/5-digit numbers
             var cBg = UI.Img("coinPill", band, "ui-k-home-pill-cream");
             Overlays.ApplyK1Slice(cBg, k);
             coinPill = cBg.rectTransform;
-            UI.Place(coinPill, new Vector2(1, 1), new Vector2(-8f * k, -28.5f * k), new Vector2(102f * k, 45f * k), new Vector2(1, 0.5f));
+            UI.Place(coinPill, new Vector2(1, 1), new Vector2(-8f * k, -28.5f * k), new Vector2(108f * k, 45f * k), new Vector2(1, 0.5f));
             var cIc = UI.Img("ic", coinPill, "ic-coin-gold");
             cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
             UI.Place(cIc.rectTransform, new Vector2(0, 0.5f), new Vector2(-10f * k, 2f * k), new Vector2(40f * k, 40f * k), new Vector2(0, 0.5f));
             UI.AddIconShadow(cIc, -3f * k, 0.34f);
             coinN = UI.CardTxt("n", coinPill, Save.D.coins.ToString("N0"), Mathf.RoundToInt(19f * k), C.Hex("#4A2306"), TextAnchor.MiddleCenter);
-            coinN.resizeTextForBestFit = true; coinN.resizeTextMinSize = 14; coinN.resizeTextMaxSize = Mathf.Max(16, Mathf.RoundToInt(20f * k));
+            coinN.resizeTextForBestFit = true; coinN.resizeTextMinSize = 13; coinN.resizeTextMaxSize = Mathf.Max(16, Mathf.RoundToInt(19f * k));
             coinN.horizontalOverflow = HorizontalWrapMode.Wrap; coinN.verticalOverflow = VerticalWrapMode.Truncate;
-            UI.Stretch(coinN.rectTransform, 28f * k, 7f * k, 8f * k, 3f * k);
+            UI.Stretch(coinN.rectTransform, 29f * k, 9f * k, 13f * k, 6f * k);
 
             // U-302: Gold-rimmed Level pill (compensate ui-k2-hud-pill-* L/R=5*k fixed & 81% solid height -> visible 180x38*k at top=70 matching K2/play.png)
             string lvSpr = isBoss ? "ui-k2-hud-pill-boss" : isHard ? "ui-k2-hud-pill-hard" : "ui-k2-hud-pill-normal";
@@ -266,14 +266,14 @@ namespace CityBlast
             notch.anchoredPosition = new Vector2(0f, 1.2f * k);
             notch.sizeDelta = new Vector2(11f * k, 46f * k);
 
-            // U-268(b): Goal % stays cleanly inside visible navy track beside green tick
+            // U-268(b) + F019 / LEAD-2: Goal % stays cleanly inside visible navy track clear of BOTH green notch (+5.5*k) & right gold rim (-11.5*k)
             var tTag = UI.Node("targetTag", meter);
             if (targetPct <= 0.87f)
             {
                 tTag.anchorMin = new Vector2(targetPct, 0f);
                 tTag.anchorMax = new Vector2(1f, 1f);
-                tTag.offsetMin = new Vector2(4f * k, 11.5f * k);
-                tTag.offsetMax = new Vector2(-11f * k, -9f * k);
+                tTag.offsetMin = new Vector2(6f * k, 11.5f * k);
+                tTag.offsetMax = new Vector2(-12.5f * k, -9.5f * k);
             }
             else
             {
