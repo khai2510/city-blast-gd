@@ -4383,7 +4383,8 @@ namespace CityBlast
                         var bvTxt = UI.CardTxt("t", bvPill.transform, "Best Value", bvFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#6E0B08"), 2.2f * k, 1.0f * k);
                         bvTxt.verticalOverflow = VerticalWrapMode.Truncate;
                         bvTxt.resizeTextForBestFit = true; bvTxt.resizeTextMinSize = 14; bvTxt.resizeTextMaxSize = bvFs;
-                        UI.Stretch(bvTxt.rectTransform, 18f * k, 12f * k, 18f * k, 6f * k);
+                        // F121 (R5-S8): symmetric 8*k vertical inset centers "Best Value" optically inside red ribbon (fixes -6.55px@1080 upward shift)
+                        UI.Stretch(bvTxt.rectTransform, 18f * k, 8f * k, 18f * k, 8f * k);
                     }
                     continue;
                 }
@@ -4582,7 +4583,8 @@ namespace CityBlast
             UI.Place((RectTransform)bt.transform, new Vector2(1f, 0.5f), new Vector2(rightOff * k, -2.8f * k), new Vector2(w, btnH), new Vector2(1f, 0.5f));
 
             var bh = UI.Node("c", bt.transform);
-            UI.Stretch(bh, 14f * k, 13f * k, 14f * k, 8f * k);
+            // F122 (R5-S8): -1.3*k left optical shift compensates ic-coin-gold.png 7.8% transparent left pad vs right outline (dcx +3.27->~0px@1080)
+            UI.Stretch(bh, 12.7f * k, 13f * k, 15.3f * k, 8f * k);
             var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
             hlg.spacing = 5f * k; hlg.childAlignment = TextAnchor.MiddleCenter;
             hlg.childControlWidth = true; hlg.childControlHeight = false;

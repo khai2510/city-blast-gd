@@ -627,10 +627,10 @@ namespace CityBlast
                 if (walletTxt != null) walletTxt.text = shownWallet.ToString("N0");
             };
 
-            // VI-TRI #23: use gold-rimmed K1 square frame matching Oops & Not Quite Home button
+            // VI-TRI #23 + F123 (R5-S8): gold-rimmed K1 square frame aligned vertically to walletPill center (dy -4.91->~0px@1080)
             var homeBg = UI.Img("home", top, "ui-k-home-gear-frame");
             homeBg.type = UnityEngine.UI.Image.Type.Simple;
-            UI.Place(homeBg.rectTransform, new Vector2(1f, 0.5f), new Vector2(-14f * k, -2f * k), new Vector2(56f * k, 61f * k), new Vector2(1f, 0.5f));
+            UI.Place(homeBg.rectTransform, new Vector2(1f, 0.5f), new Vector2(-14f * k, -4.2f * k), new Vector2(56f * k, 61f * k), new Vector2(1f, 0.5f));
             var homeBtn = homeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             homeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             homeBtn.gameObject.AddComponent<UIPressSpring>();
@@ -1016,8 +1016,8 @@ namespace CityBlast
             ApplyK1Slice(claimImg, k);
             UI.Stretch((RectTransform)claimBtn.transform);
 
-            // U-287 UX 21:4x(a) + U-282(d) + U-302/LEAD-2: Unified 26-28pt movie icon + coin + exact reward, optically centered with >= 12% L/R & >= 18% T/B margins
-            var c2h = UI.Node("h", claimBtn.transform); UI.Stretch(c2h, 24f * k, 20f * k, 24f * k, 14f * k);
+            // U-287 UX 21:4x(a) + U-282(d) + U-302/LEAD-2 + F122 (R5-S8): -2.2*k optical shift compensates ui-ic-white-play 11.5% left pad (dcx +4.91->~0px@1080)
+            var c2h = UI.Node("h", claimBtn.transform); UI.Stretch(c2h, 21.8f * k, 20f * k, 26.2f * k, 14f * k);
             var c2l = c2h.gameObject.AddComponent<HorizontalLayoutGroup>();
             c2l.spacing = 4f * k; c2l.childAlignment = TextAnchor.MiddleCenter;
             c2l.childControlWidth = true; c2l.childControlHeight = false; c2l.childForceExpandWidth = false; c2l.childForceExpandHeight = false;
@@ -2634,7 +2634,8 @@ namespace CityBlast
                     UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, yTop), new Vector2(width, height), new Vector2(0.5f, 1f));
                     bool tallRv = height >= 90f * k;
                     var rvRow = UI.Node("row", rvBtn.transform);
-                    UI.Stretch(rvRow, 36f * k, (tallRv ? 22f : 17f) * k, 36f * k, (tallRv ? 14f : 10f) * k);
+                    // F122 (R5-S8): -1.7*k optical shift compensates ui-ic-white-play 11.5% transparent left pad (dcx +4.09/+3.27->~0px@1080)
+                    UI.Stretch(rvRow, 34.3f * k, (tallRv ? 22f : 17f) * k, 37.7f * k, (tallRv ? 14f : 10f) * k);
                     var rvH = rvRow.gameObject.AddComponent<HorizontalLayoutGroup>();
                     // F101: uniform 8*k spacing without redundant rvSp spacer so ▶ + TNT + "Free +3" sits evenly like "Play On 900"
                     rvH.spacing = 8f * k; rvH.childAlignment = TextAnchor.MiddleCenter;
@@ -3144,8 +3145,8 @@ namespace CityBlast
                     if (netBtn.targetGraphic is UnityEngine.UI.Image nIm) ApplyK1Slice(nIm, k, 1.38f);
                     UI.Stretch((RectTransform)netBtn.transform);
 
-                    // VI-TRI #26 + F109: widen icSlot & tuck x1 pill so badge clears "Use Safety Net" cleanly while keeping optical centering
-                    var nRow = UI.Node("row", netBtn.transform); UI.Stretch(nRow, 33.2f * k, 16f * k, 38.8f * k, 10f * k);
+                    // VI-TRI #26 + F109 + F122 (R5-S8): widen icSlot, tuck x1 pill, and compensate icSlot+ic-net left pad (-2.6*k -> dcx +5.73->~0px@1080)
+                    var nRow = UI.Node("row", netBtn.transform); UI.Stretch(nRow, 30.6f * k, 16f * k, 41.4f * k, 10f * k);
                     var nHlg = nRow.gameObject.AddComponent<HorizontalLayoutGroup>();
                     nHlg.spacing = 11f * k; nHlg.childAlignment = TextAnchor.MiddleCenter;
                     nHlg.childControlWidth = true; nHlg.childControlHeight = false;
@@ -3955,7 +3956,8 @@ namespace CityBlast
                 UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(bw, bhPx), new Vector2(0.5f, 1f));
 
                 var bh = UI.Node("content", buy.transform);
-                UI.Stretch(bh, (isPrimary ? 40f : 38f) * k, (isPrimary ? 22f : 18f) * k, (isPrimary ? 40f : 38f) * k, (isPrimary ? 14f : 12f) * k);
+                // F122 (R5-S8): -2.2/-1.8*k optical shift compensates ic-coin-gold 7.8% left pad vs right outline (dcx +4.91->~0px@1080)
+                UI.Stretch(bh, (isPrimary ? 37.8f : 36.2f) * k, (isPrimary ? 22f : 18f) * k, (isPrimary ? 42.2f : 39.8f) * k, (isPrimary ? 14f : 12f) * k);
                 var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
                 hlg.spacing = (isPrimary ? 10f : 8f) * k; hlg.childAlignment = TextAnchor.MiddleCenter;
                 hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
@@ -4002,7 +4004,8 @@ namespace CityBlast
                     if (rvBtn.targetGraphic is UnityEngine.UI.Image rIm) ApplyK1Slice(rIm, k, isPrimary ? 1f : 1.38f);
                     UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(rvW, rvH));
                     var rvh = UI.Node("content", rvBtn.transform);
-                    UI.Stretch(rvh, (isPrimary ? 40f : 38f) * k, (isPrimary ? 22f : 18f) * k, (isPrimary ? 40f : 38f) * k, (isPrimary ? 14f : 12f) * k);
+                    // F122 (R5-S8): -2.2*k optical shift compensates ui-ic-white-play 11.5% transparent left pad (dcx +4.91->~0px@1080)
+                    UI.Stretch(rvh, (isPrimary ? 37.8f : 35.8f) * k, (isPrimary ? 22f : 18f) * k, (isPrimary ? 42.2f : 40.2f) * k, (isPrimary ? 14f : 12f) * k);
                     var rvl = rvh.gameObject.AddComponent<HorizontalLayoutGroup>();
                     rvl.spacing = 10f * k; rvl.childAlignment = TextAnchor.MiddleCenter;
                     rvl.childControlWidth = true; rvl.childControlHeight = false;
@@ -4243,7 +4246,8 @@ namespace CityBlast
                 var rIm = rvBtn.targetGraphic as UnityEngine.UI.Image; if (rIm != null) ApplyK1Slice(rIm, k, isPri ? 1f : 1.38f);
                 UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(bw, bhSz));
                 var rvh = UI.Node("content", rvBtn.transform);
-                UI.Stretch(rvh, (isPri ? 40f : 38f) * k, (isPri ? 22f : 18f) * k, (isPri ? 40f : 38f) * k, (isPri ? 14f : 12f) * k);
+                // F122 (R5-S8): -2.2*k optical shift matches GetMore Free +1 compensating ui-ic-white-play 11.5% left pad
+                UI.Stretch(rvh, (isPri ? 37.8f : 35.8f) * k, (isPri ? 22f : 18f) * k, (isPri ? 42.2f : 40.2f) * k, (isPri ? 14f : 12f) * k);
                 var rvl = rvh.gameObject.AddComponent<HorizontalLayoutGroup>();
                 rvl.spacing = 10f * k; rvl.childAlignment = TextAnchor.MiddleCenter;
                 rvl.childControlWidth = true; rvl.childControlHeight = false;
