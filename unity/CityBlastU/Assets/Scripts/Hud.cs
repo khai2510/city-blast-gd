@@ -604,7 +604,8 @@ namespace CityBlast
             if (placeHintR == null || placeHintT == null) return;
             bool inPlan = activeGame == null || activeGame.phase == Game.Phase.Plan;
             bool tutorUp = UI.root != null && UI.root.Find("tutor") != null;
-            if (!inPlan || Moment.ActiveDockHint || Moment.ActiveSwipeHint || tutorUp)   // U-295: not under "Swipe to Turn"
+            bool held = activeGame != null && activeGame.HoldPlaceHint;   // U-310: the L2 "Blast again!" words come next
+            if (!inPlan || Moment.ActiveDockHint || Moment.ActiveSwipeHint || tutorUp || held)   // U-295: not under "Swipe to Turn"
             {
                 if (placeHintR.gameObject.activeSelf) placeHintR.gameObject.SetActive(false);
                 return;
@@ -678,6 +679,28 @@ namespace CityBlast
                 }
             }
             lastTnt = n;
+        }
+
+        // U-310: "N TNT left. Blast again!" (L2): the count and its icon bounce once (<= 1.12 x, the U-278(1) pocket budget) while
+        // the number glows a paler gold for one beat (2 x Motion.PopIn); Reduce Motion keeps the glow only. Ends as it started.
+        public void CallTnt()
+        {
+            if (tntN == null) return;
+            if (tntPulseCo != null) { UI.Stop(tntPulseCo); fxCoros.Remove(tntPulseCo); tntPulseCo = null; }
+            var nRt = tntN.rectTransform;
+            var iRt = tntIconR;
+            var ntRef = tntN;
+            Color baseCol = C.Hex("#FFD52E");
+            Color glowCol = C.Hex("#FFF4B8");
+            bool still = Save.D.rm;
+            tntPulseCo = UI.Run(UI.Tween(Motion.PopIn * 2f, x =>
+            {
+                if (ntRef != null) ntRef.color = Color.Lerp(baseCol, glowCol, Mathf.Sin(x * Mathf.PI));
+                float s = still ? 1f : 1f + 0.12f * Mathf.Sin(Mathf.Clamp01(x * 2f) * Mathf.PI);   // the bounce in the first half
+                if (nRt != null) nRt.localScale = Vector3.one * s;
+                if (iRt != null) { iRt.localScale = Vector3.one * s; iRt.localEulerAngles = Vector3.zero; }
+            }));
+            if (tntPulseCo != null) fxCoros.Add(tntPulseCo);
         }
 
         public void ShowBlast(bool visible, bool armed)
