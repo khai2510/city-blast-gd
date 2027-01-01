@@ -746,6 +746,7 @@ namespace CityBlast
             bool heroInitialCountDone = false;
             bool chestCoinFlyActive = false;
             int displayedHeroCoins = 0;
+            UnityEngine.UI.Text c2t = null;
             Func<int> getDisplayedTotal = () => (totalCoins + (chestOpenedDone ? chestPay : 0)) * (claimed2x ? 2 : 1);
             Action<bool> setChest = after =>
             {
@@ -770,7 +771,7 @@ namespace CityBlast
                     cLblRight.text = "+" + (claimed2x ? chestPay * 2 : chestPay);
                     if (!Save.D.rm) UI.Bump(cLblRight.transform, 1.18f, 0.22f);
                 }
-                // U-311(1): Chest coins fly into the big center reward number and roll it up (e.g. +20 -> +120, or doubled if x2), visual only
+                // U-311(1) + U-299(6)/F049: Chest coins fly into the big center reward number and roll BOTH big number and x2 button label up together (+20 -> +120), visual only
                 if (cn != null && chestOpen && chestPay > 0)
                 {
                     int targetHero = getDisplayedTotal();
@@ -778,6 +779,7 @@ namespace CityBlast
                     {
                         displayedHeroCoins = targetHero;
                         cn.text = "+" + displayedHeroCoins;
+                        if (!claimed2x && c2t != null) c2t.text = "+" + x2Pay;
                     }
                     else
                     {
@@ -793,6 +795,7 @@ namespace CityBlast
                                 if (cn == null) return;
                                 displayedHeroCoins = Mathf.Min(getDisplayedTotal(), displayedHeroCoins + d);
                                 cn.text = "+" + displayedHeroCoins;
+                                if (!claimed2x && c2t != null) c2t.text = "+" + Mathf.Min(x2Pay, displayedHeroCoins);
                             }, 8, 0.02f, () =>
                             {
                                 chestCoinFlyActive = false;
@@ -800,12 +803,18 @@ namespace CityBlast
                                 displayedHeroCoins = getDisplayedTotal();
                                 cn.text = "+" + displayedHeroCoins;
                                 UI.Bump(cn.transform, 1.22f, 0.20f);
+                                if (!claimed2x && c2t != null)
+                                {
+                                    c2t.text = "+" + x2Pay;
+                                    UI.Bump(c2t.transform, 1.18f, 0.20f);
+                                }
                             });
                         }
                         else
                         {
                             displayedHeroCoins = targetHero;
                             cn.text = "+" + displayedHeroCoins;
+                            if (!claimed2x && c2t != null) c2t.text = "+" + x2Pay;
                         }
                     }
                 }
@@ -924,7 +933,7 @@ namespace CityBlast
             claimLe.minWidth = claimLe.preferredWidth = x2W; claimLe.minHeight = claimLe.preferredHeight = btnH;
             claimWrap.gameObject.SetActive(useRvFor2x);
 
-            UnityEngine.UI.Button claimBtn = null; UnityEngine.UI.Text c2t = null; UnityEngine.UI.Image claimImg = null;
+            UnityEngine.UI.Button claimBtn = null; UnityEngine.UI.Image claimImg = null;
             UnityEngine.UI.Image c2Ic = null, c2Coin = null;
             Action grant2x = () =>
             {
@@ -1007,7 +1016,8 @@ namespace CityBlast
             c2Coin = UI.Img("coinIc", c2h, "ic-coin-gold"); c2Coin.type = UnityEngine.UI.Image.Type.Simple; c2Coin.preserveAspect = true; c2Coin.raycastTarget = false;
             var c2CoinLe = c2Coin.gameObject.AddComponent<LayoutElement>(); c2CoinLe.preferredWidth = 26f * k; c2CoinLe.preferredHeight = 26f * k;
             int x2Fs = Mathf.Max(20, Mathf.RoundToInt(27f * k));
-            c2t = UI.CardTxt("t", c2h, "+" + x2Pay, x2Fs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 3.0f * k, 1.4f * k);
+            int initX2Disp = (chestOpen && chestPay > 0 && !Save.D.rm && !skipAnim) ? totalCoins : x2Pay;
+            c2t = UI.CardTxt("t", c2h, "+" + initX2Disp, x2Fs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 3.0f * k, 1.4f * k);
             c2t.resizeTextForBestFit = true; c2t.resizeTextMinSize = 18; c2t.resizeTextMaxSize = x2Fs;
             c2t.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             c2t.rectTransform.sizeDelta = new Vector2(82f * k, 38f * k);
@@ -2098,7 +2108,9 @@ namespace CityBlast
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
             // Top Bar: K1 Coin Pill at TOP-LEFT (matching K1/cont.png)
-            float coinTopY = shortScr ? 12f * k : Mathf.Max(14f, 54f * k - UI.TopSafeCss);
+            float coinTopY = shortScr ? 10f * k : Mathf.Max(12f * k, 54f * k - UI.TopSafeCss);
+            float holdBotY = (shortScr ? 8f : 14f) * k;
+            float holdH = Mathf.Max(44f, 46f * k);
             var top = UI.Node("top", col);
             top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
             top.anchoredPosition = new Vector2(0, -coinTopY); top.sizeDelta = new Vector2(0, 52f * k);
@@ -2791,8 +2803,8 @@ namespace CityBlast
 
                     // U-284(2)&(6) + U-299(3): Guarantee "This level" >= 13 pt rendered (>= 14 pt base) on 3/4/5-tile Rescue packs at 1080 & 1320
                     float tileZoneH = Mathf.Max(74f * k, offerBannerLe.preferredHeight - 36f * k - barH - 10f * k);
-                    float lblZoneH = (shortScr ? 22f : 25f) * k;
-                    float subLineH = 18f * k;
+                    float lblZoneH = (shortScr ? 22f : 24f) * k;
+                    float subLineH = 20f * k;
                     int lblFs = Mathf.Max(16, Mathf.RoundToInt((packTiles.Count >= 5 ? 18f : (packTiles.Count == 4 ? 20f : (shortScr ? 22f : 25f))) * k));
                     int subFs = Mathf.Max(14, Mathf.RoundToInt((packTiles.Count >= 5 ? 14f : 15f) * k));
                     for (int ti = 0; ti < packTiles.Count; ti++)
@@ -2832,12 +2844,12 @@ namespace CityBlast
                             subL.font = UI.bodyBold;
                             subL.fontSize = subFs;
                             subL.horizontalOverflow = HorizontalWrapMode.Overflow;
-                            subL.verticalOverflow = VerticalWrapMode.Truncate;
-                            subL.resizeTextForBestFit = true; subL.resizeTextMinSize = 14; subL.resizeTextMaxSize = subFs;
+                            subL.verticalOverflow = VerticalWrapMode.Overflow;
+                            subL.resizeTextForBestFit = true; subL.resizeTextMinSize = 13; subL.resizeTextMaxSize = subFs;
                             subL.rectTransform.anchorMin = new Vector2(0f, 0f);
                             subL.rectTransform.anchorMax = new Vector2(1f, 0f);
-                            subL.rectTransform.offsetMin = new Vector2(2f * k, 2f * k);
-                            subL.rectTransform.offsetMax = new Vector2(-2f * k, 2f * k + subLineH);
+                            subL.rectTransform.offsetMin = new Vector2(2f * k, 1f * k);
+                            subL.rectTransform.offsetMax = new Vector2(-2f * k, 1f * k + subLineH);
                         }
                     }
 
@@ -2918,26 +2930,35 @@ namespace CityBlast
                 }
 
                 FitStage:
-                // U-279 UX(1) + U-284: mathematically guarantee >= 10 pt clearance between coin pill bottom and header plaque/X top on both 1080x1920 & 1320x2868 (and when SafeColumn resizes)
+                // U-279 UX(1) + U-284 + U-299(3)/F050: mathematically guarantee BOTH >= 10 pt clearance below coin pill AND >= 12 pt clearance above "Hold to See" on 1080x1920 & 1320x2868 (real & simulated SafeColumn)
                 Action fitStage = () =>
                 {
                     if (card == null || loseStage == null || col == null) return;
+                    float topSafeNow = Mathf.Max(UI.TopSafeCss, Mathf.Max((1f - col.anchorMax.y) * UI.Size.y, -col.offsetMax.y));
+                    float curCoinTopY = shortScr ? 10f * k : (topSafeNow > 20f ? 10f * k : Mathf.Max(12f * k, 54f * k - topSafeNow));
+                    if (top != null) top.anchoredPosition = new Vector2(0f, -curCoinTopY);
+
+                    stageVlg.spacing = (shortScr ? 8f : (offerPager != null && offerPager.gameObject.activeSelf ? 12f : 16f)) * k;
                     LayoutRebuilder.ForceRebuildLayoutImmediate(card.rectTransform);
                     LayoutRebuilder.ForceRebuildLayoutImmediate(loseStage);
-                    float safeH = col.rect.height > 100f ? col.rect.height : (UI.Size.y - UI.TopSafeCss - UI.BotSafeCss);
-                    float coinBotFromTop = coinTopY + 54f * k;
-                    float holdTopFromBot = (shortScr ? 8f : 28f) * k + Mathf.Max(44f, 48f * k);
+                    float safeH = col.rect.height > 100f ? col.rect.height : (UI.Size.y - topSafeNow - UI.BotSafeCss);
+                    float coinBotFromTop = curCoinTopY + 56f * k;
+                    float holdTopFromBot = holdBotY + holdH;
                     float gapTop = Mathf.Max(12f, 14f * k);
-                    float gapBot = Mathf.Max(12f, 14f * k); // F041: keep offerPager cleanly >= 12 pt clear above "Hold to See"
+                    float gapBot = Mathf.Max(12f, 14f * k); // F041/F050: keep offerPager cleanly >= 12 pt above "Hold to See"
                     float maxTopY = safeH * 0.5f - coinBotFromTop - gapTop;
                     float minBotY = -safeH * 0.5f + holdTopFromBot + gapBot;
                     float availVisualH = Mathf.Max(200f, maxTopY - minBotY);
-                    float overhangTop = 52f * k;   // covers both headerBand (45*k) and closeX (52*k) + arched rim above card top
+                    float overhangTop = 58f * k;   // covers both headerBand (45*k) and closeX (55*k) + arched rim above card top
                     float visualH = loseStage.rect.height + overhangTop;
                     stageTargetScale = visualH > availVisualH ? Mathf.Clamp(availVisualH / visualH, 0.88f, 1f) : 1f;
                     loseStage.localScale = Vector3.one * stageTargetScale;
                     float targetMidY = (maxTopY + minBotY) * 0.5f;
-                    loseStage.anchoredPosition = new Vector2(0f, targetMidY - overhangTop * 0.5f * stageTargetScale);
+                    float targetY = targetMidY - overhangTop * 0.5f * stageTargetScale;
+                    float maxCenterY = maxTopY - (loseStage.rect.height * 0.5f + overhangTop) * stageTargetScale;
+                    float minCenterY = minBotY + (loseStage.rect.height * 0.5f) * stageTargetScale;
+                    targetY = minCenterY <= maxCenterY ? Mathf.Clamp(targetY, minCenterY, maxCenterY) : (minCenterY + maxCenterY) * 0.5f;
+                    loseStage.anchoredPosition = new Vector2(0f, targetY);
                 };
                 fitStage();
                 var fitWatch = loseStage.GetComponent<RectHeightWatcher>();
@@ -3049,7 +3070,7 @@ namespace CityBlast
             // Clean floating "Hold to See" at bottom (matching K1/cont.png: 27px, >= 44 pt hit target)
             var hold = UI.Rect("hold", col, new Color(0f, 0f, 0f, 0f));
             holdGo = hold.gameObject;
-            UI.Place(hold.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, (shortScr ? 8f : 28f) * k), new Vector2(340f * k, Mathf.Max(44f, 48f * k)), new Vector2(0.5f, 0f));
+            UI.Place(hold.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, holdBotY), new Vector2(340f * k, holdH), new Vector2(0.5f, 0f));
             var ht = UI.CardTxt("t", hold.transform, "Hold to See", Mathf.Max(20, Mathf.RoundToInt(27f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A1A44"), 3.0f * k, 1.4f * k);
             UI.Stretch(ht.rectTransform);
             var hs = hold.gameObject.AddComponent<HoldToSee>();

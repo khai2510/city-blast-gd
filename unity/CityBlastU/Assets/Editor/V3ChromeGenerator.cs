@@ -39,28 +39,32 @@ namespace CityBlast.EditorTools
             return Mathf.Sqrt(dx * dx + dy * dy);
         }
 
-        static float SmoothAlpha(float d) { return Mathf.Clamp01(0.5f - d * 0.85f); }
+        static float s_aa = 1f;
+        static float SmoothAlpha(float d) { return Mathf.SmoothStep(1.45f / s_aa, -1.45f / s_aa, d); }
 
         // Builds a crisp cartoon glossy rounded-rect / capsule with optional outer stroke, inner bevel, top highlight, bottom shade
         static Texture2D MakeRoundedChrome(int w, int h, float radius, float borderPx, float bevelPx,
             Color topCol, Color botCol, Color borderCol, Color hiCol, Color shadeCol, bool glossBand = true, bool bottomFlush = false)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float bx = w * 0.5f - 2f, by = h * 0.5f - 2f;
 
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
-                float ny = (float)y / (h - 1); // 0 bottom -> 1 top
-                for (int x = 0; x < w; x++)
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                float ny = Mathf.Clamp01(y / Mathf.Max(1f, h - 1)); // 0 bottom -> 1 top
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx;
                     float ry = y - cy;
                     float useR = (bottomFlush && ry < 0f) ? 2f : radius;
                     float dOuter = SdRoundedBox(rx, ry, bx, by, useR);
                     float aOuter = SmoothAlpha(dOuter);
-                    if (aOuter <= 0.002f) { px[y * w + x] = Color.clear; continue; }
+                    if (aOuter <= 0.002f) { px[iy * W + ix] = Color.clear; continue; }
 
                     float dInner = dOuter + borderPx;
                     Color fill = Color.Lerp(botCol, topCol, ny);
@@ -84,10 +88,10 @@ namespace CityBlast.EditorTools
                         fill = Color.Lerp(fill, hiCol, g * 0.30f);
                     }
 
-                    float borderMix = borderPx > 0.1f ? Mathf.Clamp01(0.5f + dInner * 0.9f) : 0f;
+                    float borderMix = borderPx > 0.1f ? Mathf.Clamp01(0.5f + dInner * 0.9f * s_aa) : 0f;
                     Color c = Color.Lerp(fill, borderCol, borderMix);
                     c.a *= aOuter;
-                    px[y * w + x] = c;
+                    px[iy * W + ix] = c;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -207,25 +211,25 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-notch-green.png", MakeRoundedChrome(32, 96, 14f, 4f, 3f,
                 Hex("#6BFF7B"), Hex("#24D448"), Hex("#0D471A"), Color.white, Hex("#169930"), glossBand: false));
 
-            // 19. Crisp pure-white vector UI icons (including Settings row icons, Bulb, Play triangle!)
-            Save(UiDir, "ui-ic-white-pause.png", MakePauseIcon(96));
-            Save(UiDir, "ui-ic-white-chevron.png", MakeChevronIcon(96, false));
-            Save(UiDir, "ui-ic-white-back.png", MakeChevronIcon(96, true));
-            Save(UiDir, "ui-ic-white-play.png", MakeVideoPlayIcon(96));
-            Save(UiDir, "ui-ic-white-playtri.png", MakePlayTriangleIcon(96));
-            Save(UiDir, "ui-ic-white-home.png", MakeWhiteHomeIcon(96));
-            Save(UiDir, "ui-ic-white-gear.png", MakeWhiteGearIcon(96));
-            Save(UiDir, "ui-ic-white-plus.png", MakePlusIcon(96));
-            Save(UiDir, "ui-ic-white-x.png", MakeXIcon(96));
-            Save(UiDir, "ui-ic-white-eye.png", MakeEyeIcon(96));
-            Save(UiDir, "ui-ic-white-reset.png", MakeResetIcon(96));
-            Save(UiDir, "ui-ic-white-bulb.png", MakeBulbIcon(96));
-            Save(UiDir, "ui-ic-white-sound.png", MakeSpeakerIcon(96));
-            Save(UiDir, "ui-ic-white-music.png", MakeMusicIcon(96));
-            Save(UiDir, "ui-ic-white-shield.png", MakeShieldIcon(96));
-            Save(UiDir, "ui-ic-white-crack.png", MakeCrackIcon(96));
-            Save(UiDir, "ui-ic-white-warn.png", MakeWarnIcon(96));
-            Save(UiDir, "ui-ic-white-motion.png", MakeMotionIcon(96));
+            // 19. Crisp pure-white vector UI icons (U-314: 192x192 smooth SDF anti-aliased)
+            Save(UiDir, "ui-ic-white-pause.png", MakePauseIcon(192));
+            Save(UiDir, "ui-ic-white-chevron.png", MakeChevronIcon(192, false));
+            Save(UiDir, "ui-ic-white-back.png", MakeChevronIcon(192, true));
+            Save(UiDir, "ui-ic-white-play.png", MakeVideoPlayIcon(192));
+            Save(UiDir, "ui-ic-white-playtri.png", MakePlayTriangleIcon(192));
+            Save(UiDir, "ui-ic-white-home.png", MakeWhiteHomeIcon(192));
+            Save(UiDir, "ui-ic-white-gear.png", MakeWhiteGearIcon(192));
+            Save(UiDir, "ui-ic-white-plus.png", MakePlusIcon(192));
+            Save(UiDir, "ui-ic-white-x.png", MakeXIcon(192));
+            Save(UiDir, "ui-ic-white-eye.png", MakeEyeIcon(192));
+            Save(UiDir, "ui-ic-white-reset.png", MakeResetIcon(192));
+            Save(UiDir, "ui-ic-white-bulb.png", MakeBulbIcon(192));
+            Save(UiDir, "ui-ic-white-sound.png", MakeSpeakerIcon(192));
+            Save(UiDir, "ui-ic-white-music.png", MakeMusicIcon(192));
+            Save(UiDir, "ui-ic-white-shield.png", MakeShieldIcon(192));
+            Save(UiDir, "ui-ic-white-crack.png", MakeCrackIcon(192));
+            Save(UiDir, "ui-ic-white-warn.png", MakeWarnIcon(192));
+            Save(UiDir, "ui-ic-white-motion.png", MakeMotionIcon(192));
 
             WriteHardBossChrome();
             AssetDatabase.Refresh();
@@ -942,15 +946,17 @@ namespace CityBlast.EditorTools
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
             var px = new Color[n * n];
             float c0 = (n - 1) * 0.5f;
+            float s = left ? -1f : 1f;
+            float ax = -0.10f * s * n, ay = 0.25f * n;
+            float bx = 0.14f * s * n, by = 0f;
+            float cx = -0.10f * s * n, cy = -0.25f * n;
+            float r = 0.082f * n;
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (left ? -(x - c0) : (x - c0)) / n;
-                    float ry = Mathf.Abs(y - c0) / n;
-                    float line = Mathf.Abs(rx - (0.16f - ry));
-                    float mask = (ry < 0.30f && rx > -0.24f && rx < 0.28f) ? 1f : 0f;
-                    float a = mask * SmoothAlpha((line - 0.105f) * n); // chunkier bold cartoon chevron!
-                    px[y * n + x] = new Color(1, 1, 1, a);
+                    float dx = x - c0, dy = y - c0;
+                    float d = Mathf.Min(SdSegment(dx, dy, ax, ay, bx, by), SdSegment(dx, dy, bx, by, cx, cy)) - r;
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(d));
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -963,11 +969,15 @@ namespace CityBlast.EditorTools
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (x - c0) / n, ry = (y - c0) / n;
-                    float box = SdRoundedBox(rx * n, ry * n, n * 0.38f, n * 0.28f, n * 0.08f);
-                    bool inTri = rx > -0.10f && rx < 0.16f && Mathf.Abs(ry) < (0.16f - rx) * 0.62f;
-                    float a = SmoothAlpha(box);
-                    if (inTri) a = 0f;
+                    float rx = (x - c0), ry = (y - c0);
+                    float box = SdRoundedBox(rx, ry, n * 0.38f, n * 0.28f, n * 0.085f);
+                    // Smooth signed distance for inner play triangle cutout
+                    float dLeft = (-0.10f * n) - rx;
+                    float slope = 0.62f, invN = 1f / Mathf.Sqrt(1f + slope * slope);
+                    float dTop = (ry - (0.16f * n - rx) * slope) * invN;
+                    float dBot = (-ry - (0.16f * n - rx) * slope) * invN;
+                    float dTri = Mathf.Max(dLeft, Mathf.Max(dTop, dBot));
+                    float a = SmoothAlpha(box) * (1f - SmoothAlpha(dTri));
                     px[y * n + x] = new Color(1, 1, 1, a);
                 }
             t.SetPixels(px); t.Apply(); return t;
@@ -978,14 +988,20 @@ namespace CityBlast.EditorTools
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
             var px = new Color[n * n];
             float c0 = (n - 1) * 0.5f;
+            float invS = 1f / Mathf.Sqrt(1f + 0.98f * 0.98f);
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (x - c0) / n, ry = (y - c0) / n;
-                    bool roof = ry >= 0.0f && ry <= 0.34f && Mathf.Abs(rx) <= (0.36f - ry * 0.98f);
-                    bool body = ry >= -0.32f && ry <= 0.04f && Mathf.Abs(rx) <= 0.24f;
-                    bool door = ry >= -0.32f && ry <= -0.08f && Mathf.Abs(rx) <= 0.075f;
-                    px[y * n + x] = (roof || (body && !door)) ? Color.white : Color.clear;
+                    float rx = x - c0, ry = y - c0;
+                    // Smooth SDF gable roof triangle
+                    float dRoofBot = (0.00f * n) - ry;
+                    float dRoofSlope = (Mathf.Abs(rx) - (0.36f * n - ry * 0.98f)) * invS;
+                    float dRoof = Mathf.Max(dRoofBot, dRoofSlope) - 0.015f * n;
+                    // Smooth SDF house body minus rounded doorway
+                    float dBody = SdRoundedBox(rx, ry + 0.14f * n, 0.24f * n, 0.18f * n, 0.025f * n);
+                    float dDoor = SdRoundedBox(rx, ry + 0.21f * n, 0.075f * n, 0.13f * n, 0.020f * n);
+                    float dHouse = Mathf.Min(dRoof, Mathf.Max(dBody, -dDoor));
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(dHouse));
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -1014,14 +1030,13 @@ namespace CityBlast.EditorTools
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
             var px = new Color[n * n];
             float c0 = (n - 1) * 0.5f;
+            float e = 0.22f * n, r = 0.082f * n;
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (x - c0) / n, ry = (y - c0) / n;
-                    float d1 = Mathf.Abs(rx - ry) * 0.707f, d2 = Mathf.Abs(rx + ry) * 0.707f;
-                    float lim = Mathf.Max(Mathf.Abs(rx), Mathf.Abs(ry));
-                    float a = lim < 0.28f ? SmoothAlpha((Mathf.Min(d1, d2) - 0.085f) * n) : 0f;
-                    px[y * n + x] = new Color(1, 1, 1, a);
+                    float dx = x - c0, dy = y - c0;
+                    float d = Mathf.Min(SdSegment(dx, dy, -e, -e, e, e), SdSegment(dx, dy, -e, e, e, -e)) - r;
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(d));
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -1195,18 +1210,21 @@ namespace CityBlast.EditorTools
             float padX, float padTop, float padBot, float strokePx, float rimPx, float innerStrokePx,
             Color outerCol, Color innerStrokeCol, Color fillTop, Color fillBot, float shadowOffY)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f;
             float bx = (w - padX * 2f) * 0.5f;
             float by = (h - padTop - padBot) * 0.5f;
             float cy = padBot + by;
 
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
 
@@ -1224,15 +1242,15 @@ namespace CityBlast.EditorTools
 
                         Color c = Color.Lerp(fillBot, fillTop, ny);
                         if (innerStrokePx > 0.1f)
-                            c = Color.Lerp(c, innerStrokeCol, Mathf.Clamp01(0.5f + dFill * 0.9f));
+                            c = Color.Lerp(c, innerStrokeCol, Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
                         if (rimPx > 0.1f)
-                            c = Color.Lerp(c, GoldGrad(ny), Mathf.Clamp01(0.5f + dInStroke * 0.9f));
+                            c = Color.Lerp(c, GoldGrad(ny), Mathf.Clamp01(0.5f + dInStroke * 0.9f * s_aa));
                         if (strokePx > 0.1f)
-                            c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                            c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
                         c.a = aOut;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -1240,19 +1258,24 @@ namespace CityBlast.EditorTools
 
         static Texture2D MakeK1CardMask(int w, int h, float rTop, float rBotX, float rBotY, float padX, float padTop, float padBot, float insetPx)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f;
             float bx = (w - padX * 2f) * 0.5f;
             float by = (h - padTop - padBot) * 0.5f;
             float cy = padBot + by;
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
+            for (int iy = 0; iy < H; iy++)
+            {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float d = SdRoundedBoxEllip(x - cx, y - cy, bx, by, rTop, rTop, rBotX, rBotY) + insetPx;
                     float a = SmoothAlpha(d);
-                    px[y * w + x] = a > 0.001f ? new Color(1f, 1f, 1f, a) : Color.clear;
+                    px[iy * W + ix] = a > 0.001f ? new Color(1f, 1f, 1f, a) : Color.clear;
                 }
+            }
             t.SetPixels(px); t.Apply(); return t;
         }
 
@@ -1275,8 +1298,9 @@ namespace CityBlast.EditorTools
         // Full-aspect gently arched K1 header plaque (.pl in mk1.py: 412x98 @ 2x = 824x196 + shadow margin)
         static Texture2D MakeK1HeaderPlaque(int w, int h, Color fillTop, Color fillBot)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float padX = 12f, padTop = 10f, padBot = 30f;
             float cx = (w - 1) * 0.5f;
             float bx = (w - padX * 2f) * 0.5f;
@@ -1290,11 +1314,13 @@ namespace CityBlast.EditorTools
             float byIn = by - strokePx - rimPx;
             float rTopYIn = 40f, rBotIn = 28f;
 
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
 
@@ -1324,12 +1350,12 @@ namespace CityBlast.EditorTools
                             fill = Color.Lerp(fill, Color.white, g * 0.24f);
                         }
 
-                        Color c = Color.Lerp(fill, GoldGrad(ny), Mathf.Clamp01(0.5f + dFill * 0.9f));
-                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        Color c = Color.Lerp(fill, GoldGrad(ny), Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
                         c.a = aOut;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -1338,8 +1364,9 @@ namespace CityBlast.EditorTools
         // K1 puffy button (.btn / .b2 in mk1.py): solid #FDB82C gold rim, #6B3605 outer stroke, 5px inner dark stroke, top-left oval specular
         static Texture2D MakeK1Button(int w, int h, Color fillTop, Color fillMid, Color fillBot, Color innerStrokeCol, float specAlpha)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float padX = 12f, padTop = 8f, padBot = 24f;
             float cx = (w - 1) * 0.5f;
             float bx = (w - padX * 2f) * 0.5f;
@@ -1355,11 +1382,13 @@ namespace CityBlast.EditorTools
             float specCy = by - 44f;
             float specRx = 46f, specRy = 14f;
 
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
 
@@ -1396,13 +1425,13 @@ namespace CityBlast.EditorTools
                             : Color.Lerp(goldBot, goldMid, ny / 0.55f);
 
                         Color c = fill;
-                        c = Color.Lerp(c, innerStrokeCol, Mathf.Clamp01(0.5f + dFill * 0.9f));
-                        c = Color.Lerp(c, gold, Mathf.Clamp01(0.5f + dInStroke * 0.9f));
-                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        c = Color.Lerp(c, innerStrokeCol, Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
+                        c = Color.Lerp(c, gold, Mathf.Clamp01(0.5f + dInStroke * 0.9f * s_aa));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
                         c.a = aOut;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -1413,19 +1442,22 @@ namespace CityBlast.EditorTools
             Color fillTop, Color fillMid, float midStop, Color fillBot, float topGlossPx, float topGlossAlpha,
             float shadowOffY, float shadowSpread, Color shadowCol)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f;
             float bx = (w - padX * 2f) * 0.5f;
             float by = (h - padTop - padBot) * 0.5f;
             float cy = padBot + by;
             Color outerCol = Hex("#7A3D05");
 
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
 
@@ -1461,17 +1493,17 @@ namespace CityBlast.EditorTools
 
                         Color c = fill;
                         if (innerStrokePx > 0.1f)
-                            c = Color.Lerp(c, innerStrokeCol, Mathf.Clamp01(0.5f + dFill * 0.9f));
+                            c = Color.Lerp(c, innerStrokeCol, Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
                         Color gold = GoldGrad(ny);
                         if (rimPx > 0.1f)
-                            c = Color.Lerp(c, gold, Mathf.Clamp01(0.5f + dInStroke * 0.9f));
+                            c = Color.Lerp(c, gold, Mathf.Clamp01(0.5f + dInStroke * 0.9f * s_aa));
                         if (strokePx > 0.1f)
-                            c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                            c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
 
                         c.a = aOut;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -1480,24 +1512,27 @@ namespace CityBlast.EditorTools
         // K1 Cream Well (.well in mk1.py: #FFF8EC -> #FDEEDA, inset 3px #FFF, outer 4px rgba(0,0,0,0.35))
         static Texture2D MakeK0WellCream(int w, int h)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float bx = w * 0.5f - 2f, by = h * 0.5f - 2f, r = 52f;
             Color outerRing = new Color(0f, 0f, 0f, 0.35f);
             Color topC = Hex("#FFF8EC"), botC = Hex("#FDEEDA");
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
-                float ny = (float)y / (h - 1);
-                for (int x = 0; x < w; x++)
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                float ny = Mathf.Clamp01(y / Mathf.Max(1f, h - 1));
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float d = SdRoundedBox(x - cx, y - cy, bx, by, r);
                     float a = SmoothAlpha(d);
-                    if (a <= 0.001f) { px[y * w + x] = Color.clear; continue; }
+                    if (a <= 0.001f) { px[iy * W + ix] = Color.clear; continue; }
                     float dWhite = d + 8f;    // 4px @ 2x outer dark shadow ring
                     float dFill = dWhite + 6f; // 3px @ 2x crisp white inner rim
                     Color body = Color.Lerp(botC, topC, ny);
-                    body = Color.Lerp(body, Color.white, Mathf.Clamp01(0.5f + dFill * 0.9f));
+                    body = Color.Lerp(body, Color.white, Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
                     float aBody = SmoothAlpha(dWhite);
                     Color outC = new Color(outerRing.r, outerRing.g, outerRing.b, outerRing.a * a);
                     if (aBody > 0.001f)
@@ -1505,7 +1540,7 @@ namespace CityBlast.EditorTools
                         body.a = aBody;
                         outC = BlendOver(outC, body);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -1513,17 +1548,22 @@ namespace CityBlast.EditorTools
 
         static Texture2D MakeK0WellMask(int w, int h)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float bx = w * 0.5f - 16f, by = h * 0.5f - 16f, r = 38f;
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
+            for (int iy = 0; iy < H; iy++)
+            {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float d = SdRoundedBox(x - cx, y - cy, bx, by, r);
                     float a = SmoothAlpha(d);
-                    px[y * w + x] = a > 0.001f ? new Color(1f, 1f, 1f, a) : Color.clear;
+                    px[iy * W + ix] = a > 0.001f ? new Color(1f, 1f, 1f, a) : Color.clear;
                 }
+            }
             t.SetPixels(px); t.Apply(); return t;
         }
 
@@ -1557,14 +1597,18 @@ namespace CityBlast.EditorTools
 
         static Texture2D MakeK0CloseX(int sz)
         {
-            var t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
-            var px = new Color[sz * sz];
+            int W = Mathf.RoundToInt(sz * s_aa), H = W;
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (sz - 1) * 0.5f, cy = (sz - 1) * 0.5f + 5f;
             float rOut = 64f, stroke = 6f, rim = 10f;
             Color outerCol = Hex("#7A3D05"), hiRed = Hex("#FF8A7A"), midRed = Hex("#E02A22"), darkRed = Hex("#B51414");
-            for (int y = 0; y < sz; y++)
-                for (int x = 0; x < sz; x++)
+            for (int iy = 0; iy < H; iy++)
+            {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float dx = x - cx, dy = y - cy;
                     Color outC = Color.clear;
                     float ds = Mathf.Sqrt(dx * dx + (dy + 10f) * (dy + 10f)) - (rOut + 3f);
@@ -1594,39 +1638,43 @@ namespace CityBlast.EditorTools
                         if (xA > 0.001f) fill = Color.Lerp(fill, Color.white, xA);
 
                         float ny = Mathf.Clamp01((dy + rOut) / (2f * rOut));
-                        Color c = Color.Lerp(fill, GoldGrad(ny), Mathf.Clamp01(0.5f + dFill * 0.9f));
-                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        Color c = Color.Lerp(fill, GoldGrad(ny), Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
                         c.a = a;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * sz + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
+            }
             t.SetPixels(px); t.Apply(); return t;
         }
 
         // K1 Offer Bottom Bar (.off .bar: #2460CC -> #103A90 + U-285 45-deg diagonal stripes 7.5%)
         static Texture2D MakeK0OfferBar(int w, int h)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float bx = w * 0.5f - 1f, by = h * 0.5f - 1f;
             Color topC = Hex("#2460CC"), botC = Hex("#103A90"), sep = Hex("#0E327C");
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
-                float ny = (float)y / (h - 1);
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                float ny = Mathf.Clamp01(y / Mathf.Max(1f, h - 1));
                 float tdY = (h - 1) - y;
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float d = SdRoundedBoxAsym(x - cx, y - cy, bx, by, 0f, 44f);
                     float a = SmoothAlpha(d);
-                    if (a <= 0.001f) { px[y * w + x] = Color.clear; continue; }
+                    if (a <= 0.001f) { px[iy * W + ix] = Color.clear; continue; }
                     Color c = Color.Lerp(botC, topC, ny);
                     float sm = DiagonalStripeAlpha(x, tdY, 112f) * 0.075f;
                     if (sm > 0.001f) c = Color.Lerp(c, Color.white, sm);
                     if (y >= h - 3) c = Color.Lerp(c, sep, 0.55f);
                     c.a = a;
-                    px[y * w + x] = c;
+                    px[iy * W + ix] = c;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -1634,23 +1682,26 @@ namespace CityBlast.EditorTools
 
         static Texture2D MakeK0OfferTile(int w, int h)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float bx = w * 0.5f - 2f, by = h * 0.5f - 2f, r = 36f;
             Color topC = Hex("#F0D7AE"), botC = Hex("#EAD0A4"), rim = Hex("#DFBE88");
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
-                float ny = (float)y / (h - 1);
-                for (int x = 0; x < w; x++)
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                float ny = Mathf.Clamp01(y / Mathf.Max(1f, h - 1));
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float d = SdRoundedBox(x - cx, y - cy, bx, by, r);
                     float a = SmoothAlpha(d);
-                    if (a <= 0.001f) { px[y * w + x] = Color.clear; continue; }
+                    if (a <= 0.001f) { px[iy * W + ix] = Color.clear; continue; }
                     Color c = Color.Lerp(botC, topC, ny);
-                    c = Color.Lerp(c, rim, Mathf.Clamp01(0.5f + (d + 3f) * 0.9f) * 0.45f);
+                    c = Color.Lerp(c, rim, Mathf.Clamp01(0.5f + (d + 3f) * 0.9f * s_aa) * 0.45f);
                     c.a = a;
-                    px[y * w + x] = c;
+                    px[iy * W + ix] = c;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -1659,19 +1710,22 @@ namespace CityBlast.EditorTools
         // K1 PreLevel square booster tile (bo in mk1.py: 104x104 @ 2x, r=28, borderPx border, shadow 0 5px 0 rgba(0,0,0,0.25))
         static Texture2D MakeK1BoostTile(int w, int h, Color fillTop, Color fillBot, Color borderCol, float borderPx = 10f)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float padX = 12f, padTop = 8f, padBot = 24f;
             float cx = (w - 1) * 0.5f;
             float bx = (w - padX * 2f) * 0.5f;
             float by = (h - padTop - padBot) * 0.5f;
             float cy = padBot + by;
             float r = 56f;
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
                     float ds = SdRoundedBox(rx, ry + 10f, bx, by, r);
@@ -1684,11 +1738,11 @@ namespace CityBlast.EditorTools
                     {
                         float dFill = d + borderPx;
                         Color fill = Color.Lerp(fillBot, fillTop, ny);
-                        Color c = Color.Lerp(fill, borderCol, Mathf.Clamp01(0.5f + dFill * 0.9f));
+                        Color c = Color.Lerp(fill, borderCol, Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
                         c.a = a;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -1726,8 +1780,9 @@ namespace CityBlast.EditorTools
         // K1 PreLevel tilted Bonus tag frame (92x102 @ 2x, gold rim + #6B3605 stroke + purple/red fill)
         static Texture2D MakeK1BonusTag(int w, int h, Color innerCol)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float padX = 12f, padTop = 8f, padBot = 22f;
             float cx = (w - 1) * 0.5f;
             float bx = (w - padX * 2f) * 0.5f;
@@ -1735,11 +1790,13 @@ namespace CityBlast.EditorTools
             float cy = padBot + by;
             float r = 36f, strokePx = 6f, rimPx = 12f;
             Color outerCol = Hex("#6B3605");
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
                     float ds = SdRoundedBox(rx, ry + 12f, bx, by, r);
@@ -1753,12 +1810,12 @@ namespace CityBlast.EditorTools
                         float dRim = d + strokePx;
                         float dFill = dRim + rimPx;
                         Color c = innerCol;
-                        c = Color.Lerp(c, GoldGrad(ny), Mathf.Clamp01(0.5f + dFill * 0.9f));
-                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        c = Color.Lerp(c, GoldGrad(ny), Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
                         c.a = a;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -2039,8 +2096,9 @@ namespace CityBlast.EditorTools
 
         static Texture2D MakeK2GoldFrame(int w, int h, float r, Color fillTop, Color fillBot, bool radialGold, float topGlossA, float botShadeA)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float padX = 14f, padTop = 8f, padBot = 30f;
             float cx = (w - 1) * 0.5f;
             float bx = (w - padX * 2f) * 0.5f;
@@ -2048,11 +2106,13 @@ namespace CityBlast.EditorTools
             float cy = padBot + by;
             float strokePx = 6f, rimPx = 14f;
             Color outerCol = Hex("#5E2F05");
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
                     // Soft CSS shadow: 0 12px 14px 2px rgba(0,0,0,0.42)
@@ -2096,12 +2156,12 @@ namespace CityBlast.EditorTools
                                 fill = Color.Lerp(fill, new Color(0f, 0f, 0.12f, 1f), s * botShadeA);
                             }
                         }
-                        Color c = Color.Lerp(fill, GoldGradK2(ny), Mathf.Clamp01(0.5f + dFill * 0.9f));
-                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        Color c = Color.Lerp(fill, GoldGradK2(ny), Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
                         c.a = aOut;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -2109,14 +2169,18 @@ namespace CityBlast.EditorTools
 
         static Texture2D MakeK2OfferTile(int w, int h)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f + 2f;
             float bx = w * 0.5f - 4f, by = h * 0.5f - 6f, r = 34f;
             Color innerC = Hex("#FFF6DF"), edgeC = Hex("#EFCF9C"), shdC = new Color(120f / 255f, 70f / 255f, 10f / 255f, 1f);
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
+            for (int iy = 0; iy < H; iy++)
+            {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
                     // Bottom crisp white bevel: 0 2px 0 #FFF
@@ -2140,21 +2204,26 @@ namespace CityBlast.EditorTools
                         c.a = a;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
+            }
             t.SetPixels(px); t.Apply(); return t;
         }
 
         static Texture2D MakeK2BarTrack(int w, int h)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f + 2f;
             float bx = w * 0.5f - 2f, by = h * 0.5f - 4f, r = by;
             Color bg = Hex("#04123A");
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
+            for (int iy = 0; iy < H; iy++)
+            {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
                     float db = SdRoundedBox(rx, ry + 4f, bx, by, r);
@@ -2171,25 +2240,29 @@ namespace CityBlast.EditorTools
                         c.a = a;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
+            }
             t.SetPixels(px); t.Apply(); return t;
         }
 
         static Texture2D MakeK2BarGreen(int w, int h)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float pad = 6f, bx = w * 0.5f - pad, by = h * 0.5f - pad, r = by;
             Color c0 = Hex("#D6FF9A"), c1 = Hex("#74E030"), c2 = Hex("#2EA512");
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
                 float td = 1f - ny;
                 Color fill = td <= 0.40f ? Color.Lerp(c0, c1, td / 0.40f) : Color.Lerp(c1, c2, (td - 0.40f) / 0.60f);
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float d = SdRoundedBox(x - cx, y - cy, bx, by, r);
                     Color outC = Color.clear;
                     if (d > -1f)
@@ -2199,7 +2272,7 @@ namespace CityBlast.EditorTools
                     }
                     float a = SmoothAlpha(d);
                     if (a > 0.001f) { Color c = fill; c.a = a; outC = BlendOver(outC, c); }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -2223,21 +2296,24 @@ namespace CityBlast.EditorTools
 
         static Texture2D MakeK2GiftTile(int w, int h, bool isNow, Color rimTop, Color rimMid, Color rimBot, Color outerStroke, Color fillTop, Color fillBot)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float padX = 12f, padTop = 8f, padBot = 24f;
             float cx = (w - 1) * 0.5f;
             float bx = (w - padX * 2f) * 0.5f;
             float by = (h - padTop - padBot) * 0.5f;
             float cy = padBot + by;
             float r = 52f, strokePx = 6f, rimPx = 12f;
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
                 float td = 1f - ny;
                 Color rim = td <= 0.40f ? Color.Lerp(rimTop, rimMid, td / 0.40f) : Color.Lerp(rimMid, rimBot, (td - 0.40f) / 0.60f);
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
                     float ds = SdRoundedBox(rx, ry + 14f, bx + 2f, by + 2f, r + 2f);
@@ -2268,12 +2344,12 @@ namespace CityBlast.EditorTools
                             if (topEdge - y < 8f)
                                 fill = Color.Lerp(fill, Color.white, (1f - Mathf.SmoothStep(2f, 8f, topEdge - y)) * 0.35f);
                         }
-                        Color c = Color.Lerp(fill, rim, Mathf.Clamp01(0.5f + dFill * 0.9f));
-                        c = Color.Lerp(c, outerStroke, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        Color c = Color.Lerp(fill, rim, Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
+                        c = Color.Lerp(c, outerStroke, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
                         c.a = aOut;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -2426,20 +2502,23 @@ namespace CityBlast.EditorTools
         // U-281 K2 Shop bottom bar for multi-item bundle cards (top flat, bottom rounded r=46px, inset sheen & shade)
         static Texture2D MakeK2ShopBar(int w, int h, Color topC, Color botC, float rBot = 46f)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f, bx = w * 0.5f - 1f, by = h * 0.5f - 1f;
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
-                float ny = (float)y / Mathf.Max(1, h - 1);
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                float ny = Mathf.Clamp01(y / Mathf.Max(1f, h - 1));
                 Color baseC = Color.Lerp(botC, topC, ny);
                 float distTop = (h - 1) - y;
                 if (distTop < 7f) baseC = Color.Lerp(baseC, Color.white, (1f - Mathf.SmoothStep(1f, 7f, distTop)) * 0.28f);
                 if (y < 22f) baseC = Color.Lerp(baseC, new Color(0f, 0f, 0.12f, 1f), (1f - Mathf.SmoothStep(0f, 22f, y)) * 0.35f);
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float a = SmoothAlpha(SdRoundedBoxAsym(x - cx, y - cy, bx, by, 0f, rBot));
-                    px[y * w + x] = a > 0.001f ? new Color(baseC.r, baseC.g, baseC.b, a) : Color.clear;
+                    px[iy * W + ix] = a > 0.001f ? new Color(baseC.r, baseC.g, baseC.b, a) : Color.clear;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -2448,15 +2527,18 @@ namespace CityBlast.EditorTools
         static Texture2D MakeK2GoldFrameCustom(int w, int h, float r, Color fillTop, Color fillBot,
             float strokePx, float rimPx, float padX, float padTop, float padBot, float topGlossA, float botShadeA)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f, bx = (w - padX * 2f) * 0.5f, by = (h - padTop - padBot) * 0.5f, cy = padBot + by;
             Color outerCol = Hex("#5E2F05");
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
                     float ds = SdRoundedBox(rx, ry + 18f, bx + 4f, by + 4f, r + 4f);
@@ -2477,12 +2559,12 @@ namespace CityBlast.EditorTools
                             if (botShadeA > 0.001f && y - innerBot >= 0f && y - innerBot < 22f)
                                 fill = Color.Lerp(fill, new Color(0f, 0f, 0.12f, 1f), (1f - Mathf.SmoothStep(0f, 22f, y - innerBot)) * botShadeA);
                         }
-                        Color c = Color.Lerp(fill, GoldGradK2(ny), Mathf.Clamp01(0.5f + dFill * 0.9f));
-                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        Color c = Color.Lerp(fill, GoldGradK2(ny), Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
                         c.a = aOut;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -2490,13 +2572,17 @@ namespace CityBlast.EditorTools
 
         static Texture2D MakeK2PillBar(int w, int h, Color topC, Color botC, float insetTopDark, float botRimAlpha)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f + (botRimAlpha > 0f ? 2f : 0f);
             float bx = w * 0.5f - 2f, by = h * 0.5f - (botRimAlpha > 0f ? 4f : 2f), r = by;
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
+            for (int iy = 0; iy < H; iy++)
+            {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = Color.clear;
                     if (botRimAlpha > 0.001f)
@@ -2514,27 +2600,31 @@ namespace CityBlast.EditorTools
                         c.a = a;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
+            }
             t.SetPixels(px); t.Apply(); return t;
         }
 
         static Texture2D MakeK2BtnGrey(int w, int h)
         {
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var px = new Color[w * h];
+            int W = Mathf.RoundToInt(w * s_aa), H = Mathf.RoundToInt(h * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float padX = 16f, padTop = 10f, padBot = 26f;
             float cx = (w - 1) * 0.5f, bx = (w - padX * 2f) * 0.5f, by = (h - padTop - padBot) * 0.5f, cy = padBot + by;
             float r = Mathf.Min(by, 56f), strokePx = 6f, rimPx = 12f, inPx = 8f;
             Color c0 = Hex("#94A6C2"), c1 = Hex("#687B99"), c2 = Hex("#4B5B76"), inCol = Hex("#35435B"), rimLo = Hex("#9BAAC2"), rimHi = Hex("#E2EAF5"), outCol = Hex("#243047");
-            for (int y = 0; y < h; y++)
+            for (int iy = 0; iy < H; iy++)
             {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
                 float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
                 float td = 1f - ny;
                 Color baseC = td <= 0.5f ? Color.Lerp(c0, c1, td / 0.5f) : Color.Lerp(c1, c2, (td - 0.5f) / 0.5f);
                 Color rimC = Color.Lerp(rimLo, rimHi, ny);
-                for (int x = 0; x < w; x++)
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float rx = x - cx, ry = y - cy;
                     Color outC = new Color(0f, 0f, 0f, 0.34f * Mathf.Clamp01(0.5f - SdRoundedBox(rx, ry + 14f, bx + 2f, by + 2f, r + 2f) / 10f));
                     float dOut = SdRoundedBox(rx, ry, bx, by, r);
@@ -2548,13 +2638,13 @@ namespace CityBlast.EditorTools
                             float sp = Mathf.Clamp01(1f - Mathf.Sqrt(((rx + bx * 0.55f) / 68f) * ((rx + bx * 0.55f) / 68f) + ((ry - by * 0.52f) / 18f) * ((ry - by * 0.52f) / 18f))) * 0.30f;
                             fill = Color.Lerp(fill, Color.white, sp);
                         }
-                        Color c = Color.Lerp(fill, inCol, Mathf.Clamp01(0.5f + dFill * 0.9f));
-                        c = Color.Lerp(c, rimC, Mathf.Clamp01(0.5f + dIn * 0.9f));
-                        c = Color.Lerp(c, outCol, Mathf.Clamp01(0.5f + dRim * 0.9f));
+                        Color c = Color.Lerp(fill, inCol, Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
+                        c = Color.Lerp(c, rimC, Mathf.Clamp01(0.5f + dIn * 0.9f * s_aa));
+                        c = Color.Lerp(c, outCol, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
                         c.a = aOut;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * w + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
             }
             t.SetPixels(px); t.Apply(); return t;
@@ -2576,6 +2666,83 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-k2-btn-grey.png", MakeK2BtnGrey(280, 160));
             AssetDatabase.Refresh();
             Debug.Log("[V3ChromeGenerator] Generated U-281 K2 Shop & Sales Kit (11 PNGs) in Assets/Resources/UI/.");
+        }
+
+        [MenuItem("CityBlast/Generate U-314 3x HD UI Chrome Sprites")]
+        public static void GenerateU314Chrome3x()
+        {
+            try
+            {
+                // 3x HD (1.5x over 2x -> PPU 300, exact 1.00x at 1320x2868)
+                s_aa = 1.5f;
+                Save(UiDir, "ui-k-card-blue.png", MakeK1CardFrame(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, 6f, 14f, 6f, Hex("#6B3605"), Hex("#082058"), Hex("#1950B8"), Hex("#0C2B74"), -14f));
+                Save(UiDir, "ui-k-card-hard.png", MakeK1CardFrame(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, 6f, 14f, 6f, Hex("#6B3605"), Hex("#200648"), Hex("#6320BD"), Hex("#340C7A"), -14f));
+                Save(UiDir, "ui-k-card-boss.png", MakeK1CardFrame(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, 6f, 14f, 6f, Hex("#6B3605"), Hex("#4E0A0C"), Hex("#B8201E"), Hex("#6C0E10"), -14f));
+                Save(UiDir, "ui-k-card-mask.png", MakeK1CardMask(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, insetPx: 28f));
+                Save(UiDir, "ui-k-header-blue.png", MakeK1HeaderPlaque(848, 236, Hex("#2C6FE0"), Hex("#123F9C")));
+                Save(UiDir, "ui-k-header-hard.png", MakeK1HeaderPlaque(848, 236, Hex("#8A3FF0"), Hex("#5116AC")));
+                Save(UiDir, "ui-k-header-red.png", MakeK1HeaderPlaque(848, 236, Hex("#EE4C3A"), Hex("#B81818")));
+                Save(UiDir, "ui-k-well-cream.png", MakeK0WellCream(256, 256));
+                Save(UiDir, "ui-k-well-mask.png", MakeK0WellMask(256, 256));
+                Save(UiDir, "ui-k-btn-green.png", MakeK1Button(360, 228, Hex("#79EA40"), Hex("#4FCF25"), Hex("#36B012"), Hex("#1F8A0C"), 0.55f));
+                Save(UiDir, "ui-k-btn-blue.png", MakeK1Button(360, 228, Hex("#5CC4FF"), Hex("#2A92F4"), Hex("#1470D6"), Hex("#0E55AB"), 0.50f));
+                Save(UiDir, "ui-k-offer-frame.png", MakeK0GoldCard(280, 280, 60f, 60f, 10f, 8f, 24f, 6f, 14f, 0f, Color.clear, Hex("#FFF6E4"), Hex("#FFF2D8"), 0.5f, Hex("#FBE9C4"), 0f, 0f, -12f, 2f, new Color(0f, 0f, 0f, 0.30f)));
+                Save(UiDir, "ui-k-offer-bar.png", MakeK0OfferBar(780, 148));
+                Save(UiDir, "ui-k-offer-tile.png", MakeK0OfferTile(160, 160));
+                Save(UiDir, "ui-k-chest-frame.png", MakeK0GoldCard(280, 184, 56f, 56f, 10f, 8f, 24f, 6f, 14f, 0f, Color.clear, Hex("#2460CC"), Hex("#1A4DB0"), 0.5f, Hex("#103A90"), 0f, 0f, -12f, 2f, new Color(0f, 0f, 0f, 0.30f)));
+                Save(UiDir, "ui-k-coin-pill.png", MakeRoundedChrome(240, 84, 40f, 4f, 4f, Hex("#FFF8EB"), Hex("#F7E6C4"), Hex("#7A450A"), Color.white, Hex("#DFC18A"), false));
+                Save(UiDir, "ui-k-boost-on.png", MakeK1BoostTile(232, 240, Hex("#54C4FF"), Hex("#1E7FE8"), Hex("#3CD81F"), borderPx: 14f));
+                Save(UiDir, "ui-k-boost-off.png", MakeK1BoostTile(232, 240, Hex("#4FB4FF"), Hex("#1C74E0"), Hex("#0D4EA6"), borderPx: 10f));
+                Save(UiDir, "ui-k-boost-empty.png", MakeK1BoostTile(232, 240, Hex("#8EA5C9"), Hex("#607AA6"), Hex("#455D88"), borderPx: 10f));
+                Save(UiDir, "ui-k-boost-lock.png", MakeK1BoostTile(232, 240, Hex("#627CB8"), Hex("#3D558F"), Hex("#1E356B"), borderPx: 10f));
+
+                Save(UiDir, "ui-k2-offer-frame.png", MakeK2GoldFrame(280, 280, 60f, Hex("#FFFAF0"), Hex("#FFE8C4"), false, 0f, 0f));
+                Save(UiDir, "ui-k2-offer-tile.png", MakeK2OfferTile(160, 160));
+                Save(UiDir, "ui-k2-chest-frame.png", MakeK2GoldFrame(280, 184, 56f, Hex("#2460CC"), Hex("#103A90"), false, 0.28f, 0.35f));
+                Save(UiDir, "ui-k2-gift-day7.png", MakeK2GoldFrame(280, 196, 56f, Hex("#FFF3B0"), Hex("#F08A14"), true, 0.50f, 0.14f));
+                Save(UiDir, "ui-k2-bar-track.png", MakeK2BarTrack(240, 84));
+                Save(UiDir, "ui-k2-gift-tile-done.png", MakeK2GiftTile(264, 332, false, Hex("#3766B8"), Hex("#204792"), Hex("#0B2A6C"), Hex("#061A45"), Hex("#3F5F9F"), Hex("#2B4580")));
+                Save(UiDir, "ui-k2-gift-tile-now.png", MakeK2GiftTile(264, 332, true, Hex("#FFF0A8"), Hex("#FDBB30"), Hex("#C96D0A"), Hex("#5E2F05"), Color.white, Hex("#FFEEB8")));
+                Save(UiDir, "ui-k2-gift-tile-next.png", MakeK2GiftTile(264, 332, false, Hex("#3766B8"), Hex("#204792"), Hex("#0B2A6C"), Hex("#061A45"), Hex("#C9D4EA"), Hex("#8EA5CF")));
+                Save(UiDir, "ui-k2-shop-pill-red.png", MakeK2GoldFrameCustom(280, 148, 48f, Hex("#FF6A4A"), Hex("#C81E14"), 6f, 12f, 14f, 8f, 24f, 0.28f, 0.24f));
+                Save(UiDir, "ui-k2-shop-bar-orange.png", MakeK2ShopBar(280, 160, Hex("#FF9D2A"), Hex("#C9560A"), 46f));
+                Save(UiDir, "ui-k2-shop-bar-blue.png", MakeK2ShopBar(280, 160, Hex("#3B8BFF"), Hex("#123F9C"), 46f));
+                Save(UiDir, "ui-k2-shop-one-pink.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#E0529A"), Hex("#8A1C58"), 6f, 16f, 16f, 10f, 30f, 0.30f, 0.30f));
+                Save(UiDir, "ui-k2-shop-one-blue.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#3B8BFF"), Hex("#123F9C"), 6f, 16f, 16f, 10f, 30f, 0.30f, 0.30f));
+                Save(UiDir, "ui-k2-shop-one-orange.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#FF9D2A"), Hex("#C9560A"), 6f, 16f, 16f, 10f, 30f, 0.30f, 0.30f));
+                Save(UiDir, "ui-k2-piggy-track.png", MakeK2PillBar(240, 68, Hex("#2C0420"), Hex("#2C0420"), 0.45f, 0.18f));
+                Save(UiDir, "ui-k2-piggy-fill.png", MakeK2PillBar(240, 52, Hex("#FFE88A"), Hex("#F59A14"), 0f, 0f));
+                Save(UiDir, "ui-k2-btn-grey.png", MakeK2BtnGrey(280, 160));
+
+                s_aa = 1.6f;
+                Save(UiDir, "ui-k2-bar-green.png", MakeK2BarGreen(240, 64));
+
+                s_aa = 1.75f;
+                Save(UiDir, "ui-k-btn-x.png", MakeK0CloseX(156));
+
+                s_aa = 2.0f;
+                Save(UiDir, "ui-k-bonus-hard.png", MakeK1BonusTag(212, 228, Hex("#4A16A0")));
+                Save(UiDir, "ui-k-bonus-boss.png", MakeK1BonusTag(212, 228, Hex("#8C161B")));
+                Save(UiDir, "ui-pill-dark-trans.png", MakeRoundedChrome(280, 84, 38f, 3.5f, 4f, new Color(0.06f, 0.11f, 0.22f, 0.86f), new Color(0.03f, 0.06f, 0.15f, 0.90f), new Color(0.28f, 0.46f, 0.72f, 0.65f), new Color(0.45f, 0.70f, 1f, 0.25f), Color.black, false));
+                Save(UiDir, "ui-btn-plus.png", MakeRoundedChrome(96, 96, 22f, 4f, 7f, Hex("#5DF249"), Hex("#1D9E24"), Hex("#105414"), Hex("#BAFFA8"), Hex("#106E18"), true));
+                Save(UiDir, "ui-pill-node-label.png", MakeRoundedChrome(220, 62, 26f, 4.5f, 4f, Color.white, Hex("#EFF4FA"), Hex("#1C3463"), Color.white, Hex("#D5E1F2"), false));
+
+                s_aa = 1.0f;
+                Save(UiDir, "ui-k2-fw-gold.png", MakeK2SparkFirework(1024, 11, new[] { Hex("#FFE27A"), Hex("#FFC02E"), Hex("#FF8A1F") }));
+                Save(UiDir, "ui-k2-fw-ice.png", MakeK2SparkFirework(896, 12, new[] { Hex("#E6F7FF"), Hex("#6FD0FF"), Hex("#2A9CFF") }));
+                Save(UiDir, "ui-node-done.png", MakeMapNode(256, Hex("#6FD4FF"), Hex("#166EE0"), Hex("#9AE5FF"), Hex("#122D5E"), false));
+                Save(UiDir, "ui-node-cur.png", MakeMapNode(324, Hex("#6DF550"), Hex("#1AA824"), Hex("#FFD93B"), Hex("#7D4704"), true));
+                Save(UiDir, "ui-node-lock.png", MakeMapNode(256, Hex("#BDC8D6"), Hex("#69788C"), Hex("#DCE4EE"), Hex("#323C4A"), false));
+                Save(UiDir, "ui-node-hard-cur.png", MakeMapNode(324, Hex("#C77CFF"), Hex("#6B1BD4"), Hex("#FFD93B"), Hex("#3D1268"), true));
+                Save(UiDir, "ui-node-boss-cur.png", MakeMapNode(324, Hex("#FF7D5C"), Hex("#D62018"), Hex("#FFD93B"), Hex("#660E0A"), true));
+                Save(UiDir, "ui-ribbon-wide.png", MakeWideRibbon(800, 220, Hex("#FFCF45"), Hex("#F78914"), Hex("#D65906"), Hex("#B54103"), Hex("#732601"), Hex("#FFF4B8"), Hex("#632402")));
+            }
+            finally
+            {
+                s_aa = 1f;
+            }
+            AssetDatabase.Refresh();
+            Debug.Log("[V3ChromeGenerator] Generated U-314 3x HD UI Chrome Sprites (50 PNGs) in Assets/Resources/UI/.");
         }
 
         static Texture2D FloodFillCrop(Texture2D src, int x0, int y0, int w, int h, int maxOut, bool keepAspect)

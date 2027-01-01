@@ -1,9 +1,10 @@
 // Automatic Unity asset import pipeline for CityBlast.
-// Ensures all UI/Home/Cards PNGs import as crisp Sprite (2D and UI) with NPOT=None, no mipmaps,
-// Clamp wrap, AlphaIsTransparency, and mathematically measured 9-slice borders; all 3D tx-* and
-// la-* (la-atlas, la-sand, la-skyline) textures import as Default textures with mipmaps and
-// anisotropic filtering; and mobile targets (iOS/Android) use ASTC_6x6 (large >=256 px & 3D) or
-// ASTC_4x4 (9-slice chrome & icons) overrides (U-90).
+// Ensures all UI/Home/Cards PNGs import as crisp Sprite (2D and UI) with NPOT=None,
+// Clamp wrap, AlphaIsTransparency, mathematically measured 9-slice borders, and UI mipmaps
+// for icons/art rendered below 0.5x source size (U-314); all 3D tx-* and la-* textures import
+// as Default textures with mipmaps and anisotropic filtering; and mobile targets (iOS/Android)
+// use ASTC_4x4 for all UI, full-screen backgrounds, and la-* backdrop textures, keeping
+// ASTC_6x6 strictly for 3D tiling tx-* textures (U-90, U-314).
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
@@ -32,23 +33,36 @@ namespace CityBlast.EditorTools
 
         static bool ShouldUseAstc4x4ForUI(string fileNameNoExt, int w, int h, Vector4 border)
         {
-            if (border != Vector4.zero) return true;
-            if (Mathf.Max(w, h) < 256) return true;
-            if (fileNameNoExt.StartsWith("ic-")
-                || fileNameNoExt.StartsWith("ui-ic-")
-                || fileNameNoExt.StartsWith("ui-node-")
-                || fileNameNoExt.StartsWith("ui-badge-")
-                || fileNameNoExt.StartsWith("ui-pre-")
-                || fileNameNoExt.StartsWith("ui-k-cta-")
-                || fileNameNoExt.StartsWith("ui-k-hex-")
-                || fileNameNoExt.StartsWith("ui-k2-")
-                || fileNameNoExt == "ui-k-tab-active"
-                || fileNameNoExt == "ui-glow-round-soft"
+            // U-314 (DO-NET.md): ALL UI sprites and full-screen backgrounds use ASTC 4x4; only tx-* keeps 6x6.
+            return true;
+        }
+
+        // U-314: Enable mipmaps + Trilinear filtering strictly for non-9-slice UI sprites displayed below half
+        // their source pixel size (ratio > 2.0 at 1320x2868) per DO-NET.md ("Tren 2,0 bat mip").
+        static bool ShouldEnableUIMipmaps(string assetPath, string fileNameNoExt, int w, int h, Vector4 border)
+        {
+            if (border != Vector4.zero) return false;
+            if (fileNameNoExt == "ic-coin"
+                || fileNameNoExt == "ic-coin-gold"
+                || fileNameNoExt == "ic-coin-stack"
+                || fileNameNoExt.StartsWith("ic-coins-pack-")
+                || fileNameNoExt == "ic-tnt"
+                || fileNameNoExt == "ic-tnt3"
+                || fileNameNoExt == "ic-ball"
+                || fileNameNoExt == "ic-sky"
+                || fileNameNoExt == "ic-net"
+                || fileNameNoExt == "ic-hand"
+                || fileNameNoExt == "ic-daily"
+                || fileNameNoExt == "ic-piggy"
+                || fileNameNoExt == "ic-home-v3"
+                || fileNameNoExt == "ic-boosts"
+                || fileNameNoExt == "hm-avatar-v3"
+                || fileNameNoExt.StartsWith("chest-steel-")
+                || fileNameNoExt.StartsWith("ui-ic-white-")
+                || fileNameNoExt == "fx-sparkle-4pt"
                 || fileNameNoExt == "fx-sunburst-rays"
-                || fileNameNoExt == "ui-k-well-rays"
-                || fileNameNoExt == "ui-k-win-glow"
-                || fileNameNoExt == "btn-round")
-                return true;
+                || fileNameNoExt == "ui-k2-fw-ice")
+                return Mathf.Max(w, h) >= 64;
             return false;
         }
 
@@ -75,6 +89,36 @@ namespace CityBlast.EditorTools
             imp.SetPlatformTextureSettings(ps);
         }
 
+        static float GetUiSpritePpu(string fileNameNoExt, int w)
+        {
+            // U-314: 3x HD vector UI chrome (PPU 300 -> exact 1.00x texel density at 1320x2868 scaleFactor=3)
+            if (fileNameNoExt == "ui-k2-bar-green" && w >= 360) return 320f;
+            if ((fileNameNoExt == "ui-k-card-blue" || fileNameNoExt == "ui-k-card-hard" || fileNameNoExt == "ui-k-card-boss" || fileNameNoExt == "ui-k-card-mask") && w >= 500) return 300f;
+            if ((fileNameNoExt == "ui-k-well-cream" || fileNameNoExt == "ui-k-well-mask") && w >= 360) return 300f;
+            if ((fileNameNoExt == "ui-k-btn-green" || fileNameNoExt == "ui-k-btn-blue") && w >= 500) return 300f;
+            if ((fileNameNoExt == "ui-k-offer-frame" || fileNameNoExt == "ui-k-chest-frame"
+                || fileNameNoExt == "ui-k2-offer-frame" || fileNameNoExt == "ui-k2-chest-frame" || fileNameNoExt == "ui-k2-gift-day7"
+                || fileNameNoExt == "ui-k2-hud-dock" || fileNameNoExt == "ui-k2-hud-dock-mask"
+                || fileNameNoExt == "ui-k2-btn-blast-red" || fileNameNoExt == "ui-k2-btn-blast-grey"
+                || fileNameNoExt == "ui-k2-shop-pill-red" || fileNameNoExt == "ui-k2-shop-bar-orange" || fileNameNoExt == "ui-k2-shop-bar-blue"
+                || fileNameNoExt == "ui-k2-shop-one-pink" || fileNameNoExt == "ui-k2-shop-one-blue" || fileNameNoExt == "ui-k2-shop-one-orange"
+                || fileNameNoExt == "ui-k2-btn-grey" || fileNameNoExt == "ui-k-home-pill-cream") && w >= 400) return 300f;
+            if ((fileNameNoExt == "ui-k-offer-tile" || fileNameNoExt == "ui-k2-offer-tile") && w >= 220) return 300f;
+            if ((fileNameNoExt == "ui-k-coin-pill" || fileNameNoExt == "ui-k2-bar-track"
+                || fileNameNoExt == "ui-k2-piggy-track" || fileNameNoExt == "ui-k2-piggy-fill"
+                || fileNameNoExt == "ui-k2-hud-pill-normal" || fileNameNoExt == "ui-k2-hud-pill-hard" || fileNameNoExt == "ui-k2-hud-pill-boss"
+                || fileNameNoExt == "ui-k2-hud-meter") && w >= 340) return 300f;
+            if ((fileNameNoExt == "ui-k2-gift-tile-done" || fileNameNoExt == "ui-k2-gift-tile-now" || fileNameNoExt == "ui-k2-gift-tile-next") && w >= 380) return 300f;
+            if (fileNameNoExt == "ui-k2-hud-pause" && w >= 190) return 300f;
+            if (fileNameNoExt == "ui-k2-hud-notch" && w >= 44) return 300f;
+            if ((fileNameNoExt == "ui-k2-hud-boost-off" || fileNameNoExt == "ui-k2-hud-boost-on") && w >= 280) return 300f;
+            if (fileNameNoExt == "ui-k-hex-plate" && w >= 300) return 300f;
+            if (fileNameNoExt == "ui-k-hex-subpill" && w >= 280) return 300f;
+            if (fileNameNoExt == "ui-k-tabbar-bg" && w >= 90) return 300f;
+            if (fileNameNoExt == "ui-k-tab-active" && w >= 480) return 300f;
+            return Is2xHdChrome(fileNameNoExt, w) ? 200f : 100f;
+        }
+
         static bool Is2xHdChrome(string fileNameNoExt, int w)
         {
             if (fileNameNoExt.StartsWith("ui-k2-")
@@ -97,6 +141,11 @@ namespace CityBlast.EditorTools
             if (fileNameNoExt == "ui-pill-area" || fileNameNoExt == "ui-pill-cream") return w >= 560;
             if (fileNameNoExt == "ui-bar-track-dark") return w >= 640;
             if (fileNameNoExt == "ui-bar-fill-white") return w >= 480;
+            // U-314: 2x upgraded legacy 9-slice sprites
+            if (fileNameNoExt == "ui-pill-dark-trans") return w >= 520;
+            if (fileNameNoExt == "ui-btn-plus") return w >= 180;
+            if (fileNameNoExt == "ui-pill-node-label") return w >= 420;
+            if (fileNameNoExt == "btn-hard") return w >= 680;
             return false;
         }
 
@@ -112,34 +161,35 @@ namespace CityBlast.EditorTools
         // Exact 9-slice borders in source texture pixels: Vector4(left, bottom, right, top)
         public static Vector4 GetSpriteBorder(string fileNameNoExt, int w, int h)
         {
-            // U-282 K2 Play HUD Kit (2x HD, PPU 200; matches DG-2/K2/mk2.py)
-            if (fileNameNoExt == "ui-k2-hud-pause") return new Vector4(48, 52, 48, 44);
+            float ks = GetUiSpritePpu(fileNameNoExt, w) >= 290f ? 1.5f : 1f;
+            // U-282 K2 Play HUD Kit (2x/3x HD, PPU 200/300; matches DG-2/K2/mk2.py)
+            if (fileNameNoExt == "ui-k2-hud-pause") return new Vector4(48, 52, 48, 44) * ks;
             if (fileNameNoExt == "ui-k2-hud-pill-normal" || fileNameNoExt == "ui-k2-hud-pill-hard" || fileNameNoExt == "ui-k2-hud-pill-boss")
-                return new Vector4(52, 0, 52, 0);
-            if (fileNameNoExt == "ui-k2-hud-meter") return new Vector4(50, 0, 50, 0);
-            if (fileNameNoExt == "ui-k2-hud-notch") return new Vector4(0, 18, 0, 18);
+                return new Vector4(52, 0, 52, 0) * ks;
+            if (fileNameNoExt == "ui-k2-hud-meter") return new Vector4(50, 0, 50, 0) * ks;
+            if (fileNameNoExt == "ui-k2-hud-notch") return new Vector4(0, 18, 0, 18) * ks;
             if (fileNameNoExt == "ui-k2-hud-boost-off" || fileNameNoExt == "ui-k2-hud-boost-on")
-                return new Vector4(64, 70, 64, 60);
+                return new Vector4(64, 70, 64, 60) * ks;
             if (fileNameNoExt == "ui-k2-hud-dock" || fileNameNoExt == "ui-k2-hud-dock-mask")
-                return new Vector4(80, 90, 80, 74);
+                return new Vector4(80, 90, 80, 74) * ks;
             if (fileNameNoExt == "ui-k2-btn-blast-red" || fileNameNoExt == "ui-k2-btn-blast-grey")
-                return new Vector4(76, 82, 76, 68);
+                return new Vector4(76, 82, 76, 68) * ks;
             if (fileNameNoExt == "ui-k2-hud-badge-red" || fileNameNoExt.StartsWith("ic-hud-keep-") || fileNameNoExt == "ui-ic-white-crack-light")
                 return Vector4.zero;
 
-            // U-281 K2 Shop & Sales Kit (2x HD, PPU 200; matches DG-2/K2/mk2.py)
-            if (fileNameNoExt == "ui-k2-shop-pill-red") return new Vector4(66, 74, 66, 58);
-            if (fileNameNoExt == "ui-k2-shop-bar-orange" || fileNameNoExt == "ui-k2-shop-bar-blue") return new Vector4(50, 50, 50, 16);
+            // U-281 K2 Shop & Sales Kit (2x/3x HD, PPU 200/300; matches DG-2/K2/mk2.py)
+            if (fileNameNoExt == "ui-k2-shop-pill-red") return new Vector4(66, 74, 66, 58) * ks;
+            if (fileNameNoExt == "ui-k2-shop-bar-orange" || fileNameNoExt == "ui-k2-shop-bar-blue") return new Vector4(50, 50, 50, 16) * ks;
             if (fileNameNoExt == "ui-k2-shop-one-pink" || fileNameNoExt == "ui-k2-shop-one-blue" || fileNameNoExt == "ui-k2-shop-one-orange")
-                return new Vector4(78, 86, 78, 76);
-            if (fileNameNoExt == "ui-k2-btn-grey") return new Vector4(76, 82, 76, 68);
+                return new Vector4(78, 86, 78, 76) * ks;
+            if (fileNameNoExt == "ui-k2-btn-grey") return new Vector4(76, 82, 76, 68) * ks;
             if (fileNameNoExt == "ui-k2-shop-bg" || fileNameNoExt == "ui-k2-shop-hero-bg") return Vector4.zero;
 
-            // U-287 K2 Shading & Celebration Kit (2x HD, PPU 200; matches DG-2/K2/mk2.py)
-            if (fileNameNoExt == "ui-k2-offer-frame") return new Vector4(78, 92, 78, 76);
-            if (fileNameNoExt == "ui-k2-offer-tile") return new Vector4(42, 42, 42, 42);
-            if (fileNameNoExt == "ui-k2-chest-frame") return new Vector4(78, 86, 78, 76);
-            if (fileNameNoExt == "ui-k2-gift-day7") return new Vector4(78, 86, 78, 76);
+            // U-287 K2 Shading & Celebration Kit (2x/3x HD, PPU 200/300; matches DG-2/K2/mk2.py)
+            if (fileNameNoExt == "ui-k2-offer-frame") return new Vector4(78, 92, 78, 76) * ks;
+            if (fileNameNoExt == "ui-k2-offer-tile") return new Vector4(42, 42, 42, 42) * ks;
+            if (fileNameNoExt == "ui-k2-chest-frame") return new Vector4(78, 86, 78, 76) * ks;
+            if (fileNameNoExt == "ui-k2-gift-day7") return new Vector4(78, 86, 78, 76) * ks;
             if (fileNameNoExt == "ui-k2-bar-track" || fileNameNoExt == "ui-k2-bar-green"
                 || fileNameNoExt == "ui-k2-piggy-track" || fileNameNoExt == "ui-k2-piggy-fill")
             {
@@ -147,24 +197,24 @@ namespace CityBlast.EditorTools
                 return new Vector4(cap, 0, cap, 0);
             }
             if (fileNameNoExt == "ui-k2-gift-tile-done" || fileNameNoExt == "ui-k2-gift-tile-now" || fileNameNoExt == "ui-k2-gift-tile-next")
-                return new Vector4(74, 80, 74, 68);
+                return new Vector4(74, 80, 74, 68) * ks;
             if (fileNameNoExt == "ui-k2-gift-bg" || fileNameNoExt == "ui-k2-gift-glow" || fileNameNoExt == "ui-k2-check-circle"
                 || fileNameNoExt == "ui-k2-win-glow" || fileNameNoExt == "ui-k2-fw-gold" || fileNameNoExt == "ui-k2-fw-ice"
                 || fileNameNoExt == "ui-k2-title-cleared" || fileNameNoExt == "ui-k2-star-gold")
                 return Vector4.zero;
 
-            // U-279 K1 Card Kit (2x HD, PPU 200)
+            // U-279 K1 Card Kit (2x/3x HD, PPU 200/300)
             if (fileNameNoExt == "ui-k-card-blue" || fileNameNoExt == "ui-k-card-hard" || fileNameNoExt == "ui-k-card-boss" || fileNameNoExt == "ui-k-card-mask")
-                return new Vector4(158, 156, 158, 92);
+                return new Vector4(158, 156, 158, 92) * ks;
             if (fileNameNoExt == "ui-k-header-blue" || fileNameNoExt == "ui-k-header-hard" || fileNameNoExt == "ui-k-header-red")
                 return Vector4.zero;   // full-aspect arched plaque (Simple) so top curve & cylindrical vignette stay exact
-            if (fileNameNoExt == "ui-k-well-cream") return new Vector4(66, 66, 66, 66);
-            if (fileNameNoExt == "ui-k-well-mask") return new Vector4(58, 58, 58, 58);
-            if (fileNameNoExt == "ui-k-btn-green" || fileNameNoExt == "ui-k-btn-blue") return new Vector4(110, 100, 110, 88);
-            if (fileNameNoExt == "ui-k-offer-frame") return new Vector4(78, 86, 78, 76);
+            if (fileNameNoExt == "ui-k-well-cream") return new Vector4(66, 66, 66, 66) * ks;
+            if (fileNameNoExt == "ui-k-well-mask") return new Vector4(58, 58, 58, 58) * ks;
+            if (fileNameNoExt == "ui-k-btn-green" || fileNameNoExt == "ui-k-btn-blue") return new Vector4(110, 100, 110, 88) * ks;
+            if (fileNameNoExt == "ui-k-offer-frame") return new Vector4(78, 86, 78, 76) * ks;
             if (fileNameNoExt == "ui-k-offer-bar") return Vector4.zero;   // full-aspect bar with baked skyline watermark
-            if (fileNameNoExt == "ui-k-offer-tile") return new Vector4(42, 42, 42, 42);
-            if (fileNameNoExt == "ui-k-chest-frame") return new Vector4(78, 86, 78, 76);
+            if (fileNameNoExt == "ui-k-offer-tile") return new Vector4(42, 42, 42, 42) * ks;
+            if (fileNameNoExt == "ui-k-chest-frame") return new Vector4(78, 86, 78, 76) * ks;
             if (fileNameNoExt == "ui-k-bar-track" || fileNameNoExt == "ui-k-bar-green" || fileNameNoExt == "ui-k-coin-pill"
                 || fileNameNoExt == "ui-k-badge-navy" || fileNameNoExt == "ui-k-badge-green")
             {
@@ -172,17 +222,17 @@ namespace CityBlast.EditorTools
                 return new Vector4(cap, 0, cap, 0);
             }
             if (fileNameNoExt == "ui-k-gift-tile-done" || fileNameNoExt == "ui-k-gift-tile-now" || fileNameNoExt == "ui-k-gift-tile-next")
-                return new Vector4(68, 68, 68, 68);
-            // U-285 K1 Home (Option A) & shared K1 TabBar (2x HD, PPU 200)
-            if (fileNameNoExt == "ui-k-home-pill-cream") return new Vector4(50, 56, 50, 44);
-            if (fileNameNoExt == "ui-k-hex-plate") return new Vector4(42, 46, 42, 34);
+                return new Vector4(68, 68, 68, 68) * ks;
+            // U-285 K1 Home (Option A) & shared K1 TabBar (2x/3x HD, PPU 200/300)
+            if (fileNameNoExt == "ui-k-home-pill-cream") return new Vector4(50, 56, 50, 44) * ks;
+            if (fileNameNoExt == "ui-k-hex-plate") return new Vector4(42, 46, 42, 34) * ks;
             if (fileNameNoExt == "ui-k-hex-subpill")
             {
                 float cap = Mathf.Min(Mathf.Round(h * 0.5f), Mathf.Floor(w * 0.45f));
                 return new Vector4(cap, 0, cap, 0);
             }
-            if (fileNameNoExt == "ui-k-tabbar-bg") return new Vector4(4, 8, 4, 28);
-            if (fileNameNoExt == "ui-k-tab-active") return new Vector4(76, 8, 76, 76);
+            if (fileNameNoExt == "ui-k-tabbar-bg") return new Vector4(4, 8, 4, 28) * ks;
+            if (fileNameNoExt == "ui-k-tab-active") return new Vector4(76, 8, 76, 76) * ks;
             if (fileNameNoExt == "ui-k-home-vignette" || fileNameNoExt == "ui-k-home-avatar-rim" || fileNameNoExt == "ui-k-home-avatar-mask"
                 || fileNameNoExt == "ui-k-home-btn-plus" || fileNameNoExt == "ui-k-home-gear-frame"
                 || fileNameNoExt == "ui-k-hex-blue" || fileNameNoExt == "ui-k-hex-amber" || fileNameNoExt == "ui-k-dot-bang"
@@ -323,14 +373,16 @@ namespace CityBlast.EditorTools
 
                 imp.filterMode = FilterMode.Trilinear;
                 imp.anisoLevel = isRoad ? 8 : 4;
-                int maxSize = isSkyline ? 4096 : (Mathf.Max(w, h) > 1024 ? 2048 : 1024);
+                int maxSize = (isSkyline || Mathf.Max(w, h) > 2048) ? 4096 : (Mathf.Max(w, h) > 1024 ? 2048 : 1024);
                 imp.maxTextureSize = maxSize;
                 imp.textureCompression = (isSkyline || isAtlas)
                     ? TextureImporterCompression.Uncompressed
                     : TextureImporterCompression.CompressedHQ;
                 imp.compressionQuality = 100;
 
-                var mobFmt = Mathf.Max(w, h) >= 256
+                // U-314 (DO-NET.md): Only 3D tiling tx-* uses ASTC 6x6; la-skyline/la-atlas/la-sand use ASTC 4x4.
+                bool isTx = file.StartsWith("tx-");
+                var mobFmt = (isTx && Mathf.Max(w, h) >= 256)
                     ? TextureImporterFormat.ASTC_6x6
                     : TextureImporterFormat.ASTC_4x4;
                 ApplyMobileOverride(imp, "iPhone", maxSize, mobFmt);
@@ -340,22 +392,25 @@ namespace CityBlast.EditorTools
             {
                 imp.GetSourceTextureWidthAndHeight(out int w, out int h);
                 var name = Path.GetFileNameWithoutExtension(assetPath);
-                bool hd2x = Is2xHdChrome(name, w);
+                float ppu = GetUiSpritePpu(name, w);
                 int maxSize = Mathf.Max(w, h) > 2048 ? 4096 : 2048;
+
+                var border = GetSpriteBorder(name, w, h);
+                bool useMip = ShouldEnableUIMipmaps(assetPath, name, w, h, border);
 
                 imp.textureType = TextureImporterType.Sprite;
                 imp.spriteImportMode = SpriteImportMode.Single;
-                imp.spritePixelsPerUnit = hd2x ? 200f : 100f;
+                imp.spritePixelsPerUnit = ppu;
                 imp.npotScale = TextureImporterNPOTScale.None;
-                imp.mipmapEnabled = false;
+                imp.mipmapEnabled = useMip;
+                imp.ignoreMipmapLimit = true;
                 imp.sRGBTexture = true;
                 imp.alphaIsTransparency = true;
                 imp.wrapMode = name == "ui-k-skyline-tile" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-                imp.filterMode = FilterMode.Bilinear;
+                imp.filterMode = useMip ? FilterMode.Trilinear : FilterMode.Bilinear;
                 imp.maxTextureSize = maxSize;
                 imp.textureCompression = TextureImporterCompression.Uncompressed;
 
-                var border = GetSpriteBorder(name, w, h);
                 imp.spriteBorder = border;
 
                 var settings = new TextureImporterSettings();
@@ -421,7 +476,7 @@ namespace CityBlast.EditorTools
         {
             string[] roots = { "Assets/Resources/UI", "Assets/Resources/Home", "Assets/Resources/Cards" };
             var guids = AssetDatabase.FindAssets("t:Texture2D", roots);
-            int total = 0, tex3D = 0, mip3DOk = 0, aniso3DOk = 0;
+            int total = 0, tex3D = 0, mip3DOk = 0, aniso3DOk = 0, uiMipOn = 0;
             int iosOk = 0, andOk = 0, cnt6x6 = 0, cnt4x4 = 0, bad = 0;
             long rgbaBytes = 0, astcBytes = 0;
 
@@ -442,10 +497,18 @@ namespace CityBlast.EditorTools
                     if (imp.mipmapEnabled) mip3DOk++;
                     if (imp.anisoLevel >= 4) aniso3DOk++;
                 }
+                else if (imp.mipmapEnabled)
+                {
+                    uiMipOn++;
+                }
 
                 var ios = imp.GetPlatformTextureSettings("iPhone");
                 var and = imp.GetPlatformTextureSettings("Android");
-                bool iOk = ios.overridden && (ios.format == TextureImporterFormat.ASTC_6x6 || ios.format == TextureImporterFormat.ASTC_4x4);
+                bool isTx = Path.GetFileName(p).StartsWith("tx-");
+                var expectedFmt = (isTx && Mathf.Max(w, h) >= 256)
+                    ? TextureImporterFormat.ASTC_6x6
+                    : TextureImporterFormat.ASTC_4x4;
+                bool iOk = ios.overridden && ios.format == expectedFmt;
                 bool aOk = and.overridden && and.format == ios.format;
                 if (iOk) iosOk++;
                 if (aOk) andOk++;
@@ -469,7 +532,7 @@ namespace CityBlast.EditorTools
             float rgbaMB = rgbaBytes / 1048576f;
             float astcMB = astcBytes / 1048576f;
             float pct = rgbaBytes > 0 ? (1f - (float)astcBytes / rgbaBytes) * 100f : 0f;
-            string msg = $"[U-90 Audit] total={total} 3D={tex3D}(mip={mip3DOk}/{tex3D},aniso>=4={aniso3DOk}/{tex3D}) "
+            string msg = $"[U-90/U-314 Audit] total={total} 3D={tex3D}(mip={mip3DOk}/{tex3D},aniso>=4={aniso3DOk}/{tex3D}) uiMip={uiMipOn} "
                 + $"iOS={iosOk}/{total} Android={andOk}/{total} ASTC_6x6={cnt6x6} ASTC_4x4={cnt4x4} bad={bad} "
                 + $"RGBA32={rgbaMB:F2}MB -> ASTC={astcMB:F2}MB (-{pct:F1}%) appIconClean={iconClean}";
             Debug.Log(msg);
