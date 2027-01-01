@@ -203,7 +203,8 @@ namespace CityBlast
             bb.onClick.AddListener(() => { skip = true; });
             var col = UI.SafeColumn("col", ov, UI.MaxContentWidth);
             var areaBackFx = UI.Full("areaBackFx", col);
-            Overlays.SpawnK2StaticConfetti(areaBackFx, k, seed: 7, count: 36);
+            if (Save.D.rm) Overlays.SpawnK2StaticConfetti(areaBackFx, k, seed: 7, count: 36);
+            else Overlays.StartCelebrationFx(areaBackFx, k, confettiCount: 24, fwCount: 2, continuous: true, continuousFireworks: false);
 
             float coinTopY = shortScr ? 12f * k : Mathf.Max(14f, 54f * k - UI.TopSafeCss);
             var top = UI.Node("top", col);
@@ -292,13 +293,28 @@ namespace CityBlast
             UI.Place(tapHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 44f * k), new Vector2(320f * k, 36f * k), new Vector2(0.5f, 0f));
 
             if (Services.Haptics != null) Services.Haptics.Play("ui_tap");
+            if (!Save.D.rm)
+            {
+                stL.rectTransform.localScale = Vector3.zero;
+                stC.rectTransform.localScale = Vector3.zero;
+                stR.rectTransform.localScale = Vector3.zero;
+            }
 
             float t = 0f;
             while (t < AreaCompleteSecs && !skip && ov != null)
             {
-                float pk = Mathf.Clamp01(t / 0.25f);   // pop in: 0.6 -> 1.06 -> 1.0
-                float s = Save.D.rm ? 1f : (pk < 1f ? Mathf.Lerp(0.6f, 1.06f, pk) : Mathf.Lerp(1.06f, 1f, Mathf.Clamp01((t - 0.25f) / 0.15f)));
+                float pk = Mathf.Clamp01(t / Motion.ModalPopIn);
+                float s = Save.D.rm ? 1f : Mathf.Lerp(0.84f, 1.0f, Motion.OutBack(pk));
                 if (card != null) card.localScale = new Vector3(s, s, 1f);
+                if (!Save.D.rm)
+                {
+                    float sL = Motion.OutBack(Mathf.Clamp01((t - 0.04f) / Motion.AreaStarPopDur));
+                    float sC = Motion.OutBack(Mathf.Clamp01((t - (0.04f + Motion.AreaStarStagger)) / Motion.AreaStarPopDur));
+                    float sR = Motion.OutBack(Mathf.Clamp01((t - (0.04f + Motion.AreaStarStagger * 2f)) / Motion.AreaStarPopDur));
+                    stL.rectTransform.localScale = new Vector3(Mathf.Max(0f, sL), Mathf.Max(0f, sL), 1f);
+                    stC.rectTransform.localScale = new Vector3(Mathf.Max(0f, sC), Mathf.Max(0f, sC), 1f);
+                    stR.rectTransform.localScale = new Vector3(Mathf.Max(0f, sR), Mathf.Max(0f, sR), 1f);
+                }
                 t += Time.unscaledDeltaTime;
                 yield return null;
             }

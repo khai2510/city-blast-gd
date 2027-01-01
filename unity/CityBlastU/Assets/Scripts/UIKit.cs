@@ -944,21 +944,76 @@ namespace CityBlast
         }
     }
 
-    // U-131c: Shared motion rhythm & timing tokens across the whole game (durations, bounce, breathing, sheen; all <= 0.30 s interaction budget)
+    // U-131c / U-305: Shared motion rhythm & timing tokens across the whole game (durations, bounce, breathing, sheen, celebration FX; all <= 0.30 s interaction budget)
     public static class Motion
     {
         public const float PressDown = 0.09f;
         public const float PressUp = 0.14f;
         public const float PopIn = 0.28f;
+        public const float ModalPopIn = 0.22f;
+        public const float ModalPopOut = 0.14f;
+        public const float TabSlide = 0.18f;
         public const float Transition = 0.26f;
         public const float BreathePeriod = 1.60f;
         public const float BreatheAmp = 0.036f;
         public const float SheenInterval = 3.00f;
         public const float SheenDuration = 0.58f;
 
+        // U-305 Batch 1: Celebration choreography & particle budgets
+        public const float TitleSlamDur = 0.18f;
+        public const float TitleGlideDur = 0.12f;
+        public const float FwLaunchDur = 0.35f;
+        public const float FwBurstGrowDur = 0.25f;
+        public const float FwFadeFallDur = 0.80f;
+        public const float FwStaggerMin = 0.40f;
+        public const float FwStaggerMax = 0.70f;
+        public const float ConfettiBurstMin = 2.40f;
+        public const float ConfettiBurstMax = 3.30f;
+        public const float ConfettiAmbientIntervalMin = 0.22f;
+        public const float ConfettiAmbientIntervalMax = 0.34f;
+        public const float ConfettiAmbientMin = 3.40f;
+        public const float ConfettiAmbientMax = 4.60f;
+        public const float WinCoinPileDur = 0.24f;
+        public const float WinChestFillDur = 0.26f;
+        public const float WinNextBreatheAmp = 0.025f;
+        public const float WinNextBreathePeriod = 1.65f;
+        public const float ChestDoubleShakeDur = 0.16f;
+        public const float ChestLidPopDur = 0.26f;
+        public const float ChestFlashDur = 0.28f;
+        public const float UnlockPopDur = 0.26f;
+        public const float RaysSpinDegPerSec = 18f;
+        public const float AreaStarPopDur = 0.24f;
+        public const float AreaStarStagger = 0.07f;
+        public const int MaxCelebrationParticles = 96;
+
+        public static float OutCubic(float x)
+        {
+            float u = 1f - Mathf.Clamp01(x);
+            return 1f - u * u * u;
+        }
+
+        public static float InQuad(float x)
+        {
+            float u = Mathf.Clamp01(x);
+            return u * u;
+        }
+
+        public static float InOutSine(float x)
+        {
+            return 0.5f - 0.5f * Mathf.Cos(Mathf.Clamp01(x) * Mathf.PI);
+        }
+
         public static float OutBack(float x)
         {
             const float c1 = 1.70158f;
+            const float c3 = c1 + 1f;
+            float u = Mathf.Clamp01(x) - 1f;
+            return 1f + c3 * u * u * u + c1 * u * u;
+        }
+
+        public static float OutBackLite(float x)
+        {
+            const float c1 = 1.15f;
             const float c3 = c1 + 1f;
             float u = Mathf.Clamp01(x) - 1f;
             return 1f + c3 * u * u * u + c1 * u * u;
