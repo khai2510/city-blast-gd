@@ -339,12 +339,15 @@ namespace CityBlast
             UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0f, dockY), new Vector2(374f * k, 118f * k), new Vector2(0.5f, 0));
             Overlays.AttachK2Stripes(dock.transform, k, 0f, 0f, 0f, 0f, "ui-k2-hud-dock-mask");
 
-            var hintPill = UI.Img("placeHint", bot, "ui-pill-dark-trans", new Color(1f, 1f, 1f, 0.92f));
+            var hintPill = UI.Img("placeHint", bot, "ui-pill-dark-trans", new Color(0.05f, 0.12f, 0.28f, 0.92f));
             hintPill.raycastTarget = false;
             placeHintR = hintPill.rectTransform;
-            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0f, dockVisTop + 6f * k), new Vector2(210f * k, 26f * k), new Vector2(0.5f, 0));
-            var hintTxt = UI.Txt("t", placeHintR, "Tap to place TNT", Mathf.Max(13, Mathf.RoundToInt(14f * k)), Color.white, true, TextAnchor.MiddleCenter);
-            hintTxt.font = UI.bodyBold; UI.Stretch(hintTxt.rectTransform, 10f * k, 1f, 10f * k, 1f);
+            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0f, dockVisTop + 6f * k), new Vector2(224f * k, 30f * k), new Vector2(0.5f, 0));
+            int hFs = Mathf.Max(14, Mathf.RoundToInt(15.5f * k));
+            var hintTxt = UI.CardTxt("t", placeHintR, "Tap to place TNT", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#071C4C"), 1.8f * k, 0.9f * k);
+            hintTxt.font = UI.bodyBold;
+            hintTxt.resizeTextForBestFit = true; hintTxt.resizeTextMinSize = 13; hintTxt.resizeTextMaxSize = hFs;
+            UI.Stretch(hintTxt.rectTransform, 12f * k, 2f, 12f * k, 2f);
             placeHintT = hintTxt;
 
             // TNT cluster pocket inside visible left interior of dock (centered vertically +3.75*k above shadowed rect center; >= 24 pt clear of BLAST! even at "28" x 1.12 pulse)
@@ -671,9 +674,9 @@ namespace CityBlast
             else if (chipLive.Contains("net"))
             {
                 show = true;
-                // U-227: Friendly player copy without technical "(-1)"
-                txt = blastArmedVisual ? "Net is up! Tap BLAST!" : "Net is up! Place TNT";
-                colTxt = C.Hex("#8EF6FF");
+                // U-227 + U-322(l) (F057): unified warm-gold high-contrast prompt matching Tap to Swing / Tap to Strike
+                txt = blastArmedVisual ? "Net up · Tap BLAST!" : "Net up · Place TNT";
+                colTxt = C.Hex("#FFE47A");
             }
             else if (activeGame != null && activeGame.BoostKey != null && Boosters.Get(activeGame.BoostKey) != null)
             {
@@ -682,7 +685,9 @@ namespace CityBlast
             }
             else
             {
-                show = blastVisibleVisual && !blastArmedVisual;
+                // U-322(h): only show basic "Tap to place TNT" during early onboarding (L1-L3); hide once player knows
+                int curLvIdx = activeGame != null ? activeGame.levelIdx : Save.D.level;
+                show = curLvIdx < 3 && blastVisibleVisual && !blastArmedVisual;
                 txt = "Tap to place TNT"; colTxt = Color.white;
             }
             if (placeHintR.gameObject.activeSelf != show) placeHintR.gameObject.SetActive(show);
