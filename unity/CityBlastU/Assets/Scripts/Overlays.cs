@@ -2496,6 +2496,7 @@ namespace CityBlast
 
             bool showOopsNetSlot = isOops && levelN >= 19 && Boosters.Unlocked("net");
             bool rvRescueBusy = false;
+            bool lifeLossAnimShown = false;
             var shownOfferIds = new HashSet<string>();
             float stageTargetScale = 1f;
 
@@ -2526,6 +2527,12 @@ namespace CityBlast
                 step2Group.gameObject.SetActive(inStep2);
                 ribTxt.text = inStep2 ? step2Title : "Continue?";
                 syncCloseCorner(isOops || inStep2);
+                // U-320(4): brief <= 0.55s "-1" heart loss cue when entering final Lose step on L20+ (respects Reduce Motion; purely visual)
+                if (inStep2 && !lifeLossAnimShown && Lives.Active(Save.D.level))
+                {
+                    lifeLossAnimShown = true;
+                    SpawnLifeLossCue(col, k);
+                }
 
                 if (!isOops)
                 {
@@ -4137,69 +4144,82 @@ namespace CityBlast
                 if (got != null) got();
             };
 
-            // Refill (green): full now for RefillCoins (U-333: red cost signals shortfall, no redundant "Need N" line)
+            // U-320 / F091: When short of coins AND rewarded ad is ready, promote Free +1 to primary green on top & demote Refill 900 to secondary blue below (matching Continue? / Get More).
             bool afford = Save.D.coins >= cost;
+            bool hasRv = MockAds.RewardedAvailable();
+            bool rvPrimary = !afford && hasRv;
             float priW = 336f * k, priH = (shortScr ? 96f : 106f) * k;
             float secW = 308f * k, secH = (shortScr ? 74f : 80f) * k;
-            var buyWrap = UI.Node("buyWrap", card.transform);
-            buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = priH;
-            var buy = UI.Btn("refill", buyWrap, "ui-k-btn-green", null, 0, () =>
-            {
-                AudioMan.I.Sfx("tap");
-                GameClock.Read();
-                // a life came back while the card was open: a Play goes on free; from the Home pill, full = nothing to buy
-                bool nothingToBuy = from == "pill" ? Lives.SecsToNext(ref Save.D.lives, GameClock.Now) <= 0 : !Lives.Blocks(ref Save.D.lives, Save.D.level, GameClock.Now);
-                if (nothingToBuy) { gotLife(() => { }); return; }
-                if (Save.D.coins < cost)
-                {
-                    CoinShortage(cost, "Lives", () =>
-                    {
-                        if (r != null) UnityEngine.Object.Destroy(r.gameObject);
-                        MoreLives(from, got, closed);
-                    });
-                    return;
-                }
-                gotLife(() =>
-                {
-                    if (App.I != null) App.I.SettleTry();   // the open try's life goes first (its event), then all come back
-                    GameClock.Read();
-                    int was = Lives.Left(ref Save.D.lives, GameClock.Now);
-                    Save.D.coins -= cost; Lives.Refill(ref Save.D.lives); Save.Write();
-                    Economy.TrackCoins(-cost, "lives_refill");
-                    if (Services.Analytics != null) Services.Analytics.Event("lives_refill", new Dictionary<string, object> { { "coins", cost }, { "lives", was } });
-                    AudioMan.I.Sfx("coin");
-                    UI.Toast("Lives full!");
-                });
-            });
-            var buyBg = buy.targetGraphic as UnityEngine.UI.Image; if (buyBg != null) ApplyK1Slice(buyBg, k);
-            UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(priW, priH), new Vector2(0.5f, 1f));
-            var bh = UI.Node("content", buy.transform);
-            UI.Stretch(bh, 40f * k, 22f * k, 40f * k, 14f * k);
-            var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hlg.spacing = 10f * k; hlg.childAlignment = TextAnchor.MiddleCenter;
-            hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
-            int lblFs = Mathf.Max(24, Mathf.RoundToInt(34f * k));
-            Color costOl = afford ? C.Hex("#0F5A06") : C.Hex("#8B0E0A");
-            var lbl = UI.CardTxt("lbl", bh, "Refill", lblFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.6f * k, 1.8f * k);
-            lbl.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            lbl.rectTransform.sizeDelta = new Vector2(110f * k, 48f * k);
-            float coinSz = 40f * k;
-            var ci = UI.Img("c", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
-            var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = coinSz; ciLe.preferredHeight = coinSz;
-            int costFs = Mathf.Max(24, Mathf.RoundToInt(36f * k));
-            var ct = UI.CardTxt("cost", bh, cost.ToString("N0"), costFs, afford ? Color.white : C.Hex("#FF4A4A"), TextAnchor.MiddleCenter, costOl, 3.6f * k, 1.8f * k);
-            ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            ct.rectTransform.sizeDelta = new Vector2(90f * k, 48f * k);
-            if (afford) UISheenSweep.Attach(buy.transform, 10f * k, 40f * k, 175f * k);
 
-            // Free +1 (blue): a rewarded ad, only when one is ready (Services.RewardedOn + a network; the Editor / test store: the mock)
-            if (MockAds.RewardedAvailable())
+            Action buildRefillBtn = () =>
             {
+                bool isPri = !rvPrimary;
+                float bw = isPri ? priW : secW, bhSz = isPri ? priH : secH;
+                string btnSpr = isPri ? "ui-k-btn-green" : "ui-k-btn-blue";
+                Color lblOl = isPri ? C.Hex("#0F5A06") : C.Hex("#0A3A80");
+                var buyWrap = UI.Node("buyWrap", card.transform);
+                buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = bhSz;
+                var buy = UI.Btn("refill", buyWrap, btnSpr, null, 0, () =>
+                {
+                    AudioMan.I.Sfx("tap");
+                    GameClock.Read();
+                    // a life came back while the card was open: a Play goes on free; from the Home pill, full = nothing to buy
+                    bool nothingToBuy = from == "pill" ? Lives.SecsToNext(ref Save.D.lives, GameClock.Now) <= 0 : !Lives.Blocks(ref Save.D.lives, Save.D.level, GameClock.Now);
+                    if (nothingToBuy) { gotLife(() => { }); return; }
+                    if (Save.D.coins < cost)
+                    {
+                        CoinShortage(cost, "Lives", () =>
+                        {
+                            if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                            MoreLives(from, got, closed);
+                        });
+                        return;
+                    }
+                    gotLife(() =>
+                    {
+                        if (App.I != null) App.I.SettleTry();   // the open try's life goes first (its event), then all come back
+                        GameClock.Read();
+                        int was = Lives.Left(ref Save.D.lives, GameClock.Now);
+                        Save.D.coins -= cost; Lives.Refill(ref Save.D.lives); Save.Write();
+                        Economy.TrackCoins(-cost, "lives_refill");
+                        if (Services.Analytics != null) Services.Analytics.Event("lives_refill", new Dictionary<string, object> { { "coins", cost }, { "lives", was } });
+                        AudioMan.I.Sfx("coin");
+                        UI.Toast("Lives full!");
+                    });
+                });
+                var buyBg = buy.targetGraphic as UnityEngine.UI.Image; if (buyBg != null) ApplyK1Slice(buyBg, k, isPri ? 1f : 1.38f);
+                UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(bw, bhSz));
+                var bh = UI.Node("content", buy.transform);
+                UI.Stretch(bh, (isPri ? 40f : 34f) * k, (isPri ? 22f : 18f) * k, (isPri ? 40f : 34f) * k, (isPri ? 14f : 12f) * k);
+                var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
+                hlg.spacing = (isPri ? 10f : 8f) * k; hlg.childAlignment = TextAnchor.MiddleCenter;
+                hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
+                int lblFs = Mathf.Max(isPri ? 24 : 20, Mathf.RoundToInt((isPri ? 34f : 26f) * k));
+                Color costOl = afford ? lblOl : C.Hex("#8B0E0A");
+                var lbl = UI.CardTxt("lbl", bh, "Refill", lblFs, Color.white, TextAnchor.MiddleCenter, lblOl, (isPri ? 3.6f : 2.8f) * k, (isPri ? 1.8f : 1.3f) * k);
+                lbl.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                lbl.rectTransform.sizeDelta = new Vector2((isPri ? 110f : 84f) * k, (isPri ? 48f : 36f) * k);
+                float coinSz = (isPri ? 40f : 32f) * k;
+                var ci = UI.Img("c", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
+                var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = coinSz; ciLe.preferredHeight = coinSz;
+                int costFs = Mathf.Max(isPri ? 24 : 20, Mathf.RoundToInt((isPri ? 36f : 28f) * k));
+                var ct = UI.CardTxt("cost", bh, cost.ToString("N0"), costFs, afford ? Color.white : C.Hex("#FF4A4A"), TextAnchor.MiddleCenter, costOl, (isPri ? 3.6f : 2.8f) * k, (isPri ? 1.8f : 1.3f) * k);
+                ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                ct.rectTransform.sizeDelta = new Vector2((isPri ? 90f : 72f) * k, (isPri ? 48f : 36f) * k);
+                if (afford && isPri) UISheenSweep.Attach(buy.transform, 10f * k, 40f * k, 175f * k);
+            };
+
+            Action buildRvBtn = () =>
+            {
+                if (!hasRv) return;
+                bool isPri = rvPrimary;
+                float bw = isPri ? priW : secW, bhSz = isPri ? priH : secH;
+                string btnSpr = isPri ? "ui-k-btn-green" : "ui-k-btn-blue";
+                Color rvOl = isPri ? C.Hex("#0F5A06") : C.Hex("#0A3A80");
                 var rvWrap = UI.Node("rvWrap", card.transform);
-                rvWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = secH;
+                rvWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = bhSz;
                 bool rvBusy = false;
-                Color rvOl = C.Hex("#0A3A80");
-                var rvBtn = UI.Btn("lifeAd", rvWrap, "ui-k-btn-blue", null, 0, () =>
+                var rvBtn = UI.Btn("lifeAd", rvWrap, btnSpr, null, 0, () =>
                 {
                     if (rvBusy) return;
                     rvBusy = true;
@@ -4218,25 +4238,74 @@ namespace CityBlast
                         });
                     });
                 });
-                var rIm = rvBtn.targetGraphic as UnityEngine.UI.Image; if (rIm != null) ApplyK1Slice(rIm, k, 1.38f);
-                UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(secW, secH));
+                var rIm = rvBtn.targetGraphic as UnityEngine.UI.Image; if (rIm != null) ApplyK1Slice(rIm, k, isPri ? 1f : 1.38f);
+                UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(bw, bhSz));
                 var rvh = UI.Node("content", rvBtn.transform);
-                UI.Stretch(rvh, 38f * k, 18f * k, 38f * k, 12f * k);
+                UI.Stretch(rvh, (isPri ? 40f : 38f) * k, (isPri ? 22f : 18f) * k, (isPri ? 40f : 38f) * k, (isPri ? 14f : 12f) * k);
                 var rvl = rvh.gameObject.AddComponent<HorizontalLayoutGroup>();
                 rvl.spacing = 10f * k; rvl.childAlignment = TextAnchor.MiddleCenter;
                 rvl.childControlWidth = true; rvl.childControlHeight = false;
                 rvl.childForceExpandWidth = false; rvl.childForceExpandHeight = false;
-                float playSz = Mathf.Clamp(39f * k, 38f, 39.5f);
+                float playSz = isPri ? Mathf.Clamp(44f * k, 42f, 46f) : Mathf.Clamp(39f * k, 38f, 39.5f);
                 var rpi = UI.Img("play", rvh, "ui-ic-white-play"); rpi.type = UnityEngine.UI.Image.Type.Simple; rpi.preserveAspect = true; rpi.raycastTarget = false;
                 var rpiLe = rpi.gameObject.AddComponent<LayoutElement>(); rpiLe.preferredWidth = playSz; rpiLe.preferredHeight = playSz;
                 var rpiOl = rpi.gameObject.AddComponent<CartoonOutline>(); rpiOl.outlineColor = rvOl; rpiOl.thickness = 1.6f * k; rpiOl.shadowDrop = 1.0f * k;
-                int rvFs = Mathf.Max(20, Mathf.RoundToInt(28f * k));
-                var rvt = UI.CardTxt("lbl", rvh, "Free +1", rvFs, Color.white, TextAnchor.MiddleCenter, rvOl, 3.0f * k, 1.4f * k);
+                int rvFs = Mathf.Max(isPri ? 24 : 20, Mathf.RoundToInt((isPri ? 34f : 28f) * k));
+                var rvt = UI.CardTxt("lbl", rvh, "Free +1", rvFs, Color.white, TextAnchor.MiddleCenter, rvOl, (isPri ? 3.6f : 3.0f) * k, (isPri ? 1.8f : 1.4f) * k);
                 rvt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                rvt.rectTransform.sizeDelta = new Vector2(116f * k, 38f * k);
-            }
+                rvt.rectTransform.sizeDelta = new Vector2((isPri ? 132f : 116f) * k, (isPri ? 48f : 38f) * k);
+                if (isPri) UISheenSweep.Attach(rvBtn.transform, 10f * k, 40f * k, 175f * k);
+            };
+
+            if (rvPrimary) { buildRvBtn(); buildRefillBtn(); }
+            else { buildRefillBtn(); buildRvBtn(); }
 
             Motion.ModalOpen(card.transform);
+        }
+
+        // U-320(4): Short <= 0.55 s "-1" heart break cue on Lose Step 2 (L20+), respecting Reduce Motion
+        static void SpawnLifeLossCue(RectTransform host, float k)
+        {
+            if (host == null) return;
+            var cue = UI.Node("lifeLossCue", host);
+            UI.Place(cue, new Vector2(0.5f, 0.78f), Vector2.zero, new Vector2(116f * k, 64f * k));
+            cue.SetAsLastSibling();
+            var cg = cue.gameObject.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false; cg.interactable = false;
+
+            var heart = UI.Img("heart", cue, "ic-heart", C.Hex("#E84048"));
+            heart.type = UnityEngine.UI.Image.Type.Simple; heart.preserveAspect = true; heart.raycastTarget = false;
+            UI.Place(heart.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-18f * k, 0f), new Vector2(54f * k, 54f * k));
+
+            int fs = Mathf.Max(22, Mathf.RoundToInt(30f * k));
+            var txt = UI.CardTxt("t", cue, "-1", fs, C.Hex("#FF6666"), TextAnchor.MiddleLeft, C.Hex("#5A080C"), 3.0f * k, 1.4f * k);
+            txt.raycastTarget = false;
+            UI.Place(txt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(28f * k, 0f), new Vector2(54f * k, 44f * k));
+
+            bool rm = Save.D != null && Save.D.rm;
+            UI.Run(LifeLossCueRoutine(cue, heart.rectTransform, cg, k, rm));
+        }
+
+        static IEnumerator LifeLossCueRoutine(RectTransform cue, RectTransform heart, CanvasGroup cg, float k, bool rm)
+        {
+            const float dur = 0.55f;
+            float elapsed = 0f;
+            while (elapsed < dur && cue != null && cg != null)
+            {
+                float u = Mathf.Clamp01(elapsed / dur);
+                if (!rm)
+                {
+                    // Brief crack shake in first 0.20 s, then drift downward and fade cleanly
+                    float shake = u < 0.36f ? Mathf.Sin(u * 28f) * (1f - u / 0.36f) * 6f * k : 0f;
+                    float drop = u > 0.30f ? -((u - 0.30f) / 0.70f) * 28f * k : 0f;
+                    cue.anchoredPosition = new Vector2(shake, drop);
+                    if (heart != null) heart.localRotation = Quaternion.Euler(0f, 0f, u > 0.25f ? -18f * ((u - 0.25f) / 0.75f) : shake * 1.4f);
+                }
+                cg.alpha = u < 0.55f ? 1f : Mathf.Clamp01(1f - (u - 0.55f) / 0.45f);
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (cue != null) UnityEngine.Object.Destroy(cue.gameObject);
         }
 
         // U-262(2) + U-274 UX (3) + U-278(3) + U-279: K1 streak loss warning ("Lose Your Streak?" + "N wins in a row" + reward + "Go Back" / "Give Up Streak"; hides underlying card so no X peeks behind)
