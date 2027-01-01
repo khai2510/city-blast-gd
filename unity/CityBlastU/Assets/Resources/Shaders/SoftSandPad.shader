@@ -7,7 +7,7 @@ Shader "CityBlast/SoftSandPad"
         _TileScale ("World Tile Size (X,Z)", Vector) = (7.0, 10.5, 0, 0)
         _PadRadius ("Organic Pad Radius", Float) = 22.0
         _ShadowRadius ("Building Contact Shadow Radius", Float) = 10.0
-        _ShadowStrength ("Building Contact Shadow Strength", Range(0, 0.75)) = 0.44
+        _ShadowStrength ("Building Contact Shadow Strength", Range(0, 0.75)) = 0.20
     }
 
     SubShader
@@ -70,10 +70,9 @@ Shader "CityBlast/SoftSandPad"
             {
                 float2 uv = i.worldPos.xz / max(float2(1.0, 1.0), _TileScale.xy);
                 fixed3 albedo = tex2D(_MainTex, uv).rgb * _Color.rgb;
-                // U-282 (UX 31/12 18:4x #5): Soften demolition pad saturation (<= 0.40 HSV) & dirt grain contrast
+                // U-297: Keep demolition lot sand warm & vibrant like approved DG-2/K1/play.png (no grey desaturation)
                 float sLum = dot(albedo, fixed3(0.299, 0.587, 0.114));
-                albedo = lerp(fixed3(sLum, sLum, sLum), albedo, 0.60);
-                albedo = lerp(fixed3(0.76, 0.72, 0.62), albedo, 0.64);
+                albedo = saturate(lerp(fixed3(sLum, sLum, sLum), albedo, 1.08));
 
                 // Organic hand-crafted sandy edge matching web LA_LOT wobble
                 float ang = atan2(i.localXZ.y, i.localXZ.x);
@@ -89,20 +88,16 @@ Shader "CityBlast/SoftSandPad"
                 // Slightly darker warm damp edge where sand meets grass
                 half dampRim = 1.0 - 0.09 * smoothstep(0.75, 0.96, nr);
 
-                // U-282: Deep warm-brown building contact shadow under footprint (matches DG-2/K2/mk2.py rgba(40,25,10,0.62))
-                float sr = r / max(1.0, _ShadowRadius * 1.18);
-                half contactK = _ShadowStrength * (1.0 - smoothstep(0.18, 1.08, sr));
+                // Soft grounded contact shadow under the central building zone without greying out the sand pad
+                float sr = r / max(1.0, _ShadowRadius);
+                half contactAo = 1.0 - _ShadowStrength * (1.0 - smoothstep(0.22, 1.02, sr));
 
                 // Sunlit Lambert + real-time Unity shadow attenuation
                 float3 L = normalize(_WorldSpaceLightPos0.xyz);
                 half ndl = saturate(L.y);
                 half shadow = SHADOW_ATTENUATION(i);
-                fixed3 lit = albedo * dampRim * (fixed3(0.56, 0.54, 0.50) + _LightColor0.rgb * (0.48 * ndl * shadow));
-                lit = lerp(lit, lit * fixed3(0.42, 0.31, 0.18), contactK);
-                lit = lerp(lit * fixed3(0.72, 0.65, 0.56), lit, shadow);
-                // Post-lighting saturation softening so sand pad stays calm <= 0.35 HSV while keeping grounded contact shadow
-                float litLum = dot(lit, fixed3(0.299, 0.587, 0.114));
-                lit = lerp(fixed3(litLum, litLum, litLum), lit, lerp(0.56, 0.72, contactK));
+                fixed3 lit = albedo * dampRim * contactAo * (fixed3(0.56, 0.54, 0.50) + _LightColor0.rgb * (0.48 * ndl * shadow));
+                lit = lerp(lit * fixed3(0.68, 0.59, 0.48), lit, shadow);
 
                 fixed4 col = fixed4(lit, alpha);
                 UNITY_APPLY_FOG(i.fogCoord, col);

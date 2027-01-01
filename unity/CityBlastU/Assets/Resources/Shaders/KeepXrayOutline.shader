@@ -2,10 +2,10 @@ Shader "CityBlast/KeepXrayOutline"
 {
     Properties
     {
-        _FillColor ("Occluded Ghost Fill", Color) = (0.40, 0.84, 1.0, 0.22)
-        _OutlineColor ("Occluded Light-Blue Outline", Color) = (0.58, 0.91, 1.0, 0.88)
-        _OutlineWidth ("Outline Width Per Dist", Range(0.001, 0.015)) = 0.0038
-        _MinY ("Min World Y", Float) = 0.12
+        _FillColor ("Occluded Ghost Fill", Color) = (0.42, 0.78, 1.0, 0.27)
+        _OutlineColor ("Occluded Light-Blue Outline", Color) = (0.58, 0.88, 1.0, 0.82)
+        _OutlineWidth ("Outline Width Per Dist", Range(0.0005, 0.015)) = 0.0017
+        _MinY ("Min World Y", Float) = -0.05
     }
 
     SubShader
@@ -110,9 +110,8 @@ Shader "CityBlast/KeepXrayOutline"
 
             fixed4 fragFill(v2f i) : SV_Target
             {
-                // Close the bottom silhouette edge cleanly strictly behind occluders (never bleeds on unoccluded ground)
-                float baseEdge = 1.0 - smoothstep(0.28, 0.40, i.worldY);
-                return lerp(_FillColor, _OutlineColor, baseEdge);
+                // U-298(3): uniform 27% soft light-blue silhouette tint strictly behind occluders (no artificial interior/base line)
+                return _FillColor;
             }
             ENDCG
         }
@@ -168,7 +167,7 @@ Shader "CityBlast/KeepXrayOutline"
                 float expLen = length(expDir);
                 if (expLen > 0.001) expDir /= expLen;
                 else expDir = wDir;
-                float extrude = clamp(camDist * _OutlineWidth, 0.09, 0.44);
+                float extrude = clamp(camDist * _OutlineWidth, 0.045, 0.17);
                 wPos += expDir * extrude;
                 wPos.y = max(wPos.y, _MinY);
                 o.pos = UnityWorldToClipPos(wPos);

@@ -27,6 +27,8 @@ Shader "CityBlast/BackdropPropSprite"
             sampler2D _MainTex;
             fixed4 _Tint;
             half _Cutoff;
+            float4 _CityLotOrigin;
+            float _CityFenceR;
 
             struct appdata
             {
@@ -71,12 +73,21 @@ Shader "CityBlast/BackdropPropSprite"
                 fixed4 c = tex2D(_MainTex, i.uv);
                 clip(c.a - _Cutoff);
                 c.rgb *= i.col.rgb;
-                // U-282: Desaturate backdrop trees/props (~50%) & blend airy pale-sky mist by distance from demolition lot
+                // U-308 (LEAD-5): Keep foreground AND neighborhood trees lush green and crisp (no misty wash);
+                // only the furthest horizon tree belt softens lightly (sat >= 0.88, mist <= 0.08)
+                float2 lotOrigin = _CityLotOrigin.xy;
+                float2 relXZ = i.worldPos.xz - lotOrigin;
+                float2 camAway = lotOrigin - _WorldSpaceCameraPos.xz;
+                float camLen = max(0.001, length(camAway));
+                float depthPastCenter = dot(relXZ, camAway / camLen);
+                float fenceR = _CityFenceR > 1.0 ? _CityFenceR : 28.0;
+                float farPropK = smoothstep(fenceR + 55.0, fenceR + 115.0, depthPastCenter);
+
                 float pLum = dot(c.rgb, fixed3(0.299, 0.587, 0.114));
-                c.rgb = lerp(fixed3(pLum, pLum, pLum), c.rgb, 0.42);
-                float distLot = length(i.worldPos.xz);
-                float mistK = saturate(smoothstep(20.0, 86.0, distLot) * 0.52 + 0.20);
-                c.rgb = lerp(c.rgb, fixed3(0.77, 0.87, 0.96), mistK);
+                float propSat = lerp(1.05, 0.88, farPropK);
+                c.rgb = saturate(lerp(fixed3(pLum, pLum, pLum), c.rgb, propSat));
+                float mistK = farPropK * 0.08;
+                c.rgb = lerp(c.rgb, fixed3(0.76, 0.89, 0.99), mistK);
                 UNITY_APPLY_FOG(i.fogCoord, c);
                 return c;
             }
