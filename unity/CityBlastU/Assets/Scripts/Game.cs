@@ -1794,7 +1794,9 @@ namespace CityBlast
             stepDef = charges.Exists(c => c.fired) && (stock > 0 || charges.Exists(c => !c.fired)) ? Intros.MomentDue(levelIdx + 1, L.hard || L.boss, "wave") : null;
             momWait = 0;
             if (AgainWaveEnd()) return;   // U-310: the L2 lesson has this moment (its words replace the toast)
-            if (stepDef == null && charges.Exists(c => c.fired)) UI.Toast("Hit what still stands.");
+            // F089 / U-333(i) (Khai 01/01 22:35: after L3 no line in a level but warnings): the hint only while learning, L1-L3
+            // (as Hud's "Tap to place TNT", U-322(h)); the one-time "Blast again!" lesson above (stepDef) is kept
+            if (stepDef == null && charges.Exists(c => c.fired) && levelIdx < 3) UI.Toast("Hit what still stands.");
         }
 
         // U-186 (Khai 22/12): a building that comes down after the wave ended (back in Plan) still counts: the meter runs on
