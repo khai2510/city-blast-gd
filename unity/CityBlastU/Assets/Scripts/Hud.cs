@@ -1927,8 +1927,44 @@ namespace CityBlast
             }
         }
 
+        int modalHideDepth;
+        bool hiddenByExternal;
         internal bool IsShown => cg != null && cg.alpha > 0.5f && gameObject.activeInHierarchy;
-        public void Hide(bool h) { if (cg != null) { cg.alpha = h ? 0 : 1; cg.blocksRaycasts = !h; } }
+
+        internal bool PushModalHide()
+        {
+            if (cg == null || !gameObject.activeInHierarchy) return false;
+            if (modalHideDepth == 0)
+            {
+                if (hiddenByExternal || cg.alpha <= 0.5f) return false;
+                modalHideDepth = 1;
+                ApplyVisibility();
+                return true;
+            }
+            modalHideDepth++;
+            return true;
+        }
+
+        internal void PopModalHide()
+        {
+            if (modalHideDepth <= 0) return;
+            modalHideDepth--;
+            ApplyVisibility();
+        }
+
+        void ApplyVisibility()
+        {
+            if (cg == null) return;
+            bool hidden = hiddenByExternal || modalHideDepth > 0;
+            cg.alpha = hidden ? 0f : 1f;
+            cg.blocksRaycasts = !hidden;
+        }
+
+        public void Hide(bool h)
+        {
+            hiddenByExternal = h;
+            ApplyVisibility();
+        }
         public void ClearFx()
         {
             if (boostCaptionCo != null) { UI.Stop(boostCaptionCo); boostCaptionCo = null; }
