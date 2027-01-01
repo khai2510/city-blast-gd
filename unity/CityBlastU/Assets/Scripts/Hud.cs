@@ -28,9 +28,6 @@ namespace CityBlast
         Coroutine boostCaptionCo, captionCo, tntPulseCo;
         float hudK = 1f;
         int keepMaxPctNow = 5;
-        UnityEngine.UI.Text activeBoostPop;
-        int activeBoostPopTotal;
-        Coroutine activeBoostPopCo;
         RectTransform tntCard, tntIconR, meter, meterFillMask, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR, dockR;
         UISheenSweep blastSheen;
         static readonly int PropTntXraySuppress = Shader.PropertyToID("_TntXraySuppress");
@@ -44,6 +41,8 @@ namespace CityBlast
         RectTransform blastGlowR;
         UnityEngine.UI.Text countT;   // U-61a / U-136: web #count (3-2-1)
         public int LastTntLeft { get; private set; }   // U-136(5): read-only remaining TNT for Win praise pill
+        public string CurrentLevelLabel { get; private set; }   // U-333 (22:45): level title shown on Pause card since in-level badge is dropped
+        bool hasKeepRules;
         RectTransform ffR;            // U-61a: web #ff (fast-forward badge)
         // U-61b: web #hardBan (Hard / Boss banner at the level start), #feelRules .k (the protected-building chip by the
         // meter on Hard / Boss levels), .shield (a damage % tag over each hit protected building), #bRet (the Ball reticle)
@@ -145,6 +144,8 @@ namespace CityBlast
         public void Build(LevelData L, int levelIdx)
         {
             ClearFx();
+            hiddenByExternal = false;
+            modalHideDepth = 0;
             if (root != null) Destroy(root.gameObject);
             chips.Clear();
             chipBadge.Clear();
@@ -181,10 +182,15 @@ namespace CityBlast
 
             keepMaxDefault = L != null && L.keepMax > 0f ? L.keepMax : 0.05f;
             keepMaxPctNow = Mathf.Max(1, Mathf.RoundToInt(keepMaxDefault * 100f));
+            hasKeepRules = false;
             hudK = Overlays.K1Scale();
             float k = hudK;
             bool isBoss = L != null && L.boss;
             bool isHard = L != null && L.hard && !isBoss;
+            string lvCore = (L != null && !string.IsNullOrEmpty(L.name))
+                ? ("Level " + (levelIdx + 1) + " · " + L.name)
+                : ("Level " + (levelIdx + 1));
+            CurrentLevelLabel = isBoss ? ("Boss · " + lvCore) : isHard ? ("Hard · " + lvCore) : lvCore;
             baseVignette = isBoss
                 ? new Color(C.Boss.r, C.Boss.g, C.Boss.b, 0.24f)
                 : isHard
@@ -218,7 +224,8 @@ namespace CityBlast
             pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
             UI.Stretch(pIc.rectTransform, 19f * k, 20.5f * k, 19f * k, 17.5f * k);
 
-            // UX 31/12 18:4x #4 + U-302 + F019 / LEAD-2: K1 cream coin wallet pill aligned cleanly with Level pill (>= 14 pt visible gap) with >= 5 pt inner right margin for 1/3/5-digit numbers
+            // U-333 (22:45, chu-royal-so-minh.jpg): drop in-level coin wallet pill & Level N badge from play HUD;
+            // keep hidden coinPill/coinN node updated so wallet.cs reflection stays intact (coins show on shop/purchase modals).
             var cBg = UI.Img("coinPill", band, "ui-k-home-pill-cream");
             Overlays.ApplyK1Slice(cBg, k);
             coinPill = cBg.rectTransform;
@@ -231,23 +238,11 @@ namespace CityBlast
             coinN.resizeTextForBestFit = true; coinN.resizeTextMinSize = 13; coinN.resizeTextMaxSize = Mathf.Max(16, Mathf.RoundToInt(19f * k));
             coinN.horizontalOverflow = HorizontalWrapMode.Wrap; coinN.verticalOverflow = VerticalWrapMode.Truncate;
             UI.Stretch(coinN.rectTransform, 29f * k, 9f * k, 13f * k, 6f * k);
+            coinPill.gameObject.SetActive(false);
 
-            // U-302: Gold-rimmed Level pill (compensate ui-k2-hud-pill-* L/R=5*k fixed & 81% solid height -> visible 180x38*k at top=70 matching K2/play.png)
-            string lvSpr = isBoss ? "ui-k2-hud-pill-boss" : isHard ? "ui-k2-hud-pill-hard" : "ui-k2-hud-pill-normal";
-            string lvText = isBoss ? "Boss · Lv." + (levelIdx + 1) : isHard ? "Hard · Lv." + (levelIdx + 1) : "Level " + (levelIdx + 1);
-            float lvW = (isBoss || isHard) ? 190f * k : 174f * k;
-            var lvBg = UI.Img("lvTagBg", band, lvSpr);
-            Overlays.ApplyK1Slice(lvBg, k);
-            UI.Place(lvBg.rectTransform, new Vector2(0.5f, 1), new Vector2(0f, -28.5f * k), new Vector2(lvW, 47f * k), new Vector2(0.5f, 0.5f));
-            Color lvOl = isBoss ? C.Hex("#6E0B08") : isHard ? C.Hex("#1C0648") : C.Hex("#0A2358");
-            var lvLbl = UI.CardTxt("lvTag", lvBg.transform, lvText, Mathf.RoundToInt(21f * k), Color.white, TextAnchor.MiddleCenter, lvOl, 2.6f * k, 1.2f * k);
-            lvLbl.resizeTextForBestFit = true; lvLbl.resizeTextMinSize = 16; lvLbl.resizeTextMaxSize = Mathf.Max(18, Mathf.RoundToInt(21f * k));
-            lvLbl.verticalOverflow = VerticalWrapMode.Truncate;
-            UI.Stretch(lvLbl.rectTransform, 14f * k, 8f * k, 14f * k, 4f * k);
-
-            // U-302: Gold-rimmed K2 Progress Meter (compensate ui-k2-hud-meter L/R=5*k & 81.5% solid height -> visible 272x36*k at top=116 matching K2/play.png)
+            // U-302 + U-333 (22:45): Gold-rimmed K2 Progress Meter sits cleanly level with Pause at top center (y=-22*k -> center -44*k)
             meter = UI.Node("meter", band);
-            UI.Place(meter, new Vector2(0.5f, 1), new Vector2(0f, -51f * k), new Vector2(282f * k, 44f * k), new Vector2(0.5f, 1));
+            UI.Place(meter, new Vector2(0.5f, 1), new Vector2(0f, -22f * k), new Vector2(282f * k, 44f * k), new Vector2(0.5f, 1));
             var track = UI.Img("track", meter, "ui-k2-hud-meter");
             Overlays.ApplyK1Slice(track, k);
             UI.Stretch(track.rectTransform);
@@ -293,6 +288,8 @@ namespace CityBlast
             targetTxt.raycastTarget = false;
             targetTxt.resizeTextForBestFit = true; targetTxt.resizeTextMinSize = 8; targetTxt.resizeTextMaxSize = 13;
             UI.Stretch(targetTxt.rectTransform, 0f, 0f, 0f, 0f);
+            // U-333 (22:45): keep "85%" goal label on L1-L3 for onboarding; from L4+ keep the green notch only
+            tTag.gameObject.SetActive(levelIdx <= 2);
 
             // U-282 + U-302: Thick navy-outlined Lilita One % readout centered cleanly inside visible navy track
             meterPct = UI.CardTxt("pct", meter, "0%", Mathf.RoundToInt(22f * k), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A1C4A"), 2.8f * k, 1.0f * k);
@@ -324,7 +321,7 @@ namespace CityBlast
             var bub = UI.Img("tip", band, "ui-tip-warm");
             bub.raycastTarget = false;
             tip = bub.rectTransform;
-            UI.Place(tip, new Vector2(0.5f, 1), new Vector2(0f, -110f * k), new Vector2(300f * k, 40f * k), new Vector2(0.5f, 1));
+            UI.Place(tip, new Vector2(0.5f, 1), new Vector2(0f, -76f * k), new Vector2(300f * k, 40f * k), new Vector2(0.5f, 1));
             tipT = UI.Txt("t", tip, "", Mathf.Max(13, Mathf.RoundToInt(14f * k)), C.Hex("#4B2D06"), true, TextAnchor.MiddleCenter);
             tipT.font = UI.bodyBold;
             tipT.resizeTextForBestFit = true; tipT.resizeTextMinSize = 12; tipT.resizeTextMaxSize = 15;
@@ -348,15 +345,25 @@ namespace CityBlast
             UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0f, dockY), new Vector2(374f * k, 118f * k), new Vector2(0.5f, 0));
             Overlays.AttachK2Stripes(dock.transform, k, 0f, 0f, 0f, 0f, "ui-k2-hud-dock-mask");
 
+            // VI-TRI #15: auto-size hint pill to hug text ("Tap to Swing", "Tap to place TNT", etc.) instead of hardcoded 224*k
             var hintPill = UI.Img("placeHint", bot, "ui-pill-dark-trans", new Color(0.05f, 0.12f, 0.28f, 0.92f));
             hintPill.raycastTarget = false;
             placeHintR = hintPill.rectTransform;
-            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0f, dockVisTop + 6f * k), new Vector2(224f * k, 30f * k), new Vector2(0.5f, 0));
+            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0f, dockVisTop + 6f * k), new Vector2(140f * k, 30f * k), new Vector2(0.5f, 0));
+            var hintHlg = hintPill.gameObject.AddComponent<HorizontalLayoutGroup>();
+            int hintPadH = Mathf.RoundToInt(18f * k);
+            hintHlg.padding = new RectOffset(hintPadH, hintPadH, 2, 2);
+            hintHlg.childAlignment = TextAnchor.MiddleCenter;
+            hintHlg.childControlWidth = true; hintHlg.childControlHeight = true;
+            hintHlg.childForceExpandWidth = false; hintHlg.childForceExpandHeight = false;
+            var hintCsf = hintPill.gameObject.AddComponent<ContentSizeFitter>();
+            hintCsf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            hintCsf.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
             int hFs = Mathf.Max(14, Mathf.RoundToInt(15.5f * k));
             var hintTxt = UI.CardTxt("t", placeHintR, "Tap to place TNT", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#071C4C"), 1.8f * k, 0.9f * k);
             hintTxt.font = UI.bodyBold;
-            hintTxt.resizeTextForBestFit = true; hintTxt.resizeTextMinSize = 13; hintTxt.resizeTextMaxSize = hFs;
-            UI.Stretch(hintTxt.rectTransform, 12f * k, 2f, 12f * k, 2f);
+            hintTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            hintTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             placeHintT = hintTxt;
 
             // TNT cluster pocket inside visible left interior of dock (centered vertically +3.75*k above shadowed rect center; >= 24 pt clear of BLAST! even at "28" x 1.12 pulse)
@@ -682,10 +689,8 @@ namespace CityBlast
             }
             else if (chipLive.Contains("net"))
             {
-                show = true;
-                // U-227 + U-322(l) (F057): unified warm-gold high-contrast prompt matching Tap to Swing / Tap to Strike
-                txt = blastArmedVisual ? "Net up · Tap BLAST!" : "Net up · Place TNT";
-                colTxt = C.Hex("#FFE47A");
+                // U-333: dome visual on the blue building already shows Safety Net is active; drop "Net up · Place TNT" pill
+                show = false; txt = ""; colTxt = C.Hex("#FFE47A");
             }
             else if (activeGame != null && activeGame.BoostKey != null && Boosters.Get(activeGame.BoostKey) != null)
             {
@@ -871,63 +876,8 @@ namespace CityBlast
             }
         }
 
-        // U-201(b) / U-227: Coalesced "+N%" readout below the meter on booster damage (never stacks duplicate "+1%" labels!)
-        void SpawnBoosterPctPop(int gain)
-        {
-            if (meter == null || gain <= 0) return;
-            if (activeBoostPop != null)
-            {
-                activeBoostPopTotal += gain;
-                activeBoostPop.text = "+" + activeBoostPopTotal + "%";
-                if (activeBoostPopCo != null) { UI.Stop(activeBoostPopCo); fxCoros.Remove(activeBoostPopCo); activeBoostPopCo = null; }
-                activeBoostPopCo = UI.Run(BoosterPctPopRun(activeBoostPop, activeBoostPop.rectTransform));
-                if (activeBoostPopCo != null) fxCoros.Add(activeBoostPopCo);
-                return;
-            }
-            activeBoostPopTotal = gain;
-            var pop = UI.Txt("boostPctPop", meter, "+" + activeBoostPopTotal + "%", 18, C.Hex("#FFF36B"), true, TextAnchor.MiddleCenter, C.Hex("#5E2200"), 2.8f);
-            pop.font = UI.bodyBold;
-            pop.raycastTarget = false;
-            var popCg = pop.gameObject.AddComponent<CanvasGroup>();
-            popCg.blocksRaycasts = false; popCg.interactable = false;
-            var prt = pop.rectTransform;
-            UI.Place(prt, new Vector2(0.5f, 0.5f), new Vector2(0f, -34f), new Vector2(96f, 28f));
-            activeBoostPop = pop;
-            fxLayers.Add(pop.gameObject);
-            activeBoostPopCo = UI.Run(BoosterPctPopRun(pop, prt));
-            if (activeBoostPopCo != null) fxCoros.Add(activeBoostPopCo);
-        }
-
-        IEnumerator BoosterPctPopRun(UnityEngine.UI.Text pop, RectTransform prt)
-        {
-            if (pop == null || prt == null) yield break;
-            var popCg = pop.GetComponent<CanvasGroup>();
-            if (popCg != null) popCg.alpha = 1f;
-            if (Save.D.rm)
-            {
-                yield return new WaitForSecondsRealtime(0.45f);
-            }
-            else
-            {
-                yield return UI.Tween(0.60f, x =>
-                {
-                    if (pop == null || prt == null) return;
-                    float rise = UI.OutCubic(x);
-                    prt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-44f, -28f, rise));
-                    float sc = x < 0.22f ? Mathf.Lerp(0.75f, 1.20f, UI.OutCubic(x / 0.22f))
-                                         : Mathf.Lerp(1.20f, 0.94f, (x - 0.22f) / 0.78f);
-                    prt.localScale = Vector3.one * sc;
-                    float a = x < 0.65f ? 1f : Mathf.Clamp01(1f - (x - 0.65f) / 0.35f);
-                    if (popCg != null) popCg.alpha = a;
-                });
-            }
-            if (pop != null)
-            {
-                if (activeBoostPop == pop) { activeBoostPop = null; activeBoostPopTotal = 0; activeBoostPopCo = null; }
-                fxLayers.Remove(pop.gameObject);
-                Destroy(pop.gameObject);
-            }
-        }
+        // U-333: drop "+1%" / "+N%" pop over SMASH!/STRIKE! (the live meter bar already shows exact % gain)
+        void SpawnBoosterPctPop(int gain) { }
 
         void ApplyMeterVisual(float pct)
         {
@@ -1019,7 +969,8 @@ namespace CityBlast
 
         public void Coins(int n, bool show)
         {
-            if (coinPill != null) coinPill.gameObject.SetActive(true);
+            // U-333 (22:45): coin wallet stays hidden during gameplay (still updated for wallet.cs)
+            if (coinPill != null && coinPill.gameObject.activeSelf) coinPill.gameObject.SetActive(false);
             if (coinN != null) coinN.text = n.ToString("N0");
         }
         public void CoinBump() { UI.Bump(coinPill, 1.15f, 0.18f); }
@@ -1120,7 +1071,7 @@ namespace CityBlast
             keepRing = UI.Img("keepRules", band, "ui-pill-cream", keepRingCol);
             keepRing.raycastTarget = false;
             keepR = keepRing.rectTransform;
-            UI.Place(keepR, new Vector2(0.5f, 1), new Vector2(96f * k, -54f * k), new Vector2(90f * k, 36f * k), new Vector2(0, 1));
+            UI.Place(keepR, new Vector2(0.5f, 1), new Vector2(96f * k, -26f * k), new Vector2(90f * k, 36f * k), new Vector2(0, 1));
             UI.FitSlice(keepRing);
             keepBg = UI.Img("bg", keepR, "ui-pill-cream");
             keepBg.raycastTarget = false;
@@ -1203,28 +1154,51 @@ namespace CityBlast
 
         public void KeepRules(bool on)
         {
+            hasKeepRules = on;
             if (keepR == null) return;
-            keepR.gameObject.SetActive(on);
+            // U-333 (22:45): hide "0/5%" chip while blue building is intact; reveal only when damaged (KeepLive v > 0)
+            keepR.gameObject.SetActive(false);
             if (meter != null)
             {
-                meter.anchoredPosition = new Vector2(on ? -34f * hudK : 0f, -51f * hudK);
-                meter.sizeDelta = new Vector2((on ? 256f : 282f) * hudK, 44f * hudK);
+                meter.anchoredPosition = new Vector2(0f, -22f * hudK);
+                meter.sizeDelta = new Vector2(282f * hudK, 44f * hudK);
+                meterRestPos = meter.anchoredPosition;
+                meterRestInit = true;
                 ApplyMeterVisual(meterShownPct);
             }
             if (streakChipR != null)
-                streakChipR.anchoredPosition = new Vector2(14f * hudK, (on ? -102f : -88f) * hudK);
+                streakChipR.anchoredPosition = new Vector2(14f * hudK, -88f * hudK);
             keepTxt = null; keepToneNow = -1;
             KeepLive(0f, keepMaxDefault);
         }
 
-        // U-276(2) / U-282 (UX 31/12 15:4x #3 & 21:4x): mini blue-building HUD chip >=14pt; amber while within limit (0 < v <= maxV), red only when exceeded (v > maxV)
+        // U-276(2) / U-282 / U-333 (22:45): show mini blue-building HUD chip ONLY when damaged (v > 0); amber within limit, red over limit
         public void KeepLive(float cl, float km)
         {
-            if (keepR == null || !keepR.gameObject.activeSelf) return;
+            if (keepR == null || !hasKeepRules) return;
             float effMax = km > 0f ? km : keepMaxDefault;
             int maxV = Mathf.Max(1, Mathf.RoundToInt(effMax * 100f));
             keepMaxPctNow = maxV;
             int v = cl > 0f ? Mathf.Max(1, Mathf.RoundToInt(cl * 100f)) : 0;
+            bool showChip = v > 0;
+            if (keepR.gameObject.activeSelf != showChip)
+            {
+                keepR.gameObject.SetActive(showChip);
+                if (meter != null)
+                {
+                    meter.anchoredPosition = new Vector2(showChip ? -34f * hudK : 0f, -22f * hudK);
+                    meter.sizeDelta = new Vector2((showChip ? 256f : 282f) * hudK, 44f * hudK);
+                    meterRestPos = meter.anchoredPosition;
+                    meterRestInit = true;
+                    ApplyMeterVisual(meterShownPct);
+                }
+                if (showChip && !Save.D.rm) UI.Bump(keepR, 1.15f, 0.20f);
+            }
+            if (!showChip)
+            {
+                keepTxt = null; keepToneNow = -1;
+                return;
+            }
             string t = v + "/" + maxV + "%";
             int tone = v <= 0 ? 0 : (v > maxV ? 2 : 1);   // 0 = intact, 1 = damaged within limit (amber), 2 = exceeded limit / OOPS (red)
             if (t == keepTxt && tone == keepToneNow) return;
@@ -1949,7 +1923,45 @@ namespace CityBlast
             }
         }
 
-        public void Hide(bool h) { if (cg != null) { cg.alpha = h ? 0 : 1; cg.blocksRaycasts = !h; } }
+        int modalHideDepth;
+        bool hiddenByExternal;
+        internal bool IsShown => cg != null && cg.alpha > 0.5f && gameObject.activeInHierarchy;
+
+        // U-341 (F074): Ref-counted modal HUD hide; Build() and Teardown() reset hiddenByExternal & modalHideDepth so level 2+ after Cleared/Lose never stays stuck hidden.
+        internal bool PushModalHide()
+        {
+            if (cg == null || !gameObject.activeInHierarchy) return false;
+            if (modalHideDepth == 0)
+            {
+                if (hiddenByExternal || cg.alpha <= 0.5f) return false;
+                modalHideDepth = 1;
+                ApplyVisibility();
+                return true;
+            }
+            modalHideDepth++;
+            return true;
+        }
+
+        internal void PopModalHide()
+        {
+            if (modalHideDepth <= 0) return;
+            modalHideDepth--;
+            ApplyVisibility();
+        }
+
+        void ApplyVisibility()
+        {
+            if (cg == null) return;
+            bool hidden = hiddenByExternal || modalHideDepth > 0;
+            cg.alpha = hidden ? 0f : 1f;
+            cg.blocksRaycasts = !hidden;
+        }
+
+        public void Hide(bool h)
+        {
+            hiddenByExternal = h;
+            ApplyVisibility();
+        }
         public void ClearFx()
         {
             if (boostCaptionCo != null) { UI.Stop(boostCaptionCo); boostCaptionCo = null; }
@@ -1959,15 +1971,21 @@ namespace CityBlast
             if (boostCaptionCg != null) boostCaptionCg.alpha = 0f;
             if (captionR != null) UI.SetCelebrateText(captionR, "");
             if (captionCg != null) captionCg.alpha = 0f;
-            if (activeBoostPopCo != null) { UI.Stop(activeBoostPopCo); activeBoostPopCo = null; }
-            activeBoostPop = null; activeBoostPopTotal = 0;
             for (int i = 0; i < fxCoros.Count; i++) UI.Stop(fxCoros[i]);
             fxCoros.Clear();
             for (int i = 0; i < fxLayers.Count; i++)
                 if (fxLayers[i] != null) Destroy(fxLayers[i]);
             fxLayers.Clear();
         }
-        public void Teardown() { SetXraySuppress(false); ClearFx(); activeGame = null; chipLive.Clear(); if (root != null) Destroy(root.gameObject); root = null; }
+        public void Teardown()
+        {
+            SetXraySuppress(false); ClearFx(); activeGame = null; chipLive.Clear();
+            hiddenByExternal = false; modalHideDepth = 0; hasKeepRules = false; CurrentLevelLabel = null;
+            if (cityBackdrop == null) cityBackdrop = GetComponent<CityBackdrop>();
+            if (cityBackdrop != null) cityBackdrop.ClearFragmentVisuals();
+            if (root != null) Destroy(root.gameObject);
+            root = null; cg = null;
+        }
 
         public void Confetti(int n, Color[] pal)
         {
