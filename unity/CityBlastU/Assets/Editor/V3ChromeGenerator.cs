@@ -39,7 +39,7 @@ namespace CityBlast.EditorTools
             return Mathf.Sqrt(dx * dx + dy * dy);
         }
 
-        static float SmoothAlpha(float d) { return Mathf.Clamp01(0.5f - d * 0.85f); }
+        static float SmoothAlpha(float d) { return Mathf.SmoothStep(1.45f, -1.45f, d); }
 
         // Builds a crisp cartoon glossy rounded-rect / capsule with optional outer stroke, inner bevel, top highlight, bottom shade
         static Texture2D MakeRoundedChrome(int w, int h, float radius, float borderPx, float bevelPx,
@@ -207,25 +207,25 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-notch-green.png", MakeRoundedChrome(32, 96, 14f, 4f, 3f,
                 Hex("#6BFF7B"), Hex("#24D448"), Hex("#0D471A"), Color.white, Hex("#169930"), glossBand: false));
 
-            // 19. Crisp pure-white vector UI icons (including Settings row icons, Bulb, Play triangle!)
-            Save(UiDir, "ui-ic-white-pause.png", MakePauseIcon(96));
-            Save(UiDir, "ui-ic-white-chevron.png", MakeChevronIcon(96, false));
-            Save(UiDir, "ui-ic-white-back.png", MakeChevronIcon(96, true));
-            Save(UiDir, "ui-ic-white-play.png", MakeVideoPlayIcon(96));
-            Save(UiDir, "ui-ic-white-playtri.png", MakePlayTriangleIcon(96));
-            Save(UiDir, "ui-ic-white-home.png", MakeWhiteHomeIcon(96));
-            Save(UiDir, "ui-ic-white-gear.png", MakeWhiteGearIcon(96));
-            Save(UiDir, "ui-ic-white-plus.png", MakePlusIcon(96));
-            Save(UiDir, "ui-ic-white-x.png", MakeXIcon(96));
-            Save(UiDir, "ui-ic-white-eye.png", MakeEyeIcon(96));
-            Save(UiDir, "ui-ic-white-reset.png", MakeResetIcon(96));
-            Save(UiDir, "ui-ic-white-bulb.png", MakeBulbIcon(96));
-            Save(UiDir, "ui-ic-white-sound.png", MakeSpeakerIcon(96));
-            Save(UiDir, "ui-ic-white-music.png", MakeMusicIcon(96));
-            Save(UiDir, "ui-ic-white-shield.png", MakeShieldIcon(96));
-            Save(UiDir, "ui-ic-white-crack.png", MakeCrackIcon(96));
-            Save(UiDir, "ui-ic-white-warn.png", MakeWarnIcon(96));
-            Save(UiDir, "ui-ic-white-motion.png", MakeMotionIcon(96));
+            // 19. Crisp pure-white vector UI icons (U-314: 192x192 smooth SDF anti-aliased)
+            Save(UiDir, "ui-ic-white-pause.png", MakePauseIcon(192));
+            Save(UiDir, "ui-ic-white-chevron.png", MakeChevronIcon(192, false));
+            Save(UiDir, "ui-ic-white-back.png", MakeChevronIcon(192, true));
+            Save(UiDir, "ui-ic-white-play.png", MakeVideoPlayIcon(192));
+            Save(UiDir, "ui-ic-white-playtri.png", MakePlayTriangleIcon(192));
+            Save(UiDir, "ui-ic-white-home.png", MakeWhiteHomeIcon(192));
+            Save(UiDir, "ui-ic-white-gear.png", MakeWhiteGearIcon(192));
+            Save(UiDir, "ui-ic-white-plus.png", MakePlusIcon(192));
+            Save(UiDir, "ui-ic-white-x.png", MakeXIcon(192));
+            Save(UiDir, "ui-ic-white-eye.png", MakeEyeIcon(192));
+            Save(UiDir, "ui-ic-white-reset.png", MakeResetIcon(192));
+            Save(UiDir, "ui-ic-white-bulb.png", MakeBulbIcon(192));
+            Save(UiDir, "ui-ic-white-sound.png", MakeSpeakerIcon(192));
+            Save(UiDir, "ui-ic-white-music.png", MakeMusicIcon(192));
+            Save(UiDir, "ui-ic-white-shield.png", MakeShieldIcon(192));
+            Save(UiDir, "ui-ic-white-crack.png", MakeCrackIcon(192));
+            Save(UiDir, "ui-ic-white-warn.png", MakeWarnIcon(192));
+            Save(UiDir, "ui-ic-white-motion.png", MakeMotionIcon(192));
 
             WriteHardBossChrome();
             AssetDatabase.Refresh();
@@ -942,15 +942,17 @@ namespace CityBlast.EditorTools
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
             var px = new Color[n * n];
             float c0 = (n - 1) * 0.5f;
+            float s = left ? -1f : 1f;
+            float ax = -0.10f * s * n, ay = 0.25f * n;
+            float bx = 0.14f * s * n, by = 0f;
+            float cx = -0.10f * s * n, cy = -0.25f * n;
+            float r = 0.082f * n;
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (left ? -(x - c0) : (x - c0)) / n;
-                    float ry = Mathf.Abs(y - c0) / n;
-                    float line = Mathf.Abs(rx - (0.16f - ry));
-                    float mask = (ry < 0.30f && rx > -0.24f && rx < 0.28f) ? 1f : 0f;
-                    float a = mask * SmoothAlpha((line - 0.105f) * n); // chunkier bold cartoon chevron!
-                    px[y * n + x] = new Color(1, 1, 1, a);
+                    float dx = x - c0, dy = y - c0;
+                    float d = Mathf.Min(SdSegment(dx, dy, ax, ay, bx, by), SdSegment(dx, dy, bx, by, cx, cy)) - r;
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(d));
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -963,11 +965,15 @@ namespace CityBlast.EditorTools
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (x - c0) / n, ry = (y - c0) / n;
-                    float box = SdRoundedBox(rx * n, ry * n, n * 0.38f, n * 0.28f, n * 0.08f);
-                    bool inTri = rx > -0.10f && rx < 0.16f && Mathf.Abs(ry) < (0.16f - rx) * 0.62f;
-                    float a = SmoothAlpha(box);
-                    if (inTri) a = 0f;
+                    float rx = (x - c0), ry = (y - c0);
+                    float box = SdRoundedBox(rx, ry, n * 0.38f, n * 0.28f, n * 0.085f);
+                    // Smooth signed distance for inner play triangle cutout
+                    float dLeft = (-0.10f * n) - rx;
+                    float slope = 0.62f, invN = 1f / Mathf.Sqrt(1f + slope * slope);
+                    float dTop = (ry - (0.16f * n - rx) * slope) * invN;
+                    float dBot = (-ry - (0.16f * n - rx) * slope) * invN;
+                    float dTri = Mathf.Max(dLeft, Mathf.Max(dTop, dBot));
+                    float a = SmoothAlpha(box) * (1f - SmoothAlpha(dTri));
                     px[y * n + x] = new Color(1, 1, 1, a);
                 }
             t.SetPixels(px); t.Apply(); return t;
@@ -978,14 +984,20 @@ namespace CityBlast.EditorTools
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
             var px = new Color[n * n];
             float c0 = (n - 1) * 0.5f;
+            float invS = 1f / Mathf.Sqrt(1f + 0.98f * 0.98f);
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (x - c0) / n, ry = (y - c0) / n;
-                    bool roof = ry >= 0.0f && ry <= 0.34f && Mathf.Abs(rx) <= (0.36f - ry * 0.98f);
-                    bool body = ry >= -0.32f && ry <= 0.04f && Mathf.Abs(rx) <= 0.24f;
-                    bool door = ry >= -0.32f && ry <= -0.08f && Mathf.Abs(rx) <= 0.075f;
-                    px[y * n + x] = (roof || (body && !door)) ? Color.white : Color.clear;
+                    float rx = x - c0, ry = y - c0;
+                    // Smooth SDF gable roof triangle
+                    float dRoofBot = (0.00f * n) - ry;
+                    float dRoofSlope = (Mathf.Abs(rx) - (0.36f * n - ry * 0.98f)) * invS;
+                    float dRoof = Mathf.Max(dRoofBot, dRoofSlope) - 0.015f * n;
+                    // Smooth SDF house body minus rounded doorway
+                    float dBody = SdRoundedBox(rx, ry + 0.14f * n, 0.24f * n, 0.18f * n, 0.025f * n);
+                    float dDoor = SdRoundedBox(rx, ry + 0.21f * n, 0.075f * n, 0.13f * n, 0.020f * n);
+                    float dHouse = Mathf.Min(dRoof, Mathf.Max(dBody, -dDoor));
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(dHouse));
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -1014,14 +1026,13 @@ namespace CityBlast.EditorTools
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
             var px = new Color[n * n];
             float c0 = (n - 1) * 0.5f;
+            float e = 0.22f * n, r = 0.082f * n;
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (x - c0) / n, ry = (y - c0) / n;
-                    float d1 = Mathf.Abs(rx - ry) * 0.707f, d2 = Mathf.Abs(rx + ry) * 0.707f;
-                    float lim = Mathf.Max(Mathf.Abs(rx), Mathf.Abs(ry));
-                    float a = lim < 0.28f ? SmoothAlpha((Mathf.Min(d1, d2) - 0.085f) * n) : 0f;
-                    px[y * n + x] = new Color(1, 1, 1, a);
+                    float dx = x - c0, dy = y - c0;
+                    float d = Mathf.Min(SdSegment(dx, dy, -e, -e, e, e), SdSegment(dx, dy, -e, e, e, -e)) - r;
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(d));
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
