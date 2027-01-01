@@ -2,7 +2,8 @@
 // The BODY of an MCP execute_code call (Play mode, Home on screen, no level open). Not in Assets. C# 6. Load it with the reflection
 // loader (memory: bench-loader-reflection). No LivesConfig (off for the run), no boosters (stock 0, all unlocked, every lesson done).
 // Jobs: /tmp/cbm/u344-jobs.txt, one batch a line "<positions> <runs> [mode]", positions "31-51" or "31,32,40" (play positions, not
-// file numbers), default "31-51 3 shadow". mode shadow = Game.earlyLoseShadow: the old wait decides the end and the rule only notes
+// file numbers), default "31-51 2 shadow" (42 tries; a loaded machine runs a level's world at ~1/7 of real time, ~100 s a try: then
+// split it, "31-41 2 shadow" and "42-51 2 shadow" in two calls). mode shadow = Game.earlyLoseShadow: the old wait decides the end and the rule only notes
 // when it would have opened the card (Game.earlyLoseAt), so each try gives both times and whether the end it waited for is the loss
 // the rule called; on = the rule live (the card comes when it holds); off = Game.earlyLose false (the wait before U-344).
 // A try: all the level's TNT in ONE BLAST, placed by strategy r % 3: 0 random taps on the target buildings, 1 random taps on their
@@ -36,7 +37,7 @@ System.IO.File.WriteAllText("/tmp/cbm/u344-save.txt", save0);
 bool lives0 = CityBlast.LivesConfig.On, early0 = (bool)fEarly.GetValue(null), shadow0 = (bool)fShadow.GetValue(null);
 CityBlast.LivesConfig.On = false;
 // the tries: (position, run, batch)
-var lines = System.IO.File.Exists(jf) ? System.IO.File.ReadAllLines(jf) : new[] { "31-51 3 shadow" };
+var lines = System.IO.File.Exists(jf) ? System.IO.File.ReadAllLines(jf) : new[] { "31-51 2 shadow" };
 var tPos = new List<int>(); var tRun = new List<int>(); var tBatch = new List<int>(); var bMode = new List<string>(); var bText = new List<string>();
 int nLv = CityBlast.App.I.levels.Count;
 foreach (var ln in lines) {
