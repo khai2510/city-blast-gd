@@ -1,5 +1,5 @@
 // U-203: the BODY of an MCP execute_code call, started in EDIT mode (enters and leaves Play). Not in Assets. Built from u135.cs (same helpers / runner).
-// (1) same spot x2 / x3 = ONE stack (Charge.stack, one picture "xN", one ground ring sized x Sim.StackR); two spots on two faces of one block
+// (1) same spot x2 / x3 = ONE stack (Charge.stack, one picture "xN"; the ground ring sized x Sim.StackR is gone since U-340); two spots on two faces of one block
 //     lined up = two TNT. (2) % after one BLAST with Volley.stack on (one bigger blast) vs off (N blasts as before): pile of 3 on the
 //     level's first plan spot + one TNT on each other spot, L3 and L14. Result /tmp/cbm/u203.txt (DONE or ERR), pictures /tmp/cbm/u203/.
 if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return "leave Play / wait for the compile first";
@@ -77,10 +77,10 @@ Func<int, object[]> spot = i => { var g = game(); var kv = g.L.plan[i % g.L.plan
 Action<int, int> pile = (k, i) => { for (int j = 0; j < k; j++) Pm.Invoke(game(), spot(i)); };
 Action twoSides = () => { var a = spot(0); var m = (CityBlast.Member)a[0]; var p = (Vector3)a[1]; var n = (Vector3)a[2];
   var p2 = m.P - (p - m.P); p2.y = p.y; Pm.Invoke(game(), a); Pm.Invoke(game(), new object[] { m, p2, -n }); say("  two faces of " + m.d.bid + "/" + m.d.key + ", " + Vector3.Distance(p, p2).ToString("0.00") + " m apart"); };
-Func<string> stacks = () => { int un = 0, on = 0; string ns = "", rings = "";
+Func<string> stacks = () => { int un = 0, on = 0; string ns = "";
   foreach (var c in (System.Collections.IEnumerable)tG.GetField("charges", F).GetValue(game())) { if ((bool)get(c, "fired")) continue; un++; if (get(c, "stack") != null) on++;
-    if (((Transform)get(c, "art")).gameObject.activeSelf) ns += " x" + get(c, "n"); var rg = (GameObject)get(c, "ringGo"); if (rg != null) rings += " " + (rg.transform.localScale.x / 2f).ToString("0.00"); }
-  return un + " TNT, " + on + " put on a stack, pictures" + ns + ", ring R" + rings + " (tntRadius " + game().L.tntRadius.ToString("0.00") + ")"; };
+    if (((Transform)get(c, "art")).gameObject.activeSelf) ns += " x" + get(c, "n"); }
+  return un + " TNT, " + on + " put on a stack, pictures" + ns + " (tntRadius " + game().L.tntRadius.ToString("0.00") + "; U-340: no ground ring any more)"; };
 var A = new List<Action>(); var C = new List<Func<bool>>(); var T = new List<float>(); var N = new List<string>();
 Action<Action, Func<bool>, float, string> S = (a, c, t, n) => { A.Add(a); C.Add(c); T.Add(t); N.Add(n); };
 S(null, () => CityBlast.App.I != null && CityBlast.Screens.I != null && CityBlast.Screens.I.HomeVisible && !up("studio"), 0.8f, null);

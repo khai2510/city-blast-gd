@@ -17,7 +17,7 @@ namespace CityBlast
     {
         public enum Phase { Build, Plan, Count, Boom, Settle, Done, Booster }
 
-        class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; public float fallV; public Transform art, tip;
+        class Charge { public Member host; public Vector3 local, world; public GameObject go; public bool fired; public float fallV; public Transform art, tip;
             public Charge lead; public int n = 1, tag = -1; public Vector2 scr; public float depth;   // U-135(6): whose picture stands for this one (itself when shown), how many it stands for
             public Charge stack; }   // U-203: the first TNT of the stack this one was put on (same block, same spot); null = it is the first
 
@@ -37,7 +37,7 @@ namespace CityBlast
         Camera cam;
         public Phase phase;
         public static BondMode bondMode = BondMode.Spring;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { bondMode = BondMode.Spring; chargeMat = tntMat = tntGhostMat = radiusRingMat = null; FakePts.Clear(); earlyLose = true; earlyLoseShadow = false; }   // bench: J switches Spring <-> Rigid joints (reloads the level)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { bondMode = BondMode.Spring; chargeMat = tntMat = tntGhostMat = null; FakePts.Clear(); earlyLose = true; earlyLoseShadow = false; }   // bench: J switches Spring <-> Rigid joints (reloads the level)
         int stock, wave;
         float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT, timberT = -1f;
         bool keepWarned;   // U-109
@@ -49,7 +49,7 @@ namespace CityBlast
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
         readonly Dictionary<Member, Vector3> waveStart = new Dictionary<Member, Vector3>();
-        static Material chargeMat, tntMat, tntGhostMat, radiusRingMat;   // U-103: made once, shared by every level (they never change)
+        static Material chargeMat, tntMat, tntGhostMat;   // U-103: made once, shared by every level (they never change)
         float fuseTickT;
         RectTransform pauseR, clearR;
         Overlays.LoseCard lose;
@@ -152,7 +152,6 @@ namespace CityBlast
             if (tntMat == null) tntMat = MakeTntMat();
             if (tntGhostMat == null) tntGhostMat = MakeTntGhostMat();   // U-110
             if (!preCullOn) { Camera.onPreCull += PreCull; preCullOn = true; }   // U-61c
-            if (radiusRingMat == null) radiusRingMat = MakeDashedRingMat();
             stock = L.tnt;   // U-82: no Starting TNT upgrade
             // U-300(1): a rescue paid on this level whose TNT never went off (the app was closed, the player left) comes back once
             // per try on top of the level's TNT; the hold stays in the save until those TNT go off or the level is won / lost
@@ -250,7 +249,7 @@ namespace CityBlast
         void OnDestroy()
         {
             if (preCullOn) { Camera.onPreCull -= PreCull; preCullOn = false; }
-            foreach (var c in charges) { if (c.go != null) Destroy(c.go); if (c.ringGo != null) Destroy(c.ringGo); }
+            foreach (var c in charges) if (c.go != null) Destroy(c.go);
             if (tutor != null) Destroy(tutor.gameObject);
             if (seeRing != null) Destroy(seeRing.gameObject);   // U-256
             if (boostTutor != null) Destroy(boostTutor.gameObject);   // U-323
@@ -303,14 +302,13 @@ namespace CityBlast
                 {
                     c.world = c.host.go.transform.TransformPoint(c.local);
                     c.go.transform.position = c.world;
-                    if (c.ringGo != null) c.ringGo.transform.position = new Vector3(c.world.x, 0.08f, c.world.z);
                     if (c.go.transform.localScale.x > 0.92f) c.go.transform.localScale = Vector3.one * pulse;
                     FitArt(c);
                     if (emitLiveSpark && Fx.I != null && Shown(c)) Fx.I.Fuse(FuseAt(c));
                 }   // bombs ride their block and sparkle while live
                 else if (!c.fired && c.host.go == null && c.go != null && phase == Phase.Done)
                 {   // U-142: orphan bomb in Done is hidden (never explodes, intact bombs stay for Rescue)
-                    c.go.SetActive(false); if (c.ringGo != null) c.ringGo.SetActive(false);
+                    c.go.SetActive(false);
                 }
                 else if (!c.fired && c.host.go == null && c.go != null && Volleying)
                 {   // U-124: its block is gone: the picture drops until its turn. c.world (the blast point) stays, as before
@@ -1276,12 +1274,12 @@ namespace CityBlast
             g.transform.rotation = Quaternion.LookRotation(normal.sqrMagnitude > 0.01f ? normal : Vector3.forward, Vector3.up);
             g.transform.localScale = Vector3.one * 0.35f;
             UI.Run(UI.Tween(0.18f, x => { if (g != null) g.transform.localScale = Vector3.one * UI.PopIn(x); }));
-            // U-203: a stack has ONE ground ring, on its first TNT, sized for the stack's blast (Sim.StackR)
+            // U-203: the place pulse of a stack is at its first TNT, sized for the stack's blast (Sim.StackR). U-340 (Khai 01/01
+            // 21:2x: "bỏ cái vòng trắng ở phía dưới đứt đoạn khi mà đặt vô"): the dashed white ring that stayed on the ground
+            // under a placed TNT is gone (its quad, its dashed material and the charge's ring field); blast radius and damage unchanged
             int sn = 1; if (head != null) foreach (var c in charges) if (!c.fired && (c == head || c.stack == head)) sn++;
             float blastR = L.tntRadius * Sim.StackR(sn);
-            var ringGo = head == null ? CreateGroundBlastRing(w, blastR) : null;
-            if (head != null && head.ringGo != null) head.ringGo.transform.localScale = Vector3.one * (blastR * 2.0f);
-            var ch = new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g, ringGo = ringGo, art = art, tip = tip, stack = head };
+            var ch = new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g, art = art, tip = tip, stack = head };
             charges.Add(ch);
             FitArt(ch);
             if (Fx.I != null) Fx.I.PlaceRing(head != null ? head.world : w, blastR);
@@ -1301,51 +1299,15 @@ namespace CityBlast
             return toy != null ? new Material(toy) { color = red } : new Material(Shader.Find("Standard")) { color = red };
         }
 
-        static Material MakeDashedRingMat()
-        {
-            const int n = 128;
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            var px = new Color[n * n];
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float u = (x + 0.5f) / n * 2f - 1f;
-                    float v = (y + 0.5f) / n * 2f - 1f;
-                    float r = Mathf.Sqrt(u * u + v * v);
-                    float ang = Mathf.Atan2(v, u);
-                    float dash = Mathf.Sin(ang * 14f);
-                    float band = Mathf.Clamp01(1f - Mathf.Abs(r - 0.88f) / 0.045f);
-                    float a = (dash > -0.15f) ? band * 0.88f : 0f;
-                    px[y * n + x] = new Color(1f, 1f, 1f, a);
-                }
-            tex.SetPixels(px); tex.Apply();
-            var sh = Shader.Find("Sprites/Default");
-            return new Material(sh) { mainTexture = tex };
-        }
-
-        GameObject CreateGroundBlastRing(Vector3 worldPos, float radius)
-        {
-            var q = PrimMesh.Make(PrimitiveType.Quad);   // U-300(5)
-            q.name = "TntBlastRing";
-            q.transform.position = new Vector3(worldPos.x, 0.08f, worldPos.z);
-            q.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            q.transform.localScale = Vector3.one * (radius * 2.0f);
-            var mr = q.GetComponent<MeshRenderer>();
-            mr.sharedMaterial = radiusRingMat;
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = false;
-            return q;
-        }
-
         // U-61c: the web's TNT picture (sprite, unlit, no fog, soft alpha; depth tested, writes no depth). Sprites/Default is always
-        // included (Game's blast ring uses it too). Clear texels of tnt.png are white, so mip / bilinear edges fade to the rim.
+        // included (the Wrecking Ball's chain uses it too). Clear texels of tnt.png are white, so mip / bilinear edges fade to the rim.
         static Material MakeTntMat()
         {
             var tex = Resources.Load<Texture2D>("Charges/tnt");
             var m = new Material(Shader.Find("Sprites/Default"));
             if (tex != null) { tex.wrapMode = TextureWrapMode.Clamp; m.mainTexture = tex; }
             else m.color = C.Hex("#E83B28");   // the picture is missing: a red card rather than nothing
-            m.renderQueue = 3050;   // after the blast-radius ring (3000), like web renderOrder 6
+            m.renderQueue = 3050;   // like web renderOrder 6 (it was drawn after the U-340 ground ring, 3000)
             return m;
         }
 
@@ -1551,7 +1513,6 @@ namespace CityBlast
                 {
                     c.fired = true;
                     if (c.go != null) Destroy(c.go);
-                    if (c.ringGo != null) Destroy(c.ringGo);
                 }
                 lastBlastT = sim.gameT;
                 sim.Blast(at, sn);
@@ -2049,7 +2010,6 @@ namespace CityBlast
                 if (!c.fired && c.host.go == null)
                 {
                     if (c.go != null) c.go.SetActive(false);
-                    if (c.ringGo != null) c.ringGo.SetActive(false);
                 }
         }
 
