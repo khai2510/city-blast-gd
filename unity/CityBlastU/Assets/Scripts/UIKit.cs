@@ -112,6 +112,7 @@ namespace CityBlast
             cs.referenceResolution = new Vector2(RefW, RefH);
             cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             cs.referencePixelsPerUnit = 100f;
+            canvas.additionalShaderChannels |= AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2;   // U-313: CartoonOutline.shader
 
             g.AddComponent<GraphicRaycaster>();
             root = (RectTransform)g.transform;
@@ -630,6 +631,7 @@ namespace CityBlast
             var tc = backGiftBg.gameObject.AddComponent<Canvas>();
             tc.overrideSorting = true;
             tc.sortingOrder = 20;
+            tc.additionalShaderChannels |= AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2;   // U-313: CartoonOutline.shader
             var cg = backGiftBg.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
 
@@ -1511,8 +1513,68 @@ namespace CityBlast
         }
     }
 
-    // U-284(B): Smooth 24-angle circular outline + optional mid-ring + 9-angle rounded drop shadow (0 stair-stepping at 1320x2868)
-    public class CartoonOutline : BaseMeshEffect
+    // U-313: shared materials for CartoonOutline (Resources/Shaders/CartoonOutline.shader). One material per stencil state, never one
+    // per label, so outlined texts on the same font atlas still batch. Null when the shader is missing -> CartoonOutline keeps its old mesh.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // reset explicitly below
+    static class CartoonOutlineMat
+    {
+        const string ShaderName = "CityBlast/CartoonOutline";
+        static readonly int StencilId = Shader.PropertyToID("_Stencil"), StencilOp = Shader.PropertyToID("_StencilOp"),
+            StencilComp = Shader.PropertyToID("_StencilComp"), StencilRead = Shader.PropertyToID("_StencilReadMask"),
+            StencilWrite = Shader.PropertyToID("_StencilWriteMask"), ColorMask = Shader.PropertyToID("_ColorMask"),
+            AlphaClip = Shader.PropertyToID("_UseUIAlphaClip");
+        static readonly Dictionary<Vector4, Material> mats = new Dictionary<Vector4, Material>();
+        static Shader shader;
+        static bool looked;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            foreach (var m in mats.Values) if (m != null) UnityEngine.Object.DestroyImmediate(m);
+            mats.Clear(); shader = null; looked = false;
+        }
+
+        public static bool Ready
+        {
+            get
+            {
+                if (!looked)
+                {
+                    looked = true;
+                    shader = Shader.Find(ShaderName);
+                    if (shader == null) shader = Resources.Load<Shader>("Shaders/CartoonOutline");
+                    if (shader != null && !shader.isSupported) shader = null;
+                    if (shader == null) Debug.LogWarning("U-313: " + ShaderName + " missing, outlines use the old stacked mesh");
+                }
+                return shader != null;
+            }
+        }
+
+        // `src` is the default UI material, or the stencil copy a Mask parent made of it: carry the stencil state over
+        public static Material For(Material src)
+        {
+            if (!Ready || src == null || src.shader == shader) return src;
+            bool st = src.HasProperty(StencilId);
+            float id = st ? src.GetFloat(StencilId) : 0f, op = st ? src.GetFloat(StencilOp) : 0f, comp = st ? src.GetFloat(StencilComp) : 8f;
+            float rd = st ? src.GetFloat(StencilRead) : 255f, wr = st ? src.GetFloat(StencilWrite) : 255f, cm = st ? src.GetFloat(ColorMask) : 15f;
+            bool clip = src.IsKeywordEnabled("UNITY_UI_ALPHACLIP");
+            var key = new Vector4(id, op * 16f + comp, rd * 256f + wr, cm + (clip ? 16f : 0f));
+            if (mats.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(shader) { name = "CartoonOutline " + id, hideFlags = HideFlags.HideAndDontSave };
+            m.SetFloat(StencilId, id); m.SetFloat(StencilOp, op); m.SetFloat(StencilComp, comp);
+            m.SetFloat(StencilRead, rd); m.SetFloat(StencilWrite, wr); m.SetFloat(ColorMask, cm);
+            m.SetFloat(AlphaClip, clip ? 1f : 0f);
+            if (clip) m.EnableKeyword("UNITY_UI_ALPHACLIP");
+            mats[key] = m;
+            return m;
+        }
+    }
+
+    // U-313: smooth outline + rounded drop shadow. Each glyph (or icon) gets ONE expanded quad that CartoonOutline.shader fills with the
+    // max of the glyph's coverage around a capsule, then the faces are drawn on top: soft edges, no stair steps, no lumps.
+    // The old way (U-284(B): 24-60 offset copies, whose soft edges added up to opaque steps) stays only as fallback without the shader.
+    // Several CartoonOutline on one object stack outwards in component order.
+    public class CartoonOutline : BaseMeshEffect, IMaterialModifier
     {
         public Color outlineColor = new Color(0.055f, 0.141f, 0.4f, 1f);
         public float thickness = 2.0f;
@@ -1553,14 +1615,143 @@ namespace CityBlast
         readonly List<UIVertex> verts = new List<UIVertex>(256);
         readonly List<UIVertex> outVerts = new List<UIVertex>(4096);
 
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            if (graphic != null) graphic.SetMaterialDirty();
+        }
+
+        protected override void OnDisable()
+        {
+            if (graphic != null) graphic.SetMaterialDirty();
+            base.OnDisable();
+        }
+
+        // Only replaces the stock UI material; a graphic with its own shader keeps it (and the old mesh)
+        bool UsesShader { get { return graphic != null && graphic.material == graphic.defaultMaterial && CartoonOutlineMat.Ready; } }
+
+        public Material GetModifiedMaterial(Material baseMaterial)
+        {
+            return IsActive() && UsesShader ? CartoonOutlineMat.For(baseMaterial) : baseMaterial;
+        }
+
         public override void ModifyMesh(VertexHelper vh)
         {
             if (!IsActive() || vh.currentVertCount == 0) return;
             verts.Clear();
             vh.GetUIVertexStream(verts);
-            int baseCount = verts.Count;
-            if (baseCount == 0) return;
+            if (verts.Count == 0) return;
+            if (!UsesShader || !BuildSmooth(vh)) BuildStacked(vh);   // the old mesh also draws correctly with the new shader
+        }
 
+        static bool IsOutline(in UIVertex v) { return v.uv2 != Vector4.zero; }
+
+        // False when the mesh is not made of plain quads (radial fill, tight sprite mesh) or there is no canvas to carry the extra channels
+        bool BuildSmooth(VertexHelper vh)
+        {
+            var cv = graphic.canvas;
+            int n = verts.Count;
+            if (cv == null || n % 6 != 0) return false;
+
+            bool stacked = false;   // a previous CartoonOutline already put its quads in: grow those instead of the faces
+            for (int q = 0; q < n; q += 6)
+            {
+                UIVertex a = verts[q], b = verts[q + 1], c = verts[q + 2], d = verts[q + 4];
+                if ((c.position - verts[q + 3].position).sqrMagnitude > 1e-4f || (a.position - verts[q + 5].position).sqrMagnitude > 1e-4f) return false;
+                if ((a.position + c.position - b.position - d.position).sqrMagnitude > 1e-2f) return false;
+                if ((a.uv0 + c.uv0 - b.uv0 - d.uv0).sqrMagnitude > 1e-6f) return false;
+                stacked |= IsOutline(a);
+            }
+
+            const AdditionalCanvasShaderChannels need = AdditionalCanvasShaderChannels.TexCoord1 | AdditionalCanvasShaderChannels.TexCoord2;
+            if ((cv.additionalShaderChannels & need) != need) cv.additionalShaderChannels |= need;
+            var rc = cv.rootCanvas;
+            if (rc != null && (rc.additionalShaderChannels & need) != need) rc.additionalShaderChannels |= need;
+
+            vh.Clear();
+            // all outlines first, then all faces: an outline never covers the letter before it
+            float px = 1f / Mathf.Max(0.01f, cv.scaleFactor);
+            for (int q = 0; q < n; q += 6)
+                if (!stacked || IsOutline(verts[q])) AddOutlineQuad(vh, q, px);
+            for (int q = 0; q < n; q += 6)
+                AddQuad(vh, verts[q], verts[q + 1], verts[q + 2], verts[q + 4]);
+            return true;
+        }
+
+        void AddOutlineQuad(VertexHelper vh, int q, float px)
+        {
+            UIVertex a = verts[q], b = verts[q + 1], c = verts[q + 2], d = verts[q + 4];
+            // uv as an affine function of local position: works for glyphs stored rotated / mirrored in the atlas and for slanted italics
+            Vector2 e1 = b.position - a.position, e2 = d.position - a.position, u1 = b.uv0 - a.uv0, u2 = d.uv0 - a.uv0;
+            float det = e1.x * e2.y - e1.y * e2.x;
+            if (Mathf.Abs(det) < 1e-4f) return;   // space
+            Vector2 du = (u1 * e2.y - u2 * e1.y) / det, dv = (u2 * e1.x - u1 * e2.x) / det;
+
+            Vector4 rect;
+            float r0 = 0f, drop0 = 0f;
+            if (IsOutline(a))
+            {
+                rect = a.uv1;
+                r0 = new Vector2(a.uv2.x, a.uv2.y).magnitude / Mathf.Max(1e-9f, du.magnitude);
+                drop0 = r0 * a.uv0.z;
+            }
+            else
+            {
+                rect = new Vector4(Mathf.Min(Mathf.Min(a.uv0.x, b.uv0.x), Mathf.Min(c.uv0.x, d.uv0.x)), Mathf.Min(Mathf.Min(a.uv0.y, b.uv0.y), Mathf.Min(c.uv0.y, d.uv0.y)),
+                                   Mathf.Max(Mathf.Max(a.uv0.x, b.uv0.x), Mathf.Max(c.uv0.x, d.uv0.x)), Mathf.Max(Mathf.Max(a.uv0.y, b.uv0.y), Mathf.Max(c.uv0.y, d.uv0.y)));
+            }
+
+            float drop = shadowDrop > 0.1f ? shadowDrop : 0f;
+            float t = Mathf.Max(0.05f, thickness) + (r0 > 0f ? 0f : EdgeGrowPx * px);
+            float r = r0 + t;
+            float pad = t + 1.5f * px;
+            var uv2 = new Vector4(du.x * r, du.y * r, dv.x * r, dv.y * r);
+            float ratio = (drop0 + drop) / r;
+
+            float x0 = Mathf.Min(Mathf.Min(a.position.x, b.position.x), Mathf.Min(c.position.x, d.position.x)) - pad;
+            float x1 = Mathf.Max(Mathf.Max(a.position.x, b.position.x), Mathf.Max(c.position.x, d.position.x)) + pad;
+            float y0 = Mathf.Min(Mathf.Min(a.position.y, b.position.y), Mathf.Min(c.position.y, d.position.y)) - pad - drop;
+            float y1 = Mathf.Max(Mathf.Max(a.position.y, b.position.y), Mathf.Max(c.position.y, d.position.y)) + pad;
+
+            Vector2 o = a.position, uo = a.uv0;
+            UIVertex Corner(UIVertex v, float x, float y)
+            {
+                Vector2 uv = uo + du * (x - o.x) + dv * (y - o.y);
+                v.position = new Vector3(x, y, v.position.z);
+                v.uv0 = new Vector4(uv.x, uv.y, ratio, 0f);
+                v.uv1 = rect;
+                v.uv2 = uv2;
+                v.color = OutlineTint(v.color.a);
+                return v;
+            }
+            AddQuad(vh, Corner(a, x0, y1), Corner(a, x1, y1), Corner(a, x1, y0), Corner(a, x0, y0));
+        }
+
+        // The stacked copies read about half a pixel fatter than `thickness` (their soft rim became solid): keep that weight
+        const float EdgeGrowPx = 0.35f;
+        // How many stacked copies covered a typical outline pixel: see-through outlines and fading labels keep the strength they had (U-249(3))
+        const float StackLayers = 15.6f;
+
+        Color32 OutlineTint(byte faceAlpha)
+        {
+            Color c = outlineColor;
+            float fa = faceAlpha * (1f / 255f);
+            float perLayer = faceAlpha == 255 ? 1f : 1f - Mathf.Pow(1f - fa * fa, 1f / StackLayers);
+            c.a = 1f - Mathf.Pow(Mathf.Max(0f, 1f - c.a * perLayer), StackLayers);
+            return c;
+        }
+
+        static void AddQuad(VertexHelper vh, in UIVertex a, in UIVertex b, in UIVertex c, in UIVertex d)
+        {
+            int i = vh.currentVertCount;
+            vh.AddVert(a); vh.AddVert(b); vh.AddVert(c); vh.AddVert(d);
+            vh.AddTriangle(i, i + 1, i + 2);
+            vh.AddTriangle(i + 2, i + 3, i);
+        }
+
+        void BuildStacked(VertexHelper vh)
+        {
+            int baseCount = verts.Count;
             // U-304(4): Smooth high-step circular outline for large celebration titles (e.g. Daily Gift 72pt) so thick strokes never stair-step
             bool ultraSmooth = thickness >= 6.5f && baseCount * 84 < 60000;
             var dirs = ultraSmooth ? Dirs48 : (thickness > 1.4f ? Dirs24 : Dirs8);
