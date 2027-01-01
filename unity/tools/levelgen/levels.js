@@ -1770,4 +1770,8 @@ require('./levels-v2.js').VARIANTS.L48jbf = { 48: U48jbf };
 require('./levels-v2.js').VARIANTS.L48h = { 48: U48h };
 require('./levels-v2.js').VARIANTS.L48h5 = { 48: U48h5 };
 require('./levels-v2.js').VARIANTS.L48h28 = { 48: U48h28 };
-module.exports[48] = U48j;
+// Build 01/01 08:5x-09:2x (phiếu U48 §15): on Unity L48j still let x3 on A's first-floor core (the "upper glass") snap A's shaft
+// (2/2); L48jc holds it and every A trap of test-20270101-0640 (2/2 each), A falls only with both piers dead. moi-3 still drops B
+// (pier 43 gets x6 from two panes + the x3 on A's x- face reaches B 4 m away), blind bots 9/30 with far losses -> NOT in the game
+// (no L48.json): slot 48 = the draft L48jc, waiting for the Lead.
+module.exports[48] = U48jc;
