@@ -204,7 +204,7 @@ namespace CityBlast
         GameObject ballTrailGo, ballChainGo, skyBeamGo;
         Mesh ballTrailMesh, ballChainMesh, skyBeamMesh;
         MeshRenderer ballTrailMr, ballChainMr, skyBeamMr;
-        Texture2D ballDiscTex;
+        Texture2D ballDiscTex, ballTrailTex;
         Material boosterRibbonMat, boosterBeamMat, ballIronMat, ballSteelMat, ballGoldMat, skyBlueMat, skyGlowMat, ballXrayMat, ballChainMat;
         readonly Vector3[] ballRibbonVerts = new Vector3[MaxBallTrailPts * 2];
         readonly Vector2[] ballRibbonUvs = new Vector2[MaxBallTrailPts * 2];
@@ -1135,11 +1135,34 @@ namespace CityBlast
                     float dx = (x - half) * invR;
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
                     float a = Mathf.Clamp01((1.0f - r) / 0.08f);
-                    // Clean spherical iron shading for occluded X-ray pass (no crooked 2D icon chain)
-                    float hl = Mathf.Clamp01(1f - Mathf.Sqrt((dx + 0.28f) * (dx + 0.28f) + (dy - 0.30f) * (dy - 0.30f)) * 1.25f);
-                    float band = Mathf.Clamp01(1f - Mathf.Abs(dy) * 7.5f) * 0.22f;
-                    byte v = (byte)Mathf.Clamp(Mathf.RoundToInt((0.58f + hl * 0.34f + band) * 255f), 0, 255);
+                    // U-335: Clean glossy black sphere highlight for occluded X-ray pass (no old equator band)
+                    float hl = Mathf.Clamp01(1f - Mathf.Sqrt((dx + 0.30f) * (dx + 0.30f) + (dy - 0.32f) * (dy - 0.32f)) * 1.45f);
+                    byte v = (byte)Mathf.Clamp(Mathf.RoundToInt((0.36f + hl * hl * 0.64f) * 255f), 0, 255);
                     px[y * sz + x] = new Color32(v, v, v, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            return tex;
+        }
+
+        // U-335 (F090): Soft feathered silver-white air-swoop ribbon texture (smooth vertical edges & tail fade, no X-ray bleed)
+        static Texture2D MakeBallTrailTex(int w, int h)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                float v = y / (float)(h - 1);
+                float edge = Mathf.Sin(v * Mathf.PI);
+                float streak = Mathf.Pow(edge, 1.35f) * (0.72f + 0.28f * Mathf.Abs(Mathf.Cos(v * Mathf.PI * 3f)));
+                for (int x = 0; x < w; x++)
+                {
+                    float u = x / (float)(w - 1);
+                    float tailFade = Mathf.SmoothStep(0f, 0.35f, u);
+                    float headFade = 1f - Mathf.SmoothStep(0.84f, 1.0f, u);
+                    float a = Mathf.Clamp01(streak * tailFade * headFade);
+                    px[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
                 }
             }
             tex.SetPixels32(px);
@@ -1216,43 +1239,35 @@ namespace CityBlast
         void EnsureBoosterVisualAssets()
         {
             if (ballDiscTex == null) ballDiscTex = MakeBallXrayTex(128);
+            if (ballTrailTex == null) ballTrailTex = MakeBallTrailTex(64, 64);
             if (boosterRibbonMat == null)
             {
                 var sprSh = Shader.Find("Sprites/Default");
                 var xraySh = FindShader("CityBlast/TntXray", "TntXray");
+                // U-335 (F090): Normal depth-tested feathered ribbon (NO TntXray pass) so BallTrail NEVER draws through the front of the 3D ball
+                boosterRibbonMat = new Material(sprSh) { mainTexture = ballTrailTex != null ? ballTrailTex : Texture2D.whiteTexture, renderQueue = 3015 };
                 if (xraySh != null)
                 {
-                    boosterRibbonMat = new Material(xraySh) { mainTexture = Texture2D.whiteTexture, renderQueue = 3048 };
-                    boosterRibbonMat.SetColor("_Color", Color.white);
-                    boosterRibbonMat.SetColor("_XrayColor", new Color(1.0f, 0.42f, 0.10f, 0.72f));
-                    boosterRibbonMat.SetColor("_XrayRimColor", new Color(1.0f, 0.90f, 0.34f, 0.94f));
-                    boosterRibbonMat.SetFloat("_DetailMix", 0f);
-                    boosterRibbonMat.SetFloat("_XrayStrength", 1f);
-                    boosterRibbonMat.SetFloat("_VisibleStrength", 1f);
-                    boosterRibbonMat.SetFloat("_IgnoreSuppress", 1f);
-
+                    // U-335: Bright silver occluded chain X-ray guide (no orange/yellow streak inside open-air silver links)
                     ballChainMat = new Material(xraySh) { mainTexture = Texture2D.whiteTexture, renderQueue = 3047 };
                     ballChainMat.SetColor("_Color", Color.white);
-                    ballChainMat.SetColor("_XrayColor", new Color(0.24f, 0.30f, 0.40f, 0.68f));
-                    ballChainMat.SetColor("_XrayRimColor", new Color(1.0f, 0.76f, 0.28f, 0.88f));
+                    ballChainMat.SetColor("_XrayColor", new Color(0.76f, 0.84f, 0.94f, 0.56f));
+                    ballChainMat.SetColor("_XrayRimColor", new Color(1.0f, 1.0f, 1.0f, 0.88f));
                     ballChainMat.SetFloat("_DetailMix", 0f);
-                    ballChainMat.SetFloat("_XrayStrength", 0.82f);
+                    ballChainMat.SetFloat("_XrayStrength", 0.78f);
                     ballChainMat.SetFloat("_VisibleStrength", 0f);
                     ballChainMat.SetFloat("_IgnoreSuppress", 1f);
 
+                    // U-335: Glossy obsidian black occluded silhouette with crisp silver rim matching G2 ball
                     ballXrayMat = new Material(xraySh) { mainTexture = ballDiscTex != null ? ballDiscTex : softTex, renderQueue = 3052 };
                     ballXrayMat.SetColor("_Color", Color.white);
-                    ballXrayMat.SetColor("_XrayColor", new Color(0.14f, 0.20f, 0.30f, 0.82f));
-                    ballXrayMat.SetColor("_XrayRimColor", new Color(1.0f, 0.58f, 0.12f, 1.0f));
-                    ballXrayMat.SetFloat("_XrayRimPx", 4.4f);
+                    ballXrayMat.SetColor("_XrayColor", new Color(0.06f, 0.08f, 0.11f, 0.84f));
+                    ballXrayMat.SetColor("_XrayRimColor", new Color(0.90f, 0.96f, 1.0f, 1.0f));
+                    ballXrayMat.SetFloat("_XrayRimPx", 3.6f);
                     ballXrayMat.SetFloat("_DetailMix", 0.45f);
                     ballXrayMat.SetFloat("_XrayStrength", 1f);
                     ballXrayMat.SetFloat("_VisibleStrength", 0f);
                     ballXrayMat.SetFloat("_IgnoreSuppress", 1f);
-                }
-                else
-                {
-                    boosterRibbonMat = new Material(sprSh) { renderQueue = 3022 };
                 }
                 boosterBeamMat = new Material(sprSh) { renderQueue = 3023 };
             }
@@ -1260,15 +1275,28 @@ namespace CityBlast
             {
                 var sh = FindShader("CityBlast/HybridCasualToy", "HybridCasualToy");
                 if (sh == null) sh = Shader.Find("Standard") ?? Shader.Find("Sprites/Default");
-                ballIronMat = new Material(sh) { color = new Color32(0x2D, 0x36, 0x44, 255) };
-                if (ballIronMat.HasProperty("_SpecInt")) ballIronMat.SetFloat("_SpecInt", 0.28f);
-                if (ballIronMat.HasProperty("_Hemi")) ballIronMat.SetFloat("_Hemi", 0.50f);
-                ballSteelMat = new Material(sh) { color = new Color32(0x52, 0x60, 0x74, 255) };
-                if (ballSteelMat.HasProperty("_SpecInt")) ballSteelMat.SetFloat("_SpecInt", 0.36f);
-                if (ballSteelMat.HasProperty("_Hemi")) ballSteelMat.SetFloat("_Hemi", 0.54f);
+                var ballSh = FindShader("CityBlast/WreckingBallMetal", "WreckingBallMetal") ?? sh;
+
+                // U-335 (Khai 01/01 22:10): Glossy jet-black demolition sphere + bright polished silver chain & top cap matching G2 icon
+                ballIronMat = new Material(ballSh) { color = new Color32(0x0D, 0x10, 0x16, 255) };
+                if (ballIronMat.HasProperty("_Metallic")) ballIronMat.SetFloat("_Metallic", 0.0f);
+                if (ballIronMat.HasProperty("_SpecPower")) ballIronMat.SetFloat("_SpecPower", 72f);
+                if (ballIronMat.HasProperty("_SpecBoost")) ballIronMat.SetFloat("_SpecBoost", 1.48f);
+                if (ballIronMat.HasProperty("_BroadSpec")) ballIronMat.SetFloat("_BroadSpec", 0.26f);
+                if (ballIronMat.HasProperty("_RimStrength")) ballIronMat.SetFloat("_RimStrength", 0.56f);
+                if (ballIronMat.HasProperty("_SpecStrength")) ballIronMat.SetFloat("_SpecStrength", 0.95f);
+
+                ballSteelMat = new Material(ballSh) { color = new Color32(0xDE, 0xE6, 0xF0, 255) };
+                if (ballSteelMat.HasProperty("_Metallic")) ballSteelMat.SetFloat("_Metallic", 1.0f);
+                if (ballSteelMat.HasProperty("_SpecPower")) ballSteelMat.SetFloat("_SpecPower", 42f);
+                if (ballSteelMat.HasProperty("_SpecBoost")) ballSteelMat.SetFloat("_SpecBoost", 0.98f);
+                if (ballSteelMat.HasProperty("_BroadSpec")) ballSteelMat.SetFloat("_BroadSpec", 0.24f);
+                if (ballSteelMat.HasProperty("_RimStrength")) ballSteelMat.SetFloat("_RimStrength", 0.34f);
+                if (ballSteelMat.HasProperty("_SpecStrength")) ballSteelMat.SetFloat("_SpecStrength", 0.80f);
+
                 ballGoldMat = new Material(sh) { color = new Color32(0xE8, 0xAE, 0x36, 255) };
-                if (ballGoldMat.HasProperty("_SpecInt")) ballGoldMat.SetFloat("_SpecInt", 0.34f);
-                if (ballGoldMat.HasProperty("_Hemi")) ballGoldMat.SetFloat("_Hemi", 0.56f);
+                if (ballGoldMat.HasProperty("_SpecStrength")) ballGoldMat.SetFloat("_SpecStrength", 0.34f);
+                if (ballGoldMat.HasProperty("_HemiStrength")) ballGoldMat.SetFloat("_HemiStrength", 0.56f);
                 skyBlueMat = new Material(sh) { color = new Color32(0x24, 0x6E, 0xE6, 255) };
                 var unlit = Shader.Find("Unlit/Color");
                 skyGlowMat = new Material(unlit != null ? unlit : sh) { color = new Color32(0xFF, 0x9C, 0x24, 255) };
@@ -1349,26 +1377,15 @@ namespace CityBlast
                 vis.SetParent(ball, false);
                 trackedBallVis = vis;
 
-                // Heavy forged-iron demolition ball + riveted steel equator band + burnished bronze centerline & heavy clevis shackle
+                // U-335 (Khai 01/01 22:10): Smooth glossy black sphere + polished silver top cap & shackle (matches G2 icon, zero rivets/band)
                 AddVisualPart(PrimitiveType.Sphere, "ironShell", vis, Vector3.zero, Vector3.one * shellD, ballIronMat);
-                AddVisualPart(PrimitiveType.Cylinder, "steelBand", vis, Vector3.zero, new Vector3(shellD * 1.035f, shellD * 0.105f, shellD * 1.035f), ballSteelMat);
-                AddVisualPart(PrimitiveType.Cylinder, "bronzeTrim", vis, Vector3.zero, new Vector3(shellD * 1.052f, shellD * 0.032f, shellD * 1.052f), ballGoldMat);
-                float rivetR = shellD * 0.515f;
-                float rivetD = shellD * 0.105f;
-                for (int r = 0; r < 8; r++)
-                {
-                    float ang = r * (Mathf.PI * 0.25f);
-                    AddVisualPart(PrimitiveType.Sphere, "rivet_" + r, vis,
-                        new Vector3(Mathf.Cos(ang) * rivetR, 0f, Mathf.Sin(ang) * rivetR),
-                        Vector3.one * rivetD, ballSteelMat);
-                }
-                // Heavy shoulder collar + twin clevis ears + brass shackle pin (tilts dynamically along chain toward pivot)
-                AddVisualPart(PrimitiveType.Cylinder, "collar", vis, new Vector3(0f, shellD * 0.455f, 0f), new Vector3(shellD * 0.38f, shellD * 0.075f, shellD * 0.38f), ballSteelMat);
-                AddVisualPart(PrimitiveType.Cube, "clevisL", vis, new Vector3(-shellD * 0.115f, shellD * 0.565f, 0f), new Vector3(shellD * 0.085f, shellD * 0.21f, shellD * 0.15f), ballSteelMat);
-                AddVisualPart(PrimitiveType.Cube, "clevisR", vis, new Vector3(shellD * 0.115f, shellD * 0.565f, 0f), new Vector3(shellD * 0.085f, shellD * 0.21f, shellD * 0.15f), ballSteelMat);
-                var pin = AddVisualPart(PrimitiveType.Cylinder, "clevisPin", vis, new Vector3(0f, shellD * 0.605f, 0f), new Vector3(shellD * 0.082f, shellD * 0.175f, shellD * 0.082f), ballGoldMat);
+                // Polished silver shoulder cap + twin clevis shackle + silver pin & top ring (tilts dynamically along chain toward pivot)
+                AddVisualPart(PrimitiveType.Cylinder, "collar", vis, new Vector3(0f, shellD * 0.455f, 0f), new Vector3(shellD * 0.42f, shellD * 0.085f, shellD * 0.42f), ballSteelMat);
+                AddVisualPart(PrimitiveType.Cube, "clevisL", vis, new Vector3(-shellD * 0.115f, shellD * 0.575f, 0f), new Vector3(shellD * 0.082f, shellD * 0.21f, shellD * 0.14f), ballSteelMat);
+                AddVisualPart(PrimitiveType.Cube, "clevisR", vis, new Vector3(shellD * 0.115f, shellD * 0.575f, 0f), new Vector3(shellD * 0.082f, shellD * 0.21f, shellD * 0.14f), ballSteelMat);
+                var pin = AddVisualPart(PrimitiveType.Cylinder, "clevisPin", vis, new Vector3(0f, shellD * 0.615f, 0f), new Vector3(shellD * 0.080f, shellD * 0.175f, shellD * 0.080f), ballSteelMat);
                 pin.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                AddVisualPart(PrimitiveType.Sphere, "topRing", vis, new Vector3(0f, shellD * 0.655f, 0f), new Vector3(shellD * 0.17f, shellD * 0.14f, shellD * 0.17f), ballIronMat);
+                AddVisualPart(PrimitiveType.Sphere, "topRing", vis, new Vector3(0f, shellD * 0.675f, 0f), new Vector3(shellD * 0.18f, shellD * 0.15f, shellD * 0.18f), ballSteelMat);
 
                 // Exact-size occluded X-ray disc silhouette (only visible when ball punches inside/behind a building; never shows unobstructed)
                 if (ballXrayMat != null)
@@ -1379,12 +1396,12 @@ namespace CityBlast
             }
             if (chain != null)
             {
-                // Keep LineRenderer as a crisp X-ray fallback guide when occluded; unobstructed chain uses 3D forged link mesh (ballChainGo)
+                // U-335: Crisp silver occluded X-ray fallback guide (narrower than 3D links so it never streaks through unobstructed links)
                 if (ballChainMat != null) chain.sharedMaterial = ballChainMat;
-                chain.startWidth = 0.28f * BallSizeK;
-                chain.endWidth = 0.26f * BallSizeK;
-                chain.startColor = new Color32(0xFF, 0xC8, 0x52, 255);
-                chain.endColor = new Color32(0xFF, 0xE2, 0x8A, 255);
+                chain.startWidth = 0.15f * BallSizeK;
+                chain.endWidth = 0.14f * BallSizeK;
+                chain.startColor = new Color32(0xD8, 0xE4, 0xF2, 255);
+                chain.endColor = new Color32(0xF4, 0xF8, 0xFF, 255);
             }
         }
 
@@ -1490,14 +1507,22 @@ namespace CityBlast
                 Emit(sparks, front + Random.insideUnitSphere * 0.9f, vdir * Random.Range(13f, 26f),
                     Random.Range(0.22f, 0.40f), Random.Range(0.32f, 0.60f), Color.Lerp(FireHot, FireOrange, Random.value));
             }
-            int dustN = N(12);
+            // U-335: Sample nearest building block so dust & directional smash chunks match real building material color
+            Member nearHit = FindNearestMember(hit, ballWorldRadius * 2.6f, false);
+            MatClass hitMc = nearHit != null ? Classify(nearHit) : MatClass.Concrete;
+            Color hitMatCol = nearHit != null ? EffectiveBlockColor(nearHit, DustA) : DustA;
+            Color hitDustCol = Color.Lerp(hitMatCol, SmokeWarm, 0.24f);
+
+            int dustN = N(14);
             for (int i = 0; i < dustN; i++)
             {
-                var dc = Color.Lerp(SmokeWarm, DustA, Random.value * 0.65f); dc.a = 0.82f;
-                Emit(smoke, front + Random.insideUnitSphere * 1.5f,
-                    fwd * Random.Range(1.5f, 4.5f) + new Vector3(Random.Range(-3.6f, 3.6f), Random.Range(2.4f, 6.4f), Random.Range(-3.6f, 3.6f)),
-                    Random.Range(3.4f, 5.8f), Random.Range(0.75f, 1.25f), dc);
+                var dc = Color.Lerp(hitDustCol, hitMatCol, Random.value * 0.55f); dc.a = 0.84f;
+                Emit(smoke, front + Random.insideUnitSphere * 1.6f,
+                    fwd * Random.Range(2.2f, 5.8f) + new Vector3(Random.Range(-3.8f, 3.8f), Random.Range(2.4f, 6.8f), Random.Range(-3.8f, 3.8f)),
+                    Random.Range(3.6f, 6.2f), Random.Range(0.75f, 1.25f), dc);
             }
+            // Directional chunky material debris launched along swing direction (visual-only pooled chunks, 0 physics)
+            SpawnMaterialDebrisBurst(hit + fwd * 0.6f, hitMc, hitMatCol, N(16), 8f, 19f, 3.5f, 10.5f, 1.28f, 1.4f, fwd * 12f);
             if (!reduceMotion)
             {
                 if (Hud.I != null) Hud.I.Flash(0.24f);
@@ -1525,14 +1550,19 @@ namespace CityBlast
                 Emit(sparks, p + Random.insideUnitSphere * 0.8f, (d.normalized + fwd * 0.65f).normalized * Random.Range(10f, 21f),
                     Random.Range(0.20f, 0.34f), Random.Range(0.24f, 0.44f), Color.Lerp(FireHot, FireGold, Random.value));
             }
-            int dustN = N(5);
+            Member nearPen = FindNearestMember(hit, ballWorldRadius * 2.4f, false);
+            MatClass penMc = nearPen != null ? Classify(nearPen) : MatClass.Concrete;
+            Color penMatCol = nearPen != null ? EffectiveBlockColor(nearPen, DustA) : DustA;
+            Color penDustCol = Color.Lerp(penMatCol, SmokeWarm, 0.24f);
+            int dustN = N(6);
             for (int i = 0; i < dustN; i++)
             {
-                var dc = Color.Lerp(SmokeWarm, DustA, Random.value * 0.65f); dc.a = 0.74f;
+                var dc = Color.Lerp(penDustCol, penMatCol, Random.value * 0.55f); dc.a = 0.78f;
                 Emit(smoke, p + Random.insideUnitSphere * 1.1f,
-                    fwd * Random.Range(1.8f, 4.2f) + new Vector3(Random.Range(-2.6f, 2.6f), Random.Range(1.6f, 4.4f), Random.Range(-2.6f, 2.6f)),
-                    Random.Range(2.8f, 4.6f), Random.Range(0.58f, 0.95f), dc);
+                    fwd * Random.Range(2.4f, 5.4f) + new Vector3(Random.Range(-2.6f, 2.6f), Random.Range(1.6f, 4.6f), Random.Range(-2.6f, 2.6f)),
+                    Random.Range(2.9f, 4.8f), Random.Range(0.58f, 0.95f), dc);
             }
+            SpawnMaterialDebrisBurst(hit + fwd * 0.5f, penMc, penMatCol, N(8), 7f, 16f, 2.5f, 8.5f, 1.18f, 1.2f, fwd * 10f);
             if (!reduceMotion && rigRef != null)
                 rigRef.SmallBoom(0.20f);
         }
@@ -1603,15 +1633,17 @@ namespace CityBlast
                 if (Vector3.Dot(side, prevSide) < 0f) side = -side;
                 prevSide = side;
 
-                // Match heavy ball radius (BallRc 2.2 m) with tapered sculpted motion wake (U-334: scaled to the 6.0 m ball)
-                float halfW = Mathf.Lerp(0.36f, 2.12f, Mathf.Pow(u, 1.35f)) * rmWidth * BallSizeK;
-                ballRibbonVerts[vi] = p + side * halfW;
-                ballRibbonVerts[vi + 1] = p - side * halfW;
+                // U-335 (F090): Anchor ribbon cleanly behind trailing face of the 6.0 m sphere so wake never cuts into or across the glossy ball
+                Vector3 rp = p - tangN * (ballWorldRadius * 0.88f * u);
+                float halfW = Mathf.Lerp(0.32f, 1.72f, Mathf.Pow(u, 1.25f)) * rmWidth * BallSizeK;
+                ballRibbonVerts[vi] = rp + side * halfW;
+                ballRibbonVerts[vi + 1] = rp - side * halfW;
                 ballRibbonUvs[vi] = new Vector2(u, 0f);
                 ballRibbonUvs[vi + 1] = new Vector2(u, 1f);
 
-                Color c = Color.Lerp(FireOrange, FireHot, Mathf.Pow(u, 1.35f));
-                byte a = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(u, 0.80f) * alphaMul * rmAlpha * 228f), 0, 255);
+                // Sleek cool silver-white motion swoop matching G2 icon
+                Color c = Color.Lerp(new Color(0.76f, 0.86f, 0.98f, 1f), Color.white, Mathf.Pow(u, 1.15f));
+                byte a = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(u, 0.75f) * alphaMul * rmAlpha * 195f), 0, 255);
                 var c32 = new Color32((byte)Mathf.RoundToInt(c.r * 255f), (byte)Mathf.RoundToInt(c.g * 255f), (byte)Mathf.RoundToInt(c.b * 255f), a);
                 ballRibbonCols[vi] = c32;
                 ballRibbonCols[vi + 1] = c32;
