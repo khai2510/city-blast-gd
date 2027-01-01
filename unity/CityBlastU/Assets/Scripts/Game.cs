@@ -90,7 +90,10 @@ namespace CityBlast
         // still brings it down, else the house is left out; a tap in the hand's ring always moves the hand on; the hand's spot is
         // checked again every 0.5 s of a still view; the dock line is gone before "Hit what's left!" comes. The bench sets it on.
         // Off = L2 plays as before U-310 ("Hit what still stands.").
-        public static bool AgainOn = false;
+        // ON (build 01/01 18:5x, U-310 (b) round 2): u310.cs 1080x1920 hand 13/13 won at blast 3 (93.8-99.7 %, 2 TNT left, once
+        // 3), off:place1 / spray / idle, off2:place1 / idle, off:blast0, restart, rounds1, max:2 / 3 never stuck, won1 no lesson;
+        // 1320x2868 hand 5/5 after the AgainTapAt fix (before it 1 run of 2 won only at blast 4).
+        public static bool AgainOn = true;
         public static float AgainStandK = 0.35f, AgainPillT = 1.2f, AgainNear = 1.6f;
         // U-310 (b) (Lead 01/01 16:50, build 16:0x: hand 0/10 won at blast 2, 57.6-60.5 %: the right house D stood after blast 1 in
         // all 10 and hid the rear house B's post B44, so round 1 could only show C + D). AgainRounds = how many rounds of the hand
@@ -839,8 +842,10 @@ namespace CityBlast
 
         void AgainQuit() { AgainUiOff(); lessonAgain = false; againStep = 0; againRound = 0; }   // bench (PlacePlan): no lesson, nothing saved
 
-        // the first spot (in order) still to take: no tap in its ring yet, its post still up, its part there and standing, and no
-        // live TNT on the post, within AgainNear m of the spot, or near enough to break the post (AgainKills)
+        // the first spot (in order) still to take: no tap in its ring yet, its post still up, its part there (a part in front of /
+        // beside the post may have come down since: the spot stays until AgainSee finds it again from the post, instead of being
+        // dropped at once while its post stands), and no live TNT on the post, within AgainNear m of the spot, or near enough to
+        // break the post (AgainKills)
         int AgainNext()
         {
             for (int k = 0; k < againHost.Count; k++)
@@ -849,7 +854,7 @@ namespace CityBlast
                 var p = againPost[k];
                 if (p.dead || !StandPart(p)) continue;
                 var h = againHost[k];
-                if (!RetPart(h) || !StandPart(h)) continue;
+                if (!RetPart(h)) continue;
                 var w = OnHost(h, againLocal[k]);
                 bool covered = false;
                 foreach (var c in charges) if (!c.fired && (c.host == p || Vector3.Distance(c.world, w) < AgainNear || AgainKills(p, c.world))) { covered = true; break; }
@@ -1009,7 +1014,10 @@ namespace CityBlast
         }
 
         // a finger at the screen point of `world` (Aim, as Tap does): true when it lands on a part that takes a TNT and that TNT
-        // (Place: the hit point + 0.18 m along the face) breaks the post; m / hp = that part and the point
+        // (Place: the hit point + 0.18 m along the face) breaks the post; m / hp = that part and the point. A part other than the
+        // post must be standing (build 01/01 18:4x, u310.cs at 1320x2868: the tap at B41 landed on A34, a piece of the fallen
+        // spire lying in front of it; AgainNext then skipped that spot, its part being down, so the hand went straight to B44,
+        // house B got one TNT and blast 3 made 63 %)
         bool AgainTapAt(Member post, Vector3 world, out Member m, out Vector3 hp)
         {
             m = null; hp = world;
@@ -1021,7 +1029,7 @@ namespace CityBlast
             againAims--;
             Vector3 hn; bool touched;
             if (!Aim(sp, out m, out hp, out hn, out touched) || m == null || !RetPart(m)) { m = null; return false; }
-            if (m != post && !AgainKills(post, hp + hn * 0.18f)) { m = null; return false; }
+            if (m != post && (!StandPart(m) || !AgainKills(post, hp + hn * 0.18f))) { m = null; return false; }
             return true;
         }
 
@@ -1769,7 +1777,17 @@ namespace CityBlast
         {
             float t = sim.gameT - lastBlastT;
             int moving = sim.MovingCount();
-            if (!dudChecked && t > 1f && moving < 3) { dudChecked = true; if (!Budged()) { UI.Toast("Didn't budge. Try another spot."); return true; } }
+            // U-323 (build 01/01 19:0x, u323.cs): out of TNT with a Ball / Strike left, no "Try another spot." (no TNT to try with):
+            // the booster's own line says what to do, and a toast keeps the dock line off (Hud.RefreshPlaceHint, one line at a time)
+            if (!dudChecked && t > 1f && moving < 3)
+            {
+                dudChecked = true;
+                if (!Budged())
+                {
+                    if (!(OutOfTnt() && wave < L.maxWaves && UsableBooster() != null)) UI.Toast("Didn't budge. Try another spot.");
+                    return true;
+                }
+            }
             // stableT in physics steps (web fixedStep: settled() ? stableT + DT : 0), so it runs at the world's rate under FF / slow-mo
             int k = sim.stepsThisFrame;
             if (k > 0) stableT = sim.calmSteps >= k ? stableT + k * L.dt : sim.calmSteps * L.dt;

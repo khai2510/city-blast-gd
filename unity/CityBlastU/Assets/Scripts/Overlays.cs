@@ -4352,8 +4352,12 @@ namespace CityBlast
             var hTxt = UI.CardTxt("t", header.transform, "Lose Your Streak?", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.0f * k, 2.0f * k);
             hTxt.resizeTextForBestFit = true; hTxt.resizeTextMinSize = 24; hTxt.resizeTextMaxSize = hFs;
             // U-312(a): the title keeps clear of the ✕ below (its circle starts ~66 pt left of the card's right edge, the ribbon is 8 pt
-            // wider than the card on each side): the same side margin left and right so the title stays centred on the ribbon
-            UI.Stretch(hTxt.rectTransform, 80f * k, 24f * k, 80f * k, 14f * k);
+            // wider than the card on each side): the same side margin left and right so the title stays centred on the ribbon.
+            // One line (build 01/01 18:5x: with the 80 pt margins it wrapped in two at full size, the second line on the ribbon's
+            // lip): CardTxt lets lines overflow down, so best fit never had to shrink; Truncate makes it fit the box, and the box is
+            // 56 k high around the same centre (64 k under the ribbon's top), too low for two lines over the min size
+            hTxt.verticalOverflow = VerticalWrapMode.Truncate;
+            UI.Stretch(hTxt.rectTransform, 80f * k, 36f * k, 80f * k, 26f * k);
 
             // U-312(a) (F040): the card's ✕ goes back to the card under it (Continue?, or the pause card) whatever the wallet. With
             // >= 900 coins the green button is Play On, so this is the way back to the free ad and Hold to See: nothing is spent, the
