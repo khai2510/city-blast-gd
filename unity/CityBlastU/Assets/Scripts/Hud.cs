@@ -266,24 +266,24 @@ namespace CityBlast
             notch.anchoredPosition = new Vector2(0f, 1.2f * k);
             notch.sizeDelta = new Vector2(11f * k, 46f * k);
 
-            // U-268(b) + F019 / LEAD-2: Goal % stays cleanly inside visible navy track clear of BOTH green notch (+5.5*k) & right gold rim (-11.5*k)
+            // U-268(b) + F019 / LEAD-2: Goal % stays strictly single-line cleanly inside visible navy track clear of green notch & right gold rim (even at 256*k Keep meter)
             var tTag = UI.Node("targetTag", meter);
             if (targetPct <= 0.87f)
             {
                 tTag.anchorMin = new Vector2(targetPct, 0f);
                 tTag.anchorMax = new Vector2(1f, 1f);
-                tTag.offsetMin = new Vector2(6f * k, 11.5f * k);
-                tTag.offsetMax = new Vector2(-12.5f * k, -9.5f * k);
+                tTag.offsetMin = new Vector2(5f * k, 14.5f * k);
+                tTag.offsetMax = new Vector2(-11f * k, -12.5f * k);
             }
             else
             {
-                UI.Place(tTag, new Vector2(targetPct, 0.5f), new Vector2(-6f * k, 1.2f * k), new Vector2(36f * k, 24f * k), new Vector2(1f, 0.5f));
+                UI.Place(tTag, new Vector2(targetPct, 0.5f), new Vector2(-6f * k, 1.2f * k), new Vector2(36f * k, 20f * k), new Vector2(1f, 0.5f));
             }
             targetTxt = UI.Txt("targetLbl", tTag, Mathf.RoundToInt(targetPct * 100) + "%", Mathf.RoundToInt(12f * k), C.Hex("#6CFF8A"), true, TextAnchor.MiddleCenter, C.Hex("#09162E"), 2.0f);
             targetTxt.font = UI.bodyBold;
             targetTxt.raycastTarget = false;
-            targetTxt.resizeTextForBestFit = true; targetTxt.resizeTextMinSize = 9; targetTxt.resizeTextMaxSize = 13;
-            UI.Stretch(targetTxt.rectTransform, 1f, 1f, 1f, 1f);
+            targetTxt.resizeTextForBestFit = true; targetTxt.resizeTextMinSize = 8; targetTxt.resizeTextMaxSize = 13;
+            UI.Stretch(targetTxt.rectTransform, 0f, 0f, 0f, 0f);
 
             // U-282 + U-302: Thick navy-outlined Lilita One % readout centered cleanly inside visible navy track
             meterPct = UI.CardTxt("pct", meter, "0%", Mathf.RoundToInt(22f * k), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A1C4A"), 2.8f * k, 1.0f * k);
@@ -1381,8 +1381,8 @@ namespace CityBlast
                             int idxB = tntActiveOrder[b];
                             Vector2 szB = tntTags[idxB].sizeDelta;
                             Vector2 rawB = tntTagRaw[idxB];
-                            float minDx = (szA.x + szB.x) * 0.5f + 3.5f;
-                            float minDy = (szA.y + szB.y) * 0.5f + 3.0f;
+                            float minDx = (szA.x + szB.x) * 0.5f + 8.5f;
+                            float minDy = (szA.y + szB.y) * 0.5f + 8.5f;
                             Vector2 d = tntSolveCenter[b] - tntSolveCenter[a];
                             float ox = minDx - Mathf.Abs(d.x);
                             float oy = minDy - Mathf.Abs(d.y);
@@ -1449,16 +1449,16 @@ namespace CityBlast
                         if (it < 10)
                             ca = Vector2.Lerp(ca, anchorC, 0.08f);
                         Vector2 off = ca - anchorC;
-                        if (off.sqrMagnitude > 68f * 68f)
-                            ca = anchorC + off.normalized * 68f;
+                        if (off.sqrMagnitude > 88f * 88f)
+                            ca = anchorC + off.normalized * 88f;
                         ca.x = Mathf.Clamp(ca.x, minX + szA.x * 0.5f, maxX - szA.x * 0.5f);
                         ca.y = Mathf.Clamp(ca.y, minY + szA.y * 0.5f, maxY - szA.y * 0.5f);
                         tntSolveCenter[a] = ca;
                     }
                 }
 
-                // 4) Final hard badge-vs-badge pass after bomb clearance so dense clusters (6+ stacks) still guarantee 0 overlaps
-                for (int pass = 0; pass < 4; pass++)
+                // 4) Final hard badge-vs-badge pass after bomb clearance so dense clusters (6+ stacks) guarantee >= 6 pt separation (U-311(4): target 8 pt)
+                for (int pass = 0; pass < 8; pass++)
                 {
                     for (int a = 0; a < count; a++)
                     {
@@ -1468,8 +1468,8 @@ namespace CityBlast
                         {
                             int idxB = tntActiveOrder[b];
                             Vector2 szB = tntTags[idxB].sizeDelta;
-                            float minDx = (szA.x + szB.x) * 0.5f + 3.0f;
-                            float minDy = (szA.y + szB.y) * 0.5f + 2.5f;
+                            float minDx = (szA.x + szB.x) * 0.5f + 8.0f;
+                            float minDy = (szA.y + szB.y) * 0.5f + 8.0f;
                             Vector2 d = tntSolveCenter[b] - tntSolveCenter[a];
                             float ox = minDx - Mathf.Abs(d.x);
                             float oy = minDy - Mathf.Abs(d.y);
@@ -1762,7 +1762,7 @@ namespace CityBlast
             // U-305 Batch 3: Subtle near-win tremble on progress meter when a wave settles just short of 85% (72-84%; RM-safe)
             if (meter != null && meter.gameObject.activeSelf && activeGame != null)
             {
-                bool waveActive = activeGame.phase == Game.Phase.Sim || activeGame.phase == Game.Phase.Booster;
+                bool waveActive = activeGame.phase == Game.Phase.Boom || activeGame.phase == Game.Phase.Settle || activeGame.phase == Game.Phase.Booster;
                 if (hudWaveWasActive && !waveActive && !Save.D.rm && meterTargetPct >= 0.72f && meterTargetPct < targetPct)
                 {
                     if (!meterRestInit) { meterRestPos = meter.anchoredPosition; meterRestInit = true; }

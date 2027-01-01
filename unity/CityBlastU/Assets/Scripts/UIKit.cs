@@ -946,8 +946,11 @@ namespace CityBlast
     }
 
     // U-131c / U-305: Shared motion rhythm & timing tokens across the whole game (durations, bounce, breathing, sheen, celebration FX; all <= 0.30 s interaction budget)
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-305: UAL0010/0013, reset explicitly below
     public static class Motion
     {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { CoinRollActive = false; }
         public const float PressDown = 0.09f;
         public const float PressUp = 0.14f;
         public const float PopIn = 0.28f;
@@ -1078,7 +1081,8 @@ namespace CityBlast
             if (root == null) return;
             foreach (var g in root.GetComponents<PopupCleanupGuard>()) g.RestoreNow();
             root.name = "_closing_" + root.name;
-            var cg = root.GetComponent<CanvasGroup>() ?? root.AddComponent<CanvasGroup>();
+            var cg = root.GetComponent<CanvasGroup>();
+            if (cg == null) cg = root.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
             cg.interactable = false;
             if (Save.D != null && Save.D.rm) { UnityEngine.Object.Destroy(root); return; }
@@ -1103,7 +1107,8 @@ namespace CityBlast
             if (Save.D != null && Save.D.rm) return;
             if (content != null && Mathf.Abs(slideDir) > 0.01f)
             {
-                var cg = content.GetComponent<CanvasGroup>() ?? content.gameObject.AddComponent<CanvasGroup>();
+                var cg = content.GetComponent<CanvasGroup>();
+                if (cg == null) cg = content.gameObject.AddComponent<CanvasGroup>();
                 Vector2 basePos = content.anchoredPosition;
                 float startX = basePos.x + slideDir * TabSlideOffset;
                 content.anchoredPosition = new Vector2(startX, basePos.y);
@@ -1515,8 +1520,11 @@ namespace CityBlast
 
         static readonly Vector2[] Dirs8 = BuildRing(8);
         static readonly Vector2[] Dirs12 = BuildRing(12);
+        static readonly Vector2[] Dirs16 = BuildRing(16);
         static readonly Vector2[] Dirs24 = BuildRing(24);
+        static readonly Vector2[] Dirs48 = BuildRing(48);
         static readonly Vector2[] ShadowArc9 = BuildBottomArc(9);
+        static readonly Vector2[] ShadowArc19 = BuildBottomArc(19);
 
         static Vector2[] BuildRing(int n)
         {
@@ -1553,12 +1561,16 @@ namespace CityBlast
             int baseCount = verts.Count;
             if (baseCount == 0) return;
 
-            var dirs = thickness > 1.4f ? Dirs24 : Dirs8;
+            // U-304(4): Smooth high-step circular outline for large celebration titles (e.g. Daily Gift 72pt) so thick strokes never stair-step
+            bool ultraSmooth = thickness >= 6.5f && baseCount * 84 < 60000;
+            var dirs = ultraSmooth ? Dirs48 : (thickness > 1.4f ? Dirs24 : Dirs8);
+            var midDirs = ultraSmooth ? Dirs16 : Dirs12;
+            var shArc = ultraSmooth ? ShadowArc19 : ShadowArc9;
             bool needMidRing = thickness >= 4.5f;
             bool hasShadow = shadowDrop > 0.1f;
             bool twoStepShadow = hasShadow && shadowDrop > Mathf.Max(2.2f, thickness * 0.75f);
-            int shPasses = twoStepShadow ? ShadowArc9.Length * 2 : (hasShadow ? ShadowArc9.Length : 0);
-            int midPasses = needMidRing ? Dirs12.Length : 0;
+            int shPasses = twoStepShadow ? shArc.Length * 2 : (hasShadow ? shArc.Length : 0);
+            int midPasses = needMidRing ? midDirs.Length : 0;
             int total = baseCount * (dirs.Length + midPasses + shPasses + 1);
             outVerts.Clear();
             if (outVerts.Capacity < total) outVerts.Capacity = total;
@@ -1570,22 +1582,22 @@ namespace CityBlast
                 if (twoStepShadow)
                 {
                     Color32 shFar = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.78f));
-                    for (int d = 0; d < ShadowArc9.Length; d++)
-                        AppendOffset(outVerts, baseCount, ShadowArc9[d].x * thickness, ShadowArc9[d].y * thickness - shadowDrop, shFar, layerCount);
-                    for (int d = 0; d < ShadowArc9.Length; d++)
-                        AppendOffset(outVerts, baseCount, ShadowArc9[d].x * thickness, ShadowArc9[d].y * thickness - shadowDrop * 0.5f, col32, layerCount);
+                    for (int d = 0; d < shArc.Length; d++)
+                        AppendOffset(outVerts, baseCount, shArc[d].x * thickness, shArc[d].y * thickness - shadowDrop, shFar, layerCount);
+                    for (int d = 0; d < shArc.Length; d++)
+                        AppendOffset(outVerts, baseCount, shArc[d].x * thickness, shArc[d].y * thickness - shadowDrop * 0.5f, col32, layerCount);
                 }
                 else
                 {
-                    for (int d = 0; d < ShadowArc9.Length; d++)
-                        AppendOffset(outVerts, baseCount, ShadowArc9[d].x * thickness, ShadowArc9[d].y * thickness - shadowDrop, col32, layerCount);
+                    for (int d = 0; d < shArc.Length; d++)
+                        AppendOffset(outVerts, baseCount, shArc[d].x * thickness, shArc[d].y * thickness - shadowDrop, col32, layerCount);
                 }
             }
             if (needMidRing)
             {
                 float midR = thickness * 0.55f;
-                for (int d = 0; d < Dirs12.Length; d++)
-                    AppendOffset(outVerts, baseCount, Dirs12[d].x * midR, Dirs12[d].y * midR, col32, layerCount);
+                for (int d = 0; d < midDirs.Length; d++)
+                    AppendOffset(outVerts, baseCount, midDirs[d].x * midR, midDirs[d].y * midR, col32, layerCount);
             }
             for (int d = 0; d < dirs.Length; d++)
             {

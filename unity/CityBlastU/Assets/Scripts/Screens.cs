@@ -1927,13 +1927,13 @@ namespace CityBlast
             bgImg.raycastTarget = true;
             UI.Stretch(bgImg.rectTransform);
 
-            // Subtle rotating golden radial rays matching K2/gift.png (opacity 0.22 over radial blue)
-            var bgRays = UI.Img("giftRays", dailyModal, "ui-k-well-rays", new Color(1f, 0.88f, 0.56f, 0.22f));
-            bgRays.type = UnityEngine.UI.Image.Type.Simple; bgRays.preserveAspect = true; bgRays.raycastTarget = false;
-            UI.Place(bgRays.rectTransform, new Vector2(0.5f, 0.58f), Vector2.zero, new Vector2(1300f * k, 1300f * k));
-            bgRays.gameObject.AddComponent<SlowSpin>();
-
             var col = UI.SafeColumn("col", dailyModal, UI.MaxContentWidth);
+
+            // U-304(4): Center rotating radial rays strictly on the safe-column center (0 px left/right drift across every aspect ratio)
+            var bgRays = UI.Img("giftRays", col, "ui-k-well-rays", new Color(1f, 0.88f, 0.56f, 0.22f));
+            bgRays.type = UnityEngine.UI.Image.Type.Simple; bgRays.preserveAspect = true; bgRays.raycastTarget = false;
+            UI.Place(bgRays.rectTransform, new Vector2(0.5f, 0.56f), Vector2.zero, new Vector2(1300f * k, 1300f * k));
+            bgRays.gameObject.AddComponent<SlowSpin>();
 
             // Top bar: K1 Coin Pill at top-left + clean K1 red/gold X button at top-right (allows closing without claiming)
             float coinTopY = shortScr ? 12f * k : Mathf.Max(14f, 54f * k - UI.TopSafeCss);
@@ -2901,7 +2901,7 @@ namespace CityBlast
             ToggleRowLayout(wellContent, "Sound", () => !Save.D.mute, v => { Save.D.mute = !v; Save.Write(); }, "ui-ic-white-sound");
             ToggleRowLayout(wellContent, "Music", () => Save.D.music, v => { Save.D.music = v; Save.Write(); }, "ui-ic-white-music");
             if (Application.isMobilePlatform)
-                ToggleRowLayout(wellContent, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-motion");   // U-109
+                ToggleRowLayout(wellContent, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-vib");   // U-109 + U-304(5)
             // U-240(2): no "Confirm Boosters" row — nothing ever read Save.D.bconf (the field stays so old saves load)
             ToggleRowLayout(wellContent, "Reduce Motion", () => Save.D.rm, v => { Save.D.rm = v; App.I.ApplyReduceMotion(); }, "ui-ic-white-motion");
 
@@ -3388,7 +3388,11 @@ namespace CityBlast
                 dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
 
                 int dSubFs = Mathf.Max(16, Mathf.RoundToInt(17f * k));
-                var dsub = UI.CardTxt("sub", dInfo, "Day " + nextDailyStep + "/7 · " + DailyRewardLabel(dailyPreview), dSubFs, C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.0f * k, 0.9f * k);
+                // U-300(4): claimed today -> the day just claimed ("Day 1/7", the button says Claimed), not tomorrow's step and gift.
+                // claims = the last step paid (1..6), 0 after day 7 or never (never claimed can't be "claimed" here)
+                int claimedStep = Save.D.shop.gift.claims > 0 ? Save.D.shop.gift.claims : 7;
+                string dsubLine = claimed ? "Day " + claimedStep + "/7" : "Day " + nextDailyStep + "/7 · " + DailyRewardLabel(dailyPreview);
+                var dsub = UI.CardTxt("sub", dInfo, dsubLine, dSubFs, C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.0f * k, 0.9f * k);
                 dsub.resizeTextForBestFit = true; dsub.resizeTextMinSize = 13; dsub.resizeTextMaxSize = dSubFs;
                 dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f * k;
 
@@ -3547,7 +3551,7 @@ namespace CityBlast
                     var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-k2-shop-one-orange" : "ui-k2-shop-one-blue");
                     Overlays.ApplyK1Slice(card, k);
                     Overlays.AttachK2Stripes(card.transform, k, 19f * k, 26f * k, 19f * k, 16f * k);
-                    var cle = card.GetComponent<LayoutElement>() ?? card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
+                    var cle = card.GetComponent<LayoutElement>(); if (cle == null) cle = card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
 
                     var cin = UI.Node("inner", card.transform); UI.Stretch(cin, 24f * k, 30f * k, 24f * k, 20f * k);
                     var tile = Overlays.BuildK2ItemTile(cin, "tile", CoinPackSprite(idx), null, k, iconSz: 76f * k);
@@ -3598,7 +3602,7 @@ namespace CityBlast
                     bool highlight = idx == Iap.Coins.Length - 1;
                     var card = UI.Img("iap_" + def.id, gridRow, "ui-k2-offer-frame");
                     Overlays.ApplyK1Slice(card, k);
-                    var cle = card.GetComponent<LayoutElement>() ?? card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
+                    var cle = card.GetComponent<LayoutElement>(); if (cle == null) cle = card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
 
                     var cin = UI.Node("cin", card.transform);
                     UI.Stretch(cin, 17f * k, 25f * k, 17f * k, 14f * k);

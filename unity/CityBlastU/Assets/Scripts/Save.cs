@@ -9,6 +9,9 @@ namespace CityBlast
     [Serializable] public class KV { public string k; public int v; }
     [Serializable] public class PendingWait { public string id; public long t; }   // U-147.2: waiting IAP entry with UTC timestamp (24h expiry)
     [Serializable] public class IntroMark { public string id; public int c, f; }
+    // U-300(1): a rescue paid for (900 coins, a rescue pack or a rewarded ad) whose TNT has not all gone off yet. slot = the level
+    // file it was bought on, tnt = TNT still unused, src = "coins" / "pack" / "ad". tnt 0 = none (old saves read as none).
+    [Serializable] public class RescueHold { public int slot, tnt; public string src = ""; }
     [Serializable] public class Upg { public int power, charge, magnet, slowmo, pocket; }
     [Serializable] public class AdsState { public int lastLv = -99; public float lastT; public string day = ""; public int nDay, autoDay; }
     [Serializable] public class ShopState
@@ -39,6 +42,7 @@ namespace CityBlast
         public List<KV> pre = new List<KV>();     // pre-level lesson taught per booster
         public int tutv = Save.TUT_V;
         public ShopState shop = new ShopState();
+        public RescueHold resc = new RescueHold();   // U-300(1)
 
         public static int Get(List<KV> l, string k) { foreach (var e in l) if (e.k == k) return e.v; return 0; }
         public static void Set(List<KV> l, string k, int v) { foreach (var e in l) if (e.k == k) { e.v = v; return; } l.Add(new KV { k = k, v = v }); }

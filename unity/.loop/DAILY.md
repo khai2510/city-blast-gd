@@ -1743,3 +1743,17 @@
 2027-01-01 06:07 | gemini | U-237 | done | unity: [U-296][U-237] art: verify U-296 cards & L45-L46 skins, report, shots & handoff
 2027-01-01 06:30 | claude | U-296,U-237 | test PASS | chấm d741cbba PASS (test-20270101-0608.md); MCP cuối lượt ok
 2027-01-01 06:12 | claude | cg-good-20270101-060803-6750-8900 | pass | chấm PASS (unity/.loop/reports/test-20270101-0608.md)
+2027-01-01 06:36 | claude | U-236 | done | build L48 = L48h2 (e8cc7408): bẫy report 05:47 giữ, khung/m6phys/gate đạt, bot mù 8/12 (trên dải Khó, ghi số theo Lead, kế L49); MCP cuối lượt ok
+2027-01-01 06:36 | claude |  | done | loop: DAILY build U-236 L48h2
+2027-01-01 07:01 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0640.md), trả về cg-pre-20270101-061317-6750-22073
+2027-01-01 08:19 | gemini | U-299 | done | unity: [U-299] art: L33 Hold-to-See 0 keep hits, blue RV pill, Continue scale>=0.88, PreLe
+2027-01-01 08:40 | claude | U-299 | done | test 802f7c6d FAIL: tay dạy PreLevel to 1.4× che chữ 'Select Boosters' (1080 L40, 1320 L14); U-297/U-299(1,2,3,5) ổn; uxtour chạy lại 27/27; MCP cuối lượt ok
+2027-01-01 08:24 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0819.md), trả về cg-pre-20270101-074023-63038-22213
+2027-01-01 10:28 | claude | U-300,U-236,U-301 | awaiting test | build ca 3h (MERGED=14): U-300 5 commit (7122351b af70e16b b037792e b9bdab12 069ed69c); L48 không nộp (ed0fa697, chờ Lead); L49 vào game 39c71d24 (T shove 7, vị trí 48); gộp wt-levels 4ab79ed3; L51 vào game cf3f9121 (4 cặp nhà hold 0, vị trí 49); L52 không nộp 08b6a66c, L53 không nộp (cả hai Unity bot mù 30/30, quá dễ cho Thường, NEEDS_REVIEW); L50 chưa có phiếu (NEEDS_REVIEW); U-197 đo lại L15 L18 L19 L24 (ceb7d9de, chỉ số bot, không sửa màn: L18 30/30 vẫn quá dễ, L15 16/30 thua toàn OOPS, chạy lại L15 ra trùng từng seed); Console 0 lỗi ở phiên Play sạch mở L51 (lỗi PlayerLoop / JobTempAlloc chỉ do bench, xem handoff §3), save gốc trả lại, Game view 1320; MCP cuối lượt ok
+2027-01-01 10:51 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20270101-082504-43891-12709-claude
+2027-01-01 10:51 | claude | U-197 | done | loop: [U-197] L15 chạy lại (u197-0101b) trùng từng seed; handoff + DAILY: thêm U-1
+2027-01-01 10:54 | gemini | - | skip | lượt test không ra report
+2027-01-01 11:18 | gemini | cg-good-20270101-105514-66500-1825 | pass | chấm PASS (unity/.loop/reports/test-20270101-1055.md)
+2027-01-01 12:08 | gemini | U-311 | done | loop: [U-311] handoff + report + shots (yield to claude)
+2027-01-01 12:46 | claude | 3aabd04c | pass | chấm PASS + REJECT 2c84af7d (U-299 Continue? pager bị Hold to See che ở 1320); iap OK 372; uxtour chạy lại; MCP ok (unity/.loop/reports/test-20270101-1210.md)
+2027-01-01 12:26 | claude | cg-good-20270101-120853-61157-10522 | pass | chấm PASS (unity/.loop/reports/test-20270101-1210.md)

@@ -4,6 +4,7 @@ Chặng: **bê tông + đá** (khu 5). Bậc: **Nghỉ (R)**: màn chốt lô, s
 Không bài học (thẻ README), không thẻ mới, không cơ chế mới, không toà xanh, không thùng. Dùng các kiểu đã có: `weak-tip pierTnt / shove` (nhà, như L39/L46) và `stiff-tip reach / pierTnt / shove / shoveAll` (tháp, như L41/L48 B).
 Dải Nghỉ (RULES §2): chơi mù thắng lần đầu **8–9/10**. Luật L3+: lời giải 10/10 thắng, TB ≥ 90 %, ≥ 7/10 thắng ngay đợt 1.
 
+**Trạng thái (01/01 build 09:5x): vào game `L49.json` = U49s7** (chỉ đổi T `shove` 3 → 7, số Unity ở §10). L48 chưa vào game (cất nháp L48jc, chờ Lead, QUEUE U-236), nên **L49 chơi ở vị trí 48** ("Level 48" trên màn hình; bench `48:…`); hết nó là "New Levels Soon". Chờ chấm.
 **Trạng thái (01/01 PREP 304):** §0 **đã chọn (a) 5 toà, `far` ≤ 17** từ 30/12 11h (QUEUE U-236: "HƯỚNG ĐÃ CHỌN 30/12 11h … L49 = (a)", Supervisor chọn mặc định sau lệnh "chạy tiếp đi" của Khai; NEEDS_REVIEW dòng 30/12 05:4x có ghi "[ĐÃ CHỌN 30/12 11h]"). Hai dòng trạng thái dưới ghi "§0 vẫn NEEDS_REVIEW" là ghi nhầm. `build.js … 49` ở PREP 304 trùng byte `/tmp/u236-49/game-49.html` (PREP 301) → số web không đổi; màu U49 trong `levels.js` đã khớp `2-ART.md` PA1. **L49 vào game sau L48 PASS** (một màn một lượt).
 **Trạng thái (31/12 PREP 301):** web dựng lại (U49 không đổi): `check.js 49` exit 0, fails [], 273 / 596, drift 0.027, plan 98.3 (đợt 2), occ45 web 24/36 (như cũ); xuất thử `/tmp/u236-49/exp/L49.json` (245 KB, 26 TNT, plan 8). §0 vẫn NEEDS_REVIEW (30/12 05:4x) → chưa vào game tới khi Lead/Khai trả lời §0 và L46–L48 PASS.
 **Trạng thái cũ (30/12 build 06:0x): đã dựng web** theo phương án (a) 5 toà (`levels.js` U49, `g7uPilotis P.lant`; số ở §9). §0 vẫn NEEDS_REVIEW. **Lời giải đổi 5 → 8/26**: tháp phải cặp trụ x+ 3 + 3 (§9). Chưa có `2-ART.md` (Gemini U-237 vẽ theo `u237` §3.10 PA1 và **bố cục §4 của phiếu này**), chưa xuất JSON. L43 còn NEEDS_REVIEW nên `L49.json` chỉ xuất sau L43–L48.
@@ -106,3 +107,19 @@ Lệch dải: sửa kết cấu (shove, cao nhà, khe) trước, không bớt bo
 - **Rủi ro cho dải Nghỉ (8–9/10 mù):** thứ tự "tháp trước" là hướng tự nhiên của người mù (§1). Đợt 2 thắng được, nhưng phải đánh cả 4 nhà (nhà trong cần ≥ 2 quả, đứng một mình với 1). Kho 26 đủ. Nếu chơi mù Unity < 8/10 thì sửa kết cấu nhà trong (núm (c) §5: `pierTnt 1` + `brittle 1`, hay `gn 2` để 1–2 quả ở trụ góc đủ lật), không bớt bom.
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u49.html 49`; check/spread với `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`; probe `/tmp/p49/probe.js <html> 49 /tmp/p49/plans*.json` (mất khi khởi động lại).
 - Khi xuất JSON (sau L43–L48): Unity `m6phys 49:S` (T `shoveAll`), đứng yên S2 4 × 36 m, chuỗi hai cánh ≥ 9/10, khung Plan (tháp 60 m mép trên; W1 / S1 mép trái / phải), chơi mù 10 lượt 3 vai.
+
+## 10. Số Unity (build 01/01 09:2x–09:5x, `L49.json` = U49s7, chơi ở vị trí 48)
+- **U49 gốc (T `shove 3`) trượt cổng `m6phys`**: `48:S:T` lần 1 **WRONGSIDE** (lean10 −0.19), lần 2 tháp vỡ vụn tại chỗ (OK(stood), maxTilt 5). Vòng quay lật của T chỉ w 0.14 rad/s (shove × khối sàn / khối × cao), thua lực giữ của cặp trụ xa; L47 T (`shove 8`) và L45 G (`shove 7`) lật tốt. Sửa: **U49s7 = T `shove 7`**, không đổi gì khác (JSON chỉ khác nhóm T `shove` và trường `web`).
+- Web U49s7: `check.js 49` exit 0, `fails []`, 273 / 596, drift 0.027, lời giải **97.1 % đợt 1**, far 16.9, padR 19. `build.js … 49` (mặc định) trùng byte bản `VARIANT=L49s7`.
+- `m6phys 48:S:T` **OK(tipped) 3/3**: lean10 +0.18, t10 0.72–0.76, footSlideAt10 0.00 / 0.00 / 0.39, dxAll +13.7 / +12.7 / +5.9.
+- Đứng yên 10 s: 596 / 596 bond. Khung góc mở (mọi khối không neo): **1080×1920 x 0.260–0.743, y 0.199–0.847**; **1320×2868 x 0.209–0.794, y 0.201–0.844** (trong 0.05–0.95 / 0.10–0.90).
+- Lời giải (`play.cs 48:M`: đợt 1 đủ 8 quả của plan; đợt 2 nếu còn toà thì 1 quả ở mỗi toà): **10/10 thắng ngay đợt 1**, 99.5–99.9 %, cả 5 toà đổ.
+- Bot mù `BotBench 48` 10 × 3 vai: **moi 10/10** (0 thắng đợt 1, 5–6 đợt, TB 99.9, 13 TNT), **thuong 10/10** (2 đợt, TB 99.5, 22 TNT), **gioi 10/10** (9/10 đợt 1, TB 99.6, 12 TNT). Trên dải Nghỉ 8–9/10; theo §8 vẫn giữ (Nghỉ, kết lô).
+- Bẫy bằng `Game.Tap` / `Game.Place` (`u236tap.cs`, 1080×1920, Quality 2, save sạch; khối T: 2, 4 = cặp z+ web, 3, 4 = cặp x+ web):
+| Bài | Kết quả Unity (3 lượt) | Web §9 |
+|---|---|---|
+| T ×3 một trụ góc (khối 4) | T **đứng** 3/3 (2.0 / 2.0 / 12.8 %; lần 3 nhà S2 đổ 79/80 dù không có bom, T vẫn đứng) | đứng (2 %) |
+| T cặp z+ web 3 + 3 (khối 2 + 4) | T đổ 3/3, ngã **+z web** (Unity z −31 / −50 / −37 m, về phía trước-trái màn hình, ra sân trống), 58.7 / 41.9 / 41.5 %, chưa thắng ở đợt 1 | ngã +z |
+| Tháp trước (T cặp x+ 3 + 3 bằng chạm), đợt 2 mỗi nhà 1 quả | **thắng 3/3**: 99.9 / 99.9 % ngay đợt 1 (tháp ngã +x, đổ kéo cả 4 nhà), lần 3 65.0 → 96.8 % ở đợt 2 | 41.6 → 98.1 % (đợt 2) |
+- Lệch web: ở Unity "tháp trước" thường dọn luôn cả 4 nhà ngay đợt 1 (web chỉ 41.6 %), nên màn dễ hơn phiếu. Vẫn là màn Nghỉ, không đổi thêm.
+- Ảnh `mac-shots/u236-49/`: góc mở 1320, T ×3 một trụ (đứng), cặp z+ trước / sau nổ, tháp trước trước / sau nổ.

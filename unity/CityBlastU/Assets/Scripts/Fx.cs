@@ -1316,10 +1316,8 @@ namespace CityBlast
 
         static GameObject AddVisualPart(PrimitiveType kind, string name, Transform parent, Vector3 localPos, Vector3 localScale, Material mat)
         {
-            var go = GameObject.CreatePrimitive(kind);
+            var go = PrimMesh.Make(kind);   // U-300(5): CreatePrimitive logged a collider error per part on phones (stripped collider class)
             go.name = name;
-            var col = go.GetComponent<Collider>();
-            if (col != null) DestroyImmediate(col);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
             go.transform.localScale = localScale;

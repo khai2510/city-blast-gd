@@ -4037,3 +4037,74 @@
 - STATE (ws-unity): `commit_awaiting_verdict: 5edf8501` (build L47 = L47p của Claude: U47 gốc + sửa tháp PREP 307, `0a8edf53`) → KHÔNG gộp; `last_good_tag` mới `cg-good-20270101-025902-6750-23210` sẽ gộp ở PREP sau khi hết chờ chấm. wt giữ ở `9e4fb84a`.
 - Lượt build kế của Claude: L47 PASS → L48 (PREP 301/303, `/tmp/u236-48/exp/L48.json`), rồi L49 (PREP 304, `/tmp/u236-49/exp/L49.json`), một màn một lượt. L47 FAIL → đọc report mới; L47p đã bỏ nhà xanh, nên hướng còn lại là dời trường xa hơn trong `levels.js` hoặc `pierTnt`/shove theo bước 7 PREP 307; KHÔNG bớt bom.
 - Máy ảo (PREP 308): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (310): U-236 L48 = L48k (bệnh viện xanh an toàn ở góc sau), xong phần web
+- STATE (ws-unity): `commit_awaiting_verdict: c0327d5c` (U-295 L2 của Claude, Gemini đang chấm) → KHÔNG gộp; wt giữ ở `e511c0e9`.
+- PREP 309 bị ngắt giữa chừng, để lại `levels.js` chưa commit (U48k) với chú thích sai hướng ("góc −x −z"; thật ra bệnh viện ở x 16 z 14 = góc +x +z, giữa hai hướng ngã đúng). Đã sửa chú thích, đặt `module.exports[48] = U48k`, ghi phiếu `U48/1-GD-SPEC.md` §10.
+- Web: `/tmp/u236-48k2/game-48k.html` (khác bản PREP 309 chỉ ở chữ occInfo), `check.js 48` exit 0, plan 100, drift 0.013, far 21.3 / padR 22. Probe 14 bài: **keep 0 % ở cả 14**, lời giải cách bệnh viện ≥ 15 m → đạt điều kiện QUEUE "nhà xanh ở L48 chỉ khi đứng ngoài tầm văng". Xuất thử `/tmp/u236-48k2/exp/L48.json` (119 KB, 32 TNT, keep 31 khối, plan 12). Log export vẫn ghi `phase settle` như PREP 301 → đo lời giải bằng `bench/play.cs`.
+- Không đổi C#.
+- **Lượt build L48 (sau khi U-295 có phán quyết; thay bước 1–3 của PREP 301/303):**
+  1. Ở ws-unity: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/u236-48k2/game-48k.html 48`; `EXPORT_OUT=unity/CityBlastU/Assets/Resources/Levels NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/u236-48k2/game-48k.html 48`; `cmp` với `/tmp/u236-48k2/exp/L48.json`. `.meta` để Unity tạo, commit kèm. (`/tmp` mất → dựng lại như trên.)
+  2. refresh_unity(force) + restart Play → App 48 màn; Home(lv=47) "Level 48", Home(lv=48) "New Levels Soon"; băng HARD; HUD 32 TNT, **có ô Net** (giờ có keep), `keepMax 5 %`.
+  3. Đứng yên 10 s: mọi bond còn (web 211). Khung Plan 1080×1920 + 1320×2868: A 62 + B 58 **và bệnh viện** (U-89 keep vào khung) trong x 0.05–0.95 y 0.10–0.90. Tràn → chỉnh `pad` trước, rồi `hs` của B 58 → 55; KHÔNG dời toà. Ảnh mở màn: bệnh viện ở phía sau, không che trụ A x+ / B z+ (nếu ra phía trước che trụ thì Unity lật trục khác web: báo, lùi `L48n`).
+  4. `m6phys 48:S` B OK(tipped) 6/6; `m6gate` 0; `gate0 U48`.
+  5. Lời giải `bench/play.cs` 10 lượt: 10/10 WIN TB ≥ 90, **0 OOPS, % keep hỏng 0**; ghi khoảng cách mảnh gần nhất tới bệnh viện.
+  6. Bẫy 3 lượt mỗi bài (TESTER: sửa kết cấu 3 lượt): B z+ [0]+[1], B x+ cặp, A thép ×14 → ghi % và có chạm bệnh viện không. Chạm ở bài SAI thì được (OOPS là hậu quả đúng); chạm ở lời giải / bài đúng → lùi `L48n` theo Lead, ghi lý do.
+  7. Mù 10 lượt 3 vai (TESTER.md): Khó 3–5/10; ghi số OOPS. KHÔNG bớt bom. Phần còn lại như PREP 303 bước 6–7.
+  8. Phiếu U48 §10 thêm số Unity, QUEUE U-236, `runs.csv`, ảnh `mac-shots/u236-48/`.
+- Máy ảo (PREP 310): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (311): U-295 PASS, lượt build kế = L48 (L48k), không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20270101-041135-6750-13075` (U-295 PASS, `test-20270101-0415`). Gộp tag đó vào wt (sạch, `4623d325`).
+- Lượt build kế của Claude = **L48 = L48k** theo đúng 8 bước PREP 310 (`levels.js` `module.exports[48] = U48k`; `/tmp/u236-48k2/game-48k.html` + `/tmp/u236-48k2/exp/L48.json` còn, `/tmp/game.html`, `/tmp/cbu-node/node_modules`, `/tmp/cb-libs/lib` còn). Sau L48 PASS → L49 (PREP 304; `/tmp/u236-49/game-49.html` + `exp/L49.json` còn), một màn một lượt.
+- Lượt build L48 sửa dòng QUEUE U-236 (ghi "L47 PASS 03:43", U-295 PASS 04:15) — PREP không ghi QUEUE.
+- Việc ready khác của Claude đã soát (U-184, U-188, U-197, U-211, U-217/218): không có việc nào bị FAIL đang chờ sửa; U-197 cần đo trên Unity trước, là dự phòng khi U-236 kẹt.
+- Máy ảo (PREP 311): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (312): chờ chấm L48n, lượt build kế = L49, không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: 8c789284` (build L48n của Claude, Gemini chấm). `last_good_tag` mới `cg-good-20270101-044445-6750-4283` (đã chấm PASS) → gộp tag vào wt (sạch, `1cd5d111`); KHÔNG gộp ws-unity.
+- L48 = L48n (lượt build 05:0x bỏ nhà xanh bệnh viện vì trúng mảnh ở B x+ cặp / A thép ×14). L48n PASS → lượt build kế = **L49 theo đúng 8 bước PREP 304** (`/tmp/u236-49/game-49.html` + `/tmp/u236-49/exp/L49.json` còn; L49 không có nhà xanh nên bài học L48k không áp vào). L48n FAIL → đọc report mới, sửa L48n trước L49.
+- Không đổi `levels.js`, không đổi C#.
+- Máy ảo (PREP 312): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (313): U-236 L48 = L48h sau FAIL `test-20270101-0530` (L48n mù 6/6 WIN, quá dễ cho Khó)
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20270101-044445-6750-4283` (đã gộp PREP 312) → không gộp gì. `fails.tsv` U-236 = 2 (chưa chặn). Các commit build L48n (`a66f86bf..8c789284`) đã bị trả khỏi ws-unity; phần `levels.js` (chú thích L48k trượt) + phiếu §11 chép lại vào wt.
+- Lỗi gốc (công thức `Sim.Blast` U-203, phiếu U48 §12): trụ T TNT hp = per × (T − 0.4), chồng N sát mặt ~0.97 N per → ×(T−1) để trụ còn 10–20 % hp, cú xô làm nốt; sảnh kính tối của A là decor của sàn chuyển, ×5 ở đó gây ~94 % hp trụ A.
+- `4c563c20` (chỉ `levels.js` + phiếu U48 §11–12): `U48h` A trụ `pw 3.2 ptnt 5.8`, B 6 trụ `pw 3.0 pierTnt 5.8 shove 9`; lời giải ×6 + ×6 + ×6 = 18/32. Biến thể `L48h5` (B 4.8, 16/32, nếu quá khó), `L48h28` (B pw 2.8 xô 7, nếu m6phys B trượt). Không đổi C#.
+- Web: check exit 0, đứng yên drift 0.011, lời giải 99.5, spread 20 TB 99.5; A ×5 = 0, B 5+5 = 0, bài thắng đợt 1 của tester (4+4+4; A×3 + B 4+4) = 0 %, B x+ cặp 6+6 = 34.1 (A không bị chạm).
+- **Lượt build L48 (thay bước 1–3 của PREP 310):**
+  1. Ở ws-unity: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/u236-48h/game-48h.html 48`; `EXPORT_OUT=unity/CityBlastU/Assets/Resources/Levels NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/u236-48h/game-48h.html 48`; `cmp` với `/tmp/u236-48h/exp-48h/L48.json`. `.meta` giữ GUID cũ: `git show 8c789284:unity/CityBlastU/Assets/Resources/Levels/L48.json.meta > …/L48.json.meta`.
+  2. refresh_unity(force) + restart Play → App 48 màn; Home(lv=47) "Level 48" Hard, Home(lv=48) "New Levels Soon"; HUD 32 TNT, không ô Net. Đứng yên 10 s 158/158. Khung Plan 1080×1920 + 1320×2868 (trụ to hơn, toà không đổi: như L48n x 0.23–0.78).
+  3. **Đúng bài lỗi report bằng `Game.Tap` thật ở q0** (3 lượt mỗi bài, ghi % và trụ nào gãy):
+     - `(735, 480)` ×3, ×4, ×5 → A **đứng**; ×6 → A ngã +x. (×5 đôi khi đổ = chấp nhận, ghi số; ×4 đổ → trụ A `pw 3.2 → 3.6` (nặng hơn, xô yếu đi), KHÔNG nâng `ptnt` quá 5.8: `STACK_MAX 6`, hp 5.8 = 1330 là mức cao nhất mà ×6 còn gãy khi đặt cách mặt 0.6 m.)
+     - `moi-2`: ×5 `(585,500)` + ×5 `(660,485)` + ×2 `(620,620)` → A **đứng**.
+     - `gioi-1`: ×4 `(445,460)` + ×4 `(535,505)` + ×4 `(735,480)` → **không** toà nào đổ; `gioi-2`: ×3 A + ×4+×4 B → không đổ.
+     - B 6+6 ở cặp kề z+ → B ngã +z; 5+5 → B đứng.
+  4. `m6phys 48:S:A` / `48:S:B` OK(tipped) (B xô 9: xem `footSlideMax`; SLIDE / WRONGSIDE → dùng `VARIANT=L48h28` xuất lại, đo lại); `m6gate` 0; `gate0 U48`.
+  5. Lời giải `bench/play.cs` 10 lượt: ≥ 9/10 WIN TB ≥ 90.
+  6. Mù bên dựng 3 lượt (moi/thuong/gioi) bằng `Game.Tap`, hoặc `BotBench.StartBlind("48", 4, "u236-48h")` như U-260 (12 lượt): đích 3–5/10. Bot ≥ 9/12 → KHÔNG nâng `ptnt`/`pierTnt` trên 5.8 (6.5 → hp 1500 > ×6 1435: một chồng không bao giờ gãy, phải hai chồng = luật mới ẩn); ghi số, đề xuất Lead (vd. B `reach 1.1 → 1.0`). Bot ≤ 2/12 → `VARIANT=L48h5`. Không bớt bom.
+  7. Phiếu U48 §12 thêm số Unity, QUEUE U-236, `runs.csv`, ảnh `mac-shots/u236-48h/`, handoff cho Gemini kiểm lại đúng các bài thắng của `test-20270101-0530`.
+- Máy ảo (PREP 313): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (314): chờ chấm L48h2, lượt build kế = L49, không có việc code mới
+- STATE (ws-unity): `commit_awaiting_verdict: 830153b5` (build L48h2 của Claude, Gemini chấm). `last_good_tag` mới `cg-good-20270101-060803-6750-8900` (U-296/U-237 art của Gemini, PASS `test-20270101-0608`) → gộp tag vào wt (sạch, `75e4a0bd`); KHÔNG gộp ws-unity.
+- L48h2 là lần sửa thứ 2 theo Lead 06:0x ("tối đa 2 lần sửa, vẫn lệch thì ghi số và sang L49"; build đã ghi NEEDS_REVIEW bot mù 8/12) → dù L48h2 PASS hay FAIL, lượt build kế của Claude = **L49 theo đúng 8 bước PREP 304**, trừ khi Lead ghi hướng khác cho L48 trong QUEUE.
+- Soát lại: `build.js /tmp/game.html … 49` từ `levels.js` hiện tại **trùng byte** `/tmp/u236-49/game-49.html`; xuất lại `/tmp/u236-49c/exp/L49.json` **trùng byte** `/tmp/u236-49/exp/L49.json` (273 khối, 596 bond, 26 TNT, plan 98.3). Không đổi `levels.js`, không đổi C#.
+- Máy ảo (PREP 314): `emu.sh take claude` → DOWN (exit 4) → bỏ qua.
+
+## 2027-01-01 PREP (315): U-236 L48 = L48j, lượt sửa CUỐI theo Lead 07:0x (sau FAIL `test-20270101-0640`, L48h2 mù 10/10)
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_verdict: FAIL`, `last_good_tag` vẫn `cg-good-20270101-060803-6750-8900` (đã gộp PREP 314) → không gộp gì. `levels.js` U48h2 (`e8cc7408`, đã bị trả khỏi ws-unity) chép lại vào wt; phiếu U48 §13 lấy lại từ `830153b5`.
+- Lỗi gốc: `Sim.Push` đẩy theo diện tích mặt → trụ A to nhận lực lớn; mối nối chân A (đế–trụ `m 5.3e6`, trụ–sàn `1.06e7`, sàn–lõi `2.56e7`) yếu hơn thép–sàn (`1.26e8`) ~10–25 lần → đứt khi trụ còn sống.
+- `d82504a4`: `build.js` thêm `L.jointK` (nhân t/s/m mối nối trong 1 toà, tầng ≤ floorMax, bỏ key trong skip; chạy trong hook u70 sau khi dựng màn, nên check/spread/export đều thấy). `levels.js` `module.exports[48] = U48j` = U48h2 + `jointK [{A, floorMax 0, k 8, skip steel}]`. JSON khác `830153b5` đúng 8 mối nối (đế–trụ ×2, trụ–sàn ×2, sàn–lõi ×4). Không đổi C#, 32 TNT, lời giải 24/32.
+- Web: check exit 0, plan 99.5, drift 0.004. **Nhân mối nối B thì B không đổ** (B ×8 34.3 %, B ×3 82.2 %, chỉ đế–trụ B ×8 82.2 %) → B giữ nguyên; ý (2) "tách kính B" không làm được bằng dữ liệu (xem phiếu §14), ghi cho Lead.
+- **Lượt build L48 (thay bước 1–3 của PREP 313):**
+  1. Ở ws-unity: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/u236-48j/game-48j.html 48`; `EXPORT_OUT=unity/CityBlastU/Assets/Resources/Levels NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/u236-48j/game-48j.html 48`; `cmp` với `/tmp/u236-48j/exp-L48j/L48.json`. `.meta` giữ GUID cũ: `git show 830153b5:unity/CityBlastU/Assets/Resources/Levels/L48.json.meta > …/L48.json.meta`. (`/tmp` mất: dựng lại như trên; so với JSON `830153b5` phải chỉ khác 8 mối nối chân A và `web`.)
+  2. refresh_unity(force) + restart Play → 48 màn, Home lv47 "Level 48" Hard, lv48 "New Levels Soon"; đứng yên 10 s 160/160; khung như L48h2 (không đổi hình).
+  3. **`m6phys 48:S:A` PHẢI OK(tipped)** (khung thép không nhân: bản lề giữ như cũ). A treo trên khung / không lật → `VARIANT=L48j4` xuất lại, đo lại. `48:S:B` như cũ.
+  4. Đúng bài của Lead, `Game.Tap` thật ở q0, **mỗi bài 2 lần**, ghi %, `bondBreaks1s`, `memberFails1s`: A `(735,480)` ×4, ×5 → A đứng; gioi-1 `(445,460)×4 + (535,505)×4 + (735,480)×4` → A đứng; gioi-2 `(735,480)×3 + (445,460)×4 + (535,505)×4` → A đứng; thép `(585,500)×10` → A đứng; moi-3 `(325,515)×3 (400,480)×3 (485,480)×3 + (630,640)×3` → A đứng (ghi B: đổ thì ghi trụ nào chết trong `memberFails1s`). Lời giải A ×6 + ×6 → A đổ.
+     - Vẫn đứt mối nối chân (moment/shear) khi trụ sống → `VARIANT=L48j16`. Đứt ở mối nối lõi–lõi tầng trên (kính trên A ×3 làm gãy thân) → `VARIANT=L48jc`.
+     - A đứng khi MỘT trụ chết (×6 một trụ) là đúng ý: cần cả 6 + 6.
+  5. `m6gate` 0; `gate0 U48`; lời giải `bench/play.cs` ≥ 9/10 WIN TB ≥ 90.
+  6. Mù ≥ 8 lượt đủ 3 vai (`BotBench.StartBlind("48", 3, "u236-48j")` hoặc `Game.Tap`): **3–5/10 mới nộp.** **Vẫn lệch → KHÔNG nộp L48** (Lead 07:0x): `git rm` khỏi lượt / không commit L48.json, cất nháp (`/tmp/u236-48j/` + ghi số vào phiếu §14), báo Lead trong NEEDS_REVIEW (kèm câu hỏi kính B), rồi làm **L49 theo 8 bước PREP 304** (`/tmp/u236-49/game-49.html` + `exp/L49.json`; nếu game cần số liền nhau thì L49 dùng slot 48: xuất `levels.js` 49 vào `slot 48` cần sửa `slot` + `name` tay, hỏi Lead trước).
+  7. Nộp được: phiếu U48 §14 thêm số Unity, QUEUE U-236, `runs.csv`, ảnh `mac-shots/u236-48j/`, handoff cho Gemini chạy lại đúng các bài thắng của `test-20270101-0640`.
+- Máy ảo (PREP 315): giữ được (lần đầu sau nhiều PREP DOWN). App trên máy ảo mới hơn 105 (Map có L40 Boss, L41 khoá). 2 lượt L35 (bản L35 mới): thuong OOPS (chồng ×5 sát tháp đồng hồ xanh), gioi xoay 90° → WIN dùng hết 28/28, 3 đợt. Lỗi: nút Map "Level 40" mở Lv.35 (`run/emu/bugs.md`). Đã trả máy.
