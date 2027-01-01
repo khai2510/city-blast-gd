@@ -1,7 +1,8 @@
 # Màn 53 · Mill Lofts · phiếu (U-301, lô L51–L60)
 
 Bậc **Thường (N)**. Bài **L2 đổ chùm**. Slot 53. Kiểu nhà mới `g7uMill53` (file `lv/K53-mill.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
+Trạng thái: **CHƯA vào game** (build 01/01 10:3x): Unity bot mù 30/30, trên dải Thường 7–9/10 (§9). JSON xuất thử cất ở `/tmp/u301b/L53/parked/`.
+Trước: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -50,3 +51,10 @@ Chơi mù có độ lệch tay, 18 lượt: **16/18 = 89 %** (dải Thường 70
 1. Khu xưởng dệt cũ thành căn hộ: gạch đỏ sậm, cửa sổ vòm nhiều ô, trụ tường nổi.
 2. Mái răng cưa kính xanh nhạt ở hai xưởng thấp bắt sáng, đối với khối tháp sẫm phía sau.
 3. Sân bốc hàng lát đá, bậc dỡ hàng và mái che sắt ở các cửa kho; không vật cao giữa ba xưởng.
+
+## 9. Số Unity (build 01/01 10:3x, JSON xuất từ bản gộp `wt-levels`, thử ở vị trí 50; KHÔNG nộp)
+- Xuất `L53.json` exit 0: 223 khối / 512 mối nối, 28 TNT.
+- Đứng yên 10 s: 512 / 512. Khung 1080×1920: x 0.211–0.792, y 0.220–0.878 (đạt, mép dưới sát 0.90).
+- Lời giải: **3/3 thắng ngay đợt 1 chỉ với 4 quả ở A** (87.1 / 88.7 / 87.4 %; A 58/58, B 71–75/90, C 52–55/72). Web: 83.1 → 87.8 % qua 2 đợt.
+- Bot mù `BotBench 50` 10 × 3 vai: **moi 10/10** (19.2 TNT, TB 97 %), **thuong 10/10** (15.6 TNT, **7/10 thắng đợt 1**), **gioi 10/10** (24.0 TNT). Trên dải Thường 7–9/10 → rút khỏi lượt.
+- Giống L52: bot Unity (không lệch tay) thắng hết, bot web `NOISE=1` 16/18. Chờ Lead chọn thước đo (NEEDS_REVIEW 10:3x).

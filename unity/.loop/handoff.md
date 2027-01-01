@@ -15,6 +15,7 @@ Thứ tự Claude trong ca: U-300 → U-236 (L48 lượt sửa cuối, L49, L50)
 | `4ab79ed3` | gộp `wt-levels` (xưởng màn U-301: `build.js` đọc `lv/L<n>.js` + kits, bot mù web `NOISE`, bản web 11 màn L51–L91) | Không đổi file game: `git diff --stat 4ab79ed3^1 4ab79ed3 -- unity/CityBlastU` rỗng; `build.js` sau gộp dựng L49 trùng byte bản trước gộp |
 | `cf3f9121` | **U-301 L51 Lantern Street vào game** (bản xưởng + 4 cặp nhà `hold 0`); chơi ở **vị trí 49** ("Level 49") | đứng yên 582/582; khung 1080 x 0.085–0.935 y 0.277–0.709, 1320 x 0.082–0.935 y 0.322–0.676; lời giải `play.cs 49:P` 10/10 thắng đợt 1 (98.6–100 %); mỗi toà 1 quả là đổ trọn (6/6); bot mù 10×3 = 30/30; phiếu U51 §9 |
 | `08b6a66c` | U-301 L52 **không nộp** (tài liệu + số bot) | Phiếu U52 §9: bot mù Unity 30/30, quá dễ cho Thường |
+| (commit cuối lượt) | U-301 L53 **không nộp** (tài liệu + số bot) | Phiếu U53 §9: lời giải thắng đợt 1 với 4 quả, bot mù Unity 30/30; NEEDS_REVIEW 10:3x về thước đo bậc Thường |
 
 PREP gộp đầu lượt (`474a1c5f`, 14 commit wt-claude): notes PREP 310–315 + bản web L48h / L48j (`levels.js`, `build.js` jointK). Không có file game.
 
@@ -26,6 +27,7 @@ PREP gộp đầu lượt (`474a1c5f`, 14 commit wt-claude): notes PREP 310–31
 5. Cuối game: Home "Level 48" = Spiral Row, "Level 49" = Lantern Street, hết thì "New Levels Soon"; Map ô 48 / 49 đúng tên (`mac-shots/u301-51/L51-map-49.png`).
 
 ## 3. Ghi chú
+- **Bậc Thường của xưởng:** L52, L53 đạt trên web (bot lệch tay 16/18) nhưng Unity bot mù 30/30, nên chưa nộp; chờ Lead chọn thước đo (NEEDS_REVIEW 10:3x).
 - **L48:** vẫn chờ Lead chọn (a) / (b) / (c) (NEEDS_REVIEW 09:2x). **L50:** chưa ai dựng (NEEDS_REVIEW 10:3x). Tạm thời vị trí 48–49 là hai màn Nghỉ liền nhau; có L48, L50 thì tự đúng nhịp. Tiến độ lưu theo vị trí: chưa lên store khi còn khoảng trống.
 - **Art (việc Gemini, chưa sửa):** ở góc mở L49, bốn nhà W1 / W2 / S1 / S2 cùng hiện gạch đỏ sọc trắng (`mac-shots/u236-49/L49s7-1320-plan.png`), chưa thấy dải màu ấm → sáng theo chiều cao của `U49/2-ART.md` PA1. L51 chưa có gói art (`gate0 U51` trượt vì thiếu 2-ART.md; theo PLAN-51-100 skin làm sau khi PASS).
 - Bench mới trong lượt: `tools/bench/u236tap.cs` (chạm thật `Game.Tap`, dòng `level N` / `watch`, `pI*n`), `play.cs` chế độ `M` (đợt 1 cả plan, đợt 2 mỗi toà 1 quả).
