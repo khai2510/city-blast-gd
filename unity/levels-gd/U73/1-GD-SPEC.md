@@ -1,0 +1,58 @@
+# Màn 73 · Fuse Alley · phiếu (U-301, lô L71–L80)
+
+Bậc **Thường (N)**. Bài **L5**: thứ tự nổ. Slot 73. Kiểu nhà mới trong `lv/K73-mills.js`: `g7uMill73` (nhà máy dệt gạch), `g7uFuse73` (dây thùng đỏ). Không cơ chế mới, không toà xanh. Thùng đỏ là thùng nhiên liệu đã có trong game.
+Trạng thái: **ĐẠT dải trên web** (01/01, đo kiểu mới: vết nứt giữ nguyên giữa các đợt như Unity). Vai thường chỉ 3/6, hai vai kia 6/6. Chưa thử trên Unity.
+
+## 1. Thẻ màn
+| Mục | Nội dung |
+|---|---|
+| Nhìn vào thấy | Sáu nhà máy gạch cao 29–39 m đứng hai bên một ngõ hẹp chạy thẳng về phía người chơi, trong ngõ là một dây thùng đỏ nối liền từ đầu tới cuối |
+| Thử đầu tiên | Một quả cạnh cái thùng đầu dây: cả dây nổ lan dọc ngõ trong khoảng hai giây |
+| Vì sao chưa được | Dây cháy chỉ làm vỡ trụ góc trong của sáu nhà. Nhà nào cũng còn ba trụ nên vẫn đứng |
+| Khoảnh khắc đã mắt | Lượt sau: hai quả vào trụ còn lại cạnh ngõ, nhà máy bảy tầng ngã ngang qua ngõ, đè nhà đối diện, nhà đó lại xô nhà kế |
+| Vì sao có thể chưa xong | Bắn nhà trước khi đốt dây thì mỗi nhà tốn gấp đôi bom; cho hai dãy đối diện ngã cùng lúc thì hai nhà tựa vào nhau giữa ngõ, không xuống |
+| `ftip` (thua) | **Light the drums first.** (4 từ) |
+| `dud` | "The drums have not burned yet." |
+
+## 2. Bố cục (toạ độ web; góc mở nhìn từ +x +z)
+Hai dãy A (trái) và B (phải) so le, ngõ chạy theo đường chéo từ góc xa (−x −z) tới góc gần (+x +z), cao dần ra xa.
+| Toà | x, z | Cao |
+|---|---|---|
+| A1 / B1 (sau cùng) | −11.2, −4.0 / −4.0, −11.2 | 39.4 m, 7 tầng |
+| A2 / B2 | −4.0, 3.2 / 3.2, −4.0 | 34.0 m, 6 tầng |
+| A3 / B3 (gần nhất) | 3.2, 10.4 / 10.4, 3.2 | 28.6 m, 5 tầng |
+Mặt bằng mỗi nhà 6 × 6 m, ngõ rộng khoảng 1.7 m (theo đường chéo). Dây cháy: 15 thùng đỏ trên đường x = z, từ −8.6 tới 11.3; mỗi cặp nhà có cụm ba thùng sát góc trong. Góc xa nhất 15.8 m.
+Khác màn bên: L72 là một tháp vòm với hai toà phụ, L74 là tháp trong vỏ gạch. Khác L43 (thùng đỏ nằm trong lõi toà): ở đây thùng nằm lộ trong ngõ và nối giữa các nhà.
+
+## 3. Vật liệu và bảng màu
+Gạch đỏ nung `#A84E34`, ba nhà quét vữa vàng nhạt `#E8CFA0`, gờ đá `#EADFC6`, khung sắt xanh rêu `#2E4A40`, kính ngọc; thùng đỏ tươi là điểm nóng duy nhất.
+Chịu lực: bốn trụ góc 1.3 m, `pierTnt 1.25` (một quả đặt sát mặt trụ làm vỡ, đặt lệch thì không), luật `stiff-tip` cần mất hai trụ cạnh nhau, `reach 1.2`, `shove 2`. Tường tầng trệt thấp hơn sàn 1.1 m (khe kính) nên không đỡ nhà.
+
+## 4. Lời giải mẫu (9 TNT, ba lượt)
+1. Một quả ở chân A3 cạnh đầu dây: 15 thùng cháy lan, sáu nhà mất trụ góc trong, chưa nhà nào ngã (3.1 %).
+2. Dãy A ngã trước: A1 mặt x+ 2 quả, A2 mặt x+ 2 quả. Hai nhà ngã ngang qua ngõ, đè sang dãy B: 36.8 %.
+3. B1 mặt z+ 2 quả, A3 mặt x+ 2 quả: 85.1 %.
+Cho A1 và B1 ngã cùng một lượt thì hai nhà gặp nhau giữa ngõ và kẹt (thử: 5 % và 20 %). Đó là bài "thứ tự nổ".
+
+## 5. Số đo (web)
+| Khối | Mối nối | TNT | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
+|---|---|---|---|---|---|---|---|
+| 351 | 726 | 28 | 0 gãy, trôi 0.017 m | 3.1 → 36.8 → 85.1 % (1 + 4 + 4) | 6/6 (TB 13.5 TNT) | 3/6 (TB 27.3 TNT) | 6/6 (TB 26.5 TNT) |
+Chơi mù có độ lệch tay, 18 lượt: **15/18 = 83 %** (dải Thường 70–90 %).
+
+## 6. Tự phá
+- Một quả đốt cả dây: 3.1 %, không nhà nào ngã. Dây không tự thắng hộ người chơi.
+- Tám quả rải lên tường trên của A3: 6.1 %.
+- Ba lượt thua của vai thường hết bom ở 44–61 %: mỗi đợt dồn 3–4 quả một chỗ nên chỉ hạ được hai nhà một đợt.
+- Không có mảnh nào đứng ngoài tầm với: sáu nhà đều thấy chân từ ít nhất hai góc xoay. Không có toà xanh.
+
+## 7. Rủi ro khi sang Unity
+- 15 thùng nổ nối đuôi: kiểm khung hình và số hiệu ứng nổ cùng lúc trên máy yếu (mỗi thùng cách nhau 0.11 giây).
+- Thùng đặt sát nhau 0.98 m theo cả hai trục; đặt gần hơn là thùng tự nổ lúc đứng yên. Giữ nguyên toạ độ.
+- Lời giải mẫu chỉ vừa qua vạch (85.1 % khi kiểm, 78.2 % ở lượt chạy lúc xuất file): trên Unity nên bắn thêm hai quả vào B3 mặt z+ ở lượt ba nếu thiếu.
+- PhysX: trụ góc trong vỡ vì thùng, ba trụ còn lại chịu cả nhà. Nếu nhà tự đổ sau dây cháy: tăng trụ 1.3 lên 1.5 m.
+
+## 8. Gợi ý art
+1. Ngõ nhà máy cũ: gạch đỏ sậm, cửa sổ vòm khung sắt xanh rêu, mái kính; tường hai bên ngõ ám khói nhẹ.
+2. Dây thùng đỏ phải là thứ sáng nhất màn: đỏ tươi, đai trắng, biểu tượng ngọn lửa, không chữ.
+3. Nền ngõ lát đá có rãnh giữa dẫn mắt dọc theo dây thùng; hai bên là sân đất màu cát.
