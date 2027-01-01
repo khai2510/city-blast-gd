@@ -359,12 +359,13 @@ namespace CityBlast
                 fogBaseStart = RenderSettings.fogStartDistance;
                 fogBaseEnd = RenderSettings.fogEndDistance;
             }
-            float span = Mathf.Max(60f, fogBaseEnd - fogBaseStart);
-            float start = Mathf.Max(fogBaseStart, D + lotRadius + 30f);
-            float end = start + span;
+            // U-308 (LEAD-5): Push Unity linear fog past the entire 4-row neighborhood (~135 m behind lot)
+            // so houses, trees & lawn stay crisp with true colors (shader handles <= 8% subtle softening on far back row)
+            float start = Mathf.Max(220f, D + lotRadius + 165f);
+            float end = start + Mathf.Max(360f, fogBaseEnd - fogBaseStart);
             fogWrittenStart = RenderSettings.fogStartDistance = start;
             fogWrittenEnd = RenderSettings.fogEndDistance = end;
-            if (cam != null) cam.farClipPlane = Mathf.Max(600f, end + 100f);
+            if (cam != null) cam.farClipPlane = Mathf.Max(700f, end + 120f);
         }
 
         void Apply(bool snap)

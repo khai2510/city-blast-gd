@@ -156,7 +156,7 @@ Shader "CityBlast/WindowGlass"
                 // Gentle sunlit exposure lift so dark facades still read clearly as reflective glass at 393 px
                 col = saturate(col * lerp(0.84, 1.06, ndotl * shadow * 0.5 + 0.5));
 
-                // U-282 + U-297: Soften batched backdrop house windows (_UseUV > 0.5) strictly behind the fence (hero windows stay vivid!)
+                // U-308 (LEAD-5): Keep neighborhood house windows crisp with true reflections; only far back row softens lightly (sat >= 0.88, mist <= 0.08)
                 if (_UseUV > 0.5)
                 {
                     float2 lotOrigin = _CityLotOrigin.xy;
@@ -165,12 +165,12 @@ Shader "CityBlast/WindowGlass"
                     float camLen = max(0.001, length(camAway));
                     float depthPastCenter = dot(relXZ, camAway / camLen);
                     float fenceR = _CityFenceR > 1.0 ? _CityFenceR : 28.0;
-                    float farCityK = smoothstep(fenceR + 0.5, fenceR + 9.0, depthPastCenter);
+                    float farRowK = smoothstep(fenceR + 48.0, fenceR + 108.0, depthPastCenter);
 
                     float wLum = dot(col, fixed3(0.299, 0.587, 0.114));
-                    col = lerp(fixed3(wLum, wLum, wLum), col, lerp(1.0, 0.36, farCityK));
-                    float mistK = farCityK * saturate(smoothstep(fenceR + 2.0, fenceR + 68.0, depthPastCenter) * 0.52 + 0.28);
-                    col = lerp(col, fixed3(0.77, 0.87, 0.96), mistK);
+                    col = saturate(lerp(fixed3(wLum, wLum, wLum), col, lerp(1.0, 0.88, farRowK)));
+                    float mistK = farRowK * 0.08;
+                    col = lerp(col, fixed3(0.76, 0.89, 0.99), mistK);
                 }
 
                 UNITY_APPLY_FOG(i.fogCoord, col);

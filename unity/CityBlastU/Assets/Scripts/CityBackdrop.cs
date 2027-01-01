@@ -75,14 +75,14 @@ namespace CityBlast
         };
         static readonly Color32[] ColWallNear =
         {
-            new Color32(0xF5, 0xEC, 0xDC, 255), new Color32(0xF2, 0xDA, 0xC4, 255),
-            new Color32(0xDE, 0xE9, 0xF2, 255), new Color32(0xE2, 0xEC, 0xDC, 255),
-            new Color32(0xF6, 0xEA, 0xC8, 255),
+            new Color32(0xF6, 0xED, 0xDC, 255), new Color32(0xF6, 0xDC, 0xD6, 255),
+            new Color32(0xDC, 0xEA, 0xF4, 255), new Color32(0xE3, 0xEE, 0xDC, 255),
+            new Color32(0xF6, 0xE6, 0xC8, 255),
         };
         static readonly Color32[] ColRoofNear =
         {
-            new Color32(0xC8, 0x62, 0x48, 255), new Color32(0x5A, 0x74, 0x90, 255),
-            new Color32(0x5E, 0x94, 0x72, 255), new Color32(0xA8, 0x74, 0x4A, 255),
+            new Color32(0xD2, 0x62, 0x48, 255), new Color32(0x52, 0x80, 0xA8, 255),
+            new Color32(0x52, 0x94, 0x6C, 255), new Color32(0xC0, 0x7A, 0x48, 255),
         };
         static readonly Color32[] ColAwning =
         {
@@ -91,13 +91,13 @@ namespace CityBlast
         };
         static readonly Color32[] ColWallFar =
         {
-            new Color32(0xE4, 0xE6, 0xE0, 255), new Color32(0xD8, 0xE3, 0xEC, 255),
-            new Color32(0xE6, 0xDF, 0xD6, 255),
+            new Color32(0xF3, 0xEA, 0xDA, 255), new Color32(0xF4, 0xD8, 0xD2, 255),
+            new Color32(0xD8, 0xE8, 0xF4, 255), new Color32(0xE0, 0xEC, 0xDA, 255),
         };
         static readonly Color32[] ColRoofFar =
         {
-            new Color32(0xAE, 0x7E, 0x72, 255), new Color32(0x74, 0x8E, 0xA6, 255),
-            new Color32(0x76, 0x9E, 0x84, 255),
+            new Color32(0xC8, 0x62, 0x4A, 255), new Color32(0x58, 0x82, 0xA6, 255),
+            new Color32(0x58, 0x92, 0x6E, 255),
         };
         readonly Dictionary<string, Material> skinMatCache = new Dictionary<string, Material>();
         readonly Dictionary<string, Material> consolidatedMatCache = new Dictionary<string, Material>();
@@ -237,8 +237,9 @@ namespace CityBlast
             if (skySh != null)
             {
                 matSkyBand.SetFloat("_RepeatX", 6f);
-                matSkyBand.SetFloat("_HazeAmt", 0.42f);
-                matSkyBand.SetColor("_GroundMist", new Color32(0xA4, 0xCE, 0xF5, 255));
+                // U-308 (LEAD-5): Crisp clear sky & skyline with minimal <= 8% bottom mist
+                matSkyBand.SetFloat("_HazeAmt", 0.08f);
+                matSkyBand.SetColor("_GroundMist", new Color32(0xC2, 0xE6, 0xFD, 255));
             }
             var horSh = Shader.Find("CityBlast/HorizonMeadow");
             if (horSh == null) horSh = Resources.Load<Shader>("Shaders/HorizonMeadow");
@@ -1538,7 +1539,8 @@ namespace CityBlast
             var skyGo = AddMesh("SkylineBand", skyMesh, Vector3.zero, Vector3.one, matSkyBand, false, false);
             skyGo.transform.localRotation = Quaternion.Euler(0f, curYaw * Mathf.Rad2Deg + 18f, 0f);
 
-            var meadowMesh = BuildHorizonMeadowRing(88f, skyR + 12f, -0.055f, 64);
+            // U-308 (LEAD-5): Push horizon meadow blend beyond Row 4 houses so neighborhood grass stays crisp & clear
+            var meadowMesh = BuildHorizonMeadowRing(148f, skyR + 12f, -0.055f, 64);
             AddMesh("HorizonMeadowRing", meadowMesh, Vector3.zero, Vector3.one, matHorizonMeadow, false, false);
 
             // 2) Organic soft-edged sandy demolition lot (NEVER slices any building!)
@@ -2469,14 +2471,14 @@ namespace CityBlast
 
         Mesh BuildHorizonMeadowRing(float innerR, float outerR, float y, int segs)
         {
-            // 4-ring radial skirt fading Lawn smoothly into sunlit park sage-mist so zero pale-blue gap ever shows before the skyline
-            float[] rs = { innerR, Mathf.Lerp(innerR, outerR, 0.24f), Mathf.Lerp(innerR, outerR, 0.58f), outerR };
+            // U-308 (LEAD-5): Far outer-rim grass skirt beyond Row 4 so the city neighborhood stays vivid & fog-free
+            float[] rs = { innerR, Mathf.Lerp(innerR, outerR, 0.30f), Mathf.Lerp(innerR, outerR, 0.65f), outerR };
             Color[] cs =
             {
-                new Color(0.54f, 0.74f, 0.47f, 0.00f),
-                new Color(0.60f, 0.76f, 0.58f, 0.52f),
-                new Color(0.66f, 0.78f, 0.74f, 0.86f),
-                new Color(0.68f, 0.82f, 0.93f, 0.98f),
+                new Color(0.46f, 0.72f, 0.38f, 0.00f),
+                new Color(0.48f, 0.73f, 0.41f, 0.24f),
+                new Color(0.52f, 0.76f, 0.47f, 0.52f),
+                new Color(0.62f, 0.82f, 0.60f, 0.76f),
             };
             int rings = rs.Length;
             var verts = new Vector3[rings * (segs + 1)];
