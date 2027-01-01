@@ -66,8 +66,9 @@ namespace CityBlast
         // U-310 (Khai 01/01/2027: "chỉ cho người chơi có thể blast nhiều lần chứ không phải đặt hết bomb rồi mới blast"): L2 teaches
         // blasting again (Again*). againStep: 0 not started, 1 the wave ended (waiting for calm), 2 "N TNT left. Blast again!" over
         // the dock, 3 the hand on the spots ("Hit what's left!"), 4 the hand on BLAST ("Tap BLAST!"), 5 the second BLAST went off,
-        // 6 over. againResume: back from a booster in the middle of it (no second pill).
-        bool lessonAgain, againTap, againResume; int againStep, againPlaced0; float againT; Moment againPill;
+        // 6 over. againResume: back from a booster in the middle of it (no second pill). againRound: 1 = the round after blast 1,
+        // 2 = the round after blast 2 (U-310 (b), Lead 01/01 16:50), 0 = not started.
+        bool lessonAgain, againTap, againResume; int againStep, againPlaced0, againRound; float againT; Moment againPill;
         // againFadeT: >= 0 while the dock line fades out (the words wait for it); againSeeT / againCamP / againCamQ: the 0.5 s re-check
         // of the hand's spot, only while the view stands still
         float againFadeT = -1f, againSeeT; Vector3 againCamP; Quaternion againCamQ;
@@ -91,8 +92,14 @@ namespace CityBlast
         // Off = L2 plays as before U-310 ("Hit what still stands.").
         public static bool AgainOn = false;
         public static float AgainStandK = 0.35f, AgainPillT = 1.2f, AgainNear = 1.6f;
-        public int lastAgainSpots = -1;   // bench: spots the hand showed this try (-1 = not shown)
+        // U-310 (b) (Lead 01/01 16:50, build 16:0x: hand 0/10 won at blast 2, 57.6-60.5 %: the right house D stood after blast 1 in
+        // all 10 and hid the rear house B's post B44, so round 1 could only show C + D). AgainRounds = how many rounds of the hand
+        // (2: one more after blast 2, when D is down and B's posts are in reach; 1 = as before, the "Blast again!" pill after
+        // blast 2); AgainKeep2 = TNT round 2 keeps in stock (L2 on the hand: 10 - 2 - 4 - 2 = 2 left).
+        public static int AgainRounds = 2, AgainKeep2 = 2;
+        public int lastAgainSpots = -1, lastAgainSpots2 = -1;   // bench: spots the hand showed this try in round 1 / 2 (-1 = not shown)
         public int AgainStep { get { return againStep; } }   // bench
+        public int AgainRound { get { return againRound; } }   // bench
         public bool HoldPlaceHint { get { return (againStep == 1 || againStep == 2) && armed == null; } }   // U-310: Hud keeps "Tap to place TNT" off until the lesson's words come (also while the dock line fades)
         readonly HashSet<string> tutSent = new HashSet<string>();   // U-217: the tutorial_step names sent this try (each goes once)
         // U-23b (web intro.js 3): forced first use of a booster on its unlock level, after the Unlocked card
@@ -175,7 +182,7 @@ namespace CityBlast
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
             lessonDbl = idx == 2 && Save.D.Intro("t2dbl").f == 0;   // U-286
             lessonAgain = AgainOn && idx == 1 && Save.D.Intro("t2again").f == 0;   // U-310: until the second BLAST of a try on L2 (off: AgainOn)
-            againStep = 0; againT = 0f; againTap = false; againResume = false; againPill = null; lastAgainSpots = -1;
+            againStep = 0; againRound = 0; againT = 0f; againTap = false; againResume = false; againPill = null; lastAgainSpots = lastAgainSpots2 = -1;
             againHost.Clear(); againLocal.Clear(); againPost.Clear(); againDone.Clear(); againFadeT = -1f; againSeeT = 0f; lastAgainPick = "";
             tutSent.Clear();
             lesson2WaitSwipe = false;
@@ -684,11 +691,14 @@ namespace CityBlast
         // house D: 42 %, 107-r1/m6.jpg): (a) once the world is still, "8 TNT left. Blast again!" over the dock, the count bounces
         // and glows (Hud.CallTnt), for AgainPillT s or until a touch; (b) the hand on the plan spots of the buildings still really
         // standing, the most standing mass first (L2: the rear house B 41 + 44, then the left house C 69 + 71), "Hit what's left!";
-        // (c) the hand on BLAST, "Tap BLAST!", TNT still in stock; (d) that BLAST not enough: the "Blast again!" pill once (IntroDef
-        // steps), nothing more. Sim.BaseRule drops a house when two of its posts are gone and L2's posts stand 6.3-8.3 m apart
-        // (TNT reach 3.8 m), so each house takes its two plan TNT: 4 TNT, 4 left. Nothing is locked: TNT elsewhere, BLAST or a
-        // double tap work at every step. Marked ("t2again" and "steps") at that second BLAST only; the meter reaching the target
-        // in Plan (a late fall) ends it unmarked, as a first wave that won never starts it.
+        // (c) the hand on BLAST, "Tap BLAST!", TNT still in stock; (d) U-310 (b): that BLAST not enough with TNT left: round 2,
+        // (b) + (c) again on what a finger reaches now, no second dock line (L2 on the hand: blast 2 drops C and D, D no longer
+        // hides B44, the hand shows B41 + B44, blast 3 wins with 2 TNT left); (e) the BLAST of the last round not enough: the
+        // "Blast again!" pill once (IntroDef steps), nothing more. Sim.BaseRule drops a house when two of its posts are gone and
+        // L2's posts stand 6.3-8.3 m apart (TNT reach 3.8 m), so each house takes its two plan TNT. Nothing is locked: TNT
+        // elsewhere, BLAST or a double tap work at every step. Marked ("t2again" and "steps") at the second BLAST (the end of
+        // round 1: the player has blasted again); the meter reaching the target in Plan (a late fall) ends it (unmarked before
+        // that BLAST), as a first wave that won never starts it.
         static IntroDef IntroById(string id) { foreach (var d in Intros.All) if (d.id == id) return d; return null; }
 
         // WaveEnd back in Plan: true = the lesson has this moment (no "Hit what still stands." toast)
@@ -696,7 +706,16 @@ namespace CityBlast
         {
             if (!lessonAgain) return false;
             if (againStep == 5)
-            {   // the second BLAST was not enough: the U-92 "Blast again!" pill once (over the count; BLAST glows once a TNT is in)
+            {
+                // U-310 (b): the BLAST of round 1 was not enough, TNT left: round 2 (spots at once, no dock line)
+                if (againRound < AgainRounds && stock > 0)
+                {
+                    againRound++; againStep = 1; againT = 0f; againResume = true;
+                    stepDef = null;
+                    return true;
+                }
+                // the BLAST of the last round was not enough: the U-92 "Blast again!" pill once (over the count; BLAST glows once
+                // a TNT is in)
                 againStep = 6;
                 if (stock <= 0 && !charges.Exists(c => !c.fired)) return false;
                 stepDef = IntroById("steps"); momWait = 0;
@@ -708,7 +727,7 @@ namespace CityBlast
                 return true;
             }
             if (againStep != 0 || stock <= 0 || !charges.Exists(c => c.fired)) return false;
-            againStep = 1; againT = 0f; againResume = false;
+            againStep = 1; againRound = 1; againT = 0f; againResume = false;
             stepDef = null;
             swipeDef = null;   // a "Swipe to turn" not shown yet waits for L3 (unsaved): one lesson at a time
             return true;
@@ -773,12 +792,18 @@ namespace CityBlast
             againSeeT = 0f; if (cam != null) { againCamP = cam.transform.position; againCamQ = cam.transform.rotation; }
             againPlaced0 = charges.Count;
             AgainPick();
-            lastAgainSpots = againHost.Count;
-            if (AgainNext() < 0) { AgainBlastStep(); return; }
+            if (againRound >= 2) lastAgainSpots2 = againHost.Count; else lastAgainSpots = againHost.Count;
+            if (AgainNext() < 0)
+            {
+                // round 2 with no spot a finger reaches: as after the lesson, the "Blast again!" pill once (no hand waiting on
+                // a TNT that may never come)
+                if (againRound >= 2) { EndTutor(); againStep = 6; stepDef = IntroById("steps"); momWait = 0; return; }
+                AgainBlastStep(); return;
+            }
             EndTutor();
             tutor = Tutor.Make("Hit what's left!", false); lessonStep = 0;
             tutor.target = AgainTarget;
-            Tut("again_spots", false);
+            Tut(againRound >= 2 ? "again2_spots" : "again_spots", false);
         }
 
         void AgainBlastStep()
@@ -789,10 +814,10 @@ namespace CityBlast
             tutor.dim = false; tutor.labelBelow = false; tutor.SetText("Tap BLAST!");
             tutor.target = BlastScreen;
             Hud.I.GlowBlast();
-            Tut("again_blast", false);
+            Tut(againRound >= 2 ? "again2_blast" : "again_blast", false);
         }
 
-        // Blast() at steps 1-4: the player blasted again (on the hand or not)
+        // Blast() at steps 1-4: the player blasted again (on the hand or not). Round 2's BLAST saves the same marks again.
         void AgainFired()
         {
             AgainUiOff();
@@ -800,7 +825,7 @@ namespace CityBlast
             Save.D.Intro("t2again").f = 1;
             Save.D.Intro("steps").f = 1;   // learned here: the L10-14 "Blast again!" reminder is not needed
             Save.Write();
-            Tut("again_done", true);
+            Tut(againRound >= 2 ? "again2_done" : "again_done", true);
         }
 
         void AgainUiOff()
@@ -810,7 +835,7 @@ namespace CityBlast
             if (againStep == 3 || againStep == 4) EndTutor();
         }
 
-        void AgainQuit() { AgainUiOff(); lessonAgain = false; againStep = 0; }   // bench (PlacePlan): no lesson, nothing saved
+        void AgainQuit() { AgainUiOff(); lessonAgain = false; againStep = 0; againRound = 0; }   // bench (PlacePlan): no lesson, nothing saved
 
         // the first spot (in order) still to take: no tap in its ring yet, its post still up, its part there and standing, and no
         // live TNT on the post, within AgainNear m of the spot, or near enough to break the post (AgainKills)
@@ -847,11 +872,14 @@ namespace CityBlast
         // house that still drops it with the others (AgainStandIn); a house with a post that has neither, or whose posts would
         // not drop it (AgainDrops, Sim.BaseRule), is left out for the next one. A building that does not fit whole in what is
         // left of the cap is skipped for a smaller one that does (one TNT on a two-post house drops nothing); a first one bigger
-        // than the cap is cut. Cap = AgainMax and stock - AgainKeep (1 at least while TNT is in stock).
+        // than the cap is cut. Cap = AgainMax and stock - AgainKeep (1 at least while TNT is in stock). Round 2 (U-310 (b)): stock
+        // - AgainKeep2, but never under 2 while 2 TNT are in stock: the hand is there to win now, and an L2 house needs both its
+        // posts (with 3 left it shows 2, not 1 that drops nothing).
         int againAims;   // Aim calls left for this pick (the world is still, so one pick at most ~40 ms on L2)
         void AgainPick()
         {
-            againHost.Clear(); againLocal.Clear(); againPost.Clear(); againDone.Clear(); lastAgainPick = "";
+            againHost.Clear(); againLocal.Clear(); againPost.Clear(); againDone.Clear();
+            if (againRound >= 2) lastAgainPick += (lastAgainPick.Length > 0 ? " " : "") + "r2:"; else lastAgainPick = "";   // bench: round 1's pick stays
             againAims = 120;
             var tot = new Dictionary<string, float>();
             var up = new Dictionary<string, float>();
@@ -868,7 +896,8 @@ namespace CityBlast
             var bids = new List<string>();
             foreach (var kv in up) if (order.ContainsKey(kv.Key) && kv.Value >= AgainStandK * tot[kv.Key]) bids.Add(kv.Key);
             bids.Sort((x, y) => { int cmp = up[y].CompareTo(up[x]); return cmp != 0 ? cmp : order[x].CompareTo(order[y]); });
-            int cap = Mathf.Min(AgainMax, stock - AgainKeep);
+            int cap = Mathf.Min(AgainMax, stock - (againRound >= 2 ? AgainKeep2 : AgainKeep));
+            if (againRound >= 2) cap = Mathf.Max(cap, Mathf.Min(AgainMax, Mathf.Min(stock, 2)));
             if (cap < 1) cap = stock > 0 ? 1 : 0;
             var ks = new List<int>();
             var posts = new List<Member>(); var hosts = new List<Member>(); var pts = new List<Vector3>(); var tags = new List<string>();
