@@ -39,6 +39,9 @@ namespace CityBlast
         public Vector3 refP; public Quaternion refQ = Quaternion.identity;   // U-194: pose after the pre-settle (shared decor)
         public int kg = -1;   // U-185: protected-building group (keep members whose footprints touch), -1 = not protected
         public float l7max = -1f, l7d; public int l7w = -1;   // U-19 layer7: full hp, damage taken this BLAST, the BLAST it was taken in
+        // U-344(2) Game.LoseSettled: the two poses of its jitter test, the pose when a hold began (drift test), the highest contact
+        // force / Sim's crush force on it since its last check (CrushSensor)
+        public Vector3 lsP0, lsP1, lsHP; public Quaternion lsQ0, lsQ1, lsHQ; public float crushMax;
         public Vector3 P { get { return rb != null ? rb.position : (go != null ? go.transform.position : spawn); } }
         public Quaternion Q { get { return rb != null ? rb.rotation : (go != null ? go.transform.rotation : Quaternion.identity); } }
     }
@@ -52,6 +55,7 @@ namespace CityBlast
         public float peak, capMul = 1f;   // capMul: a booster shock loosens a bond (x0.55, never below x0.4)
         public string why;
         public int over;                  // U-31: consecutive live steps over capacity (see Sim.bondDebounce)
+        public float uMax;                // U-344(2): highest load / capacity since Game.LoseSettled's last check (CheckBonds)
     }
 
     public class Group
@@ -642,6 +646,10 @@ namespace CityBlast
         }
 
         public void Later(float s, Action a) { timers.Add(new KeyValuePair<float, Action>(gameT + s, a)); }
+        // U-344(2): Game.LoseSettled judges a loss only with none pending (a pier line, a "no stubs" sweep, a drum still due);
+        // NextTimerAt = game time of the first one due (float.MaxValue = none), for Game.loseInfo
+        public int PendingTimers { get { return timers.Count; } }
+        public float NextTimerAt { get { float t = float.MaxValue; for (int i = 0; i < timers.Count; i++) if (timers[i].Key < t) t = timers[i].Key; return t; } }
         public void QueueCrush(Member m) { if (live && !m.dead) crushQueue.Add(m); }
 
         // ------------------------------------------------------------------ bonds
@@ -692,6 +700,7 @@ namespace CityBlast
                 bool sa = l.a.anchor || l.a.rb == null || l.a.rb.IsSleeping(), sb = l.b.anchor || l.b.rb == null || l.b.rb.IsSleeping();
                 if (sa && sb) { l.over = 0; continue; }
                 float u = BondLoad(l);
+                if (u > l.uMax) l.uMax = u;   // U-344(2)
                 if (u > l.peak) l.peak = u;
                 if (u > peakU) peakU = u;
                 if (u <= 1f) { l.over = 0; continue; }
@@ -1479,6 +1488,7 @@ namespace CityBlast
         {
             if (sim == null || m.dead || c.collider == ground) return;
             float F = c.impulse.magnitude / sim.SubDt;   // U-31: the impulse of one Simulate call (a substep)
+            if (F > m.crushMax * sim.L.crushN) m.crushMax = F / sim.L.crushN;   // U-344(2): Game.LoseSettled
             if (F >= sim.L.crushN) sim.QueueCrush(m);
         }
     }
