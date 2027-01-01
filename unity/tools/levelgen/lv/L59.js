@@ -1,11 +1,11 @@
 // U-301 L59 Red Cellar (NORMAL; played at position 58 since 01/01 noon; lesson L5 "the order of the blasts"). A 62 m office slab across the
 // back, a low store running forward from its foot with a row of red drums down its open ground storey and on into the slab's own, an annex
-// beside it. The drums bring the store down one after another like a fuse, but they stop short of the slab: its own piers are thick (six bombs
-// each) and two of them must go. Unity 02/01: with drums against slimmer piers the first cheap wave won the level. The store's posts stay thin
+// beside it. The drums bring the store down one after another like a fuse, and the last one stands just inside the slab's open front; that is not
+// enough for the slab, whose own piers are thick (six bombs each): two of them must go. Unity 02/01: with drums against slimmer piers the first cheap wave won the level. The store's posts stay thin
 // (one bomb each): with thicker posts the drum row no longer brings the store down.
 const sel = (s, f, i, n) => Array.from({ length: n }, () => ['tnt', s, f, i]);
 const STK = 35;
-const DR = [5.6, 3.4, 1.1, -1.1, -3.4, -5.6].map(z => [-1.35, z]).concat([[-0.3, -7.7]]);   // along the back wall of the store, two drums to each post, out of its open end, and one at the back of the store
+const DR = [5.6, 3.4, 1.1, -1.1, -3.4, -5.6].map(z => [-1.35, z]).concat([[-0.3, -7.7]]);   // along the back wall of the store, two drums to each post, out of its open end, and one just inside the office's open front
 const W1 = [].concat(sel('C:z+', 0, 0, 1), sel('K:x+', 0, 0, 2), sel('K:x+', 0, 1, 2)), W2 = [].concat(sel('T:z+', 0, 1, 6), sel('T:z+', 0, 2, 6));
 module.exports = {
   name: 'Red Cellar', bp: 'U59', slot: 59, tier: 'N', f: 9, kind: 'scene', hero: 'T,C,K', heroId: 'U-U59', teaches: '',
