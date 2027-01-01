@@ -11,6 +11,9 @@ const fs = require('fs'), path = require('path');
 const [IN, OUT, SL] = process.argv.slice(2);
 if(!IN || !OUT){ console.error('usage: build.js <built game.html> <out.html> [slots csv]'); process.exit(2); }
 const DEFS = Object.assign({}, require('./levels.js'));
+// U-301 (L51-L100): one file per level, lv/L<slot>.js = module.exports = { ...level }, so several designers can work at once
+const LV = path.join(__dirname, 'lv'), want = SL ? SL.split(',').map(Number) : null;
+if(fs.existsSync(LV)) fs.readdirSync(LV).forEach(f => { const m = /^L(\d+)\.js$/.exec(f); if(m && (!want || want.indexOf(+m[1]) >= 0)) DEFS[+m[1]] = require('./lv/' + f); });
 // U-112: VARIANT=<name> puts a trial variant (levels-v2.js) in its slot instead of the real level (export it with EXPORT_OUT, not over Lxx.json)
 if(process.env.VARIANT){ const V = require('./levels-v2.js').VARIANTS[process.env.VARIANT]; if(!V){ console.error('build.js: no variant ' + process.env.VARIANT + ' in levels-v2.js VARIANTS'); process.exit(2); } Object.assign(DEFS, V); }
 const slots = SL ? SL.split(',').map(Number) : Object.keys(DEFS).map(Number);
@@ -19,7 +22,9 @@ let html = fs.readFileSync(IN, 'utf8');
 const once = (mark, what) => { const n = html.split(mark).length - 1; if(n !== 1) { console.error('build.js: marker for ' + what + ' found ' + n + ' times (want 1): the build changed'); process.exit(1); } };
 const M1 = '  LV7.L = function(){ return LEVELS; };', M2 = '})(); }catch(e){ console.error("g7hard/order-end.js", e); }';
 once(M1, 'g7 engine end'); once(M2, 'play order end');
-const g7u = fs.readFileSync(path.join(__dirname, 'g7u.js'), 'utf8');
+let g7u = fs.readFileSync(path.join(__dirname, 'g7u.js'), 'utf8');
+// U-301: a level may bring its own building kinds: L.kits = ['K51-bakery.js'], files next to it in lv/ (V5_PARTS.g7uXxx = function(P){...}), same scope as g7u.js
+const kits = new Set(); slots.forEach(s => (DEFS[s].kits || []).forEach(k => kits.add(k))); kits.forEach(k => { g7u += '\n' + fs.readFileSync(path.join(LV, k), 'utf8'); });
 const put = {}; slots.forEach(s => { put[s] = DEFS[s]; });
 const data = '\n// ---- unity/tools/levelgen/build.js (U-42): the remade slots ' + slots.join(',') + ' (play order is final here)\n' +
   'try{ (function(){ var U = ' + JSON.stringify(put) + '; Object.keys(U).forEach(function(s){ LEVELS[+s - 1] = U[s]; }); window.__u42 = Object.keys(U).map(Number); })(); }catch(e){ console.error("u42 levels", e); }\n' +
@@ -42,6 +47,6 @@ const data = '\n// ---- unity/tools/levelgen/build.js (U-42): the remade slots '
 // plan, spread.js and the exporter's sol positions. Take a letter + digits too (bids A..Z, M1, W2, ...).
 const M3 = 'var sc = /^([A-Z]):(.+)$/.exec(sel);';
 once(M3, 'part-scoped selector');
-html = html.replace(M1, g7u + '\n' + M1).replace(M2, M2 + data).replace(M3, 'var sc = /^([A-Z][0-9]*):(.+)$/.exec(sel);');
+html = html.replace(M1, () => g7u + '\n' + M1).replace(M2, () => M2 + data).replace(M3, 'var sc = /^([A-Z][0-9]*):(.+)$/.exec(sel);');
 fs.writeFileSync(OUT, html);
 console.log('build.js: ' + path.basename(OUT) + ' slots ' + slots.map(s => s + ' "' + DEFS[s].name + '"').join(', '));
