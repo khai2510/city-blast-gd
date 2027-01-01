@@ -1,25 +1,25 @@
-// L68 Harbour Lodgings (U-301, REST after the L67 hard level): twelve slim gabled lodging houses in a horseshoe round a small harbour basin,
-// open towards the camera so all twelve fronts are seen at once; houses stand 0.5 m apart and start each other along the quay.
+// L68 Archive Block (U-301, NORMAL, lesson L3): a windowless record tower on three slim front columns and a massive back; low brick reading
+// rooms wrap round the front, so the slim columns can only be reached after the reading rooms are down.
 'use strict';
-const V = { R: 14.2, p: 3.8, hx: 1.65, x0: -8, h0: 4.8, h1: 6, rh: 3.6, sh: 6, pad: 0.3, snap: 3, tnt: 34, pt: 1, pw: 0.7 };
-const C = [0xB5483A, 0xE8A93C, 0xF3E3C2, 0x7E9B6A, 0xD9774B, 0x8C4A54, 0xE9C46A, 0xC65D43, 0xA9B89A, 0xF0B48A, 0x9C5B3F, 0xF6EBD0], W = '#', T = { 2: 0xB5483A, 11: 0x8C4A54, 8: 0xFBF6E8 }, dh = [0, 0.5, -0.3, 0.3, -0.5, 0.2];
-const parts = [];
-for (let k = 0; k < 12; k++) { const r = k < 6 ? 0 : 1, i = k % 6, a = V.x0 + i*V.p, b = -Math.sqrt(V.R*V.R - a*a), brick = (k*5) % 12 < 5;      // N1-N6 along the back quay (fronts z+), W1-W6 along the left quay (fronts x+), mirrored
-  parts.push({ id: 'NW'[r] + (i + 1), kind: 'g7uLodge68', x: +(r ? b : a).toFixed(2), z: +(r ? a : b).toFixed(2), hx: V.hx, hz: V.hx, h0: V.h0, h1: +(V.h1 + dh[i]*(r ? -1 : 1)).toFixed(2), ns: 2, rh: V.rh, front: r ? 'x+' : 'z+', mat: brick ? 'brick' : 'wood',
-    c: C[k], t: T[k] || 0xFBF6E8, step: k % 3 === 1 ? 1 : 0, rf: k % 2 ? 0x4F5A60 : 0x7A4436, awn: [0xE0533D, 0xF29A3C, 0x4FA37A][k % 3], seed: k, pad: V.pad, pw: V.pw, snap: V.snap, bg: 6801 + k }); }
-const w1 = ['N1:x+', 'N4:x+', 'N6:x+', 'W1:z+', 'W4:z+', 'W6:z+'].map(q => ['tnt', q, 0, 0]);
-parts[2].basin = [+(1.2 - parts[2].x).toFixed(2), +(1.2 - parts[2].z).toFixed(2), 7.6];      // the harbour basin in the middle, drawn on the footing of N3
+const V = { tnt: 26, fk: 3.4, bk: 5, pad: 0, hs: 66, fw: 1.9, zm: -5.2, zf: 3.7, apt: 1.3, pre: 'weak-tip', rr: 1.6, mr: 2.05, sh: 2, ft: 1.2, h1: 5, bkT: 3, mono: 4.8, dt: 12 };
+const e = (s, i, f) => ['tnt', s, f || 0, i];
+const k = Math.ceil(V.fk), st = (s, i, n) => Array.from({ length: n }, () => e(s, i));
+const w1 = st('F:z+', 1, 2).concat(st('F:z+', 2, 2), st('E:x+', 2, 2), st('W:x-', 2, 2)), w2 = st('M:z+', 0, k).concat(st('M:z+', 1, k));
 module.exports = {
-  name: 'Harbour Lodgings', bp: 'U68', slot: 68, tier: 'R', f: 9, kind: 'scene', hero: parts.map(q => q.id).join(','), heroId: 'U-U68', teaches: '',
-  target: 0.85, yaw: 0, d: 1, kits: ['K68-lodge.js'],
-  base: { '*': { preset: 'weak-tip', shove: V.sh, pierTnt: V.pt } },
+  name: 'Archive Block', bp: 'U68', slot: 68, tier: 'N', f: 9, kind: 'scene', hero: 'M,F,E,W', heroId: 'U-U68', teaches: '',
+  target: 0.85, yaw: 0, d: 1, kits: ['K63-tower.js', 'K68-archive.js'],
+  base: { M: { preset: 'stiff-tip', reach: V.mr, pierTnt: V.fk, shove: 2.5 }, F: { preset: 'stiff-tip', reach: V.rr, pierTnt: V.apt, shove: V.sh }, '*': { preset: V.pre, reach: V.rr, pierTnt: V.apt, shove: V.sh } },
   sf: [],
-  pattern: 'ground, timber and brick, rest: twelve slim gabled lodging houses in a horseshoe round a harbour basin; a house pushed along the quay starts the next ones',
-  parts: parts,
+  pattern: 'ground, concrete and brick: a windowless archive tower, three slim columns under its front and a massive back; a U of low brick reading rooms hides the slim columns; first the reading rooms, then the front row, and the archive comes down over the cleared yard',
+  parts: [
+    { id: 'M', kind: 'g7uArchive68', x: 0, z: V.zm, hx: 5.5, hz: 4.5, gh: 8, hs: V.hs, ns: 6, fw: V.fw, fk: V.fk, bk: V.bk, ruled: 1, pad: V.pad, ft: V.ft, mono: V.mono, dt: V.dt, bg: 6801 },
+    { id: 'F', kind: 'g7uReading68', x: 0, z: V.zf, h0: 5.2, h1: V.h1, ns: 2, bkT: V.bkT, apt: V.apt, w: [[0, 0, 6.6, 2.2, 5, 2]], bg: 6802 },
+    { id: 'E', kind: 'g7uReading68', x: 8.9, z: -0.45, h0: 5.2, h1: V.h1, ns: 2, w: [[0, 0, 2.1, 6.05, 2, 5]], bg: 6803 },
+    { id: 'W', kind: 'g7uReading68', x: -8.9, z: -0.45, h0: 5.2, h1: V.h1, ns: 2, w: [[0, 0, 2.1, 6.05, 2, 5]], bg: 6804 } ],
   charges: { tnt: V.tnt }, tntStart: V.tnt,
-  tip: '', dud: 'Push one along the quay!',
-  ftip: 'Push them along the quay.',
-  sol: w1, solW: [w1],
+  tip: '', dud: 'Something hides its feet.',
+  ftip: 'Clear the front, then the feet.',
+  sol: w1.concat(w2), solW: [w1, w2],
   pad: { dx: 0, dz: 0, r: 19 },
-  u42: { phe: true, other: true, occInfo: 'L68 rest' }
+  u42: { legs: ['M'], wrong: ['F'], occInfo: 'L68 front row is hidden on purpose', multi: { w1min: 8, w1max: 60, extra: [] } }
 };
