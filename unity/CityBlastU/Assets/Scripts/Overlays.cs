@@ -5022,16 +5022,19 @@ namespace CityBlast
     }
 
     // U-319: the More Lives card's count and "Next life in 28:24", kept up while the card is open (a life that comes back shows)
+    // Build 01/01 21:2x (u319 back1 FAIL): it counted down on its own from the card's opening and read the clock again only at
+    // 0, so a life back by the clock (a phone that slept with the card open: realtimeSinceStartup stops in sleep on iOS; a clock
+    // moved) showed only when that count ran out, 0 and "16:32" on the card meanwhile. It reads the clock once a second now.
     public class LivesTicker : MonoBehaviour
     {
         public UnityEngine.UI.Text n, tm;
-        long secs; float refT;
+        float refT;
 
         public void Sync()
         {
             GameClock.Read();
             int left = Lives.Left(ref Save.D.lives, GameClock.Now);
-            secs = Lives.SecsToNext(ref Save.D.lives, GameClock.Now);
+            long secs = Lives.SecsToNext(ref Save.D.lives, GameClock.Now);
             refT = Time.realtimeSinceStartup;
             if (n != null) n.text = left.ToString();
             if (tm != null) tm.text = secs > 0 ? "Next life in " + Lives.Clock(secs) : "Lives are full!";
@@ -5039,11 +5042,11 @@ namespace CityBlast
 
         void LateUpdate()
         {
-            if (secs <= 0) return;
-            long rem = secs - (long)(Time.realtimeSinceStartup - refT);
-            if (rem > 0) { if (tm != null) tm.text = "Next life in " + Lives.Clock(rem); }
-            else Sync();
+            float el = Time.realtimeSinceStartup - refT;
+            if (el >= 1f || el < 0f) Sync();
         }
+
+        void OnApplicationPause(bool paused) { if (!paused) Sync(); }   // back from the background: the real count at once
     }
 
     // U-284(A): Pre-level teach hand sits ABOVE the tile pointing down and bobs only upward (+ampY -> 0), never dipping over the icon or badges
