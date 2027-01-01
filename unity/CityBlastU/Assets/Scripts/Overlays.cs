@@ -5499,6 +5499,11 @@ namespace CityBlast
             t.label.horizontalOverflow = HorizontalWrapMode.Overflow;
             t.label.verticalOverflow = VerticalWrapMode.Overflow;
             t.label.rectTransform.sizeDelta = new Vector2(300, 42);
+            // F088: Keep tutorial visuals hidden on frame 0 until Update() positions them at target() so ring/hand/label never flash at screen center (0,0)
+            t.dimImg.gameObject.SetActive(false);
+            ringI.gameObject.SetActive(false);
+            handI.gameObject.SetActive(false);
+            t.label.gameObject.SetActive(false);
             return t;
         }
 
@@ -5706,6 +5711,7 @@ namespace CityBlast
             label.rectTransform.anchoredPosition = Vector2.zero;
             label.color = C.Ink; label.fontSize = 22; label.horizontalOverflow = HorizontalWrapMode.Overflow;
             FitBox();
+            box.gameObject.SetActive(false);
         }
 
         void FitBox()
