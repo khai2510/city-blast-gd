@@ -8,7 +8,7 @@
 const path = require('path'), fs = require('fs'), { chromium } = require('playwright');
 const FILE = path.resolve(process.argv[2]), SLOTS = (process.argv[3] || '14').split(',').map(Number), N = +(process.argv[4] || 10), PROF = (process.argv[5] || 'moi,thuong,gioi').split(',');
 const LIBS = process.env.BLAST_LIBS || '/tmp/cb-libs/lib', D = +(process.env.D || 100);
-const BOT = function(slot, prof, seed, D){
+const BOT = function(slot, prof, seed, D, NOISE){
   const T = window.__blast.test, I = window.__blastI; T.play(slot - 1, 1); const L = T.level(), B = I.blocks(), stock0 = (L.charges && L.charges.tnt) || 20;
   T.step(30);
   let rs = (7919*slot + 104729*seed + { moi:3, thuong:4, gioi:5 }[prof]) % 2147483647; const rnd = () => { rs = (rs*16807) % 2147483647; return rs/2147483647; }; rnd(); rnd(); rnd();
@@ -49,6 +49,11 @@ const BOT = function(slot, prof, seed, D){
       else { even(feet, left, want, rnd()); even(low, left - want.length, want, 0.5); } }
     else if(prof === 'thuong'){ const q = Math.min(left, Math.max(3, Math.ceil(stock0*0.4))), per = rnd() < 0.5 ? 3 : 4, nf = Math.max(1, Math.floor((q + per - 1)/per)), big = biggest(st), h = []; even(feet.filter(m => m.m.bid === big), nf, h, rnd()); even(feet, nf - h.length, h, 0.5); even(low, nf - h.length, h, 0.5); want = stack(h, q); }
     else { const q = left <= 3 ? left : Math.min(left - 3, Math.max(4, Math.ceil(stock0*0.4))), nh = Math.max(1, Math.floor((q + 3)/4)), h = []; for(const b of cand){ if(h.length >= nh) break; const m = st.find(o => o.m === b); if(m && spaced(h, m)) h.push(m); } if(h.length < nh) even(feet, nh - h.length, h, 0.5); h.forEach(m => tried.add(m.m)); want = stack(h, q); }
+    // U-301: NOISE=1 (lv.sh) = human aim: each chosen point slips to another visible standing member within 130 px (moi 35 %, thuong 22 %, gioi 12 %),
+    // and one wave in three places 1-2 TNT fewer. Without it the runs of one tester are near copies and a win rate means nothing.
+    if(NOISE && want.length){ const pr = { moi:.35, thuong:.22, gioi:.12 }[prof], mp = new Map(); want.forEach(m => { if(mp.has(m)) return; let r = m;
+        if(rnd() < pr){ const nb = (st.length ? st : M).filter(o => o !== m && Math.hypot(o.sx - m.sx, o.sy - m.sy) < 130); if(nb.length) r = nb[Math.floor(rnd()*nb.length)]; } mp.set(m, r); });
+      want = want.map(m => mp.get(m)); if(left > want.length && want.length > 5 && rnd() < 0.34) want = want.slice(0, want.length - 1 - Math.floor(rnd()*2)); }
     if(!want.length) break; let put = 0;
     want.forEach(m => { const b = m.m, dy = Math.max(-1, Math.min(1, (m.hit[1] - b.P.y)/b.half[1])); if(put < left && T.charge('tnt', B.indexOf(b), m.n[0], m.n[2], dy)) put++; });
     if(!put) break; left -= put; T.setStock({ tnt: left }); if(!T.fire()) break; const x = T.run(16); pct = x.pct; log.push(put + 'v' + view + '=' + Math.round(100*pct)); if(pct >= 0.85 || x.phase === 'done') break; }
@@ -60,7 +65,7 @@ const BOT = function(slot, prof, seed, D){
     await p.route(/cdnjs\.cloudflare\.com/, r => r.fulfill({ body: fs.readFileSync(path.join(LIBS, 'three.min.js')), contentType: 'application/javascript' }));
     await p.route(/rapier\.mjs/, r => r.fulfill({ body: fs.readFileSync(path.join(LIBS, 'rapier3d-compat-0.19.3/rapier.mjs')), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
     await p.goto('file://' + FILE + '?debug=1&x=1'); await p.waitForFunction(() => window.__blast && window.__blast.test && window.__blastI, null, { timeout: 120000 });
-    for(const f of PROF){ const R = []; for(let k = 1; k <= N; k++) R.push(await p.evaluate('(' + BOT.toString() + ')(' + [s, JSON.stringify(f), k, D].join(',') + ')'));
+    for(const f of PROF){ const R = []; for(let k = 1; k <= N; k++) R.push(await p.evaluate('(' + BOT.toString() + ')(' + [s, JSON.stringify(f), k, D, +(process.env.NOISE || 0)].join(',') + ')'));
       console.log('L' + s + ' ' + f + ' win ' + R.filter(r => r.win).length + '/' + N + ' (wave 1: ' + R.filter(r => r.win && r.waves === 1).length + ') avg ' + (R.reduce((a, r) => a + r.pct, 0)/N).toFixed(1) + ' tnt ' + (R.reduce((a, r) => a + r.used, 0)/N).toFixed(1) + (f === 'gioi' ? ' target score wave 1: ' + R[0].seen : '') + '\n   ' + R.map(r => r.log).join('\n   ')); }
     await p.close(); }
   await br.close(); })().catch(e => { console.error(e); process.exit(1); });
