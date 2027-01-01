@@ -29,8 +29,14 @@ setT.editorInputBehaviorInPlayMode = UnityEngine.InputSystem.InputSettings.Edito
 setT.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
 UnityEngine.InputSystem.InputSystem.settings = setT;
 bool lives0 = CityBlast.LivesConfig.On; CityBlast.LivesConfig.On = false;
+// Build 02/01: with no InputSettings asset in the project (the case here) set0 is the Input System's own default instance, and the
+// Input System destroys it when setT replaces it, so "settings = set0" threw ArgumentNullException on every update after the last
+// check (the callback never came off). Put a fresh default instance back then (the same values); an asset-backed set0 survives.
 System.Action restore = () => { PlayerPrefs.SetString(key0, save0); PlayerPrefs.Save(); CityBlast.Save.D = JsonUtility.FromJson<CityBlast.SaveData>(d0);
-  UnityEngine.InputSystem.InputSystem.settings = set0; UnityEngine.Object.DestroyImmediate(setT); CityBlast.LivesConfig.On = lives0; };
+  CityBlast.LivesConfig.On = lives0;
+  if (set0 != null) UnityEngine.InputSystem.InputSystem.settings = set0;
+  else { var setD = ScriptableObject.CreateInstance<UnityEngine.InputSystem.InputSettings>(); setD.hideFlags = HideFlags.HideAndDontSave; UnityEngine.InputSystem.InputSystem.settings = setD; }
+  if (setT != null) UnityEngine.Object.DestroyImmediate(setT); };
 System.Func<string, Transform> find = n => CityBlast.UI.root != null ? CityBlast.UI.root.Find(n) : null;
 // the card is up: found by its name and active (Motion.ModalClose renames a closing card "_closing_<name>")
 System.Func<string, bool> upC = n => { var t = find(n); return t != null && t.gameObject.activeInHierarchy; };
@@ -111,7 +117,8 @@ cb = () => {
     if (upC("getmore") && now() - t0 < 0.5) return;
     check("twice: a tap 0.6 s later closes Get More", !upC("getmore"), upC("getmore") ? "still up" : "gone");
     k++; stage = 0; return; }
-  } catch (System.Exception e) { W("ERR " + e); foreach (var dv in devs) if (dv.added) UnityEngine.InputSystem.InputSystem.RemoveDevice(dv); restore(); EditorApplication.update -= cb; }
+  } catch (System.Exception e) { EditorApplication.update -= cb; W("ERR " + e);
+    try { foreach (var dv in devs) if (dv.added) UnityEngine.InputSystem.InputSystem.RemoveDevice(dv); restore(); } catch (System.Exception e2) { W("ERR restore " + e2.Message); } }
 };
 EditorApplication.update += cb;
 return "u344back on: " + jobs.Count + " jobs; read /tmp/cbm/u344back.txt";
