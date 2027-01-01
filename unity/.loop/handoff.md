@@ -36,3 +36,13 @@ PREP gộp đầu lượt (`474a1c5f`, 14 commit wt-claude): notes PREP 310–31
 - **Art (việc Gemini, chưa sửa):** ở góc mở L49, bốn nhà W1 / W2 / S1 / S2 cùng hiện gạch đỏ sọc trắng (`mac-shots/u236-49/L49s7-1320-plan.png`), chưa thấy dải màu ấm → sáng theo chiều cao của `U49/2-ART.md` PA1. L51 chưa có gói art (`gate0 U51` trượt vì thiếu 2-ART.md; theo PLAN-51-100 skin làm sau khi PASS).
 - Bench mới trong lượt: `tools/bench/u236tap.cs` (chạm thật `Game.Tap`, dòng `level N` / `watch`, `pI*n`), `play.cs` chế độ `M` (đợt 1 cả plan, đợt 2 mỗi toà 1 quả).
 - Cây làm việc còn `Packages/manifest.json` (việc dở của Khai), `ProjectSettings/ProjectVersion.txt` và `QualitySettings.asset` (`m_CurrentQuality` 5 → 2) đổi mà không commit.
+
+## Lead 10:51: đổi guồng sang chuyền tay, phiên Claude kết thúc sớm
+Các việc cần chấm (chưa có bảng handoff đầy đủ, đọc message từng commit):
+- 7122351b unity: [U-300] (1) cứu thua đã trả không mất khi app bị tắt: TNT cứu chưa dùng (màn, số TNT, nguồn xu/gói/quảng cáo) vào save cùng lần ghi trừ xu; mở lại màn đó cộng lại mỗi lượt + toast '+3 TNT from your rescue'; TNT cứu tính là dùng sau cùng, hết thì xoá; thắng/thua màn thì xoá; save cũ đọc được
+- af70e16b unity: [U-300] (2) nút Back Android: thẻ trên cùng có ✕ thì đóng như bấm ✕ (kể cả bảng booster trước màn Khó), thẻ không có ✕ thì giữ nguyên; trong màn không có thẻ thì Pause; Shop/Map về Home; Home thì đưa app xuống nền (moveTaskToBack)
+- b037792e unity: [U-300] (3) chuỗi thắng: đã nổ/dùng booster rồi Pause > Home, hoặc tắt app giữa màn, thì Home hiện đúng chuỗi đã mất ngay (trước: vẫn ghi Win Streak 3, vào lại mới mất); luật chuỗi giữ nguyên
+- b9bdab12 unity: [U-300] (4) Shop ngay sau khi nhận quà ngày: dòng phụ ghi ngày vừa nhận 'Day 1/7' + nút Claimed (trước: 'Day 2/7 · +50' của ngày mai)
+- 069ed69c unity: [U-300] (5) bỏ GameObject.CreatePrimitive cho cầu/trụ/capsule/quad lúc chạy (TNT, bóng TNT, vòng nổ, Ball, Sky Strike, phần trang trí CityBackdrop): PrimMesh dùng mesh dựng sẵn (cùng mesh, cùng vật liệu), không tạo collider; bản build lược lớp SphereCollider/CapsuleCollider/MeshCollider nên mỗi CreatePrimitive sinh 1 lỗi collider trên máy thật
+- 39c71d24 unity: [U-236] L49 Spiral Row vào game (L49s7 = U49, tháp T shove 3 -> 7): L48 chưa vào nên L49 chơi ở vị trí 48
+- cf3f9121 unity: [U-301] L51 Lantern Street vào game (bản xưởng + 4 cặp nhà hold 0): chưa có L48, L50 nên chơi ở vị trí 49

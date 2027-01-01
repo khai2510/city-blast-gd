@@ -268,7 +268,7 @@ start_claude_prep(){
   # shellcheck disable=SC2086
   set -- $cmd
   for a in "$@"; do if [ "$a" = @PROMPT@ ]; then argv+=("$prompt"); else argv+=("${a//@/ }"); fi; done
-  ( cd "$WT/claude" && AGENT=claude MODE=PREP run_limited "$SHIFT_SEC" "$RUN/claude-prep-$stamp.log" "${argv[@]}" ) &
+  ( cd "$WT/claude" && AGENT=claude MODE=PREP run_limited "$SHIFT_SEC" "$RUN/claude-prep-$stamp.log" "${argv[@]}"; want_auto claude ) &
   echo $! > "$RUN/claude-prep.pid"
   log "claude: bắt đầu chuẩn bị trong .wt/claude"
 }
@@ -327,17 +327,44 @@ gemini_poll(){   # chạy bởi automation Antigravity
   echo "GO $line"
   echo "relay.sh đã gộp việc chuẩn bị của bạn (nhánh wt-gemini) vào ws-unity nếu có. Lượt này làm trong /Users/khaile/cb-unity (thư mục chính, Unity mở ở đây)."
   echo "Tới lượt bạn. Làm theo unity/.loop/prompt-gemini.md với vai trên, hạn $dl."
-  case "$line" in *ROLE=build*) echo "CA DỰNG DÀI: làm hết việc này tới việc khác (mỗi việc một commit riêng) tới gần $dl hoặc hết việc ready. Đừng kết thúc sau việc đầu tiên.";; esac
+  case "$line" in *ROLE=build*) echo "CA DỰNG DÀI: làm hết việc này tới việc khác (mỗi việc một commit riêng) tới gần $dl hoặc hết việc ready. Sau MỖI commit việc chạy: bash unity/.loop/relay.sh yield gemini → CONT thì làm việc kế, YIELD thì ghi handoff rồi gemini-done ngay."
+    [ -f "$RUN/got-gemini" ] && echo "LÝ DO NHẬN LƯỢT (làm việc này trước): $(cut -d' ' -f2- "$RUN/got-gemini")";; esac
   echo "Cuối lượt (kể cả khi bỏ lượt): commit mọi thay đổi, rồi chạy: bash unity/.loop/relay.sh gemini-done"
 }
 gemini_done(){
   if [ ! -f "$T.started" ]; then
-    [ -f "$P.started" ] && [ $(( $(date +%s) - $(cat "$P.started") )) -ge 600 ] && { rm -f "$P.started"; log "gemini: xong một phiên chuẩn bị, mở phiên kế"; echo "OK: xong phiên chuẩn bị."; return 0; }
+    [ -f "$P.started" ] && [ $(( $(date +%s) - $(cat "$P.started") )) -ge "${RELAY_PREP_MIN:-240}" ] && { rm -f "$P.started"; want_auto gemini; log "gemini: xong một phiên chuẩn bị, mở phiên kế"; echo "OK: xong phiên chuẩn bị."; return 0; }
     echo "không có vé đang chạy"; return 0
   fi
  touch "$T.done"; echo "OK: đã báo relay.sh, lượt Gemini kết thúc."; }
 
-# ---------- ca 3 tiếng ----------
+# ---------- chuyền tay theo việc (Khai 01/01/2027) ----------
+# Bên đang chờ có việc sẵn thì "xin lượt": run/want-<ai> = "<giờ> <gap|thuong> <lý do>". Bên đang giữ Unity chạy "relay.sh yield <ai>"
+# sau MỖI commit việc: YIELD thì ghi handoff rồi kết thúc phiên, CONT thì làm việc kế. Xin thường: nhường khi đã giữ >= HOLD_MIN.
+# Xin gap (việc Khai vừa nhờ, chỉ Lead đặt): nhường ngay sau việc đang làm. SHIFT_SEC chỉ còn là chốt an toàn.
+HOLD_MIN="${RELAY_HOLD_MIN:-2700}"
+other(){ [ "$1" = claude ] && echo gemini || echo claude; }
+want(){ # want <ai> <gap|thuong> <lý do>
+  case "$1" in claude|gemini) ;; *) echo "dùng: want <claude|gemini> <gap|thuong> <lý do>"; return 1;; esac
+  [ "$2" != gap ] && grep -q '^[0-9]* gap ' "$RUN/want-$1" 2>/dev/null && return 0    # không hạ cấp lời xin gấp
+  echo "$(date +%s) $2 $3" > "$RUN/want-$1"; log "$1 xin lượt ($2): $3"; echo "OK: đã xin lượt cho $1"
+}
+want_auto(){ # chuẩn bị xong một phiên, nhánh wt có code chưa vào ws-unity → tự xin lượt
+  local w="$1" f
+  for f in $(git diff --name-only "$BRANCH...wt-$w" 2>/dev/null); do in_list "$f" $LOOPDOCS "unity/.loop/notes-" && continue
+    want "$w" thuong "đã chuẩn bị $(git rev-list --count --no-merges "$BRANCH..wt-$w") commit" >/dev/null; return 0; done
+}
+must_yield(){ # 0 = bên $1 phải nhường
+  local o w; o=$(other "$1"); w=$(cat "$RUN/want-$o" 2>/dev/null); [ -n "$w" ] || return 1
+  case "$w" in *" gap "*) return 0;; esac
+  [ $(( $(date +%s) - $(cut -d' ' -f2 "$RUN/hold" 2>/dev/null || echo 0) )) -ge "$HOLD_MIN" ]
+}
+yield_ask(){
+  if must_yield "$1"; then echo "YIELD: $(other "$1") đang xin Unity ($(cut -d' ' -f2- "$RUN/want-$(other "$1")")). Không lấy việc mới: ghi handoff (sha · việc · cách kiểm · chỗ dễ lỗi), kết thúc phiên ngay."
+  else echo "CONT: chưa ai cần Unity, làm việc kế."; fi
+}
+
+# ---------- ca (chốt an toàn 3 tiếng) ----------
 shift_open(){   # bắt đầu ca của $1 nếu chưa phải ca của nó
   [ "$(cut -d' ' -f1 "$RUN/shift" 2>/dev/null)" = "$1" ] && return 1
   echo "$1 $(date +%s)" > "$RUN/shift"; log "ca: $1 bắt đầu ca $((SHIFT_SEC/60)) phút"; return 0
@@ -348,7 +375,7 @@ run_round(){   # một vòng của bên $1; dùng who role subject pre stamp MER
   if [ "$who" = gemini ] && [ -z "${RELAY_AGENT_GEMINI:-}" ]; then
     ticket_wait "$role" "$subject" "$pre" "$stamp" "$MERGED"; return $?
   fi
-  prompt="ROLE=$role SUBJECT=$subject PRE=$pre MERGED=$MERGED${WTCONFLICT:+ WTCONFLICT=1}${CONT:+ CONT=$CONT} CA_CON=$((LIMIT/60))phút HAN=$(date -r $(( $(date +%s) + LIMIT - 300 )) +%H:%M). $(cat "$LOOP/prompt-$who.md")"
+  prompt="ROLE=$role SUBJECT=$subject PRE=$pre MERGED=$MERGED${WTCONFLICT:+ WTCONFLICT=1}${CONT:+ CONT=$CONT} ${role:+$([ "$role" = build ] && [ -f "$RUN/got-claude" ] && echo "LY_DO_NHAN_LUOT=[$(cut -d" " -f2- "$RUN/got-claude")] ")}CA_CON=$((LIMIT/60))phút HAN=$(date -r $(( $(date +%s) + LIMIT - 300 )) +%H:%M). $(cat "$LOOP/prompt-$who.md")"
   cmd=$(agent_cmd "$who"); lg="$RUN/$who-$stamp${CONT:+-c$CONT}.log"
   # shellcheck disable=SC2086
   set -- $cmd
@@ -384,7 +411,7 @@ turn(){
   if [ -n "$reason" ]; then daily "$who" - skip "$reason"; log "$who skip: $reason"; return; fi
 
   pre="cg-pre-$stamp"; git tag "$pre"
-  [ "$role" = build ] && echo "$who" > "$RUN/last-build"
+  if [ "$role" = build ]; then echo "$who" > "$RUN/last-build"; echo "$who $(date +%s)" > "$RUN/hold"; rm -f "$RUN/got-$who"; [ -f "$RUN/want-$who" ] && mv "$RUN/want-$who" "$RUN/got-$who"; fi
   snapshot_dirty
   # chuẩn bị của bên kia chạy song song trong worktree của nó
   local newshift=""; shift_open "$who" && newshift=1
@@ -413,7 +440,7 @@ turn(){
   fi
   # còn giờ trong ca và vòng vừa rồi có code mới → làm tiếp việc kế, chưa nhường lượt
   while [ "$role" = build ] && [ $rc -ne 4 ] && [ $(( tend - $(date +%s) )) -gt "$ROUND_MIN" ] \
-        && [ ! -f "$LOOP/STOP" ] && code_since "$h0" && [ -z "$(can_run "$who")" ]; do
+        && [ ! -f "$LOOP/STOP" ] && code_since "$h0" && ! must_yield "$who" && [ -z "$(can_run "$who")" ]; do
     h0=$(git rev-parse HEAD); CONT=$(( ${CONT:-0} + 1 )); MERGED=0; WTCONFLICT=; LIMIT=$(( tend - $(date +%s) ))
     log "ca: $who làm tiếp vòng $CONT, còn $((LIMIT/60)) phút"
     run_round "$who"; rc=$?; [ $rc -eq 3 ] && break
@@ -497,7 +524,10 @@ gate_verdict(){
       local madd="$RUN/metrics-add-$stamp"; mkdir -p "$madd"
       git diff --name-only --diff-filter=M "$pre" HEAD -- unity/.loop/metrics/ | grep '\.csv$' | while read -r f; do
         git diff -U0 "$pre" HEAD -- "$f" | sed 1,4d | grep '^+' | cut -c2- > "$madd/$(basename "$f")"; done
+      local leads; leads=$(git log --reverse --no-merges --format='%h %s' "$bpre..HEAD" | sed -n 's/^\([0-9a-f]*\) lead: .*/\1/p')
       reset_keep_docs "$bpre"; restore_predirty
+      git diff --quiet -- $DOCS || git commit -q -m "loop: nhật ký trước khi trả lại phần Lead" -- $DOCS
+      for f in $leads; do git cherry-pick "$f" >/dev/null 2>&1 || { git cherry-pick --abort 2>/dev/null; review "FAIL làm mất commit lead $f, Lead cần làm lại"; log "lead $f: cherry-pick lỗi"; }; done
       for f in "$madd"/*.csv; do
         [ -s "$f" ] && [ -f "unity/.loop/metrics/$(basename "$f")" ] || continue
         cat "$f" >> "unity/.loop/metrics/$(basename "$f")"; git add "unity/.loop/metrics/$(basename "$f")"; done
@@ -603,6 +633,8 @@ case "${1:-}" in
   once)         one; exit $? ;;
   gemini-poll)  gemini_poll; exit 0 ;;
   gemini-done)  gemini_done; exit 0 ;;
+  want)         want "${2:-}" "${3:-thuong}" "${4:-}"; exit $? ;;
+  yield)        yield_ask "${2:?claude|gemini}"; exit 0 ;;
 esac
 trap 'stop_claude_prep; unlock; exit 0' TERM INT
 # Supervisor 30/12: hai lượt build liền không có code (hết việc ready, chờ Khai) → nghỉ tối đa 60 phút,
@@ -611,7 +643,7 @@ idle_rest(){
   local q i; q=$(cksum < "$LOOP/QUEUE.md"); log "hai lượt liền không có việc, nghỉ tối đa 60 phút (dậy khi QUEUE đổi)"
   for ((i=0; i<${RELAY_IDLE_MIN:-60}; i++)); do
     sleep "${RELAY_IDLE_STEP:-60}"
-    [ "$(cksum < "$LOOP/QUEUE.md")" = "$q" ] || { log "QUEUE đổi, chạy lại"; return 0; }
+    [ "$(cksum < "$LOOP/QUEUE.md")" = "$q" ] && [ ! -f "$RUN/want-claude" ] && [ ! -f "$RUN/want-gemini" ] || { log "QUEUE đổi hoặc có bên xin lượt, chạy lại"; return 0; }
   done
 }
 skips=0; idles=0

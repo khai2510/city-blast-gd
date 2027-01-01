@@ -10,7 +10,7 @@ Các bước:
    (bỏ qua việc blocked; việc đang bị report FAIL thì sửa nó trước).
 3. Viết code cho việc đó trong WORKTREE: đọc kỹ code liên quan, sửa, tự rà lại (không compile được ở đây: viết cẩn thận, C# 6 không dùng tính năng mới).
    Commit nhỏ: "unity: [U-id] …". Ghi kế hoạch kiểm cho lượt sau vào unity/.loop/notes-claude.md (đổi gì, cần compile/kiểm gì trong Unity).
-4. Còn việc ready chuẩn bị được thì làm tiếp; hết thì dừng. Tới lượt Claude, relay.sh gộp wt-claude vào ws-unity và bạn compile, kiểm, sửa bằng Unity MCP.
+4. (Khai 01/01/2027, chuyền tay) Chuẩn bị xong một cụm việc thì chạy `bash /Users/khaile/cb-unity/unity/.loop/relay.sh want claude thuong "<việc sẵn sàng>"` để xin Unity. Còn việc ready chuẩn bị được thì làm tiếp; hết thì dừng. Tới lượt Claude, relay.sh gộp wt-claude vào ws-unity và bạn compile, kiểm, sửa bằng Unity MCP.
 Không thêm tính năng mới (D-blast-NONEW). Repo public: không tên/ảnh game khác.
 
 LUẬT MỚI (Khai 18/12, sau 3 FAIL liên tiếp đêm 17/12):
