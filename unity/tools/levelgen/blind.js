@@ -2,13 +2,14 @@
 /* U-127b: BotBench's three blind testers (moi / thuong / gioi, U-97) on the web build, to compare layouts of one level in PREP (no Unity).
  *   NODE_PATH=<playwright> BLAST_LIBS=<dir> node unity/tools/levelgen/blind.js /tmp/game-u.html 14 10 [moi,thuong,gioi]
  * They tap only member centres a camera corner really sees (ray cast on the live boxes, pitch 0.36, fov 34, D from env D, default 100 m),
- * as BotBench.Members does. Opening corner = web (+x, +z). moi never turns (rotFrom 16, right for L1-15). Web physics: a comparison between
+ * as BotBench.Members does. Opening corner = web (+x, +z). moi keeps the opening view; from slot ROT (BotBench.rotFrom 16) on it turns to the view
+ * with the most feet once wave 1 stayed under 60 %, or when nothing is left to tap (Lead 01/01 23:15: before, it never turned). ROT=999 = never. Web physics: a comparison between
  * layouts, NOT the Unity numbers; TESTER.md decides. Log "<placed>v<view>=<%>", views 0 = opening, 1 / 3 = quarter turns, 2 = 180 deg. */
 'use strict';
 const path = require('path'), fs = require('fs'), { chromium } = require('playwright');
 const FILE = path.resolve(process.argv[2]), SLOTS = (process.argv[3] || '14').split(',').map(Number), N = +(process.argv[4] || 10), PROF = (process.argv[5] || 'moi,thuong,gioi').split(',');
 const LIBS = process.env.BLAST_LIBS || '/tmp/cb-libs/lib', D = +(process.env.D || 100);
-const BOT = function(slot, prof, seed, D, NOISE){
+const BOT = function(slot, prof, seed, D, NOISE, ROT){ ROT = ROT || 16;
   const T = window.__blast.test, I = window.__blastI; T.play(slot - 1, 1); const L = T.level(), B = I.blocks(), stock0 = (L.charges && L.charges.tnt) || 20;
   T.step(30);
   let rs = (7919*slot + 104729*seed + { moi:3, thuong:4, gioi:5 }[prof]) % 2147483647; const rnd = () => { rs = (rs*16807) % 2147483647; return rs/2147483647; }; rnd(); rnd(); rnd();
@@ -37,9 +38,9 @@ const BOT = function(slot, prof, seed, D, NOISE){
   const biggest = st => { const g = {}; st.forEach(m => { g[m.m.bid] = (g[m.m.bid] || 0) + vol(m.m); }); return Object.keys(g).sort((a, b) => g[b] - g[a])[0]; };
   const ground = v => { const st = members(v).filter(m => tgt(m.m) && stands(m.m)); if(!st.length) return 0; const y = Math.min(...st.map(m => m.ay)); return st.filter(m => m.ay < y + 0.8).length; };
   const best = cur => { let b = cur, s = ground(cur); [1, 2, 3].map(k => (cur + k) % 4).forEach(v => { const q = ground(v); if(q > s){ s = q; b = v; } }); return b; };
-  const tried = new Set(), log = []; let left = stock0, view = 0, pct = 0, seenV = -1;
+  const tried = new Set(), log = []; let left = stock0, view = 0, pct = 0, seenV = -1, look = false, w1 = -1;
   for(let wi = 0; wi < 30 && left > 0; wi++){
-    let cand = null; if(prof === 'thuong') view = best(view);
+    let cand = null; if(prof === 'thuong') view = best(view); if(prof === 'moi' && (look || (wi >= 1 && w1 < 0.6 && slot >= ROT))){ look = true; view = best(view); }
     if(prof === 'gioi'){ const sa = B.filter(b => tgt(b) && stands(b)), h = {}; sa.forEach(b => { h[b.bid] = Math.max(h[b.bid] || 0, b.P.y + b.half[1]); }); const tall = Object.keys(h).sort((a, b) => h[b] - h[a])[0], bl = sa.filter(b => b.bid === tall), yb = Math.min(...bl.map(b => b.spawn.y - b.half[1]));
       cand = bl.filter(b => b.spawn.y - b.half[1] < yb + 3.2).sort((a, b) => (tried.has(a) - tried.has(b)) || (!!hard(b) - !!hard(a)) || (Math.round((a.spawn.y - a.half[1])*2) - Math.round((b.spawn.y - b.half[1])*2)) || (vol(b) - vol(a)));
       let bs = -1, bv = view; [0, 1, 2, 3].map(k => (view + k) % 4).forEach(v => { const pk = new Set(members(v).map(m => m.m)); let sc = 0; cand.slice(0, 8).forEach((b, k) => { if(pk.has(b)) sc += 8 - k; }); if(sc > bs){ bs = sc; bv = v; } }); view = bv; if(wi === 0) seenV = bs; }
@@ -54,9 +55,10 @@ const BOT = function(slot, prof, seed, D, NOISE){
     if(NOISE && want.length){ const pr = { moi:.35, thuong:.22, gioi:.12 }[prof], mp = new Map(); want.forEach(m => { if(mp.has(m)) return; let r = m;
         if(rnd() < pr){ const nb = (st.length ? st : M).filter(o => o !== m && Math.hypot(o.sx - m.sx, o.sy - m.sy) < 130); if(nb.length) r = nb[Math.floor(rnd()*nb.length)]; } mp.set(m, r); });
       want = want.map(m => mp.get(m)); if(left > want.length && want.length > 5 && rnd() < 0.34) want = want.slice(0, want.length - 1 - Math.floor(rnd()*2)); }
+    if(!want.length && prof === 'moi' && !look && slot >= ROT){ look = true; continue; }
     if(!want.length) break; let put = 0;
     want.forEach(m => { const b = m.m, dy = Math.max(-1, Math.min(1, (m.hit[1] - b.P.y)/b.half[1])); if(put < left && T.charge('tnt', B.indexOf(b), m.n[0], m.n[2], dy)) put++; });
-    if(!put) break; left -= put; T.setStock({ tnt: left }); if(!T.fire()) break; let x = T.run(16); for(let w = 0; w < 4 && (x.phase === 'boom' || x.phase === 'settle'); w++) x = T.run(8); pct = x.pct; log.push(put + 'v' + view + '=' + Math.round(100*pct)); if(pct >= 0.85 || x.phase === 'done') break; }
+    if(!put) break; left -= put; T.setStock({ tnt: left }); if(!T.fire()) break; let x = T.run(16); for(let w = 0; w < 4 && (x.phase === 'boom' || x.phase === 'settle'); w++) x = T.run(8); pct = x.pct; if(w1 < 0) w1 = pct; log.push(put + 'v' + view + '=' + Math.round(100*pct)); if(pct >= 0.85 || x.phase === 'done') break; }
   return { win: pct >= 0.85, pct: Math.round(1000*pct)/10, used: stock0 - left, waves: log.length, seen: seenV, log: log.join(' ') };
 };
 (async () => { const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -65,7 +67,7 @@ const BOT = function(slot, prof, seed, D, NOISE){
     await p.route(/cdnjs\.cloudflare\.com/, r => r.fulfill({ body: fs.readFileSync(path.join(LIBS, 'three.min.js')), contentType: 'application/javascript' }));
     await p.route(/rapier\.mjs/, r => r.fulfill({ body: fs.readFileSync(path.join(LIBS, 'rapier3d-compat-0.19.3/rapier.mjs')), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
     await p.goto('file://' + FILE + '?debug=1&x=1'); await p.waitForFunction(() => window.__blast && window.__blast.test && window.__blastI, null, { timeout: 120000 });
-    for(const f of PROF){ const R = []; for(let k = 1; k <= N; k++) R.push(await p.evaluate('(' + BOT.toString() + ')(' + [s, JSON.stringify(f), k, D, +(process.env.NOISE || 0)].join(',') + ')'));
+    for(const f of PROF){ const R = []; for(let k = 1; k <= N; k++) R.push(await p.evaluate('(' + BOT.toString() + ')(' + [s, JSON.stringify(f), k, D, +(process.env.NOISE || 0), +(process.env.ROT || 16)].join(',') + ')'));
       console.log('L' + s + ' ' + f + ' win ' + R.filter(r => r.win).length + '/' + N + ' (wave 1: ' + R.filter(r => r.win && r.waves === 1).length + ') avg ' + (R.reduce((a, r) => a + r.pct, 0)/N).toFixed(1) + ' tnt ' + (R.reduce((a, r) => a + r.used, 0)/N).toFixed(1) + (f === 'gioi' ? ' target score wave 1: ' + R[0].seen : '') + '\n   ' + R.map(r => r.log).join('\n   ')); }
     await p.close(); }
   await br.close(); })().catch(e => { console.error(e); process.exit(1); });

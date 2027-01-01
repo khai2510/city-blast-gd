@@ -2,10 +2,8 @@
 
 Bậc **Siêu khó / Boss (B)**. Bài **L6 + L2**: dồn bom chỗ cứng, đổ chùm. Slot file 80. Kiểu nhà mới trong `lv/K80-iron.js`: `g7uParlTower80` (tháp gân sắt), `g7uParlWing80` (cánh đá trên chân thép), `g7uParlBlock80` (nửa khối dài, hai gian). Không cơ chế mới, không toà xanh, không thùng đỏ.
 **Vị trí trong game: 80** (nhịp khó 01/01 trưa: số tròn chục là Siêu khó).
-**CHƯA ĐẠT: vai giỏi 2/6 thua vai mới 4/6.** Tổng 6/18 = 33 %, đúng dải (30–50 %) và khó hơn hai màn Khó trong nhóm (L74 8/18, L77 9/18), đo 01/01 chiều với vết nứt giữ nguyên giữa các đợt như Unity. Bản cũ đo lại theo cách này là 11/18 = 61 %, quá dễ. Mọi cổng kiểm khác đạt. Chưa thử trên Unity.
-Lý do: chân thép hai cánh chỉ cần hai quả, vai giỏi luôn đặt bốn quả một chỗ nên phí một nửa, tới nửa khối dài cuối cùng thì hết bom (dừng ở 60–77 %). Vai mới rải đều, vết nứt cộng dồn nên không phí quả nào.
-Đã hết ba vòng chỉnh sau 11:35, không vòng nào bớt bom: (1) chân tháp 2.3 m `pierTnt` 2.6; (2) chân tháp 2.5 m 3.2, khối dài 1.95 m 2.5: cả hai 9/12; (3) chân tháp 2.6 m 4.0, khối dài 2.0 m 3.0: 6/18, là bản này.
-Bước kế tiếp, chưa thử: chân thép hai cánh dày thêm (0.8 → 0.95 m) và cần bốn quả một chân, để dồn bốn quả là vừa đủ.
+**ĐẠT trên web (02/01):** chơi mù 6/18 = 33 % (dải 30–50 %, nửa dưới), vai giỏi 5/6, vai mới 1/6, vai thường 0/6. Đo với vết nứt giữ giữa các đợt và vai mới biết xoay như BotBench. Chưa thử trên Unity.
+Lý do đổi: bản trước vai giỏi 2/6 thua vai mới 4/6, vì hết bom ở nửa khối dài cuối cùng. Nay trụ khối dài `pierTnt` 3.0 → **2.6** (vẫn ba quả, nhưng ba quả đặt hơi lệch tay vẫn gãy). Không bớt bom, chân tháp và chân thép giữ nguyên.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -29,7 +27,7 @@ Góc xa nhất 16.1 m. Khác màn bên: L79 là toà báo và hai xưởng in, L
 
 ## 3. Vật liệu và bảng màu
 Đá kem `#E2D9C6` / `#F3EDDF`, gân sắt xanh đen `#3F4A46`, mái đồng rêu `#5E8C7C`, kính mái vòm `#7FA9A6`, chóp vàng `#D9A441`.
-Chịu lực: bốn chân tháp bê tông 2.6 m `pierTnt 4` (bốn quả một chân), `stiff-tip`, `reach 1.5`, `shove 4`; chân cánh bằng thép thật của game (mỗi chân 2 quả), `stiff-tip`, `reach 1.45`: mất hai chân cạnh nhau là cánh ngã; hai nửa khối dài trụ đá 2.0 m có đai, `weak-tip`, `pierTnt 3`: dồn đủ ba quả vào một trụ là nửa đó ngã.
+Chịu lực: bốn chân tháp bê tông 2.6 m `pierTnt 4` (bốn quả một chân), `stiff-tip`, `reach 1.5`, `shove 4`; chân cánh bằng thép thật của game (mỗi chân 2 quả), `stiff-tip`, `reach 1.45`: mất hai chân cạnh nhau là cánh ngã; hai nửa khối dài trụ đá 2.0 m có đai, `weak-tip`, `pierTnt 2.6`: dồn đủ ba quả vào một trụ là nửa đó ngã.
 
 ## 4. Lời giải mẫu (24 TNT, ba lượt)
 1. Tháp mặt x+: 4 + 4 quả vào hai chân phải. Tháp ngã sang phải, đè cánh phải: 53 %.
@@ -41,11 +39,12 @@ Cách khác: bắn khối dài từ mặt trước, nhưng nửa trái chỉ ng�
 ## 5. Số đo (web)
 | Khối | Mối nối | TNT | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
 |---|---|---|---|---|---|---|---|
-| 139 | 290 | 36 | 0 gãy, trôi 0.003 m | 53.0 → 64.5 → 96.2 % (8 + 4 + 12) | 4/6 (TB 35.2 TNT, điểm TB 84 %) | 0/6 (TB 36.0 TNT, điểm TB 64 %) | 2/6 (TB 35.5 TNT, điểm TB 77 %) |
-Chơi mù có độ lệch tay, 18 lượt: **6/18 = 33 %** (dải Siêu khó 30–50 %). Trong mười hai lượt thua: tám lượt dừng ở 70–81 %, bốn lượt dưới 70 %.
+| 139 | 290 | 36 | 0 gãy, trôi 0.003 m | 53.0 → 64.5 → 96.2 % (8 + 4 + 12) | 1/6 (TB 36 TNT, điểm TB 72 %) | 0/6 (TB 36 TNT, điểm TB 61 %) | 5/6 (TB 35 TNT, điểm TB 85 %) |
+Chơi mù có độ lệch tay, 18 lượt: **6/18 = 33 %** (dải Siêu khó 30–50 %). Trong mười hai lượt thua: sáu lượt dừng ở 70–83 %, sáu lượt dưới 70 %. Vai thường 0/6: dồn bom vào tháp trước rồi thiếu bom cho hai cánh và khối dài.
 
 ## 6. Tự phá
 - Một quả một chân tháp: dưới 1 %. Tám quả đúng chỗ: 53 %. Không ai thắng trong hai đợt đầu.
+- Dò 83 cách đặt 12 quả (1/3 số bom) trong một đợt: cao nhất 62.7 %. Nửa số bom (18 quả) rải ngẫu nhiên 40 cách: cao nhất 33.6 %.
 - Dồn hết bom vào tháp: tháp đổ nhưng còn ba toà, dừng ở khoảng 53–58 %.
 - Cánh trái còn đứng mà bắn mặt trước khối dài thì nửa trái tựa vào cánh, không đổ: thấy được, và là lý do phải làm theo thứ tự.
 - Không có toà xanh. Phần sót (gốc cánh phải cao 11–14 m) trống mặt trước và mặt phải, bắn tới được.

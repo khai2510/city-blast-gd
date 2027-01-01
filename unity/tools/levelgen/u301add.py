@@ -66,6 +66,7 @@ def main(argv):
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--no-commit', action='store_true')
     ap.add_argument('--force', action='store_true', help='ghi đè cả màn handEdited')
+    ap.add_argument('--note', default='PREP 01/01 23:06', help='mục notes-claude có kế hoạch đo (ghi vào thân commit)')
     a = ap.parse_args(argv)
     if git('diff', '--cached', '--name-only').strip():
         raise SystemExit('index đang có file đã stage: commit hoặc bỏ stage trước (mỗi commit chỉ chứa file của một màn)')
@@ -129,7 +130,7 @@ def main(argv):
         head = ('unity: [U-301] L%d %s [%s] %s: JSON xưởng (lv %s), %d khối, %s TNT; chưa đo Unity'
                 % (n, d.get('name'), TIERS.get(tier, tier), 'vào game' if what == 'thêm' else 'thay bản trong game', workshop_sha(n), nb, tnt))
         body = ('Chỉ file của màn này (gỡ riêng được: revert commit này là màn ra khỏi game). Chưa đặt vào LevelData.Order: '
-                'chơi sau danh sách, theo số file. Đo trên Unity ở lượt build (notes-claude, PREP 01/01 23:06).')
+                'chơi sau danh sách, theo số file. Đo trên Unity ở lượt build (notes-claude, %s).' % a.note)
         git('commit', '-q', '-m', head, '-m', body, '-m', TRAILER, '--', *paths)
         print('   -> ' + git('log', '-1', '--format=%h %s').strip())
     return rc

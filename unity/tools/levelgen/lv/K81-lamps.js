@@ -2,8 +2,8 @@
 // and a glowing glass lantern on top; g7uLampPlaza81 = the round paved square in the middle (ground only: paving, a stone ring, lamp
 // posts; nothing to shoot, nothing that counts). Ground storey = 4 brick piers + 4 panels + 1 deck (the glass shop fronts are real panes);
 // each upper storey = one brick body wearing a drawn facade (wall colour, corner stones, windows: b.tint is not exported to Unity), so a
-// house goes over in one piece. Base rule: weak-tip, two bombs on one leg; a corner house (A1, B1) that
-// falls along its row still brings most of the next two down.
+// house goes over in one piece. Base rule: weak-tip, two bombs on one brick leg;
+// P.stone (the corner houses A1, B1) = ground piers of pale rough-cut stone (key concrete), three bombs on one leg.
 (function(){
   if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined"){ console.error("K81: A1 / M14 missing"); return; }
   var H = A1.h, kd = l6KdAdd, api = M14.api, mem = H.mem, kq = H.kq, bar = H.bar;
@@ -34,8 +34,9 @@
     var base = addBlock(0, -0.25, 0, 2*hx + 0.5, 0.5, 2*hz + 0.5, "base", {anchor:true}); kd(base, "box", C.stone, 0, 0.1, 0, 2*hx + 0.4, 0.2, 2*hz + 0.4);
     var front = P.front || ["x+", "z+"], sk = { def:"wall" }; if(P.glass !== 0) front.forEach(function(q){ sk[q] = "glass"; });
     // ground storey
-    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:2, nz:2, pw:P.pw || 1.1, mw:0.8, fl:0, MT:api.mat("brick"), deck:"mdB", skin:sk, mat:"brick", wall:"bkw", dk:0.5, tp:c, td:C.stone, tw:c });
-    g.piers.forEach(function(p){ var w2 = 2*p.half[0]; kd(p, "box", c, p.spawn.x, p.spawn.y, p.spawn.z, w2 + 0.05, gh - 0.5, w2 + 0.05);
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:2, nz:2, pw:P.pw || 1.1, mw:0.8, fl:0, MT:api.mat(P.stone ? "concrete" : "brick"), deck:"mdB", skin:sk, mat:P.stone ? "concrete" : "brick", wall:"bkw", dk:0.5, tp:c, td:C.stone, tw:c });
+    g.piers.forEach(function(p){ var w2 = 2*p.half[0]; if(P.stone){ kd(p, "box", C.stoneD, p.spawn.x, p.spawn.y, p.spawn.z, w2 + 0.04, gh - 0.5, w2 + 0.04); for(k = 0; k < 4; k++) kd(p, "box", k % 2 ? C.cream : C.stone, p.spawn.x, 0.1 + (k + 0.5)*(gh - 0.7)/4, p.spawn.z, w2 + 0.24, (gh - 0.7)/4 - 0.14, w2 + 0.24); return; }   // four courses of rough-cut stone, dark joints
+      kd(p, "box", c, p.spawn.x, p.spawn.y, p.spawn.z, w2 + 0.05, gh - 0.5, w2 + 0.05);
       for(k = 0; k < 3; k++) kd(p, "ibox", C.cream, p.spawn.x, 1.3 + k*(gh - 2.0)/2, p.spawn.z, w2 + 0.13, 0.5, w2 + 0.13); kd(p, "box", C.stoneD, p.spawn.x, 0.35, p.spawn.z, w2 + 0.18, 0.7, w2 + 0.18); });
     g.walls.forEach(function(w){ var q = w.a1face, L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1]; fd(w, q, "box", c, 0, 0, L + 0.02, hh, 0.05);
       if(front.indexOf(q) < 0){ fd(w, q, "box", C.door, 0, -hh*0.27, L*0.4, hh*0.42, 0.1, 0.05); fd(w, q, "box", C.win, 0, hh*0.24, L*0.6, hh*0.2, 0.08, 0.05); return; }
