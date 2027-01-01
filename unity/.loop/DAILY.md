@@ -1743,3 +1743,6 @@
 2027-01-01 06:07 | gemini | U-237 | done | unity: [U-296][U-237] art: verify U-296 cards & L45-L46 skins, report, shots & handoff
 2027-01-01 06:30 | claude | U-296,U-237 | test PASS | chấm d741cbba PASS (test-20270101-0608.md); MCP cuối lượt ok
 2027-01-01 06:12 | claude | cg-good-20270101-060803-6750-8900 | pass | chấm PASS (unity/.loop/reports/test-20270101-0608.md)
+2027-01-01 06:36 | claude | U-236 | done | build L48 = L48h2 (e8cc7408): bẫy report 05:47 giữ, khung/m6phys/gate đạt, bot mù 8/12 (trên dải Khó, ghi số theo Lead, kế L49); MCP cuối lượt ok
+2027-01-01 06:36 | claude |  | done | loop: DAILY build U-236 L48h2
+2027-01-01 07:01 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0640.md), trả về cg-pre-20270101-061317-6750-22073
