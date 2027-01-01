@@ -16,6 +16,9 @@ var jobs = parse(jobTxt); bool doneW = false; double tPoll = 0;
 // part of an F line), no 10 s stand: the second Game view size of a batch. Mode H<i>x<n>[+<i>x<n>...] = one wave, n TNT on block i
 // (the level file's block index, the "i" of its plan entries) on the block face turned to the camera, 35 % up: a cheap-win probe
 // (e.g. L62 "H29x4+30x4" = 4 + 4 on section B's two thin columns, a web win at 90 % with 8 of 24 TNT).
+// U-301 (PREP 02/01): mode Y[<plan>][~] = waves from /tmp/cbm/solw/L<file slot>.txt, written by unity/tools/levelgen/solw.js from the
+// workshop page: "Y" = the whole L.solW (the level JSON "plan" of L81-L100 is wave 1 only), "Y~" = each wave as the web picked it when
+// that wave started (L73: the start pick of wave 3 is dead by then), "Y<probe>" = a named one-wave probe (w<k>, one, L72 cheap8 ...).
 System.Func<string> posMap = () => { var sb = new System.Text.StringBuilder("map"); var lvs = CityBlast.App.I.levels;
   for (int i = 45; i < lvs.Count; i++) sb.Append(" " + (i + 1) + "=L" + lvs[i].slot); return sb.ToString(); };
 System.Func<string, int> posOf = (tok) => { if (!tok.StartsWith("L")) return int.Parse(tok); int sl = int.Parse(tok.Substring(1)); var lvs = CityBlast.App.I.levels;
@@ -78,6 +81,22 @@ cb = () => {
         else { var seen = new HashSet<string>();
           foreach (var m in g.sim.blocks) { if (m.anchor || m.keep || m.prop || m.d == null || m.dead || m.rb == null || m.d.floor != 0 || m.spawn.y - m.P.y > 1.5f || seen.Contains(m.d.bid)) continue;
             seen.Add(m.d.bid); if ((bool)mPlace.Invoke(g, new object[]{ m, m.P + m.Q * new Vector3(m.half.x, 0, 0), (m.Q * Vector3.right).normalized })) placed++; } }
+      } else
+      if (mc == 'Y') { // U-301 (PREP 02/01): a side plan of unity/tools/levelgen/solw.js, /tmp/cbm/solw/L<file slot>.txt, lines
+        // "<plan> <wave> <block> <x> <y> <z>" (web frame, the point on the block at its pose in the level file, as "plan"). Y = plan "sol"
+        // (L.solW, every wave resolved at level start), Y~ = "sol~" (each wave resolved on the web when it starts: L73 needs it),
+        // Y<name> / Y<name>~ = a probe (e.g. L72 "Ycheap8"). No file / no such plan: the line says NOPLAN.
+        string pn = mode.Length > 1 ? mode.Substring(1) : "sol"; if (pn == "~") pn = "sol~";
+        string yf = "/tmp/cbm/solw/L" + g.L.slot + ".txt"; var ci = System.Globalization.CultureInfo.InvariantCulture;
+        var yw = new List<List<KeyValuePair<int, Vector3>>>();
+        if (System.IO.File.Exists(yf)) foreach (var ln in System.IO.File.ReadAllLines(yf)) { var t = ln.Split(' ');
+          if (t.Length < 6 || t[0] != pn) continue; int wi = int.Parse(t[1]) - 1; while (yw.Count <= wi) yw.Add(new List<KeyValuePair<int, Vector3>>());
+          yw[wi].Add(new KeyValuePair<int, Vector3>(int.Parse(t[2]), new Vector3(float.Parse(t[3], ci), float.Parse(t[4], ci), -float.Parse(t[5], ci)))); }
+        if (yw.Count == 0) { log += " NOPLAN " + pn + " (" + yf + ")"; stage = 2; return; }
+        if (w > yw.Count) { stage = 2; return; }
+        foreach (var kv in yw[w-1]) { if (kv.Key < 0 || kv.Key >= g.sim.blocks.Count) continue; var m = g.sim.blocks[kv.Key]; if (m.dead || m.rb == null) continue;
+          var pw = m.P + m.Q * (Quaternion.Inverse(m.d.q) * (kv.Value - m.d.p)); var n = pw - m.P; n.y = 0;
+          if ((bool)mPlace.Invoke(g, new object[]{ m, pw, n.sqrMagnitude > 1e-6f ? n.normalized : Vector3.forward })) placed++; }
       } else
       if (mc == 'S' || mc == 'P' || mc == 'Q' || mc == 'G' || mc == 'W' || mc == 'V') {
         int[][] W = lv == 45 ? new[]{ new[]{0,1}, new[]{2,3,4,5,6,7}, new[]{8,9,10,11} } : lv == 44 ? new[]{ new[]{0,1,2}, new[]{3,4,5,6} } : lv == 30 ? new[]{ new[]{0,1,2,3,4,5,6,7}, new[]{8,9,10,11,12,13} } : lv == 28 ? new[]{ new[]{0,1,2}, new[]{3,4}, new[]{5,6,7,8,9,10} } : lv == 14 ? new[]{ new[]{0,1,2,3,4,5,6,7,8,9,10,11}, new[]{12,13,14,15,16,17,18,19} } : new int[0][];
