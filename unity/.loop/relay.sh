@@ -315,7 +315,7 @@ gemini_poll(){   # chạy bởi automation Antigravity
       echo "Chưa tới lượt bạn (Claude đang dùng Unity và repo). Làm CHUẨN BỊ theo mục PREP trong unity/.loop/prompt-gemini.md:"
       echo "chỉ làm trong $WT/gemini, commit vào nhánh wt-gemini, KHÔNG gọi Unity MCP, KHÔNG sửa /Users/khaile/cb-unity ngoài .wt/gemini."
       echo "Mỗi phiên làm theo $LOOP/TEST-LOOP.md: sửa sẵn việc của mình → test một trạm trên APK (máy ảo cbtest, ngoại lệ được phép) → ghi phát hiện."
-      echo "Tới lượt bạn, relay.sh tự gộp wt-gemini vào ws-unity. Xong phiên: chạy bash unity/.loop/relay.sh gemini-done (ở /Users/khaile/cb-unity) rồi dừng."
+      echo "Tới lượt bạn, relay.sh tự gộp wt-gemini vào ws-unity. Xong phiên: chạy bash unity/.loop/relay.sh gemini-done prep (ở /Users/khaile/cb-unity) rồi dừng."
       return 0
     fi
     echo "SKIP: chưa tới lượt Gemini và đã có phiên chuẩn bị. Dừng hội thoại, không làm gì thêm."; return 0
@@ -331,7 +331,14 @@ gemini_poll(){   # chạy bởi automation Antigravity
     [ -f "$RUN/got-gemini" ] && echo "LÝ DO NHẬN LƯỢT (làm việc này trước): $(cut -d' ' -f2- "$RUN/got-gemini")";; esac
   echo "Cuối lượt (kể cả khi bỏ lượt): commit mọi thay đổi, rồi chạy: bash unity/.loop/relay.sh gemini-done"
 }
-gemini_done(){
+gemini_done(){   # [prep] = phiên chuẩn bị tự đóng; không bao giờ đóng vé lượt chính (01/01 10:54: phiên PREP đóng nhầm vé chấm)
+  if [ "${1:-}" = prep ]; then
+    [ -f "$P.started" ] && [ $(( $(date +%s) - $(cat "$P.started") )) -lt "${RELAY_PREP_MIN:-240}" ] && { echo "phiên mới mở chưa đủ 4 phút, làm tiếp việc kế rồi chạy lại"; return 0; }
+    rm -f "$P.started"; want_auto gemini; log "gemini: xong một phiên chuẩn bị"; echo "OK: xong phiên chuẩn bị."; return 0
+  fi
+  if [ -f "$T.started" ] && [ $(( $(date +%s) - $(cat "$T.started") )) -lt "${RELAY_DONE_MIN:-120}" ]; then
+    log "gemini: bỏ qua gemini-done sau <2 phút nhận vé"; echo "Vé lượt chính vừa được hội thoại khác nhận. Bạn là phiên chuẩn bị: dùng 'gemini-done prep' rồi dừng. Nếu bạn đúng là người giữ vé thì chờ đủ 2 phút rồi chạy lại."; return 0
+  fi
   if [ ! -f "$T.started" ]; then
     [ -f "$P.started" ] && [ $(( $(date +%s) - $(cat "$P.started") )) -ge "${RELAY_PREP_MIN:-240}" ] && { rm -f "$P.started"; want_auto gemini; log "gemini: xong một phiên chuẩn bị, mở phiên kế"; echo "OK: xong phiên chuẩn bị."; return 0; }
     echo "không có vé đang chạy"; return 0
@@ -632,7 +639,7 @@ one(){
 case "${1:-}" in
   once)         one; exit $? ;;
   gemini-poll)  gemini_poll; exit 0 ;;
-  gemini-done)  gemini_done; exit 0 ;;
+  gemini-done)  gemini_done "${2:-}"; exit 0 ;;
   want)         want "${2:-}" "${3:-thuong}" "${4:-}"; exit $? ;;
   yield)        yield_ask "${2:?claude|gemini}"; exit 0 ;;
 esac
