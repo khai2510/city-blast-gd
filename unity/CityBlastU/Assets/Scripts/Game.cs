@@ -57,6 +57,7 @@ namespace CityBlast
         public bool CardOpen { get { return LoseOpen || clearR != null || pauseR != null; } }   // U-240(1)
         public void Back() { Pause(); }   // U-300(2): Android Back in a level with no card up (Pause keeps its own guards)
         int coinsShown; float lastCoinT;
+        public static bool DebrisCoins = false;   // U-303(5): no coin flies to the wallet when a part lands (OnLand)
         // pointer
         Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching; Phase downPhase;
         float lastTapT = -9f; Vector2 lastTapPos;
@@ -1232,8 +1233,10 @@ namespace CityBlast
             Fx.I.Landing(b.P);
             if (debris != null) debris.Knock(b, SndOf(b.def));   // U-78
             if (!b.prop && AudioMan.I != null && SndOf(b.def) == "wood") AudioMan.I.MatSfx("wood_knock", "wood_knock", 1f, b.P);   // U-291
-            // debris coins: visual only (the wallet changes by the level reward), at most 12 per attempt, one per 250 ms
-            if (coinsShown < 12 && Time.unscaledTime - lastCoinT > 0.25f && !b.keep)
+            // debris coins: visual only (the wallet changes by the level reward), at most 12 per attempt, one per 250 ms.
+            // U-303(5) (tester 01/01, 107-r2/x204.jpg: a lone coin over the L20 tower at 61 %): the coin flew into the wallet and the
+            // number did not change (web polish B1, PORT-NOTES D13), so it read as a stray reward. Off; DebrisCoins = true brings it back.
+            if (DebrisCoins && coinsShown < 12 && Time.unscaledTime - lastCoinT > 0.25f && !b.keep)
             {
                 coinsShown++; lastCoinT = Time.unscaledTime;
                 Hud.I.FlyCoin(ScreenOf(b.P), Hud.I.CoinPill, () => { AudioMan.I.Sfx("coin"); Hud.I.CoinBump(); Services.Haptics.Play("coin_tick"); });
