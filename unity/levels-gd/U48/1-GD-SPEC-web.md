@@ -58,3 +58,15 @@ Vai moi không bao giờ xoay màn nên không thấy trụ sau: luôn hạ đư
 1. Mái vòm kính sườn thép và đồng hồ đầu hồi là điểm nhận diện, bắt sáng trời; tường đá mặt phố phải đọc ra là một khối đặc.
 2. Trụ sau: bê tông bốc hàng sơn vạch vàng đen, sáng và dễ thấy ngay khi vừa xoay màn.
 3. Tháp kính khói, giằng chữ K và dầm vàng giữ như ảnh cũ của L48; hai chân thép tán đinh to hơn mọi thanh giằng.
+
+## 9. Trên Unity (build 01/01 23:2x, Claude): KHÔNG nộp, chưa sửa
+Xuất `L48.json` từ bản web này (trùng từng byte `/tmp/u301/L48/exp`), chạy thử ở ws-unity, rồi rút ra (không có trong game).
+| Phép đo | Kết quả |
+|---|---|
+| Đứng yên 10 s | 106/106 mối nối, 0.00 % (1080×1920 và 1320×2868) |
+| Khung góc mở | 1080×1920: x 0.25–0.77, y 0.24–0.85; 1320×2868: x 0.20–0.84, y 0.24–0.85 (đạt) |
+| Đợt 1 của lời giải, một mình (`play.cs W8`: 4 + 4 ở hai chân thép x−) | **THẮNG 98.4 % ngay đợt 1** (web 73.4 %): tháp đổ kéo luôn B (15/17 khối) |
+| Lời giải 2 đợt (`V8,8`) hai lần | 86.2 % ngay đợt 1 (B 12/17); 76.9 → 100 % |
+| Bot mù 6 × 3, ngắm đúng | moi 6/6, thuong 6/6, gioi 6/6 = **18/18**; moi thắng với 9–12 quả (3 + 2 + 2 + 2 qua 4 đợt), 9 lượt thắng ngay đợt 1 |
+| Bot mù 6 × 3, `noise 1` (như `NOISE=1` web) | **18/18**, moi 10–22 quả, 8 lượt thắng ngay đợt 1 |
+Trượt luật đợt 1 (8 quả ≤ 34 / 3 mà thắng) ở mọi bậc, và quá xa dải Khó 3–5/10. Hai chỗ khác web: (1) trên Unity mảnh tháp đổ về −x dội vào hàng trụ sau của B (cách cạnh tháp 4.4 m), nên một đợt hạ được cả hai cụm; (2) bot moi của Unity xoay màn từ L16 (`rotFrom`) và vết nứt giữ qua các đợt, nên nó đục dần trụ sau bằng 2–3 quả mỗi đợt. Bot web vai moi không bao giờ xoay nên 0/6 trên web không nói được gì về màn này. Gợi ý cho lần sửa: B lùi xa khỏi đường đổ của tháp (hoặc tháp đổ +x là lối duy nhất), rồi mới tới trụ sau 3.0 m + `pierTnt 5` như §7.
