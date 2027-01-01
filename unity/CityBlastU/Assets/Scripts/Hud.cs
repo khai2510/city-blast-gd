@@ -644,7 +644,8 @@ namespace CityBlast
             if (placeHintR == null || placeHintT == null) return;
             bool inPlan = activeGame == null || activeGame.phase == Game.Phase.Plan;
             bool tutorUp = UI.root != null && UI.root.Find("tutor") != null;
-            if (!inPlan || Moment.ActiveDockHint || Moment.ActiveSwipeHint || tutorUp)   // U-295: not under "Swipe to Turn"
+            // U-295 / F004: one hint pill at a time — hide "Tap to place TNT" while "Swipe to Turn", tutorial, or top Toast is visible
+            if (!inPlan || Moment.ActiveDockHint || Moment.ActiveSwipeHint || tutorUp || UI.ToastActive)
             {
                 if (placeHintR.gameObject.activeSelf) placeHintR.gameObject.SetActive(false);
                 return;

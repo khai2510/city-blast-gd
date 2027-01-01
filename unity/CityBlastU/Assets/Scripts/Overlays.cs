@@ -5389,24 +5389,39 @@ namespace CityBlast
             if (!on) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, sp.Value, null, out var p);
             var size = UI.Size;
-            float R = radius * (1f + 0.06f * Mathf.Sin(Time.unscaledTime * 6f));
-            ring.anchoredPosition = p; ring.sizeDelta = Vector2.one * R * 2.2f;
+            float pul = (Save.D != null && Save.D.rm) ? 1f : (1f + 0.06f * Mathf.Sin(Time.unscaledTime * 6f));
+            float R = radius * pul;
 
             float press = Mathf.Repeat(Time.unscaledTime, 1.2f);
-            float k = press < 0.15f || (press > 0.3f && press < 0.45f) ? 0.85f : 1f;
+            float k = (Save.D != null && Save.D.rm) ? 1f : (press < 0.15f || (press > 0.3f && press < 0.45f) ? 0.85f : 1f);
 
-            // U-77a / U-77c: flip hand vertically near bottom edge (BLAST! button) & horizontally near right edge (booster rail) so wrist never clips
+            // U-77a / U-77c / F003: flip hand vertically near bottom edge (BLAST! button) & horizontally near right edge (booster rail).
+            // On "Tap BLAST!" (nearBottom && !dim), frame the outer BLAST capsule with the ring and touch the top-right rim so "BLAST!" is never covered.
             bool nearBottom = (p.y - (-size.y * 0.5f)) < 96f;
             bool nearRight = (size.x * 0.5f - p.x) < 68f;
-            float ox = nearRight ? 6f : (nearBottom ? 6f : -10f);
-            float oy = nearBottom ? 14f : -14f;
-            hand.anchoredPosition = p + new Vector2(ox, oy);
-            hand.localScale = new Vector3(nearRight ? -k : k, nearBottom ? -k : k, 1f);
+            bool isBlastCue = nearBottom && !dim && label != null && !string.IsNullOrEmpty(label.text) && label.text.IndexOf("BLAST", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (isBlastCue)
+            {
+                float ks = Overlays.K1Scale();
+                ring.anchoredPosition = p;
+                ring.sizeDelta = new Vector2(188f * ks * pul, 88f * ks * pul);
+                hand.anchoredPosition = p + new Vector2(62f * ks, 26f * ks);
+                hand.localScale = new Vector3(-k, -k, 1f);
+            }
+            else
+            {
+                ring.anchoredPosition = p;
+                ring.sizeDelta = Vector2.one * R * 2.2f;
+                float ox = nearRight ? 6f : (nearBottom ? 6f : -10f);
+                float oy = nearBottom ? 14f : -14f;
+                hand.anchoredPosition = p + new Vector2(ox, oy);
+                hand.localScale = new Vector3(nearRight ? -k : k, nearBottom ? -k : k, 1f);
+            }
 
-            // Clamp tutorial label inside horizontal bounds so it never clips at 393 px width
-            float halfW = Mathf.Max(0f, size.x * 0.5f - (box != null ? box.sizeDelta.x * 0.5f + 8f : 156f));
+            // F004: keep >= 14 pt horizontal screen margin on boxed tutorial hints ("Double-tap the TNT!") so they never hug the left edge
+            float halfW = Mathf.Max(0f, size.x * 0.5f - (box != null ? box.sizeDelta.x * 0.5f + 14f : 156f));
             float lx = Mathf.Clamp(p.x, -halfW, halfW);
-            float ly = nearBottom ? p.y + R + 68f : p.y + R + 40f;
+            float ly = nearBottom ? p.y + (isBlastCue ? 104f : R + 68f) : p.y + R + 40f;
             if (labelBelow && !nearBottom) ly = p.y - R - 56f;   // U-292(1): words under the ring (an old TNT sits above it)
             if (box != null) box.anchoredPosition = new Vector2(lx, ly);
             else label.rectTransform.anchoredPosition = new Vector2(lx, ly);

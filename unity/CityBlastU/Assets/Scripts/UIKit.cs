@@ -542,6 +542,7 @@ namespace CityBlast
         static int toastTopCount;
 
         public static bool BackGiftToastActive { get { return backGiftActive; } }
+        public static bool ToastActive { get { return backGiftActive || (toastBg != null && toastBg.gameObject.activeInHierarchy); } }
 
         static bool TryParseBackGift(string s, out int coins, out int bstCount, out string bstIcon)
         {
