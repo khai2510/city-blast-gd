@@ -60,7 +60,8 @@ namespace CityBlast.EditorTools
                 || fileNameNoExt.StartsWith("chest-steel-")
                 || fileNameNoExt.StartsWith("ui-ic-white-")
                 || fileNameNoExt == "fx-sparkle-4pt"
-                || fileNameNoExt == "fx-sunburst-rays")
+                || fileNameNoExt == "fx-sunburst-rays"
+                || fileNameNoExt == "ui-k2-fw-ice")
                 return Mathf.Max(w, h) >= 64;
             return false;
         }
