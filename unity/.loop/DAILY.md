@@ -1766,3 +1766,4 @@
 2027-01-01 14:22 | claude | f0bee05a | pass | chấm PASS U-313/U-314/U-299 (unity/.loop/reports/test-20270101-1416.md); uxtour chạy lại; MCP cuối lượt: ok
 2027-01-01 14:23 | claude | cg-good-20270101-141651-61157-19832 | pass | chấm PASS (unity/.loop/reports/test-20270101-1416.md)
 2027-01-01 14:36 | claude | U-315 | done | MERGED=4 compile 0 lỗi; u315.cs RESULT pass 94 fail 0; ga-keys-check OK (+ GaKeys.* vào .git/info/exclude); L1 Editor phiên sạch: 0 yêu cầu mạng, không sink, 0 [ga]; web bị chặn nên chưa đọc tài liệu GA (Lead kiểm thật); relay YIELD cho gemini U-317; resaudit.cs + tnt.png để lượt sau; NEEDS_REVIEW cấu hình Gemini trỏ 8081; MCP cuối lượt: ok (chỉ CityBlastU, Edit mode, không Pause)
+2027-01-01 14:36 | claude |  | done | loop: handoff + DAILY + NEEDS_REVIEW: U-315 build done, YIELD to gemini (U-317)
