@@ -15,7 +15,7 @@ Thứ tự Claude trong ca: U-300 → U-236 (L48 lượt sửa cuối, L49, L50)
 | `4ab79ed3` | gộp `wt-levels` (xưởng màn U-301: `build.js` đọc `lv/L<n>.js` + kits, bot mù web `NOISE`, bản web 11 màn L51–L91) | Không đổi file game: `git diff --stat 4ab79ed3^1 4ab79ed3 -- unity/CityBlastU` rỗng; `build.js` sau gộp dựng L49 trùng byte bản trước gộp |
 | `cf3f9121` | **U-301 L51 Lantern Street vào game** (bản xưởng + 4 cặp nhà `hold 0`); chơi ở **vị trí 49** ("Level 49") | đứng yên 582/582; khung 1080 x 0.085–0.935 y 0.277–0.709, 1320 x 0.082–0.935 y 0.322–0.676; lời giải `play.cs 49:P` 10/10 thắng đợt 1 (98.6–100 %); mỗi toà 1 quả là đổ trọn (6/6); bot mù 10×3 = 30/30; phiếu U51 §9 |
 | `08b6a66c` | U-301 L52 **không nộp** (tài liệu + số bot) | Phiếu U52 §9: bot mù Unity 30/30, quá dễ cho Thường |
-| (commit cuối lượt) | U-301 L53 **không nộp** (tài liệu + số bot) | Phiếu U53 §9: lời giải thắng đợt 1 với 4 quả, bot mù Unity 30/30; NEEDS_REVIEW 10:3x về thước đo bậc Thường |
+| `dbfbab4b` | U-301 L53 **không nộp** (tài liệu + số bot) | Phiếu U53 §9: lời giải thắng đợt 1 với 4 quả, bot mù Unity 30/30; NEEDS_REVIEW 10:3x về thước đo bậc Thường |
 
 PREP gộp đầu lượt (`474a1c5f`, 14 commit wt-claude): notes PREP 310–315 + bản web L48h / L48j (`levels.js`, `build.js` jointK). Không có file game.
 
