@@ -10,7 +10,7 @@
   function onF(b, g, c, u, v, w, h, t, off, rz){ var n = FN[b.a1face], X = !!n[0]; t = t || 0.06; var d = (X ? b.half[0] : b.half[2]) + (off || 0) + t/2, x = b.spawn.x + (X ? n[0]*d : u), z = b.spawn.z + (X ? u : n[1]*d);
     if(rz) kq(b, g, c, x, b.spawn.y + v, z, X ? t : w, h, X ? w : t, 0, X ? (n[0] > 0 ? -rz : -rz) : 0, X ? 0 : rz); else kd(b, g, c, x, b.spawn.y + v, z, X ? t : w, h, X ? w : t); }
   V5_PARTS.g7uQuarter98 = function(P){
-    var n0 = blocks.length, B = P.b || 5.0, pw = P.pw || 0.95, dk = 0.4, fh = P.fh || 4.2, gh = P.gh || 4.6, hs = P.h, N = Math.max.apply(null, hs), cs = P.c, ts = P.t, rs = P.r, st = P.st, y = 0, f, i, j, q, k;
+    var n0 = blocks.length, B = P.b || 5.0, pw1 = P.pw || 0.95, pw = pw1, gp = P.gp || pw1, dk = 0.4, fh = P.fh || 4.2, gh = P.gh || 4.6, hs = P.h, N = Math.max.apply(null, hs), cs = P.c, ts = P.t, rs = P.r, st = P.st, y = 0, f, i, j, q, k;
     function hq(a, b){ return a < 0 || a > 1 || b < 0 || b > 1 ? 0 : hs[a + 2*b]; }
     function pos(i, j, f){ var L = hq(i - 1, j - 1) > f || hq(i - 1, j) > f, R = hq(i, j - 1) > f || hq(i, j) > f, D = hq(i - 1, j - 1) > f || hq(i, j - 1) > f, U = hq(i - 1, j) > f || hq(i, j) > f; if(!L && !R) return null; var e = L && R ? 0 : R ? 1 : -1, g = D && U ? 0 : U ? 1 : -1; return { x:-B + i*B + e*pw/2, z:-B + j*B + g*pw/2, e:e, g:g }; }
     var base = addBlock(0, -0.25, 0, 2*B + 0.7, 0.5, 2*B + 0.7, "base", {anchor:true}); kd(base, "box", C.stone, 0, 0.1, 0, 2*B + 0.6, 0.2, 2*B + 0.6);
@@ -31,13 +31,14 @@
         if(sh) [-1, 1].forEach(function(k){ onF(w, "ibox", s === "hip" ? 0x6F8F74 : 0x8A5A45, u + k*(ww/2 + 0.3), -0.04, 0.3, hh*0.56, 0.06, 0.12); });
         if(s === "step") onF(w, "box", C.white, u, hh*0.36, ww + 0.4, 0.22, 0.12, 0.08); if((f + i + q) % 2 === 0 && s !== "step") onF(w, "ibush", C.leaf, u, -hh*0.31, ww + 0.3, 0.34, 0.36, 0.1); }
       onF(w, "box", t, 0, hh/2 + dk*0.3, bay, top ? 0.5 : 0.2, top ? 0.36 : 0.16, 0.04); if(s === "step") [-1, 1].forEach(function(k){ onF(w, "box", C.white, 0, k*hh*0.44, L, 0.12, 0.06, 0.08); }); }
-    for(f = 0; f < N; f++){ var h = f ? fh : gh, hh = h - dk;
+    for(f = 0; f < N; f++){ var h = f ? fh : gh, hh = h - dk; pw = f ? pw1 : gp;      // ground piers may be thicker (P.gp)
       for(i = 0; i < 3; i++) for(j = 0; j < 3; j++){ var o = pos(i, j, f); if(!o) continue; var ad = [], tim = f > 0; [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]].forEach(function(z){ if(hq(z[0], z[1]) > f){ ad.push(z); if(st[z[0] + 2*z[1]] !== "tim") tim = false; } });
         var p = mem(tim ? "wpost" : "bk", o.x, y + hh/2, o.z, pw, hh, pw, f, i, j, cs[ad[0][0] + 2*ad[0][1]]); p.a1x = o.x; p.a1z = o.z;
         if(ad.length < 4) ad.forEach(function(z){ var qq = z[0] + 2*z[1], x0 = o.e ? o.x - pw/2 : z[0] < i ? o.x - pw/2 : o.x, x1 = o.e ? o.x + pw/2 : z[0] < i ? o.x : o.x + pw/2, z0 = o.g ? o.z - pw/2 : z[1] < j ? o.z - pw/2 : o.z, z1 = o.g ? o.z + pw/2 : z[1] < j ? o.z : o.z + pw/2;
           if(i === 0) x0 -= 0.06; if(i === 2) x1 += 0.06; if(j === 0) z0 -= 0.06; if(j === 2) z1 += 0.06; if(o.e && i === 1){ x0 -= 0.05; x1 += 0.05; } if(o.g && j === 1){ z0 -= 0.05; z1 += 0.05; }
-          kd(p, "box", f ? (st[qq] === "tim" ? C.beam : cs[qq]) : C.stone, (x0 + x1)/2, y + (f ? h : hh)/2, (z0 + z1)/2, x1 - x0, f ? h : hh, z1 - z0);
-          if(!f) kd(p, "box", C.stoneD, (x0 + x1)/2, 0.4, (z0 + z1)/2, x1 - x0 + 0.14, 0.8, z1 - z0 + 0.14); }); }
+          kd(p, "box", f ? (st[qq] === "tim" ? C.beam : cs[qq]) : C.stone, (x0 + x1)/2, y + (f || P.gp ? h : hh)/2, (z0 + z1)/2, x1 - x0, f || P.gp ? h : hh, z1 - z0);
+          if(!f) kd(p, "box", C.stoneD, (x0 + x1)/2, 0.4, (z0 + z1)/2, x1 - x0 + 0.14, 0.8, z1 - z0 + 0.14);
+          if(!f && P.gp){ kd(p, "box", C.stoneD, (x0 + x1)/2, hh - 0.24, (z0 + z1)/2, x1 - x0 + 0.18, 0.46, z1 - z0 + 0.18); [1.35, 2.15, 2.95].forEach(function(v){ kd(p, "ibox", C.stoneD, (x0 + x1)/2, v, (z0 + z1)/2, x1 - x0 + 0.05, 0.09, z1 - z0 + 0.05); }); } }); }      // rusticated stone piers
       for(q = 0; q < 4; q++){ if(hs[q] <= f) continue; var a = q % 2, b = q >> 1, cx = (a - 0.5)*B, cz = (b - 0.5)*B, T = st[q] === "tim" && f > 0;
         FS.forEach(function(F){ var n = FN[F]; if(hq(a + n[0], b + n[1]) > f) return; var X = !!n[0], pl = X ? a + (n[0] > 0 ? 1 : 0) : b + (n[1] > 0 ? 1 : 0), p0 = X ? pos(pl, b, f) : pos(a, pl, f), p1 = X ? pos(pl, b + 1, f) : pos(a + 1, pl, f), lo = (X ? p0.z : p0.x) + pw/2 + 0.02, hi = (X ? p1.z : p1.x) - pw/2 - 0.02, s = X ? n[0] : n[1], d = -B + pl*B - s*0.15, L = hi - lo;
           var w = mem(T ? "wwall" : "bkw", X ? d : (lo + hi)/2, y + (hh - 0.05)/2, X ? (lo + hi)/2 : d, X ? 0.26 : L, hh - 0.05, X ? L : 0.26, f, null, null, cs[q]); w.a1face = F; w.party = pl === 1; front(w, q, f); });
