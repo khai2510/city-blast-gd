@@ -129,7 +129,7 @@ def main(argv):
         head = ('unity: [U-301] L%d %s [%s] %s: JSON xưởng (lv %s), %d khối, %s TNT; chưa đo Unity'
                 % (n, d.get('name'), TIERS.get(tier, tier), 'vào game' if what == 'thêm' else 'thay bản trong game', workshop_sha(n), nb, tnt))
         body = ('Chỉ file của màn này (gỡ riêng được: revert commit này là màn ra khỏi game). Chưa đặt vào LevelData.Order: '
-                'chơi sau danh sách, theo số file. Đo trên Unity ở lượt build (notes-claude PREP 323).')
+                'chơi sau danh sách, theo số file. Đo trên Unity ở lượt build (notes-claude, PREP 01/01 23:06).')
         git('commit', '-q', '-m', head, '-m', body, '-m', TRAILER, '--', *paths)
         print('   -> ' + git('log', '-1', '--format=%h %s').strip())
     return rc
