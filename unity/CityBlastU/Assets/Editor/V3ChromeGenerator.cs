@@ -40,7 +40,11 @@ namespace CityBlast.EditorTools
         }
 
         static float s_aa = 1f;
-        static float SmoothAlpha(float d) { return Mathf.SmoothStep(1.45f / s_aa, -1.45f / s_aa, d); }
+        static float SmoothAlpha(float d)
+        {
+            float t = Mathf.Clamp01(0.5f - d * s_aa / 2.9f);
+            return t * t * (3f - 2f * t);
+        }
 
         // Builds a crisp cartoon glossy rounded-rect / capsule with optional outer stroke, inner bevel, top highlight, bottom shade
         static Texture2D MakeRoundedChrome(int w, int h, float radius, float borderPx, float bevelPx,
@@ -2152,12 +2156,12 @@ namespace CityBlast.EditorTools
                             float innerBot = (cy - by) + strokePx + rimPx;
                             if (topGlossA > 0.001f && innerTop - y < 9f)
                             {
-                                float g = 1f - Mathf.SmoothStep(2f, 9f, innerTop - y);
+                                float g = 1f - GlSmooth(2f, 9f, innerTop - y);
                                 fill = Color.Lerp(fill, Color.white, g * topGlossA);
                             }
                             if (botShadeA > 0.001f && y - innerBot < 22f)
                             {
-                                float s = 1f - Mathf.SmoothStep(0f, 22f, y - innerBot);
+                                float s = 1f - GlSmooth(0f, 22f, y - innerBot);
                                 fill = Color.Lerp(fill, new Color(0f, 0f, 0.12f, 1f), s * botShadeA);
                             }
                         }
@@ -2554,7 +2558,9 @@ namespace CityBlast.EditorTools
                     float aRing = aOut * (1f - SmoothAlpha(dHole));
                     if (aRing > 0.001f)
                     {
-                        Color c = Color.Lerp(GoldGradK2(ny), outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
+                        Color innerLip = Hex("#8C4A0A");
+                        Color c = Color.Lerp(GoldGradK2(ny), innerLip, Mathf.Clamp01(0.5f - (dHole + 1.4f) * 0.9f * s_aa) * 0.55f);
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.9f * s_aa));
                         c.a = aRing;
                         outC = BlendOver(outC, c);
                     }
@@ -2719,8 +2725,8 @@ namespace CityBlast.EditorTools
                 float ny = Mathf.Clamp01(y / Mathf.Max(1f, h - 1));
                 Color baseC = Color.Lerp(botC, topC, ny);
                 float distTop = (h - 1) - y;
-                if (distTop < 7f) baseC = Color.Lerp(baseC, Color.white, (1f - Mathf.SmoothStep(1f, 7f, distTop)) * 0.28f);
-                if (y < 22f) baseC = Color.Lerp(baseC, new Color(0f, 0f, 0.12f, 1f), (1f - Mathf.SmoothStep(0f, 22f, y)) * 0.35f);
+                if (distTop < 7f) baseC = Color.Lerp(baseC, Color.white, (1f - GlSmooth(1f, 7f, distTop)) * 0.28f);
+                if (y < 22f) baseC = Color.Lerp(baseC, new Color(0f, 0f, 0.12f, 1f), (1f - GlSmooth(0f, 22f, y)) * 0.35f);
                 for (int ix = 0; ix < W; ix++)
                 {
                     float x = (ix + 0.5f) / s_aa - 0.5f;
@@ -2874,6 +2880,167 @@ namespace CityBlast.EditorTools
             t.SetPixels(px); t.Apply(); return t;
         }
 
+        // U-337 (#19): Thin-rim gold arch header tab behind Home Hard!/Boss! CTA (440x220, exact solid bbox L13 R14 T14 B9, hairline brown stroke)
+        static Texture2D MakeU337CtaHead(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float padL = 13f, padR = 14f, padTop = 14f, padBot = 9f;
+            float bx = (w - padL - padR) * 0.5f, by = (h - padTop - padBot) * 0.5f;
+            float cx = padL + bx, cy = padBot + by;
+            float strokePx = 2.25f;
+            Color outerCol = Hex("#5E2F05");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    float dOut = SdRoundedBoxAsym(rx, ry, bx, by, 76f, 4f);
+                    float aOut = SmoothAlpha(dOut);
+                    if (aOut <= 0.001f) { px[y * w + x] = Color.clear; continue; }
+                    float dRim = dOut + strokePx;
+                    Color fill = GoldGradK2(ny);
+                    float topEdge = (cy + by) - strokePx;
+                    if (topEdge - y >= 0f && topEdge - y < 22f)
+                        fill = Color.Lerp(fill, Color.white, (1f - GlSmooth(2f, 22f, topEdge - y)) * 0.38f);
+                    Color c = Color.Lerp(fill, outerCol, Mathf.Clamp01(0.5f + dRim * 0.85f));
+                    c.a = aOut;
+                    px[y * w + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-337 (#19): Thin-rim tilted Home CTA bonus coin tag (304x304, exact solid bbox L18 R17 T15 B27, halved gold rim & hairline brown stroke)
+        static Texture2D MakeU337CtaTag(int w, int h, Color fillTop, Color fillBot, Color innerCol)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float padX = 18f, padTop = 15f, padBot = 27f;
+            float bx = (w - padX * 2f) * 0.5f, by = (h - padTop - padBot) * 0.5f;
+            float cx = (w - 1) * 0.5f, cy = padBot + by;
+            float r = 56f, strokePx = 2.25f, rimPx = 10.5f, innerPx = 4.0f;
+            Color outerCol = Hex("#5E2F05");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    Color outC = Color.clear;
+                    float ds = SdRoundedBox(rx, ry + 11f, bx + 2f, by + 2f, r + 2f);
+                    float ashd = Mathf.Clamp01(0.5f - ds / 18f);
+                    ashd = ashd * ashd * (3f - 2f * ashd);
+                    if (ashd > 0.002f) outC = new Color(0f, 0f, 0f, 0.34f * ashd);
+
+                    float dOut = SdRoundedBox(rx, ry, bx, by, r);
+                    float aOut = SmoothAlpha(dOut);
+                    if (aOut > 0.001f)
+                    {
+                        float dRim = dOut + strokePx, dInner = dRim + rimPx, dFill = dInner + innerPx;
+                        Color fill = Color.Lerp(fillBot, fillTop, ny);
+                        float innerTop = (cy + by) - strokePx - rimPx - innerPx;
+                        if (dFill < 0f && innerTop - y >= 0f && innerTop - y < 22f)
+                            fill = Color.Lerp(fill, Color.white, (1f - GlSmooth(2f, 22f, innerTop - y)) * 0.28f);
+                        Color c = Color.Lerp(fill, innerCol, Mathf.Clamp01(0.5f + dFill * 0.85f));
+                        c = Color.Lerp(c, GoldGradK2(ny), Mathf.Clamp01(0.5f + dInner * 0.85f));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.85f));
+                        c.a = aOut;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * w + x] = outC;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-337 (#19): Thin-rim bottom-flush active tab pod (510x498, exact solid bbox L16 R16 T13 B0, halved gold rim & hairline brown stroke)
+        static Texture2D MakeU337TabActive(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float padX = 16f, padTop = 13f;
+            float bx = (w - padX * 2f) * 0.5f, by = (h - padTop + 40f) * 0.5f;
+            float cx = (w - 1) * 0.5f, cy = -40f + by;
+            float rTop = 78f, strokePx = 2.25f, rimPx = 10.5f;
+            Color outerCol = Hex("#5E2F05"), topC = Hex("#3896FA"), midC = Hex("#247CF0"), botC = Hex("#1659CA");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = Mathf.Clamp01((float)y / Mathf.Max(1f, h - padTop));
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    Color outC = Color.clear;
+                    float ds = SdRoundedBoxAsym(rx, ry, bx + 2f, by + 2f, rTop + 2f, 0f);
+                    float ashd = Mathf.Clamp01(0.5f - ds / 16f);
+                    ashd = ashd * ashd * (3f - 2f * ashd);
+                    if (ashd > 0.002f) outC = new Color(0f, 0f, 0f, 0.24f * ashd);
+
+                    float dOut = SdRoundedBoxAsym(rx, ry, bx, by, rTop, 0f);
+                    float aOut = SmoothAlpha(dOut);
+                    if (aOut > 0.001f)
+                    {
+                        float dRim = dOut + strokePx, dFill = dRim + rimPx;
+                        float distC = Mathf.Clamp01(Mathf.Sqrt(rx * rx + (y - h * 0.62f) * (y - h * 0.62f)) / 280f);
+                        Color fill = Color.Lerp(botC, topC, ny);
+                        fill = Color.Lerp(fill, Hex("#6AD4FF"), (1f - distC) * 0.32f);
+                        float innerTop = (h - padTop) - strokePx - rimPx;
+                        if (dFill < 0f && innerTop - y >= 0f && innerTop - y < 22f)
+                            fill = Color.Lerp(fill, Color.white, (1f - GlSmooth(2f, 22f, innerTop - y)) * 0.30f);
+                        Color c = Color.Lerp(fill, GoldGradK2(ny), Mathf.Clamp01(0.5f + dFill * 0.85f));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.85f));
+                        c.a = aOut;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * w + x] = outC;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // U-337 (#19): Thin-rim gold/navy City Map title plaque (312x138, exact solid bbox L12 R12 T10 B24, halved gold rim & hairline brown stroke)
+        static Texture2D MakeU337HexPlate(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float padX = 12f, padTop = 10f, padBot = 24f;
+            float bx = (w - padX * 2f) * 0.5f, by = (h - padTop - padBot) * 0.5f;
+            float cx = (w - 1) * 0.5f, cy = padBot + by;
+            float r = 40f, strokePx = 2.25f, rimPx = 8.5f;
+            Color outerCol = Hex("#5E2F05"), topC = Hex("#1F57B8"), botC = Hex("#0E3280");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = Mathf.Clamp01((y - (cy - by)) / Mathf.Max(1f, by * 2f));
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx, ry = y - cy;
+                    Color outC = Color.clear;
+                    float ds = SdRoundedBox(rx, ry + 10f, bx + 2f, by + 2f, r + 2f);
+                    float ashd = Mathf.Clamp01(0.5f - ds / 16f);
+                    ashd = ashd * ashd * (3f - 2f * ashd);
+                    if (ashd > 0.002f) outC = new Color(0f, 0f, 0f, 0.34f * ashd);
+
+                    float dOut = SdRoundedBox(rx, ry, bx, by, r);
+                    float aOut = SmoothAlpha(dOut);
+                    if (aOut > 0.001f)
+                    {
+                        float dRim = dOut + strokePx, dFill = dRim + rimPx;
+                        Color fill = Color.Lerp(botC, topC, ny);
+                        float innerTop = (cy + by) - strokePx - rimPx;
+                        if (dFill < 0f && innerTop - y >= 0f && innerTop - y < 16f)
+                            fill = Color.Lerp(fill, Color.white, (1f - GlSmooth(2f, 16f, innerTop - y)) * 0.22f);
+                        Color c = Color.Lerp(fill, GoldGradK2(ny), Mathf.Clamp01(0.5f + dFill * 0.85f));
+                        c = Color.Lerp(c, outerCol, Mathf.Clamp01(0.5f + dRim * 0.85f));
+                        c.a = aOut;
+                        outC = BlendOver(outC, c);
+                    }
+                    px[y * w + x] = outC;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
         [MenuItem("CityBlast/Generate U-281 K2 Shop & Sales Kit")]
         public static void GenerateK2ShopKit()
         {
@@ -2964,8 +3131,13 @@ namespace CityBlast.EditorTools
                 Save(UiDir, "ui-pill-node-label.png", MakeRoundedChrome(220, 62, 26f, 2f, 4f, Color.white, Hex("#EFF4FA"), Hex("#1C3463"), Color.white, Hex("#D5E1F2"), false));
 
                 s_aa = 1.0f;
-                Save(UiDir, "ui-k-home-avatar-rim.png", MakeU337AvatarRim(248, 267, 68f, 2.25f, 9.0f, 16f, 14f, 31f));
-                Save(UiDir, "ui-k-home-avatar-mask.png", MakeU337AvatarMask(217, 217, 7.5f, 60.5f));
+                Save(UiDir, "ui-k-home-avatar-rim.png", MakeU337AvatarRim(248, 267, 68f, 2.25f, 9.5f, 16f, 16f, 33f));
+                Save(UiDir, "ui-k-home-avatar-mask.png", MakeU337AvatarMask(217, 217, 7.0f, 61.5f));
+                Save(UiDir, "ui-k-cta-head.png", MakeU337CtaHead(440, 220));
+                Save(UiDir, "ui-k-cta-tag-hard.png", MakeU337CtaTag(304, 304, Hex("#7B2FE3"), Hex("#4914A4"), Hex("#2A0C66")));
+                Save(UiDir, "ui-k-cta-tag-boss.png", MakeU337CtaTag(304, 304, Hex("#E33B2E"), Hex("#961317"), Hex("#5A080C")));
+                Save(UiDir, "ui-k-tab-active.png", MakeU337TabActive(510, 498));
+                Save(UiDir, "ui-k-hex-plate.png", MakeU337HexPlate(312, 138));
                 Save(UiDir, "ui-k-cta-normal.png", MakeU337HomeCta(1023, 412, 118f, Hex("#3F8DFF"), Hex("#123F9C"), Hex("#0A2358"), 2.25f, 11f, 5.5f, 19f, 14f, 37f));
                 Save(UiDir, "ui-k-cta-hard.png", MakeU337HomeCta(1023, 412, 118f, Hex("#9A4BFF"), Hex("#4F12A8"), Hex("#2A0C66"), 2.25f, 11f, 5.5f, 19f, 14f, 37f));
                 Save(UiDir, "ui-k-cta-boss.png", MakeU337HomeCta(1023, 412, 118f, Hex("#F35546"), Hex("#B81F1C"), Hex("#6B0A0A"), 2.25f, 11f, 5.5f, 19f, 14f, 37f));
