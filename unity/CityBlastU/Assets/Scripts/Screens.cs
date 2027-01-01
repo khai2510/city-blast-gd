@@ -1773,7 +1773,7 @@ namespace CityBlast
             fill.gameObject.SetActive(prog > 0);
             int pFs = Mathf.Max(17, Mathf.RoundToInt(22f * k));
             var progTxt = UI.CardTxt("progTxt", track.transform, prog + "/" + Economy.ChestEvery, pFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.4f * k, 1.2f * k);
-            UI.Stretch(progTxt.rectTransform, 4f, 1f, 4f, 1f);
+            UI.Stretch(progTxt.rectTransform, 4f, 3f, 4f, 0f);
 
             var rewRow = UI.Node("rewardRow", wellContent);
             var rewLe = rewRow.gameObject.AddComponent<LayoutElement>();
@@ -1804,10 +1804,11 @@ namespace CityBlast
             Overlays.ApplyK1Slice(playBtn.targetGraphic as UnityEngine.UI.Image, k);
             UI.Place((RectTransform)playBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(326f * k, 100f * k));
             UISheenSweep.Attach(playBtn.transform, 8f, 38f, 170f);
-            int ptFs = Mathf.Max(24, Mathf.RoundToInt(36f * k));
-            var pt = UI.CardTxt("t", playBtn.transform, PastLast ? "View Map" : "Play Level " + nextLv, ptFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.8f * k, 2.0f * k);
+            int ptFs = Mathf.Max(24, Mathf.RoundToInt(34f * k));
+            var pt = UI.CardTxt("t", playBtn.transform, PastLast ? "View Map" : "Play Level " + nextLv, ptFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.6f * k, 1.8f * k);
             pt.resizeTextForBestFit = true; pt.resizeTextMinSize = 22; pt.resizeTextMaxSize = ptFs;
-            UI.Stretch(pt.rectTransform, 18f * k, 12f * k, 18f * k, 14f * k);
+            // U-302 / LEAD-2: >= 12% L/R & >= 18% T/B margins + optical vertical centering above 9-slice bottom shadow
+            UI.Stretch(pt.rectTransform, 38f * k, 22f * k, 38f * k, 16f * k);
 
             if (!Save.D.rm)
                 UI.Run(UI.Tween(Motion.PopIn, x => { if (panel != null) panel.transform.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, Motion.OutBack(x)); }));
