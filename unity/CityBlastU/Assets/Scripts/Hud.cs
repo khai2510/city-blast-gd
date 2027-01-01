@@ -31,7 +31,7 @@ namespace CityBlast
         UnityEngine.UI.Text activeBoostPop;
         int activeBoostPopTotal;
         Coroutine activeBoostPopCo;
-        RectTransform tntCard, tntIconR, meter, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR, dockR;
+        RectTransform tntCard, tntIconR, meter, meterFillMask, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR, dockR;
         UISheenSweep blastSheen;
         static readonly int PropTntXraySuppress = Shader.PropertyToID("_TntXraySuppress");
         bool xraySuppressed;
@@ -251,13 +251,22 @@ namespace CityBlast
             var track = UI.Img("track", meter, "ui-k2-hud-meter");
             Overlays.ApplyK1Slice(track, k);
             UI.Stretch(track.rectTransform);
-            meterFillImg = UI.Img("fill", meter, "ui-bar-fill-white", C.Hex("#FF8A1E"));
+            // F075: Clip fill inside inner track so low percentages (1-6%) keep crisp rounded left cap without 9-slice squish/overflow
+            meterFillMask = UI.Node("fillMask", meter);
+            meterFillMask.anchorMin = new Vector2(0, 0);
+            meterFillMask.anchorMax = new Vector2(0, 1);
+            meterFillMask.pivot = new Vector2(0, 0.5f);
+            meterFillMask.offsetMin = new Vector2(11.5f * k, 11.5f * k);
+            meterFillMask.offsetMax = new Vector2(11.5f * k, -9.1f * k);
+            meterFillMask.gameObject.AddComponent<RectMask2D>();
+            meterFillImg = UI.Img("fill", meterFillMask, "ui-bar-fill-white", C.Hex("#FF8A1E"));
             meterFill = meterFillImg.rectTransform;
             meterFill.anchorMin = new Vector2(0, 0);
             meterFill.anchorMax = new Vector2(0, 1);
             meterFill.pivot = new Vector2(0, 0.5f);
-            meterFill.offsetMin = new Vector2(11.5f * k, 11.5f * k);
-            meterFill.offsetMax = new Vector2(11.5f * k, -9.1f * k);
+            meterFill.offsetMin = Vector2.zero;
+            meterFill.offsetMax = Vector2.zero;
+            meterFill.gameObject.SetActive(false);
 
             notchImg = UI.Img("notch", meter, "ui-k2-hud-notch");
             Overlays.ApplyK1Slice(notchImg, k);
@@ -925,10 +934,18 @@ namespace CityBlast
             float pad = 23f * hudK;
             float w = meter.rect.width - pad;
             if (w < 1f) w = 259f * hudK;
-            meterFill.sizeDelta = new Vector2(Mathf.Max(0, w * Mathf.Clamp01(pct)), meterFill.sizeDelta.y);
+            float fillW = Mathf.Max(0f, w * Mathf.Clamp01(pct));
+            bool showFill = fillW >= 0.5f;
+            if (meterFill.gameObject.activeSelf != showFill) meterFill.gameObject.SetActive(showFill);
             bool past = pct >= targetPct;
             meterFillImg.sprite = UI.S(past ? "ui-k2-bar-green" : "ui-bar-fill-white");
+            float barH = meterFillMask != null ? meterFillMask.rect.height : 0f;
+            if (barH < 1f) barH = 23.4f * hudK;
             if (past) Overlays.ApplyK1Slice(meterFillImg, hudK);
+            else if (meterFillImg.sprite != null && meterFillImg.sprite.pixelsPerUnit > 0f)
+                meterFillImg.pixelsPerUnitMultiplier = meterFillImg.sprite.rect.height / barH * 100f / meterFillImg.sprite.pixelsPerUnit;
+            if (meterFillMask != null) meterFillMask.sizeDelta = new Vector2(fillW, meterFillMask.sizeDelta.y);
+            meterFill.sizeDelta = new Vector2(Mathf.Max(fillW, barH), 0f);
             meterFillImg.color = past ? Color.white : Color.Lerp(C.Hex("#FF6A1A"), C.Hex("#FFC82E"), Mathf.Clamp01(pct / Mathf.Max(0.1f, targetPct)));
             meterPct.text = UI.PctInt(pct) + "%";
             if (targetTxt != null) targetTxt.color = past ? Color.white : C.Hex("#6CFF8A");

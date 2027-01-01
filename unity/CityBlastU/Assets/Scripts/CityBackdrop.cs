@@ -123,9 +123,32 @@ namespace CityBlast
         readonly Dictionary<BlockData, BlockShellSnap> blockShellSnaps = new Dictionary<BlockData, BlockShellSnap>();
         readonly Dictionary<BlockData, List<FailedBlockRecord>> failedBlockQueue = new Dictionary<BlockData, List<FailedBlockRecord>>();
         readonly Dictionary<BlockData, SlicedCellResult[]> slicedCellCache = new Dictionary<BlockData, SlicedCellResult[]>();
+        readonly Dictionary<BlockData, SlicedCellResult> wholeCellCache = new Dictionary<BlockData, SlicedCellResult>();
+        const int MaxSliceBuildsPerFrame = 6;
+        const int MaxDissolveGhosts = 72;
+        // U-329: Persistent batched static rubble pool (visual-only, 0 Rigidbody/Collider, merged by material, cap 250, oldest dissolves)
+        const int MaxStaticRubblePieces = 250;
+        const int MaxFallingRubblePieces = 72;
+        const int RubbleGridN = 64;
+        const float RubbleGridHalf = 32f;
+        const float MaxRubblePileHeight = 1.35f;
         readonly HashSet<Member> skinnedFragSet = new HashSet<Member>();
         readonly List<TrackedFragVis> trackedFrags = new List<TrackedFragVis>();
         readonly List<DissolveGhost> dissolveGhosts = new List<DissolveGhost>();
+        readonly List<StaticRubblePiece> staticRubblePieces = new List<StaticRubblePiece>(256);
+        readonly Dictionary<Material, StaticRubbleBatch> staticRubbleBatches = new Dictionary<Material, StaticRubbleBatch>();
+        readonly List<FallingRubblePiece> fallingRubblePieces = new List<FallingRubblePiece>(32);
+        readonly float[] rubbleHeightGrid = new float[RubbleGridN * RubbleGridN];
+        float rubbleGridGroundY;
+        bool rubbleGridInit;
+        float lastRubbleRebuildTime;
+        GameObject staticRubbleRoot;
+        readonly List<Vector3> rubbleBuildPos = new List<Vector3>(2048);
+        readonly List<Vector3> rubbleBuildNrm = new List<Vector3>(2048);
+        readonly List<Vector2> rubbleBuildUv  = new List<Vector2>(2048);
+        readonly List<Color32> rubbleBuildCol = new List<Color32>(2048);
+        readonly List<int>     rubbleBuildTri = new List<int>(4096);
+        readonly Dictionary<Mesh, CachedRubbleMesh> rubbleMeshCache = new Dictionary<Mesh, CachedRubbleMesh>();
         readonly List<GameObject> partitionedKdObjects = new List<GameObject>();
         Sim hookedFailSim;
         static readonly int PropDissolve = Shader.PropertyToID("_Dissolve");
@@ -431,14 +454,16 @@ namespace CityBlast
                 }
             }
 
-            // U-317: True shell-sliced fragments (preserve real kd geometry/curves/brick/wood/glass + full >=0.95 cell visual + smooth >=0.48 s over-maxFrag dissolve)
+            // U-317 / U-329: True shell-sliced fragments, persistent batched ground rubble (cap 250) & smooth dissolve
             if (activeSim != null)
             {
                 SyncShellSlicedFragments(activeSim);
             }
-            else if (dissolveGhosts.Count > 0)
+            else
             {
-                UpdateDissolveGhosts();
+                if (fallingRubblePieces.Count > 0) UpdateFallingRubblePieces(null);
+                FlushDirtyStaticRubbleBatches(false);
+                if (dissolveGhosts.Count > 0) UpdateDissolveGhosts();
             }
 
             // U-43 / layer7 & concrete damage: show crisp cracks & chipped edges on surviving damaged piers/blocks (zero GC, only updates when hp changes)
@@ -2665,6 +2690,7 @@ namespace CityBlast
             bool isNightMarket = slot == 46 && lvlName.IndexOf("Night Market", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isCrownTower = slot == 47 && lvlName.IndexOf("Crown Tower", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isSpiralRow = slot == 49 && lvlName.IndexOf("Spiral Row", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isLanternStreet = slot == 51 && lvlName.IndexOf("Lantern Street", System.StringComparison.OrdinalIgnoreCase) >= 0;
             if (isShellHall33) PrepareL33RoofMaterials();
 
             for (int i = 0; i < sim.blocks.Count; i++)
@@ -3586,7 +3612,7 @@ namespace CityBlast
                     if (m.go != null)
                         RetintSpiralRowTower(m);
                 }
-                else if (((slot >= 1 && slot <= 30) || isShellHall33 || isOfficeRow || isBracedTower || isBlockParty || isTwinStage || isHarbourHall || isBackCourt || isFuelYard || isArcadeFront || isGlassKeep || isNightMarket || isCrownTower || isSpiralRow) && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (((slot >= 1 && slot <= 30) || isShellHall33 || isOfficeRow || isBracedTower || isBlockParty || isTwinStage || isHarbourHall || isBackCourt || isFuelYard || isArcadeFront || isGlassKeep || isNightMarket || isCrownTower || isSpiralRow || isLanternStreet) && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -6186,6 +6212,61 @@ namespace CityBlast
                             }
                         }
                     }
+                    else if (isLanternStreet) // L51 Lantern Street (U-301, U51/1-GD-SPEC.md §3/§8): European half-timbered old town — heritage brick ground shops (#BD5B42/#C6674B), 6 warm pastel stucco facades matching each townhouse half, reflective WindowGlass upper panes, glowing amber street lanterns, alternating terracotta & blue-slate pitched roofs, cobblestone street & low stone flowerbeds (0 colliders, 0 keep blue, 0 barrel red)
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        LanternStreetHousePalette(bid, m.spawn.x, out Color stuccoCol, out Color roofCol, out _);
+                        if (k == "base")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xDB, 0xD0, 0xBC), 0.92f, 0.82f, 0.04f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0xD2, 0xBC), 0.05f, Hex32(0xE6, 0xD9, 0xBD), 0.86f, 0.04f, "tx-stone", 0.92f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xB3, 0xA7, 0x91), 0.05f, Hex32(0xB8, 0xAC, 0x96), 0.82f, 0.05f, "tx-stone", 0.90f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x9C, 0x90, 0x7C), 0.05f, Hex32(0x98, 0x8C, 0x78), 0.78f, 0.04f, "tx-stone", 0.92f);
+                                if (bid == "A2" || bid == "B2")
+                                    BuildLanternStreetPlanters(m, bid == "A2" ? -3.2f : 3.2f);
+                            }
+                        }
+                        else if (k == "bk")
+                        {
+                            skin = GetSkinMat("tx-brick", Hex32(0xBD, 0x5B, 0x42), 0.72f, 0.80f, 0.04f);
+                            if (m.go != null)
+                                RetintLanternStreetGround(m.go, m.mr);
+                        }
+                        else if (k == "bkw")
+                        {
+                            skin = GetSkinMat("tx-brick", Hex32(0xC6, 0x67, 0x4B), 0.74f, 0.82f, 0.04f);
+                            if (m.go != null)
+                                RetintLanternStreetGround(m.go, m.mr);
+                        }
+                        else if (k == "a1mdB")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xE2, 0xD6, 0xBE), 0.90f, 0.84f, 0.04f);
+                        }
+                        else if (k == "wpost")
+                        {
+                            skin = GetSkinMat("tx-wood", Hex32(0x6D, 0x4A, 0x34), 0.65f, 0.78f, 0.05f);
+                            if (m.go != null)
+                                RetintKdMatches(m.go, m.mr, Hex32(0x42, 0x2A, 0x1C), 0.05f, Hex32(0x52, 0x36, 0x24), 0.74f, 0.05f, "tx-wood", 0.66f);
+                        }
+                        else if (k == "mdW")
+                        {
+                            skin = GetSkinMat("tx-wood", Hex32(0x78, 0x53, 0x3A), 0.68f, 0.78f, 0.05f);
+                        }
+                        else if (k == "wwall")
+                        {
+                            skin = GetSkinMat("tx-stone", stuccoCol, 0.92f, 0.85f, 0.04f);
+                            if (m.go != null)
+                                RetintLanternStreetUpper(m.go, m.mr);
+                        }
+                        else if (k == "g7uL51Roof")
+                        {
+                            skin = GetSkinMat("tx-stone", roofCol, 0.86f, 0.80f, 0.06f);
+                            if (m.go != null)
+                                RetintLanternStreetRoof(m.go, m.mr);
+                        }
+                    }
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
@@ -6375,6 +6456,16 @@ namespace CityBlast
                                 Color wCol = bid == "W1" ? Hex32(0xCE, 0x7E, 0x5E) : bid == "W2" ? Hex32(0xE3, 0xB4, 0x63) : bid == "S1" ? Hex32(0xE8, 0xC9, 0x8A) : Hex32(0xEA, 0xD8, 0xB7);
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L49_" + bid, style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x31, 0x46, 0x54), ledgeCol = wCol, accentCol = Hex32(0xEF, 0xE6, 0xD8) };
                             }
+                        }
+                        else if (isLanternStreet)
+                        {
+                            LanternStreetHousePalette(bid, m.spawn.x, out Color stuccoCol, out Color roofCol, out string hTag);
+                            if (k == "bk" || k == "bkw")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L51_BK", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x3B, 0x5D, 0x54), ledgeCol = Hex32(0xC2, 0x61, 0x46), accentCol = Hex32(0xE6, 0xD9, 0xBD) };
+                            else if (k == "wwall")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L51_WW_" + hTag, style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x32, 0x4F, 0x5E), ledgeCol = stuccoCol, accentCol = Hex32(0x64, 0x42, 0x2E) };
+                            else if (k == "g7uL51Roof")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L51_RF_" + hTag, style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x64, 0x42, 0x2E), ledgeCol = roofCol, accentCol = Hex32(0xE6, 0xD9, 0xBD) };
                         }
                     }
                 }
@@ -8350,6 +8441,164 @@ namespace CityBlast
             }
         }
 
+        // U-301: L51 Lantern Street per-house stucco & roof palette matching U51/1-GD-SPEC.md §3
+        static void LanternStreetHousePalette(string bid, float spawnX, out Color stucco, out Color roof, out string tag)
+        {
+            Color cCream = Hex32(0xF2, 0xE3, 0xC6);
+            Color cHoney = Hex32(0xF0, 0xD4, 0x8A);
+            Color cApricot = Hex32(0xE6, 0xB5, 0x96);
+            Color cClay = Hex32(0xD9, 0x8C, 0x5F);
+            Color cSage = Hex32(0xC9, 0xD2, 0xB4);
+            Color cSand = Hex32(0xE9, 0xC9, 0xA0);
+            Color rRed = Hex32(0x9A, 0x4A, 0x36);
+            Color rSlate = Hex32(0x52, 0x60, 0x6F);
+
+            if (bid == "A1")
+            {
+                bool left = spawnX < -9.5f;
+                stucco = left ? cCream : cClay;
+                roof = left ? rRed : rSlate;
+                tag = left ? "A1L" : "A1R";
+            }
+            else if (bid == "A2") { stucco = cHoney; roof = rRed; tag = "A2"; }
+            else if (bid == "A3")
+            {
+                bool left = spawnX < 9.5f;
+                stucco = left ? cSage : cCream;
+                roof = left ? rSlate : rRed;
+                tag = left ? "A3L" : "A3R";
+            }
+            else if (bid == "B1")
+            {
+                bool left = spawnX < -9.5f;
+                stucco = left ? cSand : cSage;
+                roof = left ? rSlate : rRed;
+                tag = left ? "B1L" : "B1R";
+            }
+            else if (bid == "B2") { stucco = cApricot; roof = rSlate; tag = "B2"; }
+            else
+            {
+                bool left = spawnX < 9.5f;
+                stucco = left ? cClay : cHoney;
+                roof = left ? rRed : rSlate;
+                tag = left ? "B3L" : "B3R";
+            }
+        }
+
+        // U-301: L51 Lantern Street ground shopfront decor (stone plinths, pine-moss doors, timber frames, iron lantern brackets & warm amber lanterns)
+        void RetintLanternStreetGround(GameObject blockGo, MeshRenderer mainMr)
+        {
+            var matStone = GetSkinMat("tx-stone", Hex32(0xE6, 0xD9, 0xBD), 0.92f, 0.86f, 0.04f, true);
+            var matDoor = GetSkinMat("tx-wood", Hex32(0x3B, 0x5D, 0x54), 0.60f, 0.78f, 0.08f, true);
+            var matTimber = GetSkinMat("tx-wood", Hex32(0x6A, 0x46, 0x31), 0.66f, 0.76f, 0.05f, true);
+            var matIron = GetSkinMat("tx-steel", Hex32(0x3B, 0x31, 0x2B), 0.74f, 0.68f, 0.16f, true);
+            var matShopLit = GetSkinMat(null, Hex32(0xFC, 0xD2, 0x74), 0f, 0.98f, 0.24f);
+            var matLantern = GetSkinMat(null, Hex32(0xFF, 0xA8, 0x44), 0f, 0.99f, 0.28f);
+
+            var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+
+                if (ColorDiff(c, Hex32(0xDD, 0xD2, 0xBC)) <= 0.05f) r.sharedMaterial = matStone;
+                else if (ColorDiff(c, Hex32(0x40, 0x5F, 0x56)) <= 0.05f) r.sharedMaterial = matDoor;
+                else if (ColorDiff(c, Hex32(0x5C, 0x3B, 0x2A)) <= 0.05f) r.sharedMaterial = matTimber;
+                else if (ColorDiff(c, Hex32(0x3B, 0x2A, 0x22)) <= 0.05f) r.sharedMaterial = matIron;
+                else if (ColorDiff(c, Hex32(0xFF, 0xC4, 0x5F)) <= 0.06f) r.sharedMaterial = matShopLit;
+                else if (ColorDiff(c, Hex32(0xFF, 0x9A, 0x3D)) <= 0.06f) r.sharedMaterial = matLantern;
+            }
+        }
+
+        // U-301: L51 Lantern Street upper half-timbered facades (reflective WindowGlass, dark oak timber frames & 6 textured warm stucco plasters)
+        void RetintLanternStreetUpper(GameObject blockGo, MeshRenderer mainMr)
+        {
+            var matGlass = GetWindowGlassMat(Hex32(0x32, 0x4F, 0x5E), false, true);
+            var matTimber = GetSkinMat("tx-wood", Hex32(0x64, 0x42, 0x2E), 0.66f, 0.76f, 0.05f, true);
+            var matTrim = GetSkinMat("tx-stone", Hex32(0xF0, 0xE6, 0xD2), 0.92f, 0.86f, 0.04f, true);
+
+            var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+
+                if (ColorDiff(c, Hex32(0x5F, 0x7F, 0x8C)) <= 0.05f) r.sharedMaterial = matGlass;
+                else if (ColorDiff(c, Hex32(0x5C, 0x3B, 0x2A)) <= 0.05f) r.sharedMaterial = matTimber;
+                else if (ColorDiff(c, Hex32(0xEF, 0xE4, 0xCC)) <= 0.05f) r.sharedMaterial = matTrim;
+                else if (ColorDiff(c, Hex32(0xF2, 0xE3, 0xC6)) <= 0.04f
+                      || ColorDiff(c, Hex32(0xF0, 0xD4, 0x8A)) <= 0.04f
+                      || ColorDiff(c, Hex32(0xE6, 0xB5, 0x96)) <= 0.04f
+                      || ColorDiff(c, Hex32(0xD9, 0x8C, 0x5F)) <= 0.04f
+                      || ColorDiff(c, Hex32(0xC9, 0xD2, 0xB4)) <= 0.04f
+                      || ColorDiff(c, Hex32(0xE9, 0xC9, 0xA0)) <= 0.04f)
+                    r.sharedMaterial = GetSkinMat("tx-stone", c, 0.92f, 0.85f, 0.04f, true);
+            }
+        }
+
+        // U-301: L51 Lantern Street pitched roofs (terracotta & slate tile texture, brick chimneys with stone caps, gable stucco & lit attic windows)
+        void RetintLanternStreetRoof(GameObject blockGo, MeshRenderer mainMr)
+        {
+            var matRedRoof = GetSkinMat("tx-brick", Hex32(0x9E, 0x4C, 0x38), 0.72f, 0.80f, 0.07f, true);
+            var matSlateRoof = GetSkinMat("tx-stone", Hex32(0x52, 0x60, 0x70), 0.84f, 0.78f, 0.09f, true);
+            var matChimney = GetSkinMat("tx-brick", Hex32(0xA6, 0x4D, 0x38), 0.72f, 0.78f, 0.04f, true);
+            var matCap = GetSkinMat("tx-stone", Hex32(0xE6, 0xD9, 0xBD), 0.92f, 0.86f, 0.04f, true);
+            var matTimber = GetSkinMat("tx-wood", Hex32(0x64, 0x42, 0x2E), 0.66f, 0.76f, 0.05f, true);
+            var matTrim = GetSkinMat("tx-stone", Hex32(0xF0, 0xE6, 0xD2), 0.92f, 0.86f, 0.04f, true);
+            var matAtticLit = GetSkinMat(null, Hex32(0xFC, 0xD2, 0x74), 0f, 0.98f, 0.24f);
+
+            var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+
+                if (ColorDiff(c, Hex32(0x8E, 0x47, 0x35)) <= 0.05f) r.sharedMaterial = matRedRoof;
+                else if (ColorDiff(c, Hex32(0x55, 0x60, 0x6E)) <= 0.05f) r.sharedMaterial = matSlateRoof;
+                else if (ColorDiff(c, Hex32(0x7F, 0x3D, 0x2A)) <= 0.05f) r.sharedMaterial = matChimney;
+                else if (ColorDiff(c, Hex32(0xDD, 0xD2, 0xBC)) <= 0.05f) r.sharedMaterial = matCap;
+                else if (ColorDiff(c, Hex32(0x5C, 0x3B, 0x2A)) <= 0.05f) r.sharedMaterial = matTimber;
+                else if (ColorDiff(c, Hex32(0xEF, 0xE4, 0xCC)) <= 0.05f) r.sharedMaterial = matTrim;
+                else if (ColorDiff(c, Hex32(0xFF, 0xC4, 0x5F)) <= 0.06f) r.sharedMaterial = matAtticLit;
+                else if (ColorDiff(c, Hex32(0xF2, 0xE3, 0xC6)) <= 0.04f
+                      || ColorDiff(c, Hex32(0xF0, 0xD4, 0x8A)) <= 0.04f
+                      || ColorDiff(c, Hex32(0xE6, 0xB5, 0x96)) <= 0.04f
+                      || ColorDiff(c, Hex32(0xD9, 0x8C, 0x5F)) <= 0.04f
+                      || ColorDiff(c, Hex32(0xC9, 0xD2, 0xB4)) <= 0.04f
+                      || ColorDiff(c, Hex32(0xE9, 0xC9, 0xA0)) <= 0.04f)
+                    r.sharedMaterial = GetSkinMat("tx-stone", c, 0.92f, 0.85f, 0.04f, true);
+            }
+        }
+
+        // U-301: L51 Lantern Street low stone street-end flowerbeds (<= 0.62 m tall, 0 colliders, strictly outside building footprints & well inside 19 m pad)
+        void BuildLanternStreetPlanters(Member baseMem, float localZ)
+        {
+            if (baseMem == null || baseMem.go == null || baseMem.go.transform.Find("u301_l51_planters") != null) return;
+            var root = new GameObject("u301_l51_planters");
+            var rt = root.transform;
+            rt.SetParent(baseMem.go.transform, false);
+
+            var matCurb = GetSkinMat("tx-stone", Hex32(0xDE, 0xD2, 0xBC), 0.92f, 0.84f, 0.04f);
+            var matLeaf = GetSkinMat(null, Hex32(0x4E, 0x8E, 0x4A), 0f, 0.80f, 0.05f);
+            var matBloomA = GetSkinMat(null, Hex32(0xF2, 0xA8, 0x44), 0f, 0.90f, 0.12f);
+            var matBloomB = GetSkinMat(null, Hex32(0xE6, 0x6A, 0x52), 0f, 0.88f, 0.10f);
+
+            float[] xs = { -14.5f, 14.5f };
+            for (int pi = 0; pi < xs.Length; pi++)
+            {
+                var p = new GameObject("planter_" + pi);
+                p.transform.SetParent(rt, false);
+                p.transform.localPosition = new Vector3(xs[pi], 0.25f, localZ);
+                AddRoofBox(p.transform, "box", new Vector3(0f, 0.20f, 0f), new Vector3(1.15f, 0.40f, 0.85f), matCurb, true);
+                AddRoofBox(p.transform, "hedge", new Vector3(0f, 0.46f, 0f), new Vector3(0.95f, 0.24f, 0.68f), matLeaf, false);
+                AddRoofBox(p.transform, "fl_l", new Vector3(-0.24f, 0.59f, 0.10f), new Vector3(0.22f, 0.12f, 0.22f), pi == 0 ? matBloomA : matBloomB, false);
+                AddRoofBox(p.transform, "fl_r", new Vector3( 0.22f, 0.59f, -0.08f), new Vector3(0.22f, 0.12f, 0.22f), pi == 0 ? matBloomB : matBloomA, false);
+            }
+        }
+
         GameObject AddRoofCyl(Transform parent, string name, Mesh mesh, Vector3 pos, Quaternion rot, Vector3 scale, Material mat, bool castShadow = true)
         {
             var g = new GameObject(name);
@@ -9018,9 +9267,62 @@ namespace CityBlast
             public Member frag;
             public Vector3 lastPos;
             public Quaternion lastRot;
+            public Vector3 lastVel;
+            public Vector3 lastAngVel;
             public Mesh mesh;
             public Material[] mats;
             public Vector3 halfExt;
+        }
+
+        class StaticRubblePiece
+        {
+            public Mesh mesh;
+            public Material[] mats;
+            public Material[] resolvedMats;
+            public Color32[] bakeCols;
+            public bool[] needsUvBake;
+            public Vector3 pos;
+            public Quaternion rot;
+            public Vector3 halfExt;
+            public float groundY;
+            public int gx, gz;
+            public float topY;
+        }
+
+        class StaticRubbleBatch
+        {
+            public Material mat;
+            public GameObject go;
+            public MeshFilter mf;
+            public MeshRenderer mr;
+            public Mesh combinedMesh;
+            public bool dirty;
+        }
+
+        class CachedRubbleMesh
+        {
+            public Vector3[] verts;
+            public Vector3[] norms;
+            public Vector2[] uvs;
+            public Color32[] cols;
+            public int[][] subTris;
+        }
+
+        class FallingRubblePiece
+        {
+            public GameObject go;
+            public MeshRenderer mr;
+            public Mesh mesh;
+            public Material[] mats;
+            public Vector3 pos;
+            public Quaternion rot;
+            public Vector3 vel;
+            public Vector3 angVel;
+            public Vector3 halfExt;
+            public float groundY;
+            public float age;
+            public float settleTimer;
+            public bool touchedGround;
         }
 
         class DissolveGhost
@@ -9068,6 +9370,20 @@ namespace CityBlast
             for (int i = 0; i < dissolveGhosts.Count; i++)
                 if (dissolveGhosts[i] != null && dissolveGhosts[i].go != null) Destroy(dissolveGhosts[i].go);
             dissolveGhosts.Clear();
+            for (int i = 0; i < fallingRubblePieces.Count; i++)
+                if (fallingRubblePieces[i] != null && fallingRubblePieces[i].go != null) Destroy(fallingRubblePieces[i].go);
+            fallingRubblePieces.Clear();
+            foreach (var kv in staticRubbleBatches)
+            {
+                if (kv.Value == null) continue;
+                if (kv.Value.combinedMesh != null) Destroy(kv.Value.combinedMesh);
+                if (kv.Value.go != null) Destroy(kv.Value.go);
+            }
+            staticRubbleBatches.Clear();
+            if (staticRubbleRoot != null) { Destroy(staticRubbleRoot); staticRubbleRoot = null; }
+            staticRubblePieces.Clear();
+            rubbleMeshCache.Clear();
+            rubbleGridInit = false;
             for (int i = 0; i < partitionedKdObjects.Count; i++)
                 if (partitionedKdObjects[i] != null) Destroy(partitionedKdObjects[i]);
             partitionedKdObjects.Clear();
@@ -9077,6 +9393,7 @@ namespace CityBlast
             blockShellSnaps.Clear();
             failedBlockQueue.Clear();
             slicedCellCache.Clear();
+            wholeCellCache.Clear();
             skinnedFragSet.Clear();
             trackedFrags.Clear();
         }
@@ -9599,7 +9916,9 @@ namespace CityBlast
 
         void SyncShellSlicedFragments(Sim sim)
         {
-            // 1. Skin newly spawned fragments in sim.frags with their exact sliced shell meshes
+            int sliceBuildsThisFrame = 0;
+
+            // 1. Skin newly spawned fragments in sim.frags with their exact sliced shell meshes (frame-budgeted to prevent collapse hitches — F073)
             if (sim.frags != null && sim.frags.Count > 0)
             {
                 int fragCap = sim.fragCap;
@@ -9607,12 +9926,28 @@ namespace CityBlast
                 {
                     var fr = sim.frags[i];
                     if (fr == null || fr.go == null || fr.d == null || skinnedFragSet.Contains(fr)) continue;
-                    skinnedFragSet.Add(fr);
 
                     if (!blockShellSnaps.TryGetValue(fr.d, out var snap) || snap == null || snap.isKeepOrBarrel)
                     {
+                        skinnedFragSet.Add(fr);
                         if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var fallbackParent) && fallbackParent != null)
-                            fr.mr.sharedMaterial = GetFragMat(fallbackParent);
+                        {
+                            var fMat = GetFragMat(fallbackParent);
+                            fr.mr.sharedMaterial = fMat;
+                            var fMf = fr.go.GetComponent<MeshFilter>();
+                            if (fMf != null && fMf.sharedMesh != null)
+                            {
+                                trackedFrags.Add(new TrackedFragVis
+                                {
+                                    frag = fr,
+                                    lastPos = fr.P,
+                                    lastRot = fr.Q,
+                                    mesh = fMf.sharedMesh,
+                                    mats = new[] { fMat },
+                                    halfExt = fr.half
+                                });
+                            }
+                        }
                         continue;
                     }
 
@@ -9620,9 +9955,18 @@ namespace CityBlast
                     int cellCount = nx * ny * nz;
                     if (!slicedCellCache.TryGetValue(fr.d, out var cells) || cells == null || cells.Length != cellCount)
                     {
+                        if (sliceBuildsThisFrame >= MaxSliceBuildsPerFrame)
+                        {
+                            // Apply matching fallback material on frame 0 and defer heavy CSG slicing to next frame
+                            if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var deferMat) && deferMat != null)
+                                fr.mr.sharedMaterial = GetFragMat(deferMat);
+                            continue;
+                        }
                         cells = BuildSlicedCellMeshes(snap, nx, ny, nz);
                         slicedCellCache[fr.d] = cells;
+                        sliceBuildsThisFrame++;
                     }
+                    skinnedFragSet.Add(fr);
 
                     FailedBlockRecord rec = null;
                     if (failedBlockQueue.TryGetValue(fr.d, out var rlist) && rlist != null && rlist.Count > 0)
@@ -9671,32 +10015,50 @@ namespace CityBlast
                     }
                     else if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var pMat) && pMat != null)
                     {
-                        fr.mr.sharedMaterial = GetFragMat(pMat);
+                        var fMat = GetFragMat(pMat);
+                        fr.mr.sharedMaterial = fMat;
+                        var fMf = fr.go.GetComponent<MeshFilter>();
+                        if (fMf != null && fMf.sharedMesh != null)
+                        {
+                            trackedFrags.Add(new TrackedFragVis
+                            {
+                                frag = fr,
+                                lastPos = fr.P,
+                                lastRot = fr.Q,
+                                mesh = fMf.sharedMesh,
+                                mats = new[] { fMat },
+                                halfExt = fr.half
+                            });
+                        }
                     }
                 }
             }
 
-            // 2. Detect evicted fragments (removed by Sim.FreeFragSlots -> RemoveFrag) and fade smoothly over >= 0.48 s
+            // 2. Detect evicted fragments (removed by Sim.FreeFragSlots -> RemoveFrag):
+            //    U-329: keep grounded rubble in batched static pool (cap 250), let airborne fall to ground, dissolve if resting on live dynamic support
+            float groundYNow = sim.L != null ? sim.L.groundY : 0f;
             for (int i = trackedFrags.Count - 1; i >= 0; i--)
             {
                 var tf = trackedFrags[i];
                 if (tf.frag == null || tf.frag.go == null || tf.frag.rb == null)
                 {
-                    SpawnDissolveGhost(tf.mesh, tf.mats, tf.lastPos, tf.lastRot, Vector3.zero, Vector3.zero, false, 0.48f, tf.halfExt, sim.L != null ? sim.L.groundY : 0f);
+                    HandleEvictedVisual(sim, tf.mesh, tf.mats, tf.lastPos, tf.lastRot, tf.lastVel, tf.lastAngVel, tf.halfExt, groundYNow);
                     trackedFrags.RemoveAt(i);
                 }
                 else
                 {
                     tf.lastPos = tf.frag.P;
                     tf.lastRot = tf.frag.Q;
+                    tf.lastVel = tf.frag.rb.linearVelocity;
+                    tf.lastAngVel = tf.frag.rb.angularVelocity;
                 }
             }
 
-            // 3. Detect blocks removed over maxFrag (0 fragments spawned) and spawn smooth ballistic dissolve ghost (>= 0.48 s)
+            // 3. Detect blocks removed over maxFrag (0 fragments spawned) and route through U-329 persistent rubble / ballistic landing
             if (failedBlockQueue.Count > 0)
             {
                 float now = Time.time;
-                float gY = sim.L != null ? sim.L.groundY : 0f;
+                float gY = groundYNow;
                 List<BlockData> toPrune = null;
                 foreach (var kv in failedBlockQueue)
                 {
@@ -9712,11 +10074,24 @@ namespace CityBlast
                         if (rec.member != null && rec.member.go == null && !rec.member.rubble)
                         {
                             rec.ghostSpawned = true;
-                            if (dissolveGhosts.Count < 36 && blockShellSnaps.TryGetValue(rec.data, out var snap) && snap != null && !snap.isKeepOrBarrel)
+                            if (blockShellSnaps.TryGetValue(rec.data, out var snap) && snap != null && !snap.isKeepOrBarrel)
                             {
-                                var whole = BuildSlicedCellMeshes(snap, 1, 1, 1);
-                                if (whole != null && whole.Length > 0 && whole[0].valid)
-                                    SpawnDissolveGhost(whole[0].mesh, whole[0].mats, rec.pos, rec.rot, rec.vel, rec.angVel, true, 0.50f, whole[0].boundsHalf, gY);
+                                SlicedCellResult wholeCell;
+                                if (!wholeCellCache.TryGetValue(rec.data, out wholeCell))
+                                {
+                                    if (sliceBuildsThisFrame < MaxSliceBuildsPerFrame + 4)
+                                    {
+                                        var whole = BuildSlicedCellMeshes(snap, 1, 1, 1);
+                                        if (whole != null && whole.Length > 0 && whole[0].valid)
+                                        {
+                                            wholeCell = whole[0];
+                                            wholeCellCache[rec.data] = wholeCell;
+                                        }
+                                        sliceBuildsThisFrame++;
+                                    }
+                                }
+                                if (wholeCell.valid && wholeCell.mesh != null)
+                                    HandleEvictedVisual(sim, wholeCell.mesh, wholeCell.mats, rec.pos, rec.rot, rec.vel, rec.angVel, wholeCell.boundsHalf, gY);
                             }
                             list.RemoveAt(r);
                         }
@@ -9731,13 +10106,477 @@ namespace CityBlast
                     for (int p = 0; p < toPrune.Count; p++) failedBlockQueue.Remove(toPrune[p]);
             }
 
-            // 4. Advance active dissolve ghosts
+            // 4. Advance falling rubble, flush dirty static rubble batches & advance active dissolve ghosts
+            if (fallingRubblePieces.Count > 0) UpdateFallingRubblePieces(sim);
+            FlushDirtyStaticRubbleBatches(false);
             if (dissolveGhosts.Count > 0) UpdateDissolveGhosts();
+        }
+
+        // U-329: Persistent batched static rubble pool (visual-only, zero physics/colliders)
+        static float WorldHalfY(Quaternion rot, Vector3 halfExt)
+        {
+            Vector3 ax = rot * Vector3.right;
+            Vector3 ay = rot * Vector3.up;
+            Vector3 az = rot * Vector3.forward;
+            return Mathf.Abs(ax.y) * halfExt.x + Mathf.Abs(ay.y) * halfExt.y + Mathf.Abs(az.y) * halfExt.z;
+        }
+
+        void EnsureRubbleGrid(float groundY)
+        {
+            if (rubbleGridInit && Mathf.Abs(rubbleGridGroundY - groundY) < 0.01f) return;
+            rubbleGridGroundY = groundY;
+            rubbleGridInit = true;
+            for (int i = 0; i < rubbleHeightGrid.Length; i++) rubbleHeightGrid[i] = groundY;
+        }
+
+        static int RubbleGridCoord(float w)
+        {
+            return Mathf.Clamp(Mathf.FloorToInt(w + RubbleGridHalf), 0, RubbleGridN - 1);
+        }
+
+        float GetStaticRubbleFloorY(float x, float z, float groundY)
+        {
+            EnsureRubbleGrid(groundY);
+            int gx = RubbleGridCoord(x), gz = RubbleGridCoord(z);
+            return Mathf.Clamp(rubbleHeightGrid[gz * RubbleGridN + gx], groundY, groundY + MaxRubblePileHeight);
+        }
+
+        void RecomputeRubbleHeightCell(int gx, int gz, float groundY)
+        {
+            float maxY = groundY;
+            for (int i = 0; i < staticRubblePieces.Count; i++)
+            {
+                var p = staticRubblePieces[i];
+                if (p.gx == gx && p.gz == gz && p.topY > maxY) maxY = p.topY;
+            }
+            rubbleHeightGrid[gz * RubbleGridN + gx] = Mathf.Clamp(maxY, groundY, groundY + MaxRubblePileHeight);
+        }
+
+        bool HasLiveDynamicSupportBelow(Sim sim, Vector3 pos, float bottomY, Vector3 halfExt, float groundY)
+        {
+            if (sim == null) return false;
+            float rX = Mathf.Max(0.25f, halfExt.x * 0.72f);
+            float rZ = Mathf.Max(0.25f, halfExt.z * 0.72f);
+            if (sim.blocks != null)
+            {
+                for (int i = 0; i < sim.blocks.Count; i++)
+                {
+                    var b = sim.blocks[i];
+                    if (b == null || b.go == null || b.dead || b.prop) continue;
+                    float bHalfY = WorldHalfY(b.Q, b.half);
+                    float bTop = b.P.y + bHalfY;
+                    float bBot = b.P.y - bHalfY;
+                    if (bTop < bottomY - 0.55f || bBot > bottomY + 0.45f) continue;
+                    // Only treat non-rubble standing/structural blocks or high/moving rubble as dynamic support
+                    bool isDynamicSupport = !b.rubble || bTop > groundY + 0.65f || (b.rb != null && b.rb.linearVelocity.sqrMagnitude > 0.25f);
+                    if (!isDynamicSupport) continue;
+                    float bRad = Mathf.Max(b.half.x, b.half.z) + 0.20f;
+                    if (Mathf.Abs(pos.x - b.P.x) <= rX + bRad && Mathf.Abs(pos.z - b.P.z) <= rZ + bRad)
+                        return true;
+                }
+            }
+            if (sim.frags != null)
+            {
+                for (int i = 0; i < sim.frags.Count; i++)
+                {
+                    var f = sim.frags[i];
+                    if (f == null || f.go == null || f.rb == null) continue;
+                    float fHalfY = WorldHalfY(f.Q, f.half);
+                    float fTop = f.P.y + fHalfY;
+                    if (fTop <= groundY + 0.65f && f.rb.linearVelocity.sqrMagnitude <= 0.25f) continue;
+                    if (fTop < bottomY - 0.45f || f.P.y - fHalfY > bottomY + 0.35f) continue;
+                    float fRad = Mathf.Max(f.half.x, f.half.z) + 0.15f;
+                    if (Mathf.Abs(pos.x - f.P.x) <= rX + fRad && Mathf.Abs(pos.z - f.P.z) <= rZ + fRad)
+                        return true;
+                }
+            }
+            return false;
+        }
+
+        bool IsInsideLiveStandingBlock(Sim sim, Vector3 pos, Vector3 halfExt)
+        {
+            if (sim == null || sim.blocks == null) return false;
+            for (int i = 0; i < sim.blocks.Count; i++)
+            {
+                var b = sim.blocks[i];
+                if (b == null || b.go == null || b.dead || b.rubble || b.prop || b.keep) continue;
+                Vector3 loc = Quaternion.Inverse(b.Q) * (pos - b.P);
+                if (Mathf.Abs(loc.x) < b.half.x + 0.08f && Mathf.Abs(loc.y) < b.half.y + 0.08f && Mathf.Abs(loc.z) < b.half.z + 0.08f)
+                    return true;
+            }
+            return false;
+        }
+
+        Material ResolveStaticRubbleMaterial(Material srcMat, out Color32 bakeCol, out bool needsUvBake)
+        {
+            bakeCol = new Color32(255, 255, 255, 255);
+            needsUvBake = false;
+            if (srcMat == null) srcMat = matBase;
+            if (srcMat == null) return null;
+            if (srcMat.shader != null && srcMat.shader.name == "CityBlast/WindowGlass")
+                return srcMat;
+            bool hasVc = srcMat.HasProperty(PropUseVertColor) && srcMat.GetFloat(PropUseVertColor) > 0.5f;
+            bool hasWorldUv = srcMat.HasProperty(PropUseWorldUV) && srcMat.GetFloat(PropUseWorldUV) > 0.5f;
+            if (hasVc && !hasWorldUv) return srcMat;
+            Color c = srcMat.HasProperty("_Color") ? srcMat.color : Color.white;
+            bakeCol = ScaleRgb32(c, 1f, 255);
+            needsUvBake = hasWorldUv;
+            return GetVertColorFragMat(srcMat);
+        }
+
+        void HandleEvictedVisual(Sim sim, Mesh mesh, Material[] mats, Vector3 pos, Quaternion rot, Vector3 vel, Vector3 angVel, Vector3 halfExt, float groundY)
+        {
+            if (mesh == null || mats == null || mats.Length == 0) return;
+            EnsureRubbleGrid(groundY);
+            float halfY = WorldHalfY(rot, halfExt);
+            float bottomY = pos.y - halfY;
+            float staticFloor = GetStaticRubbleFloorY(pos.x, pos.z, groundY);
+            float speedSq = vel.sqrMagnitude;
+
+            // Case 1: Resting on ground directly (not inside an intact standing block)
+            if (bottomY <= groundY + 0.40f && speedSq < 1.5f)
+            {
+                if (!IsInsideLiveStandingBlock(sim, pos, halfExt))
+                {
+                    if (bottomY < groundY - 0.12f) pos.y = groundY + halfY - 0.02f;
+                    AddStaticRubblePiece(mesh, mats, pos, rot, halfExt, groundY);
+                    return;
+                }
+                SpawnDissolveGhost(mesh, mats, pos, rot, Vector3.zero, Vector3.zero, false, 0.48f, halfExt, groundY);
+                return;
+            }
+
+            // Case 2: Resting on already-baked static rubble heap with no live dynamic support beneath
+            bool liveSupport = HasLiveDynamicSupportBelow(sim, pos, bottomY, halfExt, groundY);
+            if (!liveSupport && bottomY <= staticFloor + 0.35f && speedSq < 1.5f)
+            {
+                if (!IsInsideLiveStandingBlock(sim, pos, halfExt))
+                {
+                    AddStaticRubblePiece(mesh, mats, pos, rot, halfExt, groundY);
+                    return;
+                }
+                SpawnDissolveGhost(mesh, mats, pos, rot, Vector3.zero, Vector3.zero, false, 0.48f, halfExt, groundY);
+                return;
+            }
+
+            // Case 3: Resting on a live dynamic/standing block -> dissolve smoothly so it can NEVER float later
+            if (liveSupport && speedSq < 1.5f)
+            {
+                SpawnDissolveGhost(mesh, mats, pos, rot, Vector3.zero, Vector3.zero, false, 0.48f, halfExt, groundY);
+                return;
+            }
+
+            // Case 4: Airborne / moving -> visual-only ballistic drop onto ground/rubble mound, then bake static
+            if (fallingRubblePieces.Count < MaxFallingRubblePieces && bottomY > groundY - 0.6f && pos.y < groundY + 60f)
+            {
+                Vector3 clampedVel = vel;
+                clampedVel.x *= 0.65f;
+                clampedVel.z *= 0.65f;
+                Vector2 hVel = new Vector2(clampedVel.x, clampedVel.z);
+                if (hVel.magnitude > 5.5f) { hVel = hVel.normalized * 5.5f; clampedVel.x = hVel.x; clampedVel.z = hVel.y; }
+                if (clampedVel.y > 3.2f) clampedVel.y = 3.2f;
+
+                var go = new GameObject("rubble_fall");
+                go.transform.SetPositionAndRotation(pos, rot);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = mats;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+                crackMpb.Clear();
+                crackMpb.SetVector(PropFragHalf, new Vector4(halfExt.x, halfExt.y, halfExt.z, 1f));
+                crackMpb.SetFloat(PropDissolve, 0f);
+                mr.SetPropertyBlock(crackMpb);
+
+                fallingRubblePieces.Add(new FallingRubblePiece
+                {
+                    go = go, mr = mr, mesh = mesh, mats = mats,
+                    pos = pos, rot = rot, vel = clampedVel, angVel = angVel,
+                    halfExt = halfExt, groundY = groundY, age = 0f, settleTimer = 0f, touchedGround = false
+                });
+                return;
+            }
+
+            SpawnDissolveGhost(mesh, mats, pos, rot, vel, angVel, true, 0.48f, halfExt, groundY);
+        }
+
+        void UpdateFallingRubblePieces(Sim sim)
+        {
+            float dt = Mathf.Min(Time.deltaTime, 0.05f);
+            for (int i = fallingRubblePieces.Count - 1; i >= 0; i--)
+            {
+                var p = fallingRubblePieces[i];
+                if (p == null || p.go == null) { fallingRubblePieces.RemoveAt(i); continue; }
+                p.age += dt;
+                if (p.age > 5.5f)
+                {
+                    Destroy(p.go);
+                    fallingRubblePieces.RemoveAt(i);
+                    continue;
+                }
+
+                p.vel.y -= 9.81f * dt;
+                p.pos += p.vel * dt;
+                if (p.angVel.sqrMagnitude > 1e-4f)
+                    p.rot = Quaternion.AngleAxis(p.angVel.magnitude * Mathf.Rad2Deg * dt, p.angVel.normalized) * p.rot;
+
+                float halfY = WorldHalfY(p.rot, p.halfExt);
+                float floorY = GetStaticRubbleFloorY(p.pos.x, p.pos.z, p.groundY);
+                float targetCenterY = floorY + halfY - 0.02f;
+
+                if (p.pos.y <= targetCenterY)
+                {
+                    p.pos.y = targetCenterY;
+                    p.touchedGround = true;
+                    p.vel.x *= Mathf.Pow(0.06f, dt);
+                    p.vel.z *= Mathf.Pow(0.06f, dt);
+                    p.vel.y = 0f;
+                    p.angVel *= Mathf.Pow(0.03f, dt);
+                    // Gently flatten resting orientation toward nearest upright face so pieces never balance on sharp tips
+                    Vector3 upLoc = Quaternion.Inverse(p.rot) * Vector3.up;
+                    Vector3 snapLoc = Mathf.Abs(upLoc.y) >= Mathf.Abs(upLoc.x) && Mathf.Abs(upLoc.y) >= Mathf.Abs(upLoc.z)
+                        ? new Vector3(0f, upLoc.y >= 0f ? 1f : -1f, 0f)
+                        : (Mathf.Abs(upLoc.x) >= Mathf.Abs(upLoc.z) ? new Vector3(upLoc.x >= 0f ? 1f : -1f, 0f, 0f) : new Vector3(0f, 0f, upLoc.z >= 0f ? 1f : -1f));
+                    Quaternion flatRot = Quaternion.FromToRotation(p.rot * snapLoc, Vector3.up) * p.rot;
+                    p.rot = Quaternion.Slerp(p.rot, flatRot, Mathf.Clamp01(dt * 10f));
+                    p.pos.y = floorY + WorldHalfY(p.rot, p.halfExt) - 0.02f;
+                    p.settleTimer += dt;
+                }
+
+                p.go.transform.SetPositionAndRotation(p.pos, p.rot);
+
+                if (p.touchedGround && (p.settleTimer >= 0.24f || (p.vel.sqrMagnitude < 0.05f && p.settleTimer >= 0.10f)))
+                {
+                    Destroy(p.go);
+                    fallingRubblePieces.RemoveAt(i);
+                    if (sim != null && IsInsideLiveStandingBlock(sim, p.pos, p.halfExt))
+                        SpawnDissolveGhost(p.mesh, p.mats, p.pos, p.rot, Vector3.zero, Vector3.zero, false, 0.45f, p.halfExt, p.groundY);
+                    else
+                        AddStaticRubblePiece(p.mesh, p.mats, p.pos, p.rot, p.halfExt, p.groundY);
+                }
+            }
+        }
+
+        void AddStaticRubblePiece(Mesh mesh, Material[] mats, Vector3 pos, Quaternion rot, Vector3 halfExt, float groundY)
+        {
+            if (mesh == null || mats == null || mats.Length == 0) return;
+            EnsureRubbleGrid(groundY);
+
+            // FIFO eviction at cap (250): dissolve oldest piece smoothly
+            if (staticRubblePieces.Count >= MaxStaticRubblePieces)
+            {
+                var old = staticRubblePieces[0];
+                staticRubblePieces.RemoveAt(0);
+                if (old.resolvedMats != null)
+                {
+                    for (int m = 0; m < old.resolvedMats.Length; m++)
+                        if (old.resolvedMats[m] != null && staticRubbleBatches.TryGetValue(old.resolvedMats[m], out var ob))
+                            ob.dirty = true;
+                }
+                RecomputeRubbleHeightCell(old.gx, old.gz, old.groundY);
+                SpawnDissolveGhost(old.mesh, old.mats, old.pos, old.rot, Vector3.zero, Vector3.zero, false, 0.45f, old.halfExt, old.groundY);
+            }
+
+            int subCount = Mathf.Min(mesh.subMeshCount, mats.Length);
+            var resMats = new Material[subCount];
+            var bakeCols = new Color32[subCount];
+            var needsUv = new bool[subCount];
+            for (int s = 0; s < subCount; s++)
+            {
+                resMats[s] = ResolveStaticRubbleMaterial(mats[s], out bakeCols[s], out needsUv[s]);
+                if (resMats[s] == null) continue;
+                if (!staticRubbleBatches.TryGetValue(resMats[s], out var batch))
+                {
+                    batch = new StaticRubbleBatch { mat = resMats[s], dirty = true };
+                    staticRubbleBatches[resMats[s]] = batch;
+                }
+                batch.dirty = true;
+            }
+
+            float halfY = WorldHalfY(rot, halfExt);
+            int gx = RubbleGridCoord(pos.x), gz = RubbleGridCoord(pos.z);
+            float topY = Mathf.Min(groundY + MaxRubblePileHeight, pos.y + halfY * 0.55f);
+            int cellIdx = gz * RubbleGridN + gx;
+            if (topY > rubbleHeightGrid[cellIdx]) rubbleHeightGrid[cellIdx] = topY;
+
+            staticRubblePieces.Add(new StaticRubblePiece
+            {
+                mesh = mesh, mats = mats, resolvedMats = resMats, bakeCols = bakeCols, needsUvBake = needsUv,
+                pos = pos, rot = rot, halfExt = halfExt, groundY = groundY, gx = gx, gz = gz, topY = topY
+            });
+        }
+
+        void FlushDirtyStaticRubbleBatches(bool force)
+        {
+            if (staticRubbleBatches.Count == 0) return;
+            bool anyDirty = false;
+            foreach (var kv in staticRubbleBatches) if (kv.Value != null && kv.Value.dirty) { anyDirty = true; break; }
+            if (!anyDirty) return;
+            float now = Time.time;
+            if (!force && now - lastRubbleRebuildTime < 0.14f) return;
+            lastRubbleRebuildTime = now;
+
+            if (staticRubbleRoot == null) staticRubbleRoot = new GameObject("StaticRubbleBatches");
+
+            foreach (var kv in staticRubbleBatches)
+            {
+                var batch = kv.Value;
+                if (batch == null || !batch.dirty) continue;
+                batch.dirty = false;
+
+                rubbleBuildPos.Clear();
+                rubbleBuildNrm.Clear();
+                rubbleBuildUv.Clear();
+                rubbleBuildCol.Clear();
+                rubbleBuildTri.Clear();
+
+                for (int pi = 0; pi < staticRubblePieces.Count; pi++)
+                {
+                    var p = staticRubblePieces[pi];
+                    if (p == null || p.mesh == null || p.resolvedMats == null) continue;
+                    bool usesMat = false;
+                    for (int s = 0; s < p.resolvedMats.Length; s++) if (p.resolvedMats[s] == batch.mat) { usesMat = true; break; }
+                    if (!usesMat) continue;
+
+                    if (!rubbleMeshCache.TryGetValue(p.mesh, out var cm))
+                    {
+                        int smc = p.mesh.subMeshCount;
+                        cm = new CachedRubbleMesh
+                        {
+                            verts = p.mesh.vertices,
+                            norms = p.mesh.normals,
+                            uvs = p.mesh.uv,
+                            cols = p.mesh.colors32,
+                            subTris = new int[smc][]
+                        };
+                        for (int s = 0; s < smc; s++) cm.subTris[s] = p.mesh.GetTriangles(s);
+                        rubbleMeshCache[p.mesh] = cm;
+                    }
+                    var srcV = cm.verts;
+                    var srcN = cm.norms;
+                    var srcUv = cm.uvs;
+                    var srcC = cm.cols;
+                    bool hasN = srcN != null && srcN.Length == srcV.Length;
+                    bool hasUv = srcUv != null && srcUv.Length == srcV.Length;
+                    bool hasC = srcC != null && srcC.Length == srcV.Length;
+
+                    if (p.resolvedMats.Length == 1 && cm.subTris.Length >= 1 && p.resolvedMats[0] == batch.mat)
+                    {
+                        // Fast indexed path (zero vertex duplication): copy piece vertices once, append offset indices
+                        var tris = cm.subTris[0];
+                        if (tris == null || tris.Length == 0) continue;
+                        int baseV = rubbleBuildPos.Count;
+                        Color32 bCol = p.bakeCols[0];
+                        bool tintC = bCol.r != 255 || bCol.g != 255 || bCol.b != 255;
+                        bool bakeWorldUv = p.needsUvBake[0] || !hasUv;
+                        for (int vi = 0; vi < srcV.Length; vi++)
+                        {
+                            Vector3 lv = srcV[vi];
+                            Vector3 ln = hasN ? srcN[vi] : Vector3.up;
+                            rubbleBuildPos.Add(p.pos + p.rot * lv);
+                            rubbleBuildNrm.Add(p.rot * ln);
+                            if (!bakeWorldUv)
+                            {
+                                rubbleBuildUv.Add(srcUv[vi]);
+                            }
+                            else
+                            {
+                                Vector3 an = new Vector3(Mathf.Abs(ln.x), Mathf.Abs(ln.y), Mathf.Abs(ln.z));
+                                rubbleBuildUv.Add((an.y >= an.x && an.y >= an.z) ? new Vector2((lv.x + p.halfExt.x) / 3.2f, (lv.z + p.halfExt.z) / 3.2f)
+                                   : (an.x >= an.z) ? new Vector2((lv.z + p.halfExt.z) / 3.2f, (lv.y + p.halfExt.y) / 3.2f)
+                                   : new Vector2((lv.x + p.halfExt.x) / 3.2f, (lv.y + p.halfExt.y) / 3.2f));
+                            }
+                            Color32 vc = hasC ? srcC[vi] : bCol;
+                            if (hasC && tintC)
+                                vc = new Color32((byte)((vc.r * bCol.r) / 255), (byte)((vc.g * bCol.g) / 255), (byte)((vc.b * bCol.b) / 255), vc.a);
+                            rubbleBuildCol.Add(vc);
+                        }
+                        for (int ti = 0; ti < tris.Length; ti++) rubbleBuildTri.Add(baseV + tris[ti]);
+                        continue;
+                    }
+
+                    for (int s = 0; s < p.resolvedMats.Length && s < cm.subTris.Length; s++)
+                    {
+                        if (p.resolvedMats[s] != batch.mat) continue;
+                        var tris = cm.subTris[s];
+                        if (tris == null || tris.Length == 0) continue;
+
+                        Color32 bCol = p.bakeCols[s];
+                        bool tintC = bCol.r != 255 || bCol.g != 255 || bCol.b != 255;
+                        bool bakeWorldUv = p.needsUvBake[s] || !hasUv;
+                        for (int ti = 0; ti < tris.Length; ti++)
+                        {
+                            int vi = tris[ti];
+                            Vector3 lv = srcV[vi];
+                            Vector3 ln = hasN ? srcN[vi] : Vector3.up;
+                            Vector3 wv = p.pos + p.rot * lv;
+                            Vector3 wn = p.rot * ln;
+                            Vector2 uv;
+                            if (!bakeWorldUv)
+                            {
+                                uv = srcUv[vi];
+                            }
+                            else
+                            {
+                                Vector3 an = new Vector3(Mathf.Abs(ln.x), Mathf.Abs(ln.y), Mathf.Abs(ln.z));
+                                uv = (an.y >= an.x && an.y >= an.z) ? new Vector2((lv.x + p.halfExt.x) / 3.2f, (lv.z + p.halfExt.z) / 3.2f)
+                                   : (an.x >= an.z) ? new Vector2((lv.z + p.halfExt.z) / 3.2f, (lv.y + p.halfExt.y) / 3.2f)
+                                   : new Vector2((lv.x + p.halfExt.x) / 3.2f, (lv.y + p.halfExt.y) / 3.2f);
+                            }
+                            Color32 vc = hasC ? srcC[vi] : bCol;
+                            if (hasC && tintC)
+                                vc = new Color32((byte)((vc.r * bCol.r) / 255), (byte)((vc.g * bCol.g) / 255), (byte)((vc.b * bCol.b) / 255), vc.a);
+
+                            rubbleBuildTri.Add(rubbleBuildPos.Count);
+                            rubbleBuildPos.Add(wv);
+                            rubbleBuildNrm.Add(wn);
+                            rubbleBuildUv.Add(uv);
+                            rubbleBuildCol.Add(vc);
+                        }
+                    }
+                }
+
+                if (rubbleBuildTri.Count == 0)
+                {
+                    if (batch.mr != null) batch.mr.enabled = false;
+                    continue;
+                }
+
+                if (batch.go == null)
+                {
+                    batch.go = new GameObject("rubble_batch");
+                    batch.go.transform.SetParent(staticRubbleRoot.transform, false);
+                    batch.mf = batch.go.AddComponent<MeshFilter>();
+                    batch.mr = batch.go.AddComponent<MeshRenderer>();
+                    batch.mr.sharedMaterial = batch.mat;
+                    batch.mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    batch.mr.receiveShadows = true;
+                    var mpb = new MaterialPropertyBlock();
+                    // U-329: Large _FragHalf keeps blockMask=1 & ground AO intact while suppressing world-space edgeCrease artifacts
+                    mpb.SetVector(PropFragHalf, new Vector4(30f, 30f, 30f, 1f));
+                    mpb.SetFloat(PropDissolve, 0f);
+                    batch.mr.SetPropertyBlock(mpb);
+                }
+                if (batch.combinedMesh == null)
+                {
+                    batch.combinedMesh = new Mesh { name = "rubble_batch_mesh" };
+                    batch.combinedMesh.MarkDynamic();
+                }
+                batch.combinedMesh.Clear();
+                batch.combinedMesh.indexFormat = rubbleBuildPos.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
+                batch.combinedMesh.SetVertices(rubbleBuildPos);
+                batch.combinedMesh.SetNormals(rubbleBuildNrm);
+                batch.combinedMesh.SetUVs(0, rubbleBuildUv);
+                batch.combinedMesh.SetColors(rubbleBuildCol);
+                batch.combinedMesh.SetTriangles(rubbleBuildTri, 0, true);
+                batch.mf.sharedMesh = batch.combinedMesh;
+                batch.mr.enabled = true;
+            }
         }
 
         void SpawnDissolveGhost(Mesh mesh, Material[] mats, Vector3 pos, Quaternion rot, Vector3 vel, Vector3 angVel, bool ballistic, float duration, Vector3 halfExt, float groundY)
         {
-            if (mesh == null || mats == null || mats.Length == 0 || dissolveGhosts.Count >= 36) return;
+            if (mesh == null || mats == null || mats.Length == 0 || dissolveGhosts.Count >= MaxDissolveGhosts) return;
             var go = new GameObject("frag_dissolve");
             go.transform.SetPositionAndRotation(pos, rot);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -9887,6 +10726,7 @@ namespace CityBlast
             var pieceMats = new List<Material>(snap.pieces.Count);
             var pieceCapCols = new List<Color32>(snap.pieces.Count);
             var pieceIsGlass = new List<bool>(snap.pieces.Count);
+            var pieceIsCurved = new List<bool>(snap.pieces.Count);
             var pieceSkinnyPole = new List<bool>(snap.pieces.Count);
             var pieceMins = new List<Vector3>(snap.pieces.Count);
             var pieceMaxs = new List<Vector3>(snap.pieces.Count);
@@ -9913,6 +10753,7 @@ namespace CityBlast
                 pieceMats.Add(sp.isGlass ? sp.mat : GetVertColorFragMat(sp.mat));
                 pieceCapCols.Add(ScaleRgb32(sp.color, 0.935f, 128));
                 pieceIsGlass.Add(sp.isGlass);
+                pieceIsCurved.Add(sp.isCurved);
                 pieceSkinnyPole.Add(isSkinnyPole);
                 pieceMins.Add(pMin);
                 pieceMaxs.Add(pMax);
@@ -9977,6 +10818,8 @@ namespace CityBlast
                 // (preserves curved walls/arches/windows/roof domes while cleanly clipping oversized multi-storey poles/beams/canopies like L05 29m chutes & L51 27m awnings)
                 Vector3 kdMin = new Vector3(1e9f, 1e9f, 1e9f), kdMax = new Vector3(-1e9f, -1e9f, -1e9f);
                 int kdTriTotal = 0;
+                float kdPieceVolSum = 0f;
+                bool hasVolumetricCurved = false;
 
                 for (int p = 0; p < pieceTrisList.Count; p++)
                 {
@@ -10012,18 +10855,28 @@ namespace CityBlast
                     var pm = pieceMats[p];
                     if (pm == null) continue;
                     if (!buckets.TryGetValue(pm, out var bl)) { bl = new List<SliceTri>(bufA.Count); buckets[pm] = bl; }
+                    Vector3 pClipMin = new Vector3(1e9f, 1e9f, 1e9f), pClipMax = new Vector3(-1e9f, -1e9f, -1e9f);
                     for (int t = 0; t < bufA.Count; t++)
                     {
                         var tr = bufA[t];
                         bl.Add(tr);
-                        kdMin = Vector3.Min(kdMin, Vector3.Min(tr.a.p, Vector3.Min(tr.b.p, tr.c.p)));
-                        kdMax = Vector3.Max(kdMax, Vector3.Max(tr.a.p, Vector3.Max(tr.b.p, tr.c.p)));
+                        Vector3 tMin = Vector3.Min(tr.a.p, Vector3.Min(tr.b.p, tr.c.p));
+                        Vector3 tMax = Vector3.Max(tr.a.p, Vector3.Max(tr.b.p, tr.c.p));
+                        pClipMin = Vector3.Min(pClipMin, tMin);
+                        pClipMax = Vector3.Max(pClipMax, tMax);
                     }
+                    kdMin = Vector3.Min(kdMin, pClipMin);
+                    kdMax = Vector3.Max(kdMax, pClipMax);
+                    Vector3 pClipSz = pClipMax - pClipMin;
+                    float pVol = Mathf.Max(0f, pClipSz.x) * Mathf.Max(0f, pClipSz.y) * Mathf.Max(0f, pClipSz.z);
+                    kdPieceVolSum += pVol;
+                    if (pieceIsCurved[p] && pVol >= fullCellVol * 0.25f)
+                        hasVolumetricCurved = true;
                     kdTriTotal += bufA.Count;
                 }
 
-                // (3) Hidden-core thin-cladding backing: if kd is only thin facade plates (e.g. L40/L45 curtain wall), add recessed same-tone core
-                // Volumetric curved shells (e.g. L08 round brick arcs) skip this so they stay pure curved chunks.
+                // (3) Hidden-core thin-cladding backing: if kd is only thin facade plates (e.g. L-shaped 2-wall corners on L23/L40/L42/L43/L45/L47), add recessed same-tone core (F077).
+                // Volumetric curved shells (e.g. L08 round brick arcs) skip this via hasVolumetricCurved so they stay pure curved chunks.
                 if (!snap.coreVisible && backVcMat != null)
                 {
                     bool needBacking = kdTriTotal == 0;
@@ -10033,7 +10886,8 @@ namespace CityBlast
                         float kdVol = Mathf.Max(0f, kdSz.x) * Mathf.Max(0f, kdSz.y) * Mathf.Max(0f, kdSz.z);
                         float minKdAxis = Mathf.Min(kdSz.x, Mathf.Min(kdSz.y, kdSz.z));
                         float minCellAxis = Mathf.Min(ch.x, Mathf.Min(ch.y, ch.z)) * 2f;
-                        if (kdVol < fullCellVol * 0.28f || minKdAxis < minCellAxis * 0.32f)
+                        float effVol = hasVolumetricCurved ? kdVol : Mathf.Min(kdVol, kdPieceVolSum);
+                        if (effVol < fullCellVol * 0.28f || minKdAxis < minCellAxis * 0.32f)
                             needBacking = true;
                     }
                     if (needBacking)
