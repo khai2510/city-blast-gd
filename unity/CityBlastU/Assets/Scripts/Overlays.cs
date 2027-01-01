@@ -2636,18 +2636,17 @@ namespace CityBlast
                     var rvRow = UI.Node("row", rvBtn.transform);
                     UI.Stretch(rvRow, 36f * k, (tallRv ? 22f : 17f) * k, 36f * k, (tallRv ? 14f : 10f) * k);
                     var rvH = rvRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                    rvH.spacing = 10f * k; rvH.childAlignment = TextAnchor.MiddleCenter;
+                    // F101: uniform 8*k spacing without redundant rvSp spacer so ▶ + TNT + "Free +3" sits evenly like "Play On 900"
+                    rvH.spacing = 8f * k; rvH.childAlignment = TextAnchor.MiddleCenter;
                     rvH.childControlWidth = true; rvH.childControlHeight = false;
                     rvH.childForceExpandWidth = false; rvH.childForceExpandHeight = false;
-                    // U-282 (UX 01/01 00:4x b + 03:4x d + UX 31/12 18:4x #4) + F068: unified 26-28pt movie icon + crisp gap before "Free" so tilted TNT spark never crowds text
+                    // U-282 (UX 01/01 00:4x b + 03:4x d + UX 31/12 18:4x #4): unified 26-28pt movie icon
                     float playSz = Mathf.Clamp(39f * k, 38f, 39.5f);   // 96x96 movie rect (69.8% vis H) -> 26.5-27.6pt visible height
                     var pIc = UI.Img("play", rvRow, "ui-ic-white-play"); pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
                     var pLe = pIc.gameObject.AddComponent<LayoutElement>(); pLe.preferredWidth = playSz; pLe.preferredHeight = playSz;
                     var pOl = pIc.gameObject.AddComponent<CartoonOutline>(); pOl.outlineColor = olCol; pOl.thickness = 1.6f * k; pOl.shadowDrop = 1.0f * k;
                     var ti2 = UI.Img("ti", rvRow, "ic-tnt3"); ti2.type = UnityEngine.UI.Image.Type.Simple; ti2.preserveAspect = true; ti2.raycastTarget = false;
                     var ti2Le = ti2.gameObject.AddComponent<LayoutElement>(); ti2Le.preferredWidth = 31f * k; ti2Le.preferredHeight = 31f * k;
-                    var rvSp = UI.Node("sp", rvRow);
-                    var rvSpLe = rvSp.gameObject.AddComponent<LayoutElement>(); rvSpLe.preferredWidth = 4f * k; rvSpLe.preferredHeight = 4f * k;
                     int rvFs = Mathf.Max(18, Mathf.RoundToInt((height < 90f * k ? 25f : 34f) * k));
                     // U-333: TNT icon sits beside text so drop redundant "TNT" word -> "Free +3"
                     var rTxt = UI.CardTxt("t", rvRow, "Free +" + addTnt, rvFs, Color.white, TextAnchor.MiddleCenter, olCol, 2.8f * k, 1.4f * k);
@@ -2722,21 +2721,22 @@ namespace CityBlast
                     UISheenSweep.Attach(rb.transform, 10f * k, 44f * k, 180f * k);
 
                     var row = UI.Node("row", rb.transform);
-                    UI.Stretch(row, 38f * k, 22f * k, 38f * k, 14f * k);
+                    UI.Stretch(row, 42f * k, 22f * k, 42f * k, 14f * k);
                     var hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-                    hlg.spacing = 8f * k; hlg.childAlignment = TextAnchor.MiddleCenter;
+                    // F103 (LEAD-2): keep >= 12% horizontal side padding inside Play On 900 button while staying dead-centered
+                    hlg.spacing = 7f * k; hlg.childAlignment = TextAnchor.MiddleCenter;
                     hlg.childControlWidth = true; hlg.childControlHeight = false;
                     hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
-                    int btnFs = Mathf.Max(22, Mathf.RoundToInt((shortScr ? 34f : 38f) * k));
-                    var t1 = UI.CardTxt("t1", row, "Play On", btnFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.6f * k, 1.6f * k);
+                    int btnFs = Mathf.Max(22, Mathf.RoundToInt((shortScr ? 32f : 35f) * k));
+                    var t1 = UI.CardTxt("t1", row, "Play On", btnFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.4f * k, 1.5f * k);
                     t1.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                    t1.rectTransform.sizeDelta = new Vector2(120f * k, 44f * k);
-                    float coinSz = (shortScr ? 42f : 46f) * k;
+                    t1.rectTransform.sizeDelta = new Vector2(114f * k, 42f * k);
+                    float coinSz = (shortScr ? 38f : 42f) * k;
                     var ci = UI.Img("c", row, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
                     var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = coinSz; ciLe.preferredHeight = coinSz;
-                    var t2 = UI.CardTxt("t2", row, Economy.RescueCost.ToString("N0"), btnFs, shortCoins ? C.Hex("#FF4A4A") : Color.white, TextAnchor.MiddleCenter, shortCoins ? C.Hex("#640808") : C.Hex("#0F5A06"), 3.6f * k, 1.6f * k);
+                    var t2 = UI.CardTxt("t2", row, Economy.RescueCost.ToString("N0"), btnFs, shortCoins ? C.Hex("#FF4A4A") : Color.white, TextAnchor.MiddleCenter, shortCoins ? C.Hex("#640808") : C.Hex("#0F5A06"), 3.4f * k, 1.5f * k);
                     t2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                    t2.rectTransform.sizeDelta = new Vector2(64f * k, 44f * k);
+                    t2.rectTransform.sizeDelta = new Vector2(60f * k, 42f * k);
                     lc.rescue = afford ? rb : null;
 
                     if (showFreeRv && !inStep2)
@@ -2865,7 +2865,8 @@ namespace CityBlast
                         int packCount = packIcons.Count;
 
                         var inner = UI.Node("offIn", cardHost);
-                        UI.Stretch(inner, 15f * k, 22f * k, 15f * k, 14f * k);
+                        // F095: tighten Rescue Pack inset to match Shop Booster Bundle (VI-TRI #17) so bottom blue bar hugs gold rim cleanly
+                        UI.Stretch(inner, 10f * k, 17f * k, 10f * k, 11f * k);
 
                         // Top tiles strip (K1: 112px tall + 10px pad)
                         float barH = (shortScr ? 60f : 72f) * k;
@@ -3057,7 +3058,7 @@ namespace CityBlast
                     float curCoinTopY = shortScr ? 10f * k : (topSafeNow > 20f ? 10f * k : Mathf.Max(12f * k, 54f * k - topSafeNow));
                     if (top != null) top.anchoredPosition = new Vector2(0f, -curCoinTopY);
 
-                    stageVlg.spacing = (shortScr ? 8f : (offerPager != null && offerPager.gameObject.activeSelf ? 12f : 16f)) * k;
+                    stageVlg.spacing = (shortScr ? 6f : (offerPager != null && offerPager.gameObject.activeSelf ? 8f : 16f)) * k;
                     LayoutRebuilder.ForceRebuildLayoutImmediate(card.rectTransform);
                     LayoutRebuilder.ForceRebuildLayoutImmediate(loseStage);
                     float safeH = col.rect.height > 100f ? col.rect.height : (UI.Size.y - topSafeNow - UI.BotSafeCss);
@@ -3070,7 +3071,8 @@ namespace CityBlast
                     float availVisualH = Mathf.Max(200f, maxTopY - minBotY);
                     float overhangTop = 58f * k;   // covers both headerBand (45*k) and closeX (55*k) + arched rim above card top
                     float visualH = loseStage.rect.height + overhangTop;
-                    stageTargetScale = visualH > availVisualH ? Mathf.Clamp(availVisualH / visualH, 0.88f, 1f) : 1f;
+                    // F094: allow scaling down to 0.80f when Continue? + multiOffer pager is tall so offerPager NEVER overlaps Hold to See eyePill
+                    stageTargetScale = visualH > availVisualH ? Mathf.Clamp(availVisualH / visualH, 0.80f, 1f) : 1f;
                     loseStage.localScale = Vector3.one * stageTargetScale;
                     float targetMidY = (maxTopY + minBotY) * 0.5f;
                     float targetY = targetMidY - overhangTop * 0.5f * stageTargetScale;
@@ -3142,25 +3144,25 @@ namespace CityBlast
                     if (netBtn.targetGraphic is UnityEngine.UI.Image nIm) ApplyK1Slice(nIm, k, 1.38f);
                     UI.Stretch((RectTransform)netBtn.transform);
 
-                    // VI-TRI #26: shift left 1.4*k so icon+badge+label cluster is optically centered
-                    var nRow = UI.Node("row", netBtn.transform); UI.Stretch(nRow, 35.2f * k, 16f * k, 40.8f * k, 10f * k);
+                    // VI-TRI #26 + F109: widen icSlot & tuck x1 pill so badge clears "Use Safety Net" cleanly while keeping optical centering
+                    var nRow = UI.Node("row", netBtn.transform); UI.Stretch(nRow, 33.2f * k, 16f * k, 38.8f * k, 10f * k);
                     var nHlg = nRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                    nHlg.spacing = 10f * k; nHlg.childAlignment = TextAnchor.MiddleCenter;
+                    nHlg.spacing = 11f * k; nHlg.childAlignment = TextAnchor.MiddleCenter;
                     nHlg.childControlWidth = true; nHlg.childControlHeight = false;
                     nHlg.childForceExpandWidth = false; nHlg.childForceExpandHeight = false;
 
                     var icSlot = UI.Node("icSlot", nRow);
-                    icSlot.sizeDelta = new Vector2(50f * k, 44f * k);
+                    icSlot.sizeDelta = new Vector2(54f * k, 44f * k);
                     var icSlotLe = icSlot.gameObject.AddComponent<LayoutElement>();
-                    icSlotLe.preferredWidth = 50f * k; icSlotLe.preferredHeight = 44f * k;
+                    icSlotLe.preferredWidth = 54f * k; icSlotLe.preferredHeight = 44f * k;
                     var netIc = UI.Img("ic", icSlot, "ic-net");
                     netIc.type = UnityEngine.UI.Image.Type.Simple; netIc.preserveAspect = true; netIc.raycastTarget = false;
-                    UI.Place(netIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-4f * k, 2f * k), new Vector2(40f * k, 40f * k));
+                    UI.Place(netIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-5f * k, 2f * k), new Vector2(40f * k, 40f * k));
 
-                    // U-274 UX (2) + F023: corner badge ("×1" when owned, "+" when empty; lifted +3*k clear of bottom rim)
+                    // U-274 UX (2) + F023 + F109: corner badge ("×1" when owned, "+" when empty; lifted +3*k clear of bottom rim & tucked inside icSlot)
                     var badge = UI.Img("badge", icSlot, have ? "ui-k-badge-navy" : "ui-k-badge-green");
                     badge.raycastTarget = false;
-                    UI.Place(badge.rectTransform, new Vector2(1f, 0f), new Vector2(4f * k, 3f * k), have ? new Vector2(36f * k, 22f * k) : new Vector2(24f * k, 24f * k), new Vector2(1f, 0f));
+                    UI.Place(badge.rectTransform, new Vector2(1f, 0f), new Vector2(2f * k, 3f * k), have ? new Vector2(36f * k, 22f * k) : new Vector2(24f * k, 24f * k), new Vector2(1f, 0f));
                     var bTxt = UI.CardTxt("bt", badge.transform, have ? ("×" + stock) : "+", Mathf.Max(16, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, have ? C.Hex("#081B4A") : C.Hex("#135E24"), 1.6f * k, 0.6f * k);
                     UI.Stretch(bTxt.rectTransform, 1f, 0f, 1f, 0f);
 
@@ -4807,20 +4809,20 @@ namespace CityBlast
                 bonusTag = UI.Img("rewardBadge", card.transform, isBoss ? "ui-k-bonus-boss" : "ui-k-bonus-hard");
                 bonusTag.type = UnityEngine.UI.Image.Type.Simple; bonusTag.preserveAspect = false; bonusTag.raycastTarget = false;
                 bonusTag.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-                // VI-TRI #3: pull badge inward (+16*k) and clear of header ribbon so left corner has >= 25 px screen margin
-                UI.Place(bonusTag.rectTransform, new Vector2(0f, 1f), new Vector2(38f * k, -74f * k), new Vector2(96f * k, 108f * k), new Vector2(0.5f, 0.85f));
+                // VI-TRI #3 + F104: compact 86*k x 94*k badge shifted down so top clears header bottom gold rim while bottom keeps full clearance above locked TNT tile
+                UI.Place(bonusTag.rectTransform, new Vector2(0f, 1f), new Vector2(38f * k, -85f * k), new Vector2(86f * k, 94f * k), new Vector2(0.5f, 0.85f));
                 bonusTag.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 6f);
                 if (!Save.D.rm) bonusTag.gameObject.AddComponent<PreBonusTagSway>();
 
                 var rewIc = UI.Img("ic", bonusTag.transform, "ic-coin-gold");
                 rewIc.type = UnityEngine.UI.Image.Type.Simple; rewIc.preserveAspect = true; rewIc.raycastTarget = false;
-                UI.Place(rewIc.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -18f * k), new Vector2(38f * k, 38f * k), new Vector2(0.5f, 1f));
+                UI.Place(rewIc.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -15f * k), new Vector2(34f * k, 34f * k), new Vector2(0.5f, 1f));
 
-                int rFs = Mathf.Max(20, Mathf.RoundToInt(25f * k));
-                var rewTxt = UI.CardTxt("t", bonusTag.transform, "+" + rewardCoins, rFs, C.Hex("#FFD52E"), TextAnchor.MiddleCenter, diffOl, 3.0f * k, 1.4f * k);
+                int rFs = Mathf.Max(19, Mathf.RoundToInt(23f * k));
+                var rewTxt = UI.CardTxt("t", bonusTag.transform, "+" + rewardCoins, rFs, C.Hex("#FFD52E"), TextAnchor.MiddleCenter, diffOl, 2.8f * k, 1.3f * k);
                 rewTxt.raycastTarget = false;
-                rewTxt.resizeTextForBestFit = true; rewTxt.resizeTextMinSize = 18; rewTxt.resizeTextMaxSize = rFs;
-                UI.Place(rewTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -59f * k), new Vector2(80f * k, 30f * k), new Vector2(0.5f, 1f));
+                rewTxt.resizeTextForBestFit = true; rewTxt.resizeTextMinSize = 17; rewTxt.resizeTextMaxSize = rFs;
+                UI.Place(rewTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -52f * k), new Vector2(74f * k, 28f * k), new Vector2(0.5f, 1f));
             }
 
             // Clean K1 Cream Well (NO rays on PreLevel; U-299(4) + U-322 layout: taller well & larger booster tiles matching K1/pre.png 21.3%H & CHU.md)
@@ -4951,20 +4953,23 @@ namespace CityBlast
                     }
                 }
 
-                // U-284(A) + U-299(4): ~1.4x larger teach hand (58*k vs 42*k) with bold dark-blue outline, ON TOP of all tiles,
-                // pointing cleanly down onto upper tile while wrist stays <= +70.5*k (0 px overlap with "Select Boosters", neighbors, or badges)
+                // U-284(A) + U-299(4) + F107: teach hand with bold dark-blue outline ON TOP of all tiles,
+                // shifted clear of the top-left Hard/Boss +50/+100 reward badge on tile 0 and kept strictly inside the 148*k cream well (wrist <= +62*k)
                 if (teachIdx >= 0)
                 {
                     bool isRightEdge = cnt >= 2 && teachIdx == cnt - 1;
+                    bool clearBonusLeft = (isHard || isBoss) && teachIdx == 0 && !isRightEdge;
                     var hand = UI.Img("hand", row, "ic-hand");
                     hand.type = UnityEngine.UI.Image.Type.Simple; hand.preserveAspect = true; hand.raycastTarget = false;
                     var handOl = hand.gameObject.AddComponent<CartoonOutline>();
                     handOl.outlineColor = C.Hex("#0A2358");
                     handOl.thickness = 2.6f * k;
                     handOl.shadowDrop = 1.6f * k;
-                    float handSz = 58f * k;
-                    float tipX = teachX + (isRightEdge ? 20f : -20f) * k;
-                    float tipY = Mathf.Min(teachTopY, 70.5f * k - 0.90f * handSz - 2.6f * k);
+                    float handSz = (clearBonusLeft ? 50f : 54f) * k;
+                    float tipX = clearBonusLeft
+                        ? Mathf.Max(teachX + 6f * k, -98f * k)
+                        : teachX + (isRightEdge ? 20f : -20f) * k;
+                    float tipY = Mathf.Min(teachTopY, 62f * k - 0.88f * handSz - 2.6f * k);
                     UI.Place(hand.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(tipX, tipY), new Vector2(handSz, handSz), new Vector2(0.18f, 0.93f));
                     hand.rectTransform.localScale = new Vector3(isRightEdge ? -1f : 1f, 1f, 1f);
                     hand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isRightEdge ? -98f : 98f);
@@ -4972,7 +4977,7 @@ namespace CityBlast
                     if (!Save.D.rm)
                     {
                         var bob = hand.gameObject.AddComponent<PreHandBob>();
-                        bob.ampY = -3.5f * k; // bobs downward into tile so wrist never rises above +70.5*k
+                        bob.ampY = -3.5f * k; // bobs downward into tile so wrist stays <= +62*k inside cream well
                     }
                 }
             };
@@ -5618,8 +5623,9 @@ namespace CityBlast
                     float halfW = Mathf.Max(0f, size.x * 0.5f - (pill.sizeDelta.x * 0.5f + 3f) - 8f);
                     float px = Mathf.Clamp(p.x, -halfW, halfW);
                     float bob = Save.D.rm ? 0f : 1.5f * Mathf.Sin(t * 3.8f);
-                    // Sits at y = 84.5..130.5 CSS px above bottom (clears dock 80, hides placeHintR, and stays below Toast 132.7 at 1080x1920)
-                    pill.anchoredPosition = new Vector2(px, p.y + pill.sizeDelta.y * 0.5f + 14f + bob);
+                    // F105: TntRect top sits 12.25*k below the K2 dock's top gold rim; lift pill so the downward pointer chevron (tip at -pillH/2 - 20.5) clears the gold rim cleanly on both 1080 and 1320
+                    float kDock = Overlays.K1Scale();
+                    pill.anchoredPosition = new Vector2(px, p.y + 12.25f * kDock + pill.sizeDelta.y * 0.5f + 22f + bob);
                     if (ptr != null)
                     {
                         float ptrX = Mathf.Clamp(p.x - px, -pill.sizeDelta.x * 0.5f + 22f, pill.sizeDelta.x * 0.5f - 22f);

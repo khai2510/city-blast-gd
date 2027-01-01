@@ -258,7 +258,15 @@ Shader "CityBlast/HybridCasualToy"
                 float isHero = (1.0 - _BackdropMode) * blockMask;
                 float isBackdropBlock = _BackdropMode * blockMask;
                 float isLawn = isGroundPlane * step(200.0, maxH);
-                float heroSatLift = lerp(1.0 + 0.08 + _HeroRim.z * 0.45, 1.12, isKeep);
+                // U-346: Keep full heroSatLift on greens, blues, yellows, stone, wood & warm orange (L05/L14 untouched);
+                // selectively soften ONLY deep red/terracotta hues whose R channel would clip to neon #FF1F00.
+                float rbPre = max(0.001, albedo.r - albedo.b);
+                float gbPre = saturate((albedo.g - albedo.b) / rbPre);
+                float redPre = smoothstep(0.14, 0.28, albedo.r - albedo.g)
+                             * (1.0 - smoothstep(0.24, 0.38, gbPre))
+                             * smoothstep(0.45, 0.68, albedo.r)
+                             * (1.0 - max(isKeep, isBarrel));
+                float heroSatLift = lerp(lerp(1.0 + 0.08 + _HeroRim.z * 0.45, 1.12, redPre), 1.12, isKeep);
                 float satBoost = lerp(1.0, heroSatLift, isHero * (1.0 - isBarrel));
                 albedo = saturate(lerp(fixed3(luma, luma, luma), albedo, satBoost));
 
@@ -770,7 +778,15 @@ Shader "CityBlast/HybridCasualToy"
                 if (isHero > 0.5)
                 {
                     float cLum = dot(col, fixed3(0.299, 0.587, 0.114));
-                    float postSat = lerp(1.44, 1.16, max(isKeep, isBarrel));
+                    // U-346: Preserve exact 1.44 postSat on emerald/blue/yellow/stone/wood/warm-orange hero blocks;
+                    // taper ONLY near-clipping deep red/terracotta hues so brick stays rich kiln terracotta instead of neon #FF1F00.
+                    float rbPost = max(0.001, col.r - col.b);
+                    float gbPost = saturate((col.g - col.b) / rbPost);
+                    float redPost = smoothstep(0.16, 0.32, col.r - col.g)
+                                  * (1.0 - smoothstep(0.24, 0.38, gbPost))
+                                  * smoothstep(0.48, 0.74, col.r)
+                                  * (1.0 - max(isKeep, isBarrel));
+                    float postSat = lerp(lerp(1.44, 1.04, redPost), 1.16, max(isKeep, isBarrel));
                     col = saturate(lerp(fixed3(cLum, cLum, cLum), col, postSat));
                     float postCon = lerp(1.07, 1.02, isKeep);
                     col = saturate((col - 0.48) * postCon + 0.49);

@@ -270,23 +270,23 @@ namespace CityBlast
             notch.anchoredPosition = new Vector2(0f, 1.2f * k);
             notch.sizeDelta = new Vector2(11f * k, 46f * k);
 
-            // U-268(b) + F019 / LEAD-2: Goal % stays strictly single-line cleanly inside visible navy track clear of green notch & right gold rim (even at 256*k Keep meter)
+            // U-268(b) + F019 / LEAD-2 / F106: Goal % stays strictly single-line cleanly inside visible navy track clear of green notch (>=8.5*k) & curved right gold rim (-13.5*k)
             var tTag = UI.Node("targetTag", meter);
             if (targetPct <= 0.87f)
             {
                 tTag.anchorMin = new Vector2(targetPct, 0f);
                 tTag.anchorMax = new Vector2(1f, 1f);
-                tTag.offsetMin = new Vector2(5f * k, 14.5f * k);
-                tTag.offsetMax = new Vector2(-11f * k, -12.5f * k);
+                tTag.offsetMin = new Vector2(8.5f * k, 14.5f * k);
+                tTag.offsetMax = new Vector2(-13.5f * k, -12.5f * k);
             }
             else
             {
                 UI.Place(tTag, new Vector2(targetPct, 0.5f), new Vector2(-6f * k, 1.2f * k), new Vector2(36f * k, 20f * k), new Vector2(1f, 0.5f));
             }
-            targetTxt = UI.Txt("targetLbl", tTag, Mathf.RoundToInt(targetPct * 100) + "%", Mathf.RoundToInt(12f * k), C.Hex("#6CFF8A"), true, TextAnchor.MiddleCenter, C.Hex("#09162E"), 2.0f);
+            targetTxt = UI.Txt("targetLbl", tTag, Mathf.RoundToInt(targetPct * 100) + "%", Mathf.RoundToInt(11.5f * k), C.Hex("#6CFF8A"), true, TextAnchor.MiddleCenter, C.Hex("#09162E"), 1.8f);
             targetTxt.font = UI.bodyBold;
             targetTxt.raycastTarget = false;
-            targetTxt.resizeTextForBestFit = true; targetTxt.resizeTextMinSize = 8; targetTxt.resizeTextMaxSize = 13;
+            targetTxt.resizeTextForBestFit = true; targetTxt.resizeTextMinSize = 8; targetTxt.resizeTextMaxSize = Mathf.Max(10, Mathf.RoundToInt(11.5f * k));
             UI.Stretch(targetTxt.rectTransform, 0f, 0f, 0f, 0f);
             // U-333 (22:45): keep "85%" goal label on L1-L3 for onboarding; from L4+ keep the green notch only
             tTag.gameObject.SetActive(levelIdx <= 2);
@@ -345,11 +345,11 @@ namespace CityBlast
             UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0f, dockY), new Vector2(374f * k, 118f * k), new Vector2(0.5f, 0));
             Overlays.AttachK2Stripes(dock.transform, k, 0f, 0f, 0f, 0f, "ui-k2-hud-dock-mask");
 
-            // VI-TRI #15: auto-size hint pill to hug text ("Tap to Swing", "Tap to place TNT", etc.) instead of hardcoded 224*k
+            // VI-TRI #15 + F106: auto-size hint pill to hug text with crisp breathing gap (+11*k) above K2 dock gold rim
             var hintPill = UI.Img("placeHint", bot, "ui-pill-dark-trans", new Color(0.05f, 0.12f, 0.28f, 0.92f));
             hintPill.raycastTarget = false;
             placeHintR = hintPill.rectTransform;
-            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0f, dockVisTop + 6f * k), new Vector2(140f * k, 30f * k), new Vector2(0.5f, 0));
+            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0f, dockVisTop + 11f * k), new Vector2(140f * k, 30f * k), new Vector2(0.5f, 0));
             var hintHlg = hintPill.gameObject.AddComponent<HorizontalLayoutGroup>();
             int hintPadH = Mathf.RoundToInt(18f * k);
             hintHlg.padding = new RectOffset(hintPadH, hintPadH, 2, 2);
