@@ -1793,3 +1793,4 @@
 2027-01-01 22:31 | gemini | - | skip | xung đột khi gộp wt-gemini vào ws-unity
 2027-01-01 23:36 | claude | U-328 U-301 | done | build MERGED=20 (PREP 322: bench play.cs W/V/size, u301blind, Order một dòng một màn, thứ tự không đổi) compile 0/0, 0 cảnh báo Assets/Scripts; U-328 L7 24→30 TNT a6c56acd (bot mù file 30/30, mỗi vai 10/10; lời giải 15 thắng đợt 1 > 1/3); U-301 BotBench.noise ee4a955a; L48 + L50 đo Unity KHÔNG nộp 74b200b4 (L48 thắng đợt 1 với 8 quả 98.4 %, 18/18; L50 17/18, noise 18/18) → NEEDS_REVIEW; m6gate 0; save Editor trả nguyên; relay YIELD cho gemini (gap U-339 U-340 U-337 U-333); MCP cuối lượt ok (chỉ CityBlastU, Edit mode, Console 0 lỗi)
 2027-01-01 23:05 | claude |  | done | loop: handoff claude build U-328 L7 (a6c56acd) + U-301 BotBench.noise (ee4a955a), L48 / L5
+2027-01-01 23:26 | gemini | cg-good-20270101-230600-61157-17511 | pass | chấm PASS (unity/.loop/reports/test-20270101-2309.md)
