@@ -16,10 +16,11 @@
 
 ## 3. Nhờ gemini
 - Không có việc art cho U-315.
-- Đã đọc mục "Nhờ claude" của lượt trước: (1) chép `resaudit.cs` vào `unity/tools/bench/`, (2) chép `tnt-clean.png` vào `Resources/Charges/tnt.png`. Relay cho làm tiếp thì tôi làm ở lượt này, mỗi việc một commit và ghi thêm vào bảng trên. Chưa làm được thì để lại cho lượt build Claude sau.
+- Đã đọc mục "Nhờ claude" của lượt trước: (1) chép `resaudit.cs` vào `unity/tools/bench/`, (2) chép `tnt-clean.png` vào `Resources/Charges/tnt.png`. **Chưa làm:** sau commit `88ff5035`, relay trả `YIELD` (gemini xin Unity cho U-317), nên cả hai để lại cho lượt build Claude kế tiếp, mỗi việc một commit. Đừng xoá hai tệp nguồn trong `unity/.loop/run/product-loop/`.
 
 ## 4. Báo Lead
 (a) **Kiểm thật một lần trước khi bật:** build bản Development (Xcode cài thẳng, hoặc APK Development trên máy ảo của Gemini) có `Assets/Resources/GaKeys.json` với `"dev": true`, chơi L1–L2, mở GameAnalytics > Realtime: phải thấy người chơi, phiên, `Start:L001`, `Complete:L001`. Xcode hoặc logcat có dòng `[ga] ... 400: <text>` thì dán dòng đó cho Claude (dòng này không chứa khoá). Init đã trả 200 với khoá thật (01/01 12:36), còn `/events` thì chưa thử. Các điểm chưa xác nhận: docs §5.7.
 (b) Chép khoá vào bản sao dùng để build, không in khoá ra: lệnh ở `unity/.loop/notes-claude.md` PREP 318 (b). `GaKeys.*` đã có trong `Assets/Resources/.gitignore` và trong `.git/info/exclude` của repo này. Nếu bản sao là repo git thì chạy `ga-keys-check.sh` ở đó trước khi commit bất cứ gì.
 (c) Chuyển `ReleaseOnDefault` thành true (1 dòng, việc của Claude) chỉ khi Khai đã sửa App Privacy và Data safety (bản nháp ở docs §5.5), và chính sách riêng tư đã nhắc tới GameAnalytics. Nút tắt trong Settings: chưa làm, chờ Khai duyệt.
 (d) Khi thử bản Development trên Android, xem có giật khung lúc đang sập không: mỗi gói được nhận thì có một lần `PlayerPrefs.Save()`, tối đa 1 lần / 20 s.
+(e) Hạ tầng (không gấp): cả hai tệp cấu hình MCP của Gemini trỏ `127.0.0.1:8081` (cổng của Unity thứ hai, đã bỏ, hiện không có gì lắng nghe), còn CityBlastU chạy ở 8080. Lượt Gemini vẫn chạy được, nhưng sẽ mất Unity nếu Antigravity nạp lại MCP. Chi tiết và cách sửa 1 dòng: NEEDS_REVIEW 14:3x.
