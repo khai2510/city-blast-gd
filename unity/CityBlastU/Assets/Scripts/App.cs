@@ -55,6 +55,8 @@ namespace CityBlast
                 Save.Write();
                 if (streakWas > 0 && Services.Analytics != null) Services.Analytics.Event("streak_end", new Dictionary<string, object> { { "n", streakWas } });
             }
+            // U-307(a): boosters picked for a level the app closed on before its first BLAST / swing / strike come back to stock
+            Boosters.RefundPick("relaunch");
             gameObject.AddComponent<AudioMan>();
             UI.Init(this);
             gameObject.AddComponent<Screens>();
@@ -306,13 +308,16 @@ namespace CityBlast
                     var mt = Save.D.Intro(Boosters.Tnt3.key); mt.f = 1; Save.Write();
                 }
             }
-            if (picks != null && picks.Count > 0) game.PrePaid(picks);
+            if (picks != null && picks.Count > 0) game.PrePaid(picks, true);   // U-307(a): held until the try is spent
             if (armNet && game != null) game.ArmNet();   // U-135: OOPS "Use Safety Net" toggle arms Net, deducted on BLAST
             busy = false;
         }
 
         void EndLevel()
         {
+            // U-307(a): the level is left (Home, Restart, the next level, Map): picks still held were never used, back to stock.
+            // After a won / lost try there is nothing held (Game.TrySpent cleared it at the first BLAST / swing / strike).
+            Boosters.RefundPick("left");
             // Sim.Clear deactivates the old level's root (buildings, rubble, fragments) NOW: the new level pre-settles 60 physics
             // steps inside Game.Begin in this same frame, and Destroy alone only removes the old bodies at the end of the frame.
             if (game != null) { if (game.sim != null) game.sim.Clear(); Destroy(game.gameObject); game = null; }

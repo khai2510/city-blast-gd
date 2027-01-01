@@ -1433,7 +1433,7 @@ namespace CityBlast
             if (phase != Phase.Plan) return;
             var wv = charges.FindAll(c => !c.fired);
             if (wv.Count == 0) { UI.Toast("Tap a building"); Services.Haptics.Play("invalid"); return; }   // U-109: web snd("ui_tap", gain .4) -> invalid
-            if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
+            TrySpent();   // U-133 + U-307(a)
             // U-300(1): the rescue's TNT count as the last ones used: what is left of the hold is at most the TNT still in stock
             var rh = Save.D.resc;
             if (rh != null && rh.tnt > 0 && rh.slot == L.slot && stock < rh.tnt)
@@ -2144,6 +2144,15 @@ namespace CityBlast
             for (int i = tr.childCount - 1; i >= 0; i--) { var ch = tr.GetChild(i); if (ch.name == "net") Destroy(ch.gameObject); }
         }
 
+        // U-133 + U-307(a): the try is spent (the first BLAST, Ball swing or Sky Strike; each calls this): the streak counts the
+        // try, and the boosters picked before the level are used up (no longer given back when the level is left)
+        void TrySpent()
+        {
+            bool w = Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level);
+            if (Boosters.SpendPick(L.slot)) w = true;
+            if (w) Save.Write();
+        }
+
         // U-23a: owned uses + the credit paid at the level start; a use takes the credit first
         int Have(string k) { int c; paid.TryGetValue(k, out c); return Boosters.Stock(k) + c; }
         // U-303(1): the chip's number. A Ball with a swing still owed and no use left in stock shows that swing (not "+" or the
@@ -2176,7 +2185,9 @@ namespace CityBlast
         // U-23a (web prelevel.js O3): each booster picked before a Hard / Boss level spends 1 use now, then is armed as from
         // the tray: Ball = aim (its 2 swings), Net = up on the next BLAST (not spent on a level with nothing to protect),
         // Sky Strike = waits for a building tap (not armed when the Ball takes the tap: its chip keeps the paid use).
-        public void PrePaid(List<string> picks)
+        // U-307(a): fromPick = the player's pick on the pre-level card: each use paid is held (Boosters.HoldPick) and comes back if
+        // the level is left before the try is spent (TrySpent). The L12 card's forced +3 TNT (App.PlayRun) is not held.
+        public void PrePaid(List<string> picks, bool fromPick = false)
         {
             if (picks == null || sim == null) return;
             bool wreck = false;
@@ -2184,6 +2195,7 @@ namespace CityBlast
             {
                 if (!Boosters.Unlocked(k) || Boosters.Stock(k) <= 0) continue;
                 if (k == "net" && sim.keepCount == 0) continue;
+                if (fromPick) Boosters.HoldPick(L.slot, k);   // before the Add below: that write carries the hold too
                 if (k == Boosters.Tnt3.key)
                 {
                     // U-263: used up at the start (no credit in paid): the level's TNT goes up by PreTnt
@@ -2245,7 +2257,7 @@ namespace CityBlast
 
         IEnumerator Ball(Vector3 hit, float s)
         {
-            if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
+            TrySpent();   // U-133 + U-307(a)
             phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
             var camF = cam.transform.forward; camF.y = 0; camF.Normalize();
             var ball = PrimMesh.Make(PrimitiveType.Sphere); ball.transform.localScale = Vector3.one * BallScale;
@@ -2322,7 +2334,7 @@ namespace CityBlast
 
         IEnumerator Sky(Member m, float s)
         {
-            if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
+            TrySpent();   // U-133 + U-307(a)
             phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
             // U-224: the roof is the top of the target column (the protected building and props are not a roof to land on)
             float roof = 0; Member roofB = m;
