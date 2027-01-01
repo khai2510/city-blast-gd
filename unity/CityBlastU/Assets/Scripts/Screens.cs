@@ -1140,7 +1140,7 @@ namespace CityBlast
             var coinPill = UI.Img("coinPill", top, "ui-k-home-pill-cream");
             Overlays.ApplyK1Slice(coinPill, ks);
             HomeCoinPill = coinPill.rectTransform;
-            UI.Place(HomeCoinPill, new Vector2(1, 1), new Vector2(-80f * ks, -9f * ks), new Vector2(132f * ks, 59f * ks), new Vector2(1, 1));
+            UI.Place(HomeCoinPill, new Vector2(1, 1), new Vector2(-80f * ks, -9f * ks), new Vector2(136f * ks, 59f * ks), new Vector2(1, 1));
             var coinPillBtn = coinPill.gameObject.AddComponent<UnityEngine.UI.Button>();
             coinPillBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             coinPillBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); ShowShop(); });
@@ -1148,8 +1148,8 @@ namespace CityBlast
             int coinFs = Mathf.Max(16, Mathf.RoundToInt(23f * ks));
             homeCoins = UI.CardTxt("n", HomeCoinPill, Save.D.coins.ToString("N0"), coinFs, C.Hex("#5A3510"), TextAnchor.MiddleCenter);
             homeCoins.raycastTarget = false;
-            homeCoins.resizeTextForBestFit = true; homeCoins.resizeTextMinSize = 15; homeCoins.resizeTextMaxSize = coinFs;
-            UI.Stretch(homeCoins.rectTransform, 44f * ks, 15f * ks, 8f * ks, 9f * ks);
+            homeCoins.resizeTextForBestFit = true; homeCoins.resizeTextMinSize = 14; homeCoins.resizeTextMaxSize = coinFs;
+            UI.Stretch(homeCoins.rectTransform, 42f * ks, 15f * ks, 14f * ks, 9f * ks);
 
             var coinIc = UI.Img("ic", HomeCoinPill, "ic-coin-gold");
             coinIc.type = UnityEngine.UI.Image.Type.Simple; coinIc.preserveAspect = true; coinIc.raycastTarget = false;
@@ -1212,9 +1212,9 @@ namespace CityBlast
             homeChestPillImg = UI.Img("chestProgPill", chestSideGo.transform, "ui-k-hex-subpill");
             homeChestPillImg.raycastTarget = false;
             Overlays.ApplyK1Slice(homeChestPillImg, ks);
-            UI.Place(homeChestPillImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f * ks), new Vector2(104f * ks, 22f * ks), new Vector2(0.5f, 1f));
+            UI.Place(homeChestPillImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f * ks), new Vector2(104f * ks, 24f * ks), new Vector2(0.5f, 1f));
             var cDotRow = UI.Node("dots", homeChestPillImg.transform);
-            UI.Stretch(cDotRow, 8f * ks, 2f * ks, 8f * ks, 2f * ks);
+            UI.Stretch(cDotRow, 8f * ks, 3f * ks, 8f * ks, 3f * ks);
             var cDotHlg = cDotRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             cDotHlg.spacing = 2f * ks; cDotHlg.childAlignment = TextAnchor.MiddleCenter;
             cDotHlg.childControlWidth = false; cDotHlg.childControlHeight = false;
@@ -1234,11 +1234,11 @@ namespace CityBlast
             }
             var cSp = UI.Node("sp", cDotRow);
             cSp.sizeDelta = new Vector2(3f * ks, 2f * ks);
-            int cpFs = Mathf.Max(12, Mathf.RoundToInt(12.5f * ks));
+            int cpFs = Mathf.Max(11, Mathf.RoundToInt(12f * ks));
             homeChestProgTxt = UI.CardTxt("cnt", cDotRow, "0/" + Economy.ChestEvery, cpFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter);
             homeChestProgTxt.raycastTarget = false;
             homeChestProgTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
-            homeChestProgTxt.rectTransform.sizeDelta = new Vector2(24f * ks, 18f * ks);
+            homeChestProgTxt.rectTransform.sizeDelta = new Vector2(24f * ks, 16f * ks);
             SyncHomeChestProgress(Save.D.level % Economy.ChestEvery);
 
             // Left Bottom: Starter / Builder / Master amber hex + countdown sub-pill
@@ -1254,12 +1254,12 @@ namespace CityBlast
             var ocTimerPill = UI.Img("timerPill", offerChipGo.transform, "ui-k-hex-subpill");
             ocTimerPill.raycastTarget = false;
             Overlays.ApplyK1Slice(ocTimerPill, ks);
-            UI.Place(ocTimerPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f * ks), new Vector2(96f * ks, 22f * ks), new Vector2(0.5f, 1f));
-            int tmFs = Mathf.Max(12, Mathf.RoundToInt(14f * ks));
+            UI.Place(ocTimerPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f * ks), new Vector2(96f * ks, 24f * ks), new Vector2(0.5f, 1f));
+            int tmFs = Mathf.Max(12, Mathf.RoundToInt(13.5f * ks));
             offerChipTimerTxt = UI.CardTxt("tm", ocTimerPill.transform, "", tmFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter);
             offerChipTimerTxt.raycastTarget = false;
             offerChipTimerTxt.resizeTextForBestFit = true; offerChipTimerTxt.resizeTextMinSize = 11; offerChipTimerTxt.resizeTextMaxSize = tmFs;
-            UI.Stretch(offerChipTimerTxt.rectTransform, 6f * ks, 2f * ks, 6f * ks, 2f * ks);
+            UI.Stretch(offerChipTimerTxt.rectTransform, 8f * ks, 3f * ks, 8f * ks, 3f * ks);
             offerChipGo.SetActive(false);
 
             // Right Top: Daily + red "!" badge (dynamic: only shown when unclaimed)
@@ -1290,11 +1290,11 @@ namespace CityBlast
             playTab.type = UnityEngine.UI.Image.Type.Simple;
             playTab.raycastTarget = false;
             UI.Place(playTab.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 38f * ks), new Vector2(140f * ks, 70f * ks), new Vector2(0.5f, 1f));
-            int tabFs = Mathf.Max(20, Mathf.RoundToInt(27f * ks));
+            int tabFs = Mathf.Max(19, Mathf.RoundToInt(26f * ks));
             var playTabTxt = UI.CardTxt("t", playTab.transform, "Hard!", tabFs, C.Hex("#2A0C66"), TextAnchor.MiddleCenter);
             playTabTxt.raycastTarget = false;
-            playTabTxt.resizeTextForBestFit = true; playTabTxt.resizeTextMinSize = 18; playTabTxt.resizeTextMaxSize = tabFs;
-            UI.Stretch(playTabTxt.rectTransform, 8f * ks, 28f * ks, 8f * ks, 6f * ks);
+            playTabTxt.resizeTextForBestFit = true; playTabTxt.resizeTextMinSize = 17; playTabTxt.resizeTextMaxSize = tabFs;
+            UI.Stretch(playTabTxt.rectTransform, 14f * ks, 34f * ks, 14f * ks, 7f * ks);
             playTab.gameObject.SetActive(false);
 
             var playBtn = UI.Btn("play", playWrap, "ui-k-cta-normal", null, 0, () =>
@@ -1311,11 +1311,11 @@ namespace CityBlast
             UI.Place(playBtnRt, new Vector2(0.5f, 0.5f), new Vector2(0f, -4f * ks), new Vector2(328f * ks, 132f * ks));
             var playSheen = UISheenSweep.Attach(playBtn.transform, 8f, 46f, 220f);
 
-            int lvlFs = Mathf.Max(32, Mathf.RoundToInt(52f * ks));
-            playLevelTxt = UI.CardTxt("lvl", playBtn.transform, "Level 1", lvlFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 5.4f * ks, 2.6f * ks);
+            int lvlFs = Mathf.Max(30, Mathf.RoundToInt(48f * ks));
+            playLevelTxt = UI.CardTxt("lvl", playBtn.transform, "Level 1", lvlFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 5.2f * ks, 2.5f * ks);
             playLevelTxt.raycastTarget = false;
-            playLevelTxt.resizeTextForBestFit = true; playLevelTxt.resizeTextMinSize = 26; playLevelTxt.resizeTextMaxSize = lvlFs;
-            UI.Stretch(playLevelTxt.rectTransform, 18f * ks, 18f * ks, 18f * ks, 10f * ks);
+            playLevelTxt.resizeTextForBestFit = true; playLevelTxt.resizeTextMinSize = 24; playLevelTxt.resizeTextMaxSize = lvlFs;
+            UI.Stretch(playLevelTxt.rectTransform, 38f * ks, 24f * ks, 38f * ks, 16f * ks);
             var playOutline = playLevelTxt.GetComponent<CartoonOutline>();
 
             // Tilted +7 deg (CSS clockwise = Unity -7 Z) right-side bonus coin tag (+50 Hard / +100 Boss; hidden on normal levels)
@@ -1327,13 +1327,13 @@ namespace CityBlast
 
             var prIc = UI.Img("ic", playRewPill.transform, "ic-coin-gold");
             prIc.type = UnityEngine.UI.Image.Type.Simple; prIc.preserveAspect = true; prIc.raycastTarget = false;
-            UI.Place(prIc.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -13f * ks), new Vector2(32f * ks, 32f * ks), new Vector2(0.5f, 1f));
+            UI.Place(prIc.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -14f * ks), new Vector2(30f * ks, 30f * ks), new Vector2(0.5f, 1f));
 
-            int rewFs = Mathf.Max(18, Mathf.RoundToInt(24f * ks));
-            var playRewTxt = UI.CardTxt("t", playRewPill.transform, "+50", rewFs, C.Hex("#FFE04A"), TextAnchor.MiddleCenter, C.Hex("#2A0C66"), 3.4f * ks, 1.4f * ks);
+            int rewFs = Mathf.Max(17, Mathf.RoundToInt(23f * ks));
+            var playRewTxt = UI.CardTxt("t", playRewPill.transform, "+50", rewFs, C.Hex("#FFE04A"), TextAnchor.MiddleCenter, C.Hex("#2A0C66"), 3.2f * ks, 1.4f * ks);
             playRewTxt.raycastTarget = false;
-            playRewTxt.resizeTextForBestFit = true; playRewTxt.resizeTextMinSize = 16; playRewTxt.resizeTextMaxSize = rewFs;
-            UI.Place(playRewTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 16f * ks), new Vector2(68f * ks, 28f * ks), new Vector2(0.5f, 0f));
+            playRewTxt.resizeTextForBestFit = true; playRewTxt.resizeTextMinSize = 15; playRewTxt.resizeTextMaxSize = rewFs;
+            UI.Place(playRewTxt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 17f * ks), new Vector2(64f * ks, 26f * ks), new Vector2(0.5f, 0f));
             var playRewOl = playRewTxt.GetComponent<CartoonOutline>();
             playRewPill.gameObject.SetActive(false);
 
@@ -1490,12 +1490,14 @@ namespace CityBlast
                 int targetLvlFs = past ? Mathf.Max(16, Mathf.RoundToInt(18f * ks)) : lvlFs;
                 playLevelTxt.fontSize = targetLvlFs;
                 playLevelTxt.resizeTextMaxSize = targetLvlFs;
-                playLevelTxt.resizeTextMinSize = past ? 14 : 26;
+                playLevelTxt.resizeTextMinSize = past ? 14 : 24;
                 playLevelTxt.color = past ? C.Hex("#DCE8F8") : Color.white;
                 if (past)
-                    UI.Stretch(playLevelTxt.rectTransform, 14f * ks, 6f * ks, 14f * ks, 6f * ks);
+                    UI.Stretch(playLevelTxt.rectTransform, 16f * ks, 7f * ks, 16f * ks, 7f * ks);
+                else if (hasBonus)
+                    UI.Stretch(playLevelTxt.rectTransform, 28f * ks, 24f * ks, 72f * ks, 16f * ks);
                 else
-                    UI.Stretch(playLevelTxt.rectTransform, 18f * ks, 18f * ks, (hasBonus ? 56f : 18f) * ks, 10f * ks);
+                    UI.Stretch(playLevelTxt.rectTransform, 38f * ks, 24f * ks, 38f * ks, 16f * ks);
 
                 playTab.gameObject.SetActive(hasBonus);
                 if (hasBonus)
@@ -1610,8 +1612,8 @@ namespace CityBlast
             int lblFs = Mathf.Max(15, Mathf.RoundToInt(19f * ks));
             var t = UI.CardTxt("t", plate.transform, label, lblFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#071C4C"), 3.2f * ks, 1.4f * ks);
             t.raycastTarget = false;
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = 14; t.resizeTextMaxSize = lblFs;
-            UI.Stretch(t.rectTransform, 10f * ks, 14f * ks, 10f * ks, 7f * ks);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 13; t.resizeTextMaxSize = lblFs;
+            UI.Stretch(t.rectTransform, 12f * ks, 14f * ks, 12f * ks, 7f * ks);
 
             if (showBangDot)
             {
