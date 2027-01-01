@@ -800,9 +800,8 @@ namespace CityBlast
 
         GameObject CreateGroundBlastRing(Vector3 worldPos, float radius)
         {
-            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            var q = PrimMesh.Make(PrimitiveType.Quad);   // U-300(5)
             q.name = "TntBlastRing";
-            DestroyImmediate(q.GetComponent<Collider>());
             q.transform.position = new Vector3(worldPos.x, 0.08f, worldPos.z);
             q.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             q.transform.localScale = Vector3.one * (radius * 2.0f);
@@ -846,9 +845,8 @@ namespace CityBlast
         GameObject CreateTntBundle(out Transform artT, out Transform tipT)
         {
             var root = new GameObject("TNT");
-            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            var q = PrimMesh.Make(PrimitiveType.Quad);   // U-300(5)
             q.name = "art";
-            DestroyImmediate(q.GetComponent<Collider>());
             var art = q.transform;
             art.SetParent(root.transform, false);
             art.localScale = new Vector3(TNT_W, TNT_H, 1f);
@@ -860,9 +858,8 @@ namespace CityBlast
             mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             if (tntGhostMat != null)   // U-110: the see-through ghost, a child of the picture so FitArt moves / turns / sizes both
             {
-                var gq = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                var gq = PrimMesh.Make(PrimitiveType.Quad);   // U-300(5)
                 gq.name = "ghost";
-                DestroyImmediate(gq.GetComponent<Collider>());
                 gq.transform.SetParent(art, false);
                 var gr = gq.GetComponent<MeshRenderer>();
                 gr.sharedMaterial = tntGhostMat;
@@ -1710,7 +1707,7 @@ namespace CityBlast
             if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
             phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
             var camF = cam.transform.forward; camF.y = 0; camF.Normalize();
-            var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); DestroyImmediate(ball.GetComponent<Collider>()); ball.transform.localScale = Vector3.one * BallScale;
+            var ball = PrimMesh.Make(PrimitiveType.Sphere); ball.transform.localScale = Vector3.one * BallScale;
             // U-103: child of the level, so leaving the level in mid-swing takes the ball with it; its two materials go in OnDestroy
             ball.transform.SetParent(transform, true);
             var ballMat = new Material(chargeMat) { color = C.Hex("#3A3D45") }; ballMats.Add(ballMat); ball.GetComponent<MeshRenderer>().sharedMaterial = ballMat;
@@ -1802,7 +1799,7 @@ namespace CityBlast
                 rc = Mathf.Clamp(Mathf.Max(SkyRcK * Mathf.Max(roofB.half.x, roofB.half.z), SkyFloorK * floorHalf), 1.4f, SkyRcMax); R = rc + 1.8f;
                 dmg = SkyDmgK * Mathf.Max(hard, sim.HardestNear(top, top - Vector3.up * depth, rc));
             }
-            var bomb = GameObject.CreatePrimitive(PrimitiveType.Capsule); DestroyImmediate(bomb.GetComponent<Collider>()); bomb.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f);
+            var bomb = PrimMesh.Make(PrimitiveType.Capsule); bomb.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f);
             bomb.transform.SetParent(transform, true);   // U-103: goes with the level
             bomb.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
             bomb.transform.position = top + Vector3.up * 28f;

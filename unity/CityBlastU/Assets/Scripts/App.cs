@@ -122,8 +122,7 @@ namespace CityBlast
 
         GameObject Prim(PrimitiveType t, string name, Vector3 pos, Vector3 scale, Material m)
         {
-            var g = GameObject.CreatePrimitive(t); g.name = name; g.transform.SetParent(transform);
-            DestroyImmediate(g.GetComponent<Collider>());
+            var g = PrimMesh.Make(t); g.name = name; g.transform.SetParent(transform);   // U-300(5): no collider made and dropped
             g.transform.position = pos; g.transform.localScale = scale;
             g.GetComponent<MeshRenderer>().sharedMaterial = m;
             return g;
@@ -338,6 +337,65 @@ namespace CityBlast
             yield return new WaitForSecondsRealtime(0.8f);
             Destroy(plus.gameObject);
             Screens.I.Refresh();
+        }
+    }
+
+    // U-300(5): the primitive shapes without GameObject.CreatePrimitive. The player build strips engine code (stripEngineCode 1) and no
+    // code names SphereCollider / CapsuleCollider / MeshCollider, so on a phone every CreatePrimitive of a sphere, capsule, cylinder,
+    // plane or quad logged a collider error (~880 lines a session: TNT pictures, blast rings, Ball and Sky Strike parts). Make() gives
+    // the same object CreatePrimitive did (name = the type, MeshFilter with the same built-in mesh, MeshRenderer with the default
+    // material) and never a collider; each mesh is looked up once.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013
+    public static class PrimMesh
+    {
+        static readonly Dictionary<PrimitiveType, Mesh> cache = new Dictionary<PrimitiveType, Mesh>();
+        static Material defMat;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { cache.Clear(); defMat = null; }
+
+        static string Builtin(PrimitiveType t)
+        {
+            switch (t)
+            {
+                case PrimitiveType.Sphere: return "New-Sphere.fbx";
+                case PrimitiveType.Capsule: return "New-Capsule.fbx";
+                case PrimitiveType.Cylinder: return "New-Cylinder.fbx";
+                case PrimitiveType.Plane: return "New-Plane.fbx";
+                case PrimitiveType.Quad: return "Quad.fbx";
+                default: return "Cube.fbx";
+            }
+        }
+
+        // a cube keeps its BoxCollider class in the build (Sim uses it), so this one CreatePrimitive logs nothing
+        static void FromCube()
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            if (defMat == null) defMat = g.GetComponent<MeshRenderer>().sharedMaterial;
+            if (!cache.ContainsKey(PrimitiveType.Cube) || cache[PrimitiveType.Cube] == null) cache[PrimitiveType.Cube] = g.GetComponent<MeshFilter>().sharedMesh;
+            UnityEngine.Object.DestroyImmediate(g);
+        }
+
+        public static Mesh Get(PrimitiveType t)
+        {
+            Mesh m;
+            if (cache.TryGetValue(t, out m) && m != null) return m;
+            m = Resources.GetBuiltinResource<Mesh>(Builtin(t));
+            if (m == null)
+            {   // never seen: the old way, once per shape for the whole session
+                if (t == PrimitiveType.Cube) { FromCube(); return cache[t]; }
+                var g = GameObject.CreatePrimitive(t); m = g.GetComponent<MeshFilter>().sharedMesh; UnityEngine.Object.DestroyImmediate(g);
+            }
+            cache[t] = m;
+            return m;
+        }
+
+        public static Material DefaultMat { get { if (defMat == null) FromCube(); return defMat; } }
+
+        public static GameObject Make(PrimitiveType t)
+        {
+            var g = new GameObject(t.ToString());
+            g.AddComponent<MeshFilter>().sharedMesh = Get(t);
+            g.AddComponent<MeshRenderer>().sharedMaterial = DefaultMat;
+            return g;
         }
     }
 }
