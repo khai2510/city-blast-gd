@@ -56,7 +56,7 @@ const BOT = function(slot, prof, seed, D, NOISE){
       want = want.map(m => mp.get(m)); if(left > want.length && want.length > 5 && rnd() < 0.34) want = want.slice(0, want.length - 1 - Math.floor(rnd()*2)); }
     if(!want.length) break; let put = 0;
     want.forEach(m => { const b = m.m, dy = Math.max(-1, Math.min(1, (m.hit[1] - b.P.y)/b.half[1])); if(put < left && T.charge('tnt', B.indexOf(b), m.n[0], m.n[2], dy)) put++; });
-    if(!put) break; left -= put; T.setStock({ tnt: left }); if(!T.fire()) break; const x = T.run(16); pct = x.pct; log.push(put + 'v' + view + '=' + Math.round(100*pct)); if(pct >= 0.85 || x.phase === 'done') break; }
+    if(!put) break; left -= put; T.setStock({ tnt: left }); if(!T.fire()) break; let x = T.run(16); for(let w = 0; w < 4 && (x.phase === 'boom' || x.phase === 'settle'); w++) x = T.run(8); pct = x.pct; log.push(put + 'v' + view + '=' + Math.round(100*pct)); if(pct >= 0.85 || x.phase === 'done') break; }
   return { win: pct >= 0.85, pct: Math.round(1000*pct)/10, used: stock0 - left, waves: log.length, seen: seenV, log: log.join(' ') };
 };
 (async () => { const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
