@@ -2677,7 +2677,12 @@ namespace CityBlast
             bool isTankFarm = slot == 28 && lvlName.IndexOf("Tank", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isCarParkTower = slot == 29 && lvlName.IndexOf("Car Park", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isLiftBridge = slot == 30 && lvlName.IndexOf("Lift", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isStarDome = slot == 31 && lvlName.IndexOf("Star Dome", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isTheBullet = slot == 32 && lvlName.IndexOf("Bullet", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isShellHall33 = slot == 33 && lvlName.IndexOf("Shell", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isRivetDepot = slot == 34 && lvlName.IndexOf("Rivet", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isGrandStage = slot == 35 && lvlName.IndexOf("Grand Stage", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isHarbourCrane = slot == 36 && lvlName.IndexOf("Harbour Crane", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isOfficeRow = slot == 37 && lvlName.IndexOf("Office Row", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isBracedTower = slot == 38 && lvlName.IndexOf("Braced", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isBlockParty = slot == 39 && lvlName.IndexOf("Block Party", System.StringComparison.OrdinalIgnoreCase) >= 0;
@@ -3612,7 +3617,7 @@ namespace CityBlast
                     if (m.go != null)
                         RetintSpiralRowTower(m);
                 }
-                else if (((slot >= 1 && slot <= 30) || isShellHall33 || isOfficeRow || isBracedTower || isBlockParty || isTwinStage || isHarbourHall || isBackCourt || isFuelYard || isArcadeFront || isGlassKeep || isNightMarket || isCrownTower || isSpiralRow || isLanternStreet) && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (((slot >= 1 && slot <= 30) || isStarDome || isTheBullet || isShellHall33 || isRivetDepot || isGrandStage || isHarbourCrane || isOfficeRow || isBracedTower || isBlockParty || isTwinStage || isHarbourHall || isBackCourt || isFuelYard || isArcadeFront || isGlassKeep || isNightMarket || isCrownTower || isSpiralRow || isLanternStreet) && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -5560,9 +5565,29 @@ namespace CityBlast
                             }
                         }
                     }
+                    else if (isStarDome) // U-342: L31 Star Dome — heritage Siena brick rotunda A, honey-cedar wings B/C, warm russet towers D/E, limestone outer towers F/G & textured slate roofs (0 neon #FF3000, 0 colliders)
+                    {
+                        SkinStarDome31Block(m, k, ref skin);
+                    }
+                    else if (isTheBullet) // U-342: L32 The Bullet — limestone observatory A + brushed silver-titanium dome (no blown-out white), heritage brick cottages B/C + terracotta tile roofs, oiled oak hall S + slate roof
+                    {
+                        SkinTheBullet32Block(m, k, ref skin);
+                    }
                     else if (isShellHall33) // U-192: L33 Shell Hall textured concrete/gravel roof deck, parapet trim & rooftop HVAC/duct props (0 colliders)
                     {
                         SkinShellHall33Block(m, k, ref skin);
+                    }
+                    else if (isRivetDepot) // U-342: L34 Rivet Depot — riveted gunmetal-steel/concrete tower A, kiln-terracotta brick rail depots B/C/S (clearly distinct from red barrels), sage doors & corrugated zinc-slate roofs
+                    {
+                        SkinRivetDepot34Block(m, k, ref skin);
+                    }
+                    else if (isGrandStage) // U-342: L35 Grand Stage — warm Venetian terracotta colonnade F, Beaux-Arts limestone fly tower/wings A/R/D, textured slate roofs & patinated bronze finials (keep blue untouched)
+                    {
+                        SkinGrandStage35Block(m, k, ref skin);
+                    }
+                    else if (isHarbourCrane) // U-342: L36 Harbour Crane — gunmetal gantry truss + ochre cab A, weathered hull barge S, heritage brick warehouses B/C, warm terracotta apartments D/E, coastal limestone F/G & slate roofs
+                    {
+                        SkinHarbourCrane36Block(m, k, ref skin);
                     }
                     else if (isOfficeRow) // L37 Office Row ground floors (U-43, U37/2-ART.md PA1 + U-211): T slate-concrete target piers vs deep teal lobby glass; O1-O3 matching shopfronts
                     {
@@ -6466,6 +6491,51 @@ namespace CityBlast
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L51_WW_" + hTag, style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x32, 0x4F, 0x5E), ledgeCol = stuccoCol, accentCol = Hex32(0x64, 0x42, 0x2E) };
                             else if (k == "g7uL51Roof")
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L51_RF_" + hTag, style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x64, 0x42, 0x2E), ledgeCol = roofCol, accentCol = Hex32(0xE6, 0xD9, 0xBD) };
+                        }
+                        else if (isStarDome)
+                        {
+                            if (k == "bk" || k == "bkw" || k == "mdB")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = bid == "A" ? "L31_ROT" : "L31_BK", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x38, 0x55, 0x66), ledgeCol = bid == "A" ? Hex32(0xBE, 0x62, 0x48) : Hex32(0xC6, 0x6F, 0x52), accentCol = Hex32(0xEE, 0xE6, 0xD6) };
+                            else if (k == "wwall" || k == "wpost" || k == "mdW")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L31_W", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x38, 0x55, 0x66), ledgeCol = Hex32(0xC8, 0x99, 0x63), accentCol = Hex32(0xEF, 0xE6, 0xD4) };
+                            else if (k == "concrete" || k == "cpan" || k == "mdC")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L31_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x3A, 0x53, 0x64), ledgeCol = Hex32(0xE2, 0xDB, 0xCC), accentCol = Hex32(0xF0, 0xE8, 0xD8) };
+                        }
+                        else if (isTheBullet)
+                        {
+                            if (k == "bk" || k == "bkw" || k == "mdB")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L32_BK", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x38, 0x52, 0x62), ledgeCol = Hex32(0xBE, 0x62, 0x49), accentCol = Hex32(0xE8, 0xDF, 0xCD) };
+                            else if (k == "wwall" || k == "wpost" || k == "mdW")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L32_W", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x38, 0x52, 0x62), ledgeCol = Hex32(0xC2, 0x8F, 0x58), accentCol = Hex32(0x8B, 0x5E, 0x3C) };
+                            else if (k == "concrete" || k == "mdC")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L32_A", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x4C, 0x59, 0x68), ledgeCol = Hex32(0xDC, 0xD5, 0xC7), accentCol = Hex32(0xC4, 0xCF, 0xD9) };
+                        }
+                        else if (isRivetDepot)
+                        {
+                            if (k == "bk" || k == "bkw" || k == "mdB")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L34_BK", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x54, 0x72, 0x64), ledgeCol = Hex32(0xB2, 0x62, 0x4A), accentCol = Hex32(0xE8, 0xDF, 0xCE) };
+                            else if (k == "concrete" || k == "mdC")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L34_A", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x4A, 0x58, 0x68), ledgeCol = Hex32(0xD4, 0xCC, 0xBE), accentCol = Hex32(0x6E, 0x7B, 0x88) };
+                        }
+                        else if (isGrandStage)
+                        {
+                            if (k == "bk" || k == "bkw")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L35_F", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x3B, 0x56, 0x68), ledgeCol = Hex32(0xBE, 0x62, 0x4C), accentCol = Hex32(0xEF, 0xE8, 0xDA) };
+                            else if (k == "concrete" || k == "cpan" || k == "a1mdC" || k == "mdeck")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L35_LM", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x3B, 0x56, 0x68), ledgeCol = Hex32(0xE5, 0xDD, 0xCD), accentCol = Hex32(0xEF, 0xE8, 0xDA) };
+                            else if (k == "a1lite")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L35_RF", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x5B, 0x80, 0x78), ledgeCol = Hex32(0x54, 0x62, 0x70), accentCol = Hex32(0xEF, 0xE8, 0xDA) };
+                        }
+                        else if (isHarbourCrane)
+                        {
+                            if (k == "bk" || k == "bkw" || k == "mdB")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = (bid == "B" || bid == "C") ? "L36_WH" : "L36_AP", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x55, 0x73, 0x66), ledgeCol = (bid == "B" || bid == "C") ? Hex32(0xBA, 0x62, 0x4A) : Hex32(0xCC, 0x77, 0x56), accentCol = Hex32(0xEF, 0xE7, 0xD8) };
+                            else if (k == "steel" || k == "mdS")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L36_ST", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x4F, 0x5E, 0x6E), ledgeCol = Hex32(0x58, 0x69, 0x7B), accentCol = Hex32(0xD1, 0x94, 0x42) };
+                            else if (k == "wwall" || k == "wpost" || k == "mdW")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = bid == "A" ? "L36_CAB" : "L36_BG", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x4F, 0x5E, 0x6E), ledgeCol = bid == "A" ? Hex32(0xCA, 0x8E, 0x40) : Hex32(0xAE, 0x76, 0x46), accentCol = Hex32(0xEF, 0xE7, 0xD8) };
+                            else if (k == "concrete" || k == "cpan" || k == "mdC")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L36_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x3B, 0x55, 0x66), ledgeCol = Hex32(0xE2, 0xDB, 0xCE), accentCol = Hex32(0xF0, 0xE8, 0xD8) };
                         }
                     }
                 }
@@ -8599,6 +8669,330 @@ namespace CityBlast
             }
         }
 
+        // U-342: L31 Star Dome — cohesive architectural skin eliminating neon #FF3000 brick & flat grey roofs (0 colliders, 0 keep blue)
+        void SkinStarDome31Block(Member m, string k, ref Material skin)
+        {
+            string bid = m.d != null ? (m.d.bid ?? "") : "";
+            if (k == "base")
+            {
+                skin = GetSkinMat("tx-stone", Hex32(0xD8, 0xCE, 0xBC), 0.92f, 0.82f, 0.04f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xCE, 0xC4), 0.05f, Hex32(0xE2, 0xD8, 0xC5), 0.84f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE8, 0xDB), 0.05f, Hex32(0xEE, 0xE6, 0xD6), 0.86f, 0.04f, "tx-stone", 0.92f);
+                }
+            }
+            else if (k == "bk" || k == "bkw" || k == "mdB")
+            {
+                bool rotunda = bid == "A";
+                Color c = k == "bk"
+                    ? (rotunda ? Hex32(0xB6, 0x5A, 0x42) : Hex32(0xBA, 0x63, 0x47))
+                    : k == "bkw"
+                        ? (rotunda ? Hex32(0xC2, 0x66, 0x4C) : Hex32(0xC8, 0x71, 0x53))
+                        : (rotunda ? Hex32(0xAC, 0x54, 0x3E) : Hex32(0xB5, 0x5E, 0x43));
+                skin = GetSkinMat("tx-brick", c, 0.74f, 0.82f, 0.04f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0xEF, 0xF2, 0xF4), 0.05f, Hex32(0xEE, 0xE6, 0xD6), 0.86f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xD7, 0xDC, 0xE0), 0.05f, Hex32(0xE0, 0xD6, 0xC4), 0.84f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0xE9, 0xDF), 0.05f, Hex32(0xED, 0xE4, 0xD3), 0.86f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF9, 0xF6), 0.05f, Hex32(0xF0, 0xE8, 0xD8), 0.86f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xF9, 0xF4, 0xE7), 0.05f, Hex32(0xEC, 0xE2, 0xD0), 0.86f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x87, 0x72), 0.06f, Hex32(0xAC, 0x58, 0x42), 0.80f, 0.04f, "tx-brick", 0.74f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xDB, 0x9B, 0x83), 0.06f, Hex32(0xC2, 0x6B, 0x50), 0.82f, 0.04f, "tx-brick", 0.74f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xE6, 0xB2, 0x96), 0.06f, Hex32(0xD2, 0x86, 0x68), 0.82f, 0.04f, "tx-brick", 0.76f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x77, 0x7F), 0.06f, Hex32(0x49, 0x54, 0x62), 0.76f, 0.14f, "tx-steel", 0.80f);
+                }
+            }
+            else if (k == "wpost" || k == "wwall" || k == "mdW")
+            {
+                Color c = k == "wpost" ? Hex32(0xA8, 0x72, 0x46) : k == "wwall" ? Hex32(0xCF, 0xA1, 0x6B) : Hex32(0x9C, 0x68, 0x3E);
+                skin = GetSkinMat("tx-wood", c, 0.72f, 0.82f, 0.05f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0xF2, 0xDC, 0xBB), 0.06f, Hex32(0xE8, 0xD2, 0xAF), 0.84f, 0.04f, "tx-wood", 0.76f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xC2, 0xA0, 0x7C), 0.06f, Hex32(0x9A, 0x6E, 0x46), 0.80f, 0.05f, "tx-wood", 0.70f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xF9, 0xF4, 0xE7), 0.05f, Hex32(0xEF, 0xE6, 0xD4), 0.86f, 0.04f, "tx-stone", 0.92f);
+                }
+            }
+            else if (k == "concrete" || k == "cpan" || k == "mdC")
+            {
+                Color c = k == "cpan" ? Hex32(0xE8, 0xE1, 0xD3) : k == "concrete" ? Hex32(0xDC, 0xD4, 0xC5) : Hex32(0xD4, 0xCB, 0xBB);
+                skin = GetSkinMat("tx-stone", c, 0.90f, 0.84f, 0.04f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0xD5, 0xD6, 0xD8), 0.05f, Hex32(0xD8, 0xD0, 0xC2), 0.84f, 0.04f, "tx-stone", 0.90f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF9, 0xF6), 0.05f, Hex32(0xF0, 0xE8, 0xD8), 0.86f, 0.04f, "tx-stone", 0.92f);
+                }
+            }
+            else if (k == "g7roofL")
+            {
+                Color roofBase = (bid == "F" || bid == "G") ? Hex32(0x5B, 0x68, 0x76) : Hex32(0x50, 0x60, 0x70);
+                skin = GetSkinMat("tx-stone", roofBase, 0.84f, 0.78f, 0.08f, true);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0x84, 0x8D, 0x98), 0.06f, roofBase, 0.78f, 0.08f, "tx-stone", 0.84f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0x97, 0xA0, 0xAB), 0.06f, Hex32(0x62, 0x72, 0x82), 0.80f, 0.08f, "tx-stone", 0.84f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xF9, 0xF4, 0xE7), 0.05f, Hex32(0xED, 0xE5, 0xD4), 0.86f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF9, 0xF6), 0.05f, Hex32(0xEE, 0xE6, 0xD6), 0.86f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xB0, 0xB3, 0xB6), 0.06f, Hex32(0x78, 0x82, 0x8C), 0.80f, 0.12f, "tx-steel", 0.82f);
+                }
+            }
+        }
+
+        // U-342: L32 The Bullet — brushed metallic observatory dome, heritage brick cottages with terracotta roofs & warm oiled-oak front hall
+        void SkinTheBullet32Block(Member m, string k, ref Material skin)
+        {
+            string bid = m.d != null ? (m.d.bid ?? "") : "";
+            if (k == "base")
+            {
+                skin = GetSkinMat("tx-stone", Hex32(0xD8, 0xCE, 0xBC), 0.92f, 0.82f, 0.04f);
+            }
+            else if (k == "concrete" || k == "mdC")
+            {
+                skin = GetSkinMat("tx-concrete", k == "concrete" ? Hex32(0xDE, 0xD7, 0xC9) : Hex32(0xD6, 0xCE, 0xC0), 0.88f, 0.84f, 0.05f);
+                if (m.go != null)
+                {
+                    // Observatory dome (#cfe3ec outer / #afcad7 inner) -> burnished silver-titanium dome (no blinding white blowout, no keep-blue conflict)
+                    RetintKdMatches(m.go, m.mr, Hex32(0xCF, 0xE3, 0xEC), 0.05f, Hex32(0xC4, 0xCF, 0xD9), 0.86f, 0.26f, "tx-steel", 0.82f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xAF, 0xCA, 0xD7), 0.05f, Hex32(0x8E, 0x9E, 0xAE), 0.82f, 0.24f, "tx-steel", 0.80f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0x77, 0x93, 0xAF), 0.06f, Hex32(0x4C, 0x59, 0x68), 0.78f, 0.16f, "tx-steel", 0.80f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xCE, 0xD1, 0xD4), 0.05f, Hex32(0xCC, 0xC5, 0xB8), 0.84f, 0.04f, "tx-concrete", 0.88f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF9, 0xF6), 0.05f, Hex32(0xEE, 0xE6, 0xD8), 0.86f, 0.04f, "tx-stone", 0.92f);
+                }
+            }
+            else if (k == "bk" || k == "bkw" || k == "mdB")
+            {
+                Color c = k == "bk" ? Hex32(0xB6, 0x5A, 0x42) : k == "bkw" ? Hex32(0xC2, 0x65, 0x4B) : Hex32(0xAE, 0x54, 0x3E);
+                skin = GetSkinMat("tx-brick", c, 0.74f, 0.82f, 0.04f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0xF2, 0xEF, 0xE7), 0.05f, Hex32(0xE8, 0xDF, 0xCD), 0.86f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xAF, 0x7C, 0x69), 0.06f, Hex32(0xA4, 0x54, 0x3E), 0.80f, 0.04f, "tx-brick", 0.74f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x77, 0x7F), 0.06f, Hex32(0x4C, 0x57, 0x63), 0.76f, 0.08f, "tx-wood", 0.70f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF9, 0xF6), 0.05f, Hex32(0xEF, 0xE7, 0xD8), 0.86f, 0.04f, "tx-stone", 0.92f);
+                }
+            }
+            else if (k == "wpost" || k == "wwall" || k == "mdW")
+            {
+                Color c = k == "wpost" ? Hex32(0xA5, 0x6E, 0x42) : k == "wwall" ? Hex32(0xC7, 0x93, 0x5B) : Hex32(0x9A, 0x65, 0x3C);
+                skin = GetSkinMat("tx-wood", c, 0.68f, 0.82f, 0.05f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0xC2, 0xA0, 0x7C), 0.06f, Hex32(0x8B, 0x5E, 0x3C), 0.78f, 0.05f, "tx-wood", 0.68f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0x8C, 0x77), 0.06f, Hex32(0xB8, 0x6A, 0x4A), 0.80f, 0.05f, "tx-wood", 0.70f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF9, 0xF6), 0.05f, Hex32(0xEF, 0xE6, 0xD6), 0.86f, 0.04f, "tx-stone", 0.92f);
+                }
+            }
+            else if (k == "g7roofL")
+            {
+                bool brickRoof = bid == "B" || bid == "C";
+                skin = brickRoof
+                    ? GetSkinMat("tx-brick", Hex32(0xA8, 0x58, 0x3E), 0.72f, 0.80f, 0.06f, true)
+                    : GetSkinMat("tx-stone", Hex32(0x52, 0x60, 0x6F), 0.84f, 0.78f, 0.08f, true);
+                if (m.go != null)
+                {
+                    if (brickRoof)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0x87, 0x75), 0.06f, Hex32(0xA8, 0x58, 0x3E), 0.80f, 0.06f, "tx-brick", 0.72f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0x98, 0x83), 0.06f, Hex32(0xB8, 0x66, 0x4A), 0.82f, 0.06f, "tx-brick", 0.72f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0x8D, 0x78), 0.06f, Hex32(0xBC, 0x62, 0x48), 0.82f, 0.04f, "tx-brick", 0.74f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xAF, 0x7C, 0x69), 0.06f, Hex32(0x9E, 0x4E, 0x38), 0.78f, 0.04f, "tx-brick", 0.72f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0x93, 0x7C), 0.06f, Hex32(0xE4, 0xDA, 0xC8), 0.84f, 0.04f, "tx-stone", 0.92f);
+                    }
+                    else
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x84, 0x8D, 0x98), 0.06f, Hex32(0x52, 0x60, 0x6F), 0.78f, 0.08f, "tx-stone", 0.84f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x97, 0xA0, 0xAB), 0.06f, Hex32(0x63, 0x72, 0x82), 0.80f, 0.08f, "tx-stone", 0.84f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE4, 0xC3, 0x9C), 0.06f, Hex32(0xC4, 0x8F, 0x58), 0.82f, 0.05f, "tx-wood", 0.70f);
+                    }
+                }
+            }
+        }
+
+        // U-342: L34 Rivet Depot — industrial steel/concrete central tower, kiln-brown heritage brick depots (high contrast vs red explosive barrels) & corrugated zinc-slate roofs
+        void SkinRivetDepot34Block(Member m, string k, ref Material skin)
+        {
+            if (k == "tank" || k == "rail" || k == "awn2") return;
+            if (k == "base")
+            {
+                skin = GetSkinMat("tx-stone", Hex32(0xD2, 0xCA, 0xBC), 0.92f, 0.82f, 0.04f);
+            }
+            else if (k == "concrete" || k == "mdC")
+            {
+                skin = GetSkinMat(k == "concrete" ? "tx-pier" : "tx-concrete", k == "concrete" ? Hex32(0xD6, 0xCE, 0xC0) : Hex32(0xC4, 0xC0, 0xB8), 0.88f, 0.82f, 0.05f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0x84, 0x89, 0x91), 0.06f, Hex32(0x4A, 0x58, 0x68), 0.76f, 0.20f, "tx-steel", 0.78f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xCE, 0xD1, 0xD4), 0.05f, Hex32(0x6E, 0x7B, 0x88), 0.80f, 0.16f, "tx-steel", 0.82f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF9, 0xF6), 0.05f, Hex32(0xDC, 0xDC, 0xD8), 0.84f, 0.06f, "tx-concrete", 0.88f);
+                }
+            }
+            else if (k == "bk" || k == "bkw" || k == "mdB")
+            {
+                Color c = k == "bk" ? Hex32(0xA8, 0x59, 0x42) : k == "bkw" ? Hex32(0xB6, 0x65, 0x4C) : Hex32(0x9E, 0x52, 0x3D);
+                skin = GetSkinMat("tx-brick", c, 0.70f, 0.80f, 0.04f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x87, 0x72), 0.06f, Hex32(0xA4, 0x56, 0x40), 0.78f, 0.04f, "tx-brick", 0.70f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0x88, 0xB0, 0x9C), 0.06f, Hex32(0x54, 0x72, 0x64), 0.78f, 0.06f, "tx-wood", 0.66f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xF9, 0xF4, 0xE7), 0.05f, Hex32(0xE8, 0xDF, 0xCE), 0.84f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF9, 0xF6), 0.05f, Hex32(0xEC, 0xE4, 0xD4), 0.84f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x77, 0x7F), 0.06f, Hex32(0x4A, 0x56, 0x64), 0.76f, 0.14f, "tx-steel", 0.80f);
+                }
+            }
+            else if (k == "g7roofL")
+            {
+                skin = GetSkinMat("tx-steel", Hex32(0x55, 0x62, 0x70), 0.82f, 0.78f, 0.14f, true);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0x84, 0x8D, 0x98), 0.06f, Hex32(0x55, 0x62, 0x70), 0.78f, 0.14f, "tx-steel", 0.82f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0x97, 0xA0, 0xAB), 0.06f, Hex32(0x66, 0x74, 0x82), 0.80f, 0.14f, "tx-steel", 0.82f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xDB, 0x9B, 0x83), 0.06f, Hex32(0xB6, 0x65, 0x4C), 0.80f, 0.04f, "tx-brick", 0.70f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xE4, 0xC3, 0x9C), 0.06f, Hex32(0xDF, 0xD5, 0xC2), 0.84f, 0.04f, "tx-stone", 0.90f);
+                }
+            }
+        }
+
+        // U-342: L35 Grand Stage — Venetian terracotta front opera facade, warm Beaux-Arts limestone fly tower/wings & textured slate/bronze roofs (keep buildings untouched)
+        void SkinGrandStage35Block(Member m, string k, ref Material skin)
+        {
+            if (k == "base")
+            {
+                skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD3, 0xC2), 0.92f, 0.84f, 0.04f);
+            }
+            else if (k == "bk" || k == "bkw")
+            {
+                skin = GetSkinMat("tx-brick", k == "bk" ? Hex32(0xB6, 0x5A, 0x44) : Hex32(0xC2, 0x66, 0x4E), 0.74f, 0.82f, 0.04f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFF, 0xFC, 0xF6), 0.04f, Hex32(0xEF, 0xE8, 0xDA), 0.86f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0xE4, 0xCE), 0.05f, Hex32(0xE5, 0xDC, 0xC9), 0.84f, 0.04f, "tx-stone", 0.92f);
+                }
+            }
+            else if (k == "concrete" || k == "cpan" || k == "a1mdC" || k == "mdeck")
+            {
+                Color c = k == "cpan" ? Hex32(0xEA, 0xE2, 0xD2) : k == "concrete" ? Hex32(0xE0, 0xD8, 0xC8) : Hex32(0xD6, 0xCE, 0xBF);
+                skin = GetSkinMat(k == "cpan" ? "tx-stone" : "tx-concrete", c, 0.90f, 0.84f, 0.04f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFF, 0xFC, 0xF6), 0.04f, Hex32(0xEF, 0xE8, 0xDA), 0.86f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0xE4, 0xCE), 0.05f, Hex32(0xE6, 0xDD, 0xCB), 0.84f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0x7A, 0x83), 0.06f, Hex32(0xA8, 0x4E, 0x58), 0.80f, 0.06f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x62, 0x6E), 0.06f, Hex32(0x8C, 0x3E, 0x47), 0.78f, 0.06f);
+                }
+            }
+            else if (k == "rc")
+            {
+                skin = GetSkinMat("tx-stone", Hex32(0x8A, 0x83, 0x7A), 0.88f, 0.80f, 0.05f);
+                if (m.go != null)
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFF, 0xFC, 0xF6), 0.04f, Hex32(0xEF, 0xE8, 0xDA), 0.86f, 0.04f, "tx-stone", 0.92f);
+            }
+            else if (k == "a1lite")
+            {
+                // Replace raw #ff8f5e slab core with slate/limestone so roof slabs & broken fragments never flash orange
+                bool hasSlate = false;
+                if (m.go != null)
+                {
+                    var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
+                    var matSlate = GetSkinMat("tx-stone", Hex32(0x52, 0x60, 0x6E), 0.82f, 0.78f, 0.10f, true);
+                    var matSlateDark = GetSkinMat("tx-stone", Hex32(0x43, 0x50, 0x5D), 0.82f, 0.76f, 0.12f, true);
+                    var matCopper = GetSkinMat("tx-steel", Hex32(0x5B, 0x80, 0x78), 0.76f, 0.82f, 0.22f, true);
+                    var matLimestone = GetSkinMat("tx-stone", Hex32(0xEF, 0xE8, 0xDA), 0.92f, 0.86f, 0.04f, true);
+                    var matGable = GetSkinMat("tx-stone", Hex32(0xE8, 0xDF, 0xCE), 0.90f, 0.84f, 0.04f, true);
+                    var matBrass = GetSkinMat("tx-steel", Hex32(0xD8, 0xB2, 0x54), 0.70f, 0.88f, 0.26f, true);
+                    for (int i = 0; i < mrs.Length; i++)
+                    {
+                        var r = mrs[i];
+                        if (r == null || r == m.mr || r.sharedMaterial == null) continue;
+                        Color c = r.sharedMaterial.color;
+                        bool isDome = r.gameObject.name.IndexOf("dome", System.StringComparison.OrdinalIgnoreCase) >= 0;
+                        if (ColorDiff(c, Hex32(0xA3, 0xAD, 0xB8)) <= 0.06f) { r.sharedMaterial = isDome ? matCopper : matSlate; hasSlate = true; }
+                        else if (ColorDiff(c, Hex32(0x90, 0x99, 0xA3)) <= 0.06f) { r.sharedMaterial = matSlateDark; hasSlate = true; }
+                        else if (ColorDiff(c, Hex32(0xFF, 0xFC, 0xF6)) <= 0.04f) r.sharedMaterial = matLimestone;
+                        else if (ColorDiff(c, Hex32(0xF9, 0xF2, 0xE1)) <= 0.05f) r.sharedMaterial = matGable;
+                        else if (ColorDiff(c, Hex32(0xF5, 0xDA, 0x83)) <= 0.06f) r.sharedMaterial = matBrass;
+                    }
+                }
+                skin = GetSkinMat("tx-stone", hasSlate ? Hex32(0x54, 0x62, 0x70) : Hex32(0xE5, 0xDD, 0xCC), 0.88f, 0.82f, 0.06f);
+            }
+        }
+
+        // U-342: L36 Harbour Crane — gunmetal gantry steel & ochre cab A, weathered hull barge S, heritage brick warehouses B/C, warm terracotta apartments D/E & limestone towers F/G
+        void SkinHarbourCrane36Block(Member m, string k, ref Material skin)
+        {
+            string bid = m.d != null ? (m.d.bid ?? "") : "";
+            if (k == "base")
+            {
+                skin = GetSkinMat("tx-stone", Hex32(0xD4, 0xCC, 0xBC), 0.92f, 0.82f, 0.04f);
+            }
+            else if (k == "steel" || k == "mdS")
+            {
+                skin = GetSkinMat("tx-steel", Hex32(0x4F, 0x5E, 0x6E), 0.78f, 0.78f, 0.20f);
+                if (m.go != null)
+                    RetintKdMatches(m.go, m.mr, Hex32(0x80, 0xAE, 0xC0), 0.06f, Hex32(0x58, 0x69, 0x7B), 0.78f, 0.20f, "tx-steel", 0.78f);
+            }
+            else if (k == "wpost" || k == "wwall" || k == "mdW")
+            {
+                bool isCab = bid == "A";
+                Color c = isCab
+                    ? (k == "wpost" ? Hex32(0xB8, 0x78, 0x36) : k == "wwall" ? Hex32(0xD1, 0x94, 0x42) : Hex32(0xA6, 0x6A, 0x2E))
+                    : (k == "wpost" ? Hex32(0x8C, 0x5E, 0x3C) : k == "wwall" ? Hex32(0xB5, 0x7C, 0x4A) : Hex32(0x9C, 0x6A, 0x3E));
+                skin = GetSkinMat(isCab ? "tx-steel" : "tx-wood", c, isCab ? 0.72f : 0.68f, 0.82f, isCab ? 0.14f : 0.05f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0xC5, 0xD8), 0.06f, Hex32(0x5B, 0x6D, 0x7E), 0.80f, 0.16f, "tx-steel", 0.80f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0x80, 0xAE, 0xC0), 0.06f, Hex32(0x58, 0x69, 0x7B), 0.78f, 0.18f, "tx-steel", 0.78f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0x88, 0xB0, 0x9C), 0.06f, Hex32(0x58, 0x78, 0x6A), 0.80f, 0.08f, "tx-steel", 0.76f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0x8C, 0x77), 0.06f, Hex32(0xC0, 0x64, 0x4A), 0.80f, 0.08f, "tx-steel", 0.76f);
+                }
+            }
+            else if (k == "bk" || k == "bkw" || k == "mdB")
+            {
+                bool isWh = bid == "B" || bid == "C";
+                Color c = k == "bk"
+                    ? (isWh ? Hex32(0xB2, 0x59, 0x43) : Hex32(0xC4, 0x6E, 0x4E))
+                    : k == "bkw"
+                        ? (isWh ? Hex32(0xBE, 0x65, 0x4D) : Hex32(0xD0, 0x7B, 0x59))
+                        : (isWh ? Hex32(0xA8, 0x52, 0x3D) : Hex32(0xBA, 0x65, 0x46));
+                skin = GetSkinMat("tx-brick", c, isWh ? 0.72f : 0.74f, 0.82f, 0.04f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x87, 0x72), 0.06f, isWh ? Hex32(0xA8, 0x56, 0x42) : Hex32(0xBA, 0x67, 0x4A), 0.80f, 0.04f, "tx-brick", 0.74f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0x88, 0xB0, 0x9C), 0.06f, Hex32(0x55, 0x73, 0x66), 0.78f, 0.06f, "tx-wood", 0.66f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xF9, 0xF4, 0xE7), 0.05f, Hex32(0xEC, 0xE3, 0xD2), 0.84f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF9, 0xF6), 0.05f, Hex32(0xEF, 0xE7, 0xD8), 0.86f, 0.04f, "tx-stone", 0.92f);
+                }
+            }
+            else if (k == "concrete" || k == "cpan" || k == "mdC")
+            {
+                bool isCranePier = bid == "A";
+                Color c = isCranePier
+                    ? (k == "concrete" ? Hex32(0xCF, 0xC9, 0xBE) : Hex32(0xC4, 0xBE, 0xB3))
+                    : (k == "cpan" ? Hex32(0xE8, 0xE1, 0xD4) : k == "concrete" ? Hex32(0xDD, 0xD6, 0xC8) : Hex32(0xD5, 0xCE, 0xBF));
+                skin = GetSkinMat(isCranePier ? "tx-concrete" : "tx-stone", c, 0.88f, 0.84f, 0.04f);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0xD5, 0xD6, 0xD8), 0.05f, Hex32(0xD8, 0xD1, 0xC4), 0.84f, 0.04f, "tx-stone", 0.90f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF9, 0xF6), 0.05f, Hex32(0xEF, 0xE7, 0xD8), 0.86f, 0.04f, "tx-stone", 0.92f);
+                }
+            }
+            else if (k == "g7roofL")
+            {
+                bool isWh = bid == "B" || bid == "C";
+                Color roofBase = (bid == "F" || bid == "G") ? Hex32(0x5A, 0x67, 0x75) : Hex32(0x52, 0x60, 0x6F);
+                skin = GetSkinMat(isWh ? "tx-steel" : "tx-stone", roofBase, 0.82f, 0.78f, isWh ? 0.14f : 0.08f, true);
+                if (m.go != null)
+                {
+                    RetintKdMatches(m.go, m.mr, Hex32(0x84, 0x8D, 0x98), 0.06f, roofBase, 0.78f, isWh ? 0.14f : 0.08f, isWh ? "tx-steel" : "tx-stone", 0.82f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0x97, 0xA0, 0xAB), 0.06f, Hex32(0x63, 0x72, 0x81), 0.80f, isWh ? 0.14f : 0.08f, isWh ? "tx-steel" : "tx-stone", 0.82f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xDB, 0x9B, 0x83), 0.06f, Hex32(0xBE, 0x65, 0x4D), 0.80f, 0.04f, "tx-brick", 0.72f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF9, 0xF6), 0.05f, Hex32(0xEE, 0xE6, 0xD6), 0.86f, 0.04f, "tx-stone", 0.92f);
+                    RetintKdMatches(m.go, m.mr, Hex32(0xB0, 0xB3, 0xB6), 0.06f, Hex32(0x78, 0x82, 0x8C), 0.80f, 0.12f, "tx-steel", 0.82f);
+                }
+            }
+        }
+
         GameObject AddRoofCyl(Transform parent, string name, Mesh mesh, Vector3 pos, Quaternion rot, Vector3 scale, Material mat, bool castShadow = true)
         {
             var g = new GameObject(name);
@@ -9360,7 +9754,7 @@ namespace CityBlast
             public Vector3 a, b;
         }
 
-        void ClearFragmentVisuals()
+        internal void ClearFragmentVisuals()
         {
             if (hookedFailSim != null)
             {
@@ -10227,6 +10621,12 @@ namespace CityBlast
         void HandleEvictedVisual(Sim sim, Mesh mesh, Material[] mats, Vector3 pos, Quaternion rot, Vector3 vel, Vector3 angVel, Vector3 halfExt, float groundY)
         {
             if (mesh == null || mats == null || mats.Length == 0) return;
+            // U-329 follow-up: dissolve pieces flung outside the +-32 m height grid instead of baking at clamped edge height
+            if (Mathf.Abs(pos.x) >= RubbleGridHalf || Mathf.Abs(pos.z) >= RubbleGridHalf)
+            {
+                SpawnDissolveGhost(mesh, mats, pos, rot, vel, angVel, vel.sqrMagnitude >= 1.5f, 0.48f, halfExt, groundY);
+                return;
+            }
             EnsureRubbleGrid(groundY);
             float halfY = WorldHalfY(rot, halfExt);
             float bottomY = pos.y - halfY;
@@ -10349,7 +10749,8 @@ namespace CityBlast
                 {
                     Destroy(p.go);
                     fallingRubblePieces.RemoveAt(i);
-                    if (sim != null && IsInsideLiveStandingBlock(sim, p.pos, p.halfExt))
+                    bool outOfGrid = Mathf.Abs(p.pos.x) >= RubbleGridHalf || Mathf.Abs(p.pos.z) >= RubbleGridHalf;
+                    if (outOfGrid || (sim != null && IsInsideLiveStandingBlock(sim, p.pos, p.halfExt)))
                         SpawnDissolveGhost(p.mesh, p.mats, p.pos, p.rot, Vector3.zero, Vector3.zero, false, 0.45f, p.halfExt, p.groundY);
                     else
                         AddStaticRubblePiece(p.mesh, p.mats, p.pos, p.rot, p.halfExt, p.groundY);
@@ -10360,6 +10761,11 @@ namespace CityBlast
         void AddStaticRubblePiece(Mesh mesh, Material[] mats, Vector3 pos, Quaternion rot, Vector3 halfExt, float groundY)
         {
             if (mesh == null || mats == null || mats.Length == 0) return;
+            if (Mathf.Abs(pos.x) >= RubbleGridHalf || Mathf.Abs(pos.z) >= RubbleGridHalf)
+            {
+                SpawnDissolveGhost(mesh, mats, pos, rot, Vector3.zero, Vector3.zero, false, 0.45f, halfExt, groundY);
+                return;
+            }
             EnsureRubbleGrid(groundY);
 
             // FIFO eviction at cap (250): dissolve oldest piece smoothly
