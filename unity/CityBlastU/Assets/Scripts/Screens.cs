@@ -1199,12 +1199,18 @@ namespace CityBlast
             {
                 var shopOffer = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
                 EnsureShopShell();
+                bool wasActive = shop != null && shop.gameObject.activeSelf;
                 RebuildShopDynamic(shopOffer, trackOfferShow: false);
                 RebuildShopCoinsAndFooter();
                 if (shop != null)
                 {
                     shop.gameObject.SetActive(true);
                     if (shopCoins != null) shopCoins.text = Save.D.coins.ToString("N0");
+                    if (!wasActive && shopScrollRef != null)
+                    {
+                        shopScrollRef.StopMovement();
+                        shopScrollRef.verticalNormalizedPosition = 1f;
+                    }
                 }
                 return shop;
             }
@@ -1214,12 +1220,23 @@ namespace CityBlast
         // U-338(b): Interactive side-by-side tab drag — neighbor page is immediately visible next to the finger (zero blank gap, zero mixed backgrounds)
         void OnTabHorizDrag(int fromTab, float dxPt)
         {
+            bool interruptedSlide = tabSlideCo != null;
             if (tabSlideCo != null) { UI.Stop(tabSlideCo); tabSlideCo = null; }
             if (tabWarmCo != null) { StopCoroutine(tabWarmCo); tabWarmCo = null; }
             var fromRt = TabRootOf(fromTab);
             if (fromRt == null) return;
             float pageW = Mathf.Max(320f, UI.Size.x);
             int wantNeighbor = dxPt > 0.5f ? fromTab - 1 : (dxPt < -0.5f ? fromTab + 1 : -1);
+            if (interruptedSlide)
+            {
+                for (int t = 0; t <= 2; t++)
+                {
+                    if (t == fromTab || t == wantNeighbor) continue;
+                    var other = TabRootOf(t);
+                    if (other != null && other.gameObject.activeSelf) { other.anchoredPosition = Vector2.zero; other.gameObject.SetActive(false); }
+                }
+                if (swipeNeighborTab != wantNeighbor) swipeNeighborTab = -1;
+            }
             swipeFromTab = fromTab;
 
             if (wantNeighbor < 0 || wantNeighbor > 2)
@@ -3949,7 +3966,7 @@ namespace CityBlast
             // 1b) PIGGY BANK ($2.99, K2 pink single-item card matching shop.png; real saved/cap + Min 1,500 threshold)
             if (Store.Sellable(Iap.Piggy.id))
             {
-                int piggy = SyncPiggyBank();
+                int piggy = SyncPiggyBank(write: trackOfferShow);
                 bool canBreak = piggy >= Economy.PiggyMin;
                 var pgCard = UI.Img("iap_piggy", content, "ui-k2-shop-one-pink");
                 Overlays.ApplyK1Slice(pgCard, k);
@@ -4723,7 +4740,17 @@ namespace CityBlast
             {
                 long rem = shopOfferSecs - (long)(Time.realtimeSinceStartup - shopOfferRefT);
                 if (rem > 0) starterTimerTxt.text = FormatCountdown(rem);
-                else { shopOfferSecs = 0; starterTimerTxt.text = "Ended"; }
+                else
+                {
+                    shopOfferSecs = 0;
+                    starterTimerTxt.text = "Ended";
+                    var liveCheck = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
+                    if (liveCheck.kind != OfferKind.Timed || liveCheck.secsLeft <= 0)
+                    {
+                        shopDynKey = null;
+                        ShowShop();
+                    }
+                }
             }
             if (offerChipTimerTxt != null && offerChipGo != null && offerChipGo.activeSelf && liveOfferSecs > 0)
             {
