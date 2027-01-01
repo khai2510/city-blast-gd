@@ -37,7 +37,7 @@ namespace CityBlast
         Camera cam;
         public Phase phase;
         public static BondMode bondMode = BondMode.Spring;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { bondMode = BondMode.Spring; chargeMat = tntMat = tntGhostMat = radiusRingMat = null; FakePts.Clear(); }   // bench: J switches Spring <-> Rigid joints (reloads the level)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { bondMode = BondMode.Spring; chargeMat = tntMat = tntGhostMat = radiusRingMat = null; FakePts.Clear(); earlyLose = true; earlyLoseShadow = false; }   // bench: J switches Spring <-> Rigid joints (reloads the level)
         int stock, wave;
         float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT, timberT = -1f;
         bool keepWarned;   // U-109
@@ -191,6 +191,7 @@ namespace CityBlast
             lesson2WaitSwipe = false;
             forceT = 0; forcing = false; forceBlocked = 0; missN = 0; rvBoosterUsed = false;
             planLive = false; loseWaitT = -1f;   // U-186
+            loseOkT = -1f; loseChkT = -1f; loseEarly = false; earlyLoseAt = -1f;   // U-344(2)
             FindForced();
             swipeDef = Intros.MomentDue(idx + 1, L.hard || L.boss, "swipe"); stepDef = null; momDef = null; momWait = 0; turnCheckT = -1f;
             Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "slot", L.slot }, { "retry", retry } });
@@ -1799,13 +1800,88 @@ namespace CityBlast
                 if (sim.gameT - boostLowT >= BoostStill) { lastBoostLowT = boostLowT; return true; }
             }
             else boostLowT = -1f;
+            // U-344(2): nothing left to play and the loss can no longer turn (LoseSettled, checked 10 times a second, held 1 s)
+            if (earlyLose && t > 1.5f && NothingLeftToPlay())
+            {
+                if (sim.gameT >= loseChkT || loseChkT - sim.gameT > 0.2f)
+                {
+                    loseChkT = sim.gameT + 0.1f;
+                    if (!LoseSettled()) loseOkT = -1f;
+                    else if (loseOkT < lastBlastT) loseOkT = sim.gameT;   // -1 or a stamp from before the last blast: start now
+                }
+                if (loseOkT >= lastBlastT && sim.gameT - loseOkT >= 1f)
+                {
+                    if (earlyLoseAt < lastBlastT) earlyLoseAt = sim.gameT;
+                    if (!earlyLoseShadow) { loseEarly = true; return true; }
+                }
+            }
             // the main collapse has run 2.5 s and the world is nearly still (web waveDone: l6Since(l6TimberT) > 150 steps)
             if (timberT >= 0 && sim.gameT - timberT > 2.5f && moving < 3) return true;
             return (t > 4f && moving < 3) || t > 10f;
         }
 
+        // U-344(2) (build 109 round 2, L32: out of TNT, no booster, the Continue? card came 17-21 s after the last blast): a few
+        // pieces still rolling on open ground kept the world from calm, so the wave ran to the 10 s cap of WaveDone and then the
+        // 3 s of U-186, in game time, and the emulator runs the world slower than real time. Once nothing is left to play (no TNT
+        // in the dock or on the building, or the waves used up, and no booster that can go) the loss is judged as soon as it
+        // can no longer turn: no Sim timer pending (a pier line, a "no stubs" sweep or a drum still due), nothing moving above the
+        // ground (no building still coming down), no moving piece near a standing part of a building or near a protected one,
+        // and the score stays under the target even if every piece that is not standing came down (an upper bound: the real
+        // score can only be lower). What still moves is rubble on open ground. hard7 levels (another score) keep the old wait.
+        // earlyLose = false: the old wait (bench A/B); earlyLoseShadow = true: judge and note earlyLoseAt but wait as before
+        // (bench: did a loss the rule called settled end in a win or an OOPS?).
+        public static bool earlyLose = true, earlyLoseShadow = false;
+        [System.NonSerialized] public float earlyLoseAt = -1f;   // game time the rule first held 1 s after the last blast (-1 = not yet)
+        float loseOkT = -1f, loseChkT = -1f; bool loseEarly;
+        readonly List<Member> loseMovers = new List<Member>();
+
+        bool NothingLeftToPlay()
+        {
+            bool outOf = OutOfTnt() || wave >= L.maxWaves;
+            return outOf && !(OutOfTnt() && wave < L.maxWaves && UsableBooster() != null);   // WaveEnd's outOf && !boost
+        }
+
+        bool LoseSettled()
+        {
+            if (L.hard7 || sim.PendingTimers > 0 || sim.Collateral() > L.keepMax) return false;
+            var mv = loseMovers; mv.Clear();
+            for (int pass = 0; pass < 2; pass++)
+                foreach (var b in pass == 0 ? sim.blocks : sim.frags)
+                {
+                    if (b.dead || b.anchor || b.rb == null || b.rb.IsSleeping()) continue;
+                    bool fast = b.rb.linearVelocity.sqrMagnitude > Sim.CalmSpeed * Sim.CalmSpeed;
+                    // above the ground: still coming down, or a tall body starting to tip (its centre is slow at first; the old calm
+                    // test let that through after 0.5 s, this one does not)
+                    if (b.P.y > L.groundY) { if (fast || b.rb.angularVelocity.sqrMagnitude > 0.04f) return false; continue; }
+                    if (!fast) continue;
+                    if (b.keep) return false;   // a protected piece on the move
+                    mv.Add(b);
+                }
+            float remain = 0f, hStay = 0f;
+            foreach (var b in sim.blocks)
+            {
+                if (b.dead || b.anchor || b.prop) continue;
+                if (b.keep) { foreach (var m in mv) if (NearFlat(m, b, 1f)) return false; continue; }   // could still hurt it (OOPS)
+                if (!sim.Standing(b) || mv.Contains(b)) continue;   // counted as coming down (upper bound on the score)
+                foreach (var m in mv) if (NearFlat(m, b, 0.5f)) return false;   // could still knock a standing part
+                remain += b.mass; hStay = Mathf.Max(hStay, b.P.y + b.half.y);
+            }
+            float massFrac = Mathf.Clamp01(1f - remain / Mathf.Max(0.01f, sim.structuralMass));
+            float hFrac = Mathf.Clamp01(1f - hStay / Mathf.Max(0.01f, sim.buildingH));
+            return massFrac * 0.6f + hFrac * 0.4f < L.target;   // Sim.Score's weights
+        }
+
+        // footprints closer than pad (ground plan, each body as a circle of its largest half extent)
+        static bool NearFlat(Member a, Member b, float pad)
+        {
+            float r = Mathf.Max(a.half.x, Mathf.Max(a.half.y, a.half.z)) + Mathf.Max(b.half.x, Mathf.Max(b.half.y, b.half.z)) + pad;
+            float dx = a.P.x - b.P.x, dz = a.P.z - b.P.z;
+            return dx * dx + dz * dz < r * r;
+        }
+
         void WaveEnd()
         {
+            bool early = loseEarly; loseEarly = false;   // U-344(2): WaveDone judged the loss settled: no U-186 wait below
             pct = sim.Score(); coll = sim.Collateral();
             bool ok = pct >= L.target && coll <= L.keepMax;
             ffT = -1f; ffOn = false; Hud.I.FastBadge(false);   // U-61a
@@ -1817,7 +1893,7 @@ namespace CityBlast
             bool boost = outOf && OutOfTnt() && wave < L.maxWaves && coll <= L.keepMax && UsableBooster() != null;
             // U-186: out of TNT / waves while something is still coming down (WaveDone lets a slow lean or the t > 10 s cap
             // through): wait until the world is calm, at most 3 s after the first such call, then judge again (stays Settle)
-            if (outOf && !boost && coll <= L.keepMax && sim.calmSteps * L.dt < 0.5f)
+            if (outOf && !boost && !early && coll <= L.keepMax && sim.calmSteps * L.dt < 0.5f)
             {
                 if (loseWaitT < lastBlastT) loseWaitT = sim.gameT;   // a stamp from before the last blast is stale
                 if (sim.gameT - loseWaitT < 3f) return;
