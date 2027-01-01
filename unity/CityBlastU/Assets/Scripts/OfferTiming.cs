@@ -152,13 +152,20 @@ namespace CityBlast
         public static bool BigPayer(in OfferCtx c) { return c.livePays >= OfferConfig.BigPayerN || c.paidUsd >= OfferConfig.BigPayerUsd; }
 
         // ONCE per arrival on Home (app start, or back from a level; not for the Home tab): the one card that opens by itself.
-        // Packs go before the daily gift, which keeps its red dot: a player who only sees Home at app start would never meet them.
+        // U-312(c) (F036, Khai 01/01/2027): the free daily gift goes first, once a day, as before also after a loss; a pack that is
+        // due opens by itself on a later arrival (the same session too: PackPopOk counts packs only), so an arrival still gets one
+        // card at most. The first pack is not lost to the gift: Win > Next goes through Home at L10 (OfferConfig.NextViaHome).
         public static OfferPick OnHome(ref OfferState s, in OfferCtx c)
         {
             if (c.piggy < c.piggyCap) s.piggyPopped = false;   // broken open: the next filling asks again
             if (c.piggy < OfferConfig.PiggyInvite) s.piggyAsked = false;
             if (s.lastPop > c.now) s.lastPop = 0;              // shown while the clock was ahead
             if (c.day > s.lastSeenDay) s.lastSeenDay = c.day;
+            if (c.giftReady && c.beaten + 1 >= OfferConfig.GiftOpensFromLevel && s.giftDay != c.day)
+            {
+                s.giftDay = c.day;
+                return new OfferPick { kind = OfferKind.DailyGift };
+            }
             if (Sellable(c) && !c.afterLoss && PackPopOk(ref s, c))
             {
                 var o = Open(ref s, c);
@@ -177,11 +184,6 @@ namespace CityBlast
                     Popped(ref s, c);
                     return new OfferPick { kind = OfferKind.Piggy, id = OfferConfig.Piggy };
                 }
-            }
-            if (c.giftReady && c.beaten + 1 >= OfferConfig.GiftOpensFromLevel && s.giftDay != c.day)
-            {
-                s.giftDay = c.day;
-                return new OfferPick { kind = OfferKind.DailyGift };
             }
             return default(OfferPick);
         }

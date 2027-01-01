@@ -3989,6 +3989,7 @@ namespace CityBlast
         }
 
         // U-262(2) + U-274 UX (3) + U-278(3) + U-279: K1 streak loss warning ("Lose Your Streak?" + "N wins in a row" + reward + "Go Back" / "Give Up Streak"; hides underlying card so no X peeks behind)
+        // U-312(a): its own ✕ (top right, as the pause card's) goes back to the card it hid
         static void StreakWarn(RectTransform host, int n, Action go, GameObject hideStage = null, GameObject hideHold = null, Action onPlayOn = null)
         {
             if (hideStage != null) hideStage.SetActive(false);
@@ -4029,7 +4030,31 @@ namespace CityBlast
             int hFs = Mathf.Max(26, Mathf.RoundToInt(40f * k));
             var hTxt = UI.CardTxt("t", header.transform, "Lose Your Streak?", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.0f * k, 2.0f * k);
             hTxt.resizeTextForBestFit = true; hTxt.resizeTextMinSize = 24; hTxt.resizeTextMaxSize = hFs;
-            UI.Stretch(hTxt.rectTransform, 28f * k, 24f * k, 28f * k, 14f * k);
+            // U-312(a): the title keeps clear of the ✕ below (its circle starts ~66 pt left of the card's right edge, the ribbon is 8 pt
+            // wider than the card on each side): the same side margin left and right so the title stays centred on the ribbon
+            UI.Stretch(hTxt.rectTransform, 80f * k, 24f * k, 80f * k, 14f * k);
+
+            // U-312(a) (F040): the card's ✕ goes back to the card under it (Continue?, or the pause card) whatever the wallet. With
+            // >= 900 coins the green button is Play On, so this is the way back to the free ad and Hold to See: nothing is spent, the
+            // try goes on, as Keep Playing does. The pause card's ✕ in the same corner; named "closeX" so Android Back (App.CloseX)
+            // takes it too (before, Back did nothing on this card).
+            bool keepUsed = false;
+            float xSz = Mathf.Max(52f, 88f * k);
+            var closeBg = UI.Img("closeX", card.transform, "ui-k-btn-x");
+            closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
+            closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(closeBg.rectTransform, new Vector2(1f, 1f), new Vector2(14f * k, 55f * k), new Vector2(xSz, xSz), new Vector2(1f, 1f));
+            var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
+            closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.gameObject.AddComponent<UIPressSpring>();
+            closeBtn.onClick.AddListener(() =>
+            {
+                if (keepUsed) return;
+                keepUsed = true;
+                AudioMan.I.Sfx("tap");
+                Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null);
+                restoreBehind();
+            });
 
             // U-284(4)&(D) + U-296(2): Center StreakWarn lines inside cream well (>= 12 pt top/bottom margin, exact 6 pt gap; fix 100px coin minHeight trap)
             var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: 0f, withRays: true, k: k);
@@ -4096,7 +4121,6 @@ namespace CityBlast
             // Continue card's own path (onPlayOn = onRescue: Game.DoRescue debits 900 once and drops the Lose card, so a double tap is a
             // no-op). Short of coins (or no onPlayOn) -> "Keep Playing" as before: back to the Continue card.
             bool playOn = onPlayOn != null && Save.D.coins >= Economy.RescueCost;
-            bool keepUsed = false;
             var keep = UI.Btn("keep", keepWrap, "ui-k-btn-green", null, 0, () =>
             {
                 if (keepUsed) return;
