@@ -1,0 +1,31 @@
+9 0 0 - | s0 0.0 | sw1 aimY 18.6 kills 8 e 0.30 @2s 12.2 @6s 72.4 phase Booster || chainTop min 0.59 3d 0.59 onScreen 70/70 ball 9.5% ret 18.3% final 72.6
+20 0 0 - | s0 0.0 | sw1 aimY 15.8 kills 11 e 0.42 @2s 24.7 @6s 91.4 phase Booster || chainTop min 0.59 3d 0.59 onScreen 73/73 ball 9.7% ret 18.3% final 91.4
+26 0 0 - | s0 0.0 | sw1 aimY 21.8 kills 0 e 0.60 @2s 0.0 @6s 0.0 | sw2 aimY 21.8 kills 5 e 0.79 @2s 59.8 @6s 74.9 phase Booster || chainTop min 0.58 3d 0.58 onScreen 155/155 ball 8.1% ret 18.3% final 74.9
+29 0 0 - | s0 0.0 | sw1 aimY 21.7 kills 0 e 0.55 @2s 0.0 @6s 0.0 | sw2 aimY 21.7 kills 7 e 0.82 @2s 57.6 @6s 95.8 phase Booster || chainTop min 0.58 3d 0.58 onScreen 160/160 ball 8.4% ret 18.3% final 95.8
+40 0 0 - | s0 0.0 | sw1 aimY 29.4 kills 0 e 0.55 @2s 0.0 @6s 0.0 | sw2 aimY 29.4 kills 7 e 0.82 @2s 59.4 @6s 84.8 phase Booster || chainTop min 0.61 3d 0.61 onScreen 149/149 ball 8.5% ret 18.3% final 84.9
+45 0 0 - | s0 0.0 | sw1 aimY 20.6 kills 0 e 0.55 @2s 0.0 @6s 0.0 | sw2 aimY 20.6 kills 7 e 0.82 @2s 64.6 @6s 85.7 phase Booster || chainTop min 0.54 3d 0.54 onScreen 153/153 ball 8.9% ret 18.3% final 85.7
+9 0 0 - | s0 0.0 | sw1 aimY 18.6 kills 8 e 0.30 @2s 13.3 @6s 67.8 phase Booster || chainTop min 0.59 3d 0.59 onScreen 83/83 ball 9.5% ret 18.3% final 67.8
+20 0 0 - | s0 0.0 | sw1 aimY 15.8 kills 11 e 0.42 @2s 23.4 @6s 38.4 phase Booster || chainTop min 0.59 3d 0.59 onScreen 65/65 ball 9.7% ret 18.3% final 38.4
+26 0 0 - | s0 0.0 | sw1 aimY 21.8 kills 0 e 0.60 @2s 0.0 @6s 0.0 | sw2 aimY 21.8 kills 5 e 0.79 @2s 55.7 @6s 75.4 phase Booster || chainTop min 0.58 3d 0.58 onScreen 155/155 ball 8.1% ret 18.3% final 75.4
+29 0 0 - | s0 0.0 | sw1 aimY 21.7 kills 0 e 0.55 @2s 0.0 @6s 0.0 | sw2 aimY 21.7 kills 7 e 0.82 @2s 56.0 @6s 71.7 phase Booster || chainTop min 0.58 3d 0.58 onScreen 149/149 ball 8.4% ret 18.3% final 71.7
+40 0 0 - | s0 0.0 | sw1 aimY 29.4 kills 0 e 0.55 @2s 0.0 @6s 0.0 | sw2 aimY 29.4 kills 7 e 0.82 @2s 64.2 @6s 75.8 phase Booster || chainTop min 0.61 3d 0.61 onScreen 132/132 ball 8.5% ret 18.3% final 75.8
+45 0 0 - | s0 0.0 | sw1 aimY 20.6 kills 0 e 0.55 @2s 0.0 @6s 0.0 | sw2 aimY 20.6 kills 7 e 0.82 @2s 64.6 @6s 92.1 phase Booster || chainTop min 0.54 3d 0.54 onScreen 125/125 ball 8.9% ret 18.3% final 92.2
+DONE
+# after, round 3 = shipped (BallHeavyMax 1, BallMaxKills 40)
+9 0 0 - | s0 0.0 | sw1 aimY 18.6 kills 35 e 0.30 [x ot:35 hp<=560 | d ot:23 hp<=560] @2s 11.1 @6s 62.5 | sw2 aimY 8.1 kills 15 e 0.30 [x ms:6 ot:11 hp<=355 | d hp<=0] @2s 75.7 @6s 76.4 || chainTop min 1.13 3d 4.23 onScreen 0/147 ball 13.3% ret 18.3% final 76.4
+20 0 0 - | s0 0.0 | sw1 aimY 15.8 kills 26 e 0.35 [x ms:1 ot:25 hp<=560 | d ot:12 hp<=560] @2s 27.8 @6s 99.7 phase Done || chainTop min 1.14 3d 4.32 onScreen 0/69 ball 13.3% ret 18.3% final 99.7
+26 0 0 - | s0 0.0 | sw1 aimY 21.8 kills 1 e 0.64 [x ot:1 hp<=1040 | d ot:8 hp<=1040] @2s 1.9 @6s 1.9 | sw2 aimY 21.8 kills 1 e 0.79 [x ot:1 hp<=1040 | d ot:4 hp<=1040] @2s 61.5 @6s 73.7 phase Done || chainTop min 1.14 3d 3.66 onScreen 0/153 ball 11.0% ret 18.3% final 73.7
+29 0 0 - | s0 0.0 | sw1 aimY 21.7 kills 0 e 0.30 [x hp<=0 | d ot:16 hp<=1040] @2s 0.0 @6s 0.0 | sw2 aimY 21.7 kills 1 e 0.30 [x ot:1 hp<=1040 | d ot:15 hp<=1040] @2s 1.0 @6s 1.0 || chainTop min 1.16 3d 3.85 onScreen 0/174 ball 11.5% ret 18.3% final 1.0
+40 0 0 - | s0 0.0 | sw1 aimY 29.4 kills 1 e 0.49 [x ot:1 hp<=1040 | d ot:11 hp<=1040] @2s 1.6 @6s 1.6 | sw2 aimY 21.8 kills 1 e 0.54 [x ot:1 hp<=1040 | d ot:8 hp<=1040] @2s 3.2 @6s 3.2 || chainTop min 1.14 3d 3.83 onScreen 0/155 ball 11.5% ret 18.3% final 3.2
+45 0 0 - | s0 0.0 | sw1 aimY 20.6 kills 1 e 0.49 [x ot:1 hp<=1040 | d ot:11 hp<=1040] @2s 1.5 @6s 1.5 | sw2 aimY 28.0 kills 1 e 0.49 [x ot:1 hp<=1040 | d ot:10 hp<=1040] @2s 60.5 @6s 84.5 phase Done || chainTop min 1.15 3d 4.08 onScreen 0/145 ball 12.4% ret 18.3% final 87.4
+DONE
+# final strips
+20 0 0 l20-1080 1080x1920 1 | s0 0.0 1080x1920 | sw1 aimY 15.8 shot1@-53.2 shot2@-23.8 shot3@0.0 shot4@27.6 shot5@56.5 shot6@150.4 kills 26 e 0.35 [x ms:1 ot:25 hp<=560 | d ot:12 hp<=560] @2s 22.7 @6s 72.9 phase Done || chainTop min 1.15 3d 4.68 onScreen 0/83 ball 12.1% ret 15.0% final 100.0
+20 1 0 l20r-1080 1080x1920 1 | s0 0.0 yaw 90.0 1080x1920 | sw1 aimY 15.8 shot1@-52.4 shot2@-21.7 shot3@0.0 shot4@25.1 shot5@55.5 shot6@153.6 kills 24 e 0.30 [x ms:1 ot:23 hp<=560 | d ot:15 hp<=560] @2s 22.0 @6s 71.8 phase Done || chainTop min 1.15 3d 4.93 onScreen 0/76 ball 12.7% ret 15.0% final 99.1
+45 0 0 l45-1080 1080x1920 1 | s0 0.0 1080x1920 | sw1 aimY 20.6 shot1@-50.5 shot2@-23.9 shot3@0.0 shot4@27.7 shot5@56.6 shot6@152.3 kills 1 e 0.49 [x ot:1 hp<=1040 | d ot:11 hp<=1040] @2s 1.5 @6s 1.5 || chainTop min 1.14 3d 4.03 onScreen 0/74 ball 9.9% ret 15.0% final 1.5
+45 1 0 l45r-1080 1080x1920 1 | s0 0.0 yaw 90.0 1080x1920 | sw1 aimY 20.6 shot1@-53.0 shot2@-23.5 shot3@0.0 shot4@27.8 shot5@56.7 shot6@150.6 kills 1 e 0.49 [x ot:1 hp<=1040 | d ot:11 hp<=1040] @2s 1.5 @6s 1.5 || chainTop min 1.14 3d 3.98 onScreen 0/83 ball 9.8% ret 15.0% final 1.5
+20 0 0 l20-1320 1320x2868 1 | s0 0.0 1320x2868 | sw1 aimY 15.8 shot1@-52.9 shot2@-23.4 shot3@0.0 shot4@25.3 shot5@57.7 shot6@150.2 kills 26 e 0.35 [x ms:1 ot:25 hp<=560 | d ot:9 hp<=560] @2s 20.8 @6s 90.8 phase Done || chainTop min 1.14 3d 4.31 onScreen 0/75 ball 13.3% ret 18.3% final 99.4
+20 1 0 l20r-1320 1320x2868 1 | s0 0.0 yaw 90.0 1320x2868 | sw1 aimY 15.8 shot1@-50.2 shot2@-23.8 shot3@0.0 shot4@25.2 shot5@55.9 shot6@160.5 kills 24 e 0.30 [x ms:1 ot:23 hp<=560 | d ot:15 hp<=560] @2s 20.8 @6s 85.7 phase Done || chainTop min 1.14 3d 4.52 onScreen 0/76 ball 13.9% ret 18.3% final 99.7
+45 0 0 l45-1320 1320x2868 1 | s0 0.0 1320x2868 | sw1 aimY 20.6 shot1@-53.3 shot2@-24.1 shot3@0.0 shot4@27.4 shot5@56.4 shot6@153.2 kills 1 e 0.49 [x ot:1 hp<=1040 | d ot:11 hp<=1040] @2s 1.5 @6s 1.5 || chainTop min 1.15 3d 4.08 onScreen 0/73 ball 12.2% ret 18.3% final 1.5
+45 1 0 l45r-1320 1320x2868 1 | s0 0.0 yaw 90.0 1320x2868 | sw1 aimY 20.6 shot1@-53.6 shot2@-24.6 shot3@0.0 shot4@25.1 shot5@56.9 shot6@150.9 kills 1 e 0.49 [x ot:1 hp<=1040 | d ot:11 hp<=1040] @2s 1.5 @6s 1.5 || chainTop min 1.15 3d 4.03 onScreen 0/72 ball 12.1% ret 18.3% final 1.5
+DONE

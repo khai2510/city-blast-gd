@@ -2418,9 +2418,28 @@ namespace CityBlast
 
         readonly List<Material> ballMats = new List<Material>();   // U-103: of a swing still running (OnDestroy frees them)
 
-        // U-223: ball size and strength. BallScale stays inside the 1.925 +- 0.2 that Fx.cs uses to find the ball (art, Gemini)
-        const float BallScale = 2.1f, BallLen = 14f, BallRc = 2.2f, BallR = 3.4f, BallDmg = 650f, BallDrive = 4500f; const int BallMaxKills = 40;
+        // U-223: ball size and strength. U-334 (Khai 01/01 21:0x: "cục cần phải to hơn xíu nữa, impact lớn hơn nữa… cái dây nó phải
+        // kéo dài tới cái đỉnh của cái màn luôn"): 4.36 -> 6.0 m across (BallVisD; Fx.DecorateBallVisual draws it that size), the
+        // core BallRc 2.2 -> 3.0 m and the reach BallR 3.4 -> 4.6 m with it, a harder hit (BallDmg 650 -> 1150: a 1040 hp concrete
+        // part now breaks at the first swing), a harder shove (BallDrive), a bigger shake / stop / chip burst. Measured in build
+        // 01/01 21:2x-21:4x (tools/bench/u334.cs, default reticle, 2 swings): before, the first swing broke nothing on the concrete
+        // towers (L26 L29 L40 L45: 0 kills, 0 %) and the second (5-7 kills) brought the frame down (72-96 %); 1150 with no limit
+        // won L20 / L40 / L45 with ONE swing, and with 2 heavy parts a swing still L26 / L40 / L45. So a swing breaks at most
+        // BallHeavyMax = 1 part of full hp >= BallHeavyHp (concrete 1040; walls and glass <= 560 break freely) and leaves the other
+        // heavy parts it strikes at 1 hp (Sim.SweepHit): a visible chunk of concrete every swing (L26 L40 L45: 1 broken + 8-11
+        // dented, was 0), two swings L26 74 / L29 1 / L40 3 / L45 87 % (before 75 / 72-96 / 76-85 / 86-92). The arc stays the one
+        // Khai approved 23/12 (BallLen 14 m about hit + 14 up, +-70 deg); only the chain runs on up, off the top of the screen.
+        // Statics so tools/bench/u334.cs can sweep them without a compile. BallScale stays inside the 1.4..3.5 that Fx.cs uses to
+        // find the ball (art, Gemini).
+        const float BallScale = 2.9f, BallLen = 14f, BallRc = 3.0f, BallR = 4.6f;
+        public const float BallVisD = 6.0f;
+        public static float BallDmg = 1150f, BallDrive = 5500f, BallLoosenR = 8.5f, BallLoosenMul = 0.55f, BallHeavyHp = 700f;
+        public static int BallMaxKills = 40, BallHeavyMax = 1;
+        public static float BallTopVy = 1.12f;   // the chain's top stays above this viewport y (the top edge = 1)
         public int lastBallKills; public float lastBallEnergy;   // read by the bench (unity/tools/bench/ball.cs)
+        // U-334: where the swing is, for the bench (u334.cs): th in degrees along the arc (-70..70), 100..200 while it is pulled up,
+        // -999 = no swing; ballTop = the chain's top this frame
+        public float ballTh = -999f; public Vector3 ballTop;
         // U-303(4): the parts a swing dents without breaking throw chips where they were struck: those that lost >= BallDentFx of
         // their hp, at most BallDentFxMax a swing (statics for tools/bench/u303.cs). lastBallDents = how many did, for the bench.
         public static float BallDentFx = 0.1f; public static int BallDentFxMax = 8;
@@ -2442,12 +2461,26 @@ namespace CityBlast
             ball.transform.SetParent(transform, true);
             var ballMat = new Material(chargeMat) { color = C.Hex("#3A3D45") }; ballMats.Add(ballMat); ball.GetComponent<MeshRenderer>().sharedMaterial = ballMat;
             var pivot = hit + Vector3.up * BallLen;
-            // U-77d: the chain from the pivot to the ball (a dark line, redrawn every frame of the swing)
+            // U-77d: the chain from its top to the ball (a dark line, redrawn every frame of the swing; Fx hangs the 3D links on it).
+            // U-334(b): its top was the arc's pivot (hit + 14 m), mid-screen; it is now straight above the aim point and off the top of
+            // the screen in every frame (ChainTopH, worked out from the camera each frame: the view may turn, zoom or shake), so the
+            // chain runs out of the picture like a crane's. The ball still swings on the 14 m arc about the pivot.
             var chainGo = new GameObject("BallChain"); chainGo.transform.SetParent(transform, false); var chain = chainGo.AddComponent<LineRenderer>();
-            chain.positionCount = 2; chain.useWorldSpace = true; chain.startWidth = chain.endWidth = 0.16f;
+            chain.positionCount = 2; chain.useWorldSpace = true; chain.startWidth = chain.endWidth = 0.22f;
             chain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; chain.receiveShadows = false;
             var chainMat = new Material(Shader.Find("Sprites/Default")); ballMats.Add(chainMat); chain.sharedMaterial = chainMat; chain.startColor = chain.endColor = C.Hex("#2A2C31");
-            System.Action drawChain = () => { if (chain != null && ball != null) { chain.SetPosition(0, pivot); chain.SetPosition(1, ball.transform.position); } };
+            float topH = BallLen + 4f;
+            System.Action drawChain = () =>
+            {
+                if (chain == null || ball == null) return;
+                // never under the ball (pulled up past it, the chain would hang down through the picture)
+                var bp = ball.transform.position;
+                topH = Mathf.Max(ChainTopH(hit, topH), bp.y - hit.y + 6f); ballTop = hit + Vector3.up * topH;
+                // the line ends at the shackle, where Fx's 3D links start (it ran to the ball's centre: seen through the shell,
+                // its x-ray pass drew a gold stripe down the top half of the ball)
+                var toTop = ballTop - bp; float dl = toTop.magnitude;
+                chain.SetPosition(0, ballTop); chain.SetPosition(1, dl > 1e-3f ? bp + toTop * (Mathf.Min(dl * 0.45f, BallVisD * 0.62f) / dl) : bp);
+            };
             Services.Haptics.Play("ball_swing");   // U-109
             AudioMan.I.Sfx("press", 0.7f, 0.8f);    // U-293: the swing had no sound (low "pow" as the ball lets go; the hit is "ball")
             // U-223 (Khai 23/12): the ball comes from the player's side (camera side of the hit), swings through the bottom at the
@@ -2457,6 +2490,7 @@ namespace CityBlast
             System.Func<float, Vector3> arc = th => pivot + (camF * Mathf.Sin(th) - Vector3.up * Mathf.Cos(th)) * BallLen;
             var done = new HashSet<Member>(); var near = new Dictionary<Member, float>(); int kills = 0; float energy = 1f; bool clang = false, contact = false; float chipT = 0f;
             var dents = new List<Sim.Dent>(); int dentFx = 0;   // U-303(4)
+            var heavyLeft = new[] { BallHeavyMax };               // U-334
             float th = -TH0, wt = 0f; var prev = arc(th); ball.transform.position = prev; drawChain();
             while (th < TH1)
             {
@@ -2465,26 +2499,26 @@ namespace CityBlast
                 float dth;
                 if (th < 0f) { wt += dt; float x = Mathf.Clamp01(wt / 0.42f); float nth = -TH0 * (1f - x * x); dth = nth - th; }   // falls in, speeding up
                 else dth = dt * (TH1 / 0.42f) * (0.35f + 0.65f * energy);                                                         // slowed by what it smashes
-                th = Mathf.Min(TH1, th + dth);
+                th = Mathf.Min(TH1, th + dth); ballTh = th * Mathf.Rad2Deg;
                 var pos = arc(th); var vdir = (pos - prev); float step = vdir.magnitude;
                 if (step > 1e-4f)
                 {
                     vdir /= step; float e0 = energy;
-                    int n = sim.SweepHit(prev, pos, BallDmg, BallRc, BallR, near, done, ref kills, BallMaxKills, ref energy, EMIN, 14000f, ref clang, th >= TH1, dents);
+                    int n = sim.SweepHit(prev, pos, BallDmg, BallRc, BallR, near, done, ref kills, BallMaxKills, ref energy, EMIN, 14000f, ref clang, th >= TH1, dents, BallHeavyHp, heavyLeft);
                     if (near.Count > 0) sim.Drive(pos, vdir + Vector3.up * 0.1f, BallDrive * e0 * (dth / TH1), BallR + 0.8f);
                     if (n > 0 && !contact)
-                    {   // the first block: the feel of the old single hit (caption, sound, shake, chips)
-                        contact = true; sim.Loosen(pos, 7.5f, 0.55f); sim.WakeTarget(); lastBlastT = sim.gameT;
-                        hitStop = 0.08f; slowPassLeft = Mathf.Max(slowPassLeft, 0.32f);
-                        Hud.I.Caption(clang ? "CLANG!" : "SMASH!"); AudioMan.I.Sfx("ball"); rig.Boom(0.8f, 1);
+                    {   // the first block: the feel of the old single hit (caption, sound, shake, chips). U-334(d): harder, as big as the ball
+                        contact = true; sim.Loosen(pos, BallLoosenR, BallLoosenMul); sim.WakeTarget(); lastBlastT = sim.gameT;
+                        hitStop = 0.11f; slowPassLeft = Mathf.Max(slowPassLeft, 0.36f);
+                        Hud.I.Caption(clang ? "CLANG!" : "SMASH!"); AudioMan.I.Sfx("ball"); rig.Boom(1.15f, 1);
                         Services.Haptics.Play(clang ? "ball_impact_steel" : "ball_impact");   // U-109
-                        if (Fx.I != null) { Fx.I.Chips(pos, C.Hex("#E8CFA6"), 1.6f); Fx.I.SettleCloud(pos, 2.5f); }
+                        if (Fx.I != null) { Fx.I.Chips(pos, C.Hex("#E8CFA6"), 2.2f); Fx.I.SettleCloud(pos, 3.4f); }
                         chipT = 0f;
                     }
                     else if (n > 0)
                     {
                         chipT += dt; lastBlastT = sim.gameT;
-                        if (chipT > 0.12f && Fx.I != null) { chipT = 0f; Fx.I.Chips(pos, C.Hex("#E8CFA6"), 0.9f); }
+                        if (chipT > 0.12f && Fx.I != null) { chipT = 0f; Fx.I.Chips(pos, C.Hex("#E8CFA6"), 1.2f); }
                     }
                     // U-303(4) (vòng tester bản 107: "L45, L26 0 %, toà không nứt, không rung"): the crack overlay is off (CityBackdrop
                     // EnableCracks, U-108) and a dented part keeps its colour (U-290), so a swing into a hard core (concrete 1040 hp
@@ -2503,10 +2537,32 @@ namespace CityBlast
             }
             if (!contact) { sim.WakeTarget(); lastBlastT = sim.gameT; }
             lastBallKills = kills; lastBallEnergy = energy; lastBallDents = dentFx;
-            var p0 = ball.transform.position;
-            yield return UI.Tween(0.7f, x => { ball.transform.position = Vector3.Lerp(p0, pivot + Vector3.up * 2f, x); drawChain(); });
+            // U-334(b): pulled up its chain and out of the top of the screen (it went to hit + 16 m and vanished mid-screen)
+            var p0 = ball.transform.position; var p1 = ballTop + Vector3.up * 3f;   // the top as the pull starts: off the screen
+            yield return UI.Tween(0.7f, x =>
+            {
+                if (ball == null) return;
+                ballTh = 100f + 100f * x;
+                ball.transform.position = Vector3.LerpUnclamped(p0, p1, x * x); drawChain();
+            });
+            ballTh = -999f;
             Destroy(ball); Destroy(chainGo); Destroy(ballMat); Destroy(chainMat); ballMats.Remove(ballMat); ballMats.Remove(chainMat); swinging = false;
             stableT = 0; dudChecked = true;
+        }
+
+        // U-334(b): the height above hit (at least h) at which the chain's top sits above the screen (viewport y >= BallTopVy)
+        // for the camera as it is in this frame; a point behind the camera cannot be seen either. Never lower than h, so the top
+        // only moves up within a swing.
+        float ChainTopH(Vector3 hit, float h)
+        {
+            if (cam == null) return h;
+            for (int i = 0; i < 48; i++)
+            {
+                var v = cam.WorldToViewportPoint(hit + Vector3.up * h);
+                if (v.z <= 1f || v.y >= BallTopVy) return h;
+                h += 5f;
+            }
+            return h;
         }
 
         IEnumerator Sky(Member m, float s)

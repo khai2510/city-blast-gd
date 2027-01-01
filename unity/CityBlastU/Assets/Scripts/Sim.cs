@@ -1138,8 +1138,12 @@ namespace CityBlast
         // part to the ball) and the share of its full hp the hit took. Only reported; the damage itself is unchanged.
         public struct Dent { public Member m; public Vector3 at; public float frac; }
 
+        // U-334: heavyLeft (optional, one number) = how many more parts of full hp >= heavyHp (a concrete tower's frame) this swing
+        // may still break; once it is 0 such a part is only dented, to 1 hp at the least (Game.BallHeavy*: the bigger ball breaks
+        // a visible chunk of concrete, it does not cut a whole floor of the frame at once); null = as before
         public int SweepHit(Vector3 a, Vector3 b, float dmg, float rc, float R, Dictionary<Member, float> near, HashSet<Member> done,
-            ref int kills, int maxKills, ref float energy, float eMin, float shoveSteel, ref bool clang, bool flush, List<Dent> dents = null)
+            ref int kills, int maxKills, ref float energy, float eMin, float shoveSteel, ref bool clang, bool flush, List<Dent> dents = null,
+            float heavyHp = 0f, int[] heavyLeft = null)
         {
             foreach (var m in blocks)
             {
@@ -1172,8 +1176,11 @@ namespace CityBlast
                 }
                 if (IsRC(m) && dist > rc) continue;
                 if (kills >= maxKills) continue;
-                float hp0 = m.hp;
-                Damage(m, dmg * f * k * energy, true, "blast");
+                float hp0 = m.hp, hit = dmg * f * k * energy;
+                bool heavy = heavyLeft != null && (m.d != null && m.d.hp > 0f ? m.d.hp : hp0) >= heavyHp;
+                if (heavy && heavyLeft[0] <= 0 && hit >= m.hp) hit = Mathf.Max(0f, m.hp - 1f);   // U-334: a dent, not a break
+                Damage(m, hit, true, "blast");
+                if (m.dead && heavy) heavyLeft[0]--;
                 if (m.dead) { kills++; energy = Mathf.Max(eMin, energy - 0.012f / k); }
                 else
                 {

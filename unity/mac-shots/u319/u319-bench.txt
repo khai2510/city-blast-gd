@@ -1,0 +1,142 @@
+== size:1080x1920 (view view)
+   view 1080x1920 (camera 1080x1920)
+== logic (view 1080x1920)
+ok   logic: full save: 5 lives, no clock | count 5
+ok   logic: L19 not active, L20 active, replays after it active | 18 False 19 True
+ok   logic: spend marks the try once | owe 20
+ok   logic: a won try costs nothing | owe 0
+ok   logic: settle takes 1, clock 30:00 | lost 1 next +1800
+ok   logic: settle with nothing owed takes nothing | lost 1
+ok   logic: +31 min -> +1 (full, clock stops) | lost 0 next 0
+ok   logic: 5 losses: 0 lives, blocks, 30:00 | lost 5
+ok   logic: a 6th settle never goes past 5 lost | lost 5 next +1800
+ok   logic: +31 min -> 1, 29:00 | count 1
+ok   logic: +3 h -> exactly 5 | count 5
+ok   logic: +2 h 29 min -> 4 (one per 30 min) | count 4
+ok   logic: +100 days -> 5, never more | count 5
+ok   logic: clock back 1 day: no error, never negative, waits <= 30 min | count 0 wait 1800
+ok   logic: ... and the next life 30 min after that | count 1
+ok   logic: spent at T, left 10 min later: its clock ran from the BLAST (20:00 left) | next +1800
+ok   logic: app closed 3 h after a BLAST: that life is back already (5, no clock) | left before 5 lost 0
+ok   logic: a BLAST time ahead of the clock (set back): counted from now | next +1800
+ok   logic: 1 life, try owed, clock running: 0 left, the next in 1 min (the owed one queues) | left 0
+ok   logic: a bad save (lost < 0) reads as full | lost 0
+ok   logic: Refill: 5, nothing owed, no clock | lost 0
+ok   logic: 1 life with the try owed: 0 left | left 0
+ok   logic: Free +1 after the owed one: 1 life, clock kept | lost 4 next +600
+ok   logic: Free +1 to full stops the clock | lost 0
+ok   logic: Free +1 when full: still 5 | lost 0
+ok   logic: full with the try owed: 30:00 once it is taken | wait 1800
+ok   logic: Clock | 28:24 30:00 00:05 1:02:03 00:00
+ok   logic: Max lowered to 3: 0 of 3, not -2 | lost 3
+ok   logic: remote config: on / max / minutes / level set, a bad price kept | on False max 7 sec 1200 from 25 coins 900
+ok   logic: off: no level needs a life | active False
+ok   logic: out of range / not whole: kept | max 7 sec 1200
+ok   logic: Reset: the build's numbers | max 5
+== l19 (view 1080x1920)
+ok   l19: the BLAST on L19 owes nothing | lost 0 owe 0 next 0 left 5 coins 0
+ok   l19: Try Again on L19 takes nothing | lost 0 owe 0 next 0 left 5 coins 0
+ok   l19: no lives pill before L20 | active False
+== l20lose (view 1080x1920)
+ok   l20lose: the first BLAST on L20 marks the try | lost 0 owe 20 next 0 left 4 coins 0
+ok   l20lose: the Lose card up: nothing taken yet (Play On first) | lost 0 owe 20 next 0 left 4 coins 0
+ok   l20lose: its offer declined: still nothing taken | lost 0 owe 20 next 0 left 4 coins 0
+ok   l20lose: Try Again: exactly 1 gone, ~30:00 to the next (counted from the BLAST), one life_lost | lost 1 owe 0 next +1794s left 4 coins 0 wait 1794 life_lost +1
+== quitpre (view 1080x1920)
+ok   quitpre: Pause > Home before any BLAST: nothing | lost 0 owe 0 next 0 left 5 coins 0 home True
+== quitpost (view 1080x1920)
+ok   quitpost: Pause > Home after a BLAST: 1 gone (quit) | lost 1 owe 0 next +1798s left 4 coins 0 home True
+== quitrestart (view 1080x1920)
+ok   quitrestart: Pause > Restart after a BLAST: 1 gone, the level again | lost 1 owe 0 next +1798s left 4 coins 0
+== relaunch (view 1080x1920)
+ok   relaunch: the save written at the BLAST kept the owed try and its time | lost 0 owe 20 next 0 left 4 coins 0
+ok   relaunch: app start: exactly 1 gone | lost 1 owe 0 next +1800s left 4 coins 0
+ok   relaunch: leaving that level after it: nothing more | lost 1 owe 0 next +1800s left 4 coins 0
+== playonwin (view 1080x1920)
+ok   playonwin: Play On: the same try goes on, nothing taken | lost 0 owe 20 next 0 left 4 coins 0 phase Plan
+ok   playonwin: won after Play On: nothing owed | lost 0 owe 0 next 0 left 5 coins 200
+ok   playonwin: Home after the win: still 5 | lost 0 owe 0 next 0 left 5 coins 200
+== win (view 1080x1920)
+ok   win: a win: nothing owed | lost 0 owe 0 next 0 left 5 coins 200
+ok   win: Home after the win: still 5 | lost 0 owe 0 next 0 left 5 coins 200
+== out5 (view 1080x1920)
+ok   out5: loss 1 + Try Again: 4 left | lost 1 owe 0 next +1795s left 4 coins 0
+ok   out5: loss 2 + Try Again: 3 left | lost 2 owe 0 next +1787s left 3 coins 0
+ok   out5: loss 3 + Try Again: 2 left | lost 3 owe 0 next +1779s left 2 coins 0
+ok   out5: loss 4 + Try Again: 1 left | lost 4 owe 0 next +1773s left 1 coins 0
+ok   out5: the 5th Try Again: More Lives, no new try, the Lose card under it | card True same try True
+ok   out5: it shows 0 and the wait | n 0 tm Next life in 29:28 | lost 4 owe 20 next +1767s left 0 coins 0
+ok   out5: it has Refill and Free +1 | refill True ad True
+ok   out5: its X: back to the Lose card | card False lose True
+ok   out5: Home: 0 lives, the pill counts down | lost 5 owe 0 next +1764s left 0 coins 0 pill 0 / 29:24
+== homeplay0 (view 1080x1920)
+ok   homeplay0: Home Play with 0 lives: More Lives, no level | card True level False n 0
+ok   homeplay0: Refill short of coins: the coin shortage card, nothing spent | lost 5 owe 0 next +998s left 0 coins 899
+ok   homeplay0: its X: back to More Lives | shortage False card True
+ok   homeplay0: X: Home, coins never below 0 | lost 5 owe 0 next +997s left 0 coins 899
+== refill (view 1080x1920)
+ok   refill: Home Play with 0 lives: More Lives, no level | card True level False n 0
+ok   refill: Refill: exactly 900 spent, 5 lives, the level on | lost 0 owe 0 next 0 left 5 coins 0
+ok   refill: left before a BLAST: still 5 | lost 0 owe 0 next 0 left 5 coins 0
+== ad (view 1080x1920)
+ok   ad: Home Play with 0 lives: More Lives, no level | card True level False n 0
+ok   ad: Free +1: the (mock) ad | ad True
+ok   ad: the ad watched: 1 life, the level on | lost 4 owe 0 next +997s left 1 coins 0
+== noads (view 1080x1920)
+ok   noads: no ad ready (store build, rewarded off): More Lives with Refill, no Free +1 | card True refill True ad False
+ok   noads: X: Home | home True
+== restart0 (view 1080x1920)
+ok   restart0: Restart with the last life spent: More Lives over the pause card | lost 4 owe 20 next +997s left 0 coins 900
+ok   restart0: its X: the pause card, still paused | pause True
+ok   restart0: Restart again: More Lives again | card True
+ok   restart0: Refill: the old try's life taken first, then 5, 900 spent, the level again | lost 0 owe 0 next 0 left 5 coins 0
+== back1 (view 1080x1920)
+ok   back1: 0 left: More Lives over the Lose card | lost 4 owe 20 next +993s left 0 coins 900
+ok   back1: the card shows it | n 1 tm Next life in 29:58
+ok   back1: Refill with a life back: the level goes on free (900 kept), the old try's life taken | lost 4 owe 0 next +1797s left 1 coins 900
+== skip0 (view 1080x1920)
+ok   skip0: a replay of a beaten level owes too | lost 4 owe 20 next +998s left 0 coins 0
+ok   skip0: Next Level with the last life spent: More Lives, no level | lost 4 owe 20 next +994s left 0 coins 0
+ok   skip0: Home: 0 lives | lost 5 owe 0 next +992s left 0 coins 0
+== map (view 1080x1920)
+ok   map: a map node with 0 lives: More Lives, no level | card True
+ok   map: X: the map | map True
+== regen (view 1080x1920)
+ok   regen: 0 lives on the pill | 0 / 30:00
+ok   regen: +31 min: 1 life, 29:00 to the next | lost 4 owe 0 next +1739s left 1 coins 0 pill 1 / 28:59
+ok   regen: +3 h more: exactly 5, Full, no + | lost 0 owe 0 next 0 left 5 coins 0 pill 5 / Full
+== clockback (view 1080x1920)
+ok   clockback: a clock set back a day: no error, 3 lives, waits <= 30 min | lost 2 owe 0 next +1800s left 3 coins 0 wait 1800 pill 30:00
+== pill (view 1080x1920)
+ok   pill: before L20: no pill | active
+ok   pill: L20 reached: 5, Full, no + | 5 / Full
+ok   pill: a tap when full: no card | card False
+ok   pill: 3 lives: the wait and + | 3 / 25:00
+ok   pill: a tap when not full: More Lives with 3 | n 3 tm Next life in 24:59
+ok   pill: LivesConfig.On off (0 lives): no pill, Play never asks | active False
+== oldsave (view 1080x1920)
+ok   oldsave: the save has lives; the old one has not | 2038 chars
+ok   oldsave: an old save reads as full, nothing owed | lost 0
+ok   oldsave: Save.Load of it: full, the rest kept | lost 0 owe 0 next 0 left 5 coins 4321 level 23
+== size:1320x2868 (view 1080x1920)
+   view 1320x2868 (camera 1320x2868)
+== lose0 (view 1320x2868)
+ok   lose0: the last life spent, Try Again: More Lives over the Lose card, 0 | card True n 0 | lost 4 owe 20 next +994s left 0 coins 0
+ok   lose0: Home: 0 lives | lost 5 owe 0 next +991s left 0 coins 0
+== homeplay0 (view 1320x2868)
+ok   homeplay0: Home Play with 0 lives: More Lives, no level | card True level False n 0
+ok   homeplay0: Refill short of coins: the coin shortage card, nothing spent | lost 5 owe 0 next +998s left 0 coins 899
+ok   homeplay0: its X: back to More Lives | shortage False card True
+ok   homeplay0: X: Home, coins never below 0 | lost 5 owe 0 next +997s left 0 coins 899
+== noads (view 1320x2868)
+ok   noads: no ad ready (store build, rewarded off): More Lives with Refill, no Free +1 | card True refill True ad False
+ok   noads: X: Home | home True
+== pill (view 1320x2868)
+ok   pill: before L20: no pill | active
+ok   pill: L20 reached: 5, Full, no + | 5 / Full
+ok   pill: a tap when full: no card | card False
+ok   pill: 3 lives: the wait and + | 3 / 25:00
+ok   pill: a tap when not full: More Lives with 3 | n 3 tm Next life in 24:58
+ok   pill: LivesConfig.On off (0 lives): no pill, Play never asks | active False
+OK 110
+DONE
