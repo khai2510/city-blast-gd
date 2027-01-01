@@ -26,6 +26,7 @@ var mTap = tG.GetMethod("Tap", BF); var mBlast = tG.GetMethod("Blast", BF); var 
 string outp = "/tmp/cbm/u310.txt"; System.IO.Directory.CreateDirectory("/tmp/cbm"); System.IO.File.WriteAllText(outp, "");
 string key0 = CityBlast.Save.Key, save0 = PlayerPrefs.GetString(key0, ""), d0 = JsonUtility.ToJson(CityBlast.Save.D);
 int max0 = CityBlast.Game.AgainMax, keep0 = CityBlast.Game.AgainKeep; float standK0 = CityBlast.Game.AgainStandK;
+bool on0 = CityBlast.Game.AgainOn; CityBlast.Game.AgainOn = true;   // build 01/01: the lesson is off in the game until its spots are fixed
 string jf = "/tmp/cbm/u310-jobs.txt";
 var jobs = System.IO.File.Exists(jf) ? new List<string>(System.IO.File.ReadAllText(jf).Split(new[]{ ' ', '\n' }, System.StringSplitOptions.RemoveEmptyEntries))
   : new List<string> { "hand", "hand", "hand", "hand", "hand", "hand", "hand", "hand", "hand", "hand",
@@ -69,7 +70,7 @@ cb = () => {
   if (!EditorApplication.isPlaying) { EditorApplication.update -= cb; return; }
   EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate();
   if (k >= jobs.Count) {
-    CityBlast.Game.AgainMax = max0; CityBlast.Game.AgainKeep = keep0; CityBlast.Game.AgainStandK = standK0;
+    CityBlast.Game.AgainMax = max0; CityBlast.Game.AgainKeep = keep0; CityBlast.Game.AgainStandK = standK0; CityBlast.Game.AgainOn = on0;
     PlayerPrefs.SetString(key0, save0); PlayerPrefs.Save(); CityBlast.Save.D = JsonUtility.FromJson<CityBlast.SaveData>(d0);
     CityBlast.App.I.GoHome(0, true); W("DONE"); EditorApplication.update -= cb; return; }
   var pr = jobs[k].Split(':'); string kind = pr[0]; string mode = pr.Length > 1 ? pr[1] : "";
@@ -137,7 +138,7 @@ cb = () => {
     if (e5.HasValue && stockOf(g) > 0 && live(g) < 3) { tap(g, e5.Value); t0 = now() - 0.9; return; }
     if (live(g) > 0) { line += " | play on blast " + st(g); mBlast.Invoke(g, null); t0 = now(); return; }
     line += " | nothing left to place " + st(g); result(g); next(); return; }
-  } catch (System.Exception e) { W("ERR " + (k < jobs.Count ? jobs[k] : "-") + " " + e); EditorApplication.update -= cb; }
+  } catch (System.Exception e) { W("ERR " + (k < jobs.Count ? jobs[k] : "-") + " " + e); CityBlast.Game.AgainOn = on0; EditorApplication.update -= cb; }
 };
 EditorApplication.update += cb;
 return "on " + jobs.Count + " -> " + outp;

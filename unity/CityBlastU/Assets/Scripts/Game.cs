@@ -73,6 +73,13 @@ namespace CityBlast
         // bench: at most AgainMax spots, never so many that fewer than AgainKeep TNT are left after them; a building counts as
         // standing with >= AgainStandK of its mass up; the dock line stays AgainPillT s; a TNT within AgainNear m covers a spot
         public static int AgainMax = 4, AgainKeep = 3;
+        // U-310 OFF (build 01/01 13:1x, bench u310.cs): the hand stuck on a spot a tap cannot reach. After L2's first BLAST the
+        // rubble of the right house D lies in front of B44 (a tap at its screen point lands on D105, 7.9 m away), so that spot
+        // never counts as covered and the hand keeps pointing at it: 3 of 4 runs stacked 4 TNT there, C69 / C71 never came and
+        // blast 2 made 68-71 %; the 4th run (B44 down at blast 1: spots B41, C69, C71) won at blast 2 with 5 TNT left. Off until
+        // the spots are fixed (reachable spot or another post of the house, and a tap on the hand's spot always moves it on);
+        // the bench sets it on. Off = L2 plays as before U-310 ("Hit what still stands.").
+        public static bool AgainOn = false;
         public static float AgainStandK = 0.35f, AgainPillT = 1.2f, AgainNear = 1.6f;
         public int lastAgainSpots = -1;   // bench: spots the hand showed this try (-1 = not shown)
         public int AgainStep { get { return againStep; } }   // bench
@@ -157,7 +164,7 @@ namespace CityBlast
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
             lessonDbl = idx == 2 && Save.D.Intro("t2dbl").f == 0;   // U-286
-            lessonAgain = idx == 1 && Save.D.Intro("t2again").f == 0;   // U-310: until the second BLAST of a try on L2
+            lessonAgain = AgainOn && idx == 1 && Save.D.Intro("t2again").f == 0;   // U-310: until the second BLAST of a try on L2 (off: AgainOn)
             againStep = 0; againT = 0f; againTap = false; againResume = false; againPill = null; lastAgainSpots = -1;
             againHost.Clear(); againLocal.Clear();
             tutSent.Clear();
