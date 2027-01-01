@@ -1647,8 +1647,8 @@ namespace CityBlast
             homeChestProgTxt.rectTransform.sizeDelta = new Vector2(26f * ks, 17f * ks);
             SyncHomeChestProgress(Save.D.level % Economy.ChestEvery);
 
-            // Left Bottom: Starter / Builder / Master amber hex + countdown sub-pill (U-333(a): icon +10%, nameplate dropped, timer snug under hex)
-            offerChipGo = HomeHexBadge(col, "Starter", "offer-starter-hero", true, ks, new Vector2(0, 1), new Vector2(10f * ks, -yBotHex), new Vector2(0, 1), 94f, new Vector2(0f, 1f), false, () =>
+            // Left Bottom: Starter / Builder / Master amber hex + countdown sub-pill (U-333(a) + F117: icon 76f/y+3f stays cleanly inside hex rims and above timer pill)
+            offerChipGo = HomeHexBadge(col, "Starter", "offer-starter-hero", true, ks, new Vector2(0, 1), new Vector2(10f * ks, -yBotHex), new Vector2(0, 1), 76f, new Vector2(0f, 3f), false, () =>
             {
                 var live = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
                 if (live.kind != OfferKind.Timed) { Refresh(); return; }
@@ -2413,7 +2413,7 @@ namespace CityBlast
             float gridW = 392f * k;
             float tileH = (shortScr ? 136f : 154f) * k;
             float tileGap = 16f * k;
-            float rowGap = shortScr ? 14f * k : 22f * k;
+            float rowGap = shortScr ? 16f * k : 22f * k;
             float tileW = (gridW - tileGap * 2f) / 3f;
             float gridH = tileH * 2f + rowGap;
             var gridBox = UI.Node("grid", stage);
@@ -2522,13 +2522,13 @@ namespace CityBlast
                         vLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 28f : 32f) * k;
                     }
 
-                    // U-287 K2: radial green checkmark at bottom-right corner so it NEVER overlaps "Day N"!
+                    // U-287 K2 + F116: radial green checkmark tucked cleanly on bottom-right corner so it clears Day 4..6 (even at 1.09x on 1080) & adjacent tiles without touching Day 3 "×1"
                     if (past)
                     {
                         var chk = UI.Img("chk", slot, "ui-k2-check-circle");
                         chk.type = UnityEngine.UI.Image.Type.Simple; chk.preserveAspect = true; chk.raycastTarget = false;
-                        float ckSz = (shortScr ? 36f : 42f) * k;
-                        UI.Place(chk.rectTransform, new Vector2(1f, 0f), new Vector2(9f * k, -9f * k), new Vector2(ckSz, ckSz), new Vector2(1f, 0f));
+                        float ckSz = (shortScr ? 30f : 34f) * k;
+                        UI.Place(chk.rectTransform, new Vector2(1f, 0f), new Vector2(5f * k, -2f * k), new Vector2(ckSz, ckSz), new Vector2(1f, 0f));
                     }
                 }
             }
@@ -2913,13 +2913,13 @@ namespace CityBlast
 
         static readonly Vector2[] MapRoadPts =
         {
-            new Vector2(-0.18f, 0.135f), // 0: Lower-left beach road (node + label cleanly above CTA button!)
-            new Vector2( 0.21f, 0.250f), // 1: Lower-right bend near Red Barn
-            new Vector2(-0.19f, 0.380f), // 2: Mid-left bend by Windmills
+            new Vector2(-0.18f, 0.155f), // 0: Lower-left beach road (F115: node + label cleanly above 106pt CTA button even when current!)
+            new Vector2( 0.21f, 0.265f), // 1: Lower-right bend near Red Barn
+            new Vector2(-0.19f, 0.385f), // 2: Mid-left bend by Windmills
             new Vector2( 0.16f, 0.510f), // 3: Center-right Stone Bridge & Lighthouse curve
-            new Vector2(-0.22f, 0.640f), // 4: Upper-left S-curve
-            new Vector2( 0.23f, 0.770f), // 5: Upper-right coastal cliff curve
-            new Vector2(-0.04f, 0.875f), // 6: Top-center harbor avenue (F098: clean gap below Area chip even for Hard/Boss/padlock)
+            new Vector2(-0.22f, 0.635f), // 4: Upper-left S-curve
+            new Vector2( 0.23f, 0.755f), // 5: Upper-right coastal cliff curve
+            new Vector2(-0.04f, 0.865f), // 6: Top-center harbor avenue (F098/F115: clean gap below Area chip even for Hard/Boss/padlock)
         };
 
         string ComputeMapKey()
@@ -3045,6 +3045,12 @@ namespace CityBlast
                 TabBarSafeFitter.ComputeMetrics(botSafe, mapKs, out _, out _, out float activeTopScreen);
                 float ctaY = (activeTopScreen - botSafe) + (isPast ? 18f : 16f) * mapKs;
                 ((RectTransform)mapPlayBtnGo.transform).anchoredPosition = new Vector2(0f, ctaY);
+                if (mapNodesLayer != null)
+                {
+                    // F115: keep bottom node label pill cleanly above live CTA top across 1320, 1080, and SE (even when slot 0 is current 90pt)
+                    float ctaTopInCol = ctaY + (isPast ? 56f : 106f);
+                    mapNodesLayer.offsetMin = new Vector2(0f, Mathf.Max(218f, ctaTopInCol + 14f));
+                }
                 if (mapPrevChGo != null) ((RectTransform)mapPrevChGo.transform).anchoredPosition = new Vector2(34f * mapKs - 22f, ctaY + 16f * mapKs);
             };
             if (mapTabFit != null) mapTabFit.onLayoutUpdated = mapLayoutBottom;
