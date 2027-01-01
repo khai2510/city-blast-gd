@@ -1340,6 +1340,8 @@ namespace CityBlast
                     return;
                 }
 
+                // Prevent 1-frame overlap flash at (0,0) when committing from a 1-frame flick without prior OnTabHorizDrag
+                toRt.anchoredPosition = new Vector2(toStart, 0f);
                 tabSlideCo = UI.Run(UI.Tween(0.20f, u =>
                 {
                     float e = Motion.OutCubic(u);

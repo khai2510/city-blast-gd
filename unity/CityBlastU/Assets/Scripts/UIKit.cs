@@ -2579,7 +2579,8 @@ namespace CityBlast
         bool routeHoriz;
         bool routingScroll;
         Vector2 startPos, prevPos;
-        float dragStartTime, prevTime, velX, velY, lockDx;
+        float pressTime, dragStartTime, prevTime, lastMoveTime, velX, velY, lockDx;
+        int dragTicks;
         Vector2 slideOrigin;
         Coroutine snapCo;
 
@@ -2603,7 +2604,11 @@ namespace CityBlast
 
         public void OnPointerDown(PointerEventData e)
         {
-            if (e != null) validStart = !UISwipeGesture.IsInSystemEdge(e.position);
+            if (e != null)
+            {
+                validStart = !UISwipeGesture.IsInSystemEdge(e.position);
+                pressTime = Time.unscaledTime;
+            }
         }
 
         public void OnBeginDrag(PointerEventData e)
@@ -2613,7 +2618,10 @@ namespace CityBlast
             if (snapCo != null) { UI.Stop(snapCo); snapCo = null; }
             startPos = e.pressPosition;
             prevPos = e.position;
-            dragStartTime = prevTime = Time.unscaledTime;
+            float now = Time.unscaledTime;
+            dragStartTime = prevTime = lastMoveTime = now;
+            if (pressTime <= 0f || now - pressTime > 1.5f) pressTime = now;
+            dragTicks = 0;
             velX = 0f;
             velY = 0f;
             lockDx = 0f;
@@ -2669,8 +2677,12 @@ namespace CityBlast
             Vector2 dPt = (e.position - startPos) / sc;
             float now = Time.unscaledTime;
             float dt = Mathf.Max(0.004f, now - prevTime);
-            velX = Mathf.Lerp(velX, ((e.position.x - prevPos.x) / sc) / dt, 0.55f);
-            velY = Mathf.Lerp(velY, (e.position.y - prevPos.y) / dt, 0.55f);
+            float stepX = e.position.x - prevPos.x;
+            float stepY = e.position.y - prevPos.y;
+            velX = Mathf.Lerp(velX, (stepX / sc) / dt, 0.55f);
+            velY = Mathf.Lerp(velY, stepY / dt, 0.55f);
+            if (Mathf.Abs(stepX) > 0.75f || Mathf.Abs(stepY) > 0.75f) lastMoveTime = now;
+            dragTicks++;
             prevPos = e.position;
             prevTime = now;
 
@@ -2704,11 +2716,18 @@ namespace CityBlast
         public void OnEndDrag(PointerEventData e)
         {
             float sc = Mathf.Max(0.5f, UI.Scale);
-            // U-338(c): Recover ultra-fast 1-frame vertical flicks at low FPS (e.g. 1100 px / 150 ms @ 15 fps) where OnEndDrag fires before a second OnDrag tick
-            if (!routeHoriz && !routingScroll && e != null && scrollRect != null)
+            float now = Time.unscaledTime;
+            // U-338(c): Recover ultra-fast 1-frame vertical or horizontal flicks at low FPS (e.g. 1100 px / 150 ms @ 15 fps) where OnEndDrag fires before a second OnDrag tick
+            if (!routeHoriz && !routingScroll && e != null)
             {
                 Vector2 endDPt = (e.position - startPos) / sc;
-                if (Mathf.Abs(endDPt.y) >= 10f && Mathf.Abs(endDPt.y) >= Mathf.Abs(endDPt.x))
+                if (validStart && Mathf.Abs(endDPt.x) >= 48f && Mathf.Abs(endDPt.x) > Mathf.Abs(endDPt.y) * 1.35f && onHorizEnd != null)
+                {
+                    float flickDt = Mathf.Max(0.03f, now - (pressTime > 0f && now - pressTime <= 0.6f ? pressTime : dragStartTime));
+                    onHorizEnd(endDPt.x, endDPt.x / flickDt);
+                    return;
+                }
+                if (scrollRect != null && Mathf.Abs(endDPt.y) >= 10f && Mathf.Abs(endDPt.y) >= Mathf.Abs(endDPt.x))
                     BeginScrollFromPress(e);
             }
 
@@ -2717,11 +2736,13 @@ namespace CityBlast
                 routingScroll = false;
                 UIScrollTapGuard.MarkScrollDrag(false);
                 scrollRect.OnEndDrag(e);
-                if (scrollRect.inertia && e != null)
+                bool recentlyMoved = dragTicks == 0 || (now - lastMoveTime) <= 0.085f;
+                if (scrollRect.inertia && e != null && recentlyMoved)
                 {
-                    float totalDt = Mathf.Max(0.016f, Time.unscaledTime - dragStartTime);
+                    float totalDt = Mathf.Max(0.03f, now - (pressTime > 0f && now - pressTime <= 0.6f ? pressTime : dragStartTime));
                     float avgVelY = (e.position.y - startPos.y) / totalDt;
-                    float bestVelY = Mathf.Abs(velY) >= Mathf.Abs(avgVelY) ? velY : avgVelY;
+                    bool isFastFlick = dragTicks <= 1 || totalDt <= 0.22f;
+                    float bestVelY = isFastFlick && Mathf.Abs(avgVelY) > Mathf.Abs(velY) ? avgVelY : velY;
                     float canvasVelY = Mathf.Clamp(bestVelY / sc, -4200f, 4200f);
                     if (Mathf.Abs(canvasVelY) > 120f && (Mathf.Abs(scrollRect.velocity.y) < Mathf.Abs(canvasVelY) * 0.72f || Mathf.Sign(scrollRect.velocity.y) != Mathf.Sign(canvasVelY)))
                         scrollRect.velocity = new Vector2(scrollRect.velocity.x, canvasVelY);
