@@ -3197,7 +3197,11 @@ namespace CityBlast
                 dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
 
                 int dSubFs = Mathf.Max(16, Mathf.RoundToInt(17f * k));
-                var dsub = UI.CardTxt("sub", dInfo, "Day " + nextDailyStep + "/7 · " + DailyRewardLabel(dailyPreview), dSubFs, C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.0f * k, 0.9f * k);
+                // U-300(4): claimed today -> the day just claimed ("Day 1/7", the button says Claimed), not tomorrow's step and gift.
+                // claims = the last step paid (1..6), 0 after day 7 or never (never claimed can't be "claimed" here)
+                int claimedStep = Save.D.shop.gift.claims > 0 ? Save.D.shop.gift.claims : 7;
+                string dsubLine = claimed ? "Day " + claimedStep + "/7" : "Day " + nextDailyStep + "/7 · " + DailyRewardLabel(dailyPreview);
+                var dsub = UI.CardTxt("sub", dInfo, dsubLine, dSubFs, C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.0f * k, 0.9f * k);
                 dsub.resizeTextForBestFit = true; dsub.resizeTextMinSize = 13; dsub.resizeTextMaxSize = dSubFs;
                 dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f * k;
 
