@@ -32,7 +32,18 @@ const data = '\n// ---- unity/tools/levelgen/build.js (U-42): the remade slots '
   // here, AFTER the base rule (v15-base pierTnt) has set the pier hp at level start, so the tag survives into the export.
   '  var p0 = t.play; t.play = function(){ var r = p0.apply(this, arguments), L = t.level(), u = L && L.u70, nk = 0;\n' +
   '    I.blocks().forEach(function(b){ if(!b.hpK || b.anchor || !(b.hp < 1e8)) return; b.hp *= b.hpK; if(b.hp0 != null) b.hp0 *= b.hpK; b.hpK = 0; nk++; });\n' +
-  '    window.__u98 = nk; if(!u) return r;\n' +
+  '    window.__u98 = nk;\n' +
+  // U-236 L48 (Lead 01/01 07:0x, FAIL test-20270101-0640): L.jointK = [{ bid, floorMax (default 0), k, t / s / m (default k), skip: [keys] }]
+  // scales the tension / shear / moment capacity (not crush, not the stiffness) of the bonds INSIDE one building whose lower block is on
+  // floor <= floorMax (the foot: base-pier, pier-deck, deck-first storey), skipping bonds that touch a skipped member key. A stacked blast
+  // pushes a fat pier by its face area and snapped the foot bonds while the pier still stood (bondBreaks1s moment 3): with stronger foot
+  // bonds the building falls only when the pier is really gone (a dead member breaks its bonds whatever their capacity).
+  '    var J = L && L.jointK, nj = 0; if(J) J.forEach(function(j){ var fm = j.floorMax == null ? 0 : j.floorMax, sk = j.skip || [];\n' +
+  '      var kt = j.t || j.k || 1, ks = j.s || j.k || 1, km = j.m || j.k || 1;\n' +
+  '      I.links().forEach(function(l){ var a = l.a, b = l.b; if(!l.cap || !a || !b || String(a.bid) !== String(j.bid) || String(b.bid) !== String(j.bid)) return;\n' +
+  '        if(Math.min(a.floor || 0, b.floor || 0) > fm || sk.indexOf(a.key) >= 0 || sk.indexOf(b.key) >= 0) return;\n' +
+  '        l.cap.t *= kt; l.cap.s *= ks; l.cap.m *= km; nj++; }); });\n' +
+  '    window.__u236j = nj; if(!u) return r;\n' +
   '    var h = u.hp || 1, k = u.bond || 1, nb = 0, nl = 0;\n' +
   '    if(h !== 1) I.blocks().forEach(function(b){ if(b.anchor || b.prop || !(b.hp < 1e8)) return; b.hp *= h; if(b.hp0 != null) b.hp0 *= h; nb++; });\n' +
   '    if(k !== 1) I.links().forEach(function(l){ if(!l.cap) return; l.cap.t *= k; l.cap.s *= k; l.cap.m *= k; l.cap.c *= k; nl++; });\n' +

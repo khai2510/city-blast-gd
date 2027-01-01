@@ -1714,7 +1714,60 @@ const U48h = Object.assign({}, U48, {
 });
 const U48h5 = Object.assign({}, U48h, { base: U48hB(4.8, 9), sol: U48hw(5), solW: [U48hw(5)] });
 const U48h28 = Object.assign({}, U48h, { base: U48hB(5.8, 7), parts: U48.parts.map(p => Object.assign({}, p, p.id === 'A' ? { pw: 3.2, ptnt: 5.8 } : { pw: 2.8 })) });
+//   L48h2 (build 01/01 06:2x, after the Unity numbers of L48h): taps of test-20270101-0530 now hold (A x3 / x4 / x5 stand 8/8, steel +
+//   lobby x12 0 %, gioi-1 / gioi-2 0 %), but BotBench blind 11/12 WIN: gioi stacks x13 on A's x- steel frame (ftnt 14) from the back view
+//   and A falls -x onto B (89-91 % in ONE wave); thuong A x5 + B x4 + x4 drops A (damage carries over waves, so chip piles add up) and
+//   the plan needs only 16-18 of 32. L48h2: A on TWO fat concrete piers (P.pz 3.4, as L38 v4: one left, A stands on it + the steel
+//   frame), each a full x6; steel ftnt 14 -> 30 (a steel frame that no pile can cut: hitting the steel / lobby leaves A standing).
+//   Plan A 6 + 6, B 6 + 6 = 24 / 32: one wasted wave of ~12 leaves 20 < 24 (B alone ~71 % = a close loss).
+//   Unity (BotBench blind 4 x 3, build 01/01 06:3x): pz 3.4 10/12 WIN; pz 1.9 (a twin pier, 0.6 m apart) 8/12 (moi 3/4, thuong 4/4,
+//   gioi 1/4 at 79-82 % = close losses); one pier + ftnt 30 only 11/12. On Unity A still falls with ONE of the two piers gone (x6 either
+//   pier, 4/4): the second pier adds no TNT; and damage carries over waves, so chip piles of 2-3 a wave over 12 waves (moi) still win.
+//   Kept pz 1.9 (best measured) as L48 under Lead 01/01 06:0x "at most 2 more fixes, still off -> write the numbers and go to L49".
+const U48h2w = (() => { const w = [], add = (s, i, n) => { for(let k = 0; k < n; k++) w.push(['tnt', s, 0, i]); };
+  add('A:x+', 0, 6); add('A:x+', 1, 6); add('B:z+', 2, 6); add('B:z+', 1, 6); return w; })();
+const U48h2 = Object.assign({}, U48h, {
+  parts: U48hParts.map(p => p.id === 'A' ? Object.assign({}, p, { pz: 1.9, ftnt: 30 }) : p), sol: U48h2w, solW: [U48h2w],
+  pattern: 'ground, concrete + steel, hard, two clusters: a 62 m smoked-glass tower braced with steel stands on a steel frame and two very fat concrete piers; across the square a 58 m sand concrete exchange stands on six fat piers; pile a full stack on both piers of the tower and on two neighbour piers of the exchange, and save enough for both towers',
+  u42: Object.assign({}, U48.u42, { occInfo: 'L48h2: A x+ twin piers (pw 3.2, z -1.9 / +1.9) and B z+ / x+ piers (pw 3.0) show; A x- is the steel frame (by design)' })
+});
+//   L48j (PREP 315, Lead 01/01 07:0x "lượt sửa cuối", after FAIL test-20270101-0640: blind 10/10, A x4 / x5 / gioi-1 / gioi-2 / steel
+//   x10 drop A with BOTH piers alive, bondBreaks1s moment 3 shear 1; moi-3 wins in wave 1 with 12 TNT on glass only). Root, from the
+//   L48h2 JSON + Sim.Push: a stacked blast pushes a body by I0 x StackI(n) x f x its face area; the fat piers (3.2 x 7 m face = 22 m2)
+//   take ~3x the push of the old ones, and A's foot bonds are the weakest in A by far (base-pier m 5.3e6, pier-deck m 1.06e7, deck-core
+//   m 2.56e7 against steel-deck m 1.26e8 and core-core m 1.29e7 / 1.75e7), so the foot snaps while the piers stand (x3 holds, x4 snaps:
+//   the margin was ~1.3x). L48j = L48h2 + jointK (build.js): A's foot bonds (floor 0, not the steel frame) t / s / m x 8, so x6 (1.4x
+//   the x4 push) and a neighbour pile still hold and A falls only when its piers are dead (a dead member drops its bonds whatever the
+//   capacity). The steel frame bonds are NOT scaled: they are the hinge A tips on when both piers are gone (tower weight x lever ~1e8
+//   N m is already near steel-deck m 1.26e8); scaling them could leave A hanging on the frame. Same 32 TNT, plan 24 / 32, no C#.
+//   The glass of B (Lead item 2): B's shop panes are decor riding on the piers (groundWall: "a blast on a wall still hits the column
+//   behind it": Game.SeenAt takes a drawn pane as its pier), and with a 3.0 m gap any point of a pane is <= 1.5 m from BOTH neighbour
+//   piers, so x3 (radius 5.5 m, ~550-700 of 1330 hp each) always hits both; a pier flanked by two glass cells gets ~1100-1400 = about a
+//   full x6. No pane position keeps both piers out (inset / deck host / lobby: the same point; a pane on the base anchor would stay up
+//   after B falls). Stronger foot bonds on B do NOT work: web plan 24 TNT with B x 8 = 34.3 % (B stands), B x 3 = 82.2 %, only B's
+//   base-pier x 8 = 82.2 %: B's tip rule needs its far piers' bonds to give. So B is left as L48h2 (web plan with A x 8 = 99.2 / 99.5).
+//   On Unity, moi-3 dropping B with 9 TNT over 3 cells is a real pair of dead piers only if memberFails1s shows them (9 on B vs 12 in the
+//   plan): the wave-1 win came from A also falling on 3 TNT of upper glass, which the A foot fix is for.
+//   Web (PREP 315): check.js 48 exit 0, stand drift 0.004, plan 99.5, far 18.5 / padR 19; JSON vs 830153b5: only the 8 A foot bonds
+//   (base-pier x2, pier-deck x2, deck-core x4) t / s / m x 8, nothing else.
+//   Variants: L48j = slot 48; L48jc (A every bond but the steel frame x 8: the step if x3 on A's upper glass now snaps a core-core bond);
+//   L48j4 / L48j16 (A foot x 4 / x 16); L48jb* / L48jbf (B bonds too: web says B stands, kept only to show it).
+const U48jK = (kA, kB) => [{ bid: 'A', floorMax: 0, k: kA, skip: ['steel'] }].concat(kB ? [{ bid: 'B', floorMax: 0, k: kB }] : []);
+const U48jMk = (jk, tag) => Object.assign({}, U48h2, { jointK: jk,
+  u42: Object.assign({}, U48h2.u42, { occInfo: tag + ': ' + U48h2.u42.occInfo.replace(/^L48h2: /, '') }) });
+const U48j = U48jMk(U48jK(8, 0), 'L48j'), U48j4 = U48jMk(U48jK(4, 0), 'L48j4'), U48j16 = U48jMk(U48jK(16, 0), 'L48j16'),
+  U48jc = U48jMk([{ bid: 'A', floorMax: 99, k: 8, skip: ['steel'] }], 'L48jc'),
+  U48jb = U48jMk(U48jK(8, 8), 'L48jb'), U48jb83 = U48jMk(U48jK(8, 3), 'L48jb83'),
+  U48jbf = U48jMk(U48jK(8, 0).concat([{ bid: 'B', floorMax: 0, k: 8, skip: ['a1mdC'] }]), 'L48jbf');
+require('./levels-v2.js').VARIANTS.L48h2 = { 48: U48h2 };
+require('./levels-v2.js').VARIANTS.L48j = { 48: U48j };
+require('./levels-v2.js').VARIANTS.L48j4 = { 48: U48j4 };
+require('./levels-v2.js').VARIANTS.L48j16 = { 48: U48j16 };
+require('./levels-v2.js').VARIANTS.L48jc = { 48: U48jc };
+require('./levels-v2.js').VARIANTS.L48jb = { 48: U48jb };
+require('./levels-v2.js').VARIANTS.L48jb83 = { 48: U48jb83 };
+require('./levels-v2.js').VARIANTS.L48jbf = { 48: U48jbf };
 require('./levels-v2.js').VARIANTS.L48h = { 48: U48h };
 require('./levels-v2.js').VARIANTS.L48h5 = { 48: U48h5 };
 require('./levels-v2.js').VARIANTS.L48h28 = { 48: U48h28 };
-module.exports[48] = U48h;
+module.exports[48] = U48j;

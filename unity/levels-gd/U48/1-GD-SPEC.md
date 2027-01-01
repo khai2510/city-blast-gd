@@ -147,3 +147,17 @@ Lệch dải: dễ quá (mù ≥ 6/10) → `pierTnt 4 → 5` ở B **và** `pw 2
 | A thép ×14 | 26.0 | A ngã −x (web), như L48n |
 
 - Xuất thử: `/tmp/u236-48h/exp-48h/L48.json` (97 KB; trụ hp 1330, B xô 9), `exp-48h5/`, `exp-48h28/`.
+
+## 13. Unity L48h → L48h2 (build 01/01 06:13–06:4x, `reports/build-20270101-u236-L48h2.md`)
+- **L48h:** đúng các bài của `test-20270101-0530` giờ giữ (A `(735,480)` ×3/×4/×5 đứng 8/8, ×6 sập; thép + lõi ×12 A đứng 2/2; gioi-1 / gioi-2 0 %). Nhưng **BotBench mù 11/12**: gioi ×13 vào khung thép (`ftnt 14`) → A đổ −x đè B (89–91 % một đợt); hư hại giữ qua các đợt nên chồng 2–3 quả mỗi đợt vẫn gãy trụ; lời giải chỉ 18/32.
+- **L48h2 (vào game, `module.exports[48] = U48h2`):** A đứng trên **trụ đôi** to (`pz 1.9`, `pw 3.2`, `ptnt 5.8`, cách nhau 0.6 m) + khung thép **`ftnt 30`** (không chồng nào cắt được). Lời giải bench A 6+6 + B 6+6 = **24/32**. Web: check exit 0, 81 / 160, drift 0.004, plan 99.5, occ45 web 8/8.
+- Unity: đứng yên 160/160; khung 1080×1920 x 0.231–0.773 y 0.238–0.861, 1320×2868 x 0.172–0.834; `m6phys 48:S:A / B` OK(tipped); m6gate 0; gate0 ĐẠT. Lời giải 3/3 WIN 100.
+- **Bot mù 8/12** (moi 3/4, thuong 4/4, gioi 1/4 thua sát 79–82 %). Đã thử `pz 3.4` 10/12 và một trụ + `ftnt 30` 11/12. Vẫn trên dải Khó 3–5/10.
+- Trên Unity A đổ khi mất **một** trụ của cặp (×6 một trụ, 4/4) → nhu cầu thật 6 + 12 = 18. Kết cấu không đủ để kéo về 3–5/10 khi hư hại cộng dồn qua 12 đợt; cần Lead chọn một luật (giới hạn đợt cho màn Khó / hồi máu giữa đợt như web v10) hoặc chấp nhận L48 nhẹ hơn dải. Theo Lead 01/01 06:0x ("tối đa 2 lần sửa, vẫn lệch thì ghi số và sang L49"): ghi số, sang L49.
+
+## 14. L48j: mối nối chân A (PREP 315, Lead 01/01 07:0x "lượt sửa cuối", sau FAIL `test-20270101-0640`)
+- **Lỗi gốc (từ JSON `830153b5` + `Sim.Push`):** lực đẩy của nổ chồng = `tntImp × StackI(n) × f × diện tích mặt`; trụ A to (mặt 3.2 × 7 m ≈ 22 m²) nhận lực gấp ~3 trụ cũ, mà mối nối chân A yếu nhất toà: đế–trụ `m 5.3e6`, trụ–sàn `m 1.06e7`, sàn–lõi `m 2.56e7`, trong khi thép–sàn `m 1.26e8`. ×3 giữ, ×4 đứt (biên ~1.3 lần) → A đổ khi trụ còn sống (`bondBreaks1s moment 3`).
+- **Sửa (chỉ dữ liệu, không C#):** nút mới `jointK` trong `levelgen/build.js` (nhân `t / s / m` của mối nối TRONG một toà, tầng ≤ `floorMax`, bỏ qua khối có key trong `skip`). L48j: A tầng 0 trừ khung thép ×8 → đúng 8 mối nối (đế–trụ ×2, trụ–sàn ×2, sàn–lõi ×4), JSON khác `830153b5` chỉ ở 8 mối nối đó. Khung thép KHÔNG nhân: đó là bản lề để A lật khi hai trụ chết. 32 TNT, lời giải 24/32 giữ nguyên.
+- **Kính B (ý 2 của Lead):** kính là decor bám trụ (chạm kính = chạm trụ, theo `groundWall`); khe 3.0 m nên mọi điểm trên kính cách CẢ HAI trụ kề ≤ 1.5 m, ×3 (bán kính 5.5 m) luôn trúng cả hai (~550–700 / 1330 mỗi trụ; trụ kẹp giữa hai ô ~1100–1400 ≈ một chồng ×6). Không vị trí kính nào tách được (lùi vào, gắn sàn, gắn đế đều cùng điểm nổ hoặc để kính đứng trơ khi B đổ). Nhân mối nối B thì B không đổ: web lời giải B ×8 = 34.3 %, B ×3 = 82.2 %, chỉ đế–trụ B ×8 = 82.2 % (luật tip của B cần mối nối trụ xa nhả ra). → B giữ như L48h2. Việc cần Lead: chấp nhận "9 TNT rải 3 ô kính B = hai trụ kề chết" là hợp lệ (gần bằng 12 của lời giải), hoặc một thay đổi C# (ngoài vùng PREP).
+- **Web:** `check.js 48` exit 0, 81 / 160, drift 0.004, plan 99.5, far 18.5 / padR 19. Biến thể: `L48jc` (cả thân A trừ thép ×8) 99.2, `L48j4` 99.2, `L48j16` 98.3; `L48jb` / `L48jb83` / `L48jbf` (có B) 34.3 / 82.2 / 82.2 — bỏ.
+- Xuất thử: `/tmp/u236-48j/exp-L48j/L48.json` (= slot 48), `exp-L48jc/`, `exp-L48j4/`, `exp-L48j16/`.
