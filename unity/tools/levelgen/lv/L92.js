@@ -1,8 +1,8 @@
 // L92 Split Tower (U-301, NORMAL, lesson L1 "aim the fall"): one 62 m tower split into two halves with a 5 m slot, the low wing of their
-// shared base in front of them, out of the line of the fall. Each half falls the way its two lost piers face: only the slot side sends one
-// half onto the other. The wing always costs its own three bombs. Spec unity/levels-gd/U92/1-GD-SPEC.md.
+// shared base 9 m in front of them, out of the line of the fall (at 6.7 m the debris brought it down too often). Each half falls the way its
+// two lost piers face: only the slot side sends one half onto the other. The wing costs its own three bombs. Spec unity/levels-gd/U92/1-GD-SPEC.md.
 'use strict';
-const S = +(process.env.S92 || 5), HX = 4.2, HZ = 4.8, HC = 3.0, K = +(process.env.K92 || 2.8), KC = +(process.env.KC92 || 2.7), N = +(process.env.N92 || 26), ZT = +(process.env.ZT92 || -4.6), CX = +(process.env.CX92 || -5), CZ = +(process.env.CZ92 || 9.9), X = HX + S/2;
+const S = +(process.env.S92 || 5), HX = 4.2, HZ = 4.8, HC = 3.0, K = +(process.env.K92 || 2.8), KC = +(process.env.KC92 || 2.7), N = +(process.env.N92 || 26), ZT = +(process.env.ZT92 || -7), CX = +(process.env.CX92 || -5), CZ = +(process.env.CZ92 || 9.9), X = HX + S/2;
 const Tn = (b, i, n) => Array.from({ length: n }, () => ['tnt', b, 0, i]), hits = k => Math.ceil(k - 0.4001);
 const w1 = Tn('A:x+', 0, hits(K)).concat(Tn('A:x+', 1, hits(K))), w2 = Tn('C:z+', 1, hits(KC));
 module.exports = {
