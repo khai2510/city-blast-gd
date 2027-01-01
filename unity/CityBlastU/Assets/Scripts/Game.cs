@@ -43,6 +43,9 @@ namespace CityBlast
         bool keepWarned;   // U-109
         bool planLive; float planLiveT0, planTgtT = -1f, loseWaitT = -1f;   // U-186: a wave ended while things may still be coming down
         bool dudChecked, timberDone, timberDue, groanDone, stamped, rescued, paused, passCrossed, ffOn;
+        // U-300(1): rescSeq0 = Store.RescueDeliverySeq when the Lose card opened (changed at Play On = the rescue came from a pack);
+        // rescBack = this try started with the TNT of a rescue left unused last time (one toast when Plan opens)
+        int rescSeq0, rescBack;
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
         readonly Dictionary<Member, Vector3> waveStart = new Dictionary<Member, Vector3>();
@@ -103,6 +106,10 @@ namespace CityBlast
             if (!preCullOn) { Camera.onPreCull += PreCull; preCullOn = true; }   // U-61c
             if (radiusRingMat == null) radiusRingMat = MakeDashedRingMat();
             stock = L.tnt;   // U-82: no Starting TNT upgrade
+            // U-300(1): a rescue paid on this level whose TNT never went off (the app was closed, the player left) comes back once
+            // per try on top of the level's TNT; the hold stays in the save until those TNT go off or the level is won / lost
+            var rh = Save.D.resc; rescBack = rh != null && rh.tnt > 0 && rh.slot == L.slot ? rh.tnt : 0;
+            stock += rescBack;
             wave = 1; phase = Phase.Build; buildT = 0;
             Services.Haptics.Reset();   // U-109: web hg("level") -> Haptics.reset()
             // U-133: check streak BEFORE building HUD (closing app on Lose breaks it here)
@@ -443,6 +450,7 @@ namespace CityBlast
         void EnterPlan()
         {
             phase = Phase.Plan;
+            if (rescBack > 0) { UI.Toast("+" + rescBack + " TNT from your rescue"); rescBack = 0; }   // U-300(1): the one line
             if (keepGroups.Count > 0) keepIntroT = 1.5f;   // U-135: small shield over blue building roofs for 1.5 s
             if (lesson1)
             {
@@ -943,6 +951,13 @@ namespace CityBlast
             var wv = charges.FindAll(c => !c.fired);
             if (wv.Count == 0) { UI.Toast("Tap a building"); Services.Haptics.Play("invalid"); return; }   // U-109: web snd("ui_tap", gain .4) -> invalid
             if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
+            // U-300(1): the rescue's TNT count as the last ones used: what is left of the hold is at most the TNT still in stock
+            var rh = Save.D.resc;
+            if (rh != null && rh.tnt > 0 && rh.slot == L.slot && stock < rh.tnt)
+            {
+                rh.tnt = Mathf.Max(0, stock); if (rh.tnt == 0) rh.src = "";
+                Save.Write();
+            }
             if (lesson1) { Save.D.Intro("t2l1").f = 1; Save.Write(); lesson1 = false; }
             if (lesson2) { Save.D.Intro("t2l2").f = 1; Save.Write(); lesson2 = false; }
             EndTutor();
@@ -1320,6 +1335,7 @@ namespace CityBlast
             if (firstWin && Streak.Shown(Save.D.shop.streak) > 0 && Services.Analytics != null)
                 Services.Analytics.Event("streak_win", new Dictionary<string, object> { { "n", Save.D.shop.streak.count } });
             string bk = L.slot.ToString(); int best = SaveData.Get(Save.D.bp, bk); SaveData.Set(Save.D.bp, bk, Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));   // U-258: per slot
+            DropRescueHold();   // U-300(1): the level is won
             Save.Write();
             AudioMan.I.Sting("win");
             Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "res", "win" }, { "pct", pct }, { "waves", wave } });
@@ -1346,6 +1362,7 @@ namespace CityBlast
             int idx = levelIdx;
             // U-261: N3 near-loss row, packs only on a near loss with caps (U-273: no free rescue)
             GameClock.Read();
+            DropRescueHold(); rescSeq0 = Store.RescueDeliverySeq;   // U-300(1): the level is lost (a Play On on this card holds anew)
             OfferTiming.NoteLoss(ref Save.D.shop.offer, idx + 1, pct, reason != null);
             string[] rescuePacks = Store.SellableOnly(OfferTiming.Rescue(ref Save.D.shop.offer, idx + 1, pct, reason != null, canRescue, Store.CanSell, Boosters.Unlocked("wreck"), Save.D.shop.sess, GameClock.Day, L.slot));   // U-228: no pack the store can't sell
             Save.Write();
@@ -1463,17 +1480,24 @@ namespace CityBlast
         void Rescue() { DoRescue(false); }
         void RescueAd() { DoRescue(true); }   // U-147.11: free rewarded rescue does not debit/log coin_delta -900
 
+        // U-300(1): the level has a result (won / lost): a rescue held for it is over. Saved by the caller's Save.Write.
+        void DropRescueHold()
+        {
+            var rh = Save.D.resc;
+            if (rh != null && rh.tnt > 0 && rh.slot == L.slot) Save.D.resc = new RescueHold();
+        }
+
         void DoRescue(bool viaAd)
         {
             if (phase != Phase.Done || lose == null) return;   // U-129a: one rescue per Lose card, whoever calls
-            if (!viaAd)
-            {
-                if (Save.D.coins < Economy.RescueCost) return;
-                Save.D.coins -= Economy.RescueCost; Save.Write();
-                Economy.TrackCoins(-Economy.RescueCost, "rescue", levelIdx + 1);
-            }
-            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "wave", wave }, { "pct", pct }, { "via", viaAd ? "ad" : "coins" } });
+            if (!viaAd && Save.D.coins < Economy.RescueCost) return;
             int add = Economy.RescueTnt(levelIdx + 1);   // U-82: +3 TNT from L3, +1 at L1-2
+            // U-300(1): the TNT bought go into the save in the same write as the coins paid for them (a pack paid its coins in first)
+            if (!viaAd) Save.D.coins -= Economy.RescueCost;
+            Save.D.resc = new RescueHold { slot = L.slot, tnt = add, src = viaAd ? "ad" : Store.RescueDeliverySeq != rescSeq0 ? "pack" : "coins" };
+            Save.Write();
+            if (!viaAd) Economy.TrackCoins(-Economy.RescueCost, "rescue", levelIdx + 1);
+            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "wave", wave }, { "pct", pct }, { "via", viaAd ? "ad" : "coins" } });
             rescued = true; stock += add; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
             lose = null;
