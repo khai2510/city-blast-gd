@@ -37,7 +37,7 @@ namespace CityBlast
         Camera cam;
         public Phase phase;
         public static BondMode bondMode = BondMode.Spring;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { bondMode = BondMode.Spring; chargeMat = tntMat = tntGhostMat = radiusRingMat = null; }   // bench: J switches Spring <-> Rigid joints (reloads the level)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { bondMode = BondMode.Spring; chargeMat = tntMat = tntGhostMat = radiusRingMat = null; FakePts.Clear(); }   // bench: J switches Spring <-> Rigid joints (reloads the level)
         int stock, wave;
         float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT, timberT = -1f;
         bool keepWarned;   // U-109
@@ -2053,7 +2053,21 @@ namespace CityBlast
             paused = true; Time.timeScale = 0f;
             if (retShown) { Hud.I.Reticle(false, Vector2.zero, false, 0); retShown = false; }   // U-61b: web body.paused #bRet
             int idx = levelIdx;
-            pauseR = Overlays.Pause(Resume, () => { Resume(); Quit("restart"); App.I.PlayLevel(idx, true, true); }, () => { Resume(); Quit("home"); LeaveStreak(); App.I.GoHome(0, true); });
+            pauseR = Overlays.Pause(Resume,
+                () => LeaveTry(() => { Resume(); Quit("restart"); App.I.PlayLevel(idx, true, true); }),
+                () => LeaveTry(() => { Resume(); Quit("home"); LeaveStreak(); App.I.GoHome(0, true); }));
+        }
+
+        // U-325(2) (tester vòng 2 bản 108: Pause > Home took a 4-win streak with no word). Meant so: a try is spent by its first
+        // BLAST / swing / strike and stays open until won (U-133), so leaving it ends the streak (LeaveStreak now, or Streak.Begin
+        // at the Restart). When that would happen, the Lose card's own "Lose Your Streak?" comes first: Keep Playing goes back to
+        // the pause card, Give Up Streak goes on. Nothing at stake (no streak shown, the try not spent, an old level): straight on.
+        void LeaveTry(System.Action go)
+        {
+            var s = Save.D.shop.streak;
+            if (pauseR == null || !Streak.LostByLeaving(s, levelIdx + 1, levelIdx >= Save.D.level)) { go(); return; }
+            if (pauseR.Find("streakWarn") != null) return;   // already up (a second tap on the card behind it)
+            Overlays.PauseStreakWarn(pauseR, s.count, go);
         }
 
         // U-217: the try was left without a result (Pause > Restart / Home); a Lose card left by its buttons already sent level_end
@@ -2419,32 +2433,71 @@ namespace CityBlast
         }
 
         // ------------------------------------------------------------------ input
+        // U-325(1) (tester vòng 2 bản 108: on L13 the view ran far out and stayed there, 3/3): two quick taps ~40 px apart overlap
+        // for a frame or two, and a second finger started a pinch at once from that small distance (rig.PinchBegin(40 px)); the
+        // few px a contact shifts as a finger lifts then read as a pinch-in and zoomT ran to its far end. A second finger now only
+        // arms a pinch (pinchArmD = the fingers' distance when it came); the pinch starts once that distance has changed by more
+        // than PinchSlop pt with the fingers at least PinchMinD pt apart, from the distance of that moment (the view does not
+        // jump), and a distance under PinchMinD counts as PinchMinD. Until then each finger is a tap of its own: the first one goes
+        // on as before (downId), the second (tap2Id) places its TNT when it lifts without slipping. A drag the first finger had
+        // begun ends as a drag does when the pinch starts (before, the view was left between two quarter turns).
+        // Statics for tools/bench/u325.cs; FakePts = frames of made-up fingers the bench feeds in, one list per frame, used
+        // instead of the real ones while any is left.
+        public static float PinchSlop = 12f, PinchMinD = 40f;
+        public static readonly Queue<List<Pt>> FakePts = new Queue<List<Pt>>();
+        bool pinchArm; float pinchArmD, tap2T; int tap2Id = int.MinValue; Vector2 tap2Pos; Phase tap2Phase;
+
         void HandleInput()
         {
             if (Pointer.Key("b")) Blast();
             if (Pointer.Key("r")) { App.I.PlayLevel(levelIdx, true, true); return; }
             if (Pointer.Key("p")) PlacePlan();
             if (Pointer.Key("j")) { bondMode = bondMode == BondMode.Spring ? BondMode.Rigid : BondMode.Spring; App.I.PlayLevel(levelIdx, true, true); return; }
-            if (forcing) { pinching = false; downId = int.MinValue; return; }   // U-23b: no pinch / wheel / drag under the forced use
+            if (forcing) { pinching = false; pinchArm = false; downId = int.MinValue; tap2Id = int.MinValue; return; }   // U-23b: no pinch / wheel / drag under the forced use
             float wh = Pointer.Wheel(); if (Mathf.Abs(wh) > 0.01f) rig.Wheel(wh);
-            var pts = Pointer.Read();
+            var pts = FakePts.Count > 0 ? FakePts.Dequeue() : Pointer.Read();
             if (againStep == 2) foreach (var q in pts) if (q.began) againTap = true;   // U-310: a touch skips "N TNT left. Blast again!" (and still works)
             if (pts.Count >= 2)
             {
-                float d = Vector2.Distance(pts[0].pos, pts[1].pos);
-                if (!pinching) { pinching = true; rig.PinchBegin(d); } else rig.Pinch(d);
-                dragging = true; downId = int.MinValue; return;
+                float d = Vector2.Distance(pts[0].pos, pts[1].pos), minD = PinchMinD * UI.Scale;
+                if (pinching) { rig.Pinch(Mathf.Max(d, minD)); return; }
+                if (!pinchArm) { pinchArm = true; pinchArmD = d; }
+                else if (Mathf.Abs(d - pinchArmD) > PinchSlop * UI.Scale && d >= minD)
+                {
+                    if (downId != int.MinValue && dragging)
+                    {
+                        rig.DragEnd(PtOf(pts, downId, downPos));
+                        if (phase == Phase.Plan && !lesson1) turnCheckT = 0f;   // U-92: did this drag turn the view?
+                    }
+                    pinching = true; pinchArm = false; rig.PinchBegin(d);
+                    dragging = true; downId = int.MinValue; tap2Id = int.MinValue;
+                    return;
+                }
             }
-            pinching = false;
-            if (pts.Count == 0) return;
-            var p = pts[0];
+            else { pinching = false; pinchArm = false; }   // a finger left after a pinch is no tap (downId / tap2Id are gone)
+            for (int i = 0; i < pts.Count; i++) Finger(pts[i]);
+        }
+
+        static Vector2 PtOf(List<Pt> pts, int id, Vector2 def) { foreach (var q in pts) if (q.id == id) return q.pos; return def; }
+
+        // one finger of this frame: the first one down (downId) taps, drags or turns as always; a second one while the first is
+        // down is a tap of its own (Tap2) until a pinch starts
+        void Finger(Pt p)
+        {
             if (p.began)
             {
                 var es = UnityEngine.EventSystems.EventSystem.current;
-                if (es != null && es.IsPointerOverGameObject(p.id < 0 ? -1 : p.id)) { downId = int.MinValue; return; }
+                bool overUi = es != null && es.IsPointerOverGameObject(p.id < 0 ? -1 : p.id);
+                if (downId != int.MinValue && downId != p.id)
+                {
+                    if (tap2Id == int.MinValue && !pinching && !overUi && !rig.Opening) { tap2Id = p.id; tap2Pos = p.pos; tap2T = Time.unscaledTime; tap2Phase = phase; }
+                    return;
+                }
+                if (overUi) { downId = int.MinValue; return; }
                 if (rig.Opening) { rig.TouchDuringOpening(); downId = int.MinValue; return; }
                 downId = p.id; downPos = p.pos; downT = Time.unscaledTime; downPhase = phase; dragging = false; idleT = 0; rig.DragBegin(p.pos); turnYaw0 = CamYaw(); return;
             }
+            if (p.id == tap2Id && p.id != downId) { Tap2(p); return; }
             if (p.id != downId) return;
             // U-122: a quick tap that slips up to 18 pt is still a tap (it was a drag of 10-18 pt that turned nothing and placed nothing)
             float slip = Vector2.Distance(p.pos, downPos) / UI.Scale;
@@ -2461,6 +2514,17 @@ namespace CityBlast
                 else if (downPhase == Phase.Plan) Tap(slip > 10f ? downPos : p.pos);   // U-122 / U-142: only Tap if pointer began in Plan
                 downId = int.MinValue; dragging = false;
             }
+        }
+
+        // U-325(1): the second finger of two quick taps: a tap when it lifts, if it stayed within a tap's slip (18 pt in its first
+        // 0.2 s, else 10 pt, as the first finger) and no pinch started; moved further, it is no tap
+        void Tap2(Pt p)
+        {
+            float slip = Vector2.Distance(p.pos, tap2Pos) / UI.Scale;
+            if (slip > (Time.unscaledTime - tap2T < 0.2f ? 18f : 10f)) { tap2Id = int.MinValue; return; }
+            if (!p.ended) return;
+            tap2Id = int.MinValue;
+            if (tap2Phase == Phase.Plan) Tap(slip > 10f ? tap2Pos : p.pos);
         }
 
         void Tap(Vector2 screen)

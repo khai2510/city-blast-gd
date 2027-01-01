@@ -3423,6 +3423,16 @@ namespace CityBlast
             return r;
         }
 
+        // U-325(2) (logic only): Pause > Home / Restart would end a win streak (the try was spent and not won): the Lose card's own
+        // "Lose Your Streak?" over the pause card, its panel hidden meanwhile. Keep Playing = back to the pause card; Give Up Streak
+        // = go. No new words, no new look.
+        public static void PauseStreakWarn(RectTransform pause, int n, Action go)
+        {
+            if (pause == null) { if (go != null) go(); return; }
+            var col = pause.Find("col");
+            StreakWarn(pause, n, go, col != null ? col.gameObject : null);
+        }
+
         // U-280 UX 31/12 15:4x: New: Blue Building must show the actual blue building of the active level (KeepSpriteForLevel), never generic grey card-keep
         static string KeepSpriteForCurrentLevel()
         {
