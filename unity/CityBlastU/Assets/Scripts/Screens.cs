@@ -3450,14 +3450,18 @@ namespace CityBlast
                 pgBarTxt.resizeTextForBestFit = true; pgBarTxt.resizeTextMinSize = 13; pgBarTxt.resizeTextMaxSize = barFs;
                 UI.Stretch(pgBarTxt.rectTransform, 8f * k, 3f * k, 8f * k, 3f * k);
 
-                // U-322(j) (F051/F082): concise status that NEVER truncates and doesn't duplicate "Min 1,500" on the grey button
-                string pgSubStr = piggy >= Economy.PiggyCap ? "Full!" : (canBreak ? "Ready to break!" : ("Need " + Mathf.Max(1, Economy.PiggyMin - piggy).ToString("N0") + " more"));
-                int pgSubFs = Mathf.Max(15, Mathf.RoundToInt(17f * k));
-                var pgSub = UI.CardTxt("sub", pgInfo, pgSubStr, pgSubFs, C.Hex("#FFE88A"), TextAnchor.MiddleLeft, C.Hex("#4A0A30"), 1.6f * k, 0.7f * k);
-                pgSub.font = UI.bodyBold;
-                pgSub.verticalOverflow = VerticalWrapMode.Truncate;
-                pgSub.resizeTextForBestFit = true; pgSub.resizeTextMinSize = 14; pgSub.resizeTextMaxSize = pgSubFs;
-                pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
+                // U-330 / U-322(j) (F051/F082): when below Min 1,500 keep "Min 1,500" ONLY on the grey button (drop redundant subtitle);
+                // when breakable show concise "Ready to break!" / "Full!"
+                if (canBreak)
+                {
+                    string pgSubStr = piggy >= Economy.PiggyCap ? "Full!" : "Ready to break!";
+                    int pgSubFs = Mathf.Max(15, Mathf.RoundToInt(17f * k));
+                    var pgSub = UI.CardTxt("sub", pgInfo, pgSubStr, pgSubFs, C.Hex("#FFE88A"), TextAnchor.MiddleLeft, C.Hex("#4A0A30"), 1.6f * k, 0.7f * k);
+                    pgSub.font = UI.bodyBold;
+                    pgSub.verticalOverflow = VerticalWrapMode.Truncate;
+                    pgSub.resizeTextForBestFit = true; pgSub.resizeTextMinSize = 14; pgSub.resizeTextMaxSize = pgSubFs;
+                    pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f * k;
+                }
 
                 if (canBreak)
                 {
