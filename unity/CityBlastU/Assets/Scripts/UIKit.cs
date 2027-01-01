@@ -1103,15 +1103,23 @@ namespace CityBlast
         // U-305 Batch 2: Standardized 0.22 s modal entrance (OutBack for standard modals, softer OutCubic for empathetic Lose/OOPS)
         public static void ModalOpen(Transform card, float targetScale = 1f, bool empathetic = false)
         {
+            ModalOpen(card, () => targetScale, empathetic);
+        }
+
+        // F094: Read targetScale lazily on every tween frame so SafeColumnFitter / RectHeightWatcher updates never get clobbered by a stale frame-0 scale.
+        public static void ModalOpen(Transform card, System.Func<float> getTargetScale, bool empathetic = false)
+        {
             if (card == null) return;
-            if (Save.D != null && Save.D.rm) { card.localScale = Vector3.one * targetScale; return; }
-            float startScale = targetScale * (empathetic ? 0.90f : 0.86f);
-            card.localScale = Vector3.one * startScale;
+            float tgt0 = getTargetScale != null ? getTargetScale() : 1f;
+            if (Save.D != null && Save.D.rm) { card.localScale = Vector3.one * tgt0; return; }
+            float startFrac = empathetic ? 0.90f : 0.86f;
+            card.localScale = Vector3.one * (tgt0 * startFrac);
             UI.Run(UI.Tween(ModalPopIn, x =>
             {
                 if (card == null) return;
+                float tgt = getTargetScale != null ? getTargetScale() : tgt0;
                 float ease = empathetic ? OutCubic(x) : OutBack(x);
-                card.localScale = Vector3.one * Mathf.Lerp(startScale, targetScale, ease);
+                card.localScale = Vector3.one * Mathf.Lerp(tgt * startFrac, tgt, ease);
             }));
         }
 
@@ -1320,8 +1328,33 @@ namespace CityBlast
         {
             var clip = UI.Node("sheenClip", btnTransform);
             clip.SetAsFirstSibling();
-            UI.Stretch(clip, inset, inset, inset, inset);
             sourceImage = btnTransform != null ? btnTransform.GetComponent<UnityEngine.UI.Image>() : null;
+            float padL = inset, padB = inset, padR = inset, padT = inset;
+            if (sourceImage != null && sourceImage.sprite != null)
+            {
+                // F108: K1/K2 CTA sprites carry an asymmetric baked bottom drop shadow (alpha>0 extends to B=2..14 px while inner face starts at 44..52 px);
+                // expand clip insets proportionally so Unity's stencil Mask keeps the sheen cleanly inside the colored face and never leaks below the bottom gold rim.
+                string spName = sourceImage.sprite.name ?? "";
+                bool isKBtn = spName.StartsWith("ui-k-btn-");
+                bool isKCta = spName.StartsWith("ui-k-cta-");
+                bool isK2Btn = spName.StartsWith("ui-k2-btn-");
+                if (isKBtn || isKCta || isK2Btn)
+                {
+                    var btnRt = btnTransform as RectTransform;
+                    float spH = sourceImage.sprite.rect.height;
+                    float pxToUi = sourceImage.type == UnityEngine.UI.Image.Type.Simple && btnRt != null && btnRt.sizeDelta.y > 1f && spH > 1f
+                        ? (btnRt.sizeDelta.y / spH)
+                        : ((sourceImage.sprite.pixelsPerUnit > 0f ? 100f / sourceImage.sprite.pixelsPerUnit : 1f) / Mathf.Max(0.1f, sourceImage.pixelsPerUnitMultiplier));
+                    float needB = isKBtn ? 50f : 38f;
+                    float needT = isKBtn ? 16f : 14f;
+                    float needS = isKBtn ? 26f : 22f;
+                    padB = Mathf.Max(padB, needB * pxToUi);
+                    padT = Mathf.Max(padT, needT * pxToUi);
+                    padL = Mathf.Max(padL, needS * pxToUi);
+                    padR = Mathf.Max(padR, needS * pxToUi);
+                }
+            }
+            UI.Stretch(clip, padL, padB, padR, padT);
             if (sourceImage != null && sourceImage.sprite != null)
             {
                 maskImage = clip.gameObject.AddComponent<UnityEngine.UI.Image>();
