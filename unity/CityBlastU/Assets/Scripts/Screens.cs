@@ -1362,7 +1362,7 @@ namespace CityBlast
             playStreakPill.gameObject.SetActive(false);
 
             // Shared K1 3-tab bottom dock (Shop · Home · Map)
-            TabBar(home, 1);
+            var homeTabFit = TabBar(home, 1);
 
             // Responsive safe-area vertical layout: matches mk.py exactly on tall phones (1320x2868) and guarantees 0 overlap on 1080x1920 + notched devices even with 5 side badges + Win Streak + Boss!
             Action layoutHomeVert = () =>
@@ -1384,7 +1384,8 @@ namespace CityBlast
                 HomeBannerClearWidthCss = Mathf.Max(160f * ks, colW - 224f * ks);
 
                 bool hasStreak = playStreakPill != null && playStreakPill.gameObject.activeSelf;
-                float activeTabTopInCol = 158f * ks;   // TabBar active pill always rises 158*ks above inner bottom (= col bottom)
+                TabBarSafeFitter.ComputeMetrics(botSafe, ks, out _, out _, out float activeTabTopFromScreen);
+                float activeTabTopInCol = activeTabTopFromScreen - botSafe;   // U-309: sync CTA cleanly with compact TabBar active pod
                 float ctaBotInCol = activeTabTopInCol + (hasStreak ? 42f : 16f) * ks;
                 playWrap.anchoredPosition = new Vector2(0f, ctaBotInCol);
 
@@ -1420,6 +1421,7 @@ namespace CityBlast
             };
             var homeWatch = col.gameObject.AddComponent<RectHeightWatcher>();
             homeWatch.Bind(col, layoutHomeVert);
+            if (homeTabFit != null) homeTabFit.onLayoutUpdated = layoutHomeVert;
 
             homeRefresher = () =>
             {
@@ -2307,11 +2309,13 @@ namespace CityBlast
             }
         }
 
-        // U-285 Shared K1 3-tab bottom navigation dock (120*ks + iOS Home Indicator safe clearance, raised 160x158 gold-rimmed active pod, 45-deg diagonal stripes)
-        void TabBar(RectTransform parent, int active)
+        // U-285 + U-309 (LEAD-6): Shared K1 3-tab bottom navigation dock (compact 112*ks base, 20-24 pt label bottom on iPhone Home Indicator / 12-16 pt flat / full clearance on Android 3-btn, full-bleed active pod to screen bottom)
+        TabBarSafeFitter TabBar(RectTransform parent, int active)
         {
             float ks = HomeK1Scale(out _);
-            float barH = 120f * ks;
+            float barH = 112f * ks;
+            float podW = 170f * ks;
+            float podH = 148f * ks;
             var bar = UI.Img("tabbar", parent, "ui-k-tabbar-bg");
             Overlays.ApplyK1Slice(bar, ks);
             bar.rectTransform.anchorMin = new Vector2(0, 0);
@@ -2337,8 +2341,10 @@ namespace CityBlast
             var tabFit = bar.gameObject.AddComponent<TabBarSafeFitter>();
             tabFit.inner = inner;
             tabFit.baseHeight = barH;
+            tabFit.ks = ks;
+            tabFit.activePodWidth = podW;
+            tabFit.activePodHeight = podH;
             tabFit.maxWidth = UI.MaxContentWidth;
-            tabFit.ApplyNow();
 
             string[] icons = { "ic-shop-stall", "ic-home-v3", "tab-map" };
             string[] names = { "Shop", "Home", "Map" };
@@ -2354,7 +2360,7 @@ namespace CityBlast
                 cell.anchorMin = new Vector2(i * w, 0);
                 cell.anchorMax = new Vector2((i + 1) * w, 1);
                 cell.offsetMin = Vector2.zero;
-                cell.offsetMax = new Vector2(0f, isAct ? 30f * ks : 0f);
+                cell.offsetMax = new Vector2(0f, isAct ? 36f * ks : 0f);
                 if (isAct) activeCellRt = cell;
 
                 if (isAct)
@@ -2362,8 +2368,8 @@ namespace CityBlast
                     var on = UI.Img("on", cell, "ui-k-tab-active");
                     on.raycastTarget = false;
                     Overlays.ApplyK1Slice(on, ks);
-                    float botExt = Mathf.Max(10f * ks, UI.BotSafeCss + 6f);
-                    UI.Place(on.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -botExt), new Vector2(170f * ks, 158f * ks + botExt), new Vector2(0.5f, 0f));
+                    UI.Place(on.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -8f), new Vector2(podW, podH + 8f), new Vector2(0.5f, 0f));
+                    tabFit.activePod = on.rectTransform;
                 }
 
                 var hit = cell.gameObject.AddComponent<UnityEngine.UI.Image>();
@@ -2384,7 +2390,7 @@ namespace CityBlast
                 ic.preserveAspect = true;
                 ic.raycastTarget = false;
                 float icSz = (isAct ? 102f : inactIconSizes[i]) * ks;
-                float icBot = (isAct ? 50f : 44f) * ks;
+                float icBot = (isAct ? 42f : 36f) * ks;
                 UI.Place(ic.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, icBot), new Vector2(icSz, icSz), new Vector2(0.5f, 0f));
                 var icSh = ic.gameObject.AddComponent<Shadow>();
                 icSh.effectColor = new Color(0f, 0f, 0f, 0.38f);
@@ -2394,9 +2400,11 @@ namespace CityBlast
                 Color tabOl = isAct ? C.Hex("#0A2358") : C.Hex("#071C4C");
                 var t = UI.CardTxt("t", cell, names[i], tFs, Color.white, TextAnchor.MiddleCenter, tabOl, (isAct ? 4.0f : 3.4f) * ks, 1.8f * ks);
                 t.raycastTarget = false;
-                UI.Place(t.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 16f * ks), new Vector2(130f * ks, 30f * ks), new Vector2(0.5f, 0f));
+                UI.Place(t.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 12f * ks), new Vector2(130f * ks, 28f * ks), new Vector2(0.5f, 0f));
             }
             if (activeCellRt != null) activeCellRt.SetAsLastSibling();
+            tabFit.ApplyNow();
+            return tabFit;
         }
 
         // ---------------------------------------------------------------- City Map (Seamless Single-Plate Chapter Map — Zero Seams, All 7 Road Bends Populated!)
@@ -2551,17 +2559,19 @@ namespace CityBlast
             }
 
             // Chapter scroll buttons so players can actually browse earlier levels (1-5) and upcoming chapters!
+            RectTransform prevChRt = null;
             if (startIdx > 0)
             {
                 var prevBtn = UI.Btn("prevCh", col, "ui-pill-dark-trans", null, 0, () => { mapChapterOffset -= 5; ShowMap(); });
-                UI.Place((RectTransform)prevBtn.transform, new Vector2(0, 0), new Vector2(16, 148), new Vector2(44, 44), new Vector2(0, 0));
+                prevChRt = (RectTransform)prevBtn.transform;
+                UI.Place(prevChRt, new Vector2(0, 0), new Vector2(16, 152), new Vector2(44, 44), new Vector2(0, 0));
                 var pIc = UI.Img("ic", prevBtn.transform, "ui-ic-white-back"); pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
                 UI.Stretch(pIc.rectTransform, 10f, 10f, 10f, 10f); pIc.transform.localRotation = Quaternion.Euler(0, 0, 90f);
             }
             if (endIdx < totalLv - 1)
             {
                 var nextChBtn = UI.Btn("nextCh", col, "ui-pill-dark-trans", null, 0, () => { mapChapterOffset += 5; ShowMap(); });
-                UI.Place((RectTransform)nextChBtn.transform, new Vector2(0, 1), new Vector2(16, -104), new Vector2(44, 44), new Vector2(0, 1));
+                UI.Place((RectTransform)nextChBtn.transform, new Vector2(0, 1), new Vector2(16, -110), new Vector2(44, 44), new Vector2(0, 1));
                 var nIc = UI.Img("ic", nextChBtn.transform, "ui-ic-white-back"); nIc.type = UnityEngine.UI.Image.Type.Simple; nIc.preserveAspect = true; nIc.raycastTarget = false;
                 UI.Stretch(nIc.rectTransform, 10f, 10f, 10f, 10f); nIc.transform.localRotation = Quaternion.Euler(0, 0, -90f);
             }
@@ -2622,7 +2632,20 @@ namespace CityBlast
             playT.rectTransform.sizeDelta = new Vector2(140, 40);
 
             // Consistent 3-tab bottom navigation dock (MAP active!) matching Home & Shop IA 100%!
-            TabBar(map, 2);
+            var mapTabFit = TabBar(map, 2);
+            var mapPlayRt = (RectTransform)play.transform;
+            float mapKs = HomeK1Scale(out _);
+            Action layoutMapBottom = () =>
+            {
+                if (col == null || mapPlayRt == null) return;
+                float botSafe = col.anchorMin.y > 0.001f ? col.anchorMin.y * UI.Size.y : UI.BotSafeCss;
+                TabBarSafeFitter.ComputeMetrics(botSafe, mapKs, out _, out _, out float activeTopScreen);
+                float ctaY = (activeTopScreen - botSafe) + (mapPast ? 16f : 14f) * mapKs;
+                mapPlayRt.anchoredPosition = new Vector2(0f, ctaY);
+                if (prevChRt != null) prevChRt.anchoredPosition = new Vector2(16f, ctaY + 14f * mapKs);
+            };
+            layoutMapBottom();
+            mapTabFit.onLayoutUpdated = layoutMapBottom;
         }
 
         // Tall, wide curved ribbon so single-line titles ALWAYS fit inside the ribbon folds (U-77e, U-239(2) custom offer ribbon tint/sprite)
@@ -2957,13 +2980,13 @@ namespace CityBlast
             float topBarRowH = 54f * k;
             float headerTotalH = UI.TopSafeCss + coinTopY + topBarRowH + (shortScr ? 8f : 10f) * k;
 
-            // Scrollable content sits strictly between the fixed K2 top header bar and the shared K1 TabBar
-            float tabClear = 114f * ks;
+            // Scrollable content sits strictly between the fixed K2 top header bar and the shared K1 TabBar (synced live by TabBarSafeFitter)
+            TabBarSafeFitter.ComputeMetrics(UI.BotSafeCss, ks, out _, out float initTabTotalH, out _);
             float colW = Mathf.Min(UI.Size.x, UI.MaxContentWidth);
             var listHost = UI.Node("listHost", shop);
             listHost.anchorMin = new Vector2(0.5f, 0f); listHost.anchorMax = new Vector2(0.5f, 1f);
             listHost.pivot = new Vector2(0.5f, 0.5f);
-            listHost.offsetMin = new Vector2(-colW * 0.5f, tabClear + UI.BotSafeCss);
+            listHost.offsetMin = new Vector2(-colW * 0.5f, Mathf.Max(0f, initTabTotalH - 6f * ks));
             listHost.offsetMax = new Vector2(colW * 0.5f, -headerTotalH);
             int padX = Mathf.RoundToInt(14f * k);
             var shopScroll = UI.ScrollList("scroll", listHost, out var content, Mathf.Max(14f, 16f * k), new RectOffset(padX, padX, 0, Mathf.RoundToInt(52f * k)));
@@ -3515,7 +3538,14 @@ namespace CityBlast
             shopTitle.raycastTarget = false;
             UI.Place(shopTitle.rectTransform, new Vector2(1f, 0.5f), new Vector2(-18f * k, 0f), new Vector2(140f * k, 48f * k), new Vector2(1f, 0.5f));
 
-            TabBar(shop, 0);
+            var shopTabFit = TabBar(shop, 0);
+            shopTabFit.onLayoutUpdated = () =>
+            {
+                if (listHost == null) return;
+                var om = listHost.offsetMin;
+                listHost.offsetMin = new Vector2(om.x, Mathf.Max(0f, shopTabFit.CurrentBarHeight - 6f * ks));
+            };
+            shopTabFit.onLayoutUpdated();
 
             if (!string.IsNullOrEmpty(focusCardName))
                 UI.Run(FocusShopCardRoutine(shopScroll, content, focusCardName));
@@ -4303,13 +4333,48 @@ namespace CityBlast
         }
     }
 
-    // U-227: Extends bottom TabBar backdrop into iOS Home Indicator zone while lifting tab icons/labels cleanly above 34 pt safe inset
+    // U-227 + U-309 (LEAD-6): Compact bottom TabBar safe-area fitter.
+    // - iPhone Home Indicator (8..13 pt) / simulated safe area: label bottom sits 20..24 pt above screen bottom (no 50 pt empty gap)
+    // - Flat screen (no indicator): label bottom sits 12..16 pt above screen bottom
+    // - Android 3-button nav bar: stays completely above OS nav buttons
+    // - Active tab pod always extends seamlessly past screen bottom (0 px gap)
     public class TabBarSafeFitter : MonoBehaviour
     {
         public RectTransform inner;
-        public float baseHeight = 88f;
+        public RectTransform activePod;
+        public float baseHeight = 112f;
+        public float ks = 1f;
+        public float activePodWidth = 170f;
+        public float activePodHeight = 148f;
         public float maxWidth = UI.MaxContentWidth;
+        public Action onLayoutUpdated;
+        public float CurrentBarHeight { get; private set; }
+        public float CurrentActiveTop { get; private set; }
         float lastBot = -1f, lastW = -1f;
+
+        public static void ComputeMetrics(float botInset, float kScale, out float contentLift, out float barTotalH, out float activeTopFromScreen)
+        {
+            float baseBarH = 112f * kScale;
+            float podH = 148f * kScale;
+            float labelY = 12f * kScale;
+            bool isAndroidThreeBtn = (Application.platform == RuntimePlatform.Android && botInset >= 36f) || botInset > 42f;
+            if (botInset < 1f)
+            {
+                contentLift = 0f;
+            }
+            else if (isAndroidThreeBtn)
+            {
+                contentLift = botInset;
+            }
+            else
+            {
+                // Label box sits at y = labelY inside inner; aim box bottom at 20 pt (glyph bottom ~21.5..24 pt, cleanly above 8..13 pt Home Indicator)
+                float targetBoxBot = Mathf.Min(20f, botInset);
+                contentLift = Mathf.Max(0f, targetBoxBot - labelY);
+            }
+            barTotalH = baseBarH + contentLift;
+            activeTopFromScreen = podH + contentLift;
+        }
 
         void OnEnable() { ApplyNow(); }
         void LateUpdate() { ApplyNow(); }
@@ -4338,12 +4403,27 @@ namespace CityBlast
             lastBot = botInset;
             lastW = pw;
 
-            bar.sizeDelta = new Vector2(0f, baseHeight + botInset);
+            ComputeMetrics(botInset, ks, out float contentLift, out float totalBarH, out float activeTop);
+            // Respect custom baseHeight if overridden
+            if (Mathf.Abs(baseHeight - 112f * ks) > 0.5f) totalBarH = baseHeight + contentLift;
+            CurrentBarHeight = totalBarH;
+            CurrentActiveTop = activeTop;
+
+            bar.sizeDelta = new Vector2(0f, totalBarH);
             float xInset = pw > maxWidth ? (pw - maxWidth) * 0.5f : 0f;
             inner.anchorMin = Vector2.zero;
             inner.anchorMax = Vector2.one;
-            inner.offsetMin = new Vector2(xInset, botInset);
+            inner.offsetMin = new Vector2(xInset, contentLift);
             inner.offsetMax = new Vector2(-xInset, 0f);
+
+            if (activePod != null)
+            {
+                // Run seamlessly below bottom edge of screen so active pod is never cut off above the safe zone
+                float botExt = contentLift + 8f;
+                activePod.anchoredPosition = new Vector2(0f, -botExt);
+                activePod.sizeDelta = new Vector2(activePodWidth, activePodHeight + botExt);
+            }
+            onLayoutUpdated?.Invoke();
         }
     }
 }
