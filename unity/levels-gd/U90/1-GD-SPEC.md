@@ -1,7 +1,7 @@
 # Màn 90 · Grand Terminal · phiếu (U-301, lô L81–L90)
 
 Bậc **Siêu khó (boss)**, vị trí 90, kết lô L81–L90. Bài **L5 thứ tự nổ + L4 phá trên gỡ dưới**. Kiểu nhà mới `g7uHeadTower90`, `g7uGrandHall90`, `g7uGoods90`, `g7uStation90` (file `lv/K90-terminal.js`). Có thùng đỏ (`tank`), không toà xanh.
-Trạng thái: **đạt trên web** (01/01, đo với vết nứt giữ giữa các đợt như Unity). Chưa thử trên Unity.
+Trạng thái: **đạt trên web** theo các cổng của dự án (01/01, đo với vết nứt giữ giữa các đợt như Unity). **Còn hở:** cố ý tìm thì 15 trong 32 quả thắng được trong một đợt (mục 6). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -43,7 +43,8 @@ Cộng 9/18 = 50 % (`blind 6`, dải 30–50 %), không ai thắng ở đợt 1.
 
 ## 6. Tự phá
 - Quét lối thắng rẻ: dồn 8 quả vào từng khối của bốn toà (118 chỗ) và 4 + 4 quả vào hai khối cạnh nhau (436 cách), tổng 554 lần thử, **không lần nào thắng**; cao nhất 72.3 % (4 + 4 quả ở hai trụ trần phía đường tàu của sảnh).
-- Nửa số bom đặt đúng chỗ trong một đợt (16 quả: đầu tháp A, sảnh, chân B): 74.8 %. 22 quả đúng cả bốn chỗ trong một đợt: 81.5 %, vẫn thiếu kho hàng.
+- Nửa số bom (16 quả) trong một đợt: `gate.js` 40 cách rải ngẫu nhiên cao nhất 75.4 %; đặt theo lời giải (đầu tháp A, sảnh, chân B) 74.8 %; 22 quả theo lời giải đủ cả bốn chỗ 81.5 %, vẫn thiếu kho hàng.
+- **Lối rẻ nhất khi cố ý tìm: 15 quả một đợt, 98–100 %.** 3 quả dán ở tấm vách giữa hai trụ của A, 3 quả như vậy ở B, 3 + 3 quả ở hai trụ trần kề nhau của sảnh phía đường tàu, 3 quả ở chân kho. Thử sáu cách đặt, cả sáu thắng; bỏ kho (12 quả) thì 81.5 %. Gốc: trụ tháp chịu 2.1 quả, hai trụ cách nhau 1.9 m, nên một chồng 3 quả ở giữa phá cả hai. Bot 18 lượt không lượt nào gặp. Nếu muốn chặn (chưa đo): cho trụ tháp chịu 2.6–2.8 quả và dày thêm 0.1 m, để 3 quả phải áp sát từng trụ.
 - Chân cả hai tháp, 12 quả: 65.8 %. Đầu tháp A cộng chân A, 10 quả: 51.9 %.
 - Bốn quả ở tầng trống của A hất cả hai đầu tháp: 45.9 %. Là khoảnh khắc chính, không đủ thắng.
 - Hay bực nhất: còn mỗi sảnh ga ở 73–77 % mà chỉ còn vài quả. Gần hết lượt thua rơi vào cảnh này, nên `dud` nói mặt quảng trường là thép và `ftip` chỉ sang phía đường tàu.

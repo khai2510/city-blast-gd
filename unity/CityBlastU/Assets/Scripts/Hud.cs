@@ -345,15 +345,25 @@ namespace CityBlast
             UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0f, dockY), new Vector2(374f * k, 118f * k), new Vector2(0.5f, 0));
             Overlays.AttachK2Stripes(dock.transform, k, 0f, 0f, 0f, 0f, "ui-k2-hud-dock-mask");
 
+            // VI-TRI #15: auto-size hint pill to hug text ("Tap to Swing", "Tap to place TNT", etc.) instead of hardcoded 224*k
             var hintPill = UI.Img("placeHint", bot, "ui-pill-dark-trans", new Color(0.05f, 0.12f, 0.28f, 0.92f));
             hintPill.raycastTarget = false;
             placeHintR = hintPill.rectTransform;
-            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0f, dockVisTop + 6f * k), new Vector2(224f * k, 30f * k), new Vector2(0.5f, 0));
+            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0f, dockVisTop + 6f * k), new Vector2(140f * k, 30f * k), new Vector2(0.5f, 0));
+            var hintHlg = hintPill.gameObject.AddComponent<HorizontalLayoutGroup>();
+            int hintPadH = Mathf.RoundToInt(18f * k);
+            hintHlg.padding = new RectOffset(hintPadH, hintPadH, 2, 2);
+            hintHlg.childAlignment = TextAnchor.MiddleCenter;
+            hintHlg.childControlWidth = true; hintHlg.childControlHeight = true;
+            hintHlg.childForceExpandWidth = false; hintHlg.childForceExpandHeight = false;
+            var hintCsf = hintPill.gameObject.AddComponent<ContentSizeFitter>();
+            hintCsf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            hintCsf.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
             int hFs = Mathf.Max(14, Mathf.RoundToInt(15.5f * k));
             var hintTxt = UI.CardTxt("t", placeHintR, "Tap to place TNT", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#071C4C"), 1.8f * k, 0.9f * k);
             hintTxt.font = UI.bodyBold;
-            hintTxt.resizeTextForBestFit = true; hintTxt.resizeTextMinSize = 13; hintTxt.resizeTextMaxSize = hFs;
-            UI.Stretch(hintTxt.rectTransform, 12f * k, 2f, 12f * k, 2f);
+            hintTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            hintTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             placeHintT = hintTxt;
 
             // TNT cluster pocket inside visible left interior of dock (centered vertically +3.75*k above shadowed rect center; >= 24 pt clear of BLAST! even at "28" x 1.12 pulse)

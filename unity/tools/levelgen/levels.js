@@ -248,6 +248,10 @@ const U6 = {
 //   in 7 of 9 runs, 85.2-85.8 %, mean 87.6 < 90, and looked unfinished). The mill (n 1, pierTnt 3): three TNT on its front-left corner pier (the only
 //   front pier no shed hides) and it tips toward the camera; a chimney that kills one of its ground piers drops it too. Sample 15 TNT.
 // Each lesson pier's screen column (x - z) is clear of every building nearer the camera; every target corner within 17.7 m.
+// U-328 (Lead 01/01/2027 17:10: L7 short of TNT, blind 19/30, moi 3/10, before the first booster at L9): more TNT only, buildings
+// unchanged. Unity build 01/01 22:4x, BotBench blind 10 x 3, no rescue: 24 TNT 21/30 (moi 3/10 at 48 %, thuong 8, gioi 10), 26 27/30
+// (moi 8, thuong 9, gioi 10: on the line), 28 29/30 and, file at 28 in a fresh Play, 27/30 (moi 8: its losses stall at 45 % with the
+// stock spent), 30 29/30 (moi 9, thuong 10, gioi 10; 80-91 % of the stock used), 32 30/30 -> 30. Sample 15 TNT > 30 / 3: wave-1 rule holds.
 const U7 = {
   name: 'Mill Chimneys', bp: 'U7', slot: 7, tier: 'R', f: 9, kind: 'scene', hero: 'A,B,C,M,D', heroId: 'U-U7', teaches: 'tall',
   target: 0.85, yaw: 0, d: 1,
@@ -263,7 +267,7 @@ const U7 = {
     { id: 'C', kind: 'g7uChimney', x: 12.5, z: -1, h: 34, D: 3.6, Dt: 2.6, bg0: 124 },
     { id: 'D', kind: 'g7uWing', x: 12.25, z: 5, hx: 2.75, hz: 2.5, bg: 126, tw: 0xD9B98C }
   ],
-  charges: { tnt: 24 }, tntStart: 24,
+  charges: { tnt: 30 }, tntStart: 30,
   tip: '', dud: 'Not yet. Drop a chimney on them!',
   ftip: 'Tall chimneys fall far: aim them at the sheds.',
   // A:x+ / B:x+ floor 0 = right piers, z descending: [1] mid; C:z+ / M:z+ = front piers, x ascending: C [2] right corner (the mid one is behind shed D), M [0] left corner

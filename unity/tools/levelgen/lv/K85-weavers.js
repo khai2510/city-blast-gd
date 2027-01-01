@@ -3,11 +3,12 @@
 // windows under the eaves, woven cloth hanging from poles, a stone gable on the house and a north-light glass roof on the shed.
 // g7uDyeYard85 = the ground between the blocks: paving, low drying racks with cloth, dye tubs (decor on a base, nothing to shoot).
 // P.ax = "x" | "z" (the long axis), P.flip = the tall house at the + end. Base rule: weak-tip on the ground piers.
+// P.stone = the shared ground storey is rough-cut pale stone (key concrete) in place of brick: the same house on feet that take one charge more.
 (function(){
   if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined"){ console.error("K85: A1 / M14 missing"); return; }
   var H = A1.h, kd = l6KdAdd, api = M14.api, mem = H.mem;
   var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
-  var C = { stone:0xE2D6C0, stoneD:0xB7A88E, win:0x46606E, lit:0xFFDD8E, wood:0xB5824E, woodD:0x7A5232, slab:0x77716A, slabD:0x5A5650, sky:0xA7CBD2, pave:0xCDBFA4, frame:0x3A302A }, CL = [0xC8483C, 0xE0A63A, 0x3E8C7E, 0xEFE3CC, 0x8A4E7C];
+  var C = { stone:0xE2D6C0, stoneD:0xB7A88E, rock:0xCDBE9F, win:0x46606E, lit:0xFFDD8E, wood:0xB5824E, woodD:0x7A5232, slab:0x77716A, slabD:0x5A5650, sky:0xA7CBD2, pave:0xCDBFA4, frame:0x3A302A }, CL = [0xC8483C, 0xE0A63A, 0x3E8C7E, 0xEFE3CC, 0x8A4E7C];
   V5_PARTS.g7uDyeYard85 = function(P){ var b = addBlock(0, -0.25, 0, 3, 0.5, 3, "base", {anchor:true}); (P.pave || []).forEach(function(q){ kd(b, "box", C.pave, q[0], 0.03, q[1], q[2], 0.06, q[3]); });
     (P.racks || []).forEach(function(q, k){ var x = q[0], z = q[1], X = q[2] === "x", L = 3.4, i; [-1, 1].forEach(function(s){ kd(b, "box", C.woodD, x + (X ? s*L/2 : 0), 1.1, z + (X ? 0 : s*L/2), 0.16, 2.2, 0.16); }); kd(b, "box", C.woodD, x, 2.15, z, X ? L + 0.3 : 0.14, 0.14, X ? 0.14 : L + 0.3);
       for(i = 0; i < 3; i++) kd(b, "box", CL[(i + k) % 5], x + (X ? (i - 1)*1.05 : 0), 1.35, z + (X ? 0 : (i - 1)*1.05), X ? 0.9 : 0.07, 1.5, X ? 0.07 : 0.9); });
@@ -23,10 +24,12 @@
       kd(h, g, cc, wx, y, wz, q[0] === "x" ? t : w, hh, q[0] === "x" ? w : t); }
     function freeFaces(tall){ var end = (tall ? -1 : 1)*s > 0 ? "+" : "-"; return (AX ? ["z+", "z-", "x" + end] : ["x+", "x-", "z" + end]); }
     var base = addBlock(0, -0.25, 0, (AX ? 2*L2 : 2*W2) + 0.5, 0.5, (AX ? 2*W2 : 2*L2) + 0.5, "base", {anchor:true}); kd(base, "box", C.stoneD, 0, 0.1, 0, (AX ? 2*L2 : 2*W2) + 0.5, 0.2, (AX ? 2*W2 : 2*L2) + 0.5);
-    var g = H.boxSt({ y0:0, h:gh, hx:AX ? L2 : W2, hz:AX ? W2 : L2, nx:AX ? 3 : 2, nz:AX ? 2 : 3, pw:P.pw || 1.05, mw:P.pw || 1.05, fl:0, MT:api.mat("brick"), deck:"mdB", split:AX ? [2, 1] : [1, 2], skin:P.skin || { def:"wall", "x+":"glass", "z+":"glass" }, mat:"brick", wall:"bkw", dk:0.5, tp:c, td:C.stone, tw:c });
-    g.piers.forEach(function(p){ var wx = 2*p.half[0], wz = 2*p.half[2], x = p.spawn.x, z = p.spawn.z; kd(p, "box", c, x, p.spawn.y, z, wx + 0.05, gh - 0.5, wz + 0.05); kd(p, "box", C.stoneD, x, 0.35, z, wx + 0.16, 0.7, wz + 0.16); kd(p, "ibox", C.stone, x, gh*0.5, z, wx + 0.12, 0.4, wz + 0.12); kd(p, "ibox", C.stone, x, gh - 0.85, z, wx + 0.16, 0.5, wz + 0.16); });
+    var ST = !!P.stone, cg = ST ? C.stone : c, g = H.boxSt({ y0:0, h:gh, hx:AX ? L2 : W2, hz:AX ? W2 : L2, nx:AX ? 3 : 2, nz:AX ? 2 : 3, pw:P.pw || 1.05, mw:P.pw || 1.05, fl:0, MT:api.mat(ST ? "concrete" : "brick"), deck:"mdB", split:AX ? [2, 1] : [1, 2], skin:P.skin || { def:"wall", "x+":"glass", "z+":"glass" }, mat:ST ? "concrete" : "brick", wall:ST ? "cpan" : "bkw", dk:0.5, tp:cg, td:C.stone, tw:cg });
+    g.piers.forEach(function(p){ var wx = 2*p.half[0], wz = 2*p.half[2], x = p.spawn.x, z = p.spawn.z;
+      if(ST){ kd(p, "box", C.stoneD, x, p.spawn.y, z, wx + 0.04, gh - 0.5, wz + 0.04); for(k = 0; k < 4; k++) kd(p, "box", k % 2 ? C.stone : C.rock, x, 0.1 + (k + 0.5)*(gh - 0.7)/4, z, wx + 0.24, (gh - 0.7)/4 - 0.14, wz + 0.24); return; }   // four courses of rough-cut stone, dark joints
+      kd(p, "box", c, x, p.spawn.y, z, wx + 0.05, gh - 0.5, wz + 0.05); kd(p, "box", C.stoneD, x, 0.35, z, wx + 0.16, 0.7, wz + 0.16); kd(p, "ibox", C.stone, x, gh*0.5, z, wx + 0.12, 0.4, wz + 0.12); kd(p, "ibox", C.stone, x, gh - 0.85, z, wx + 0.16, 0.5, wz + 0.16); });
     function work(w, glass){ var q = w.a1face, XX = q[0] === "x", Lw = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1], n = FN[q], d = XX ? w.half[0] : w.half[2]; function fw(gm, cc, a, v, ww, h2, t, off){ kd(w, gm, cc, w.spawn.x + (XX ? n[0]*(d + (off || 0) + t/2) : a), w.spawn.y + v, w.spawn.z + (XX ? a : n[1]*(d + (off || 0) + t/2)), XX ? t : ww, h2, XX ? ww : t); }
-      if(!glass) fw("box", c, 0, 0, Lw, hh, 0.05); fw(glass ? "lit" : "box", glass ? C.lit : C.win, 0, -hh*0.02, Lw*0.82, hh*(glass ? 0.14 : 0.5), 0.04, 0.05); [-0.44, -0.15, 0.15, 0.44].forEach(function(t){ fw("ibox", C.frame, t*Lw, 0.1, 0.1, hh*0.86, 0.1, 0.03); }); [-0.32, 0.12, 0.46].forEach(function(t){ fw("ibox", C.frame, 0, t*hh, Lw*0.9, 0.13, 0.11, 0.03); }); fw("box", C.stone, 0, -hh*0.44, Lw, hh*0.12, 0.2, 0.02); }
+      if(!glass) fw("box", cg, 0, 0, Lw, hh, 0.05); fw(glass ? "lit" : "box", glass ? C.lit : C.win, 0, -hh*0.02, Lw*0.82, hh*(glass ? 0.14 : 0.5), 0.04, 0.05); [-0.44, -0.15, 0.15, 0.44].forEach(function(t){ fw("ibox", C.frame, t*Lw, 0.1, 0.1, hh*0.86, 0.1, 0.03); }); [-0.32, 0.12, 0.46].forEach(function(t){ fw("ibox", C.frame, 0, t*hh, Lw*0.9, 0.13, 0.11, 0.03); }); fw("box", C.stone, 0, -hh*0.44, Lw, hh*0.12, 0.2, 0.02); }
     g.walls.forEach(function(w){ work(w, false); }); g.panes.forEach(function(w){ work(w, true); });
     g.decks.forEach(function(d){ kd(d, "box", C.stone, d.spawn.x, gh - 0.22, d.spawn.z, 2*d.half[0] + 0.25, 0.4, 2*d.half[2] + 0.25); });
     // the tall brick loom house (u < 0) and the low timber weaving shed (u > 0)

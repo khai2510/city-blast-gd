@@ -1258,16 +1258,33 @@ namespace CityBlast
                     ballChainMat.SetFloat("_VisibleStrength", 0f);
                     ballChainMat.SetFloat("_IgnoreSuppress", 1f);
 
-                    // U-335: Glossy obsidian black occluded silhouette with crisp silver rim matching G2 ball
-                    ballXrayMat = new Material(xraySh) { mainTexture = ballDiscTex != null ? ballDiscTex : softTex, renderQueue = 3052 };
-                    ballXrayMat.SetColor("_Color", Color.white);
-                    ballXrayMat.SetColor("_XrayColor", new Color(0.06f, 0.08f, 0.11f, 0.84f));
-                    ballXrayMat.SetColor("_XrayRimColor", new Color(0.90f, 0.96f, 1.0f, 1.0f));
-                    ballXrayMat.SetFloat("_XrayRimPx", 3.6f);
-                    ballXrayMat.SetFloat("_DetailMix", 0.45f);
-                    ballXrayMat.SetFloat("_XrayStrength", 1f);
-                    ballXrayMat.SetFloat("_VisibleStrength", 0f);
-                    ballXrayMat.SetFloat("_IgnoreSuppress", 1f);
+                    // U-335 (Lead 23:10): Full 3D glossy black occluded sphere (NOT a flat 2D disc) using WreckingBallMetal with ZTest Greater
+                    var ballShX = FindShader("CityBlast/WreckingBallMetal", "WreckingBallMetal");
+                    if (ballShX != null)
+                    {
+                        ballXrayMat = new Material(ballShX) { color = new Color32(0x0D, 0x10, 0x16, 255), renderQueue = 3052 };
+                        ballXrayMat.SetFloat("_Metallic", 0.0f);
+                        ballXrayMat.SetFloat("_SpecPower", 56f);
+                        ballXrayMat.SetFloat("_SpecBoost", 1.65f);
+                        ballXrayMat.SetFloat("_BroadSpec", 0.34f);
+                        ballXrayMat.SetFloat("_RimPower", 2.2f);
+                        ballXrayMat.SetFloat("_RimStrength", 0.88f);
+                        ballXrayMat.SetFloat("_Alpha", 0.88f);
+                        ballXrayMat.SetFloat("_ZTest", 6f);  // UnityEngine.Rendering.CompareFunction.Greater
+                        ballXrayMat.SetFloat("_ZWrite", 0f);
+                    }
+                    else
+                    {
+                        ballXrayMat = new Material(xraySh) { mainTexture = ballDiscTex != null ? ballDiscTex : softTex, renderQueue = 3052 };
+                        ballXrayMat.SetColor("_Color", Color.white);
+                        ballXrayMat.SetColor("_XrayColor", new Color(0.06f, 0.08f, 0.11f, 0.84f));
+                        ballXrayMat.SetColor("_XrayRimColor", new Color(0.90f, 0.96f, 1.0f, 1.0f));
+                        ballXrayMat.SetFloat("_XrayRimPx", 3.6f);
+                        ballXrayMat.SetFloat("_DetailMix", 0.45f);
+                        ballXrayMat.SetFloat("_XrayStrength", 1f);
+                        ballXrayMat.SetFloat("_VisibleStrength", 0f);
+                        ballXrayMat.SetFloat("_IgnoreSuppress", 1f);
+                    }
                 }
                 boosterBeamMat = new Material(sprSh) { renderQueue = 3023 };
             }
@@ -1387,10 +1404,10 @@ namespace CityBlast
                 pin.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
                 AddVisualPart(PrimitiveType.Sphere, "topRing", vis, new Vector3(0f, shellD * 0.675f, 0f), new Vector3(shellD * 0.18f, shellD * 0.15f, shellD * 0.18f), ballSteelMat);
 
-                // Exact-size occluded X-ray disc silhouette (only visible when ball punches inside/behind a building; never shows unobstructed)
+                // U-335: True 3D glossy black occluded sphere (keeps studio specular + silver rim while punching inside/behind buildings)
                 if (ballXrayMat != null)
                 {
-                    var xGo = AddVisualPart(PrimitiveType.Quad, "u201_ball_xray", vis, Vector3.zero, Vector3.one * (shellD * 1.06f), ballXrayMat);
+                    var xGo = AddVisualPart(PrimitiveType.Sphere, "u201_ball_xray", vis, Vector3.zero, Vector3.one * shellD, ballXrayMat);
                     trackedBallXray = xGo.transform;
                 }
             }

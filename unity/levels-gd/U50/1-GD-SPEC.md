@@ -57,3 +57,15 @@ Chơi mù có độ lệch tay, 18 lượt: **6/18 = 33 %** (dải Boss 30–50 
 1. Hai rèm là nhân vật chính: nếp dọc sâu, viền đồng mỗi tầng, khe sáng ấm lúc chạng vạng; bề mặt như kim loại sơn, không như vải.
 2. Chân đá đai đồng ở mặt sân phải nổi hẳn so với cột mảnh mặt phố: to gấp đôi, tối hơn, có đai và đinh tán.
 3. Ba mái vòm đồng xanh phải đọc được qua khe ngay ở góc mở, vì đó là thứ còn đứng khi đánh sai.
+
+## 9. Trên Unity (build 01/01 23:0x, Claude): KHÔNG nộp, chưa sửa
+Xuất `L50.json` từ bản web này (trùng từng byte `/tmp/u301/L50/exp`), chạy ở vị trí 50 trên ws-unity, rồi rút ra (không có trong game).
+| Phép đo | Kết quả |
+|---|---|
+| Đứng yên 10 s | 404/404 mối nối, 0.00 % (1080×1920 và 1320×2868) |
+| Khung góc mở | 1080×1920: x 0.21–0.79, y 0.23–0.84; 1320×2868: x 0.15–0.84, y 0.24–0.83 (đạt) |
+| Đợt 1 một mình (`play.cs W8`) | 43.9 % (web 43.4 %), không thắng: luật đợt 1 giữ |
+| Lời giải 2 đợt (`V8,8`) hai lần | 44.4 → **87.7 %**, 44.7 → 90.6 % (web 87.8 %): thắng 2/2, sát ngưỡng |
+| Bot mù 6 × 3, ngắm đúng | moi 6/6, thuong 5/6, gioi 6/6 = **17/18**; gioi thắng cả 6 lượt ngay đợt 1 với 12 quả từ góc sau (91 %) |
+| Bot mù 6 × 3, `noise 1` (như `NOISE=1` web) | moi 6/6, thuong 6/6, gioi 6/6 = **18/18** (moi 16.8 / 30 quả, gioi 13.5) |
+Quá xa dải Boss 3–5/10. Ván thắng của moi đi 5–11 đợt: vết nứt giữ qua các đợt nên nó đục được nhà đá sau khi rèm đổ ra phố; gioi xoay ra sau và dồn 12 quả lên bốn chân đai đồng trong một đợt. Không sửa theo §7 (hạ `pierTnt` nhà đá làm màn dễ hơn nữa). Lần sửa cần làm khó trên Unity mà lời giải vẫn ≥ 85 %: chân đai đồng cần nhiều quả hơn 12 cho cả hai rèm trong một đợt, và nhà đá không đục được bằng phần bom còn lại.
