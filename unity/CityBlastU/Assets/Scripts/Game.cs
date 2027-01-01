@@ -2526,7 +2526,7 @@ namespace CityBlast
         // than PinchSlop pt with the fingers at least PinchMinD pt apart, from the distance of that moment (the view does not
         // jump), and a distance under PinchMinD counts as PinchMinD. Until then each finger is a tap of its own: the first one goes
         // on as before (downId), the second (tap2Id) places its TNT when it lifts without slipping. A drag the first finger had
-        // begun ends as a drag does when the pinch starts (before, the view was left between two quarter turns).
+        // begun is dropped when the pinch starts: the view goes back to its quarter turn (before, it was left between two).
         // Statics for tools/bench/u325.cs; FakePts = frames of made-up fingers the bench feeds in, one list per frame, used
         // instead of the real ones while any is left.
         public static float PinchSlop = 12f, PinchMinD = 40f;
@@ -2550,11 +2550,9 @@ namespace CityBlast
                 if (!pinchArm) { pinchArm = true; pinchArmD = d; }
                 else if (Mathf.Abs(d - pinchArmD) > PinchSlop * UI.Scale && d >= minD)
                 {
-                    if (downId != int.MinValue && dragging)
-                    {
-                        rig.DragEnd(PtOf(pts, downId, downPos));
-                        if (phase == Phase.Plan && !lesson1) turnCheckT = 0f;   // U-92: did this drag turn the view?
-                    }
+                    // a drag the first finger had begun is dropped, not finished: it ends where it began, so no quarter turn
+                    // (and no flick, U-321) comes out of the fingers spreading
+                    if (downId != int.MinValue && dragging) rig.DragEnd(downPos);
                     pinching = true; pinchArm = false; rig.PinchBegin(d);
                     dragging = true; downId = int.MinValue; tap2Id = int.MinValue;
                     return;
@@ -2563,8 +2561,6 @@ namespace CityBlast
             else { pinching = false; pinchArm = false; }   // a finger left after a pinch is no tap (downId / tap2Id are gone)
             for (int i = 0; i < pts.Count; i++) Finger(pts[i]);
         }
-
-        static Vector2 PtOf(List<Pt> pts, int id, Vector2 def) { foreach (var q in pts) if (q.id == id) return q.pos; return def; }
 
         // one finger of this frame: the first one down (downId) taps, drags or turns as always; a second one while the first is
         // down is a tap of its own (Tap2) until a pinch starts
