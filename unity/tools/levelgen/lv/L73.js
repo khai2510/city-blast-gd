@@ -5,7 +5,8 @@ const A = c => ({ x: +(c - g - h).toFixed(2), z: +(c + g + h).toFixed(2) }), B =
 const t = []; C.forEach((c, i) => { t.push(c - 0.98, c, c + 0.98); if(i < 2) t.push(c + 0.98 + 5.24/3, c + 0.98 + 10.48/3); }); t.push(9.55, 11.3);
 const pts = t.map(v => [+v.toFixed(2), +v.toFixed(2)]);
 const u = (sel, i, n) => Array.from({ length: n }, () => ['tnt', sel, 0, i]);
-const sol = [u('A3:x+', 1, 1), [...u('A1:x+', 0, 2), ...u('A2:x+', 0, 2)], [...u('B1:z+', 0, 2), ...u('A3:x+', 0, 2)]];
+const row = (r, f) => [].concat(...[1, 2, 3].map(i => u(r + i + ':' + f, 0, 2)));
+const sol = [u('A3:x+', 1, 1), row('A', 'x+'), row('B', 'z+')];   // light the line, then one row, then the other
 module.exports = {
   name: 'Fuse Alley', bp: 'U73', slot: 73, tier: 'N', f: 7, kind: 'scene', hero: 'A1,A2,A3,B1,B2,B3', heroId: 'U-U73', teaches: '',
   target: 0.85, yaw: 0, d: 1, base: { '*': { preset: 'stiff-tip', reach: 1.2, pierTnt: 1.25, shove: 2 } },

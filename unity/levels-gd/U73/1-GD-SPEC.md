@@ -1,7 +1,8 @@
 # Màn 73 · Fuse Alley · phiếu (U-301, lô L71–L80)
 
 Bậc **Thường (N)**. Bài **L5**: thứ tự nổ. Slot 73. Kiểu nhà mới trong `lv/K73-mills.js`: `g7uMill73` (nhà máy dệt gạch), `g7uFuse73` (dây thùng đỏ). Không cơ chế mới, không toà xanh. Thùng đỏ là thùng nhiên liệu đã có trong game.
-Trạng thái: **ĐẠT dải trên web** (01/01, đo kiểu mới: vết nứt giữ nguyên giữa các đợt như Unity). Vai thường chỉ 3/6, hai vai kia 6/6. Chưa thử trên Unity.
+**Vị trí trong game: 73** (nhịp khó 01/01 trưa: 73 là Thường, không đổi chỗ).
+Trạng thái: **ĐẠT trên web** (01/01 chiều, vết nứt giữ nguyên giữa các đợt như Unity). Vai thường 3/6, hai vai kia 6/6. Chiều 01/01 chỉ đổi lời giải mẫu cho dư điểm (92.3 %), nhà giữ nguyên nên số chơi mù giữ nguyên. Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -28,16 +29,16 @@ Khác màn bên: L72 là một tháp vòm với hai toà phụ, L74 là tháp tr
 Gạch đỏ nung `#A84E34`, ba nhà quét vữa vàng nhạt `#E8CFA0`, gờ đá `#EADFC6`, khung sắt xanh rêu `#2E4A40`, kính ngọc; thùng đỏ tươi là điểm nóng duy nhất.
 Chịu lực: bốn trụ góc 1.3 m, `pierTnt 1.25` (một quả đặt sát mặt trụ làm vỡ, đặt lệch thì không), luật `stiff-tip` cần mất hai trụ cạnh nhau, `reach 1.2`, `shove 2`. Tường tầng trệt thấp hơn sàn 1.1 m (khe kính) nên không đỡ nhà.
 
-## 4. Lời giải mẫu (9 TNT, ba lượt)
+## 4. Lời giải mẫu (13 TNT, ba lượt)
 1. Một quả ở chân A3 cạnh đầu dây: 15 thùng cháy lan, sáu nhà mất trụ góc trong, chưa nhà nào ngã (3.1 %).
-2. Dãy A ngã trước: A1 mặt x+ 2 quả, A2 mặt x+ 2 quả. Hai nhà ngã ngang qua ngõ, đè sang dãy B: 36.8 %.
-3. B1 mặt z+ 2 quả, A3 mặt x+ 2 quả: 85.1 %.
+2. Cả dãy A ngã trước: A1, A2, A3 mặt x+, mỗi nhà 2 quả. Ba nhà ngã ngang qua ngõ, đè sang dãy B: 39.8 %.
+3. Cả dãy B: B1, B2, B3 mặt z+, mỗi nhà 2 quả: 92.3 %.
 Cho A1 và B1 ngã cùng một lượt thì hai nhà gặp nhau giữa ngõ và kẹt (thử: 5 % và 20 %). Đó là bài "thứ tự nổ".
 
 ## 5. Số đo (web)
 | Khối | Mối nối | TNT | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
 |---|---|---|---|---|---|---|---|
-| 351 | 726 | 28 | 0 gãy, trôi 0.017 m | 3.1 → 36.8 → 85.1 % (1 + 4 + 4) | 6/6 (TB 13.5 TNT) | 3/6 (TB 27.3 TNT) | 6/6 (TB 26.5 TNT) |
+| 351 | 726 | 28 | 0 gãy, trôi 0.017 m | 3.1 → 39.8 → 92.3 % (1 + 6 + 6) | 6/6 (TB 13.5 TNT) | 3/6 (TB 27.3 TNT) | 6/6 (TB 26.5 TNT) |
 Chơi mù có độ lệch tay, 18 lượt: **15/18 = 83 %** (dải Thường 70–90 %).
 
 ## 6. Tự phá
@@ -49,7 +50,7 @@ Chơi mù có độ lệch tay, 18 lượt: **15/18 = 83 %** (dải Thường 70
 ## 7. Rủi ro khi sang Unity
 - 15 thùng nổ nối đuôi: kiểm khung hình và số hiệu ứng nổ cùng lúc trên máy yếu (mỗi thùng cách nhau 0.11 giây).
 - Thùng đặt sát nhau 0.98 m theo cả hai trục; đặt gần hơn là thùng tự nổ lúc đứng yên. Giữ nguyên toạ độ.
-- Lời giải mẫu chỉ vừa qua vạch (85.1 % khi kiểm, 78.2 % ở lượt chạy lúc xuất file): trên Unity nên bắn thêm hai quả vào B3 mặt z+ ở lượt ba nếu thiếu.
+- Lời giải mẫu dư 7 điểm trên vạch. Bản tiết kiệm nhất (9 quả, bỏ bớt A3, B2, B3) chỉ vừa chạm 85.1 %, đừng dùng bản đó làm bài kiểm trên Unity.
 - PhysX: trụ góc trong vỡ vì thùng, ba trụ còn lại chịu cả nhà. Nếu nhà tự đổ sau dây cháy: tăng trụ 1.3 lên 1.5 m.
 
 ## 8. Gợi ý art
