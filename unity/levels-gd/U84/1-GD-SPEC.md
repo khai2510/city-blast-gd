@@ -1,7 +1,10 @@
 # Màn 84 · Four Keys · phiếu (U-301, lô L81–L90)
 
+**CHƯA ĐẠT: lượt thua dừng thấp hơn mốc sát nút.** Tỉ lệ thắng 8/18 = 44 % nằm trong dải Khó, đứng yên và lời giải mẫu đều qua, nhưng chỉ 4 trong 10 lượt thua dừng ở 70–84 %; bốn lượt ở 64 % (còn cả C và D), hai lượt ở 4 % và 22 %. Đã hết 4 vòng chỉnh nên giữ bản này.
+Cách sửa gợi ý: hạ C, D từ 26–28 m xuống khoảng 20 m. Khi còn cả hai toà thì điểm tính theo công thức lên khoảng 72 % (chưa đo); phải kiểm lại cú ngã đè vì toà thấp khó đổ hơn.
+
 Bậc **Khó (H)**. Bài **L1 ngắm hướng đổ**. Slot 84. Kiểu nhà mới `g7uKey84`, `g7uKeyCourt84` (file `lv/K84-keys.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
+Trạng thái: **trong dải thắng, CHƯA ĐẠT mốc lượt thua sát nút** (01/01). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
