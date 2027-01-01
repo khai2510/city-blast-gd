@@ -1949,7 +1949,6 @@ namespace CityBlast
             }
         }
 
-        internal bool IsShown => cg != null && cg.alpha > 0.5f && gameObject.activeInHierarchy;
         public void Hide(bool h) { if (cg != null) { cg.alpha = h ? 0 : 1; cg.blocksRaycasts = !h; } }
         public void ClearFx()
         {
