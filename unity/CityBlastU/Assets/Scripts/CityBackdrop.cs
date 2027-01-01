@@ -2801,12 +2801,13 @@ namespace CityBlast
                 }
                 else if (isClockSpire && m.def.hide && k == "g7uCsHead")
                 {
-                    // U-205: L11 Clock Spire cream limestone clock room + oxidized verdigris green copper spire/pinnacles, bright gold clock bezels & deep navy hands
+                    // U-205 / U-324: L11 Clock Spire cream limestone clock room + oxidized verdigris green copper spire/pinnacles; hidden 8.6x9.6 ceiling plate & 4.3m clock backing discs use cornice limestone so debris never flashes yellow-orange
                     m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xEB, 0xE3, 0xD0), 0.94f);
                     if (m.go != null)
                     {
                         RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.06f, Hex32(0x46, 0xA4, 0x86), -1f, 0.08f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.06f, Hex32(0x34, 0x85, 0x6B), -1f, 0.08f);
+                        RetintKdFlatPlateMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xDA, 0xD0, 0xBA), 3.5f, 0.35f, -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD8, 0xA8, 0x38), -1f, 0.18f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x65, 0x89), 0.06f, Hex32(0x25, 0x32, 0x48), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.06f, Hex32(0xEC, 0xE3, 0xCE), -1f, 0.04f);
@@ -2863,7 +2864,7 @@ namespace CityBlast
                     string bid = m.d != null ? (m.d.bid ?? "") : "";
                     if (bid == "A")
                     {
-                        m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xE4, 0xB2, 0x8E), 0.16f);
+                        m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xBC, 0x72, 0x46), 0.82f);
                         if (m.go != null)
                         {
                             RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0xB8, 0x94), 0.06f, Hex32(0xC8, 0x7A, 0x4B), -1f, 0.04f);
@@ -2878,7 +2879,7 @@ namespace CityBlast
                     }
                     else if (bid == "B")
                     {
-                        m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xEC, 0xD0, 0xA2), 0.22f);
+                        m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xCA, 0x8E, 0x52), 0.82f);
                         if (m.go != null)
                         {
                             RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xCB, 0x9F), 0.06f, Hex32(0xD8, 0x98, 0x58), -1f, 0.04f);
@@ -2892,7 +2893,7 @@ namespace CityBlast
                     }
                     else
                     {
-                        m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xDA, 0x9C, 0x84), 0.14f);
+                        m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xAC, 0x55, 0x38), 0.82f);
                         if (m.go != null)
                         {
                             RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0xA1, 0x85), 0.06f, Hex32(0xB8, 0x5B, 0x3C), -1f, 0.04f);
@@ -2907,11 +2908,11 @@ namespace CityBlast
                 }
                 else if (isDecoSteps && m.def.hide && k == "g7uDcLedge")
                 {
-                    // L13 Deco Steps setback limestone ledges (6 slabs across A/B/C): cream limestone core for shattered debris + gold trim strip
+                    // U-324: L13 Deco Steps setback limestone ledges (6 slabs across A/B/C): top terrace plate uses slightly darker cream limestone (#DBD1BD) instead of bright gold so collapsed slabs never flash canary yellow
                     m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xEF, 0xE7, 0xD6), 0.90f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xEA, 0xD1), 0.04f, Hex32(0xD8, 0xA8, 0x44), -1f, 0.18f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xEA, 0xD1), 0.04f, Hex32(0xDB, 0xD1, 0xBD), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
                     }
                 }
@@ -2935,6 +2936,8 @@ namespace CityBlast
                     {
                         RetintKdMatches(m.go, m.mr, Hex32(0x9A, 0xD0, 0xC1), 0.06f, Hex32(0x4A, 0x9A, 0x82), -1f, 0.10f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x71, 0xA6, 0x98), 0.06f, Hex32(0x26, 0x5D, 0x4C), -1f, 0.06f);
+                        // U-324: hidden 13.5m dome base disc uses drum cream limestone (#D8C6A2); tiny spire finial keeps gold
+                        RetintKdFlatPlateMatches(m.go, m.mr, Hex32(0xED, 0xD8, 0x91), 0.06f, Hex32(0xD8, 0xC6, 0xA2), 3.5f, 0.35f, -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xD8, 0x91), 0.06f, Hex32(0xD8, 0xA6, 0x38), -1f, 0.18f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3A, 0x5B, 0x74), -1f, 0.15f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEA), 0.04f, Hex32(0xE6, 0xDA, 0xC0), -1f, 0.04f);
@@ -2982,8 +2985,8 @@ namespace CityBlast
                 }
                 else if (isTerminusHotel && m.def.hide && k == "g7uCsCore")
                 {
-                    // L16 Terminus Hotel shaft (T, 64 cores): rich Victorian red brick debris + crimson-terracotta facade, reflective slate glass & cream limestone pilasters
-                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xDC, 0x86, 0x70), 0.08f);
+                    // U-324: L16 Terminus Hotel shaft (T, 64 cores): inner kd=0 cores match outer crimson brick (#C65240, desat 0.82) + crimson-terracotta facade, reflective slate glass & cream limestone pilasters
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xC6, 0x52, 0x40), 0.82f);
                     if (m.go != null)
                     {
                         RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xD4, 0x5A, 0x46), -1f, 0.04f, "tx-brick", 0.82f);
@@ -2993,13 +2996,14 @@ namespace CityBlast
                 }
                 else if (isTerminusHotel && m.def.hide && k == "g7uCsHead")
                 {
-                    // L16 Terminus Hotel clock room & heavy slate mansard roof (T, 16 cores): cream limestone debris + matte slate-blue mansard/cap, burnished gold clock bezels & dark hands
+                    // U-324: L16 Terminus Hotel clock room & slate mansard roof: hidden 8.6x9.6 ceiling plate & 4.3m clock backing discs use cornice cream limestone (#D8CEB8) so inner g7uCsHead cores never turn yellow-orange
                     m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xEB, 0xE2, 0xCE), 0.90f);
                     if (m.go != null)
                     {
                         RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.05f, Hex32(0x46, 0x54, 0x66), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.05f, Hex32(0x34, 0x40, 0x50), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.05f, Hex32(0x3A, 0x5B, 0x74), -1f, 0.15f);
+                        RetintKdFlatPlateMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD8, 0xCE, 0xB8), 3.5f, 0.35f, -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD4, 0xA4, 0x3A), -1f, 0.18f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x65, 0x89), 0.05f, Hex32(0x2F, 0x36, 0x42), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.04f, Hex32(0xE2, 0xD8, 0xC4), -1f, 0.04f);
@@ -3069,6 +3073,8 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.05f, Hex32(0x34, 0x40, 0x50), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xFF, 0xFE, 0xFC), 0.05f, Hex32(0x3B, 0x4D, 0x62), -1f, 0.12f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x65, 0x89), 0.05f, Hex32(0x2C, 0x35, 0x42), -1f, 0.05f);
+                        // U-324: hidden 10.6x8.6 ceiling plate & 4.3m oculus backing discs use keep ashlar stone (#968E80) so no orange center square or yellow plate appears after collapse
+                        RetintKdFlatPlateMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0x96, 0x8E, 0x80), 3.5f, 0.35f, -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xC8, 0x94, 0x3C), -1f, 0.16f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xA6, 0x9E, 0x90), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xC4, 0xBC, 0xAE), -1f, 0.04f);
@@ -3099,6 +3105,8 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xBE, 0x5B, 0x44), -1f, 0.04f, "tx-brick", 0.82f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x7D, 0x63), 0.06f, Hex32(0x6A, 0x40, 0x24), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xB8, 0x9A, 0x7A), 0.06f, Hex32(0xC8, 0x92, 0x3E), -1f, 0.14f);
+                        // U-324: hidden 8.6x9.6 ceiling plate uses cornice sandstone-cream (#D4C7AE)
+                        RetintKdFlatPlateMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD4, 0xC7, 0xAE), 3.5f, 0.35f, -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD9, 0xA8, 0x4E), -1f, 0.16f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xE4, 0xD8, 0xC0), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0xDB, 0xC2), 0.05f, Hex32(0xE4, 0xD8, 0xC0), -1f, 0.04f);
@@ -3128,6 +3136,8 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.05f, Hex32(0x46, 0x54, 0x66), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.05f, Hex32(0x36, 0x43, 0x54), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x7D, 0x78), 0.05f, Hex32(0x4A, 0x47, 0x43), -1f, 0.04f);
+                        // U-324: hidden 7.6x8.6 ceiling plates on W1/W2 use Gothic limestone (#D4C9B4)
+                        RetintKdFlatPlateMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD4, 0xC9, 0xB4), 3.5f, 0.35f, -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD4, 0xA4, 0x46), -1f, 0.16f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xEE, 0xE4), 0.04f, Hex32(0xE6, 0xDC, 0xC7), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xEA, 0xE4, 0xD7), 0.04f, Hex32(0xD6, 0xCA, 0xB2), -1f, 0.04f);
@@ -8209,6 +8219,28 @@ namespace CityBlast
             {
                 var r = mrs[i];
                 if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                float diff = Mathf.Abs(c.r - fromCol.r) + Mathf.Abs(c.g - fromCol.g) + Mathf.Abs(c.b - fromCol.b);
+                if (diff <= tol)
+                    r.sharedMaterial = GetSkinMat(texName, toCol, texDesat, hemiOverride, specOverride, useWorldUv);
+            }
+        }
+
+        // U-324: Retint large flat hidden plates / backing discs (e.g. ceiling slabs, dome bases, 4.3 m clock backing discs)
+        // to the tower's own cornice/wall tone before general gold finial retints run, so collapsed undersides never flash foreign yellow/orange.
+        void RetintKdFlatPlateMatches(GameObject blockGo, MeshRenderer mainMr, Color fromCol, float tol, Color toCol, float minSpan = 3.5f, float maxThick = 0.35f, float hemiOverride = -1f, float specOverride = 0.04f, string texName = null, float texDesat = 0f)
+        {
+            var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            bool useWorldUv = !string.IsNullOrEmpty(texName);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Vector3 ls = r.transform.localScale;
+                float ax = Mathf.Abs(ls.x), ay = Mathf.Abs(ls.y), az = Mathf.Abs(ls.z);
+                float maxD = Mathf.Max(ax, Mathf.Max(ay, az));
+                float minD = Mathf.Min(ax, Mathf.Min(ay, az));
+                if (maxD < minSpan || minD > maxThick) continue;
                 Color c = r.sharedMaterial.color;
                 float diff = Mathf.Abs(c.r - fromCol.r) + Mathf.Abs(c.g - fromCol.g) + Mathf.Abs(c.b - fromCol.b);
                 if (diff <= tol)
