@@ -1,9 +1,10 @@
 // L84 Four Keys (U-301, HARD): four concrete towers, each with one open side (a glass lobby under a coloured band) that faces the one
-// neighbour it can crush: A falls +z on D, B falls +x on C, C looks -x, D looks -z. Lesson L1: aim the fall. Spec unity/levels-gd/U84.
+// neighbour it can crush: A falls +z on D, B falls +x on C, C looks -x, D looks -z. Lesson L1: aim the fall. The open columns of A and B hold
+// 3.2 bombs, so three bombs between two of them are not enough. Sample: A on D, then the two low ones, B last. Spec unity/levels-gd/U84.
 'use strict';
-const V = { kA: 2.5, kC: 2.8, sA: 1.5, sC: 2.6, hC: 11.6, hD: 20, hA: 62, hB: 46, pA: 2.0, pB: 1.9, pC: 1.6, pD: 1.7 }, { kA, kC, sA, sC, hC, hD } = V, T = 30;
+const V = { kA: 3.6, kC: 3.0, sA: 1.22, sC: 2.4, hC: 11.1, hD: 20, hA: 62, hB: 46, pA: 2.15, pB: 2.05, pC: 1.7, pD: 1.8 }, { kA, kC, sA, sC, hC, hD } = V, T = 30;
 const sel = (s, i, n) => Array.from({ length: n }, () => ['tnt', s, 0, i]);
-const w1 = [].concat(sel('A:z+', 1, 3), sel('A:z+', 2, 3)), w2 = [].concat(sel('B:x+', 0, 3), sel('B:x+', 1, 3)), w3 = [].concat(sel('D:z-', 0, 3), sel('D:z-', 1, 3), sel('C:x-', 0, 3), sel('C:x-', 1, 3));
+const wA = [].concat(sel('A:z+', 1, 3), sel('A:z+', 2, 3)), wB = [].concat(sel('B:x+', 0, 3), sel('B:x+', 1, 3)), wLow = [].concat(sel('D:z-', 0, 3), sel('D:z-', 1, 3), sel('C:x-', 0, 3), sel('C:x-', 1, 3));
 const big = { preset: 'stiff-tip', reach: 1.25, shove: 7, shoveAll: 1, pierTnt: kA }, small = { preset: 'stiff-tip', reach: 1.25, shove: 2, pierTnt: kC };
 module.exports = {
   name: 'Four Keys', bp: 'U84', slot: 84, tier: 'H', hard: true, f: 9, kind: 'scene', hero: 'A,B,C,D', heroId: 'U-U84', teaches: '',
@@ -18,6 +19,6 @@ module.exports = {
     { id: 'D', kind: 'g7uKey84', x: -9.2, z: 6.4, hx: 3.3, gh: 6.5, h: hD, ns: 2, pw: V.pD, sk: sC, key: 'z-', kc: 0x9A6DB0, seed: 4, bg0: 844 }],
   charges: { tnt: T }, tntStart: T,
   tip: '', dud: 'The open side shows the way!', ftip: 'Drop each tower on its neighbor.',
-  sol: w1, solW: [w1, w2, w3], pad: { dx: 0, dz: 0, r: 19 },
-  u42: { legs: ['A', 'B'], other: true, multi: { w1min: 20, w1max: 80, extra: [].concat(w2, sel('D:z-', 0, 3)) }, occInfo: 'L84: the open side of B shows in the gap or after turning the view' }
+  sol: wA, solW: [wA, wLow, wB], pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['A', 'B'], other: true, multi: { w1min: 20, w1max: 80, extra: [].concat(wB, sel('D:z-', 0, 3)) }, occInfo: 'L84: the open side of B shows in the gap or after turning the view' }
 };

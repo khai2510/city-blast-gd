@@ -2,7 +2,8 @@
 // As the vault (P.st = the steel faces): a squat block; those faces are steel plate over thick steel-clad piers (b.hpK: each needs a full
 // stack), P.door carries the round vault door; the other faces, hidden behind the two screening buildings, are bare concrete piers and
 // glass with the steel core inside. P.plain = the 60 m bank tower in the same dress, all four sides bare piers and glass.
-// g7uGuard87 = the front block: a heavy rusticated concrete slab. g7uForecourt87 = paving (decor).
+// g7uGuard87 = the front block: a heavy rusticated concrete slab; P.sk = its back row is steel-clad (b.hpK), P.prop = a steel leg outside each back
+// corner. g7uForecourt87 = paving (decor).
 (function(){
   if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined"){ console.error("K87: A1 / M14 missing"); return; }
   var H = A1.h, kd = l6KdAdd, api = M14.api, mem = H.mem, kq = H.kq, bar = H.bar;
@@ -52,7 +53,12 @@
     var n0 = blocks.length, hx = P.hx || 5.0, hz = P.hz || 3.0, gh = P.gh || 6.5, H0 = P.h || 20, ns = P.ns || 2, pw = P.pw || 1.5, dk = 0.8, ch = gh - dk, y = gh, i, k, f, nx = P.nx || 3, cc = P.c || C.conc, cl = P.cl || C.concL;
     var base = addBlock(0, -0.25, 0, 2*hx + 0.8, 0.5, 2*hz + 0.8, "base", {anchor:true}); kd(base, "box", C.concD, 0, 0.1, 0, 2*hx + 0.8, 0.2, 2*hz + 0.8);
     var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:nx, nz:2, pw:pw, mw:pw, fl:0, MT:api.mat("concrete"), mat:"concrete", skin:"wall", dk:dk, th:0.4, split:[2, 1], tp:cc, td:cl, tw:cc });
-    g.piers.forEach(function(p){ var w = 2*p.half[0], x = p.spawn.x, z = p.spawn.z; for(k = 0; k < 4; k++) kd(p, "box", k % 2 ? cl : cc, x, (k + 0.5)*ch/4, z, w + 0.16, ch/4 - 0.14, w + 0.16); });
+    g.piers.forEach(function(p){ var w = 2*p.half[0], x = p.spawn.x, z = p.spawn.z; if(P.sk && z < 0){ p.hpK = P.sk; kd(p, "box", C.steel, x, p.spawn.y, z, w + 0.1, ch, w + 0.1); for(k = 0; k < 4; k++) kd(p, "ibox", k % 2 ? C.steelL : C.steelD, x, 0.4 + k*(ch - 0.8)/3, z, w + 0.32, 0.46, w + 0.32); return; }
+      for(k = 0; k < 4; k++) kd(p, "box", k % 2 ? cl : cc, x, (k + 0.5)*ch/4, z, w + 0.16, ch/4 - 0.14, w + 0.16); });
+    // P.prop: a steel leg outside each back corner. It widens the back of the footing, so a lost front corner always reads as "front" and the block
+    // never goes over backward (base rule: a corner whose two offsets differ by less than a quarter follows the side its TNT sat on)
+    if(P.prop) [-1, 1].forEach(function(s){ var px = s*(hx + 0.75), pz = -(hz - pw/2), q; addBlock(px, -0.25, pz, 1.7, 0.5, 2.3, "base", {anchor:true}); q = mem(api.mat("concrete").pier, px, ch/2, pz, 1.3, ch - 0.04, 1.7, 0); q.hpK = P.sk || 3;
+      kd(q, "box", C.steel, px, ch/2, pz, 1.4, ch, 1.8); for(k = 0; k < 4; k++) kd(q, "ibox", k % 2 ? C.steelL : C.steelD, px, 0.4 + k*(ch - 0.8)/3, pz, 1.62, 0.46, 2.02); kd(q, "box", C.steelD, px, 0.25, pz, 2.0, 0.5, 2.5); });
     g.walls.forEach(function(w){ var q = w.a1face, X = q[0] === "x", n = FN[q], L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1], x = w.spawn.x + n[0]*w.half[0], z = w.spawn.z + n[1]*w.half[2], put = function(gm, c, v, ww, h2, t, off){ kd(w, gm, c, x + n[0]*((off || 0) + t/2), v, z + n[1]*((off || 0) + t/2), X ? t : ww, h2, X ? ww : t); }; put("box", cc, hh/2, L, hh, 0.05); put("box", C.concD, hh*0.5, L*0.62, hh*0.62, 0.06, 0.04); put("box", C.steelD, hh*0.5, L*0.5, hh*0.52, 0.08, 0.08); [-0.16, 0, 0.16].forEach(function(u){ kd(w, "ibox", C.steelL, x + n[0]*0.22 + (X ? 0 : u*L), hh*0.5, z + n[1]*0.22 + (X ? u*L : 0), 0.12, hh*0.52, 0.12); }); });
     g.decks.forEach(function(d){ kd(d, "box", cl, d.spawn.x, gh - dk/2, 0, 2*d.half[0] + 0.25, dk, 2*hz + 0.5); });
     var sh = (H0 - gh)/ns, tops = [];

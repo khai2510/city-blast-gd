@@ -2,7 +2,8 @@
 // and a glowing glass lantern on top; g7uLampPlaza81 = the round paved square in the middle (ground only: paving, a stone ring, lamp
 // posts; nothing to shoot, nothing that counts). Ground storey = 4 brick piers + 4 panels + 1 deck (the glass shop fronts are real panes);
 // each upper storey = one brick body wearing a drawn facade (wall colour, corner stones, windows: b.tint is not exported to Unity), so a
-// house goes over in one piece and knocks the next one down. Base rule: weak-tip.
+// house goes over in one piece. Base rule: weak-tip, two bombs on one leg; a corner house (A1, B1) that
+// falls along its row still brings most of the next two down.
 (function(){
   if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined"){ console.error("K81: A1 / M14 missing"); return; }
   var H = A1.h, kd = l6KdAdd, api = M14.api, mem = H.mem, kq = H.kq, bar = H.bar;
