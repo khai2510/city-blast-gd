@@ -839,8 +839,10 @@ namespace CityBlast
 
         void AgainQuit() { AgainUiOff(); lessonAgain = false; againStep = 0; againRound = 0; }   // bench (PlacePlan): no lesson, nothing saved
 
-        // the first spot (in order) still to take: no tap in its ring yet, its post still up, its part there and standing, and no
-        // live TNT on the post, within AgainNear m of the spot, or near enough to break the post (AgainKills)
+        // the first spot (in order) still to take: no tap in its ring yet, its post still up, its part there (a part in front of /
+        // beside the post may have come down since: the spot stays until AgainSee finds it again from the post, instead of being
+        // dropped at once while its post stands), and no live TNT on the post, within AgainNear m of the spot, or near enough to
+        // break the post (AgainKills)
         int AgainNext()
         {
             for (int k = 0; k < againHost.Count; k++)
@@ -849,7 +851,7 @@ namespace CityBlast
                 var p = againPost[k];
                 if (p.dead || !StandPart(p)) continue;
                 var h = againHost[k];
-                if (!RetPart(h) || !StandPart(h)) continue;
+                if (!RetPart(h)) continue;
                 var w = OnHost(h, againLocal[k]);
                 bool covered = false;
                 foreach (var c in charges) if (!c.fired && (c.host == p || Vector3.Distance(c.world, w) < AgainNear || AgainKills(p, c.world))) { covered = true; break; }
@@ -1009,7 +1011,10 @@ namespace CityBlast
         }
 
         // a finger at the screen point of `world` (Aim, as Tap does): true when it lands on a part that takes a TNT and that TNT
-        // (Place: the hit point + 0.18 m along the face) breaks the post; m / hp = that part and the point
+        // (Place: the hit point + 0.18 m along the face) breaks the post; m / hp = that part and the point. A part other than the
+        // post must be standing (build 01/01 18:4x, u310.cs at 1320x2868: the tap at B41 landed on A34, a piece of the fallen
+        // spire lying in front of it; AgainNext then skipped that spot, its part being down, so the hand went straight to B44,
+        // house B got one TNT and blast 3 made 63 %)
         bool AgainTapAt(Member post, Vector3 world, out Member m, out Vector3 hp)
         {
             m = null; hp = world;
@@ -1021,7 +1026,7 @@ namespace CityBlast
             againAims--;
             Vector3 hn; bool touched;
             if (!Aim(sp, out m, out hp, out hn, out touched) || m == null || !RetPart(m)) { m = null; return false; }
-            if (m != post && !AgainKills(post, hp + hn * 0.18f)) { m = null; return false; }
+            if (m != post && (!StandPart(m) || !AgainKills(post, hp + hn * 0.18f))) { m = null; return false; }
             return true;
         }
 
