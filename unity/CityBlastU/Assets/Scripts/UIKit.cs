@@ -490,7 +490,7 @@ namespace CityBlast
         public static UnityEngine.UI.Button Btn(string name, Transform parent, string sprite, string label, float fontSize, Action onClick, Color? labelCol = null, Color? ol = null)
         {
             var im = Img(name, parent, sprite);
-            var b = im.gameObject.AddComponent<UnityEngine.UI.Button>();
+            var b = im.gameObject.AddComponent<UIScrollSafeButton>();
             b.targetGraphic = im;
             b.navigation = new Navigation { mode = Navigation.Mode.None };
             b.gameObject.AddComponent<UIPressSpring>();
@@ -500,9 +500,6 @@ namespace CityBlast
             b.colors = cb;
             b.onClick.AddListener(() =>
             {
-                // U-321(4): ignore accidental child taps inside a ScrollRect while dragging or settling
-                if ((UIScrollTapGuard.Dragging || Time.unscaledTime < UIScrollTapGuard.BlockUntilUnscaled) && b != null && b.GetComponentInParent<ScrollRect>() != null)
-                    return;
                 if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
                 if (AudioMan.I != null) AudioMan.I.Sfx("tap");
                 Services.Haptics.Play("ui_tap");
@@ -2207,6 +2204,17 @@ namespace CityBlast
         }
     }
 
+    // U-321(4): Button subclass that blocks pointer clicks (ALL onClick listeners) while a parent ScrollRect is dragging,
+    // gliding rapidly, or within 0.14 s of drag end. Programmatic onClick.Invoke() (used by automated benches) is unaffected.
+    public class UIScrollSafeButton : UnityEngine.UI.Button
+    {
+        public override void OnPointerClick(PointerEventData eventData)
+        {
+            if (UIScrollTapGuard.ShouldBlockClick(this)) return;
+            base.OnPointerClick(eventData);
+        }
+    }
+
     // U-321(4): Guards ScrollRect child buttons from accidental clicks during active scrolling or fast momentum flick-stops
     public class UIScrollTapGuard : MonoBehaviour, IBeginDragHandler, IEndDragHandler
     {
@@ -2215,7 +2223,15 @@ namespace CityBlast
         public static void MarkScrollDrag(bool active)
         {
             Dragging = active;
-            BlockUntilUnscaled = Time.unscaledTime + (active ? 0.14f : 0.12f);
+            BlockUntilUnscaled = Time.unscaledTime + (active ? 0.16f : 0.14f);
+        }
+        public static bool ShouldBlockClick(Component target)
+        {
+            if (target == null) return false;
+            var sr = target.GetComponentInParent<ScrollRect>();
+            if (sr == null) return false;
+            if (Dragging || Time.unscaledTime < BlockUntilUnscaled) return true;
+            return sr.velocity.sqrMagnitude > 2500f;
         }
         public void OnBeginDrag(PointerEventData e)
         {
@@ -2270,12 +2286,14 @@ namespace CityBlast
         bool validStart;
         bool dragging;
         int lockAxis;   // 0=none, 1=horiz, 2=vert
-        Vector2 startPos, prevPos;
+        Vector2 startPos, prevPos, dragLockOffset;
         float prevTime;
         float velX, velY;
         Vector2 trackOrigin, vertOrigin;
         float backdropBaseAlpha;
         Coroutine snapCo;
+
+        void OnDisable() { dragging = false; lockAxis = 0; }
 
         public static bool IsInSystemEdge(Vector2 screenPos)
         {
@@ -2306,7 +2324,9 @@ namespace CityBlast
             if (snapCo != null) { UI.Stop(snapCo); snapCo = null; }
             dragging = true;
             lockAxis = 0;
-            startPos = prevPos = e.position;
+            startPos = e.pressPosition;
+            prevPos = e.position;
+            dragLockOffset = Vector2.zero;
             prevTime = Time.unscaledTime;
             velX = velY = 0f;
             if (trackRt != null) trackOrigin = trackRt.anchoredPosition;
@@ -2345,16 +2365,18 @@ namespace CityBlast
                 {
                     lockAxis = Mathf.Abs(dPt.x) >= Mathf.Abs(dPt.y) * 1.15f ? 1 : 2;
                 }
+                dragLockOffset = dPt;
                 // Cancel any child button press once gesture locks
                 e.pointerPress = null;
                 e.rawPointerPress = null;
                 if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             }
 
+            Vector2 effPt = dPt - dragLockOffset;
             if (mode == Mode.HorizontalCarousel && lockAxis == 1 && trackRt != null)
             {
                 float targetBase = baseTrackX - currentPage * pageStep;
-                float dx = dPt.x;
+                float dx = effPt.x;
                 bool atLeftEnd = currentPage <= 0 && dx > 0f;
                 bool atRightEnd = currentPage >= pageCount - 1 && dx < 0f;
                 float applied = (atLeftEnd || atRightEnd) ? RubberBand(dx, pageStep * 0.45f) : dx;
@@ -2362,7 +2384,7 @@ namespace CityBlast
             }
             else if ((mode == Mode.HorizontalTab || (mode == Mode.HorizontalAndVertical && lockAxis == 1)) && trackRt != null)
             {
-                float dx = dPt.x;
+                float dx = effPt.x;
                 bool blocked = (dx < 0f && !canSwipeLeft) || (dx > 0f && !canSwipeRight);
                 float applied = blocked ? RubberBand(dx, 140f) : Mathf.Clamp(dx, -UI.Size.x * 0.65f, UI.Size.x * 0.65f);
                 trackRt.anchoredPosition = new Vector2(trackOrigin.x + applied, trackOrigin.y);
@@ -2372,7 +2394,7 @@ namespace CityBlast
                 var vRt = verticalRt != null ? verticalRt : trackRt;
                 if (vRt != null)
                 {
-                    float dy = dPt.y;
+                    float dy = effPt.y;
                     bool blocked = (dy > 0f && !canSwipeUp) || (dy < 0f && !canSwipeDown);
                     float applied = blocked ? RubberBand(dy, 160f) : Mathf.Clamp(dy, -UI.Size.y * 0.45f, UI.Size.y * 0.45f);
                     vRt.anchoredPosition = new Vector2(vertOrigin.x, vertOrigin.y + applied);
@@ -2380,7 +2402,7 @@ namespace CityBlast
             }
             else if (mode == Mode.PullDownDismiss && lockAxis == 2 && trackRt != null)
             {
-                float dy = Mathf.Min(0f, dPt.y);
+                float dy = Mathf.Min(0f, effPt.y);
                 trackRt.anchoredPosition = new Vector2(trackOrigin.x, trackOrigin.y + dy);
                 if (fadeBackdrop != null && backdropBaseAlpha > 0.01f)
                 {
@@ -2526,9 +2548,16 @@ namespace CityBlast
         bool routeHoriz;
         bool routingScroll;
         Vector2 startPos, prevPos;
-        float prevTime, velX;
+        float prevTime, velX, lockDx;
         Vector2 slideOrigin;
         Coroutine snapCo;
+
+        void OnDisable()
+        {
+            if (routingScroll) UIScrollTapGuard.MarkScrollDrag(false);
+            routingScroll = false;
+            routeHoriz = false;
+        }
 
         void Update()
         {
@@ -2549,23 +2578,37 @@ namespace CityBlast
             if (e == null) return;
             validStart = !UISwipeGesture.IsInSystemEdge(e.pressPosition);
             if (snapCo != null) { UI.Stop(snapCo); snapCo = null; }
-            startPos = prevPos = e.position;
+            startPos = e.pressPosition;
+            prevPos = e.position;
             prevTime = Time.unscaledTime;
             velX = 0f;
+            lockDx = 0f;
             routeHoriz = false;
             routingScroll = false;
             if (tabSlideRt != null) slideOrigin = tabSlideRt.anchoredPosition;
-            Vector2 d = e.delta;
-            if (validStart && Mathf.Abs(d.x) > Mathf.Abs(d.y) * 1.35f && Mathf.Abs(d.x) > 1f)
+
+            float sc = Mathf.Max(0.5f, UI.Scale);
+            Vector2 dPt = (e.position - startPos) / sc;
+            if (dPt.magnitude >= 10f) TryLockAxis(e, dPt);
+        }
+
+        void TryLockAxis(PointerEventData e, Vector2 dPt)
+        {
+            if (validStart && Mathf.Abs(dPt.x) > Mathf.Abs(dPt.y) * 1.35f)
             {
                 routeHoriz = true;
+                lockDx = dPt.x;
                 e.pointerPress = null;
                 e.rawPointerPress = null;
+                if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
             }
             else if (scrollRect != null)
             {
                 routingScroll = true;
                 UIScrollTapGuard.MarkScrollDrag(true);
+                e.pointerPress = null;
+                e.rawPointerPress = null;
+                if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
                 scrollRect.OnBeginDrag(e);
             }
         }
@@ -2582,24 +2625,11 @@ namespace CityBlast
             prevTime = now;
 
             if (!routeHoriz && !routingScroll && dPt.magnitude >= 10f)
-            {
-                if (validStart && Mathf.Abs(dPt.x) > Mathf.Abs(dPt.y) * 1.35f)
-                {
-                    routeHoriz = true;
-                    e.pointerPress = null;
-                    e.rawPointerPress = null;
-                }
-                else if (scrollRect != null)
-                {
-                    routingScroll = true;
-                    UIScrollTapGuard.MarkScrollDrag(true);
-                    scrollRect.OnBeginDrag(e);
-                }
-            }
+                TryLockAxis(e, dPt);
 
             if (routeHoriz && tabSlideRt != null)
             {
-                float dx = dPt.x;
+                float dx = dPt.x - lockDx;
                 bool blocked = (dx < 0f && !canSwipeLeft) || (dx > 0f && !canSwipeRight);
                 float applied = blocked ? UISwipeGesture.RubberBand(dx, 140f) : Mathf.Clamp(dx, -UI.Size.x * 0.65f, UI.Size.x * 0.65f);
                 tabSlideRt.anchoredPosition = new Vector2(slideOrigin.x + applied, slideOrigin.y);

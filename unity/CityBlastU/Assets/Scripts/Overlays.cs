@@ -2764,9 +2764,11 @@ namespace CityBlast
                     offerPage = Mathf.Clamp(offerPage, 0, activeOfferIds.Length - 1);
                     bool multiOffer = activeOfferIds.Length > 1;
                     float curOffH = offerBannerLe.preferredHeight;
-                    float cardW = multiOffer ? (offerW - 20f * k) : offerW;   // ~16 pt peek of next pack on right edge
-                    float cardGap = 6f * k;
-                    float pageStep = cardW + cardGap;
+                    float cardW = multiOffer ? (offerW - 22f * k) : offerW;   // ~14 pt peek of neighbor pack on right (p0) / left (last)
+                    float cardGap = 8f * k;
+                    float cardPitch = cardW + cardGap;
+                    float totalTrackW = multiOffer ? (cardW * activeOfferIds.Length + cardGap * (activeOfferIds.Length - 1)) : offerW;
+                    float pageStep = multiOffer ? (totalTrackW - offerW) / (activeOfferIds.Length - 1) : offerW;
 
                     offerBanner.color = multiOffer ? new Color(0f, 0f, 0f, 0f) : Color.white;
                     offerBanner.raycastTarget = true;
@@ -2777,7 +2779,7 @@ namespace CityBlast
                         trackRt.anchorMin = new Vector2(0f, 0.5f);
                         trackRt.anchorMax = new Vector2(0f, 0.5f);
                         trackRt.pivot = new Vector2(0f, 0.5f);
-                        trackRt.sizeDelta = new Vector2(pageStep * activeOfferIds.Length, curOffH);
+                        trackRt.sizeDelta = new Vector2(totalTrackW, curOffH);
                         trackRt.anchoredPosition = new Vector2(-offerPage * pageStep, 0f);
                     }
 
@@ -2815,6 +2817,8 @@ namespace CityBlast
                         {
                             if (pageBuyBtns[pi] != null) pageBuyBtns[pi].gameObject.name = pi == offerPage ? "rescueOffer" : ("rescueOffer_" + pi);
                         }
+                        if (offerPage >= 0 && offerPage < pageBuyBtns.Length && pageBuyBtns[offerPage] != null)
+                            lc.rescue = pageBuyBtns[offerPage];
                     };
 
                     for (int pg = 0; pg < activeOfferIds.Length; pg++)
@@ -2835,7 +2839,7 @@ namespace CityBlast
                             cardImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
                             cardImg.rectTransform.pivot = new Vector2(0f, 0.5f);
                             cardImg.rectTransform.sizeDelta = new Vector2(cardW, curOffH);
-                            cardImg.rectTransform.anchoredPosition = new Vector2(pgIdx * pageStep, 0f);
+                            cardImg.rectTransform.anchoredPosition = new Vector2(pgIdx * cardPitch, 0f);
                             cardHost = cardImg.transform;
                         }
                         else
