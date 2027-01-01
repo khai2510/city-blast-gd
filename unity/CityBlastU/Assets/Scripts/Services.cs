@@ -408,7 +408,7 @@ namespace CityBlast
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Services
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Ads = new StubAds(); RewardedOn = RewardedOnDefault; iap = new StubIAP(); Analytics = new LogAnalytics(); Haptics = new WebHaptics(); log.Clear(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Ads = new StubAds(); RewardedOn = RewardedOnDefault; iap = new StubIAP(); Analytics = new LocalAnalytics(); Haptics = new WebHaptics(); log.Clear(); }
         public static IAds Ads = new StubAds();
         // U-265 (Khai QĐ 8): master switch for REAL rewarded ads, OFF in every build until Khai wires an SDK + account and turns it on.
         // Off = MockAds never asks Services.Ads, so a release build shows no rewarded button even with an SDK adapter set. The Editor /
@@ -418,7 +418,9 @@ namespace CityBlast
         static IIAP iap = new StubIAP();
         // U-129b / U-142: late assignment of Services.IAP always auto-wires Store.Deliver and Store.Reject
         public static IIAP IAP { get { return iap; } set { iap = value ?? new StubIAP(); Store.BindProvider(iap); } }
-        public static IAnalytics Analytics = new LogAnalytics();
+        // U-217: every build writes the events to a file on the phone (Analytics.cs, unity/docs/analytics-events.md); LogAnalytics
+        // is the old console-only sink. A real SDK goes in AnalyticsLog.Forward, not here.
+        public static IAnalytics Analytics = new LocalAnalytics();
         public static IHaptics Haptics = new WebHaptics();
         public static readonly List<string> log = new List<string>();
         public static void Log(string s) { log.Add(s); if (log.Count > 200) log.RemoveAt(0); }

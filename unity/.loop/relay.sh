@@ -643,6 +643,11 @@ case "${1:-}" in
   want)         want "${2:-}" "${3:-thuong}" "${4:-}"; exit $? ;;
   yield)        yield_ask "${2:?claude|gemini}"; exit 0 ;;
 esac
+# GUONG_THU_HAI (Lead 01/01 12:50): phiên chuẩn bị của Gemini lỡ `source relay.sh` nên bật guồng thứ hai và gỡ mất khoá.
+# Vòng chính chỉ chạy khi gọi trực tiếp, không tham số, từ launchd.
+[ "${BASH_SOURCE[0]}" = "$0" ] || return 0
+[ $# -eq 0 ] || { echo "lệnh lạ: $1" >&2; exit 2; }
+[ "$PPID" = 1 ] || [ "${RELAY_MAIN:-}" = 1 ] || { echo "vòng chính chỉ chạy từ launchd (launchctl kickstart)" >&2; exit 2; }
 trap 'stop_claude_prep; unlock; exit 0' TERM INT
 # Supervisor 30/12: hai lượt build liền không có code (hết việc ready, chờ Khai) → nghỉ tối đa 60 phút,
 # dậy ngay khi QUEUE.md đổi (có việc mới / gỡ chặn). Để không đốt token vào lượt rỗng.

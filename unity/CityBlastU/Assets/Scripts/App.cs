@@ -43,6 +43,9 @@ namespace CityBlast
             I = this;
             Application.targetFrameRate = 60; QualitySettings.vSyncCount = 0; Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Save.Load();
+            // U-217: the local event log (Analytics.cs) before the first event: its pump on this object, session_start. The clock is
+            // read first for day_since_install (read again below as before: a second read moves nothing)
+            GameClock.Read(); AnalyticsLog.Begin(gameObject);
             // U-300(3): a try of the next new level spent before the app closed can't go on: Home shows the streak as it is
             int streakWas = Streak.Shown(Save.D.shop.streak);
             if (Streak.Leave(ref Save.D.shop.streak, Save.D.level + 1))
@@ -179,6 +182,9 @@ namespace CityBlast
             {
                 var c = UI.root.GetChild(i);
                 if (!c.gameObject.activeInHierarchy) continue;
+                // U-303(3): a card on its way out ("_closing_…" while Motion.ModalClose fades it for 0.14 s, "_old…" until Destroy
+                // runs) is no longer on top: Back goes to what is under it, not to the fading card's ✕ a second time
+                string cn = c.name; if (cn.Length > 0 && cn[0] == '_') continue;
                 var x = CloseX(c);
                 if (x != null) { x.onClick.Invoke(); return; }
                 if ((Hud.I != null && c == (Transform)Hud.I.root) || c.name == "home" || c.name == "map" || c.name == "shop") break;   // screens: cards sit above them
@@ -190,12 +196,14 @@ namespace CityBlast
             ToBackground();
         }
 
-        // the ✕ of a card: a live button named or drawn as the close button (ui-k-btn-x / ui-btn-close-red)
+        // the ✕ of a card: a live button named or drawn as the close button (ui-k-btn-x / ui-btn-close-red). U-303(3): the Get More
+        // card ("closeX" + "close" Not Now) and the Daily Gift card ("close") are found this way; IsInteractable also reads the
+        // card's CanvasGroup (off while it closes), the bare interactable flag did not
         static UnityEngine.UI.Button CloseX(Transform card)
         {
             foreach (var b in card.GetComponentsInChildren<UnityEngine.UI.Button>(false))
             {
-                if (!b.isActiveAndEnabled || !b.interactable) continue;
+                if (!b.isActiveAndEnabled || !b.IsInteractable()) continue;
                 string n = b.gameObject.name;
                 var im = b.targetGraphic as UnityEngine.UI.Image;
                 string sp = im != null && im.sprite != null ? im.sprite.name : "";
