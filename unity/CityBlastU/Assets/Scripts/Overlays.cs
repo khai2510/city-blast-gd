@@ -3555,6 +3555,7 @@ namespace CityBlast
             bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
 
             var r = UI.Full("getmore", UI.root); r.SetAsLastSibling();
+            if (Screens.I != null) Screens.I.HideBackdropHudForModal(r.gameObject);
             BuildK1Backdrop(r, k, out _, 0.88f);
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
@@ -3593,8 +3594,7 @@ namespace CityBlast
             var closeBg = UI.Img("closeX", card.transform, "ui-k-btn-x");
             closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
             closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            float xSz = Mathf.Max(48f, 64f * k);
-            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(16f * k, 46f * k), new Vector2(xSz, xSz), new Vector2(1, 1));
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); UnityEngine.Object.Destroy(r.gameObject); });
@@ -3658,7 +3658,7 @@ namespace CityBlast
             UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(priW, priH), new Vector2(0.5f, 1f));
 
             var bh = UI.Node("content", buy.transform);
-            UI.Stretch(bh, 18f * k, 16f * k, 18f * k, 8f * k);
+            UI.Stretch(bh, 40f * k, 22f * k, 40f * k, 14f * k);
             var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
             hlg.spacing = 10f * k; hlg.childAlignment = TextAnchor.MiddleCenter;
             hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
@@ -3684,7 +3684,7 @@ namespace CityBlast
             {
                 bool canFree = MockAds.CanClaimFreeBooster(b.key);
                 var rvWrap = UI.Node("rvFreeWrap", card.transform);
-                float rvH = canFree ? (shortScr ? 70f : 76f) * k : 34f * k;
+                float rvH = canFree ? (shortScr ? 74f : 80f) * k : 34f * k;
                 rvWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = rvH;
                 if (canFree)
                 {
@@ -3707,7 +3707,7 @@ namespace CityBlast
                     });
                     if (rvBtn.targetGraphic is UnityEngine.UI.Image rIm) ApplyK1Slice(rIm, k, 1.38f);
                     UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(308f * k, rvH));
-                    var rvh = UI.Node("content", rvBtn.transform); UI.Stretch(rvh, 14f * k, 14f * k, 14f * k, 6f * k);
+                    var rvh = UI.Node("content", rvBtn.transform); UI.Stretch(rvh, 38f * k, 18f * k, 38f * k, 12f * k);
                     var rvl = rvh.gameObject.AddComponent<HorizontalLayoutGroup>();
                     rvl.spacing = 10f * k; rvl.childAlignment = TextAnchor.MiddleCenter;
                     rvl.childControlWidth = true; rvl.childControlHeight = false;
@@ -3946,6 +3946,7 @@ namespace CityBlast
             bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
 
             var r = UI.Full("coinShortage", UI.root); r.SetAsLastSibling();
+            if (Screens.I != null) Screens.I.HideBackdropHudForModal(r.gameObject);
             BuildK1Backdrop(r, k, out _, 0.88f);
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
@@ -3984,8 +3985,7 @@ namespace CityBlast
             var closeBg = UI.Img("closeX", card.transform, "ui-k-btn-x");
             closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
             closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            float xSz = Mathf.Max(48f, 64f * k);
-            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(16f * k, 46f * k), new Vector2(xSz, xSz), new Vector2(1, 1));
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); UnityEngine.Object.Destroy(r.gameObject); });

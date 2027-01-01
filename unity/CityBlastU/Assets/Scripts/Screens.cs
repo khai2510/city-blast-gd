@@ -454,18 +454,17 @@ namespace CityBlast
             header.type = UnityEngine.UI.Image.Type.Simple;
             header.raycastTarget = false;
             header.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 44f * k), new Vector2(424f * k, 118f * k), new Vector2(0.5f, 1f));
+            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 44f * k), new Vector2(412f * k, 118f * k), new Vector2(0.5f, 1f));
             int hFs = Mathf.Max(26, Mathf.RoundToInt(42f * k));
             var hTxt = UI.CardTxt("t", header.transform, d.name, hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.2f * k, 2.0f * k);
             hTxt.resizeTextForBestFit = true; hTxt.resizeTextMinSize = 22; hTxt.resizeTextMaxSize = hFs;
             UI.Stretch(hTxt.rectTransform, 32f * k, 24f * k, 32f * k, 14f * k);
 
-            // K1 red/gold Close X button (>= 44 pt hit target)
-            float xSz = Mathf.Max(48f, 64f * k);
+            // K1 red/gold Close X button (U-302: 88*k @ (14*k, 55*k) matches PreLevel/Continue/Oops)
             var closeX = UI.Img("close", panel.transform, "ui-k-btn-x");
             closeX.type = UnityEngine.UI.Image.Type.Simple; closeX.preserveAspect = true;
             closeX.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeX.rectTransform, new Vector2(1f, 1f), new Vector2(12f * k, 40f * k), new Vector2(xSz, xSz), new Vector2(1f, 1f));
+            UI.Place(closeX.rectTransform, new Vector2(1f, 1f), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1f, 1f));
             var closeBtn = closeX.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.onClick.AddListener(() =>
@@ -513,13 +512,13 @@ namespace CityBlast
                 pFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01((float)piggy / Economy.PiggyCap), 1f);
                 pFill.rectTransform.offsetMin = Vector2.zero; pFill.rectTransform.offsetMax = Vector2.zero;
                 float pMinFrac = Mathf.Clamp01((float)Economy.PiggyMin / Economy.PiggyCap);
-                var pTick = UI.Rect("minTick", pTrack.transform, new Color(1f, 0.98f, 0.88f, 0.92f));
+                var pTick = UI.Rect("minTick", pTrack.transform, new Color(1f, 0.98f, 0.88f, 0.55f));
                 pTick.raycastTarget = false;
                 var ptR = pTick.rectTransform;
                 ptR.anchorMin = new Vector2(pMinFrac, 0f); ptR.anchorMax = new Vector2(pMinFrac, 1f);
                 ptR.pivot = new Vector2(0.5f, 0.5f); ptR.sizeDelta = new Vector2(2f, -6f * k); ptR.anchoredPosition = Vector2.zero;
-                var pBarTxt = UI.CardTxt("t", pTrack.transform, piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0"), Mathf.Max(16, Mathf.RoundToInt(20f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#4A0A30"), 2.8f * k, 1.2f * k);
-                UI.Stretch(pBarTxt.rectTransform, 8f * k, 2f * k, 8f * k, 2f * k);
+                var pBarTxt = UI.CardTxt("t", pTrack.transform, piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0"), Mathf.Max(16, Mathf.RoundToInt(19f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#4A0A30"), 2.4f * k, 1.1f * k);
+                UI.Stretch(pBarTxt.rectTransform, 10f * k, 4f * k, 10f * k, 4f * k);
             }
             else
             {
@@ -559,7 +558,7 @@ namespace CityBlast
             UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(336f * k, buyH));
             int prFs = Mathf.Max(26, Mathf.RoundToInt(40f * k));
             var buyT = UI.CardTxt("t", buy.transform, Store.Price(d.id), prFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.0f * k);
-            UI.Stretch(buyT.rectTransform, 22f * k, 16f * k, 22f * k, 8f * k);
+            UI.Stretch(buyT.rectTransform, 40f * k, 22f * k, 40f * k, 14f * k);
             FitPrice(buyT);
             UISheenSweep.Attach(buy.transform, 10f * k, 42f * k, 180f * k);
 
