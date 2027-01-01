@@ -51,7 +51,8 @@ Cộng 8/18 = 44 % (`blind 6`, dải Boss 30–50 %). TNT dùng trung bình: moi
 ## 7. Rủi ro khi sang Unity
 - Đầu tháp rơi vào mái vòm là khoảnh khắc chính: kiểm nó ngã về phía sảnh chứ không rơi thẳng xuống thân tháp. Nếu rơi thẳng, thu cột tầng trống còn 1.0 m.
 - Sáu thùng đỏ nổ dây chuyền cách nhau 0.1 giây: Unity phải nối đủ sáu thùng, và sức nổ 200 / bán kính 3 m như web.
-- Độ bền trụ sảnh là hệ số `hpK` ghi trong bản xuất: kiểm Unity có đọc không.
+- Độ bền trụ sảnh đã nhân sẵn vào `hp` của từng trụ trong bản xuất (mặt quảng trường 714, phía đường tàu 571) và Unity đọc thẳng `hp`, không cần trường riêng.
+- Web hồi đầy độ bền mọi trụ còn đứng trước mỗi lần nổ, Unity thì giữ nguyên vết thương (đọc từ mã hai bên, chưa chạy thử): bom lẻ rải qua nhiều đợt sẽ cộng dồn trên Unity, nên màn có thể dễ hơn số đo web. Đo lại tỉ lệ thắng trên Unity trước khi chốt bậc.
 - Tháp và sảnh cách nhau 0.8 m: nổ chân tháp có thể làm đứt mối nối tầng trệt của sảnh; nếu vậy nới lên 1.4 m.
 
 ## 8. Gợi ý art

@@ -48,7 +48,8 @@ Cộng 7/18 = 39 % (`blind 6`, dải Khó 30–50 %). TNT dùng trung bình: moi
 - Đánh khối đá ở đầu hẹp −x, 2 + 2 quả chỉ vỡ 23 % khối và không ngã. Hai lượt của vai giỏi cũng dừng ở đúng mức vỡ này sau 12 quả, rồi thua ở 53 %.
 
 ## 7. Rủi ro khi sang Unity
-- Độ bền trụ thép là hệ số `hpK` ghi trong bản xuất: kiểm Unity có đọc không; nếu không, mặt thép và mặt trần bền như nhau và bài mất.
+- Độ bền trụ thép đã nhân sẵn vào `hp` của từng trụ trong bản xuất (1182 so với 591 ở trụ trần) và Unity đọc thẳng `hp`, không cần trường riêng.
+- Web hồi đầy độ bền mọi trụ còn đứng trước mỗi lần nổ, Unity thì giữ nguyên vết thương (đọc từ mã hai bên, chưa chạy thử): bom lẻ rải qua nhiều đợt sẽ cộng dồn trên Unity, nên màn có thể dễ hơn số đo web. Đo lại tỉ lệ thắng trên Unity trước khi chốt bậc.
 - Khối đá phía trước cách kho 2.2 m: nổ chân khối đá có thể làm nứt luôn cột trần của kho trên Unity; nếu vậy nới khe lên 3 m.
 - Tháp ngã lên kho bạc chỉ làm vỡ phần trên, tầng trệt kho còn 9 m: kiểm điểm sau cú này, nếu trên 85 % thì tăng khối lượng tầng trệt.
 - Lõi thép thấy qua kính là một khối nhẹ đứng rời trong tầng trệt: kiểm nó không đỡ sàn khi cột đã mất.

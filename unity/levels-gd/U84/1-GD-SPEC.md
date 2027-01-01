@@ -51,7 +51,8 @@ Các bản trước: bốn mặt bền như nhau (`pierTnt` 3) thì 3/8, ngườ
 - (Các số ở mục này đo ở bản 30 TNT, `pierTnt` C, D 1.5–1.7.)
 
 ## 7. Rủi ro khi sang Unity
-- Độ bền trụ thép là hệ số `hpK` ghi trong bản xuất: kiểm Unity có đọc không; nếu không, bốn mặt bền như nhau và bài ngắm hướng mất.
+- Độ bền trụ thép đã nhân sẵn vào `hp` của từng trụ trong bản xuất (A, B: 406 so với 271; C, D: 832 so với 320) và Unity đọc thẳng `hp`, không cần trường riêng.
+- Web hồi đầy độ bền mọi trụ còn đứng trước mỗi lần nổ, Unity thì giữ nguyên vết thương (đọc từ mã hai bên, chưa chạy thử): bom lẻ rải qua nhiều đợt sẽ cộng dồn trên Unity, nên màn có thể dễ hơn số đo web. Đo lại tỉ lệ thắng trên Unity trước khi chốt bậc.
 - Bốn quả chồng thành một vụ có thể làm đứt mối nối tầng trệt dù trụ thép còn: kiểm một chồng 4 quả ở mặt thép của A không làm A tự đổ.
 - A ngã đè D để lại chân D cao 7 m: nếu Unity còn nhiều hơn thì hạ D xuống 24 m.
 
