@@ -21,6 +21,9 @@ Shader "CityBlast/HybridCasualToy"
         _StructTier ("Structural Durability Tier (0=Norm,1=Pier,2=Layer7,3=Hit7)", Range(0, 3)) = 0.0
         _BackdropMode ("Backdrop Mode (0=Hero, 1=Backdrop)", Range(0, 1)) = 0.0
         _UseVertColor ("Use Vertex Color (0=Off, 1=On)", Range(0, 1)) = 0.0
+        _UseWorldUV ("Use Physical-Meter World/Cyl UV (0=Off, 1=Box/Cyl)", Range(0, 1)) = 0.0
+        _Dissolve ("Fragment Dissolve (0=Solid, 1=Gone)", Range(0, 1)) = 0.0
+        _FragHalf ("Frag Mesh Real Half Extents (xyz, w=1 active)", Vector) = (0, 0, 0, 0)
         _HeroRim ("Hero Sun Rim (Strength, Power, ChromaBoost, 0)", Vector) = (0.30, 2.4, 0.58, 0.0)
         _FragFacade ("Frag Facade (Style, WinScale, LedgeScale, Accent)", Vector) = (0, 1.0, 1.0, 0.0)
         _FragWinCol ("Frag Window Glass Color", Color) = (0.22, 0.34, 0.44, 1)
@@ -68,6 +71,7 @@ Shader "CityBlast/HybridCasualToy"
             half _TexDesat;
             half _BackdropMode;
             half _UseVertColor;
+            half _UseWorldUV;
             float4 _HeroRim;
             float4 _FragFacade;
             fixed4 _FragWinCol;
@@ -81,6 +85,8 @@ Shader "CityBlast/HybridCasualToy"
                 UNITY_DEFINE_INSTANCED_PROP(half, _Crack)
                 UNITY_DEFINE_INSTANCED_PROP(half, _StructTier)
                 UNITY_DEFINE_INSTANCED_PROP(half, _FragFace)
+                UNITY_DEFINE_INSTANCED_PROP(half, _Dissolve)
+                UNITY_DEFINE_INSTANCED_PROP(float4, _FragHalf)
             UNITY_INSTANCING_BUFFER_END(Props)
 
             struct appdata
@@ -136,8 +142,58 @@ Shader "CityBlast/HybridCasualToy"
             fixed4 frag(v2f i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
+
+                // U-317: Smooth screen-door dither dissolve (>= 0.4 s) for over-maxFrag blocks & evicted fragments (0 cost when _Dissolve == 0)
+                half dissolve = UNITY_ACCESS_INSTANCED_PROP(Props, _Dissolve);
+                if (dissolve > 0.001)
+                {
+                    float2 bp = floor(i.pos.xy);
+                    float2 m2 = fmod(bp, 2.0);
+                    float2 m4 = fmod(floor(bp * 0.5), 2.0);
+                    float b0 = m2.x * 2.0 + m2.y * 3.0 - m2.x * m2.y * 4.0;
+                    float b1 = m4.x * 2.0 + m4.y * 3.0 - m4.x * m4.y * 4.0;
+                    float bayer = (b0 * 4.0 + b1) * 0.0625 + 0.03125;
+                    clip(1.0 - dissolve - bayer);
+                }
+
+                float4 fHalf = UNITY_ACCESS_INSTANCED_PROP(Props, _FragHalf);
+                float3 q = i.localQ;
+                float3 H = (fHalf.w > 0.5) ? max(fHalf.xyz, float3(0.02, 0.02, 0.02)) : i.localH;
+
                 fixed4 instCol = UNITY_ACCESS_INSTANCED_PROP(Props, _Color);
-                fixed4 tex = tex2D(_MainTex, i.uv);
+                fixed4 tex;
+                if (_UseWorldUV > 0.5)
+                {
+                    // U-317: Physical-meter 3.2 m box/cylindrical UV projection for UV-less kd shells (L08 brick towers, L21-L47 concrete/stone)
+                    float3 anUv = abs(i.localN);
+                    float isFlatUv = max(step(0.95, max(anUv.x, anUv.z)), step(0.70, anUv.y));
+                    if (isFlatUv > 0.5)
+                    {
+                        float2 boxUv = (anUv.y > 0.5) ? (q.xz + H.xz) / 3.2
+                                     : (anUv.x > anUv.z) ? (q.zy + H.zy) / 3.2
+                                     : (q.xy + H.xy) / 3.2;
+                        tex = tex2D(_MainTex, boxUv);
+                    }
+                    else
+                    {
+                        float cylR = max(0.25, max(H.x, H.z));
+                        float tiles = max(1.0, floor(6.2831853 * cylR / 3.2 + 0.5));
+                        float a1 = atan2(q.x, q.z);
+                        float a2 = atan2(-q.x, -q.z);
+                        float2 uv1 = float2((a1 / 6.2831853) * tiles, (q.y + H.y) / 3.2);
+                        float2 uv2 = float2((a2 / 6.2831853) * tiles, (q.y + H.y) / 3.2);
+                        float2 du1 = ddx(uv1), dv1 = ddy(uv1);
+                        float2 du2 = ddx(uv2), dv2 = ddy(uv2);
+                        float2 du = (dot(du1, du1) < dot(du2, du2)) ? du1 : du2;
+                        float2 dv = (dot(dv1, dv1) < dot(dv2, dv2)) ? dv1 : dv2;
+                        tex = tex2Dgrad(_MainTex, uv1, du, dv);
+                    }
+                }
+                else
+                {
+                    tex = tex2D(_MainTex, i.uv);
+                }
+
                 float rawTexLum = dot(tex.rgb, fixed3(0.299, 0.587, 0.114));
                 float normGrain = saturate((rawTexLum - 0.30) * 1.05 + 0.58);
                 fixed3 texCol = lerp(tex.rgb, fixed3(normGrain, normGrain, normGrain), _TexDesat);
@@ -147,14 +203,18 @@ Shader "CityBlast/HybridCasualToy"
                     fixed3 vRgb = GammaToLinearSpace(i.vertCol.rgb);
                 #endif
                 fixed3 albedo = texCol * instCol.rgb * lerp(fixed3(1.0, 1.0, 1.0), vRgb, _UseVertColor);
+                // U-317: Subtle same-tone micro-spall grain on internal fracture cap faces (vertCol.a < 0.75)
+                if (_UseVertColor > 0.5 && i.vertCol.a < 0.75)
+                {
+                    float sp = sin(q.x * 13.7 + q.y * 17.3 - q.z * 11.9) * cos(q.x * 7.1 - q.y * 9.7 + q.z * 15.3);
+                    albedo *= (1.0 + sp * 0.035);
+                }
 
                 float3 n = normalize(i.worldNormal);
                 float3 l = normalize(_WorldSpaceLightPos0.xyz);
                 float3 v = normalize(_WorldSpaceCameraPos - i.worldPos);
 
                 // Mask out huge flat ground planes (Lawn 1600m, SandPad/SidewalkBase thin slabs)
-                float3 q = i.localQ;
-                float3 H = i.localH;
                 float maxH = max(H.x, max(H.y, H.z));
                 float isGroundPlane = step(5.0, max(H.x, H.z)) * step(H.y, 0.12);
                 float blockMask = (1.0 - step(40.0, maxH)) * (1.0 - isGroundPlane);
