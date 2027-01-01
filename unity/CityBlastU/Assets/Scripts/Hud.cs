@@ -1381,8 +1381,8 @@ namespace CityBlast
                             int idxB = tntActiveOrder[b];
                             Vector2 szB = tntTags[idxB].sizeDelta;
                             Vector2 rawB = tntTagRaw[idxB];
-                            float minDx = (szA.x + szB.x) * 0.5f + 3.5f;
-                            float minDy = (szA.y + szB.y) * 0.5f + 3.0f;
+                            float minDx = (szA.x + szB.x) * 0.5f + 8.5f;
+                            float minDy = (szA.y + szB.y) * 0.5f + 8.5f;
                             Vector2 d = tntSolveCenter[b] - tntSolveCenter[a];
                             float ox = minDx - Mathf.Abs(d.x);
                             float oy = minDy - Mathf.Abs(d.y);
@@ -1449,16 +1449,16 @@ namespace CityBlast
                         if (it < 10)
                             ca = Vector2.Lerp(ca, anchorC, 0.08f);
                         Vector2 off = ca - anchorC;
-                        if (off.sqrMagnitude > 68f * 68f)
-                            ca = anchorC + off.normalized * 68f;
+                        if (off.sqrMagnitude > 88f * 88f)
+                            ca = anchorC + off.normalized * 88f;
                         ca.x = Mathf.Clamp(ca.x, minX + szA.x * 0.5f, maxX - szA.x * 0.5f);
                         ca.y = Mathf.Clamp(ca.y, minY + szA.y * 0.5f, maxY - szA.y * 0.5f);
                         tntSolveCenter[a] = ca;
                     }
                 }
 
-                // 4) Final hard badge-vs-badge pass after bomb clearance so dense clusters (6+ stacks) still guarantee 0 overlaps
-                for (int pass = 0; pass < 4; pass++)
+                // 4) Final hard badge-vs-badge pass after bomb clearance so dense clusters (6+ stacks) guarantee >= 6 pt separation (U-311(4): target 8 pt)
+                for (int pass = 0; pass < 8; pass++)
                 {
                     for (int a = 0; a < count; a++)
                     {
@@ -1468,8 +1468,8 @@ namespace CityBlast
                         {
                             int idxB = tntActiveOrder[b];
                             Vector2 szB = tntTags[idxB].sizeDelta;
-                            float minDx = (szA.x + szB.x) * 0.5f + 3.0f;
-                            float minDy = (szA.y + szB.y) * 0.5f + 2.5f;
+                            float minDx = (szA.x + szB.x) * 0.5f + 8.0f;
+                            float minDy = (szA.y + szB.y) * 0.5f + 8.0f;
                             Vector2 d = tntSolveCenter[b] - tntSolveCenter[a];
                             float ox = minDx - Mathf.Abs(d.x);
                             float oy = minDy - Mathf.Abs(d.y);

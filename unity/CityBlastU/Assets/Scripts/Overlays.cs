@@ -42,6 +42,14 @@ namespace CityBlast
             return ic == "card-keep" ? "card-keep-school" : ic;
         }
 
+        static string UnlockName(IntroDef d)
+        {
+            if (d == null) return "Unlock";
+            if (d.how == "unlock") { var b = Boosters.Get(d.id); if (b != null && !string.IsNullOrEmpty(b.name)) return b.name; }
+            if (!string.IsNullOrEmpty(d.title)) return d.title;
+            return d.id ?? "Unlock";
+        }
+
         // U-204: Self-contained coin-fountain scatter + bounce into pile + curved flight to wallet (with wallet pop & sparkle hit!)
         static void FlyCoinsDelta(RectTransform overlayRoot, RectTransform fromRt, RectTransform toRt, int delta, Action<int> addShown, int count, float delay, Action onComplete = null)
         {
@@ -735,6 +743,10 @@ namespace CityBlast
                 fill.gameObject.SetActive(f > 0.005f);
             };
             bool chestOpenedDone = false;
+            bool heroInitialCountDone = false;
+            bool chestCoinFlyActive = false;
+            int displayedHeroCoins = 0;
+            Func<int> getDisplayedTotal = () => (totalCoins + (chestOpenedDone ? chestPay : 0)) * (claimed2x ? 2 : 1);
             Action<bool> setChest = after =>
             {
                 if (cLblRight == null || fillRt == null) return;
@@ -750,11 +762,52 @@ namespace CityBlast
             };
             Action markChestOpened = () =>
             {
+                if (chestOpenedDone) return;
                 chestOpenedDone = true;
+                heroInitialCountDone = true;
                 if (cLblRight != null && chestOpen && chestPay > 0)
                 {
                     cLblRight.text = "+" + (claimed2x ? chestPay * 2 : chestPay);
                     if (!Save.D.rm) UI.Bump(cLblRight.transform, 1.18f, 0.22f);
+                }
+                // U-311(1): Chest coins fly into the big center reward number and roll it up (e.g. +20 -> +120, or doubled if x2), visual only
+                if (cn != null && chestOpen && chestPay > 0)
+                {
+                    int targetHero = getDisplayedTotal();
+                    if (Save.D.rm || skipAnim)
+                    {
+                        displayedHeroCoins = targetHero;
+                        cn.text = "+" + displayedHeroCoins;
+                    }
+                    else
+                    {
+                        int baseNow = Mathf.Max(displayedHeroCoins, totalCoins * (claimed2x ? 2 : 1));
+                        displayedHeroCoins = baseNow;
+                        cn.text = "+" + displayedHeroCoins;
+                        int flyAmt = Mathf.Max(0, targetHero - displayedHeroCoins);
+                        if (flyAmt > 0)
+                        {
+                            chestCoinFlyActive = true;
+                            FlyCoinsDelta(r, chestView != null ? chestView.root : card.rectTransform, cn.rectTransform, flyAmt, d =>
+                            {
+                                if (cn == null) return;
+                                displayedHeroCoins = Mathf.Min(getDisplayedTotal(), displayedHeroCoins + d);
+                                cn.text = "+" + displayedHeroCoins;
+                            }, 8, 0.02f, () =>
+                            {
+                                chestCoinFlyActive = false;
+                                if (cn == null) return;
+                                displayedHeroCoins = getDisplayedTotal();
+                                cn.text = "+" + displayedHeroCoins;
+                                UI.Bump(cn.transform, 1.22f, 0.20f);
+                            });
+                        }
+                        else
+                        {
+                            displayedHeroCoins = targetHero;
+                            cn.text = "+" + displayedHeroCoins;
+                        }
+                    }
                 }
             };
             setChest(Save.D.rm);
@@ -771,13 +824,14 @@ namespace CityBlast
                 var scT = UI.CardTxt("t", scRow.transform, streakChestStep + "-Win Streak +" + streakChestCoins, Mathf.Max(16, Mathf.RoundToInt(18f * k)), C.Hex("#FFE27A"), TextAnchor.MiddleCenter, C.HardOl, 2.0f, 1.0f);
                 UI.Stretch(scT.rectTransform, 12f * k, 2f, 12f * k, 2f);
             }
-            // U-286g (K1/K2 styling): compact & lighter unlock progress pill below Chest Bar (never competes with hero gold chest bar).
+            // U-286g + U-311(2): compact & lighter unlock progress pill below Chest Bar with explicit "Next: <Item>" label (never mistaken for booster count).
             // Keeps exact node names: unlockProg / ic / track / fill / n and exact Intros.UnlockProgress calculation.
             RectTransform unlockProgRt = null;
             if (hasUnlockProg)
             {
                 string upIc = UnlockIcon(upNext);
-                float upW = 296f * k, upH = (shortScr ? 42f : 46f) * k;
+                string upLabelStr = "Next: " + UnlockName(upNext);
+                float upW = 326f * k, upH = (shortScr ? 54f : 58f) * k;
                 var upPill = UI.Img("unlockProg", bodyStack, "ui-k2-bar-track", new Color(0.18f, 0.44f, 0.92f, 0.86f));
                 unlockProgRt = upPill.rectTransform;
                 upPill.raycastTarget = false;
@@ -786,31 +840,47 @@ namespace CityBlast
                 var upLe = upPill.gameObject.AddComponent<LayoutElement>();
                 upLe.minWidth = upLe.preferredWidth = upW; upLe.minHeight = upLe.preferredHeight = upH;
 
-                float icSz = (shortScr ? 32f : 36f) * k;
+                float icSz = (shortScr ? 36f : 40f) * k;
                 var upI = UI.Img("ic", upPill.transform, upIc); upI.type = UnityEngine.UI.Image.Type.Simple; upI.preserveAspect = true; upI.raycastTarget = false;
                 UI.Place(upI.rectTransform, new Vector2(0f, 0.5f), new Vector2(10f * k, 1f * k), new Vector2(icSz, icSz), new Vector2(0f, 0.5f));
                 UI.AddIconShadow(upI, -3f * k, 0.34f);
 
-                float trH = (shortScr ? 18f : 20f) * k;
+                float rowTopPad = (shortScr ? 5f : 6f) * k;
+                float rowTxtH = (shortScr ? 22f : 24f) * k;
+                int upLblFs = Mathf.Max(16, Mathf.RoundToInt((shortScr ? 17f : 18f) * k));
+                var upLbl = UI.CardTxt("lbl", upPill.transform, upLabelStr, upLblFs, C.Hex("#EAF4FF"), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.0f * k, 1.0f * k);
+                upLbl.resizeTextForBestFit = true; upLbl.resizeTextMinSize = 15; upLbl.resizeTextMaxSize = upLblFs;
+                upLbl.rectTransform.anchorMin = new Vector2(0f, 1f); upLbl.rectTransform.anchorMax = new Vector2(1f, 1f);
+                upLbl.rectTransform.pivot = new Vector2(0.5f, 1f);
+                upLbl.rectTransform.offsetMin = new Vector2(56f * k, -(rowTopPad + rowTxtH));
+                upLbl.rectTransform.offsetMax = new Vector2(-64f * k, -rowTopPad);
+
+                int upFs = Mathf.Max(16, Mathf.RoundToInt((shortScr ? 17f : 19f) * k));
+                var upN = UI.CardTxt("n", upPill.transform, upDone + "/" + upTotal, upFs, Color.white, TextAnchor.MiddleRight, C.Hex("#0A2358"), 2.2f * k, 1.0f * k);
+                upN.rectTransform.anchorMin = new Vector2(1f, 1f); upN.rectTransform.anchorMax = new Vector2(1f, 1f);
+                upN.rectTransform.pivot = new Vector2(1f, 1f);
+                upN.rectTransform.anchoredPosition = new Vector2(-12f * k, -rowTopPad);
+                upN.rectTransform.sizeDelta = new Vector2(52f * k, rowTxtH);
+
+                float trH = (shortScr ? 14f : 16f) * k;
+                float trBot = (shortScr ? 7f : 8f) * k;
                 var upTrack = UI.Img("track", upPill.transform, "ui-k2-bar-track");
                 upTrack.raycastTarget = false;
                 ApplyK1Slice(upTrack, k);
-                upTrack.rectTransform.anchorMin = new Vector2(0f, 0.5f); upTrack.rectTransform.anchorMax = new Vector2(1f, 0.5f);
-                upTrack.rectTransform.offsetMin = new Vector2(52f * k, -trH * 0.5f); upTrack.rectTransform.offsetMax = new Vector2(-66f * k, trH * 0.5f);
+                upTrack.rectTransform.anchorMin = new Vector2(0f, 0f); upTrack.rectTransform.anchorMax = new Vector2(1f, 0f);
+                upTrack.rectTransform.pivot = new Vector2(0.5f, 0f);
+                upTrack.rectTransform.offsetMin = new Vector2(56f * k, trBot);
+                upTrack.rectTransform.offsetMax = new Vector2(-12f * k, trBot + trH);
 
                 var upFill = UI.Img("fill", upTrack.transform, "ui-k2-bar-green");
                 upFill.raycastTarget = false;
                 ApplyK1Slice(upFill, k);
                 float uFrac = Mathf.Clamp01((float)upDone / Mathf.Max(1, upTotal));
                 upFill.rectTransform.anchorMin = Vector2.zero; upFill.rectTransform.anchorMax = new Vector2(uFrac, 1f);
-                float uPad = 2.5f * k;
+                float uPad = 2f * k;
                 upFill.rectTransform.offsetMin = new Vector2(uPad, uPad);
                 upFill.rectTransform.offsetMax = new Vector2(uFrac > 0.01f ? -uPad : 0f, -uPad);
                 upFill.gameObject.SetActive(upDone > 0);
-
-                int upFs = Mathf.Max(16, Mathf.RoundToInt(19f * k));
-                var upN = UI.CardTxt("n", upPill.transform, upDone + "/" + upTotal, upFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.2f * k, 1.0f * k);
-                UI.Place(upN.rectTransform, new Vector2(1f, 0.5f), new Vector2(-8f * k, 0f), new Vector2(54f * k, 32f * k), new Vector2(1f, 0.5f));
             }
 
             // Bottom Action Row (U-302 + LEAD-2): K2 twin equal buttons aligned to win.png (196x94 visible, compensating 9-slice bottom shadow)
@@ -860,11 +930,42 @@ namespace CityBlast
             {
                 if (claimed2x || r == null) return;
                 claimed2x = true;
+                heroInitialCountDone = true;
                 Save.D.coins += x2Pay; Save.Write();
                 Economy.TrackCoins(x2Pay, "win_x2", levelN);
                 AudioMan.I.Sfx("coin");
-                cn.text = "+" + (totalCoins * 2);
-                UI.Bump(cn.transform, 1.22f, 0.22f);
+                int targetHero = getDisplayedTotal();
+                if (Save.D.rm)
+                {
+                    displayedHeroCoins = targetHero;
+                    cn.text = "+" + displayedHeroCoins;
+                }
+                else if (chestCoinFlyActive)
+                {
+                    displayedHeroCoins = Mathf.Min(targetHero, displayedHeroCoins + totalCoins);
+                    cn.text = "+" + displayedHeroCoins;
+                    UI.Bump(cn.transform, 1.22f, 0.22f);
+                }
+                else
+                {
+                    int startHero = Mathf.Max(displayedHeroCoins, totalCoins + (chestOpenedDone ? chestPay : 0));
+                    UI.Run(UI.Tween(0.28f, x =>
+                    {
+                        if (cn == null) return;
+                        if (x >= 0.999f)
+                        {
+                            displayedHeroCoins = getDisplayedTotal();
+                            cn.text = "+" + displayedHeroCoins;
+                            UI.Bump(cn.transform, 1.22f, 0.22f);
+                        }
+                        else
+                        {
+                            int v = Mathf.RoundToInt(Mathf.Lerp(startHero, getDisplayedTotal(), Motion.OutCubic(x)));
+                            displayedHeroCoins = v;
+                            cn.text = "+" + v;
+                        }
+                    }));
+                }
                 if (chestOpen && chestPay > 0 && chestOpenedDone && cLblRight != null)
                 {
                     cLblRight.text = "+" + (chestPay * 2);
@@ -931,10 +1032,11 @@ namespace CityBlast
             UI.Run(WinSequenceRoutine(
                 r, dim, targetDimA, backFxLayer, heroHeader, headerCg, letterRts, tierScale, headerSlamY, headerRestY,
                 p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, claimWrap, (RectTransform)nextBtn.transform,
-                cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet,
+                cn, getDisplayedTotal, totalCoins, walletRt, addShownWallet,
                 chestOpen, chestPay, chestView, chestReplay || chestTo < 1 ? null : notchTarget, setChest,
                 isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible, null, 0, markChestOpened, nextGuard, unlockProgRt,
-                k, setChestFillFrac, Mathf.Clamp01(chestFrom / (float)Economy.ChestEvery), Mathf.Clamp01(chestTo / (float)Economy.ChestEvery)));
+                k, setChestFillFrac, Mathf.Clamp01(chestFrom / (float)Economy.ChestEvery), Mathf.Clamp01(chestTo / (float)Economy.ChestEvery),
+                v => { displayedHeroCoins = v; }, () => heroInitialCountDone));
             return r;
         }
 
@@ -1382,7 +1484,8 @@ namespace CityBlast
             bool isHard, bool isBoss, Func<bool> isSkip,
             int streakChestCoins = 0, RectTransform streakChestRt = null, Action<bool> setWinBackdropVisible = null,
             RectTransform[] starRts = null, int celebStars = 0, Action markChestOpened = null, WinNextTapGuard nextGuard = null, RectTransform unlockProgRt = null,
-            float k = 1f, Action<float> setChestFillFrac = null, float chestFromFrac = 0f, float chestToFrac = 0f)
+            float k = 1f, Action<float> setChestFillFrac = null, float chestFromFrac = 0f, float chestToFrac = 0f,
+            Action<int> onHeroCountStep = null, Func<bool> stopInitialCount = null)
         {
             // Phase 1 (<= 0.28 s wall-clock, frame-rate independent, skippable on upper/mid tap):
             // Tight per-letter "CLEARED!" slam -> glide up so Next reaches full size at ~0.38-0.44 s + 0.60 s U-253 guard <= 1.08 s (passes U-204 <= 1.2 s & wallet.cs NEXT at 1.1 s)
@@ -1477,7 +1580,12 @@ namespace CityBlast
                 if (unlockProgRt != null) unlockProgRt.localScale = Vector3.one;
                 if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one;
                 if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one;
-                if (cn != null) cn.text = "+" + (getDisplayedTotal != null ? getDisplayedTotal() : totalCoins);
+                if (cn != null)
+                {
+                    int v = getDisplayedTotal != null ? getDisplayedTotal() : totalCoins;
+                    cn.text = "+" + v;
+                    onHeroCountStep?.Invoke(v);
+                }
                 addShownWallet?.Invoke(totalCoins + chestPay + streakChestCoins);
                 if (setChest != null) setChest(true);
                 if (chestOpen && chestPay > 0) markChestOpened?.Invoke();
@@ -1510,7 +1618,7 @@ namespace CityBlast
                     UI.Run(PopWinStar(r, srt, sDelay));
                 }
             }
-            UI.Run(CountUpWinCoins(cn, getDisplayedTotal, totalCoins));
+            UI.Run(CountUpWinCoins(cn, getDisplayedTotal, totalCoins, onHeroCountStep, stopInitialCount));
 
             bool levelCoinsDone = totalCoins <= 0;
             FlyCoinsDelta(r, coinHeroRt, walletRt, totalCoins, addShownWallet, isBoss ? 12 : isHard ? 10 : 8, 0.24f, () => { levelCoinsDone = true; });
@@ -1604,18 +1712,21 @@ namespace CityBlast
             }
         }
 
-        static IEnumerator CountUpWinCoins(UnityEngine.UI.Text cn, Func<int> getDisplayedTotal, int totalCoins)
+        static IEnumerator CountUpWinCoins(UnityEngine.UI.Text cn, Func<int> getDisplayedTotal, int totalCoins, Action<int> onStep = null, Func<bool> stopEarly = null)
         {
             yield return UI.Tween(0.58f, x =>
             {
-                if (cn == null) return;
+                if (cn == null || (stopEarly != null && stopEarly())) return;
                 int target = getDisplayedTotal != null ? getDisplayedTotal() : totalCoins;
-                cn.text = "+" + Mathf.RoundToInt(target * UI.OutCubic(x));
+                int v = Mathf.RoundToInt(target * UI.OutCubic(x));
+                cn.text = "+" + v;
+                onStep?.Invoke(v);
             });
-            if (cn != null)
+            if (cn != null && (stopEarly == null || !stopEarly()))
             {
                 int target = getDisplayedTotal != null ? getDisplayedTotal() : totalCoins;
                 cn.text = "+" + target;
+                onStep?.Invoke(target);
                 UI.Bump(cn.transform, 1.18f, 0.18f);
             }
         }
@@ -2085,7 +2196,9 @@ namespace CityBlast
             ribTxt.resizeTextForBestFit = true; ribTxt.resizeTextMinSize = 24; ribTxt.resizeTextMaxSize = hdrFs;
             UI.Stretch(ribTxt.rectTransform, 32f * k, 24f * k, 32f * k, 14f * k);
 
-            // Top-right circular red/gold X button (U-302: 88*k @ (14*k, 55*k) compensates sprite transparent shadow so visible X matches K1 64x64)
+            // Top-right corner button (name "loseClose" preserved for App.cs Android Back & u256.cs):
+            // Step 1 ("Continue?"): circular red/gold X (steps back to Step 2)
+            // Step 2 / OOPS ("Oops!", "So Close!", "Not Quite!"): gold-rimmed blue Home button with white house icon matching Cleared! (U-311(3))
             var closeXBg = UI.Img("loseClose", card.transform, "ui-k-btn-x");
             closeXBg.type = UnityEngine.UI.Image.Type.Simple; closeXBg.preserveAspect = true;
             closeXBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -2093,6 +2206,23 @@ namespace CityBlast
             var closeXBtn = closeXBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeXBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeXBtn.gameObject.AddComponent<UIPressSpring>();
+            var closeHomeIc = UI.Img("ic", closeXBg.transform, "ui-ic-white-home");
+            closeHomeIc.type = UnityEngine.UI.Image.Type.Simple; closeHomeIc.preserveAspect = true; closeHomeIc.raycastTarget = false;
+            UI.Place(closeHomeIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 4f * k), new Vector2(36f * k, 36f * k));
+            var closeHomeSh = closeHomeIc.gameObject.AddComponent<Shadow>();
+            closeHomeSh.effectColor = C.Hex("#0A2358");
+            closeHomeSh.effectDistance = new Vector2(0f, -2f * k);
+            closeHomeIc.gameObject.SetActive(false);
+            Action<bool> syncCloseCorner = goesHome =>
+            {
+                if (closeXBg == null) return;
+                closeXBg.sprite = UI.S(goesHome ? "ui-k-home-gear-frame" : "ui-k-btn-x");
+                if (goesHome)
+                    UI.Place(closeXBg.rectTransform, new Vector2(1f, 1f), new Vector2(10f * k, 50f * k), new Vector2(73f * k, 80f * k), new Vector2(1f, 1f));
+                else
+                    UI.Place(closeXBg.rectTransform, new Vector2(1f, 1f), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1f, 1f));
+                if (closeHomeIc != null) closeHomeIc.gameObject.SetActive(goesHome);
+            };
 
             // U-284(D): Sunburst Cream Well inside card — align ray center to hero artwork center (OOPS +38*k, Continue +23*k)
             var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: isOops ? 38f * k : 23f * k, withRays: true, k: k);
@@ -2377,6 +2507,7 @@ namespace CityBlast
                 if (streakTxt != null) streakTxt.gameObject.SetActive(!inStep2);
                 step2Group.gameObject.SetActive(inStep2);
                 ribTxt.text = inStep2 ? step2Title : "Continue?";
+                syncCloseCorner(isOops || inStep2);
 
                 if (!isOops)
                 {
