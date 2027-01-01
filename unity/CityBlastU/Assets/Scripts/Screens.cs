@@ -1547,7 +1547,7 @@ namespace CityBlast
         {
             var pill = UI.Img("coinPill", parent, "ui-pill-cream");
             pillRt = pill.rectTransform;
-            float w = showPlus ? 126f : 110f;
+            float w = showPlus ? 130f : 116f;
             UI.Place(pillRt, anchor, pos, new Vector2(w, 40f), new Vector2(anchor.x, 0.5f));
 
             var ci = UI.Img("ic", pillRt, "ic-coin-gold");
@@ -1557,7 +1557,7 @@ namespace CityBlast
             var tx = UI.Txt("n", pillRt, Save.D.coins.ToString("N0"), 19, C.Ink, true, TextAnchor.MiddleCenter);
             tx.font = UI.bodyBold;
             tx.resizeTextForBestFit = true; tx.resizeTextMinSize = 14; tx.resizeTextMaxSize = 19;
-            UI.Stretch(tx.rectTransform, 34f, 2f, showPlus ? 34f : 12f, 2f);
+            UI.Stretch(tx.rectTransform, 36f, 3f, showPlus ? 36f : 14f, 3f);
 
             if (showPlus)
             {
@@ -2460,7 +2460,7 @@ namespace CityBlast
             };
 
             var nodesLayer = UI.Node("nodes", col);
-            UI.Stretch(nodesLayer, 0f, 208f, 0f, 92f);
+            UI.Stretch(nodesLayer, 0f, 218f, 0f, 104f);
 
             for (int slot = 0; slot <= endIdx - startIdx && slot < roadPts.Length; slot++)
             {
@@ -2572,8 +2572,9 @@ namespace CityBlast
             }
             if (endIdx < totalLv - 1)
             {
+                // U-302 / F006: keep scroll-up button clearly >= 30 pt below Back button bottom (-84) and center-aligned (x=16, w=44 -> cx=38)
                 var nextChBtn = UI.Btn("nextCh", col, "ui-pill-dark-trans", null, 0, () => { mapChapterOffset += 5; ShowMap(); });
-                UI.Place((RectTransform)nextChBtn.transform, new Vector2(0, 1), new Vector2(16, -110), new Vector2(44, 44), new Vector2(0, 1));
+                UI.Place((RectTransform)nextChBtn.transform, new Vector2(0, 1), new Vector2(16, -118), new Vector2(44, 44), new Vector2(0, 1));
                 var nIc = UI.Img("ic", nextChBtn.transform, "ui-ic-white-back"); nIc.type = UnityEngine.UI.Image.Type.Simple; nIc.preserveAspect = true; nIc.raycastTarget = false;
                 UI.Stretch(nIc.rectTransform, 10f, 10f, 10f, 10f); nIc.transform.localRotation = Quaternion.Euler(0, 0, -90f);
             }
@@ -2610,7 +2611,8 @@ namespace CityBlast
                 App.I.PlayLevel(nx);
             });
             mapSoonRt = mapPast ? (RectTransform)play.transform : null;
-            UI.Place((RectTransform)play.transform, new Vector2(0.5f, 0), new Vector2(0, mapPast ? 136f : 126f), mapPast ? new Vector2(220f, 46f) : new Vector2(246f, 74f), new Vector2(0.5f, 0));
+            // U-302 / LEAD-2: wider CTA (260x78) with >=12% horizontal and >=18% vertical padding around [Play] + "Level N"
+            UI.Place((RectTransform)play.transform, new Vector2(0.5f, 0), new Vector2(0, mapPast ? 138f : 128f), mapPast ? new Vector2(228f, 48f) : new Vector2(260f, 78f), new Vector2(0.5f, 0));
             if (mapPast)
             {
                 var mpSpring = play.GetComponent<UIPressSpring>();
@@ -2618,7 +2620,7 @@ namespace CityBlast
                 play.transition = Selectable.Transition.None;
                 UI.FitSlice(play.targetGraphic as UnityEngine.UI.Image);
             }
-            var ph2 = UI.Node("h", play.transform); UI.Stretch(ph2, mapPast ? 14f : 16f, mapPast ? 6f : 12f, mapPast ? 14f : 16f, mapPast ? 6f : 8f);
+            var ph2 = UI.Node("h", play.transform); UI.Stretch(ph2, mapPast ? 28f : 32f, mapPast ? 9f : 18f, mapPast ? 28f : 32f, mapPast ? 9f : 14f);
             var pl2 = ph2.gameObject.AddComponent<HorizontalLayoutGroup>();
             pl2.spacing = 8f; pl2.childAlignment = TextAnchor.MiddleCenter;
             pl2.childControlWidth = true; pl2.childControlHeight = false; pl2.childForceExpandWidth = false; pl2.childForceExpandHeight = false;
@@ -2627,11 +2629,12 @@ namespace CityBlast
                 var pTri = UI.Img("tri", ph2, "ui-ic-white-playtri"); pTri.type = UnityEngine.UI.Image.Type.Simple; pTri.preserveAspect = true; pTri.raycastTarget = false;
                 var pTriLe = pTri.gameObject.AddComponent<LayoutElement>(); pTriLe.preferredWidth = 22f; pTriLe.preferredHeight = 24f;
             }
-            var playT = UI.Txt("t", ph2, mapPast ? "New Levels Soon" : "Level " + (nx + 1), mapPast ? 17 : 30, mapPast ? C.Hex("#DCE8F8") : Color.white, true, TextAnchor.MiddleCenter,
-                mapPast ? (Color?)null : nxBoss ? C.BossOl : nxHard ? C.HardOl : C.Hex("#135E24"), mapPast ? 0f : 3.6f);
+            var playT = UI.Txt("t", ph2, mapPast ? "New Levels Soon" : "Level " + (nx + 1), mapPast ? 17 : 28, mapPast ? C.Hex("#DCE8F8") : Color.white, true, TextAnchor.MiddleCenter,
+                mapPast ? (Color?)null : nxBoss ? C.BossOl : nxHard ? C.HardOl : C.Hex("#135E24"), mapPast ? 0f : 3.4f);
             playT.font = UI.bodyBold;
+            playT.resizeTextForBestFit = true; playT.resizeTextMinSize = 16; playT.resizeTextMaxSize = mapPast ? 17 : 28;
             playT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            playT.rectTransform.sizeDelta = new Vector2(140, 40);
+            playT.rectTransform.sizeDelta = new Vector2(140, 38);
 
             // Consistent 3-tab bottom navigation dock (MAP active!) matching Home & Shop IA 100%!
             var mapTabFit = TabBar(map, 2);
@@ -2642,9 +2645,9 @@ namespace CityBlast
                 if (col == null || mapPlayRt == null) return;
                 float botSafe = col.anchorMin.y > 0.001f ? col.anchorMin.y * UI.Size.y : UI.BotSafeCss;
                 TabBarSafeFitter.ComputeMetrics(botSafe, mapKs, out _, out _, out float activeTopScreen);
-                float ctaY = (activeTopScreen - botSafe) + (mapPast ? 16f : 14f) * mapKs;
+                float ctaY = (activeTopScreen - botSafe) + (mapPast ? 18f : 16f) * mapKs;
                 mapPlayRt.anchoredPosition = new Vector2(0f, ctaY);
-                if (prevChRt != null) prevChRt.anchoredPosition = new Vector2(16f, ctaY + 14f * mapKs);
+                if (prevChRt != null) prevChRt.anchoredPosition = new Vector2(16f, ctaY + 16f * mapKs);
             };
             layoutMapBottom();
             mapTabFit.onLayoutUpdated = layoutMapBottom;
