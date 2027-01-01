@@ -1,7 +1,7 @@
 # Màn 81 · Lamp Square · phiếu (U-301, lô L81–L90)
 
-Bậc **Nghỉ (R)**, ngay sau Boss L80. Bài: không. Slot 81. Kiểu nhà mới `g7uLampHouse81`, `g7uLampPair81`, `g7uLampPlaza81` (file `lv/K81-lamps.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
+Bậc **Thường (N)**, vị trí 81, ngay sau màn Siêu khó L80 (theo nhịp khó mới ngày 01/01, không còn bậc Nghỉ). Bài: không. Slot 81. Kiểu nhà mới `g7uLampHouse81`, `g7uLampPair81`, `g7uLampPlaza81` (file `lv/K81-lamps.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
+Trạng thái: **CHƯA ĐẠT: quá dễ cho bậc Thường, 18/18 = 100 % (dải 70–90 %).** Toà và mọi cổng khác không lỗi; lượt này Lead chỉ giao đo lại nên chưa đổi độ chắc, đề xuất có số đo ở mục 5 (01/01, đo với vết nứt giữ giữa các đợt như Unity). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -22,7 +22,7 @@ Hai dãy soi gương qua đường chéo, cùng xuất phát từ góc trong: A 
 | A3 · B3 | (−12.5, 7.6) · (7.6, −12.5) | 4.4 × 4.4 | 19.8 m |
 | A4 · B4 (mỗi toà 2 nhà chung tường) | (−4.4, 12.5) · (12.5, −4.4) | 8.8 × 4.4 | 19.4 / 18 m |
 Khe giữa hai nhà 3.2 m. Góc xa nhất 17.7 m. Sân tròn bán kính 8.4 m, sáu đèn nhỏ quanh đèn lớn (trang trí, không tính điểm).
-Khác màn bên: L80 là khối thép dài, L82 là một toà bậc thang. Khác các màn nghỉ khác: L46 là cung chữ V, L51 và L91 là hai dãy thẳng.
+Khác màn bên: L80 là khối thép dài, L82 là một toà bậc thang. Khác các màn phố nhà dân khác: L46 là cung chữ V, L51 và L91 là hai dãy thẳng.
 
 ## 3. Vật liệu và bảng màu
 Tường gạch 4 màu `#B4553D`, `#C98452`, `#9E4A3C`, `#D29B5E`; nẹp góc, gờ kem `#F3EBDC`; mái đá phiến `#5F6872`; mái hiên sọc xanh lá `#3F7A5B`, đỏ `#9C3B3B`, vàng `#C9872F`; kính sáng `#FFDB7A`; lát đá `#E3D6BC`.
@@ -35,11 +35,12 @@ Chịu lực: 4 trụ gạch 1.1 m mỗi nhà, hai mặt phía camera là kính 
 | Khối | Mối nối | TNT | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
 |---|---|---|---|---|---|---|---|
 | 131 | 250 | 32 | 0 gãy, trôi 0.032 m | 90.5 % (4 TNT, một đợt) | 6/6 | 6/6 | 6/6 |
-Cộng 18/18 = 100 % (`blind 6`, dải Nghỉ 90–100 %). TNT dùng trung bình: moi 11, thuong 27, gioi 27. Các lần trước: 10 nhà rời, 28 TNT: 13/18; 10 nhà rời, 32 TNT: 15/18. Ghép hai nhà cuối mỗi dãy thành một cặp thì lên dải.
+Cộng 18/18 = 100 % (`blind 6`, đo lại 01/01; dải Thường 70–90 %). TNT dùng trung bình: moi 11.2, thuong 27, gioi 26.5. Lời giải mẫu thắng ngay trong một đợt với 4 trong 32 quả. Gãy lúc vào màn: 0.
+**Đề xuất (đã đo, chưa áp dụng):** `pierTnt` 1 → 2.3 và trụ trệt 1.1 → 1.4 m cho 15/18 = 83 % (moi 5/6, thuong 4/6, gioi 6/6; TNT dùng 28–30 trong 32). Khi đó mỗi nhà cần hai quả và dây chuyền không còn chạy (bốn chỗ cũ, mỗi chỗ hai quả, chỉ 51.8 %), nên lời giải mẫu đổi thành 16 quả hai đợt (22.6 → 90.3 %), `dud` và `ftip` phải viết lại. 16 quả đó dồn một đợt vẫn thắng (91.8 %), đúng nửa số bom. Hai mức khác đã đo: 2.0 cho 17/18, 2.6 cho 12/18.
 
 ## 6. Tự phá
 - 14 quả dồn một chỗ ở A1: 12–21 %. Một quả tốt nhất: 34.3 %. Ba quả tốt nhất thử được: 54 %. Không có lối thắng rẻ một điểm. (Hai số 14 quả và ba quả đo ở bản ngay trước bản cuối, khi hai nhà chung tường còn hở 0.1 m.)
-- Bắn mỗi nhà một quả thì thắng với 10–15 TNT: đúng ý màn Nghỉ.
+- Bắn mỗi nhà một quả thì thắng với 10–15 TNT: quá nhẹ cho bậc Thường.
 - Mọi nhà chạm được ngay ở góc mở; không có phần sót ngoài tầm.
 
 ## 7. Rủi ro khi sang Unity
