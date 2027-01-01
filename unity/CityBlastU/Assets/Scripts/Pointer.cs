@@ -16,9 +16,9 @@ namespace CityBlast
     public static class Pointer
     {
         static readonly List<Pt> list = new List<Pt>();
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { list.Clear();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { list.Clear(); lastBack = -9f;
 #if ENABLE_INPUT_SYSTEM
-            enhanced = false;
+            enhanced = false; backHooked = false; backEvt = false;
 #endif
  }
 #if ENABLE_INPUT_SYSTEM
@@ -65,16 +65,52 @@ namespace CityBlast
         }
 
         // U-300(2): the Android Back button this frame (both input back ends report it as Escape). Not a debug key: every build.
+        // U-344(1) (build 109, round 2: the first Back after opening the app did nothing, 4/4 cards, the second one worked): on Android
+        // the Input System's keyboard only appears with the first key event, and the first wasPressedThisFrame read of a control
+        // compares this frame's end state with the last frame's (ButtonControl's own remark), so a Back tap (down and up in the same
+        // frame) on the new device was missed once. Now a press also comes from the event stream (InputSystem.onEvent sees each
+        // key-down before it is written into the state) and, with Active Input Handling "Both" (this project), from the old Input
+        // Manager. One Back per 0.3 s: two back ends (or a key repeat) reporting the same press never close two cards.
+        static float lastBack = -9f;
         public static bool Back()
         {
+            bool hit = false;
 #if ENABLE_INPUT_SYSTEM
-            var kb = Keyboard.current; return kb != null && kb.escapeKey.wasPressedThisFrame;
-#elif ENABLE_LEGACY_INPUT_MANAGER
-            return Input.GetKeyDown(KeyCode.Escape);
-#else
-            return false;
+            HookBack();
+            var kb = Keyboard.current; if (kb != null && kb.escapeKey.wasPressedThisFrame) hit = true;
+            if (backEvt) { backEvt = false; hit = true; }
 #endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetKeyDown(KeyCode.Escape)) hit = true;
+#endif
+            if (!hit) return false;
+            float t = Time.unscaledTime;
+            if (t - lastBack < 0.3f) return false;
+            lastBack = t; return true;
         }
+#if ENABLE_INPUT_SYSTEM
+        static bool backHooked, backEvt;
+        static readonly System.Action<UnityEngine.InputSystem.LowLevel.InputEventPtr, InputDevice> backCb = OnBackEvent;
+        static void HookBack()
+        {
+            if (backHooked) return;
+            backHooked = true;
+            InputSystem.onEvent -= backCb;   // the same delegate: never twice, even when statics outlive a Play session
+            InputSystem.onEvent += backCb;
+        }
+        // before the event is applied: Escape down in the event while the key is still up in the state = a new press
+        static void OnBackEvent(UnityEngine.InputSystem.LowLevel.InputEventPtr e, InputDevice d)
+        {
+            var kb = d as Keyboard; if (kb == null) return;
+#if UNITY_EDITOR
+            // Escape typed in another Editor window (Scene, Console) is an editor update, not the game's
+            if ((UnityEngine.InputSystem.LowLevel.InputState.currentUpdateType & UnityEngine.InputSystem.LowLevel.InputUpdateType.Editor) != 0) return;
+#endif
+            if (!e.IsA<UnityEngine.InputSystem.LowLevel.StateEvent>() && !e.IsA<UnityEngine.InputSystem.LowLevel.DeltaStateEvent>()) return;
+            float v;
+            if (kb.escapeKey.ReadValueFromEvent(e, out v) && v >= 0.5f && !kb.escapeKey.isPressed) backEvt = true;
+        }
+#endif
 
         public static bool Key(string k)   // keys pressed this frame: "b" BLAST, "r" retry, "n" next, "1".."5" (and "7") levels, "j" bond mode, "f1" overlay
         {

@@ -3065,7 +3065,7 @@ namespace CityBlast
                     float coinBotFromTop = curCoinTopY + 56f * k;
                     float holdTopFromBot = holdBotY + holdH;
                     float gapTop = Mathf.Max(12f, 14f * k);
-                    float gapBot = Mathf.Max(12f, 14f * k); // F041/F050: keep offerPager cleanly >= 12 pt above "Hold to See"
+                    float gapBot = Mathf.Max(14f, 16f * k); // F041/F050/F094: keep offerPager cleanly >= 14 pt above "Hold to See" eyePill
                     float maxTopY = safeH * 0.5f - coinBotFromTop - gapTop;
                     float minBotY = -safeH * 0.5f + holdTopFromBot + gapBot;
                     float availVisualH = Mathf.Max(200f, maxTopY - minBotY);
@@ -3253,8 +3253,8 @@ namespace CityBlast
                 ? "Keep Blue Building safe!"
                 : UI.PctInt(pct) + "% · Goal " + goalInt + "%";
 
-            // U-305 Batch 3: Empathetic, softer entrance for Lose/OOPS (OutCubic, zero confetti/fireworks)
-            Motion.ModalOpen(loseStage, stageTargetScale, empathetic: true);
+            // U-305 Batch 3 + F094: Empathetic entrance reading live stageTargetScale so SafeColumnFitter resize never gets clobbered by frame-0 scale
+            Motion.ModalOpen(loseStage, () => stageTargetScale, empathetic: true);
             AudioMan.I.Sting(isOops ? "oops" : "lose"); Services.Haptics.Play(isOops ? "lose_rule" : "lose");
             return lc;
         }

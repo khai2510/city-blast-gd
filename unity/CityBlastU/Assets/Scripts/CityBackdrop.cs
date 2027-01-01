@@ -6269,13 +6269,14 @@ namespace CityBlast
                         }
                         else if (k == "bk")
                         {
-                            skin = GetSkinMat("tx-brick", Hex32(0xBD, 0x5B, 0x42), 0.72f, 0.80f, 0.04f);
+                            // U-346: kiln terracotta ground brick (desat 0.84, default hemi eliminates plastic red clipping)
+                            skin = GetSkinMat("tx-brick", Hex32(0xAE, 0x50, 0x3A), 0.84f, -1f, 0.04f);
                             if (m.go != null)
                                 RetintLanternStreetGround(m.go, m.mr);
                         }
                         else if (k == "bkw")
                         {
-                            skin = GetSkinMat("tx-brick", Hex32(0xC6, 0x67, 0x4B), 0.74f, 0.82f, 0.04f);
+                            skin = GetSkinMat("tx-brick", Hex32(0xB6, 0x58, 0x40), 0.84f, -1f, 0.04f);
                             if (m.go != null)
                                 RetintLanternStreetGround(m.go, m.mr);
                         }
@@ -6301,7 +6302,10 @@ namespace CityBlast
                         }
                         else if (k == "g7uL51Roof")
                         {
-                            skin = GetSkinMat("tx-stone", roofCol, 0.86f, 0.80f, 0.06f);
+                            bool isRedRoof = roofCol.r > roofCol.b + 0.10f;
+                            skin = isRedRoof
+                                ? GetSkinMat("tx-brick", roofCol, 0.86f, -1f, 0.05f)
+                                : GetSkinMat("tx-stone", roofCol, 0.86f, 0.80f, 0.06f);
                             if (m.go != null)
                                 RetintLanternStreetRoof(m.go, m.mr);
                         }
@@ -6309,6 +6313,12 @@ namespace CityBlast
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
+                }
+                else if (!m.keep && !m.prop && !m.def.glass
+                      && !((slot >= 1 && slot <= 30) || isStarDome || isTheBullet || isShellHall33 || isRivetDepot || isGrandStage || isHarbourCrane || isOfficeRow || isBracedTower || isBlockParty || isTwinStage || isHarbourHall || isBackCourt || isFuelYard || isArcadeFront || isGlassKeep || isNightMarket || isCrownTower || isSpiralRow || isLanternStreet))
+                {
+                    // U-346: Generic future-proof kiln brick & red-roof taming for L55/L61/L69 and all future levels (L52+)
+                    SkinGenericNewLevelBlock(m, k);
                 }
 
                 // U-43 visual fix: stand upright horizontal protruding "kd cyl" arch discs on wall panels (all slots, visual-only)
@@ -6500,7 +6510,7 @@ namespace CityBlast
                         {
                             LanternStreetHousePalette(bid, m.spawn.x, out Color stuccoCol, out Color roofCol, out string hTag);
                             if (k == "bk" || k == "bkw")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L51_BK", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x3B, 0x5D, 0x54), ledgeCol = Hex32(0xC2, 0x61, 0x46), accentCol = Hex32(0xE6, 0xD9, 0xBD) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L51_BK", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x3B, 0x5D, 0x54), ledgeCol = Hex32(0xB2, 0x54, 0x3D), accentCol = Hex32(0xE6, 0xD9, 0xBD) };
                             else if (k == "wwall")
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L51_WW_" + hTag, style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x32, 0x4F, 0x5E), ledgeCol = stuccoCol, accentCol = Hex32(0x64, 0x42, 0x2E) };
                             else if (k == "g7uL51Roof")
@@ -8701,7 +8711,7 @@ namespace CityBlast
             Color cClay = Hex32(0xD9, 0x8C, 0x5F);
             Color cSage = Hex32(0xC9, 0xD2, 0xB4);
             Color cSand = Hex32(0xE9, 0xC9, 0xA0);
-            Color rRed = Hex32(0x9A, 0x4A, 0x36);
+            Color rRed = Hex32(0x8A, 0x42, 0x31);
             Color rSlate = Hex32(0x52, 0x60, 0x6F);
 
             if (bid == "A1")
@@ -8792,9 +8802,9 @@ namespace CityBlast
         // U-301: L51 Lantern Street pitched roofs (terracotta & slate tile texture, brick chimneys with stone caps, gable stucco & lit attic windows)
         void RetintLanternStreetRoof(GameObject blockGo, MeshRenderer mainMr)
         {
-            var matRedRoof = GetSkinMat("tx-brick", Hex32(0x9E, 0x4C, 0x38), 0.72f, 0.80f, 0.07f, true);
+            var matRedRoof = GetSkinMat("tx-brick", Hex32(0x8C, 0x43, 0x32), 0.86f, -1f, 0.05f, true);
             var matSlateRoof = GetSkinMat("tx-stone", Hex32(0x52, 0x60, 0x70), 0.84f, 0.78f, 0.09f, true);
-            var matChimney = GetSkinMat("tx-brick", Hex32(0xA6, 0x4D, 0x38), 0.72f, 0.78f, 0.04f, true);
+            var matChimney = GetSkinMat("tx-brick", Hex32(0x98, 0x48, 0x36), 0.84f, -1f, 0.04f, true);
             var matCap = GetSkinMat("tx-stone", Hex32(0xE6, 0xD9, 0xBD), 0.92f, 0.86f, 0.04f, true);
             var matTimber = GetSkinMat("tx-wood", Hex32(0x64, 0x42, 0x2E), 0.66f, 0.76f, 0.05f, true);
             var matTrim = GetSkinMat("tx-stone", Hex32(0xF0, 0xE6, 0xD2), 0.92f, 0.86f, 0.04f, true);
@@ -9260,6 +9270,91 @@ namespace CityBlast
                 float diff = Mathf.Abs(c.r - fromCol.r) + Mathf.Abs(c.g - fromCol.g) + Mathf.Abs(c.b - fromCol.b);
                 if (diff <= tol)
                     r.sharedMaterial = GetSkinMat(texName, toCol, texDesat, hemiOverride, specOverride, useWorldUv);
+            }
+        }
+
+        // U-346: Generic kiln-brick & red-roof taming for L55/L61/L69 and every future level loaded after L51 (leaves L01-L49 & custom-skinned slots untouched)
+        static bool IsPlasticRedHue(Color c)
+        {
+            float mx = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
+            float mn = Mathf.Min(c.r, Mathf.Min(c.g, c.b));
+            float d = mx - mn;
+            if (mx < 0.48f || d < 0.14f) return false;
+            float s = d / mx;
+            if (s < 0.34f) return false;
+            if (c.r <= c.g + 0.13f) return false;
+            float rb = Mathf.Max(0.001f, c.r - c.b);
+            float gb = (c.g - c.b) / rb;
+            // True brick / terracotta / red roof (excludes rose-pink gb < -0.04 and warm wood/amber/gold gb > 0.35)
+            return gb >= -0.04f && gb <= 0.35f;
+        }
+
+        static Color TameKilnRedColor(Color c, bool isRoof)
+        {
+            Color.RGBToHSV(c, out float h, out float s, out float v);
+            float sNew = Mathf.Min(s, 0.56f + Mathf.Max(0f, s - 0.56f) * 0.25f);
+            float vCap = isRoof ? 0.58f : 0.67f;
+            float vNew = Mathf.Min(v, vCap + Mathf.Max(0f, v - vCap) * 0.20f);
+            if (isRoof) vNew *= 0.90f;
+            Color outCol = Color.HSVToRGB(h, sNew, vNew);
+            outCol.a = c.a;
+            return outCol;
+        }
+
+        void SkinGenericNewLevelBlock(Member m, string k)
+        {
+            if (m == null || m.mr == null) return;
+            bool isRoofKind = k == "g7uRoof" || k == "g7uRoofH" || k == "g7uShin" || k == "g7uShinH";
+            bool isBrickKind = k == "bk" || k == "bkw" || k == "mdB" || k == "a1mdB";
+            Color baseCol = m.mr.sharedMaterial != null ? m.mr.sharedMaterial.color : (m.d != null ? m.d.color : Color.white);
+
+            if (!m.def.hide)
+            {
+                if (k == "base")
+                {
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", baseCol, 0.92f, 0.82f, 0.04f);
+                }
+                else if (isBrickKind || IsPlasticRedHue(baseCol))
+                {
+                    Color kiln = IsPlasticRedHue(baseCol) ? TameKilnRedColor(baseCol, isRoofKind) : baseCol;
+                    float desat = isRoofKind ? 0.85f : 0.82f;
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", kiln, desat, -1f, isRoofKind ? 0.05f : 0.04f);
+                }
+                else if (k == "concrete" || k == "a1mdC" || k == "mdC" || k == "cpan")
+                {
+                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", baseCol, 0.90f, 0.82f, 0.04f);
+                }
+                else if (k == "steel" || k == "mdS")
+                {
+                    m.mr.sharedMaterial = GetSkinMat("tx-steel", baseCol, 0.88f, 0.76f, 0.14f);
+                }
+            }
+            else if (IsPlasticRedHue(baseCol))
+            {
+                // Hidden core in future levels: keep kiln terracotta core color so fracture debris matches exterior shell
+                Color kiln = TameKilnRedColor(baseCol, false);
+                m.mr.sharedMaterial = GetSkinMat("tx-brick", kiln, 0.82f, -1f, 0.04f);
+            }
+
+            if (m.go != null)
+            {
+                var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
+                for (int i = 0; i < mrs.Length; i++)
+                {
+                    var r = mrs[i];
+                    if (r == null || r == m.mr || r.sharedMaterial == null) continue;
+                    if (r.sharedMaterial.renderQueue >= 2800) continue;
+                    Color c = r.sharedMaterial.color;
+                    if (c.a < 0.95f) continue;
+                    if (!IsPlasticRedHue(c)) continue;
+
+                    Color.RGBToHSV(c, out _, out float s, out float v);
+                    Color kiln = TameKilnRedColor(c, isRoofKind);
+                    bool useBrickTex = isRoofKind || (s >= 0.42f && v <= 0.88f);
+                    r.sharedMaterial = useBrickTex
+                        ? GetSkinMat("tx-brick", kiln, isRoofKind ? 0.85f : 0.82f, -1f, 0.04f, true)
+                        : GetSkinMat("tx-stone", kiln, 0.92f, -1f, 0.04f, true);
+                }
             }
         }
 
