@@ -1672,6 +1672,10 @@ namespace CityBlast
         // U-223: ball size and strength. BallScale stays inside the 1.925 +- 0.2 that Fx.cs uses to find the ball (art, Gemini)
         const float BallScale = 2.1f, BallLen = 14f, BallRc = 2.2f, BallR = 3.4f, BallDmg = 650f, BallDrive = 4500f; const int BallMaxKills = 40;
         public int lastBallKills; public float lastBallEnergy;   // read by the bench (unity/tools/bench/ball.cs)
+        // U-303(4): the parts a swing dents without breaking throw chips where they were struck: those that lost >= BallDentFx of
+        // their hp, at most BallDentFxMax a swing (statics for tools/bench/u303.cs). lastBallDents = how many did, for the bench.
+        public static float BallDentFx = 0.1f; public static int BallDentFxMax = 8;
+        public int lastBallDents;
         public int lastSkyKills; public float lastSkyDmg, lastSkyDepth, lastSkyRc;   // U-224: the last Sky Strike, for the bench
         // U-224: the hard-column strike (see Sky). Static so the bench (unity/tools/bench/u224.cs) can sweep them without a compile
         // (build 23/12: depth 0.35 x height; core = the larger of 1.5 x the roof block's half width and the top floor's reach, <= 6 m;
@@ -1703,6 +1707,7 @@ namespace CityBlast
             const float TH0 = 70f * Mathf.Deg2Rad, TH1 = 70f * Mathf.Deg2Rad, EMIN = 0.3f;
             System.Func<float, Vector3> arc = th => pivot + (camF * Mathf.Sin(th) - Vector3.up * Mathf.Cos(th)) * BallLen;
             var done = new HashSet<Member>(); var near = new Dictionary<Member, float>(); int kills = 0; float energy = 1f; bool clang = false, contact = false; float chipT = 0f;
+            var dents = new List<Sim.Dent>(); int dentFx = 0;   // U-303(4)
             float th = -TH0, wt = 0f; var prev = arc(th); ball.transform.position = prev; drawChain();
             while (th < TH1)
             {
@@ -1716,7 +1721,7 @@ namespace CityBlast
                 if (step > 1e-4f)
                 {
                     vdir /= step; float e0 = energy;
-                    int n = sim.SweepHit(prev, pos, BallDmg, BallRc, BallR, near, done, ref kills, BallMaxKills, ref energy, EMIN, 14000f, ref clang, th >= TH1);
+                    int n = sim.SweepHit(prev, pos, BallDmg, BallRc, BallR, near, done, ref kills, BallMaxKills, ref energy, EMIN, 14000f, ref clang, th >= TH1, dents);
                     if (near.Count > 0) sim.Drive(pos, vdir + Vector3.up * 0.1f, BallDrive * e0 * (dth / TH1), BallR + 0.8f);
                     if (n > 0 && !contact)
                     {   // the first block: the feel of the old single hit (caption, sound, shake, chips)
@@ -1732,12 +1737,23 @@ namespace CityBlast
                         chipT += dt; lastBlastT = sim.gameT;
                         if (chipT > 0.12f && Fx.I != null) { chipT = 0f; Fx.I.Chips(pos, C.Hex("#E8CFA6"), 0.9f); }
                     }
+                    // U-303(4) (vòng tester bản 107: "L45, L26 0 %, toà không nứt, không rung"): the crack overlay is off (CityBackdrop
+                    // EnableCracks, U-108) and a dented part keeps its colour (U-290), so a swing into a hard core (concrete 1040 hp
+                    // against 650) broke nothing and showed nothing on the building. Each part it dents now throws chips of its own
+                    // colour where it was struck (after the first-contact burst above, so that one stays at the ball). Damage unchanged.
+                    for (int di = 0; di < dents.Count; di++)
+                    {
+                        var dn = dents[di];
+                        if (dn.frac < BallDentFx || dentFx >= BallDentFxMax || Fx.I == null || dn.m.dead) continue;
+                        dentFx++; Fx.I.Chips(dn.at, dn.m.color.a > 0.05f ? dn.m.color : C.Hex("#E8CFA6"), 0.8f);
+                    }
+                    dents.Clear();
                 }
                 prev = pos; ball.transform.position = pos; drawChain();
                 yield return null;
             }
             if (!contact) { sim.WakeTarget(); lastBlastT = sim.gameT; }
-            lastBallKills = kills; lastBallEnergy = energy;
+            lastBallKills = kills; lastBallEnergy = energy; lastBallDents = dentFx;
             var p0 = ball.transform.position;
             yield return UI.Tween(0.7f, x => { ball.transform.position = Vector3.Lerp(p0, pivot + Vector3.up * 2f, x); drawChain(); });
             Destroy(ball); Destroy(chainGo); Destroy(ballMat); Destroy(chainMat); ballMats.Remove(ballMat); ballMats.Remove(chainMat); swinging = false;

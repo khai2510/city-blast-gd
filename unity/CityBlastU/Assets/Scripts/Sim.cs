@@ -1134,8 +1134,12 @@ namespace CityBlast
         // approach to the ball's path (near = closest distance so far; struck once the ball moves away again, or at the end with
         // flush). The ball does not stop at the first block: each block it breaks or dents takes some of its energy (harder =
         // more), the damage of later blocks scales with what is left, never below eMin. Steel never breaks: shoved, clang, x0.6.
+        // U-303(4): dents = (optional) the parts this step struck that took damage and still stand: where (the nearest point of the
+        // part to the ball) and the share of its full hp the hit took. Only reported; the damage itself is unchanged.
+        public struct Dent { public Member m; public Vector3 at; public float frac; }
+
         public int SweepHit(Vector3 a, Vector3 b, float dmg, float rc, float R, Dictionary<Member, float> near, HashSet<Member> done,
-            ref int kills, int maxKills, ref float energy, float eMin, float shoveSteel, ref bool clang, bool flush)
+            ref int kills, int maxKills, ref float energy, float eMin, float shoveSteel, ref bool clang, bool flush, List<Dent> dents = null)
         {
             foreach (var m in blocks)
             {
@@ -1168,9 +1172,15 @@ namespace CityBlast
                 }
                 if (IsRC(m) && dist > rc) continue;
                 if (kills >= maxKills) continue;
+                float hp0 = m.hp;
                 Damage(m, dmg * f * k * energy, true, "blast");
                 if (m.dead) { kills++; energy = Mathf.Max(eMin, energy - 0.012f / k); }
-                else if (f > 0.5f) energy = Mathf.Max(eMin, energy - 0.05f / k);
+                else
+                {
+                    if (f > 0.5f) energy = Mathf.Max(eMin, energy - 0.05f / k);
+                    float full = m.d != null && m.d.hp > 0f ? m.d.hp : Mathf.Max(1f, hp0);
+                    if (dents != null && hp0 > m.hp) dents.Add(new Dent { m = m, at = NearestPoint(m, b), frac = (hp0 - m.hp) / full });
+                }
             }
             return n;
         }
