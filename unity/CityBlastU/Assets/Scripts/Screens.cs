@@ -1676,8 +1676,8 @@ namespace CityBlast
             // Right Bottom: Boosters (LEAD-16: jump directly to Shop Boosters section; keeps exact "side_Boosters" name for u307b.cs!)
             var boostsGo = HomeHexBadge(col, "Boosters", LatestUnlockedBoosterIcon(), false, ks, new Vector2(1, 1), new Vector2(-10f * ks, -yBotHex), new Vector2(1, 1), 84f, new Vector2(2f, 0f), false, () => ShowShop("sec_Boosters"), out _);
             var boostsIcImg = boostsGo.transform.Find("ic")?.GetComponent<UnityEngine.UI.Image>();
-            // 5th side button: No Ads
-            var noAdsGo = HomeHexBadge(col, "No Ads", "ui-ic-no-ads", false, ks, new Vector2(1, 1), new Vector2(-10f * ks, -(510f * ks + sideShift)), new Vector2(1, 1), 70f, Vector2.zero, false, () =>
+            // 5th side button: No Ads (F099: upgraded 512px glossy 3D icon matched to Daily/Boosters weight)
+            var noAdsGo = HomeHexBadge(col, "No Ads", "ui-ic-no-ads", false, ks, new Vector2(1, 1), new Vector2(-10f * ks, -(510f * ks + sideShift)), new Vector2(1, 1), 78f, Vector2.zero, false, () =>
             {
                 RequestIapPurchase(Iap.NoAds.id, "Remove Ads", "Removes all interstitial ads forever.\nRewarded bonuses stay free!");
             }, out _);
@@ -4247,11 +4247,11 @@ namespace CityBlast
                 if (isUnlocked)
                 {
                     int ownedN = Boosters.Stock(def.key);
-                    // F096: use K1 navy inventory badge (not red alert dot) so owned stock reads distinctly from notification badges
+                    // F096: use K1 navy 4:3 inventory pill (not red alert dot) so owned stock reads distinctly from notification badges
                     var ownBadge = UI.Img("ownedBadge", icTile.transform, ownedN > 0 ? "ui-k-badge-navy" : "ui-k-badge-zero");
                     ownBadge.type = UnityEngine.UI.Image.Type.Simple; ownBadge.preserveAspect = true; ownBadge.raycastTarget = false;
-                    UI.Place(ownBadge.rectTransform, new Vector2(1f, 1f), new Vector2(6f * k, 6f * k), new Vector2(30f * k, 30f * k), new Vector2(1f, 1f));
-                    int obFs = Mathf.Max(14, Mathf.RoundToInt(17f * k));
+                    UI.Place(ownBadge.rectTransform, new Vector2(1f, 1f), new Vector2(6f * k, 6f * k), ownedN > 0 ? new Vector2(36f * k, 27f * k) : new Vector2(28f * k, 28f * k), new Vector2(1f, 1f));
+                    int obFs = Mathf.Max(14, Mathf.RoundToInt(16f * k));
                     var obTxt = UI.CardTxt("t", ownBadge.transform, ownedN.ToString(), obFs, Color.white, TextAnchor.MiddleCenter);
                     obTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
                     UI.Stretch(obTxt.rectTransform, 1f, 1f, 1f, 1f);
