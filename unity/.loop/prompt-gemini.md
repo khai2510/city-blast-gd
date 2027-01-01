@@ -16,12 +16,12 @@ Cuối lượt: thoát Play mode. Commit bằng `git add <file cụ thể>` (kh�
 Không bao giờ tắt tool trong cửa sổ MCP for Unity. Repo public: không tên/ảnh game khác. Không thêm tính năng mới.
 
 PREP (chuẩn bị ngoài lượt, khi gemini-poll in "PREP WORKTREE=…"): Claude đang dùng Unity và thư mục chính.
-- **Mỗi phiên PREP làm theo `/Users/khaile/cb-unity/unity/.loop/TEST-LOOP.md`:** sửa sẵn việc của mình, test một trạm trên APK, ghi phát hiện. Cuối phiên chạy `bash unity/.loop/relay.sh gemini-done` (ở /Users/khaile/cb-unity) để mở phiên kế.
+- **Mỗi phiên PREP làm theo `/Users/khaile/cb-unity/unity/.loop/TEST-LOOP.md`:** sửa sẵn việc của mình, test một trạm trên APK, ghi phát hiện. Cuối phiên CHUẨN BỊ chạy `bash unity/.loop/relay.sh gemini-done prep` (có chữ prep, để không đóng nhầm vé lượt chính) (ở /Users/khaile/cb-unity) để mở phiên kế.
 - CHỈ làm trong /Users/khaile/cb-unity/.wt/gemini (nhánh wt-gemini). KHÔNG gọi Unity MCP. KHÔNG sửa /Users/khaile/cb-unity ngoài .wt/gemini.
 - Nếu `git status` trong .wt/gemini sạch: `git merge ws-unity`. Xung đột → gỡ trong .wt/gemini (file ngoài vùng art thì giữ bản ws-unity), commit; không gỡ được → `git merge --abort`, ghi notes-gemini.md, dừng.
 - Chuẩn bị việc art kế tiếp (QUEUE, GEMINI.md): vẽ PNG, sửa code art, soạn số liệu R&D từ report và code; đặt file đúng chỗ trong .wt/gemini.
   Chưa có .meta cũng được (Unity sinh ra ở lượt của bạn). Commit nhỏ vào wt-gemini: "unity: [U-id] art: …".
-- Ghi vào .wt/gemini/unity/.loop/notes-gemini.md: đã chuẩn bị gì, lượt sau cần kiểm gì trong Unity. Xong thì chạy gemini-done rồi dừng.
+- Ghi vào .wt/gemini/unity/.loop/notes-gemini.md: đã chuẩn bị gì, lượt sau cần kiểm gì trong Unity. Xong thì chạy gemini-done prep rồi dừng.
 
 LUẬT MỚI (Khai 18/12, sau 3 FAIL liên tiếp đêm 17/12):
 - Gộp ws-unity vào wt (lúc PREP): chỉ khi STATE.md có commit_awaiting_verdict: none. Đang có commit chờ chấm → KHÔNG merge ws-unity (tránh kéo về code có thể bị FAIL rồi lượt sau gộp lại vào ws-unity).
@@ -36,3 +36,4 @@ LUẬT MỚI (Khai 18/12, sau 3 FAIL liên tiếp đêm 17/12):
 - Luồng tester UX/UI (Khai 18/12, U-77): khi QUEUE có lô 5 màn Claude vừa xong mà chưa có `uxtest`, mở `U-77-Lx-y` và làm trong lượt build kế tiếp theo brief U-77.
 - **Vòng duyệt design (Khai 30/12 19h):** hàng `DG-n` trong QUEUE có cột `ai` = gemini và `ready` thì làm TRƯỚC khi ghi idle (không tính vào hạn 2 bản R&D/ngày): đọc `unity/.loop/DESIGN-GATE.md`, làm đúng MỘT bước (V hoặc R), để file ở `/Users/khaile/cb-unity/unity/.loop/run/design-gate/`, đổi hàng DG sang bước kế và đổi cột `ai`, commit QUEUE. V1 làm xong một gói thì gói sau mới bắt đầu V1; ưu tiên gói đang ở bước cao hơn. Chỉ làm bản mẫu, KHÔNG sửa game. Các gói DG được phép dù M7 đóng băng.
 - **Máy ảo khi không giữ Unity:** theo TEST-LOOP.md (thay EMU-PLAY.md). Lệnh máy ảo bị từ chối hay phải chờ duyệt quyền thì bỏ qua, ghi 1 dòng notes, không đổi quyền.
+- **Soi độ nét (Lead 01/01, Khai than ảnh bể, mờ):** khi CHẤM việc có đổi hình, chữ, nền: mở ảnh 1320×2868, cắt từng vùng ở đúng cỡ 1:1 (không xem ảnh thu nhỏ) rồi NHÌN: mép icon, viền chữ, nền, logo. Ảnh bị phóng to, mép răng cưa hoặc mờ do chính commit đó gây ra là FAIL mục đó; lỗi có sẵn từ trước thì ghi vào report để giao U-314. Report phải kèm ảnh cắt và một câu kết luận cho từng vùng.

@@ -90,9 +90,14 @@ namespace CityBlast
         readonly Dictionary<string, UnityEngine.UI.Image> chipBadgeBg = new Dictionary<string, UnityEngine.UI.Image>();
         readonly Dictionary<string, UnityEngine.UI.Image> chipFrame = new Dictionary<string, UnityEngine.UI.Image>();
         readonly Dictionary<string, UnityEngine.UI.Image> chipGlow = new Dictionary<string, UnityEngine.UI.Image>();
+        readonly Dictionary<string, GameObject> chipRvPill = new Dictionary<string, GameObject>();
         readonly HashSet<string> chipLive = new HashSet<string>();
         float flashV, targetPct = Config.PASS;
         float meterTargetPct, meterShownPct, meterBumpT = -9f, boosterDeltaT = -9f;
+        float meterShakeT = -1f;
+        Vector2 meterRestPos;
+        bool meterRestInit, hudWaveWasActive;
+        BlastPressRelay blastPressRelay;
         int boosterDeltaRefPct;
         bool meterWasPast, blastVisibleVisual, blastArmedVisual, blastPopActive;
         Game activeGame;
@@ -109,7 +114,7 @@ namespace CityBlast
                 float colTop = UI.TopSafeCss;
                 if (col != null && UI.root != null && UI.root.rect.height > 1f)
                     colTop = Mathf.Max(colTop, (1f - col.anchorMax.y) * UI.root.rect.height);
-                return 102f + colTop;
+                return Mathf.Max(102f, 98f * hudK) + colTop;
             }
         }
         public float BotInsetCss
@@ -146,6 +151,7 @@ namespace CityBlast
             chipBadgeBg.Clear();
             chipFrame.Clear();
             chipGlow.Clear();
+            chipRvPill.Clear();
             chipLive.Clear();
             chipPrevStock.Clear();
             xraySuppressed = false;
@@ -153,6 +159,7 @@ namespace CityBlast
             meterTargetPct = 0f;
             meterShownPct = 0f;
             meterBumpT = -9f;
+            meterShakeT = -1f; meterRestInit = false; hudWaveWasActive = false; blastPressRelay = null;
             boosterDeltaT = -9f;
             boosterDeltaRefPct = 0;
             meterWasPast = false;
@@ -199,48 +206,48 @@ namespace CityBlast
             band.anchoredPosition = Vector2.zero;
             band.sizeDelta = new Vector2(0, 160f * k);
 
-            // Pause button (52x52*k >= 46pt >= 44pt hit target, gold-rimmed navy rounded square)
+            // U-302: Pause button (compensate ui-k2-hud-pause 136x136 fixed 9-slice transparent margins L=7,R=7,T=5,B=8.5*k -> visible 52x52.5*k at x=14, y=78 matching K2/play.png)
             var pBg = UI.Img("pause", band, "ui-k2-hud-pause");
             Overlays.ApplyK1Slice(pBg, k);
             pauseR = pBg.rectTransform;
-            UI.Place(pauseR, new Vector2(0, 1), new Vector2(14f * k, -34f * k), new Vector2(52f * k, 52f * k), new Vector2(0, 0.5f));
+            UI.Place(pauseR, new Vector2(0, 1), new Vector2(7f * k, -44f * k), new Vector2(66f * k, 66f * k), new Vector2(0, 0.5f));
             var pb = pBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             pb.navigation = new Navigation { mode = Navigation.Mode.None };
             pb.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); onPause?.Invoke(); });
             var pIc = UI.Img("ic", pauseR, "ui-ic-white-pause");
             pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
-            UI.Stretch(pIc.rectTransform, 13f * k, 13f * k, 13f * k, 13f * k);
+            UI.Stretch(pIc.rectTransform, 19f * k, 20.5f * k, 19f * k, 17.5f * k);
 
-            // UX 31/12 18:4x #4: K1 cream coin wallet pill (preserves coinPill/n path for wallet.cs & FlyCoin!)
+            // UX 31/12 18:4x #4 + U-302 + F019 / LEAD-2: K1 cream coin wallet pill aligned cleanly with Level pill (>= 14 pt visible gap) with >= 5 pt inner right margin for 1/3/5-digit numbers
             var cBg = UI.Img("coinPill", band, "ui-k-home-pill-cream");
             Overlays.ApplyK1Slice(cBg, k);
             coinPill = cBg.rectTransform;
-            UI.Place(coinPill, new Vector2(1, 1), new Vector2(-12f * k, -34f * k), new Vector2(104f * k, 38f * k), new Vector2(1, 0.5f));
+            UI.Place(coinPill, new Vector2(1, 1), new Vector2(-8f * k, -28.5f * k), new Vector2(108f * k, 45f * k), new Vector2(1, 0.5f));
             var cIc = UI.Img("ic", coinPill, "ic-coin-gold");
             cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
-            UI.Place(cIc.rectTransform, new Vector2(0, 0.5f), new Vector2(-10f * k, 0f), new Vector2(40f * k, 40f * k), new Vector2(0, 0.5f));
+            UI.Place(cIc.rectTransform, new Vector2(0, 0.5f), new Vector2(-10f * k, 2f * k), new Vector2(40f * k, 40f * k), new Vector2(0, 0.5f));
             UI.AddIconShadow(cIc, -3f * k, 0.34f);
             coinN = UI.CardTxt("n", coinPill, Save.D.coins.ToString("N0"), Mathf.RoundToInt(19f * k), C.Hex("#4A2306"), TextAnchor.MiddleCenter);
-            coinN.resizeTextForBestFit = true; coinN.resizeTextMinSize = 14; coinN.resizeTextMaxSize = Mathf.Max(16, Mathf.RoundToInt(20f * k));
+            coinN.resizeTextForBestFit = true; coinN.resizeTextMinSize = 13; coinN.resizeTextMaxSize = Mathf.Max(16, Mathf.RoundToInt(19f * k));
             coinN.horizontalOverflow = HorizontalWrapMode.Wrap; coinN.verticalOverflow = VerticalWrapMode.Truncate;
-            UI.Stretch(coinN.rectTransform, 28f * k, 2f * k, 8f * k, 2f * k);
+            UI.Stretch(coinN.rectTransform, 29f * k, 9f * k, 13f * k, 6f * k);
 
-            // Gold-rimmed Level pill (Normal navy / Hard purple / Boss red, 174x38*k, Lilita One 21*k)
+            // U-302: Gold-rimmed Level pill (compensate ui-k2-hud-pill-* L/R=5*k fixed & 81% solid height -> visible 180x38*k at top=70 matching K2/play.png)
             string lvSpr = isBoss ? "ui-k2-hud-pill-boss" : isHard ? "ui-k2-hud-pill-hard" : "ui-k2-hud-pill-normal";
             string lvText = isBoss ? "Boss · Lv." + (levelIdx + 1) : isHard ? "Hard · Lv." + (levelIdx + 1) : "Level " + (levelIdx + 1);
-            float lvW = (isBoss || isHard) ? 174f * k : 158f * k;
+            float lvW = (isBoss || isHard) ? 190f * k : 174f * k;
             var lvBg = UI.Img("lvTagBg", band, lvSpr);
             Overlays.ApplyK1Slice(lvBg, k);
-            UI.Place(lvBg.rectTransform, new Vector2(0.5f, 1), new Vector2(0f, -34f * k), new Vector2(lvW, 38f * k), new Vector2(0.5f, 0.5f));
+            UI.Place(lvBg.rectTransform, new Vector2(0.5f, 1), new Vector2(0f, -28.5f * k), new Vector2(lvW, 47f * k), new Vector2(0.5f, 0.5f));
             Color lvOl = isBoss ? C.Hex("#6E0B08") : isHard ? C.Hex("#1C0648") : C.Hex("#0A2358");
             var lvLbl = UI.CardTxt("lvTag", lvBg.transform, lvText, Mathf.RoundToInt(21f * k), Color.white, TextAnchor.MiddleCenter, lvOl, 2.6f * k, 1.2f * k);
             lvLbl.resizeTextForBestFit = true; lvLbl.resizeTextMinSize = 16; lvLbl.resizeTextMaxSize = Mathf.Max(18, Mathf.RoundToInt(21f * k));
             lvLbl.verticalOverflow = VerticalWrapMode.Truncate;
-            UI.Stretch(lvLbl.rectTransform, 10f * k, 2f * k, 10f * k, 2f * k);
+            UI.Stretch(lvLbl.rectTransform, 14f * k, 8f * k, 14f * k, 4f * k);
 
-            // Gold-rimmed K2 Progress Meter (272x36*k matching mk2.py; shifts slightly left when blue-building chip is active)
+            // U-302: Gold-rimmed K2 Progress Meter (compensate ui-k2-hud-meter L/R=5*k & 81.5% solid height -> visible 272x36*k at top=116 matching K2/play.png)
             meter = UI.Node("meter", band);
-            UI.Place(meter, new Vector2(0.5f, 1), new Vector2(0f, -64f * k), new Vector2(272f * k, 36f * k), new Vector2(0.5f, 1));
+            UI.Place(meter, new Vector2(0.5f, 1), new Vector2(0f, -51f * k), new Vector2(282f * k, 44f * k), new Vector2(0.5f, 1));
             var track = UI.Img("track", meter, "ui-k2-hud-meter");
             Overlays.ApplyK1Slice(track, k);
             UI.Stretch(track.rectTransform);
@@ -249,38 +256,39 @@ namespace CityBlast
             meterFill.anchorMin = new Vector2(0, 0);
             meterFill.anchorMax = new Vector2(0, 1);
             meterFill.pivot = new Vector2(0, 0.5f);
-            meterFill.offsetMin = new Vector2(5f * k, 5f * k);
-            meterFill.offsetMax = new Vector2(5f * k, -5f * k);
+            meterFill.offsetMin = new Vector2(11.5f * k, 11.5f * k);
+            meterFill.offsetMax = new Vector2(11.5f * k, -9.1f * k);
 
             notchImg = UI.Img("notch", meter, "ui-k2-hud-notch");
             Overlays.ApplyK1Slice(notchImg, k);
             notch = notchImg.rectTransform;
             notch.anchorMin = notch.anchorMax = new Vector2(targetPct, 0.5f);
-            notch.sizeDelta = new Vector2(7f * k, 40f * k);
+            notch.anchoredPosition = new Vector2(0f, 1.2f * k);
+            notch.sizeDelta = new Vector2(11f * k, 46f * k);
 
-            // U-268(b): Goal % stays cleanly inside track beside green tick
+            // U-268(b) + F019 / LEAD-2: Goal % stays strictly single-line cleanly inside visible navy track clear of green notch & right gold rim (even at 256*k Keep meter)
             var tTag = UI.Node("targetTag", meter);
             if (targetPct <= 0.87f)
             {
                 tTag.anchorMin = new Vector2(targetPct, 0f);
                 tTag.anchorMax = new Vector2(1f, 1f);
-                tTag.offsetMin = new Vector2(4f * k, 2f * k);
-                tTag.offsetMax = new Vector2(-4f * k, -2f * k);
+                tTag.offsetMin = new Vector2(5f * k, 14.5f * k);
+                tTag.offsetMax = new Vector2(-11f * k, -12.5f * k);
             }
             else
             {
-                UI.Place(tTag, new Vector2(targetPct, 0.5f), new Vector2(-6f * k, 0f), new Vector2(36f * k, 24f * k), new Vector2(1f, 0.5f));
+                UI.Place(tTag, new Vector2(targetPct, 0.5f), new Vector2(-6f * k, 1.2f * k), new Vector2(36f * k, 20f * k), new Vector2(1f, 0.5f));
             }
             targetTxt = UI.Txt("targetLbl", tTag, Mathf.RoundToInt(targetPct * 100) + "%", Mathf.RoundToInt(12f * k), C.Hex("#6CFF8A"), true, TextAnchor.MiddleCenter, C.Hex("#09162E"), 2.0f);
             targetTxt.font = UI.bodyBold;
             targetTxt.raycastTarget = false;
-            targetTxt.resizeTextForBestFit = true; targetTxt.resizeTextMinSize = 9; targetTxt.resizeTextMaxSize = 13;
-            UI.Stretch(targetTxt.rectTransform, 1f, 1f, 1f, 1f);
+            targetTxt.resizeTextForBestFit = true; targetTxt.resizeTextMinSize = 8; targetTxt.resizeTextMaxSize = 13;
+            UI.Stretch(targetTxt.rectTransform, 0f, 0f, 0f, 0f);
 
-            // U-282: Thick navy-outlined Lilita One % readout (high contrast even at 40/60/83% over yellow fill!)
+            // U-282 + U-302: Thick navy-outlined Lilita One % readout centered cleanly inside visible navy track
             meterPct = UI.CardTxt("pct", meter, "0%", Mathf.RoundToInt(22f * k), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A1C4A"), 2.8f * k, 1.0f * k);
             meterPct.raycastTarget = false;
-            UI.Stretch(meterPct.rectTransform);
+            UI.Stretch(meterPct.rectTransform, 0f, 10.5f * k, 0f, 8.5f * k);
             meter.gameObject.SetActive(true);
 
             // U-133 / U-171(2): compact orange win-streak chip cleanly tucked under Pause
@@ -288,7 +296,7 @@ namespace CityBlast
             Overlays.ApplyK1Slice(scBg, k);
             scBg.raycastTarget = false;
             streakChipR = scBg.rectTransform;
-            UI.Place(streakChipR, new Vector2(0, 1), new Vector2(14f * k, -82f * k), new Vector2(54f * k, 28f * k), new Vector2(0, 0.5f));
+            UI.Place(streakChipR, new Vector2(0, 1), new Vector2(14f * k, -88f * k), new Vector2(54f * k, 28f * k), new Vector2(0, 0.5f));
             var scRow = UI.Node("row", streakChipR); UI.Stretch(scRow, 5f * k, 2f * k, 6f * k, 2f * k);
             var scHlg = scRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             scHlg.spacing = 3f * k; scHlg.childAlignment = TextAnchor.MiddleCenter;
@@ -314,7 +322,10 @@ namespace CityBlast
             UI.Stretch(tipT.rectTransform, 14f * k, 4f * k, 14f * k, 4f * k);
             tip.gameObject.SetActive(false);
 
-            // ---------------- BOTTOM DOCK (U-282 K2: 360x88*k gold-rimmed navy + 45-deg stripes, ic-tnt3, gold count, 166x74*k BLAST!) ----------------
+            // ---------------- BOTTOM DOCK (U-282 + U-302: compensate ui-k2-hud-dock L=7,R=7,T=5,B=12.5*k -> visible 360x100.5*k at top=811 matching K2/play.png) ----------------
+            bool tallScreen = UI.Size.y / Mathf.Max(1f, UI.Size.x) > 1.95f;
+            float dockY = tallScreen ? -2f * k : -4f * k;
+            float dockVisTop = dockY + 113f * k;
             var bot = UI.Node("bottom", col);
             bot.anchorMin = new Vector2(0, 0);
             bot.anchorMax = new Vector2(1, 0);
@@ -325,54 +336,56 @@ namespace CityBlast
             var dock = UI.Img("dock", bot, "ui-k2-hud-dock");
             Overlays.ApplyK1Slice(dock, k);
             dockR = dock.rectTransform;
-            UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0f, 8f * k), new Vector2(360f * k, 88f * k), new Vector2(0.5f, 0));
+            UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0f, dockY), new Vector2(374f * k, 118f * k), new Vector2(0.5f, 0));
             Overlays.AttachK2Stripes(dock.transform, k, 0f, 0f, 0f, 0f, "ui-k2-hud-dock-mask");
 
             var hintPill = UI.Img("placeHint", bot, "ui-pill-dark-trans", new Color(1f, 1f, 1f, 0.92f));
             hintPill.raycastTarget = false;
             placeHintR = hintPill.rectTransform;
-            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0f, 102f * k), new Vector2(210f * k, 26f * k), new Vector2(0.5f, 0));
+            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0f, dockVisTop + 6f * k), new Vector2(210f * k, 26f * k), new Vector2(0.5f, 0));
             var hintTxt = UI.Txt("t", placeHintR, "Tap to place TNT", Mathf.Max(13, Mathf.RoundToInt(14f * k)), Color.white, true, TextAnchor.MiddleCenter);
             hintTxt.font = UI.bodyBold; UI.Stretch(hintTxt.rectTransform, 10f * k, 1f, 10f * k, 1f);
             placeHintT = hintTxt;
 
-            // TNT cluster pocket inside left side of dock (UX 31/12 18:4x #4 ic-tnt3 + #6 >=12pt clearance to BLAST! even at "28" x 1.12 pulse)
+            // TNT cluster pocket inside visible left interior of dock (centered vertically +3.75*k above shadowed rect center; >= 24 pt clear of BLAST! even at "28" x 1.12 pulse)
             lastTnt = -1;
             tntCard = UI.Node("tnt", dock.transform);
-            UI.Place(tntCard, new Vector2(0, 0.5f), new Vector2(12f * k, 0f), new Vector2(162f * k, 74f * k), new Vector2(0, 0.5f));
+            UI.Place(tntCard, new Vector2(0, 0.5f), new Vector2(16f * k, 3.75f * k), new Vector2(166f * k, 80f * k), new Vector2(0, 0.5f));
             var tIc = UI.Img("ic", tntCard, "ic-tnt3");
             tIc.type = UnityEngine.UI.Image.Type.Simple; tIc.preserveAspect = true; tIc.raycastTarget = false;
             tntIconR = tIc.rectTransform;
-            UI.Place(tntIconR, new Vector2(0, 0.5f), new Vector2(42f * k, 1f * k), new Vector2(74f * k, 74f * k), new Vector2(0.5f, 0.5f));
+            UI.Place(tntIconR, new Vector2(0, 0.5f), new Vector2(42f * k, 1f * k), new Vector2(80f * k, 80f * k), new Vector2(0.5f, 0.5f));
             UI.AddIconShadow(tIc, -4f * k, 0.38f);
-            tntN = UI.CardTxt("n", tntCard, "0", Mathf.RoundToInt(50f * k), C.Hex("#FFD52E"), TextAnchor.MiddleCenter, C.Hex("#0A2358"), 3.6f * k, 1.5f * k);
+            tntN = UI.CardTxt("n", tntCard, "0", Mathf.RoundToInt(52f * k), C.Hex("#FFD52E"), TextAnchor.MiddleCenter, C.Hex("#0A2358"), 3.6f * k, 1.5f * k);
             tntN.horizontalOverflow = HorizontalWrapMode.Overflow;
-            UI.Place(tntN.rectTransform, new Vector2(0, 0.5f), new Vector2(114f * k, 0f), new Vector2(82f * k, 64f * k), new Vector2(0.5f, 0.5f));
+            UI.Place(tntN.rectTransform, new Vector2(0, 0.5f), new Vector2(118f * k, 0f), new Vector2(82f * k, 66f * k), new Vector2(0.5f, 0.5f));
 
             // Warm outer breathing halo behind BLAST! button (active only when armed & !ReduceMotion)
             blastGlowImg = UI.Img("blastGlow", dock.transform, "ui-glow-red-soft", new Color(1f, 0.90f, 0.55f, 0f));
             blastGlowImg.type = UnityEngine.UI.Image.Type.Simple;
             blastGlowImg.raycastTarget = false;
             blastGlowR = blastGlowImg.rectTransform;
-            UI.Place(blastGlowR, new Vector2(1, 0.5f), new Vector2(-93f * k, 0f), new Vector2(194f * k, 96f * k), new Vector2(0.5f, 0.5f));
+            UI.Place(blastGlowR, new Vector2(1, 0.5f), new Vector2(-98f * k, 3.75f * k), new Vector2(204f * k, 104f * k), new Vector2(0.5f, 0.5f));
             blastGlowR.gameObject.SetActive(false);
 
+            // U-302: Compensate ui-k2-btn-blast-* fixed margins (L=6,R=6,T=4,B=9.5*k) -> visible 166x74*k centered inside visible dock
             blastBtn = UI.Btn("blast", dock.transform, "ui-k2-btn-blast-grey", null, 0, () => { SetXraySuppress(true); onBlast?.Invoke(); });
+            blastPressRelay = blastBtn.gameObject.AddComponent<BlastPressRelay>();
             blastImg = blastBtn.targetGraphic as UnityEngine.UI.Image;
             Overlays.ApplyK1Slice(blastImg, k);
             blastSheen = UISheenSweep.Attach(blastBtn.transform, 5f, 36f, 130f);
             if (blastSheen != null) blastSheen.gameObject.SetActive(false);
-            blastLbl = UI.CardTxt("label", blastBtn.transform, "BLAST!", Mathf.RoundToInt(34f * k), Color.white, TextAnchor.MiddleCenter, C.Hex("#6E0B08"), 3.2f * k, 1.4f * k);
+            blastLbl = UI.CardTxt("label", blastBtn.transform, "BLAST!", Mathf.RoundToInt(35f * k), Color.white, TextAnchor.MiddleCenter, C.Hex("#6E0B08"), 3.2f * k, 1.4f * k);
             blastOl = blastLbl.GetComponent<CartoonOutline>();
-            UI.Stretch(blastLbl.rectTransform, 8f * k, 6f * k, 8f * k, 4f * k);
+            UI.Stretch(blastLbl.rectTransform, 12f * k, 12f * k, 12f * k, 6f * k);
             blastR = (RectTransform)blastBtn.transform;
-            UI.Place(blastR, new Vector2(1, 0.5f), new Vector2(-93f * k, 0f), new Vector2(166f * k, 74f * k), new Vector2(0.5f, 0.5f));
+            UI.Place(blastR, new Vector2(1, 0.5f), new Vector2(-98f * k, 1.0f * k), new Vector2(178f * k, 87.5f * k), new Vector2(0.5f, 0.5f));
             var cb = blastBtn.colors;
             cb.disabledColor = Color.white;
             blastBtn.colors = cb;
 
-            // U-282: K2 Booster buttons (~18%W = 78x78*k when single on right; when 2+ stacked on right, tuck tightly above dock
-            // strictly inside CameraRig's 230 CSS px keep-out ceiling so Sky Strike never overlaps blue/scoring buildings on 1080x1920 or 1320x2868)
+            // U-282 + U-297(2) + U-299(2) + U-302: K2 Booster buttons with crisp rounded blue box (Simple scale, compensated for 85.7%x84.5% solid sprite)
+            // Single right booster matches K2/play.png (visible 78x78 at top=704); 2+ stacked stay inside CameraRig's keep-out ceiling (keepHits=0 on L20/L35/L40)
             bool netOff = L != null && !L.HasKeep;
             int rightTotal = 0, preBi = 0;
             foreach (var b in Boosters.All)
@@ -382,24 +395,24 @@ namespace CityBlast
                 if (preBi != 1) rightTotal++;
                 preBi++;
             }
-            float dockTop = 96f * k;
             float bs, bGap, rX, lX, rY;
             if (rightTotal >= 2)
             {
-                rY = dockTop + 4f;
-                bGap = 9f;
+                rY = dockVisTop + (tallScreen ? 6f : 3f);
+                bGap = tallScreen ? 8f : 6f;
                 rX = -10f;
                 lX = 10f;
-                float maxBs = (230f - rY - (rightTotal - 1) * bGap) / (rightTotal + 0.13f);
-                bs = Mathf.Clamp(Mathf.Min(78f * k, maxBs), 48f, 78f * k);
+                float ceilY = tallScreen ? 236f : 232f;
+                float maxBs = (ceilY - rY - (rightTotal - 1) * bGap) / (rightTotal + 0.02f);
+                bs = Mathf.Clamp(Mathf.Min(86f * k, maxBs), 52f, 86f * k);
             }
             else
             {
-                bs = 78f * k;
+                bs = 92f * k;
                 bGap = 14f * k;
                 rX = -14f * k;
                 lX = 14f * k;
-                rY = dockTop + 8f * k;
+                rY = tallScreen ? 130f * k : 124f * k;
             }
             int bi = 0, rightCount = 0;
             // U-277: no Safety Net chip on a level without a blue building. bi still counts it, so Ball / Strike keep their
@@ -524,36 +537,65 @@ namespace CityBlast
             UI.Place(glow.rectTransform, anchor, centerPos, new Vector2(bs + 30f * ck, bs + 30f * ck), new Vector2(0.5f, 0.5f));
             glow.gameObject.SetActive(false);
 
-            // U-282: K2 gold-rimmed blue rounded square (switches to ui-k2-hud-boost-on when armed)
+            // U-297(2): K2 gold-rimmed blue rounded square rendered as Simple so blue interior & gold rim stay crisp at EVERY size (52..78 pt)
             var frame = UI.Img("chip_" + key, parent, "ui-k2-hud-boost-off");
-            Overlays.ApplyK1Slice(frame, ck);
+            frame.type = UnityEngine.UI.Image.Type.Simple;
+            frame.preserveAspect = true;
             var r = frame.rectTransform;
             UI.Place(r, anchor, centerPos, new Vector2(bs, bs), new Vector2(0.5f, 0.5f));
             var b = frame.gameObject.AddComponent<UnityEngine.UI.Button>();
             b.navigation = new Navigation { mode = Navigation.Mode.None };
             b.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); onChip?.Invoke(key); });
 
-            // Overflowing slightly tilted booster icon (1.12x bs, +0.13*bs top overhang so stacked Sky Strike clears blue buildings)
+            // Slightly overflowing tilted booster icon (0.90*bs so rounded blue box & gold rim stay clearly visible like DG-2/K2/play.png)
             var ic = UI.Img("ic", r, def.icon);
             ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
-            UI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-2f * ck, 5.5f * ck), new Vector2(87.4f * ck, 87.4f * ck), new Vector2(0.5f, 0.5f));
+            float icSz = bs * 0.90f;
+            UI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-1.5f * ck, 5.0f * ck), new Vector2(icSz, icSz), new Vector2(0.5f, 0.5f));
             ic.rectTransform.localEulerAngles = new Vector3(0f, 0f, 8f);
-            UI.AddIconShadow(ic, -4.5f * ck, 0.36f);
+            UI.AddIconShadow(ic, -4.0f * ck, 0.36f);
 
             int stock = Boosters.Stock(key);
-            // U-282: Crisp red circular count badge (white rim) at bottom-right; bright green "+" when stock == 0
+            // U-282 + U-302: Crisp red circular count badge aligned to visible bottom-right corner of gold rim (matches play.html right:-14, bottom:-12)
             float badgeSz = Mathf.Max(26f, 34f * ck);
             var badge = UI.Img("badge", r, stock > 0 ? "ui-k2-hud-badge-red" : "ui-badge-stock-green");
             badge.type = UnityEngine.UI.Image.Type.Simple; badge.preserveAspect = true; badge.raycastTarget = false;
-            UI.Place(badge.rectTransform, new Vector2(1, 0), new Vector2(7f * ck, -5f * ck), new Vector2(badgeSz, badgeSz), new Vector2(1, 0));
+            UI.Place(badge.rectTransform, new Vector2(1, 0), new Vector2(5f * ck, -1f * ck), new Vector2(badgeSz, badgeSz), new Vector2(1, 0));
             var bt = UI.CardTxt("n", badge.transform, stock > 0 ? stock.ToString() : "+", Mathf.Max(16, Mathf.RoundToInt(20f * ck)), Color.white, TextAnchor.MiddleCenter, C.Hex("#5A0A0A"), 1.6f * ck, 0.6f * ck);
             bt.horizontalOverflow = HorizontalWrapMode.Overflow;
             UI.Stretch(bt.rectTransform);
+
+            // U-299(2): Dedicated blue rewarded-ad pill (~44x22 pt visible, movie icon 14-16 pt + "+1" 15-16 pt, >= 6 pt from screen edge)
+            var rvPill = UI.Img("rvPill", r, "ui-k2-hud-pill-normal");
+            rvPill.type = UnityEngine.UI.Image.Type.Simple;
+            rvPill.raycastTarget = false;
+            UI.Place(rvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(50f, 24f), new Vector2(0.5f, 0.35f));
+            var rvRow = UI.Node("row", rvPill.transform);
+            UI.Stretch(rvRow, 4f, 3f, 4f, 2f);
+            var rvHlg = rvRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rvHlg.spacing = 2f;
+            rvHlg.childAlignment = TextAnchor.MiddleCenter;
+            rvHlg.childControlWidth = true; rvHlg.childControlHeight = false;
+            rvHlg.childForceExpandWidth = false; rvHlg.childForceExpandHeight = false;
+            // ui-ic-white-play (96x96) movie rect is 69.8% of texture height -> 21.5 pt container = ~15.0 pt visible movie icon (14-16 pt)
+            var rvPlay = UI.Img("play", rvRow, "ui-ic-white-play");
+            rvPlay.type = UnityEngine.UI.Image.Type.Simple; rvPlay.preserveAspect = true; rvPlay.raycastTarget = false;
+            var rvPlayLe = rvPlay.gameObject.AddComponent<LayoutElement>();
+            rvPlayLe.preferredWidth = 19f; rvPlayLe.preferredHeight = 21.5f;
+            var rvPlayOl = rvPlay.gameObject.AddComponent<CartoonOutline>();
+            rvPlayOl.outlineColor = C.Hex("#0A2358"); rvPlayOl.thickness = 1.1f; rvPlayOl.shadowDrop = 0.5f;
+            var rvTxt = UI.CardTxt("t", rvRow, "+1", 15, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 1.6f, 0.7f);
+            rvTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            rvTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            rvTxt.rectTransform.sizeDelta = new Vector2(18f, 19f);
+            rvPill.gameObject.SetActive(false);
+
             chips[key] = b;
             chipBadge[key] = bt;
             chipBadgeBg[key] = badge;
             chipFrame[key] = frame;
             chipGlow[key] = glow;
+            chipRvPill[key] = rvPill.gameObject;
             chipPrevStock[key] = stock;
         }
 
@@ -564,24 +606,28 @@ namespace CityBlast
             int prevN = chipPrevStock.TryGetValue(key, out var pn) ? pn : n;
             chipPrevStock[key] = n;
             bool netArmed = key == "net" && live && n > 0;
+            bool showRvPill = n <= 0 && showRv;
             // U-227: Clean checkmark on active Safety Net badge instead of technical "-1"
             t.text = netArmed ? "✓" : (n > 0 ? n.ToString() : (showRv ? "▶+1" : "+"));
             t.font = UI.CardFontFor(t.text);
-            t.resizeTextForBestFit = n <= 0 && showRv;
-            if (n <= 0 && showRv) { t.resizeTextMinSize = 10; t.resizeTextMaxSize = 13; }
+            t.resizeTextForBestFit = false;
             var bOl = t.GetComponent<CartoonOutline>();
             if (bOl != null) bOl.outlineColor = netArmed ? C.Hex("#064952") : (n > 0 ? C.Hex("#5A0A0A") : C.BtnOl);
             if (chipBadgeBg.TryGetValue(key, out var bg) && bg != null)
             {
+                bg.gameObject.SetActive(!showRvPill);
                 bg.sprite = UI.S(netArmed ? "ui-badge-stock-green" : (n > 0 ? "ui-k2-hud-badge-red" : "ui-badge-stock-green"));
                 bg.color = netArmed ? C.Hex("#16C4D4") : Color.white;
-                if ((n != prevN || (key == "net" && wasLive != live)) && !Save.D.rm) UI.Bump(bg.rectTransform, 1.32f, 0.20f);
+                if (!showRvPill && (n != prevN || (key == "net" && wasLive != live)) && !Save.D.rm) UI.Bump(bg.rectTransform, 1.32f, 0.20f);
             }
+            if (chipRvPill.TryGetValue(key, out var rvGo) && rvGo != null)
+                rvGo.SetActive(showRvPill);
             if (live) chipLive.Add(key); else chipLive.Remove(key);
             if (chipFrame.TryGetValue(key, out var frame) && frame != null)
             {
                 frame.sprite = UI.S(live ? "ui-k2-hud-boost-on" : "ui-k2-hud-boost-off");
-                Overlays.ApplyK1Slice(frame, hudK);
+                frame.type = UnityEngine.UI.Image.Type.Simple;
+                frame.preserveAspect = true;
                 frame.color = Color.white;
                 if (!live) frame.rectTransform.localScale = Vector3.one;
                 if (!Save.D.rm && ((!wasLive && live) || (n < prevN)))
@@ -605,7 +651,8 @@ namespace CityBlast
             bool inPlan = activeGame == null || activeGame.phase == Game.Phase.Plan;
             bool tutorUp = UI.root != null && UI.root.Find("tutor") != null;
             bool held = activeGame != null && activeGame.HoldPlaceHint;   // U-310: the L2 "Blast again!" words come next
-            if (!inPlan || Moment.ActiveDockHint || Moment.ActiveSwipeHint || tutorUp || held)   // U-295: not under "Swipe to Turn"
+            // U-295 / F004: one hint pill at a time — hide "Tap to place TNT" while "Swipe to Turn", tutorial, or top Toast is visible
+            if (!inPlan || Moment.ActiveDockHint || Moment.ActiveSwipeHint || tutorUp || UI.ToastActive || held)
             {
                 if (placeHintR.gameObject.activeSelf) placeHintR.gameObject.SetActive(false);
                 return;
@@ -664,7 +711,7 @@ namespace CityBlast
                     var ntRef = tntN;
                     Color baseCol = C.Hex("#FFD52E");
                     Color flashCol = n < lastTnt ? Color.white : C.Hex("#7DFF8E");
-                    tntPulseCo = UI.Run(UI.Tween(0.20f, x =>
+                    tntPulseCo = UI.Run(UI.Tween(Motion.PressUp, x =>
                     {
                         float p = Mathf.Sin(x * Mathf.PI);
                         if (nRt != null) nRt.localScale = Vector3.one * (1f + 0.12f * p);
@@ -718,7 +765,7 @@ namespace CityBlast
             if (blastGlowR != null) blastGlowR.gameObject.SetActive(blastArmedVisual && !Save.D.rm);
             if (blastSheen != null) blastSheen.gameObject.SetActive(blastArmedVisual && !Save.D.rm);
             if (blastArmedVisual && !wasArmed && !Save.D.rm && !blastPopActive) UI.Bump(blastR, 1.08f, 0.20f);
-            if (dockR != null) dockR.sizeDelta = new Vector2((visible ? 360f : 168f) * hudK, 88f * hudK);
+            if (dockR != null) dockR.sizeDelta = new Vector2((visible ? 374f : 182f) * hudK, 118f * hudK);
             blastBtn.interactable = armed;
             RefreshPlaceHint();
             if (blastImg != null)
@@ -865,9 +912,9 @@ namespace CityBlast
 
         void ApplyMeterVisual(float pct)
         {
-            float pad = 10f * hudK;
+            float pad = 23f * hudK;
             float w = meter.rect.width - pad;
-            if (w < 1f) w = 260f * hudK;
+            if (w < 1f) w = 259f * hudK;
             meterFill.sizeDelta = new Vector2(Mathf.Max(0, w * Mathf.Clamp01(pct)), meterFill.sizeDelta.y);
             bool past = pct >= targetPct;
             meterFillImg.sprite = UI.S(past ? "ui-k2-bar-green" : "ui-bar-fill-white");
@@ -1046,7 +1093,7 @@ namespace CityBlast
             keepRing = UI.Img("keepRules", band, "ui-pill-cream", keepRingCol);
             keepRing.raycastTarget = false;
             keepR = keepRing.rectTransform;
-            UI.Place(keepR, new Vector2(0.5f, 1), new Vector2(96f * k, -64f * k), new Vector2(90f * k, 36f * k), new Vector2(0, 1));
+            UI.Place(keepR, new Vector2(0.5f, 1), new Vector2(96f * k, -54f * k), new Vector2(90f * k, 36f * k), new Vector2(0, 1));
             UI.FitSlice(keepRing);
             keepBg = UI.Img("bg", keepR, "ui-pill-cream");
             keepBg.raycastTarget = false;
@@ -1133,12 +1180,12 @@ namespace CityBlast
             keepR.gameObject.SetActive(on);
             if (meter != null)
             {
-                meter.anchoredPosition = new Vector2(on ? -34f * hudK : 0f, -64f * hudK);
-                meter.sizeDelta = new Vector2((on ? 246f : 272f) * hudK, 36f * hudK);
+                meter.anchoredPosition = new Vector2(on ? -34f * hudK : 0f, -51f * hudK);
+                meter.sizeDelta = new Vector2((on ? 256f : 282f) * hudK, 44f * hudK);
                 ApplyMeterVisual(meterShownPct);
             }
             if (streakChipR != null)
-                streakChipR.anchoredPosition = new Vector2(14f * hudK, (on ? -102f : -82f) * hudK);
+                streakChipR.anchoredPosition = new Vector2(14f * hudK, (on ? -102f : -88f) * hudK);
             keepTxt = null; keepToneNow = -1;
             KeepLive(0f, keepMaxDefault);
         }
@@ -1357,8 +1404,8 @@ namespace CityBlast
                             int idxB = tntActiveOrder[b];
                             Vector2 szB = tntTags[idxB].sizeDelta;
                             Vector2 rawB = tntTagRaw[idxB];
-                            float minDx = (szA.x + szB.x) * 0.5f + 3.5f;
-                            float minDy = (szA.y + szB.y) * 0.5f + 3.0f;
+                            float minDx = (szA.x + szB.x) * 0.5f + 8.5f;
+                            float minDy = (szA.y + szB.y) * 0.5f + 8.5f;
                             Vector2 d = tntSolveCenter[b] - tntSolveCenter[a];
                             float ox = minDx - Mathf.Abs(d.x);
                             float oy = minDy - Mathf.Abs(d.y);
@@ -1425,16 +1472,16 @@ namespace CityBlast
                         if (it < 10)
                             ca = Vector2.Lerp(ca, anchorC, 0.08f);
                         Vector2 off = ca - anchorC;
-                        if (off.sqrMagnitude > 68f * 68f)
-                            ca = anchorC + off.normalized * 68f;
+                        if (off.sqrMagnitude > 88f * 88f)
+                            ca = anchorC + off.normalized * 88f;
                         ca.x = Mathf.Clamp(ca.x, minX + szA.x * 0.5f, maxX - szA.x * 0.5f);
                         ca.y = Mathf.Clamp(ca.y, minY + szA.y * 0.5f, maxY - szA.y * 0.5f);
                         tntSolveCenter[a] = ca;
                     }
                 }
 
-                // 4) Final hard badge-vs-badge pass after bomb clearance so dense clusters (6+ stacks) still guarantee 0 overlaps
-                for (int pass = 0; pass < 4; pass++)
+                // 4) Final hard badge-vs-badge pass after bomb clearance so dense clusters (6+ stacks) guarantee >= 6 pt separation (U-311(4): target 8 pt)
+                for (int pass = 0; pass < 8; pass++)
                 {
                     for (int a = 0; a < count; a++)
                     {
@@ -1444,8 +1491,8 @@ namespace CityBlast
                         {
                             int idxB = tntActiveOrder[b];
                             Vector2 szB = tntTags[idxB].sizeDelta;
-                            float minDx = (szA.x + szB.x) * 0.5f + 3.0f;
-                            float minDy = (szA.y + szB.y) * 0.5f + 2.5f;
+                            float minDx = (szA.x + szB.x) * 0.5f + 8.0f;
+                            float minDy = (szA.y + szB.y) * 0.5f + 8.0f;
                             Vector2 d = tntSolveCenter[b] - tntSolveCenter[a];
                             float ox = minDx - Mathf.Abs(d.x);
                             float oy = minDy - Mathf.Abs(d.y);
@@ -1735,7 +1782,36 @@ namespace CityBlast
                 else meterShownPct = Mathf.Lerp(meterShownPct, meterTargetPct, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
                 ApplyMeterVisual(meterShownPct);
             }
-            // U-61 / U-73 / U-77a: inviting heartbeat scale + pulsing outer warm halo on armed BLAST! button (respects Reduce motion)
+            // U-305 Batch 3: Subtle near-win tremble on progress meter when a wave settles just short of 85% (72-84%; RM-safe)
+            if (meter != null && meter.gameObject.activeSelf && activeGame != null)
+            {
+                bool waveActive = activeGame.phase == Game.Phase.Boom || activeGame.phase == Game.Phase.Settle || activeGame.phase == Game.Phase.Booster;
+                if (hudWaveWasActive && !waveActive && !Save.D.rm && meterTargetPct >= 0.72f && meterTargetPct < targetPct)
+                {
+                    if (!meterRestInit) { meterRestPos = meter.anchoredPosition; meterRestInit = true; }
+                    meterShakeT = Motion.NearWinShakeDur;
+                    if (notch != null) UI.Bump(notch, 1.24f, 0.20f);
+                }
+                hudWaveWasActive = waveActive;
+                if (meterShakeT > 0f)
+                {
+                    if (Save.D.rm)
+                    {
+                        meterShakeT = -1f;
+                        if (meterRestInit) meter.anchoredPosition = meterRestPos;
+                    }
+                    else
+                    {
+                        meterShakeT = Mathf.Max(0f, meterShakeT - Time.unscaledDeltaTime);
+                        float u = 1f - meterShakeT / Motion.NearWinShakeDur;
+                        float dx = Mathf.Sin(u * Mathf.PI * 6f) * 4.5f * (1f - u);
+                        meter.anchoredPosition = meterRestPos + new Vector2(dx, 0f);
+                        if (meterShakeT <= 0.0001f) { meterShakeT = -1f; meter.anchoredPosition = meterRestPos; }
+                    }
+                }
+            }
+            // U-61 / U-73 / U-77a / U-305 Batch 3: inviting heartbeat scale + tactile press-down + pulsing outer warm halo on armed BLAST! button (respects Reduce motion)
+            float blastPressScale = (blastPressRelay != null && !Save.D.rm) ? blastPressRelay.CurrentFactor : 1f;
             if (blastArmedVisual && !blastPopActive && blastR != null && blastR.gameObject.activeInHierarchy)
             {
                 if (Save.D.rm)
@@ -1747,7 +1823,7 @@ namespace CityBlast
                 else
                 {
                     float w = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5.4f);
-                    blastR.localScale = Vector3.one * (1f + 0.040f * (w * 2f - 1f));
+                    blastR.localScale = Vector3.one * ((1f + 0.040f * (w * 2f - 1f)) * blastPressScale);
                     if (blastImg != null) blastImg.color = Color.Lerp(Color.white, new Color(1f, 0.94f, 0.78f, 1f), w);
                     if (blastGlowR != null && blastGlowImg != null)
                     {
@@ -1984,5 +2060,30 @@ namespace CityBlast
             if (Mathf.Abs(r.sizeDelta.x - w) > 0.5f)
                 r.sizeDelta = new Vector2(w, r.sizeDelta.y);
         }
+    }
+
+    // U-305 Batch 3: Tactile press-down / spring-back factor for BLAST! button (composes cleanly with armed heartbeat scale in Hud.Update; RM-safe)
+    internal sealed class BlastPressRelay : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler, UnityEngine.EventSystems.IPointerExitHandler
+    {
+        float cur = 1f, from = 1f, target = 1f, elapsed = 1f, dur = Motion.PressUp;
+        public float CurrentFactor { get { return cur; } }
+
+        void Go(float tgt, float d)
+        {
+            if (Save.D != null && Save.D.rm) { cur = from = target = 1f; elapsed = d; return; }
+            from = cur; target = tgt; dur = Mathf.Max(0.02f, d); elapsed = 0f;
+        }
+
+        void Update()
+        {
+            if (elapsed >= dur) { cur = target; return; }
+            elapsed = Mathf.Min(dur, elapsed + Time.unscaledDeltaTime);
+            float u = elapsed / dur;
+            cur = Mathf.Lerp(from, target, target >= 1f ? Motion.OutBack(u) : Motion.OutCubic(u));
+        }
+
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { Go(0.91f, Motion.PressDown); }
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { Go(1.0f, Motion.PressUp); }
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) { Go(1.0f, Motion.PressUp); }
     }
 }

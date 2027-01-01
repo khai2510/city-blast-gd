@@ -195,7 +195,7 @@ namespace CityBlast
             float playMid = PlayMidPx(VH, chipLiftPx);
             float halfW = Mathf.Min(VW * 0.435f, VW * 0.5f - 16f * cssK);
             float minSy = Mathf.Max((0.12f - 0.5f) * VH, (botInsetPx + 4f * sc) - VH * 0.5f) - playMid;
-            float maxSy = (0.88f - 0.5f) * VH - playMid;
+            float maxSy = Mathf.Min((0.88f - 0.5f) * VH, (VH - topInsetPx - 8f * sc) - VH * 0.5f) - playMid;
             float maxH = playH * hFrac;
 
             var inv = Quaternion.Inverse(Quaternion.Euler(pt * Mathf.Rad2Deg, yw * Mathf.Rad2Deg, 0));
@@ -359,12 +359,13 @@ namespace CityBlast
                 fogBaseStart = RenderSettings.fogStartDistance;
                 fogBaseEnd = RenderSettings.fogEndDistance;
             }
-            float span = Mathf.Max(60f, fogBaseEnd - fogBaseStart);
-            float start = Mathf.Max(fogBaseStart, D + lotRadius + 30f);
-            float end = start + span;
+            // U-308 (LEAD-5): Push Unity linear fog past the entire 4-row neighborhood (~135 m behind lot)
+            // so houses, trees & lawn stay crisp with true colors (shader handles <= 8% subtle softening on far back row)
+            float start = Mathf.Max(220f, D + lotRadius + 165f);
+            float end = start + Mathf.Max(360f, fogBaseEnd - fogBaseStart);
             fogWrittenStart = RenderSettings.fogStartDistance = start;
             fogWrittenEnd = RenderSettings.fogEndDistance = end;
-            if (cam != null) cam.farClipPlane = Mathf.Max(600f, end + 100f);
+            if (cam != null) cam.farClipPlane = Mathf.Max(700f, end + 120f);
         }
 
         void Apply(bool snap)

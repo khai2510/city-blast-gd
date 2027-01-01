@@ -45,7 +45,7 @@ namespace CityBlast
             canvas = null; root = null; head = body = bodyBold = cardFont = null;
             sprites.Clear(); runner = null;
             toastT = null; toastBg = null; toastC = null; toastTopCount = 0;
-            backGiftBg = null; backGiftActive = false;
+            backGiftBg = null; backGiftActive = false; Motion.CoinRollActive = false;
         }
 
         // Fallback 9-slice border calculation only used if a Texture2D has not yet been imported as Sprite
@@ -542,6 +542,7 @@ namespace CityBlast
         static int toastTopCount;
 
         public static bool BackGiftToastActive { get { return backGiftActive; } }
+        public static bool ToastActive { get { return backGiftActive || (toastBg != null && toastBg.gameObject.activeInHierarchy); } }
 
         static bool TryParseBackGift(string s, out int coins, out int bstCount, out string bstIcon)
         {
@@ -591,8 +592,24 @@ namespace CityBlast
             if (rt.sizeDelta.x > maxClear) rt.sizeDelta = new Vector2(maxClear, rt.sizeDelta.y);
         }
 
+        static void HideBackGiftPayFlyPlus(int coins)
+        {
+            if (root == null) return;
+            string want = "+" + coins;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var ch = root.GetChild(i);
+                if (ch == null || ch.name != "plus" || !ch.gameObject.activeSelf) continue;
+                var txt = ch.GetComponent<UnityEngine.UI.Text>();
+                if (txt != null && txt.text == want)
+                    ch.gameObject.SetActive(false);   // Hide without Destroy so App.PayFly cleanup stays safe
+            }
+        }
+
         static void ShowBackGiftToast(string raw, int coins, int bstCount, string bstIcon)
         {
+            // U-299(5): Suppress duplicate floating "+200" over the Home building while keeping PayFly coin fly intact
+            HideBackGiftPayFlyPlus(coins);
             if (toastBg != null) toastBg.gameObject.SetActive(false);
             if (toastT != null) toastT.text = raw ?? "";
             if (backGiftBg != null) { UnityEngine.Object.Destroy(backGiftBg.gameObject); backGiftBg = null; }
@@ -602,9 +619,9 @@ namespace CityBlast
             float clearW = (Screens.I != null && Screens.I.HomeBannerClearWidthCss > 120f)
                 ? Screens.I.HomeBannerClearWidthCss
                 : Mathf.Max(160f * k, colW - 224f * k);
-            float wantW = (bstCount > 0 ? 228f : 186f) * k;
-            float bannerW = Mathf.Clamp(wantW, 168f * k, Mathf.Max(168f * k, clearW));
-            float bannerH = 92f * k;
+            float wantW = (bstCount > 0 ? 244f : 196f) * k;
+            float bannerW = Mathf.Clamp(wantW, 184f * k, Mathf.Max(194f * k, clearW));
+            float bannerH = 104f * k;
 
             backGiftBg = Img("backGiftToast", root, "ui-k-hex-plate");
             Overlays.ApplyK1Slice(backGiftBg, k, 1.0f);
@@ -616,26 +633,26 @@ namespace CityBlast
             var cg = backGiftBg.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
 
-            // ui-k-hex-plate (208x92 @PPU=200) blue interior spans y=10.5..28.5*k from top/bottom (visual center +3.5*k)
-            int titleFs = Mathf.Max(16, Mathf.RoundToInt(18f * k));
+            // U-299(5): Larger ~32 pt reward icons, 22 pt amounts, clean vertical separation inside ui-k-hex-plate
+            int titleFs = Mathf.Max(17, Mathf.RoundToInt(19f * k));
             var title = CardTxt("title", backGiftBg.transform, "Welcome back!", titleFs, C.Hex("#FFE44D"), TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
             title.resizeTextForBestFit = true; title.resizeTextMinSize = 16; title.resizeTextMaxSize = titleFs;
-            Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f * k), new Vector2(bannerW - 28f * k, 24f * k));
+            Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 22f * k), new Vector2(bannerW - 24f * k, 24f * k));
 
             var row = Node("rewards", backGiftBg.transform);
-            Place(row, new Vector2(0.5f, 0.5f), new Vector2(0f, -9f * k), new Vector2(bannerW - 24f * k, 32f * k));
+            Place(row, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f * k), new Vector2(bannerW - 20f * k, 38f * k));
             var hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hlg.spacing = (bannerW < 196f ? 8f : 12f) * k;
+            hlg.spacing = (bannerW < 204f ? 6f : 10f) * k;
             hlg.childAlignment = TextAnchor.MiddleCenter;
             hlg.childControlWidth = true; hlg.childControlHeight = false;
             hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
 
-            int amtFs = Mathf.Max(16, Mathf.RoundToInt((bannerW < 196f ? 17f : 19f) * k));
-            float icSz = (bannerW < 196f ? 25f : 27f) * k;
+            int amtFs = 22;
+            float icSz = Mathf.Clamp(32.5f * k, 31f, 33f);
 
             // Coin reward chip (icon + amount)
             var coinGrp = Node("coinItem", row);
-            coinGrp.sizeDelta = new Vector2(0f, 30f * k);
+            coinGrp.sizeDelta = new Vector2(0f, 36f);
             var coinHlg = coinGrp.gameObject.AddComponent<HorizontalLayoutGroup>();
             coinHlg.spacing = 4f * k; coinHlg.childAlignment = TextAnchor.MiddleCenter;
             coinHlg.childControlWidth = true; coinHlg.childControlHeight = false;
@@ -651,17 +668,17 @@ namespace CityBlast
             var coinTxt = CardTxt("coinAmt", coinGrp, "+" + coins.ToString("N0"), amtFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
             coinTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
             coinTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            coinTxt.rectTransform.sizeDelta = new Vector2(54f * k, 28f * k);
+            coinTxt.rectTransform.sizeDelta = new Vector2(56f, 32f);
 
             if (bstCount > 0 && !string.IsNullOrEmpty(bstIcon))
             {
                 var bstGrp = Node("bstItem", row);
-                bstGrp.sizeDelta = new Vector2(0f, 30f * k);
+                bstGrp.sizeDelta = new Vector2(0f, 36f);
                 var bstHlg = bstGrp.gameObject.AddComponent<HorizontalLayoutGroup>();
-                bstHlg.spacing = 4f * k; bstHlg.childAlignment = TextAnchor.MiddleCenter;
+                bstHlg.spacing = 3f * k; bstHlg.childAlignment = TextAnchor.MiddleCenter;
                 bstHlg.childControlWidth = true; bstHlg.childControlHeight = false;
                 bstHlg.childForceExpandWidth = false; bstHlg.childForceExpandHeight = false;
-                float bSz = icSz + 2f * k;
+                float bSz = icSz + 1f;
                 var bstSlot = Node("bstSlot", bstGrp);
                 bstSlot.sizeDelta = new Vector2(bSz, bSz);
                 var bstSlotLe = bstSlot.gameObject.AddComponent<LayoutElement>();
@@ -673,7 +690,7 @@ namespace CityBlast
                 var bstTxt = CardTxt("bstAmt", bstGrp, "+" + bstCount, amtFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
                 bstTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
                 bstTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                bstTxt.rectTransform.sizeDelta = new Vector2(30f * k, 28f * k);
+                bstTxt.rectTransform.sizeDelta = new Vector2(28f, 32f);
             }
 
             backGiftBg.transform.SetAsLastSibling();
@@ -681,27 +698,30 @@ namespace CityBlast
             backGiftBg.gameObject.SetActive(true);
             backGiftActive = true;
             if (toastC != null) Stop(toastC);
-            toastC = Run(BackGiftToastRun(cg, backGiftBg.rectTransform));
+            toastC = Run(BackGiftToastRun(cg, backGiftBg.rectTransform, coins));
         }
 
-        static IEnumerator BackGiftToastRun(CanvasGroup cg, RectTransform rt)
+        static IEnumerator BackGiftToastRun(CanvasGroup cg, RectTransform rt, int coins)
         {
             if (cg == null || rt == null) { backGiftActive = false; yield break; }
+            HideBackGiftPayFlyPlus(coins);
             cg.alpha = 1f;
             if (Save.D == null || !Save.D.rm)
             {
                 yield return Tween(0.18f, x =>
                 {
                     if (rt == null) return;
+                    HideBackGiftPayFlyPlus(coins);
                     ApplyBackGiftPos();
                     rt.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, Motion.OutBack(x));
                 });
             }
             if (rt != null) rt.localScale = Vector3.one;
             float t = 0f;
-            while (t < 2.1f)
+            while (t < 3.0f)
             {
                 if (cg == null || !cg.gameObject.activeSelf) { backGiftActive = false; yield break; }
+                if (t < 0.25f) HideBackGiftPayFlyPlus(coins);
                 ApplyBackGiftPos();
                 t += Time.unscaledDeltaTime;
                 yield return null;
@@ -925,21 +945,92 @@ namespace CityBlast
         }
     }
 
-    // U-131c: Shared motion rhythm & timing tokens across the whole game (durations, bounce, breathing, sheen; all <= 0.30 s interaction budget)
+    // U-131c / U-305: Shared motion rhythm & timing tokens across the whole game (durations, bounce, breathing, sheen, celebration FX; all <= 0.30 s interaction budget)
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-305: UAL0010/0013, reset explicitly below
     public static class Motion
     {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { CoinRollActive = false; }
         public const float PressDown = 0.09f;
         public const float PressUp = 0.14f;
         public const float PopIn = 0.28f;
+        public const float ModalPopIn = 0.22f;
+        public const float ModalPopOut = 0.14f;
+        public const float TabSlide = 0.18f;
         public const float Transition = 0.26f;
         public const float BreathePeriod = 1.60f;
-        public const float BreatheAmp = 0.036f;
+        public const float BreatheAmp = 0.030f;
         public const float SheenInterval = 3.00f;
         public const float SheenDuration = 0.58f;
+        // U-305 Batch 2: Home ambient, tab slide, modal open/close & Map progression
+        public const float GiftWigglePeriod = 4.00f;
+        public const float GiftWiggleDur = 0.38f;
+        public const float TabIconBounce = 0.18f;
+        public const float TabSlideOffset = 28f;
+        public const float MapNodePulsePeriod = 1.40f;
+        public const float MapPathRunDur = 0.42f;
+        // U-305 Batch 3: In-level TNT drop, near-win meter shake & reward fly-to-target
+        public const float TntDropDur = 0.14f;
+        public const float NearWinShakeDur = 0.22f;
+        public const float RewardFlyDur = 0.38f;
+        public const float RewardCountDur = 0.32f;
+        public static bool CoinRollActive;
+
+        // U-305 Batch 1: Celebration choreography & particle budgets
+        public const float TitleSlamDur = 0.18f;
+        public const float TitleGlideDur = 0.12f;
+        public const float FwLaunchDur = 0.35f;
+        public const float FwBurstGrowDur = 0.25f;
+        public const float FwFadeFallDur = 0.80f;
+        public const float FwStaggerMin = 0.40f;
+        public const float FwStaggerMax = 0.70f;
+        public const float ConfettiBurstMin = 2.40f;
+        public const float ConfettiBurstMax = 3.30f;
+        public const float ConfettiAmbientIntervalMin = 0.22f;
+        public const float ConfettiAmbientIntervalMax = 0.34f;
+        public const float ConfettiAmbientMin = 3.40f;
+        public const float ConfettiAmbientMax = 4.60f;
+        public const float WinCoinPileDur = 0.24f;
+        public const float WinChestFillDur = 0.26f;
+        public const float WinNextBreatheAmp = 0.025f;
+        public const float WinNextBreathePeriod = 1.65f;
+        public const float ChestDoubleShakeDur = 0.16f;
+        public const float ChestLidPopDur = 0.26f;
+        public const float ChestFlashDur = 0.28f;
+        public const float UnlockPopDur = 0.26f;
+        public const float RaysSpinDegPerSec = 18f;
+        public const float AreaStarPopDur = 0.24f;
+        public const float AreaStarStagger = 0.07f;
+        public const int MaxCelebrationParticles = 96;
+
+        public static float OutCubic(float x)
+        {
+            float u = 1f - Mathf.Clamp01(x);
+            return 1f - u * u * u;
+        }
+
+        public static float InQuad(float x)
+        {
+            float u = Mathf.Clamp01(x);
+            return u * u;
+        }
+
+        public static float InOutSine(float x)
+        {
+            return 0.5f - 0.5f * Mathf.Cos(Mathf.Clamp01(x) * Mathf.PI);
+        }
 
         public static float OutBack(float x)
         {
             const float c1 = 1.70158f;
+            const float c3 = c1 + 1f;
+            float u = Mathf.Clamp01(x) - 1f;
+            return 1f + c3 * u * u * u + c1 * u * u;
+        }
+
+        public static float OutBackLite(float x)
+        {
+            const float c1 = 1.15f;
             const float c3 = c1 + 1f;
             float u = Mathf.Clamp01(x) - 1f;
             return 1f + c3 * u * u * u + c1 * u * u;
@@ -967,6 +1058,155 @@ namespace CityBlast
                 if (veil != null) veil.color = new Color(0.05f, 0.10f, 0.24f, Mathf.Lerp(0.72f, 0f, UI.OutCubic(x)));
             });
             if (veil != null) UnityEngine.Object.Destroy(veil.gameObject);
+        }
+
+        // U-305 Batch 2: Standardized 0.22 s modal entrance (OutBack for standard modals, softer OutCubic for empathetic Lose/OOPS)
+        public static void ModalOpen(Transform card, float targetScale = 1f, bool empathetic = false)
+        {
+            if (card == null) return;
+            if (Save.D != null && Save.D.rm) { card.localScale = Vector3.one * targetScale; return; }
+            float startScale = targetScale * (empathetic ? 0.90f : 0.86f);
+            card.localScale = Vector3.one * startScale;
+            UI.Run(UI.Tween(ModalPopIn, x =>
+            {
+                if (card == null) return;
+                float ease = empathetic ? OutCubic(x) : OutBack(x);
+                card.localScale = Vector3.one * Mathf.Lerp(startScale, targetScale, ease);
+            }));
+        }
+
+        // U-305 Batch 2: Non-blocking 0.14 s modal exit (renames immediately, restores backdrop guards & disables raycasts so UI/tests never stall or see stale modals)
+        public static void ModalClose(GameObject root, Transform card = null)
+        {
+            if (root == null) return;
+            foreach (var g in root.GetComponents<PopupCleanupGuard>()) g.RestoreNow();
+            root.name = "_closing_" + root.name;
+            var cg = root.GetComponent<CanvasGroup>();
+            if (cg == null) cg = root.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false;
+            cg.interactable = false;
+            if (Save.D != null && Save.D.rm) { UnityEngine.Object.Destroy(root); return; }
+            Vector3 s0 = card != null ? card.localScale : Vector3.one;
+            UI.Run(RunModalClose(root, cg, card, s0));
+        }
+
+        static IEnumerator RunModalClose(GameObject root, CanvasGroup cg, Transform card, Vector3 s0)
+        {
+            yield return UI.Tween(ModalPopOut, x =>
+            {
+                float e = InQuad(x);
+                if (cg != null) cg.alpha = 1f - e;
+                if (card != null) card.localScale = s0 * Mathf.Lerp(1f, 0.90f, e);
+            });
+            if (root != null) UnityEngine.Object.Destroy(root);
+        }
+
+        // U-305 Batch 2: 0.18 s horizontal slide + fade for tab content and 0.18 s bounce on active tab icon (0 layout drift)
+        public static void TabEnter(RectTransform content, RectTransform activeIcon, float slideDir)
+        {
+            if (Save.D != null && Save.D.rm) return;
+            if (content != null && Mathf.Abs(slideDir) > 0.01f)
+            {
+                var cg = content.GetComponent<CanvasGroup>();
+                if (cg == null) cg = content.gameObject.AddComponent<CanvasGroup>();
+                Vector2 basePos = content.anchoredPosition;
+                float startX = basePos.x + slideDir * TabSlideOffset;
+                content.anchoredPosition = new Vector2(startX, basePos.y);
+                cg.alpha = 0.80f;
+                UI.Run(UI.Tween(TabSlide, x =>
+                {
+                    if (content == null) return;
+                    float e = OutCubic(x);
+                    content.anchoredPosition = new Vector2(Mathf.Lerp(startX, basePos.x, e), basePos.y);
+                    if (cg != null) cg.alpha = Mathf.Lerp(0.80f, 1f, e);
+                }));
+            }
+            if (activeIcon != null)
+            {
+                activeIcon.localScale = Vector3.one;
+                UI.Run(UI.Tween(TabIconBounce, x =>
+                {
+                    if (activeIcon == null) return;
+                    float s = x < 0.45f
+                        ? Mathf.Lerp(1f, 1.16f, OutCubic(x / 0.45f))
+                        : Mathf.Lerp(1.16f, 1f, OutBack((x - 0.45f) / 0.55f));
+                    activeIcon.localScale = new Vector3(s, s, 1f);
+                }));
+            }
+        }
+
+        // U-305 Batch 3: Fly granted reward icons (coins/boosters) along a soft Bezier arc into their target pill/badge & roll display counter (purely visual, RM-safe)
+        public static void FlyRewards(string iconSprite, int count, Vector2 startScreenPos, RectTransform targetRt, UnityEngine.UI.Text targetCountTxt = null, int startCount = -1, int endCount = -1)
+        {
+            if (targetCountTxt != null && endCount >= 0 && (Save.D != null && Save.D.rm))
+            {
+                targetCountTxt.text = endCount.ToString("N0");
+                return;
+            }
+            if (UI.root == null || targetRt == null || string.IsNullOrEmpty(iconSprite) || (Save.D != null && Save.D.rm)) return;
+            int n = Mathf.Clamp(count, 1, 8);
+            UI.Run(RunFlyRewards(iconSprite, n, startScreenPos, targetRt, targetCountTxt, startCount, endCount));
+        }
+
+        static IEnumerator RunFlyRewards(string iconSprite, int n, Vector2 startScreenPos, RectTransform targetRt, UnityEngine.UI.Text targetCountTxt, int startCount, int endCount)
+        {
+            if (UI.root == null || targetRt == null) yield break;
+            Canvas.ForceUpdateCanvases();
+            var w1 = targetRt.TransformPoint(targetRt.rect.center);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, RectTransformUtility.WorldToScreenPoint(null, w1), null, out var p1);
+            Vector2 p0;
+            if (startScreenPos.sqrMagnitude > 1f)
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, startScreenPos, null, out p0);
+            else
+                p0 = Vector2.zero;
+
+            bool rollNum = targetCountTxt != null && startCount >= 0 && endCount >= 0 && startCount != endCount;
+            if (rollNum) { CoinRollActive = true; targetCountTxt.text = startCount.ToString("N0"); }
+
+            var layer = UI.Full("rewardFlyFx", UI.root);
+            layer.SetAsLastSibling();
+            int landed = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (layer == null || targetRt == null) break;
+                var ic = UI.Img("fly" + i, layer, iconSprite);
+                ic.type = UnityEngine.UI.Image.Type.Simple;
+                ic.preserveAspect = true;
+                ic.raycastTarget = false;
+                var crt = ic.rectTransform;
+                crt.sizeDelta = new Vector2(28f, 28f);
+                Vector2 s = p0 + new Vector2(UnityEngine.Random.Range(-24f, 24f), UnityEngine.Random.Range(-16f, 16f));
+                Vector2 mid = (s + p1) * 0.5f + new Vector2(UnityEngine.Random.Range(-46f, 46f), UnityEngine.Random.Range(32f, 68f));
+                crt.anchoredPosition = s;
+                UI.Run(UI.Tween(RewardFlyDur, u =>
+                {
+                    if (crt == null) return;
+                    float e = OutCubic(u);
+                    float inv = 1f - e;
+                    crt.anchoredPosition = inv * inv * s + 2f * inv * e * mid + e * e * p1;
+                    crt.localScale = Vector3.one * Mathf.Lerp(1.08f, 0.72f, e);
+                    if (u >= 0.999f)
+                    {
+                        landed++;
+                        if (rollNum && targetCountTxt != null)
+                        {
+                            int curVal = landed >= n ? endCount : Mathf.RoundToInt(Mathf.Lerp(startCount, endCount, (float)landed / n));
+                            targetCountTxt.text = curVal.ToString("N0");
+                        }
+                        if (targetRt != null) UI.Bump(targetRt, 1.12f, 0.12f);
+                        UnityEngine.Object.Destroy(crt.gameObject);
+                    }
+                }));
+                float wait = 0f;
+                while (wait < 0.038f) { wait += Time.unscaledDeltaTime; yield return null; }
+            }
+            yield return new WaitForSecondsRealtime(RewardFlyDur + 0.08f);
+            if (rollNum)
+            {
+                CoinRollActive = false;
+                if (targetCountTxt != null) targetCountTxt.text = endCount.ToString("N0");
+            }
+            if (layer != null) UnityEngine.Object.Destroy(layer.gameObject);
         }
     }
 
@@ -1280,8 +1520,11 @@ namespace CityBlast
 
         static readonly Vector2[] Dirs8 = BuildRing(8);
         static readonly Vector2[] Dirs12 = BuildRing(12);
+        static readonly Vector2[] Dirs16 = BuildRing(16);
         static readonly Vector2[] Dirs24 = BuildRing(24);
+        static readonly Vector2[] Dirs48 = BuildRing(48);
         static readonly Vector2[] ShadowArc9 = BuildBottomArc(9);
+        static readonly Vector2[] ShadowArc19 = BuildBottomArc(19);
 
         static Vector2[] BuildRing(int n)
         {
@@ -1318,12 +1561,16 @@ namespace CityBlast
             int baseCount = verts.Count;
             if (baseCount == 0) return;
 
-            var dirs = thickness > 1.4f ? Dirs24 : Dirs8;
+            // U-304(4): Smooth high-step circular outline for large celebration titles (e.g. Daily Gift 72pt) so thick strokes never stair-step
+            bool ultraSmooth = thickness >= 6.5f && baseCount * 84 < 60000;
+            var dirs = ultraSmooth ? Dirs48 : (thickness > 1.4f ? Dirs24 : Dirs8);
+            var midDirs = ultraSmooth ? Dirs16 : Dirs12;
+            var shArc = ultraSmooth ? ShadowArc19 : ShadowArc9;
             bool needMidRing = thickness >= 4.5f;
             bool hasShadow = shadowDrop > 0.1f;
             bool twoStepShadow = hasShadow && shadowDrop > Mathf.Max(2.2f, thickness * 0.75f);
-            int shPasses = twoStepShadow ? ShadowArc9.Length * 2 : (hasShadow ? ShadowArc9.Length : 0);
-            int midPasses = needMidRing ? Dirs12.Length : 0;
+            int shPasses = twoStepShadow ? shArc.Length * 2 : (hasShadow ? shArc.Length : 0);
+            int midPasses = needMidRing ? midDirs.Length : 0;
             int total = baseCount * (dirs.Length + midPasses + shPasses + 1);
             outVerts.Clear();
             if (outVerts.Capacity < total) outVerts.Capacity = total;
@@ -1335,22 +1582,22 @@ namespace CityBlast
                 if (twoStepShadow)
                 {
                     Color32 shFar = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.78f));
-                    for (int d = 0; d < ShadowArc9.Length; d++)
-                        AppendOffset(outVerts, baseCount, ShadowArc9[d].x * thickness, ShadowArc9[d].y * thickness - shadowDrop, shFar, layerCount);
-                    for (int d = 0; d < ShadowArc9.Length; d++)
-                        AppendOffset(outVerts, baseCount, ShadowArc9[d].x * thickness, ShadowArc9[d].y * thickness - shadowDrop * 0.5f, col32, layerCount);
+                    for (int d = 0; d < shArc.Length; d++)
+                        AppendOffset(outVerts, baseCount, shArc[d].x * thickness, shArc[d].y * thickness - shadowDrop, shFar, layerCount);
+                    for (int d = 0; d < shArc.Length; d++)
+                        AppendOffset(outVerts, baseCount, shArc[d].x * thickness, shArc[d].y * thickness - shadowDrop * 0.5f, col32, layerCount);
                 }
                 else
                 {
-                    for (int d = 0; d < ShadowArc9.Length; d++)
-                        AppendOffset(outVerts, baseCount, ShadowArc9[d].x * thickness, ShadowArc9[d].y * thickness - shadowDrop, col32, layerCount);
+                    for (int d = 0; d < shArc.Length; d++)
+                        AppendOffset(outVerts, baseCount, shArc[d].x * thickness, shArc[d].y * thickness - shadowDrop, col32, layerCount);
                 }
             }
             if (needMidRing)
             {
                 float midR = thickness * 0.55f;
-                for (int d = 0; d < Dirs12.Length; d++)
-                    AppendOffset(outVerts, baseCount, Dirs12[d].x * midR, Dirs12[d].y * midR, col32, layerCount);
+                for (int d = 0; d < midDirs.Length; d++)
+                    AppendOffset(outVerts, baseCount, midDirs[d].x * midR, midDirs[d].y * midR, col32, layerCount);
             }
             for (int d = 0; d < dirs.Length; d++)
             {
@@ -1505,5 +1752,212 @@ namespace CityBlast
             rt.position = target.TransformPoint(target.rect.center);
         }
         void LateUpdate() => SyncNow();
+    }
+
+    // U-305 Batch 2: Periodic attention wiggle for claimable gift/chest badges (every 4.0 s, 0.38 s burst; staggered off Level CTA breathe; RM-safe)
+    public class UIGiftWiggle : MonoBehaviour
+    {
+        public bool active;
+        public float period = Motion.GiftWigglePeriod;
+        public float duration = Motion.GiftWiggleDur;
+        public float phase = 1.8f;
+        public float maxAngle = 7.5f;
+        public float popScale = 0.08f;
+        bool appPaused;
+
+        void OnApplicationPause(bool paused) { appPaused = paused; }
+
+        void Update()
+        {
+            if (!active || appPaused || (Save.D != null && Save.D.rm))
+            {
+                if (transform.localRotation != Quaternion.identity) transform.localRotation = Quaternion.identity;
+                if (transform.localScale != Vector3.one) transform.localScale = Vector3.one;
+                return;
+            }
+            float cyc = Mathf.Repeat(Time.unscaledTime + phase, Mathf.Max(1f, period));
+            if (cyc < duration)
+            {
+                float u = cyc / duration;
+                float env = Mathf.Sin(u * Mathf.PI);
+                float ang = Mathf.Sin(u * Mathf.PI * 4f) * maxAngle * env;
+                float sc = 1f + popScale * env;
+                transform.localEulerAngles = new Vector3(0f, 0f, ang);
+                transform.localScale = new Vector3(sc, sc, 1f);
+            }
+            else
+            {
+                if (transform.localRotation != Quaternion.identity) transform.localRotation = Quaternion.identity;
+                if (transform.localScale != Vector3.one) transform.localScale = Vector3.one;
+            }
+        }
+    }
+
+    // U-305 Batch 2: Subtle sunlit ambient motion on Home diorama plate (drifting sky clouds, swaying rooftop pennant, soft window glints; 0 allocations/frame; off under Reduce Motion)
+    public class UIHomeAmbient : MonoBehaviour
+    {
+        RectTransform rootRt;
+        readonly RectTransform[] clouds = new RectTransform[3];
+        readonly float[] cloudSpeed = { 16f, 11f, 20f };
+        readonly float[] cloudY = { 575f, 510f, 448f };
+        readonly float[] cloudStartX = { -260f, 120f, -40f };
+        RectTransform pennantRt;
+        readonly UnityEngine.UI.Image[] glints = new UnityEngine.UI.Image[5];
+        readonly float[] glintPeriod = { 3.8f, 4.7f, 4.1f, 5.2f, 4.4f };
+        readonly float[] glintPhase = { 0.2f, 1.5f, 2.8f, 0.9f, 3.6f };
+        bool appPaused;
+
+        public static UIHomeAmbient Attach(RectTransform plate)
+        {
+            var node = UI.Node("homeAmbient", plate);
+            UI.Stretch(node);
+            var amb = node.gameObject.AddComponent<UIHomeAmbient>();
+            amb.Build(node);
+            return amb;
+        }
+
+        void Build(RectTransform host)
+        {
+            rootRt = host;
+            // 1) Three soft drifting sky clouds behind logo & upper diorama sky
+            Vector2[] cloudSizes = { new Vector2(280f, 82f), new Vector2(230f, 68f), new Vector2(190f, 56f) };
+            float[] cloudAlphas = { 0.30f, 0.24f, 0.20f };
+            for (int i = 0; i < clouds.Length; i++)
+            {
+                var c = UI.Img("cloud" + i, host, "ui-glow-round-soft", new Color(1f, 1f, 1f, cloudAlphas[i]));
+                c.type = UnityEngine.UI.Image.Type.Simple;
+                c.raycastTarget = false;
+                UI.Place(c.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(cloudStartX[i], cloudY[i]), cloudSizes[i]);
+                clouds[i] = c.rectTransform;
+            }
+
+            // 2) Subtle swaying pennant on the upper-right diorama skyline
+            var penHost = UI.Node("skyPennant", host);
+            UI.Place(penHost, new Vector2(0.5f, 0.5f), new Vector2(204f, 246f), new Vector2(36f, 14f), new Vector2(0f, 0.5f));
+            var penImg = UI.Rect("flag", penHost, new Color(1f, 0.84f, 0.26f, 0.58f));
+            penImg.raycastTarget = false;
+            UI.Stretch(penImg.rectTransform, 0f, 2f, 4f, 2f);
+            pennantRt = penHost;
+
+            // 3) Five staggered sunlit window glints across the diorama buildings
+            Vector2[] gPos = {
+                new Vector2(-220f, 86f), new Vector2(-95f, 165f), new Vector2(118f, 142f),
+                new Vector2(216f, 38f),  new Vector2(-148f, -64f)
+            };
+            float[] gSz = { 18f, 22f, 20f, 16f, 18f };
+            for (int i = 0; i < glints.Length; i++)
+            {
+                var g = UI.Img("glint" + i, host, "fx-sparkle-4pt", new Color(1f, 0.96f, 0.72f, 0f));
+                g.type = UnityEngine.UI.Image.Type.Simple;
+                g.preserveAspect = true;
+                g.raycastTarget = false;
+                UI.Place(g.rectTransform, new Vector2(0.5f, 0.5f), gPos[i], new Vector2(gSz[i], gSz[i]));
+                glints[i] = g;
+            }
+        }
+
+        void OnApplicationPause(bool paused) { appPaused = paused; }
+
+        void Update()
+        {
+            if (rootRt == null || appPaused) return;
+            bool rm = Save.D != null && Save.D.rm;
+            if (rm)
+            {
+                for (int i = 0; i < clouds.Length; i++)
+                    if (clouds[i] != null && clouds[i].gameObject.activeSelf) clouds[i].gameObject.SetActive(false);
+                if (pennantRt != null && pennantRt.gameObject.activeSelf) pennantRt.gameObject.SetActive(false);
+                for (int i = 0; i < glints.Length; i++)
+                    if (glints[i] != null && glints[i].gameObject.activeSelf) glints[i].gameObject.SetActive(false);
+                return;
+            }
+
+            float t = Time.unscaledTime;
+            for (int i = 0; i < clouds.Length; i++)
+            {
+                var c = clouds[i];
+                if (c == null) continue;
+                if (!c.gameObject.activeSelf) c.gameObject.SetActive(true);
+                float span = 1140f;
+                float x = Mathf.Repeat(cloudStartX[i] + 570f + t * cloudSpeed[i], span) - 570f;
+                c.anchoredPosition = new Vector2(x, cloudY[i] + Mathf.Sin(t * 0.45f + i * 1.7f) * 3.5f);
+            }
+
+            if (pennantRt != null)
+            {
+                if (!pennantRt.gameObject.activeSelf) pennantRt.gameObject.SetActive(true);
+                float ang = Mathf.Sin(t * 1.55f) * 6.5f + Mathf.Sin(t * 3.1f) * 2.2f;
+                pennantRt.localEulerAngles = new Vector3(0f, 0f, ang);
+                float sx = 0.88f + 0.12f * Mathf.Cos(t * 2.4f);
+                pennantRt.localScale = new Vector3(sx, 1f, 1f);
+            }
+
+            for (int i = 0; i < glints.Length; i++)
+            {
+                var g = glints[i];
+                if (g == null) continue;
+                if (!g.gameObject.activeSelf) g.gameObject.SetActive(true);
+                float cyc = Mathf.Repeat(t + glintPhase[i], glintPeriod[i]);
+                float a = 0f;
+                float sc = 0.7f;
+                if (cyc < 1.15f)
+                {
+                    float u = cyc / 1.15f;
+                    float w = Mathf.Sin(u * Mathf.PI);
+                    a = w * w * 0.34f;
+                    sc = 0.70f + 0.42f * w;
+                }
+                g.color = new Color(1f, 0.96f, 0.72f, a);
+                g.rectTransform.localScale = new Vector3(sc, sc, 1f);
+            }
+        }
+    }
+
+    // U-305 Batch 2: Gentle pulsing beacon for the active City Map node & its golden sparkles (RM-safe, pause-safe)
+    public class UIMapNodePulse : MonoBehaviour
+    {
+        public UnityEngine.UI.Image glowImg;
+        public UnityEngine.UI.Image[] sparkles;
+        public float period = Motion.MapNodePulsePeriod;
+        bool appPaused;
+
+        void OnApplicationPause(bool paused) { appPaused = paused; }
+
+        void Update()
+        {
+            if (appPaused) return;
+            bool rm = Save.D != null && Save.D.rm;
+            if (rm)
+            {
+                transform.localScale = Vector3.one;
+                if (glowImg != null) glowImg.color = Color.white;
+                if (sparkles != null)
+                    for (int i = 0; i < sparkles.Length; i++)
+                        if (sparkles[i] != null) { sparkles[i].rectTransform.localScale = Vector3.one; sparkles[i].color = Color.white; }
+                return;
+            }
+            float t = Time.unscaledTime;
+            float w = 0.5f - 0.5f * Mathf.Cos((t / Mathf.Max(0.4f, period)) * Mathf.PI * 2f);
+            float sc = 1f + 0.052f * w;
+            transform.localScale = new Vector3(sc, sc, 1f);
+            if (glowImg != null)
+            {
+                float gs = 0.96f + 0.10f * w;
+                glowImg.rectTransform.localScale = new Vector3(gs, gs, 1f);
+                glowImg.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.70f, 1f, w));
+            }
+            if (sparkles != null)
+            {
+                for (int i = 0; i < sparkles.Length; i++)
+                {
+                    var sp = sparkles[i];
+                    if (sp == null) continue;
+                    float sw = 0.5f + 0.5f * Mathf.Sin(t * 3.4f + i * 2.1f);
+                    float ss = 0.72f + 0.42f * sw;
+                    sp.rectTransform.localScale = new Vector3(ss, ss, 1f);
+                    sp.color = new Color(1f, 0.98f, 0.84f, 0.45f + 0.55f * sw);
+                }
+            }
+        }
     }
 }

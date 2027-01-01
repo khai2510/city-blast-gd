@@ -3,13 +3,13 @@ Shader "CityBlast/CitySkyBand"
     Properties
     {
         _MainTex ("Skyline & Clouds (RGBA)", 2D) = "white" {}
-        _SkyTop ("Sky Zenith Color", Color) = (0.31, 0.71, 1.0, 1)
-        _SkyMid ("Sky Mid Color", Color) = (0.61, 0.84, 1.0, 1)
-        _SkyHor ("Sky Horizon Color", Color) = (0.86, 0.95, 1.0, 1)
-        _GroundMist ("Bottom Park Mist Color", Color) = (0.72, 0.88, 0.82, 1)
+        _SkyTop ("Sky Zenith Color", Color) = (0.28, 0.69, 1.0, 1)
+        _SkyMid ("Sky Mid Color", Color) = (0.596, 0.839, 1.0, 1)
+        _SkyHor ("Sky Horizon Color", Color) = (0.80, 0.93, 1.0, 1)
+        _GroundMist ("Bottom Park Mist Color", Color) = (0.76, 0.90, 0.99, 1)
         _Tint ("Skyline Tint", Color) = (1, 1, 1, 1)
         _RepeatX ("Horizontal Repeat", Float) = 6.0
-        _HazeAmt ("Bottom Haze Blend", Range(0, 0.6)) = 0.24
+        _HazeAmt ("Bottom Haze Blend", Range(0, 0.6)) = 0.08
     }
 
     SubShader
@@ -75,11 +75,11 @@ Shader "CityBlast/CitySkyBand"
                     tex = tex2D(_MainTex, suv);
                     tex.a *= 1.0 - smoothstep(0.71, 0.74, v);
                     tex.rgb *= _Tint.rgb;
-                    // U-282: Soften distant skyline saturation (~50%) & wash smoothly into airy pale-sky mist (matches DG-2/K2/play.png)
+                    // U-308 (LEAD-5): Keep distant skyline crisp with true colors (sat 0.90 >= 0.85, mist <= 0.08 <= 0.10) against clear blue sky
                     float sLum = dot(tex.rgb, fixed3(0.299, 0.587, 0.114));
-                    tex.rgb = lerp(fixed3(sLum, sLum, sLum), tex.rgb, 0.42);
-                    half baseHaze = saturate(_HazeAmt * (1.0 - smoothstep(0.0, 0.42, bandV)) + 0.34);
-                    fixed3 mistCol = lerp(_GroundMist.rgb, _SkyHor.rgb, smoothstep(0.04, 0.34, bandV));
+                    tex.rgb = saturate(lerp(fixed3(sLum, sLum, sLum), tex.rgb, 0.90));
+                    half baseHaze = saturate(_HazeAmt * (1.0 - smoothstep(0.0, 0.30, bandV)));
+                    fixed3 mistCol = lerp(_GroundMist.rgb, _SkyHor.rgb, smoothstep(0.04, 0.28, bandV));
                     tex.rgb = lerp(tex.rgb, mistCol, baseHaze);
                 }
 

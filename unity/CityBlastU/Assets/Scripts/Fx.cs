@@ -1866,7 +1866,7 @@ namespace CityBlast
             if (m.def != null)
             {
                 string dk = m.def.key ?? "";
-                if (dk == "g7uBkCore" || dk == "g7uCsCore" || dk == "g7uGwPier" || dk == "g7uGwWall" || dk == "bk" || dk == "bkw" || dk == "a1mdB" || dk == "g7uPtCore")
+                if (dk == "g7uBkCore" || dk == "g7uCsCore" || dk == "g7uGwPier" || dk == "g7uGwWall" || dk == "bk" || dk == "bkw" || dk == "a1mdB" || dk == "g7uPtCore" || dk == "g7uXcCrown")
                 {
                     if (simRef == null) RefreshSceneRefs();
                     if (simRef != null && simRef.L != null && simRef.L.name != null)
@@ -1890,6 +1890,12 @@ namespace CityBlast
                             && simRef.L.name.IndexOf("Arcade Front", System.StringComparison.OrdinalIgnoreCase) >= 0
                             && (dk == "bk" || dk == "bkw" || dk == "a1mdB"))
                             return MatClass.Stone;
+                        if (simRef.L.slot == 47
+                            && simRef.L.name.IndexOf("Crown Tower", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            if (dk == "g7uXcCrown") return MatClass.Steel;
+                            if (dk == "g7uGwPier" || dk == "g7uGwWall" || dk == "a1mdB") return MatClass.Stone;
+                        }
                         if (((simRef.L.slot == 26
                             && simRef.L.name.IndexOf("Harbour", System.StringComparison.OrdinalIgnoreCase) >= 0)
                             || (simRef.L.slot == 27
@@ -2173,15 +2179,21 @@ namespace CityBlast
                 var go = tmpSceneRoots[i];
                 if (go == null || !go.activeInHierarchy || go.name != "TNT") continue;
                 LiveTntRoots.Add(go.transform);
-                if (tntXrayGhostMat != null)
+                var art = go.transform.Find("art");
+                if (art != null)
                 {
-                    var art = go.transform.Find("art");
-                    var ghost = art != null ? art.Find("ghost") : null;
-                    if (ghost != null)
+                    // U-305 Batch 3: Crisp 0.14 s drop & squash-bounce when a new TNT bundle lands on the building (RM-safe, self-disabling)
+                    if (art.GetComponent<TntDropBounce>() == null)
+                        art.gameObject.AddComponent<TntDropBounce>();
+                    if (tntXrayGhostMat != null)
                     {
-                        var gr = ghost.GetComponent<MeshRenderer>();
-                        if (gr != null && gr.sharedMaterial != tntXrayGhostMat)
-                            gr.sharedMaterial = tntXrayGhostMat;
+                        var ghost = art.Find("ghost");
+                        if (ghost != null)
+                        {
+                            var gr = ghost.GetComponent<MeshRenderer>();
+                            if (gr != null && gr.sharedMaterial != tntXrayGhostMat)
+                                gr.sharedMaterial = tntXrayGhostMat;
+                        }
                     }
                 }
             }
@@ -2707,6 +2719,62 @@ namespace CityBlast
             foreach (var m in new[] { boosterRibbonMat, boosterBeamMat, ballIronMat, ballSteelMat, ballGoldMat, skyBlueMat, skyGlowMat, ballXrayMat, ballChainMat })
                 if (m != null) Destroy(m);
             LiveTntRoots.Clear();
+        }
+    }
+
+    // U-305 Batch 3: Self-disabling 0.14 s drop-and-bounce micro-animation for placed TNT bundles (visual-only on "art" child; RM-safe)
+    internal sealed class TntDropBounce : MonoBehaviour
+    {
+        Vector3 restPos, restScale;
+        float t;
+        bool init;
+
+        void Start()
+        {
+            restPos = transform.localPosition;
+            restScale = transform.localScale;
+            init = true;
+            if (Save.D != null && Save.D.rm) { enabled = false; return; }
+            transform.localPosition = restPos + Vector3.up * 0.42f;
+            transform.localScale = new Vector3(restScale.x * 0.88f, restScale.y * 1.16f, restScale.z * 0.88f);
+        }
+
+        void Update()
+        {
+            if (!init) return;
+            if (Save.D != null && Save.D.rm)
+            {
+                transform.localPosition = restPos;
+                transform.localScale = restScale;
+                enabled = false;
+                return;
+            }
+            t += Time.unscaledDeltaTime;
+            float u = Mathf.Clamp01(t / Motion.TntDropDur);
+            if (u < 0.58f)
+            {
+                float d = u / 0.58f;
+                float drop = Motion.InQuad(d);
+                transform.localPosition = restPos + Vector3.up * (0.42f * (1f - drop));
+                float sx = Mathf.Lerp(0.88f, 1.16f, drop);
+                float sy = Mathf.Lerp(1.16f, 0.82f, drop);
+                transform.localScale = new Vector3(restScale.x * sx, restScale.y * sy, restScale.z * sx);
+            }
+            else
+            {
+                float r = (u - 0.58f) / 0.42f;
+                float e = Motion.OutBack(r);
+                transform.localPosition = restPos;
+                float sx = Mathf.Lerp(1.16f, 1f, e);
+                float sy = Mathf.Lerp(0.82f, 1f, e);
+                transform.localScale = new Vector3(restScale.x * sx, restScale.y * sy, restScale.z * sx);
+            }
+            if (u >= 1f)
+            {
+                transform.localPosition = restPos;
+                transform.localScale = restScale;
+                enabled = false;
+            }
         }
     }
 }

@@ -5,7 +5,7 @@ Nơi ghi (không commit): `/Users/khaile/cb-unity/unity/.loop/run/product-loop/`
 ## Thứ tự trong một phiên PREP (≤ 70 phút)
 1. **Sửa sẵn trước (≈ 35 phút):** việc art `ready` đầu tiên của Gemini trong QUEUE, làm trong `.wt/gemini`, commit nhỏ. Mục tiêu: tới ca là chỉ còn mở Unity kiểm.
 2. **Test một trạm (≈ 25 phút):** lấy trạm kế trong bảng dưới theo dòng cuối của `sessions.csv`. Máy ảo BUSY/DOWN thì dùng ảnh có sẵn ở `run/product-loop/shots-lead/` và `mac-shots/uxtour/`.
-3. **Ghi (≈ 10 phút)**, rồi `bash unity/.loop/relay.sh gemini-done` để hệ thống mở phiên chuẩn bị kế. Hết cả ba thì dừng.
+3. **Ghi (≈ 10 phút)**, rồi `bash unity/.loop/relay.sh gemini-done prep` để hệ thống mở phiên chuẩn bị kế. Hết cả ba thì dừng.
 
 ## 9 trạm, xoay vòng
 | # | Trạm | Đóng vai | Xem gì |
