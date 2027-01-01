@@ -27,7 +27,7 @@ namespace CityBlast
         float lastTopInsetPx = -1f, lastBotInsetPx = -1f;
         Vector2 shift, shiftT, shiftVel;   // lens shift in px
         // gestures
-        float dragYaw0; Vector2 dragStart; bool dragH, dragV; float pan0; float pinchZ0, pinchD0;
+        float dragYaw0; Vector2 dragStart, dragPrevPos; float dragPrevT, dragVelX; bool dragH, dragV; float pan0; float pinchZ0, pinchD0;
         // light blast screen-rumble (projection shift only; never changes transform pose) + dynamic fog
         float trauma;
         float fogBaseStart = 95f, fogBaseEnd = 260f, fogWrittenStart = -1f, fogWrittenEnd = -1f;
@@ -276,13 +276,36 @@ namespace CityBlast
 
         public void TouchDuringOpening() { }
 
-        public void DragBegin(Vector2 p) { dragStart = p; dragYaw0 = baseYaw; dragH = dragV = false; pan0 = panT; }
+        public void DragBegin(Vector2 p)
+        {
+            dragStart = dragPrevPos = p;
+            dragPrevT = Time.unscaledTime;
+            dragVelX = 0f;
+            dragYaw0 = baseYaw;
+            dragH = dragV = false;
+            pan0 = panT;
+        }
 
         public void DragMove(Vector2 p)
         {
             var d = (p - dragStart) / cssK;
+            float now = Time.unscaledTime;
+            float dt = Mathf.Max(0.004f, now - dragPrevT);
+            dragVelX = Mathf.Lerp(dragVelX, ((p.x - dragPrevPos.x) / cssK) / dt, 0.55f);
+            dragPrevPos = p;
+            dragPrevT = now;
+
             if (!dragH && !dragV && d.magnitude > 10f) { if (Mathf.Abs(d.y) > 1.15f * Mathf.Abs(d.x)) dragV = true; else if (Mathf.Abs(d.x) > 6f) dragH = true; }
-            if (dragH) baseYaw = dragYaw0 - Mathf.Clamp(-d.x * 0.006f, -Mathf.PI / 2, Mathf.PI / 2);
+            if (dragH)
+            {
+                // U-321(7): Smooth 1:1 finger-tracking orbit with gentle rubber-band past +-quarter-turn
+                float rawAng = d.x * 0.0068f;
+                float qTurn = Mathf.PI * 0.5f;
+                float ang = Mathf.Abs(rawAng) <= qTurn
+                    ? rawAng
+                    : Mathf.Sign(rawAng) * (qTurn + (Mathf.Abs(rawAng) - qTurn) * 0.28f);
+                baseYaw = dragYaw0 + ang;
+            }
             if (dragV)
             {
                 float visH = 2f * dist * zoomK * Mathf.Tan(FOV * Mathf.Deg2Rad / 2f);
@@ -298,10 +321,15 @@ namespace CityBlast
             if (dragH)
             {
                 float dx = (p.x - dragStart.x) / cssK;
-                baseYaw = Mathf.Abs(dx) > 40f ? dragYaw0 + Mathf.Sign(dx) * Mathf.PI / 2 : dragYaw0;
+                bool flick = Mathf.Abs(dragVelX) > 360f && Mathf.Abs(dx) > 14f;
+                bool commit = Mathf.Abs(dx) > 38f || flick;
+                baseYaw = commit ? dragYaw0 + Mathf.Sign(dx) * Mathf.PI * 0.5f : dragYaw0;
+                if (reduceMotion) { yaw = baseYaw; yawVel = 0f; }
+                if (commit && Services.Haptics != null) Services.Haptics.Play("ui_tap");
                 ComputeZMin();
             }
             dragH = dragV = false;
+            dragVelX = 0f;
         }
 
         public void PinchBegin(float d) { pinchD0 = Mathf.Max(1f, d); pinchZ0 = zoomT; }
@@ -380,7 +408,8 @@ namespace CityBlast
                 float lim = zMin;
                 if (zoomK < lim) zoomK = zoomK + (lim - zoomK) * Mathf.Min(1f, udt / 0.12f);   // clearance ease (perf P3)
                 if (zoomT < lim) zoomT = lim;
-                yaw = Mathf.SmoothDamp(yaw, baseYaw, ref yawVel, 0.5f / 3f, Mathf.Infinity, udt);
+                if (reduceMotion && !dragH) { yaw = baseYaw; yawVel = 0f; }
+                else yaw = Mathf.SmoothDamp(yaw, baseYaw, ref yawVel, dragH ? 0.032f : 0.12f, Mathf.Infinity, udt);
             }
 
             // tilt follows manual player zoom only (remains exactly PITCH at default zoomK = 1)
