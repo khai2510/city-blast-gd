@@ -4699,8 +4699,8 @@ namespace CityBlast
                 m.ptr = pWrap;
             }
 
-            // U-295 + U-282: swipe pill >= 218 over safe bottom, lifted automatically with K2 dock top (96*k) so swinging hand stays >= 24 pt above dock at both 1080 and 1320.
-            float swipePillY = 218f + Mathf.Max(0f, 96f * Overlays.K1Scale() - 84f);
+            // U-295 + U-282 + U-302: swipe pill >= 218 over safe bottom, lifted automatically with K2 dock visible top (113*k) so swinging hand stays >= 24 pt above dock at both 1080 and 1320.
+            float swipePillY = 218f + Mathf.Max(0f, 113f * Overlays.K1Scale() - 84f);
             pillWrap.anchoredPosition = new Vector2(0f, swipe ? -0.5f * size.y + UI.BotSafeCss + swipePillY : -0.5f * size.y + 108f);
             if (m.track != null) m.track.anchoredPosition = pillWrap.anchoredPosition + new Vector2(0f, -46f);
             pillWrap.localScale = Save.D.rm ? Vector3.one : Vector3.zero;
