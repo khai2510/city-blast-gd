@@ -161,6 +161,55 @@ namespace CityBlast
             UI.Toast("Welcome back! " + line);
         }
 
+        // ---------------------------------------------------------------- U-300(2): Android Back
+        // A card on top closes the way its ✕ does; a card with no ✕ (result card, lesson, purchase sheet) keeps Back to itself; in
+        // a level with no card: Pause; Shop / Map: Home; Home: the system puts the app in the background.
+        void Update() { if (Pointer.Back()) OnBack(); }
+
+        public void OnBack()
+        {
+            if (UI.root == null) return;
+            for (int i = UI.root.childCount - 1; i >= 0; i--)
+            {
+                var c = UI.root.GetChild(i);
+                if (!c.gameObject.activeInHierarchy) continue;
+                var x = CloseX(c);
+                if (x != null) { x.onClick.Invoke(); return; }
+                if ((Hud.I != null && c == (Transform)Hud.I.root) || c.name == "home" || c.name == "map" || c.name == "shop") break;   // screens: cards sit above them
+                if (c.GetComponentInChildren<UnityEngine.UI.Button>(false) != null) return;   // a card without ✕
+            }
+            if (busy) return;   // a level is being opened (its booster pick card, above, takes Back)
+            if (game != null) { game.Back(); return; }
+            if (Screens.I != null && !Screens.I.HomeVisible) { Screens.I.ShowHome(); return; }
+            ToBackground();
+        }
+
+        // the ✕ of a card: a live button named or drawn as the close button (ui-k-btn-x / ui-btn-close-red)
+        static UnityEngine.UI.Button CloseX(Transform card)
+        {
+            foreach (var b in card.GetComponentsInChildren<UnityEngine.UI.Button>(false))
+            {
+                if (!b.isActiveAndEnabled || !b.interactable) continue;
+                string n = b.gameObject.name;
+                var im = b.targetGraphic as UnityEngine.UI.Image;
+                string sp = im != null && im.sprite != null ? im.sprite.name : "";
+                if (n == "close" || n == "closeX" || n == "loseClose" || sp == "ui-k-btn-x" || sp == "ui-btn-close-red") return b;
+            }
+            return null;
+        }
+
+        static void ToBackground()
+        {
+            if (Application.platform != RuntimePlatform.Android) return;
+            try
+            {
+                using (var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var act = up.GetStatic<AndroidJavaObject>("currentActivity"))
+                    act.Call<bool>("moveTaskToBack", true);
+            }
+            catch (System.Exception e) { Debug.LogWarning("back: " + e.Message); }
+        }
+
         public void WalletChanged() { if (game != null) game.WalletChanged(); }   // U-129a
         public bool LoseCardOpen { get { return game != null && game.LoseOpen; } }   // U-147.8
         public bool InLevel { get { return busy || game != null; } }   // U-228(6): a level is starting (pick card, build) or on

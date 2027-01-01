@@ -55,6 +55,7 @@ namespace CityBlast
         Overlays.LoseCard lose;
         public bool LoseOpen { get { return lose != null && lose.r != null; } }
         public bool CardOpen { get { return LoseOpen || clearR != null || pauseR != null; } }   // U-240(1)
+        public void Back() { Pause(); }   // U-300(2): Android Back in a level with no card up (Pause keeps its own guards)
         int coinsShown; float lastCoinT;
         // pointer
         Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching; Phase downPhase;
