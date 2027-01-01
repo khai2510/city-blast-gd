@@ -2197,6 +2197,8 @@ namespace CityBlast
                 if (!Save.D.rm)
                 {
                     float endPct = Mathf.Clamp01(pct);
+                    bool nearWinBar = endPct >= 0.70f && endPct < Config.PASS;
+                    var trackRt = track.rectTransform;
                     UI.Run(UI.Tween(0.55f, x =>
                     {
                         if (fillMask == null || fr == null || pctInBar == null) return;
@@ -2205,6 +2207,17 @@ namespace CityBlast
                         fr.sizeDelta = new Vector2(cur > 0.001f ? Mathf.Max(36f * k, 306f * k * cur) : 0f, 0f);
                         int shown = x >= 0.999f ? targetInt : Mathf.Min(targetInt, UI.PctInt(cur));
                         pctInBar.text = shown + "%";
+                        // U-305 Batch 3: Subtle near-win bar tremble when stopping right below 85%
+                        if (x >= 0.999f && nearWinBar && trackRt != null && !Save.D.rm)
+                        {
+                            Vector2 p0 = trackRt.anchoredPosition;
+                            UI.Run(UI.Tween(Motion.NearWinShakeDur, s =>
+                            {
+                                if (trackRt == null) return;
+                                float dx = Mathf.Sin(s * Mathf.PI * 6f) * 4.0f * k * (1f - s);
+                                trackRt.anchoredPosition = s >= 0.999f ? p0 : p0 + new Vector2(dx, 0f);
+                            }));
+                        }
                     }));
                 }
 
@@ -2962,9 +2975,8 @@ namespace CityBlast
                 ? "Keep Blue Building safe!"
                 : UI.PctInt(pct) + "% · Goal " + goalInt + "%";
 
-            if (!Save.D.rm)
-                UI.Run(UI.Tween(Motion.PopIn, x => { if (loseStage != null) loseStage.localScale = Vector3.one * (stageTargetScale * Mathf.Lerp(0.82f, 1f, Motion.OutBack(x))); }));
-            else if (loseStage != null) loseStage.localScale = Vector3.one * stageTargetScale;
+            // U-305 Batch 3: Empathetic, softer entrance for Lose/OOPS (OutCubic, zero confetti/fireworks)
+            Motion.ModalOpen(loseStage, stageTargetScale, empathetic: true);
             AudioMan.I.Sting(isOops ? "oops" : "lose"); Services.Haptics.Play(isOops ? "lose_rule" : "lose");
             return lc;
         }
@@ -3195,6 +3207,7 @@ namespace CityBlast
             UI.Place(closeBg.rectTransform, new Vector2(1f, 1f), new Vector2(14f * k, 55f * k), new Vector2(xSz, xSz), new Vector2(1f, 1f));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.gameObject.AddComponent<UIPressSpring>();
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); onResume?.Invoke(); });
 
             // Cream well holding toggle rows (exact parity with ShowSettings)

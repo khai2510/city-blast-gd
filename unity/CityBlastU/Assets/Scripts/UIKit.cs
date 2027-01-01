@@ -45,7 +45,7 @@ namespace CityBlast
             canvas = null; root = null; head = body = bodyBold = cardFont = null;
             sprites.Clear(); runner = null;
             toastT = null; toastBg = null; toastC = null; toastTopCount = 0;
-            backGiftBg = null; backGiftActive = false;
+            backGiftBg = null; backGiftActive = false; Motion.CoinRollActive = false;
         }
 
         // Fallback 9-slice border calculation only used if a Texture2D has not yet been imported as Sprite
@@ -966,6 +966,12 @@ namespace CityBlast
         public const float TabSlideOffset = 28f;
         public const float MapNodePulsePeriod = 1.40f;
         public const float MapPathRunDur = 0.42f;
+        // U-305 Batch 3: In-level TNT drop, near-win meter shake & reward fly-to-target
+        public const float TntDropDur = 0.14f;
+        public const float NearWinShakeDur = 0.22f;
+        public const float RewardFlyDur = 0.38f;
+        public const float RewardCountDur = 0.32f;
+        public static bool CoinRollActive;
 
         // U-305 Batch 1: Celebration choreography & particle budgets
         public const float TitleSlamDur = 0.18f;
@@ -1122,6 +1128,80 @@ namespace CityBlast
                     activeIcon.localScale = new Vector3(s, s, 1f);
                 }));
             }
+        }
+
+        // U-305 Batch 3: Fly granted reward icons (coins/boosters) along a soft Bezier arc into their target pill/badge & roll display counter (purely visual, RM-safe)
+        public static void FlyRewards(string iconSprite, int count, Vector2 startScreenPos, RectTransform targetRt, UnityEngine.UI.Text targetCountTxt = null, int startCount = -1, int endCount = -1)
+        {
+            if (targetCountTxt != null && endCount >= 0 && (Save.D != null && Save.D.rm))
+            {
+                targetCountTxt.text = endCount.ToString("N0");
+                return;
+            }
+            if (UI.root == null || targetRt == null || string.IsNullOrEmpty(iconSprite) || (Save.D != null && Save.D.rm)) return;
+            int n = Mathf.Clamp(count, 1, 8);
+            UI.Run(RunFlyRewards(iconSprite, n, startScreenPos, targetRt, targetCountTxt, startCount, endCount));
+        }
+
+        static IEnumerator RunFlyRewards(string iconSprite, int n, Vector2 startScreenPos, RectTransform targetRt, UnityEngine.UI.Text targetCountTxt, int startCount, int endCount)
+        {
+            if (UI.root == null || targetRt == null) yield break;
+            Canvas.ForceUpdateCanvases();
+            var w1 = targetRt.TransformPoint(targetRt.rect.center);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, RectTransformUtility.WorldToScreenPoint(null, w1), null, out var p1);
+            Vector2 p0;
+            if (startScreenPos.sqrMagnitude > 1f)
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, startScreenPos, null, out p0);
+            else
+                p0 = Vector2.zero;
+
+            bool rollNum = targetCountTxt != null && startCount >= 0 && endCount >= 0 && startCount != endCount;
+            if (rollNum) { CoinRollActive = true; targetCountTxt.text = startCount.ToString("N0"); }
+
+            var layer = UI.Full("rewardFlyFx", UI.root);
+            layer.SetAsLastSibling();
+            int landed = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (layer == null || targetRt == null) break;
+                var ic = UI.Img("fly" + i, layer, iconSprite);
+                ic.type = UnityEngine.UI.Image.Type.Simple;
+                ic.preserveAspect = true;
+                ic.raycastTarget = false;
+                var crt = ic.rectTransform;
+                crt.sizeDelta = new Vector2(28f, 28f);
+                Vector2 s = p0 + new Vector2(UnityEngine.Random.Range(-24f, 24f), UnityEngine.Random.Range(-16f, 16f));
+                Vector2 mid = (s + p1) * 0.5f + new Vector2(UnityEngine.Random.Range(-46f, 46f), UnityEngine.Random.Range(32f, 68f));
+                crt.anchoredPosition = s;
+                UI.Run(UI.Tween(RewardFlyDur, u =>
+                {
+                    if (crt == null) return;
+                    float e = OutCubic(u);
+                    float inv = 1f - e;
+                    crt.anchoredPosition = inv * inv * s + 2f * inv * e * mid + e * e * p1;
+                    crt.localScale = Vector3.one * Mathf.Lerp(1.08f, 0.72f, e);
+                    if (u >= 0.999f)
+                    {
+                        landed++;
+                        if (rollNum && targetCountTxt != null)
+                        {
+                            int curVal = landed >= n ? endCount : Mathf.RoundToInt(Mathf.Lerp(startCount, endCount, (float)landed / n));
+                            targetCountTxt.text = curVal.ToString("N0");
+                        }
+                        if (targetRt != null) UI.Bump(targetRt, 1.12f, 0.12f);
+                        UnityEngine.Object.Destroy(crt.gameObject);
+                    }
+                }));
+                float wait = 0f;
+                while (wait < 0.038f) { wait += Time.unscaledDeltaTime; yield return null; }
+            }
+            yield return new WaitForSecondsRealtime(RewardFlyDur + 0.08f);
+            if (rollNum)
+            {
+                CoinRollActive = false;
+                if (targetCountTxt != null) targetCountTxt.text = endCount.ToString("N0");
+            }
+            if (layer != null) UnityEngine.Object.Destroy(layer.gameObject);
         }
     }
 

@@ -476,6 +476,7 @@ namespace CityBlast
             UI.Place(closeX.rectTransform, new Vector2(1f, 1f), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1f, 1f));
             var closeBtn = closeX.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.gameObject.AddComponent<UIPressSpring>();
             closeBtn.onClick.AddListener(() =>
             {
                 AudioMan.I.Sfx("tap");
@@ -1103,6 +1104,7 @@ namespace CityBlast
             UI.Place(areaPill.rectTransform, new Vector2(0, 1), new Vector2(48f * ks, -9f * ks), new Vector2(164f * ks, 59f * ks), new Vector2(0, 1));
             var areaBtn = areaPill.gameObject.AddComponent<UnityEngine.UI.Button>();
             areaBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            areaBtn.gameObject.AddComponent<UIPressSpring>();
             areaBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); ShowMap(); });
 
             int areaFs = Mathf.Max(14, Mathf.RoundToInt(16f * ks));
@@ -1137,6 +1139,7 @@ namespace CityBlast
             avHit.color = new Color(0, 0, 0, 0);
             var avBtn = avRoot.gameObject.AddComponent<UnityEngine.UI.Button>();
             avBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            avBtn.gameObject.AddComponent<UIPressSpring>();
             avBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); ShowMap(); });
 
             var avMask = UI.Img("mask", avRoot, "ui-k-home-avatar-mask");
@@ -1164,6 +1167,7 @@ namespace CityBlast
             UI.Place(HomeCoinPill, new Vector2(1, 1), new Vector2(-80f * ks, -9f * ks), new Vector2(136f * ks, 59f * ks), new Vector2(1, 1));
             var coinPillBtn = coinPill.gameObject.AddComponent<UnityEngine.UI.Button>();
             coinPillBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            coinPillBtn.gameObject.AddComponent<UIPressSpring>();
             coinPillBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); ShowShop(); });
 
             int coinFs = Mathf.Max(16, Mathf.RoundToInt(23f * ks));
@@ -1183,6 +1187,7 @@ namespace CityBlast
             plusHitImg.color = new Color(0, 0, 0, 0);
             var plusBtn = plusHit.gameObject.AddComponent<UnityEngine.UI.Button>();
             plusBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            plusBtn.gameObject.AddComponent<UIPressSpring>();
             plusBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); ShowShop(); });
             var plusVis = UI.Img("vis", plusHit, "ui-k-home-btn-plus");
             plusVis.type = UnityEngine.UI.Image.Type.Simple; plusVis.preserveAspect = true; plusVis.raycastTarget = false;
@@ -1194,6 +1199,7 @@ namespace CityBlast
             UI.Place(gearBg.rectTransform, new Vector2(1, 1), new Vector2(-9f * ks, -2f * ks), new Vector2(66f * ks, 72f * ks), new Vector2(1, 1));
             var gearBtn = gearBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             gearBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            gearBtn.gameObject.AddComponent<UIPressSpring>();
             gearBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); ShowSettings(null); });
             var gearIc = UI.Img("ic", gearBg.transform, "ui-ic-white-gear");
             gearIc.type = UnityEngine.UI.Image.Type.Simple; gearIc.preserveAspect = true; gearIc.raycastTarget = false;
@@ -2330,6 +2336,19 @@ namespace CityBlast
                     }
                 }
 
+                // U-305 Batch 3: When Daily Gift includes a booster (Day 3 / Day 7), fly its icon cleanly to the Home Boosters badge or Shop tab!
+                if (got.booster != null && !string.IsNullOrEmpty(heroIcon))
+                {
+                    RectTransform bstTarget = homeCol != null ? homeCol.Find("side_Boosters") as RectTransform : null;
+                    if (bstTarget == null && shop != null && shop.gameObject.activeSelf)
+                        bstTarget = shop.Find("tabbar/inner/tab0/ic") as RectTransform;
+                    if (bstTarget != null)
+                    {
+                        Vector2 startScr = RectTransformUtility.WorldToScreenPoint(null, giftBox.rectTransform.TransformPoint(giftBox.rectTransform.rect.center));
+                        Motion.FlyRewards(heroIcon, Mathf.Clamp(got.boosterN, 1, 3), startScr, bstTarget);
+                    }
+                }
+
                 // Hold briefly so total ceremony stays <= 1.2 s (tap skips anytime!)
                 float hold = 0f;
                 while (modal != null && !skip && hold < 0.54f) { hold += Time.unscaledDeltaTime; yield return null; }
@@ -2646,6 +2665,7 @@ namespace CityBlast
             UI.Place(backBg.rectTransform, new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(48, 48), new Vector2(0, 0.5f));
             var backBtn = backBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             backBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            backBtn.gameObject.AddComponent<UIPressSpring>();
             backBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); mapChapterOffset = 0; ShowHome(); });
             var backIc = UI.Img("ic", backBg.transform, "ui-ic-white-back");
             backIc.type = UnityEngine.UI.Image.Type.Simple; backIc.preserveAspect = true; backIc.raycastTarget = false;
@@ -2858,6 +2878,7 @@ namespace CityBlast
             UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(14f * k, 55f * k), new Vector2(xSz, xSz), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.gameObject.AddComponent<UIPressSpring>();
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); closeSettings(); });
 
             // Cream well holding toggle rows
@@ -3421,6 +3442,9 @@ namespace CityBlast
                         Economy.TrackCoins(-bunCost, "booster_bundle");
                         AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: " + bunItems + "!");
                         ShowShop("bundleDeal");
+                        if (shopCoinPill != null) UI.Bump(shopCoinPill, 1.12f, 0.16f);
+                        var mapTabIc = shop != null ? shop.Find("tabbar/inner/tab1/ic") as RectTransform : null;
+                        if (mapTabIc != null) Motion.FlyRewards(LatestUnlockedBoosterIcon(), 4, new Vector2(Screen.width * 0.5f, Screen.height * 0.45f), mapTabIc);
                     });
                 }
             }
@@ -3488,6 +3512,9 @@ namespace CityBlast
                     AudioMan.I.Sfx("upgrade"); Services.Haptics.Play("upgrade");
                     UI.Toast("+" + def.packN + " " + def.name + "!");
                     ShowShop("bst_" + def.key);
+                    if (shopCoinPill != null) UI.Bump(shopCoinPill, 1.12f, 0.16f);
+                    var homeTabIc = shop != null ? shop.Find("tabbar/inner/tab1/ic") as RectTransform : null;
+                    if (homeTabIc != null) Motion.FlyRewards(def.icon, Mathf.Clamp(def.packN, 2, 4), new Vector2(Screen.width * 0.5f, Screen.height * 0.48f), homeTabIc);
                 });
             }
 
@@ -3818,14 +3845,28 @@ namespace CityBlast
             ((RectTransform)buy.transform).anchoredPosition = new Vector2(-8f * k, -1f * k);
         }
 
-        // U-129a: the reward is Store's business (Store.Grant); this screen only says thanks
+        // U-129a / U-305 Batch 3: the reward is Store's business (Store.Grant); this screen says thanks & flies granted items to wallet/home
         void RequestIapPurchase(string internalId, string title, string summary)
         {
             AudioMan.I.Sfx("tap");
+            int coinsBefore = Save.D.coins;
             Store.Buy(internalId, confirm => ShowMockIapConfirm(StoreSku(internalId), title, Iap.Get(internalId).usd, summary, confirm), () =>
             {
                 AudioMan.I.Sfx("coin"); Services.Haptics.Play("upgrade");
                 UI.Toast((Store.Live ? "" : "[Mock] ") + title + " unlocked!");
+                int coinsAfter = Save.D.coins;
+                bool onShop = shop != null && shop.gameObject.activeSelf;
+                RectTransform walletRt = (onShop && shopCoinPill != null) ? shopCoinPill : HomeCoinPill;
+                UnityEngine.UI.Text walletTxt = (onShop && shopCoins != null) ? shopCoins : homeCoins;
+                if (coinsAfter > coinsBefore && walletRt != null)
+                    Motion.FlyRewards("ic-coin-gold", 7, new Vector2(Screen.width * 0.5f, Screen.height * 0.48f), walletRt, walletTxt, coinsBefore, coinsAfter);
+                var def = Iap.Get(internalId);
+                if (def != null && (def.boosterEach > 0 || def.ball > 0))
+                {
+                    RectTransform bstTgt = onShop ? (shop.Find("tabbar/inner/tab1/ic") as RectTransform) : (homeCol != null ? homeCol.Find("side_Boosters") as RectTransform : null);
+                    if (bstTgt != null)
+                        Motion.FlyRewards(LatestUnlockedBoosterIcon(), 3, new Vector2(Screen.width * 0.5f, Screen.height * 0.48f), bstTgt);
+                }
             });
         }
 
@@ -3921,8 +3962,8 @@ namespace CityBlast
 
         void LateUpdate()
         {
-            if (shopCoins != null && shop != null && shop.gameObject.activeSelf) shopCoins.text = Save.D.coins.ToString("N0");
-            if (mapCoins != null && map != null && map.gameObject.activeSelf) mapCoins.text = Save.D.coins.ToString("N0");
+            if (shopCoins != null && shop != null && shop.gameObject.activeSelf && !Motion.CoinRollActive) shopCoins.text = Save.D.coins.ToString("N0");
+            if (mapCoins != null && map != null && map.gameObject.activeSelf && !Motion.CoinRollActive) mapCoins.text = Save.D.coins.ToString("N0");
             if (starterTimerTxt != null && shop != null && shop.gameObject.activeSelf && shopOfferSecs > 0)
             {
                 long rem = shopOfferSecs - (long)(Time.realtimeSinceStartup - shopOfferRefT);

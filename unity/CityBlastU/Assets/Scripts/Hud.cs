@@ -94,6 +94,10 @@ namespace CityBlast
         readonly HashSet<string> chipLive = new HashSet<string>();
         float flashV, targetPct = Config.PASS;
         float meterTargetPct, meterShownPct, meterBumpT = -9f, boosterDeltaT = -9f;
+        float meterShakeT = -1f;
+        Vector2 meterRestPos;
+        bool meterRestInit, hudWaveWasActive;
+        BlastPressRelay blastPressRelay;
         int boosterDeltaRefPct;
         bool meterWasPast, blastVisibleVisual, blastArmedVisual, blastPopActive;
         Game activeGame;
@@ -155,6 +159,7 @@ namespace CityBlast
             meterTargetPct = 0f;
             meterShownPct = 0f;
             meterBumpT = -9f;
+            meterShakeT = -1f; meterRestInit = false; hudWaveWasActive = false; blastPressRelay = null;
             boosterDeltaT = -9f;
             boosterDeltaRefPct = 0;
             meterWasPast = false;
@@ -365,6 +370,7 @@ namespace CityBlast
 
             // U-302: Compensate ui-k2-btn-blast-* fixed margins (L=6,R=6,T=4,B=9.5*k) -> visible 166x74*k centered inside visible dock
             blastBtn = UI.Btn("blast", dock.transform, "ui-k2-btn-blast-grey", null, 0, () => { SetXraySuppress(true); onBlast?.Invoke(); });
+            blastPressRelay = blastBtn.gameObject.AddComponent<BlastPressRelay>();
             blastImg = blastBtn.targetGraphic as UnityEngine.UI.Image;
             Overlays.ApplyK1Slice(blastImg, k);
             blastSheen = UISheenSweep.Attach(blastBtn.transform, 5f, 36f, 130f);
@@ -704,7 +710,7 @@ namespace CityBlast
                     var ntRef = tntN;
                     Color baseCol = C.Hex("#FFD52E");
                     Color flashCol = n < lastTnt ? Color.white : C.Hex("#7DFF8E");
-                    tntPulseCo = UI.Run(UI.Tween(0.20f, x =>
+                    tntPulseCo = UI.Run(UI.Tween(Motion.PressUp, x =>
                     {
                         float p = Mathf.Sin(x * Mathf.PI);
                         if (nRt != null) nRt.localScale = Vector3.one * (1f + 0.12f * p);
@@ -1753,7 +1759,36 @@ namespace CityBlast
                 else meterShownPct = Mathf.Lerp(meterShownPct, meterTargetPct, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
                 ApplyMeterVisual(meterShownPct);
             }
-            // U-61 / U-73 / U-77a: inviting heartbeat scale + pulsing outer warm halo on armed BLAST! button (respects Reduce motion)
+            // U-305 Batch 3: Subtle near-win tremble on progress meter when a wave settles just short of 85% (72-84%; RM-safe)
+            if (meter != null && meter.gameObject.activeSelf && activeGame != null)
+            {
+                bool waveActive = activeGame.phase == Game.Phase.Sim || activeGame.phase == Game.Phase.Booster;
+                if (hudWaveWasActive && !waveActive && !Save.D.rm && meterTargetPct >= 0.72f && meterTargetPct < targetPct)
+                {
+                    if (!meterRestInit) { meterRestPos = meter.anchoredPosition; meterRestInit = true; }
+                    meterShakeT = Motion.NearWinShakeDur;
+                    if (notch != null) UI.Bump(notch, 1.24f, 0.20f);
+                }
+                hudWaveWasActive = waveActive;
+                if (meterShakeT > 0f)
+                {
+                    if (Save.D.rm)
+                    {
+                        meterShakeT = -1f;
+                        if (meterRestInit) meter.anchoredPosition = meterRestPos;
+                    }
+                    else
+                    {
+                        meterShakeT = Mathf.Max(0f, meterShakeT - Time.unscaledDeltaTime);
+                        float u = 1f - meterShakeT / Motion.NearWinShakeDur;
+                        float dx = Mathf.Sin(u * Mathf.PI * 6f) * 4.5f * (1f - u);
+                        meter.anchoredPosition = meterRestPos + new Vector2(dx, 0f);
+                        if (meterShakeT <= 0.0001f) { meterShakeT = -1f; meter.anchoredPosition = meterRestPos; }
+                    }
+                }
+            }
+            // U-61 / U-73 / U-77a / U-305 Batch 3: inviting heartbeat scale + tactile press-down + pulsing outer warm halo on armed BLAST! button (respects Reduce motion)
+            float blastPressScale = (blastPressRelay != null && !Save.D.rm) ? blastPressRelay.CurrentFactor : 1f;
             if (blastArmedVisual && !blastPopActive && blastR != null && blastR.gameObject.activeInHierarchy)
             {
                 if (Save.D.rm)
@@ -1765,7 +1800,7 @@ namespace CityBlast
                 else
                 {
                     float w = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5.4f);
-                    blastR.localScale = Vector3.one * (1f + 0.040f * (w * 2f - 1f));
+                    blastR.localScale = Vector3.one * ((1f + 0.040f * (w * 2f - 1f)) * blastPressScale);
                     if (blastImg != null) blastImg.color = Color.Lerp(Color.white, new Color(1f, 0.94f, 0.78f, 1f), w);
                     if (blastGlowR != null && blastGlowImg != null)
                     {
@@ -2002,5 +2037,30 @@ namespace CityBlast
             if (Mathf.Abs(r.sizeDelta.x - w) > 0.5f)
                 r.sizeDelta = new Vector2(w, r.sizeDelta.y);
         }
+    }
+
+    // U-305 Batch 3: Tactile press-down / spring-back factor for BLAST! button (composes cleanly with armed heartbeat scale in Hud.Update; RM-safe)
+    internal sealed class BlastPressRelay : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler, UnityEngine.EventSystems.IPointerExitHandler
+    {
+        float cur = 1f, from = 1f, target = 1f, elapsed = 1f, dur = Motion.PressUp;
+        public float CurrentFactor { get { return cur; } }
+
+        void Go(float tgt, float d)
+        {
+            if (Save.D != null && Save.D.rm) { cur = from = target = 1f; elapsed = d; return; }
+            from = cur; target = tgt; dur = Mathf.Max(0.02f, d); elapsed = 0f;
+        }
+
+        void Update()
+        {
+            if (elapsed >= dur) { cur = target; return; }
+            elapsed = Mathf.Min(dur, elapsed + Time.unscaledDeltaTime);
+            float u = elapsed / dur;
+            cur = Mathf.Lerp(from, target, target >= 1f ? Motion.OutBack(u) : Motion.OutCubic(u));
+        }
+
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { Go(0.91f, Motion.PressDown); }
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { Go(1.0f, Motion.PressUp); }
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) { Go(1.0f, Motion.PressUp); }
     }
 }
