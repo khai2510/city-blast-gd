@@ -1307,12 +1307,13 @@ namespace CityBlast.EditorTools
             float by = (h - padTop - padBot) * 0.5f;
             float cy = padBot + by;
             float rTopX = bx, rTopY = 52f, rBot = 40f;
-            float strokePx = 6f, rimPx = 14f;
+            // U-337 (Khai 01/01 22:35): keep exact curved plaque shape & colors; halve gold rim (14->7.5) & hairline brown outer stroke (6->1.5)
+            float strokePx = 1.5f, rimPx = 7.5f;
             Color outerCol = Hex("#7A3D05");
             Color shdCol = new Color(8f / 255f, 34f / 255f, 90f / 255f, 0.35f);
             float bxIn = bx - strokePx - rimPx;
             float byIn = by - strokePx - rimPx;
-            float rTopYIn = 40f, rBotIn = 28f;
+            float rTopYIn = 46f, rBotIn = 34f;
 
             for (int iy = 0; iy < H; iy++)
             {
@@ -1373,7 +1374,8 @@ namespace CityBlast.EditorTools
             float by = (h - padTop - padBot) * 0.5f;
             float cy = padBot + by;
             float r = 72f;
-            float strokePx = 6f, rimPx = 14f, innerStrokePx = 10f;
+            // U-337 (Khai 01/01 22:35): keep exact puffy button shape & colors; halve gold rim (14->7.5), hairline brown outer (6->1.5), thin inner stroke (10->3)
+            float strokePx = 1.5f, rimPx = 7.5f, innerStrokePx = 3f;
             Color outerCol = Hex("#6B3605");
             Color goldTop = Hex("#FDBE34"), goldMid = Hex("#FDB82C"), goldBot = Hex("#F4AE22");
 
@@ -1529,8 +1531,8 @@ namespace CityBlast.EditorTools
                     float d = SdRoundedBox(x - cx, y - cy, bx, by, r);
                     float a = SmoothAlpha(d);
                     if (a <= 0.001f) { px[iy * W + ix] = Color.clear; continue; }
-                    float dWhite = d + 8f;    // 4px @ 2x outer dark shadow ring
-                    float dFill = dWhite + 6f; // 3px @ 2x crisp white inner rim
+                    float dWhite = d + 4f;    // U-337: halved outer shadow ring (8->4)
+                    float dFill = dWhite + 3.5f; // U-337: crisp thin white inner rim (6->3.5)
                     Color body = Color.Lerp(botC, topC, ny);
                     body = Color.Lerp(body, Color.white, Mathf.Clamp01(0.5f + dFill * 0.9f * s_aa));
                     float aBody = SmoothAlpha(dWhite);
@@ -1601,7 +1603,8 @@ namespace CityBlast.EditorTools
             var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
             var px = new Color[W * H];
             float cx = (sz - 1) * 0.5f, cy = (sz - 1) * 0.5f + 5f;
-            float rOut = 64f, stroke = 6f, rim = 10f;
+            // U-337: keep red X button shape & colors; halve gold rim (10->5.5) & hairline brown outer stroke (6->1.5)
+            float rOut = 64f, stroke = 1.5f, rim = 5.5f;
             Color outerCol = Hex("#7A3D05"), hiRed = Hex("#FF8A7A"), midRed = Hex("#E02A22"), darkRed = Hex("#B51414");
             for (int iy = 0; iy < H; iy++)
             {
@@ -1788,7 +1791,8 @@ namespace CityBlast.EditorTools
             float bx = (w - padX * 2f) * 0.5f;
             float by = (h - padTop - padBot) * 0.5f;
             float cy = padBot + by;
-            float r = 36f, strokePx = 6f, rimPx = 12f;
+            // U-337: halve gold rim (12->6.5) & hairline outer brown stroke (6->1.5)
+            float r = 36f, strokePx = 1.5f, rimPx = 6.5f;
             Color outerCol = Hex("#6B3605");
             for (int iy = 0; iy < H; iy++)
             {
@@ -2104,7 +2108,8 @@ namespace CityBlast.EditorTools
             float bx = (w - padX * 2f) * 0.5f;
             float by = (h - padTop - padBot) * 0.5f;
             float cy = padBot + by;
-            float strokePx = 6f, rimPx = 14f;
+            // U-337: halve gold rim (14->7.5) & hairline brown outer stroke (6->1.5)
+            float strokePx = 1.5f, rimPx = 7.5f;
             Color outerCol = Hex("#5E2F05");
             for (int iy = 0; iy < H; iy++)
             {
@@ -2304,7 +2309,8 @@ namespace CityBlast.EditorTools
             float bx = (w - padX * 2f) * 0.5f;
             float by = (h - padTop - padBot) * 0.5f;
             float cy = padBot + by;
-            float r = 52f, strokePx = 6f, rimPx = 12f;
+            // U-337: halve border rim (12->6.5) & hairline outer stroke (6->1.5)
+            float r = 52f, strokePx = 1.5f, rimPx = 6.5f;
             for (int iy = 0; iy < H; iy++)
             {
                 float y = (iy + 0.5f) / s_aa - 0.5f;
@@ -2613,7 +2619,8 @@ namespace CityBlast.EditorTools
             var px = new Color[W * H];
             float padX = 16f, padTop = 10f, padBot = 26f;
             float cx = (w - 1) * 0.5f, bx = (w - padX * 2f) * 0.5f, by = (h - padTop - padBot) * 0.5f, cy = padBot + by;
-            float r = Mathf.Min(by, 56f), strokePx = 6f, rimPx = 12f, inPx = 8f;
+            // U-337: halve silver rim (12->6.5), hairline outer stroke (6->1.5), thin inner stroke (8->2.5)
+            float r = Mathf.Min(by, 56f), strokePx = 1.5f, rimPx = 6.5f, inPx = 2.5f;
             Color c0 = Hex("#94A6C2"), c1 = Hex("#687B99"), c2 = Hex("#4B5B76"), inCol = Hex("#35435B"), rimLo = Hex("#9BAAC2"), rimHi = Hex("#E2EAF5"), outCol = Hex("#243047");
             for (int iy = 0; iy < H; iy++)
             {
@@ -2673,12 +2680,12 @@ namespace CityBlast.EditorTools
         {
             try
             {
-                // 3x HD (1.5x over 2x -> PPU 300, exact 1.00x at 1320x2868)
+                // U-337 (Khai 01/01 22:35): 3x HD (PPU 300) keeping exact curved frames, stripes, gold rim & colors with ~50% thinner gold rim & hairline brown outer stroke
                 s_aa = 1.5f;
-                Save(UiDir, "ui-k-card-blue.png", MakeK1CardFrame(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, 6f, 14f, 6f, Hex("#6B3605"), Hex("#082058"), Hex("#1950B8"), Hex("#0C2B74"), -14f));
-                Save(UiDir, "ui-k-card-hard.png", MakeK1CardFrame(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, 6f, 14f, 6f, Hex("#6B3605"), Hex("#200648"), Hex("#6320BD"), Hex("#340C7A"), -14f));
-                Save(UiDir, "ui-k-card-boss.png", MakeK1CardFrame(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, 6f, 14f, 6f, Hex("#6B3605"), Hex("#4E0A0C"), Hex("#B8201E"), Hex("#6C0E10"), -14f));
-                Save(UiDir, "ui-k-card-mask.png", MakeK1CardMask(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, insetPx: 28f));
+                Save(UiDir, "ui-k-card-blue.png", MakeK1CardFrame(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, 1.5f, 7.5f, 2.0f, Hex("#6B3605"), Hex("#082058"), Hex("#1950B8"), Hex("#0C2B74"), -14f));
+                Save(UiDir, "ui-k-card-hard.png", MakeK1CardFrame(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, 1.5f, 7.5f, 2.0f, Hex("#6B3605"), Hex("#200648"), Hex("#6320BD"), Hex("#340C7A"), -14f));
+                Save(UiDir, "ui-k-card-boss.png", MakeK1CardFrame(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, 1.5f, 7.5f, 2.0f, Hex("#6B3605"), Hex("#4E0A0C"), Hex("#B8201E"), Hex("#6C0E10"), -14f));
+                Save(UiDir, "ui-k-card-mask.png", MakeK1CardMask(360, 380, 60f, 148f, 120f, 8f, 8f, 30f, insetPx: 11f));
                 Save(UiDir, "ui-k-header-blue.png", MakeK1HeaderPlaque(848, 236, Hex("#2C6FE0"), Hex("#123F9C")));
                 Save(UiDir, "ui-k-header-hard.png", MakeK1HeaderPlaque(848, 236, Hex("#8A3FF0"), Hex("#5116AC")));
                 Save(UiDir, "ui-k-header-red.png", MakeK1HeaderPlaque(848, 236, Hex("#EE4C3A"), Hex("#B81818")));
@@ -2686,15 +2693,15 @@ namespace CityBlast.EditorTools
                 Save(UiDir, "ui-k-well-mask.png", MakeK0WellMask(256, 256));
                 Save(UiDir, "ui-k-btn-green.png", MakeK1Button(360, 228, Hex("#79EA40"), Hex("#4FCF25"), Hex("#36B012"), Hex("#1F8A0C"), 0.55f));
                 Save(UiDir, "ui-k-btn-blue.png", MakeK1Button(360, 228, Hex("#5CC4FF"), Hex("#2A92F4"), Hex("#1470D6"), Hex("#0E55AB"), 0.50f));
-                Save(UiDir, "ui-k-offer-frame.png", MakeK0GoldCard(280, 280, 60f, 60f, 10f, 8f, 24f, 6f, 14f, 0f, Color.clear, Hex("#FFF6E4"), Hex("#FFF2D8"), 0.5f, Hex("#FBE9C4"), 0f, 0f, -12f, 2f, new Color(0f, 0f, 0f, 0.30f)));
+                Save(UiDir, "ui-k-offer-frame.png", MakeK0GoldCard(280, 280, 60f, 60f, 10f, 8f, 24f, 1.5f, 7.5f, 0f, Color.clear, Hex("#FFF6E4"), Hex("#FFF2D8"), 0.5f, Hex("#FBE9C4"), 0f, 0f, -12f, 2f, new Color(0f, 0f, 0f, 0.30f)));
                 Save(UiDir, "ui-k-offer-bar.png", MakeK0OfferBar(780, 148));
                 Save(UiDir, "ui-k-offer-tile.png", MakeK0OfferTile(160, 160));
-                Save(UiDir, "ui-k-chest-frame.png", MakeK0GoldCard(280, 184, 56f, 56f, 10f, 8f, 24f, 6f, 14f, 0f, Color.clear, Hex("#2460CC"), Hex("#1A4DB0"), 0.5f, Hex("#103A90"), 0f, 0f, -12f, 2f, new Color(0f, 0f, 0f, 0.30f)));
-                Save(UiDir, "ui-k-coin-pill.png", MakeRoundedChrome(240, 84, 40f, 4f, 4f, Hex("#FFF8EB"), Hex("#F7E6C4"), Hex("#7A450A"), Color.white, Hex("#DFC18A"), false));
-                Save(UiDir, "ui-k-boost-on.png", MakeK1BoostTile(232, 240, Hex("#54C4FF"), Hex("#1E7FE8"), Hex("#3CD81F"), borderPx: 14f));
-                Save(UiDir, "ui-k-boost-off.png", MakeK1BoostTile(232, 240, Hex("#4FB4FF"), Hex("#1C74E0"), Hex("#0D4EA6"), borderPx: 10f));
-                Save(UiDir, "ui-k-boost-empty.png", MakeK1BoostTile(232, 240, Hex("#8EA5C9"), Hex("#607AA6"), Hex("#455D88"), borderPx: 10f));
-                Save(UiDir, "ui-k-boost-lock.png", MakeK1BoostTile(232, 240, Hex("#627CB8"), Hex("#3D558F"), Hex("#1E356B"), borderPx: 10f));
+                Save(UiDir, "ui-k-chest-frame.png", MakeK0GoldCard(280, 184, 56f, 56f, 10f, 8f, 24f, 1.5f, 7.5f, 0f, Color.clear, Hex("#2460CC"), Hex("#1A4DB0"), 0.5f, Hex("#103A90"), 0f, 0f, -12f, 2f, new Color(0f, 0f, 0f, 0.30f)));
+                Save(UiDir, "ui-k-coin-pill.png", MakeRoundedChrome(240, 84, 40f, 2f, 4f, Hex("#FFF8EB"), Hex("#F7E6C4"), Hex("#7A450A"), Color.white, Hex("#DFC18A"), false));
+                Save(UiDir, "ui-k-boost-on.png", MakeK1BoostTile(232, 240, Hex("#54C4FF"), Hex("#1E7FE8"), Hex("#3CD81F"), borderPx: 7.5f));
+                Save(UiDir, "ui-k-boost-off.png", MakeK1BoostTile(232, 240, Hex("#4FB4FF"), Hex("#1C74E0"), Hex("#0D4EA6"), borderPx: 5f));
+                Save(UiDir, "ui-k-boost-empty.png", MakeK1BoostTile(232, 240, Hex("#8EA5C9"), Hex("#607AA6"), Hex("#455D88"), borderPx: 5f));
+                Save(UiDir, "ui-k-boost-lock.png", MakeK1BoostTile(232, 240, Hex("#627CB8"), Hex("#3D558F"), Hex("#1E356B"), borderPx: 5f));
 
                 Save(UiDir, "ui-k2-offer-frame.png", MakeK2GoldFrame(280, 280, 60f, Hex("#FFFAF0"), Hex("#FFE8C4"), false, 0f, 0f));
                 Save(UiDir, "ui-k2-offer-tile.png", MakeK2OfferTile(160, 160));
@@ -2704,12 +2711,12 @@ namespace CityBlast.EditorTools
                 Save(UiDir, "ui-k2-gift-tile-done.png", MakeK2GiftTile(264, 332, false, Hex("#3766B8"), Hex("#204792"), Hex("#0B2A6C"), Hex("#061A45"), Hex("#3F5F9F"), Hex("#2B4580")));
                 Save(UiDir, "ui-k2-gift-tile-now.png", MakeK2GiftTile(264, 332, true, Hex("#FFF0A8"), Hex("#FDBB30"), Hex("#C96D0A"), Hex("#5E2F05"), Color.white, Hex("#FFEEB8")));
                 Save(UiDir, "ui-k2-gift-tile-next.png", MakeK2GiftTile(264, 332, false, Hex("#3766B8"), Hex("#204792"), Hex("#0B2A6C"), Hex("#061A45"), Hex("#C9D4EA"), Hex("#8EA5CF")));
-                Save(UiDir, "ui-k2-shop-pill-red.png", MakeK2GoldFrameCustom(280, 148, 48f, Hex("#FF6A4A"), Hex("#C81E14"), 6f, 12f, 14f, 8f, 24f, 0.28f, 0.24f));
+                Save(UiDir, "ui-k2-shop-pill-red.png", MakeK2GoldFrameCustom(280, 148, 48f, Hex("#FF6A4A"), Hex("#C81E14"), 1.5f, 6.5f, 14f, 8f, 24f, 0.28f, 0.24f));
                 Save(UiDir, "ui-k2-shop-bar-orange.png", MakeK2ShopBar(280, 160, Hex("#FF9D2A"), Hex("#C9560A"), 46f));
                 Save(UiDir, "ui-k2-shop-bar-blue.png", MakeK2ShopBar(280, 160, Hex("#3B8BFF"), Hex("#123F9C"), 46f));
-                Save(UiDir, "ui-k2-shop-one-pink.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#E0529A"), Hex("#8A1C58"), 6f, 16f, 16f, 10f, 30f, 0.30f, 0.30f));
-                Save(UiDir, "ui-k2-shop-one-blue.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#3B8BFF"), Hex("#123F9C"), 6f, 16f, 16f, 10f, 30f, 0.30f, 0.30f));
-                Save(UiDir, "ui-k2-shop-one-orange.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#FF9D2A"), Hex("#C9560A"), 6f, 16f, 16f, 10f, 30f, 0.30f, 0.30f));
+                Save(UiDir, "ui-k2-shop-one-pink.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#E0529A"), Hex("#8A1C58"), 1.5f, 8f, 16f, 10f, 30f, 0.30f, 0.30f));
+                Save(UiDir, "ui-k2-shop-one-blue.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#3B8BFF"), Hex("#123F9C"), 1.5f, 8f, 16f, 10f, 30f, 0.30f, 0.30f));
+                Save(UiDir, "ui-k2-shop-one-orange.png", MakeK2GoldFrameCustom(280, 196, 56f, Hex("#FF9D2A"), Hex("#C9560A"), 1.5f, 8f, 16f, 10f, 30f, 0.30f, 0.30f));
                 Save(UiDir, "ui-k2-piggy-track.png", MakeK2PillBar(240, 68, Hex("#2C0420"), Hex("#2C0420"), 0.45f, 0.18f));
                 Save(UiDir, "ui-k2-piggy-fill.png", MakeK2PillBar(240, 52, Hex("#FFE88A"), Hex("#F59A14"), 0f, 0f));
                 Save(UiDir, "ui-k2-btn-grey.png", MakeK2BtnGrey(280, 160));
@@ -2723,9 +2730,9 @@ namespace CityBlast.EditorTools
                 s_aa = 2.0f;
                 Save(UiDir, "ui-k-bonus-hard.png", MakeK1BonusTag(212, 228, Hex("#4A16A0")));
                 Save(UiDir, "ui-k-bonus-boss.png", MakeK1BonusTag(212, 228, Hex("#8C161B")));
-                Save(UiDir, "ui-pill-dark-trans.png", MakeRoundedChrome(280, 84, 38f, 3.5f, 4f, new Color(0.06f, 0.11f, 0.22f, 0.86f), new Color(0.03f, 0.06f, 0.15f, 0.90f), new Color(0.28f, 0.46f, 0.72f, 0.65f), new Color(0.45f, 0.70f, 1f, 0.25f), Color.black, false));
-                Save(UiDir, "ui-btn-plus.png", MakeRoundedChrome(96, 96, 22f, 4f, 7f, Hex("#5DF249"), Hex("#1D9E24"), Hex("#105414"), Hex("#BAFFA8"), Hex("#106E18"), true));
-                Save(UiDir, "ui-pill-node-label.png", MakeRoundedChrome(220, 62, 26f, 4.5f, 4f, Color.white, Hex("#EFF4FA"), Hex("#1C3463"), Color.white, Hex("#D5E1F2"), false));
+                Save(UiDir, "ui-pill-dark-trans.png", MakeRoundedChrome(280, 84, 38f, 2f, 4f, new Color(0.06f, 0.11f, 0.22f, 0.86f), new Color(0.03f, 0.06f, 0.15f, 0.90f), new Color(0.28f, 0.46f, 0.72f, 0.65f), new Color(0.45f, 0.70f, 1f, 0.25f), Color.black, false));
+                Save(UiDir, "ui-btn-plus.png", MakeRoundedChrome(96, 96, 22f, 2f, 7f, Hex("#5DF249"), Hex("#1D9E24"), Hex("#105414"), Hex("#BAFFA8"), Hex("#106E18"), true));
+                Save(UiDir, "ui-pill-node-label.png", MakeRoundedChrome(220, 62, 26f, 2f, 4f, Color.white, Hex("#EFF4FA"), Hex("#1C3463"), Color.white, Hex("#D5E1F2"), false));
 
                 s_aa = 1.0f;
                 Save(UiDir, "ui-k2-fw-gold.png", MakeK2SparkFirework(1024, 11, new[] { Hex("#FFE27A"), Hex("#FFC02E"), Hex("#FF8A1F") }));
