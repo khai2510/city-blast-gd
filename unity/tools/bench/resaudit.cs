@@ -130,7 +130,7 @@ S(() => { drop("dailyModal"); typeof(CityBlast.Screens).GetMethod("OnChestTap", 
 S(() => { drop("chestModal"); CityBlast.Screens.I.ShowSettings(null); }, null, 0.4f, "03b-settings");
 S(() => { drop("settingsModal"); CityBlast.Screens.I.ShowMap(); }, null, 0.6f, "03c-map");
 S(() => { CityBlast.Screens.I.ShowHome(); }, null, 0.5f, null);
-S(() => CityBlast.App.I.PlayLevel(13), () => up("prelevel"), 0.8f, "04-before-hard");
+S(() => CityBlast.App.I.PlayLevel(23), () => up("prelevel"), 0.8f, "04-before-hard");   // U-318: L14 is Normal (no pick card), L24 is Hard
 S(() => click("prelevel", "closeX"), () => idle() && !up("prelevel"), 0f, null);
 S(() => { use(mk(19, 1240, 2, "wreck net", null)); CityBlast.App.I.PlayLevel(19); }, () => up("prelevel"), 0.8f, "05-before-boss");
 S(() => click("prelevel", "closeX"), () => idle() && !up("prelevel"), 0f, null);

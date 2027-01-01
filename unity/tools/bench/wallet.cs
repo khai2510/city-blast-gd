@@ -45,13 +45,13 @@ Action<string, bool> Q = (n, r) => { name.Add(n); kind.Add('c'); lvl.Add(10); be
 // every save starts with 1,000 coins. Win pay 20 / Hard 50 / Boss 100; chest 100; streak chests 40 / 60 / 100; x2 adds the win pay once more
 W("replay L3", 3, 10, -1, false, "", 0, 1020, 20, "0 / 5");
 W("replay L5, bar at 2", 5, 12, -1, false, "", 0, 1020, 20, "2 / 5");
-W("replay L14 Hard, skip", 14, 16, -1, false, "skip", 0.3f, 1050, 50, "1 / 5");
+W("replay L24 Hard, skip", 24, 26, -1, false, "skip", 0.3f, 1050, 50, "1 / 5");   // U-318: 8 and 14 are Normal now, 24 stays Hard
 W("replay L5 x2", 5, 12, -1, false, "x2", 2.5f, 1040, 40, "2 / 5");
 W("replay L3, reduce motion", 3, 10, -1, true, "", 0, 1020, 20, "0 / 5");
 foreach (var r in new[] { false, true }) {
   string m = r ? ", reduce motion" : "";
   W("L5 chest, opens alone" + m, 5, 4, -1, r, "", 0, 1120, 20, "5 / 5");
-  W("L8 Hard, streak 3" + m, 8, 7, 2, r, "", 0, 1090, 50, "3 / 5");
+  W("L24 Hard, streak 3" + m, 24, 23, 2, r, "", 0, 1090, 50, "4 / 5");
   W("L10 chest + streak 5" + m, 10, 9, 4, r, "", 0, 1180, 20, "5 / 5");
   W("L12 streak 7" + m, 12, 11, 6, r, "", 0, 1120, 20, "2 / 5");
   W("L20 Boss, chest + streak 5, x2" + m, 20, 19, 4, r, "x2", r ? 1f : 9f, 1360, 200, "5 / 5"); }
