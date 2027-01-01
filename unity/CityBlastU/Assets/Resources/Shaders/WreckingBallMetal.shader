@@ -11,6 +11,9 @@ Shader "CityBlast/WreckingBallMetal"
         _RimPower ("Rim Power", Float) = 2.6
         _RimStrength ("Rim Strength", Float) = 0.54
         _Metallic ("Metallic Factor", Range(0, 1)) = 0.0
+        _Alpha ("Alpha", Range(0, 1)) = 1.0
+        _ZTest ("ZTest", Float) = 4
+        _ZWrite ("ZWrite", Float) = 1
     }
     SubShader
     {
@@ -22,8 +25,9 @@ Shader "CityBlast/WreckingBallMetal"
             Name "FORWARD"
             Tags { "LightMode"="ForwardBase" }
             Cull Back
-            ZWrite On
-            ZTest LEqual
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite [_ZWrite]
+            ZTest [_ZTest]
 
             CGPROGRAM
             #pragma target 3.0
@@ -42,6 +46,7 @@ Shader "CityBlast/WreckingBallMetal"
             half _RimPower;
             half _RimStrength;
             half _Metallic;
+            half _Alpha;
 
             struct appdata
             {
@@ -115,7 +120,7 @@ Shader "CityBlast/WreckingBallMetal"
 
                 fixed3 col = saturate(lerp(enamelCol, metalCol, _Metallic));
                 UNITY_APPLY_FOG(i.fogCoord, col);
-                return fixed4(col, 1.0);
+                return fixed4(col, _Alpha);
             }
             ENDCG
         }
