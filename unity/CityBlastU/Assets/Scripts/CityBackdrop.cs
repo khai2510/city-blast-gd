@@ -7871,10 +7871,7 @@ namespace CityBlast
 
         Mesh GrabMesh(PrimitiveType t)
         {
-            var g = GameObject.CreatePrimitive(t);
-            var m = g.GetComponent<MeshFilter>().sharedMesh;
-            DestroyImmediate(g);
-            return m;
+            return PrimMesh.Get(t);   // U-300(5): the built-in mesh, no CreatePrimitive (its collider class is stripped on phones)
         }
 
         Mesh BuildCylinderBand(float radius, float height, float yBase, int segs)

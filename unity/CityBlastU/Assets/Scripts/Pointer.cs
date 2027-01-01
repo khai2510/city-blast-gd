@@ -64,6 +64,18 @@ namespace CityBlast
 #endif
         }
 
+        // U-300(2): the Android Back button this frame (both input back ends report it as Escape). Not a debug key: every build.
+        public static bool Back()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current; return kb != null && kb.escapeKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(KeyCode.Escape);
+#else
+            return false;
+#endif
+        }
+
         public static bool Key(string k)   // keys pressed this frame: "b" BLAST, "r" retry, "n" next, "1".."5" (and "7") levels, "j" bond mode, "f1" overlay
         {
             // U-240(5): debug and bench keys only in the Editor and Development builds (an iPad keyboard must not restart a level)

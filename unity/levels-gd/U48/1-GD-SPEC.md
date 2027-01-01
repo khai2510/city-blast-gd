@@ -161,3 +161,25 @@ Lệch dải: dễ quá (mù ≥ 6/10) → `pierTnt 4 → 5` ở B **và** `pw 2
 - **Kính B (ý 2 của Lead):** kính là decor bám trụ (chạm kính = chạm trụ, theo `groundWall`); khe 3.0 m nên mọi điểm trên kính cách CẢ HAI trụ kề ≤ 1.5 m, ×3 (bán kính 5.5 m) luôn trúng cả hai (~550–700 / 1330 mỗi trụ; trụ kẹp giữa hai ô ~1100–1400 ≈ một chồng ×6). Không vị trí kính nào tách được (lùi vào, gắn sàn, gắn đế đều cùng điểm nổ hoặc để kính đứng trơ khi B đổ). Nhân mối nối B thì B không đổ: web lời giải B ×8 = 34.3 %, B ×3 = 82.2 %, chỉ đế–trụ B ×8 = 82.2 % (luật tip của B cần mối nối trụ xa nhả ra). → B giữ như L48h2. Việc cần Lead: chấp nhận "9 TNT rải 3 ô kính B = hai trụ kề chết" là hợp lệ (gần bằng 12 của lời giải), hoặc một thay đổi C# (ngoài vùng PREP).
 - **Web:** `check.js 48` exit 0, 81 / 160, drift 0.004, plan 99.5, far 18.5 / padR 19. Biến thể: `L48jc` (cả thân A trừ thép ×8) 99.2, `L48j4` 99.2, `L48j16` 98.3; `L48jb` / `L48jb83` / `L48jbf` (có B) 34.3 / 82.2 / 82.2 — bỏ.
 - Xuất thử: `/tmp/u236-48j/exp-L48j/L48.json` (= slot 48), `exp-L48jc/`, `exp-L48j4/`, `exp-L48j16/`.
+
+## 15. Unity L48j → L48jc (build 01/01 08:5x–09:2x): A đã giữ, nhưng moi-3 vẫn làm B đổ → KHÔNG nộp (Lead 07:0x "vẫn lệch")
+Driver `unity/tools/bench/u236tap.cs`: `Game.Tap` thật, q0, Game view 1080×1920, save sạch (0 nâng cấp, 0 booster), `Volley.stack` bật, Quality 2, 0.45 s một chạm, đúng toạ độ của `test-20270101-0640` §3. Mỗi dòng: điểm sau đợt 1, số khối đổ A/B, `bondBreaks1s`, `memberFails1s`.
+
+| bài (chạm → khối nhận TNT) | L48j (chân A ×8) | **L48jc** (mọi mối nối A trừ khung thép ×8) |
+|---|---|---|
+| A `(735,480)` ×4 → trụ 3 ×4 | A đứng 2/2 (0 %, không đứt mối nối) | A đứng 2/2 |
+| A ×5 → trụ 3 ×5 | A đứng 2/2 | A đứng 2/2 |
+| gioi-1 → trụ A3 ×4 + trụ B42 ×4 + B43 ×4 | A, B đứng 2/2 (0 %) | A, B đứng 2/2 |
+| gioi-2 → A3 ×3 + B42 ×4 + B43 ×4 | A, B đứng 2/2 | A, B đứng 2/2 |
+| thép `(585,500)` ×10 → khung thép ×10 | A đứng 2/2 (thép 4347/5466) | A đứng 2/2 |
+| **"kính trên A" `(630,640)` ×3 → lõi tầng 1 (khối 6)** | **A gãy thân 2/2 (18–19 %, `bond1s` tension 2 moment 3, không khối nào chết)** | **A đứng 2/2 (0 %)** |
+| **moi-3** → B41 ×3 + **B43 ×6** (hai ô kính `(400,480)` và `(485,480)` cùng nằm trước trụ góc 43) + lõi A6 ×3 | A đổ 2/4, B đổ 3/4 (30.6 / 79.7 / 1.7 / 86.0 % WIN) | **A đứng 3/3, B đổ 3/3 (29.7 / 33.2 / 28.0 %, thua đợt 1, còn 20 TNT)**; `memberFails1s blast 1` = trụ 43 |
+| B41 ×3 + B43 ×6, không có ×3 vào A | B đứng 2/2 (1.7 %, chỉ trụ 43 chết) | — |
+| A ×6 một trụ (trụ 3) | — | A đứng (1.5 %, trụ 3 chết) — đúng ý "cần cả 6 + 6" |
+| lời giải A 6 + 6 (trụ 2, 3) | — | A đổ 2/2 (25.8 / 26.3 %) |
+
+- **Gốc moi-3 ở B:** trụ 43 nhận ×6 nên chết thật (chạm kính = chạm trụ phía sau). Riêng như thế thì B vẫn đứng (B41 ×3 + B43 ×6: 2/2). Nhưng chồng ×3 ở lõi A6 (mặt x−, cách trụ B42, sàn B44 và lõi B49 chỉ khoảng 4–4.5 m, trong bán kính 5.5 m của ×3; hai toà cách nhau 1.5 m) đánh thêm vào B, nên B đổ 5/5 lượt có chồng ấy (L48j + L48jc).
+- **L48jc trên Unity:** đứng yên 160/160 bond lúc vào màn. `m6phys 48:S:A` OK(tipped) 2/2 (lean10 0.17, t10 3.6 s, footSlideAt10 1.06, dxAll +33.4 / +34.3; lượt đầu sau BotBench bị lệch vì màn chưa nạp sạch, lượt chạy lại sạch). `48:S:B` OK(tipped) (lean10 0.18, dxAll +29.1). `48:T:A` lowKeep 100 %. Console 0 lỗi.
+- **Bot mù L48jc** (`BotBench.StartBlind("48", …)`): 4 × 3 = **3/12** (moi 0/4, thuong 0/4, gioi 3/4); 10 × 3 = **9/30** (moi 0/10 TB 5 %, thuong 3/10, gioi 6/10). Lượt thua gần như toàn thua xa: moi 5 % (chia đều 3 quả mỗi đợt lên 6 trụ B, không trụ nào chết), thuong và gioi khoảng 30 % (một toà đổ). Chỉ 1/42 lượt thua sát (gioi 81.2 %).
+- **Kết luận:** ý (1) của Lead đạt: A chỉ đổ khi trụ thật sự chết, kể cả ×3 vào lõi A. Ý (2) tách kính B không làm được bằng dữ liệu (§14). moi-3 không còn thắng đợt 1 nhưng **B vẫn đổ**, trái "moi-3 … phải đứng". Bot mù chỉ vừa chạm đáy dải (3/10), thua thì thua xa. Theo Lead 07:0x "vẫn lệch: KHÔNG nộp L48" → cất nháp (`levels.js` slot 48 = `U48jc`, tái tạo bằng build.js + export như §14), sang L49. Ảnh: `unity/mac-shots/u236-48jc/`.
+- **Cần Lead chọn:** (a) nhận L48jc như hiện tại: moi-3 ra 28–33 % (B đổ vì trụ 43 chết thật + chồng ×3 sát bên), thắng cần thêm 6 + 6 vào A; hoặc (b) dời B ra xa A thêm khoảng 1.5 m (khe 3 m, ×3 ở mặt x− của A không với tới B) rồi đo lại, thay đổi hình, không đụng C#; hoặc (c) đóng L48 và để slot 48 trống (vị trí 48 sẽ chơi L49).

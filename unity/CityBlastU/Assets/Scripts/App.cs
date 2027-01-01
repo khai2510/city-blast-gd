@@ -43,6 +43,13 @@ namespace CityBlast
             I = this;
             Application.targetFrameRate = 60; QualitySettings.vSyncCount = 0; Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Save.Load();
+            // U-300(3): a try of the next new level spent before the app closed can't go on: Home shows the streak as it is
+            int streakWas = Streak.Shown(Save.D.shop.streak);
+            if (Streak.Leave(ref Save.D.shop.streak, Save.D.level + 1))
+            {
+                Save.Write();
+                if (streakWas > 0 && Services.Analytics != null) Services.Analytics.Event("streak_end", new Dictionary<string, object> { { "n", streakWas } });
+            }
             gameObject.AddComponent<AudioMan>();
             UI.Init(this);
             gameObject.AddComponent<Screens>();
@@ -115,8 +122,7 @@ namespace CityBlast
 
         GameObject Prim(PrimitiveType t, string name, Vector3 pos, Vector3 scale, Material m)
         {
-            var g = GameObject.CreatePrimitive(t); g.name = name; g.transform.SetParent(transform);
-            DestroyImmediate(g.GetComponent<Collider>());
+            var g = PrimMesh.Make(t); g.name = name; g.transform.SetParent(transform);   // U-300(5): no collider made and dropped
             g.transform.position = pos; g.transform.localScale = scale;
             g.GetComponent<MeshRenderer>().sharedMaterial = m;
             return g;
@@ -159,6 +165,55 @@ namespace CityBlast
             if (Services.Analytics != null) Services.Analytics.Event("back_gift", new Dictionary<string, object> { { "coins", Economy.BackGiftCoins } });
             StartCoroutine(PayFly(Economy.BackGiftCoins));
             UI.Toast("Welcome back! " + line);
+        }
+
+        // ---------------------------------------------------------------- U-300(2): Android Back
+        // A card on top closes the way its ✕ does; a card with no ✕ (result card, lesson, purchase sheet) keeps Back to itself; in
+        // a level with no card: Pause; Shop / Map: Home; Home: the system puts the app in the background.
+        void Update() { if (Pointer.Back()) OnBack(); }
+
+        public void OnBack()
+        {
+            if (UI.root == null) return;
+            for (int i = UI.root.childCount - 1; i >= 0; i--)
+            {
+                var c = UI.root.GetChild(i);
+                if (!c.gameObject.activeInHierarchy) continue;
+                var x = CloseX(c);
+                if (x != null) { x.onClick.Invoke(); return; }
+                if ((Hud.I != null && c == (Transform)Hud.I.root) || c.name == "home" || c.name == "map" || c.name == "shop") break;   // screens: cards sit above them
+                if (c.GetComponentInChildren<UnityEngine.UI.Button>(false) != null) return;   // a card without ✕
+            }
+            if (busy) return;   // a level is being opened (its booster pick card, above, takes Back)
+            if (game != null) { game.Back(); return; }
+            if (Screens.I != null && !Screens.I.HomeVisible) { Screens.I.ShowHome(); return; }
+            ToBackground();
+        }
+
+        // the ✕ of a card: a live button named or drawn as the close button (ui-k-btn-x / ui-btn-close-red)
+        static UnityEngine.UI.Button CloseX(Transform card)
+        {
+            foreach (var b in card.GetComponentsInChildren<UnityEngine.UI.Button>(false))
+            {
+                if (!b.isActiveAndEnabled || !b.interactable) continue;
+                string n = b.gameObject.name;
+                var im = b.targetGraphic as UnityEngine.UI.Image;
+                string sp = im != null && im.sprite != null ? im.sprite.name : "";
+                if (n == "close" || n == "closeX" || n == "loseClose" || sp == "ui-k-btn-x" || sp == "ui-btn-close-red") return b;
+            }
+            return null;
+        }
+
+        static void ToBackground()
+        {
+            if (Application.platform != RuntimePlatform.Android) return;
+            try
+            {
+                using (var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var act = up.GetStatic<AndroidJavaObject>("currentActivity"))
+                    act.Call<bool>("moveTaskToBack", true);
+            }
+            catch (System.Exception e) { Debug.LogWarning("back: " + e.Message); }
         }
 
         public void WalletChanged() { if (game != null) game.WalletChanged(); }   // U-129a
@@ -282,6 +337,65 @@ namespace CityBlast
             yield return new WaitForSecondsRealtime(0.8f);
             Destroy(plus.gameObject);
             Screens.I.Refresh();
+        }
+    }
+
+    // U-300(5): the primitive shapes without GameObject.CreatePrimitive. The player build strips engine code (stripEngineCode 1) and no
+    // code names SphereCollider / CapsuleCollider / MeshCollider, so on a phone every CreatePrimitive of a sphere, capsule, cylinder,
+    // plane or quad logged a collider error (~880 lines a session: TNT pictures, blast rings, Ball and Sky Strike parts). Make() gives
+    // the same object CreatePrimitive did (name = the type, MeshFilter with the same built-in mesh, MeshRenderer with the default
+    // material) and never a collider; each mesh is looked up once.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013
+    public static class PrimMesh
+    {
+        static readonly Dictionary<PrimitiveType, Mesh> cache = new Dictionary<PrimitiveType, Mesh>();
+        static Material defMat;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { cache.Clear(); defMat = null; }
+
+        static string Builtin(PrimitiveType t)
+        {
+            switch (t)
+            {
+                case PrimitiveType.Sphere: return "New-Sphere.fbx";
+                case PrimitiveType.Capsule: return "New-Capsule.fbx";
+                case PrimitiveType.Cylinder: return "New-Cylinder.fbx";
+                case PrimitiveType.Plane: return "New-Plane.fbx";
+                case PrimitiveType.Quad: return "Quad.fbx";
+                default: return "Cube.fbx";
+            }
+        }
+
+        // a cube keeps its BoxCollider class in the build (Sim uses it), so this one CreatePrimitive logs nothing
+        static void FromCube()
+        {
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            if (defMat == null) defMat = g.GetComponent<MeshRenderer>().sharedMaterial;
+            if (!cache.ContainsKey(PrimitiveType.Cube) || cache[PrimitiveType.Cube] == null) cache[PrimitiveType.Cube] = g.GetComponent<MeshFilter>().sharedMesh;
+            UnityEngine.Object.DestroyImmediate(g);
+        }
+
+        public static Mesh Get(PrimitiveType t)
+        {
+            Mesh m;
+            if (cache.TryGetValue(t, out m) && m != null) return m;
+            m = Resources.GetBuiltinResource<Mesh>(Builtin(t));
+            if (m == null)
+            {   // never seen: the old way, once per shape for the whole session
+                if (t == PrimitiveType.Cube) { FromCube(); return cache[t]; }
+                var g = GameObject.CreatePrimitive(t); m = g.GetComponent<MeshFilter>().sharedMesh; UnityEngine.Object.DestroyImmediate(g);
+            }
+            cache[t] = m;
+            return m;
+        }
+
+        public static Material DefaultMat { get { if (defMat == null) FromCube(); return defMat; } }
+
+        public static GameObject Make(PrimitiveType t)
+        {
+            var g = new GameObject(t.ToString());
+            g.AddComponent<MeshFilter>().sharedMesh = Get(t);
+            g.AddComponent<MeshRenderer>().sharedMaterial = DefaultMat;
+            return g;
         }
     }
 }
