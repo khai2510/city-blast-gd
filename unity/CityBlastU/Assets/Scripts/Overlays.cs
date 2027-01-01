@@ -4213,7 +4213,9 @@ namespace CityBlast
             {
                 AudioMan.I.Sfx("tap");
                 GameClock.Read();
-                if (Lives.Left(ref Save.D.lives, GameClock.Now) >= Lives.Max) { gotLife(() => { }); return; }   // a life came back meanwhile: nothing to buy
+                // a life came back while the card was open: a Play goes on free; from the Home pill, full = nothing to buy
+                bool nothingToBuy = from == "pill" ? Lives.SecsToNext(ref Save.D.lives, GameClock.Now) <= 0 : !Lives.Blocks(ref Save.D.lives, Save.D.level, GameClock.Now);
+                if (nothingToBuy) { gotLife(() => { }); return; }
                 if (Save.D.coins < cost)
                 {
                     CoinShortage(cost, "Lives", () =>

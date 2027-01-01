@@ -2326,7 +2326,7 @@ namespace CityBlast
         {
             bool w = Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level);
             if (Boosters.SpendPick(L.slot)) w = true;
-            if (Lives.Active(Save.D.level) && Lives.Spend(ref Save.D.lives, levelIdx + 1)) w = true;
+            if (Lives.Active(Save.D.level)) { GameClock.Read(); if (Lives.Spend(ref Save.D.lives, levelIdx + 1, GameClock.Now)) w = true; }
             if (w) Save.Write();
         }
 

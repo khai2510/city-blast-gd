@@ -9,7 +9,8 @@
 //   quitpre     L20, Pause > Home before any BLAST: nothing taken
 //   quitpost    L20, BLAST (3 TNT), Pause > Home: 1 taken ("quit")
 //   quitrestart L20, BLAST (3 TNT), Pause > Restart: 1 taken, the level again
-//   relaunch    L20, BLAST, the save read again as at an app start (Save.Load + App.SettleTry("relaunch")): 1 taken; leaving the
+//   relaunch    L20, BLAST, the save read again as at an app start (Save.Load, no write first: the one at the BLAST, +
+//               App.SettleTry("relaunch")): 1 taken; leaving the
 //               level after it takes nothing more
 //   playonwin   L20, BLAST 1, lose, Play On (the ad rescue), win: nothing taken
 //   win         L20, BLAST, win: nothing taken
@@ -20,6 +21,8 @@
 //   refill      0 lives, 900 coins: Home Play, Refill: exactly 900 spent, 5 lives, the level starts
 //   ad          0 lives: Home Play, Free +1, the mock ad completed: 1 life, the level starts
 //   noads       0 lives, no ad ready (Store.asRelease: a store build, rewarded off): More Lives has Refill and no Free +1. Shot
+//   back1       1 life, BLAST, lose, Try Again: More Lives; a life comes back while it is open: it shows 1, Refill plays on
+//               free (900 kept)
 //   restart0    1 life, BLAST: Pause > Restart opens More Lives over the pause card (still paused), its X back there; Restart
 //               again, Refill (900): the old try's life taken, then 5, the level again
 //   skip0       a beaten L20, 1 life, lose: Next Level opens More Lives; X, Home: 0 lives
@@ -69,7 +72,7 @@ System.Func<string> view = () => viewW > 0 ? viewW + "x" + viewH : "view";
 string jf = "/tmp/cbm/u319-jobs.txt";
 var jobs = System.IO.File.Exists(jf) ? new List<string>(System.IO.File.ReadAllText(jf).Split(new[] { ' ', '\n' }, System.StringSplitOptions.RemoveEmptyEntries))
   : new List<string> { "size:1080x1920", "logic", "l19", "l20lose", "quitpre", "quitpost", "quitrestart", "relaunch", "playonwin", "win", "out5",
-      "homeplay0", "refill", "ad", "noads", "restart0", "skip0", "map", "regen", "clockback", "pill", "oldsave",
+      "homeplay0", "refill", "ad", "noads", "restart0", "back1", "skip0", "map", "regen", "clockback", "pill", "oldsave",
       "size:1320x2868", "lose0", "homeplay0", "noads", "pill" };
 System.Func<double> now = () => EditorApplication.timeSinceStartup;
 System.Func<CityBlast.Game> game = () => fGame.GetValue(CityBlast.App.I) as CityBlast.Game;
@@ -163,16 +166,16 @@ System.Func<string, List<System.Func<bool>>> build = name => {
       CityBlast.LivesConfig.Reset(); long T = 1800000000L; var s = new CityBlast.LivesState();
       check("full save: 5 lives, no clock", CityBlast.Lives.Count(ref s, T) == 5 && CityBlast.Lives.Left(ref s, T) == 5 && CityBlast.Lives.SecsToNext(ref s, T) == 0 && s.next == 0, "count " + CityBlast.Lives.Count(ref s, T));
       check("L19 not active, L20 active, replays after it active", !CityBlast.Lives.Active(18) && CityBlast.Lives.Active(19) && CityBlast.Lives.Active(40), "18 " + CityBlast.Lives.Active(18) + " 19 " + CityBlast.Lives.Active(19));
-      check("spend marks the try once", CityBlast.Lives.Spend(ref s, 20) && s.owe == 20 && !CityBlast.Lives.Spend(ref s, 20) && CityBlast.Lives.Left(ref s, T) == 4 && CityBlast.Lives.Count(ref s, T) == 5, "owe " + s.owe);
+      check("spend marks the try once", CityBlast.Lives.Spend(ref s, 20, T) && s.owe == 20 && s.at == T && !CityBlast.Lives.Spend(ref s, 20, T) && CityBlast.Lives.Left(ref s, T) == 4 && CityBlast.Lives.Count(ref s, T) == 5, "owe " + s.owe);
       check("a won try costs nothing", CityBlast.Lives.Won(ref s) && s.owe == 0 && CityBlast.Lives.Count(ref s, T) == 5, "owe " + s.owe);
-      CityBlast.Lives.Spend(ref s, 20);
+      CityBlast.Lives.Spend(ref s, 20, T);
       check("settle takes 1, clock 30:00", CityBlast.Lives.Settle(ref s, T) == 20 && s.lost == 1 && s.owe == 0 && s.next == T + 1800 && CityBlast.Lives.SecsToNext(ref s, T) == 1800, "lost " + s.lost + " next +" + (s.next - T));
       check("settle with nothing owed takes nothing", CityBlast.Lives.Settle(ref s, T) == 0 && s.lost == 1, "lost " + s.lost);
       check("+31 min -> +1 (full, clock stops)", CityBlast.Lives.Count(ref s, T + 31 * 60) == 5 && s.next == 0, "lost " + s.lost + " next " + s.next);
       s = new CityBlast.LivesState();
-      for (int i = 0; i < 5; i++) { CityBlast.Lives.Spend(ref s, 20); CityBlast.Lives.Settle(ref s, T); }
+      for (int i = 0; i < 5; i++) { CityBlast.Lives.Spend(ref s, 20, T); CityBlast.Lives.Settle(ref s, T); }
       check("5 losses: 0 lives, blocks, 30:00", CityBlast.Lives.Count(ref s, T) == 0 && CityBlast.Lives.Blocks(ref s, 19, T) && !CityBlast.Lives.Blocks(ref s, 18, T) && CityBlast.Lives.SecsToNext(ref s, T) == 1800, "lost " + s.lost);
-      CityBlast.Lives.Spend(ref s, 20); CityBlast.Lives.Settle(ref s, T);
+      CityBlast.Lives.Spend(ref s, 20, T); CityBlast.Lives.Settle(ref s, T);
       check("a 6th settle never goes past 5 lost", s.lost == 5 && s.next == T + 1800, "lost " + s.lost + " next +" + (s.next - T));
       var s2 = s; check("+31 min -> 1, 29:00", CityBlast.Lives.Count(ref s2, T + 31 * 60) == 1 && CityBlast.Lives.SecsToNext(ref s2, T + 31 * 60) == 29 * 60, "count " + CityBlast.Lives.Count(ref s2, T + 31 * 60));
       s2 = s; check("+3 h -> exactly 5", CityBlast.Lives.Count(ref s2, T + 3 * 3600) == 5 && s2.next == 0, "count " + CityBlast.Lives.Count(ref s2, T + 3 * 3600));
@@ -181,6 +184,14 @@ System.Func<string, List<System.Func<bool>>> build = name => {
       s2 = s; long back = T - 86400; int cBack = CityBlast.Lives.Count(ref s2, back); long wb = CityBlast.Lives.SecsToNext(ref s2, back);
       check("clock back 1 day: no error, never negative, waits <= 30 min", cBack == 0 && s2.lost == 5 && wb > 0 && wb <= 1800, "count " + cBack + " wait " + wb);
       check("... and the next life 30 min after that", CityBlast.Lives.Count(ref s2, back + 1800) == 1, "count " + CityBlast.Lives.Count(ref s2, back + 1800));
+      s2 = new CityBlast.LivesState(); CityBlast.Lives.Spend(ref s2, 20, T); CityBlast.Lives.Settle(ref s2, T + 600);
+      check("spent at T, left 10 min later: its clock ran from the BLAST (20:00 left)", s2.lost == 1 && s2.next == T + 1800 && CityBlast.Lives.SecsToNext(ref s2, T + 600) == 1200 && s2.at == 0, "next +" + (s2.next - T));
+      s2 = new CityBlast.LivesState(); CityBlast.Lives.Spend(ref s2, 20, T); int l3 = CityBlast.Lives.Left(ref s2, T + 3 * 3600); CityBlast.Lives.Settle(ref s2, T + 3 * 3600);
+      check("app closed 3 h after a BLAST: that life is back already (5, no clock)", l3 == 5 && CityBlast.Lives.Count(ref s2, T + 3 * 3600) == 5 && s2.next == 0 && s2.owe == 0, "left before " + l3 + " lost " + s2.lost);
+      s2 = new CityBlast.LivesState(); CityBlast.Lives.Spend(ref s2, 20, T + 86400); CityBlast.Lives.Settle(ref s2, T);
+      check("a BLAST time ahead of the clock (set back): counted from now", s2.lost == 1 && s2.next == T + 1800, "next +" + (s2.next - T));
+      s2 = new CityBlast.LivesState { lost = 4, owe = 20, at = T - 600, next = T + 60 };
+      check("1 life, try owed, clock running: 0 left, the next in 1 min (the owed one queues)", CityBlast.Lives.Left(ref s2, T) == 0 && CityBlast.Lives.SecsToNext(ref s2, T) == 60 && s2.owe == 20, "left " + CityBlast.Lives.Left(ref s2, T));
       s2 = new CityBlast.LivesState { lost = -3, owe = 0, next = 0 }; check("a bad save (lost < 0) reads as full", CityBlast.Lives.Count(ref s2, T) == 5, "lost " + s2.lost);
       s2 = new CityBlast.LivesState { lost = 3, owe = 20, next = T + 100 }; CityBlast.Lives.Refill(ref s2);
       check("Refill: 5, nothing owed, no clock", CityBlast.Lives.Count(ref s2, T) == 5 && s2.owe == 0 && s2.next == 0, "lost " + s2.lost);
@@ -227,7 +238,7 @@ System.Func<string, List<System.Func<bool>>> build = name => {
     L.Add(Do(() => check("its offer declined: still nothing taken", D().lives.owe == 20 && D().lives.lost == 0, LS())));
     L.Add(Do(() => { g0 = game(); n0 = evN("life_lost"); })); L.Add(Press("lose", "retry")); L.Add(InLevel(19, true));
     L.Add(Do(() => { long w = toNext();
-      check("Try Again: exactly 1 gone, 30:00 to the next, one life_lost", D().lives.lost == 1 && D().lives.owe == 0 && w > 1780 && w <= 1800 && evN("life_lost") == n0 + 1, LS() + " wait " + w + " life_lost +" + (evN("life_lost") - n0)); }));
+      check("Try Again: exactly 1 gone, ~30:00 to the next (counted from the BLAST), one life_lost", D().lives.lost == 1 && D().lives.owe == 0 && w > 1500 && w <= 1800 && evN("life_lost") == n0 + 1, LS() + " wait " + w + " life_lost +" + (evN("life_lost") - n0)); }));
     return L; }
   if (name == "quitpre" || name == "quitpost") {
     bool post = name == "quitpost";
@@ -251,9 +262,9 @@ System.Func<string, List<System.Func<bool>>> build = name => {
     L.Add(Do(() => { prep(19, 0, 0, 0); g0 = null; CityBlast.App.I.PlayLevel(19, true, true); }));
     L.Add(InLevel(19, false)); L.Add(Blast(1));
     L.Add(Do(() => {
-      CityBlast.Save.Write(); n0 = evN("life_lost");
-      CityBlast.Save.Load();   // the save as the next app start reads it
-      check("the save kept the owed try", D().lives.owe == 20 && D().lives.lost == 0, LS());
+      n0 = evN("life_lost");
+      CityBlast.Save.Load();   // the save as the next app start reads it (as Game.TrySpent wrote it at the BLAST)
+      check("the save written at the BLAST kept the owed try and its time", D().lives.owe == 20 && D().lives.lost == 0 && D().lives.at > 0, LS());
       CityBlast.App.I.SettleTry("relaunch");   // App.Awake
       check("app start: exactly 1 gone", D().lives.lost == 1 && D().lives.owe == 0 && evN("life_lost") == n0 + 1, LS());
       CityBlast.App.I.GoHome(0, true, true);
@@ -331,6 +342,16 @@ System.Func<string, List<System.Func<bool>>> build = name => {
     L.Add(Wait(0.3)); L.Add(Press("moreLives", "closeX")); L.Add(Wait(0.6));
     L.Add(Do(() => { CityBlast.Store.asRelease = rel0; check("X: Home", find("moreLives") == null && homeUp(), "home " + homeUp()); }));
     return L; }
+  if (name == "back1") {
+    L.Add(Do(() => { prep(19, 4, 1000, 900); g0 = null; CityBlast.App.I.PlayLevel(19, true, true); }));
+    L.Add(InLevel(19, false)); L.Add(Blast(1)); L.Add(LoseUp()); L.Add(Step2());
+    L.Add(Do(() => { g0 = game(); })); L.Add(Press("lose", "retry")); L.Add(Wait(0.8));
+    L.Add(Do(() => { check("0 left: More Lives over the Lose card", find("moreLives") != null && game() == g0, LS());
+      CityBlast.GameClock.Read(); D().lives.next = CityBlast.GameClock.Now - 1; n0 = evN("lives_refill"); n1 = evN("life_lost"); }));   // a life comes back while it is open
+    L.Add(Wait(1.2)); L.Add(Do(() => check("the card shows it", cardN() == "1", "n " + cardN() + " tm " + cardTm())));
+    L.Add(Press("moreLives", "refill")); L.Add(InLevel(19, true));
+    L.Add(Do(() => check("Refill with a life back: the level goes on free (900 kept), the old try's life taken", D().coins == 900 && D().lives.lost == 4 && D().lives.owe == 0 && evN("lives_refill") == n0 && evN("life_lost") == n1 + 1, LS())));
+    return L; }
   if (name == "restart0") {
     L.Add(Do(() => { prep(19, 4, 1000, 900); g0 = null; CityBlast.App.I.PlayLevel(19, true, true); }));
     L.Add(InLevel(19, false)); L.Add(Blast(3));
@@ -391,8 +412,8 @@ System.Func<string, List<System.Func<bool>>> build = name => {
     L.Add(Wait(0.3)); L.Add(Press("home/col", "livesPill")); L.Add(Wait(0.7));
     L.Add(Do(() => { check("a tap when not full: More Lives with 3", find("moreLives") != null && cardN() == "3", "n " + cardN() + " tm " + cardTm()); shotAs("card-pill"); }));
     L.Add(Wait(0.3)); L.Add(Press("moreLives", "closeX")); L.Add(Wait(0.6));
-    L.Add(Do(() => { CityBlast.LivesConfig.On = false; CityBlast.Screens.I.Refresh(); var p = pill();
-      check("LivesConfig.On off: no pill, Play never asks", p != null && !p.gameObject.activeInHierarchy && !CityBlast.App.OutOfLives(), "active " + (p != null && p.gameObject.activeInHierarchy));
+    L.Add(Do(() => { prep(19, 5, 1000, 0); CityBlast.LivesConfig.On = false; CityBlast.Screens.I.Refresh(); var p = pill();
+      check("LivesConfig.On off (0 lives): no pill, Play never asks", p != null && !p.gameObject.activeInHierarchy && !CityBlast.App.OutOfLives(), "active " + (p != null && p.gameObject.activeInHierarchy));
       CityBlast.LivesConfig.Reset(); CityBlast.Screens.I.Refresh(); }));
     return L; }
   if (name == "oldsave") {

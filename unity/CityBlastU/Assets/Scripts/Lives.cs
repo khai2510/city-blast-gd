@@ -57,8 +57,9 @@ namespace CityBlast
     }
 
     // lost = lives missing (0 = full); next = GameClock time the next one comes back (0 = no clock running, full);
-    // owe = level number (1-based) of a try spent and not won yet: its life goes when it is left (0 = none)
-    [Serializable] public struct LivesState { public int lost, owe; public long next; }
+    // owe = level number (1-based) of a try spent and not won yet: its life goes when it is left (0 = none); at = GameClock time
+    // it was spent (its first BLAST): a life taken later (the Lose card left, the next app start) comes back counted from then
+    [Serializable] public struct LivesState { public int lost, owe; public long next, at; }
 
     public static class Lives
     {
@@ -87,44 +88,52 @@ namespace CityBlast
 
         // lives now (the open try's life not taken yet)
         public static int Count(ref LivesState s, long now) { Tick(ref s, now); return Max - s.lost; }
-        // lives left once the try now open is settled: what a new try may spend
-        public static int Left(ref LivesState s, long now) { int c = Count(ref s, now) - (s.owe != 0 ? 1 : 0); return c < 0 ? 0 : c; }
+        // lives left once the try now open is settled (worked out on a copy): what a new try may spend
+        public static int Left(ref LivesState s, long now)
+        {
+            Tick(ref s, now);
+            if (s.owe == 0) return Max - s.lost;
+            var c = s; Settle(ref c, now); return Count(ref c, now);
+        }
         // a new try needs a life and none is left: Play opens More Lives
         public static bool Blocks(ref LivesState s, int beaten, long now) { return Active(beaten) && Left(ref s, now) <= 0; }
-        // seconds to the next life, the open try's life counted as gone; 0 = full
+        // seconds to the next life once the try now open is settled; 0 = full
         public static long SecsToNext(ref LivesState s, long now)
         {
             Tick(ref s, now);
-            if (s.lost > 0) return Math.Max(1L, s.next - now);
-            return s.owe != 0 ? Per : 0L;
+            if (s.owe != 0) { var c = s; Settle(ref c, now); return SecsToNext(ref c, now); }
+            return s.lost > 0 ? Math.Max(1L, s.next - now) : 0L;
         }
 
-        // Game.TrySpent on a level where lives count (lv 1-based). true = save now. A second call of the same try (a Play On and
-        // its next BLAST) changes nothing
-        public static bool Spend(ref LivesState s, int lv)
+        // Game.TrySpent on a level where lives count (lv 1-based, now = GameClock.Now). true = save now. A second call of the same
+        // try (a Play On and its next BLAST) changes nothing
+        public static bool Spend(ref LivesState s, int lv, long now)
         {
             if (s.owe != 0) return false;
-            s.owe = lv > 0 ? lv : 1;
+            s.owe = lv > 0 ? lv : 1; s.at = now;
             return true;
         }
 
         // the try is won: it costs nothing. true = save now
-        public static bool Won(ref LivesState s) { if (s.owe == 0) return false; s.owe = 0; return true; }
+        public static bool Won(ref LivesState s) { if (s.owe == 0) return false; s.owe = 0; s.at = 0; return true; }
 
-        // the try is left without a win (or the app starts again after closing on it): its life goes. Returns the level number it
-        // was spent on, 0 = nothing was owed (nothing changes)
+        // the try is left without a win (or the app starts again after closing on it): its life goes, gone since the try was spent
+        // (a clock started by it runs from then: an app closed 3 h after its BLAST finds that life back). Returns the level number
+        // it was spent on, 0 = nothing was owed (nothing changes)
         public static int Settle(ref LivesState s, long now)
         {
             int lv = s.owe; if (lv == 0) return 0;
-            s.owe = 0;
+            long from = s.at > 0 && s.at <= now ? s.at : now;   // no time (an old save) or one ahead of the clock: now
+            s.owe = 0; s.at = 0;
             Tick(ref s, now);
-            if (s.lost < Max) { if (s.lost == 0) s.next = now + Per; s.lost++; }
+            if (s.lost < Max) { if (s.lost == 0) s.next = from + Per; s.lost++; }
+            Tick(ref s, now);
             return lv;
         }
 
         // More Lives > Refill: full now. The caller settles the open try first (App.SettleTry sends its event); an owed life
         // left here would be taken from the full stock later, so it is dropped
-        public static void Refill(ref LivesState s) { s.owe = 0; s.lost = 0; s.next = 0; }
+        public static void Refill(ref LivesState s) { s.owe = 0; s.at = 0; s.lost = 0; s.next = 0; }
 
         // More Lives > Free +1 (a rewarded ad): one more life now, after the open try's life is taken (the clock goes on)
         public static void AddOne(ref LivesState s, long now)
