@@ -1,4 +1,5 @@
-// U-310 (PREP 316, not run yet): the BODY of an MCP execute_code call (Play mode, after App started, Home on screen). Not in Assets.
+// U-310 (PREP 316; PREP 319: spots a finger reaches, "pick" / "on" columns): the BODY of an MCP execute_code call (Play mode,
+// after App started, Home on screen). Not in Assets.
 // L2 "blast again" lesson. Jobs in /tmp/cbm/u310-jobs.txt, one per line (default list below when the file is missing):
 //   hand            wave 1 on the L2 lesson hand (2 taps at Tutor.target, Blast), then the U-310 lesson: wait for the dock line,
 //                   tap every spot at Tutor.target (Game.Tap, as a finger), Blast on "Tap BLAST!"; result of blast 2 (queue: 10/10
@@ -40,6 +41,8 @@ System.Func<CityBlast.Game, CityBlast.Tutor> tutorOf = g => fTutor.GetValue(g) a
 System.Func<CityBlast.Game, Vector2?> tgt = g => { var t = tutorOf(g); return t != null && t.target != null ? t.target() : null; };
 System.Func<CityBlast.Game, int> stockOf = g => (int)fStock.GetValue(g);
 System.Func<CityBlast.Game, int> live = g => { int n = 0; foreach (var o in (System.Collections.IList)fCharges.GetValue(g)) { var f = o.GetType().GetField("fired"); if (!(bool)f.GetValue(o)) n++; } return n; };
+System.Func<CityBlast.Game, string> lastOn = g => { var l = (System.Collections.IList)fCharges.GetValue(g); if (l.Count == 0) return "-";
+  var o = l[l.Count - 1]; var m = o.GetType().GetField("host").GetValue(o) as CityBlast.Member; return m == null ? "?" : ((m.d != null ? m.d.bid : "?") + m.i); };
 System.Func<string> pillText = () => { if (CityBlast.UI.root == null) return "-"; var s = "";
   foreach (Transform c in CityBlast.UI.root) if (c.name == "moment" && c.gameObject.activeInHierarchy) foreach (var tx in c.GetComponentsInChildren<UnityEngine.UI.Text>()) s += tx.text;
   return s == "" ? "-" : s; };
@@ -63,7 +66,7 @@ System.Action setSave = () => {
   d.Intro("rotate").f = 1; var tp = d.Intro("tipL2"); tp.c = 0; tp.f = 0; CityBlast.Save.Write(); };
 System.Action next = () => { if (line != "") W(line); line = ""; k++; stage = 0; sub = 0; shot = 0; tries = 0; restarts = 0; };
 System.Action<CityBlast.Game> result = g => {
-  line += " | END " + st(g) + " t2again " + CityBlast.Save.D.Intro("t2again").f + " steps " + CityBlast.Save.D.Intro("steps").f + " spots " + g.lastAgainSpots; };
+  line += " | END " + st(g) + " t2again " + CityBlast.Save.D.Intro("t2again").f + " steps " + CityBlast.Save.D.Intro("steps").f + " spots " + g.lastAgainSpots + " pick [" + g.lastAgainPick + "]"; };
 EditorApplication.CallbackFunction cb = null;
 cb = () => {
   try {
@@ -98,7 +101,7 @@ cb = () => {
     if (g.phase == CityBlast.Game.Phase.Done) { line += " | w1 ended Done (no lesson)"; result(g); next(); return; }
     if (g.AgainStep == 2 && sub == 0) { sub = 1; line += " | pill \"" + pillText() + "\" after " + (now() - t0).ToString("0.0", inv) + " s " + st(g); snap(g, "1pill");
       if (kind == "off" && mode == "blast0") { mBlast.Invoke(g, null); line += " | blast0 -> " + st(g); } return; }
-    if (g.AgainStep == 3) { line += " | spots " + hosts(g) + " (" + g.lastAgainSpots + ") " + st(g); snap(g, "2spot"); stage = 3; sub = 0; t0 = now(); return; }
+    if (g.AgainStep == 3) { line += " | spots " + hosts(g) + " (" + g.lastAgainSpots + ") pick [" + g.lastAgainPick + "] " + st(g); snap(g, "2spot"); stage = 3; sub = 0; t0 = now(); return; }
     if (g.AgainStep == 4) { line += " | no spots -> step 4 " + st(g); stage = 4; t0 = now(); return; }
     if (now() - t0 > 30) { line += " | NO LESSON " + st(g); result(g); next(); } return; }
   // 3: "Hit what's left!"
@@ -121,7 +124,7 @@ cb = () => {
     var p3 = tgt(g);
     if (!p3.HasValue) { if (now() - t0 > 6) { line += " | spot TARGET NONE " + st(g); mBlast.Invoke(g, null); stage = 5; t0 = now(); } return; }
     int before = live(g); tap(g, p3.Value); shot++;
-    line += " | tap" + shot + " @" + (p3.Value.x / Camera.main.pixelWidth).ToString("0.00", inv) + "," + (p3.Value.y / Camera.main.pixelHeight).ToString("0.00", inv) + (live(g) > before ? " placed" : " NOT PLACED");
+    line += " | tap" + shot + " @" + (p3.Value.x / Camera.main.pixelWidth).ToString("0.00", inv) + "," + (p3.Value.y / Camera.main.pixelHeight).ToString("0.00", inv) + (live(g) > before ? " placed on " + lastOn(g) : " NOT PLACED");
     if (shot == 1) snap(g, "3after1");
     if (shot > 8) { line += " | TOO MANY TAPS " + st(g); mBlast.Invoke(g, null); stage = 5; } t0 = now(); return; }
   // 4: "Tap BLAST!"

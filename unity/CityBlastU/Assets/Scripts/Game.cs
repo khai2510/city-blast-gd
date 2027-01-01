@@ -68,22 +68,32 @@ namespace CityBlast
         // the dock, 3 the hand on the spots ("Hit what's left!"), 4 the hand on BLAST ("Tap BLAST!"), 5 the second BLAST went off,
         // 6 over. againResume: back from a booster in the middle of it (no second pill).
         bool lessonAgain, againTap, againResume; int againStep, againPlaced0; float againT; Moment againPill;
-        readonly List<Member> againHost = new List<Member>();
+        // againFadeT: >= 0 while the dock line fades out (the words wait for it); againSeeT / againCamP / againCamQ: the 0.5 s re-check
+        // of the hand's spot, only while the view stands still
+        float againFadeT = -1f, againSeeT; Vector3 againCamP; Quaternion againCamQ;
+        readonly List<Member> againHost = new List<Member>();      // the part a finger taps for each spot
         readonly List<Vector3> againLocal = new List<Vector3>();   // each spot in its part's own frame (it follows the part)
+        readonly List<Member> againPost = new List<Member>();      // the post each spot's TNT must break (the host, or a post behind / under it)
+        readonly List<bool> againDone = new List<bool>();          // a tap in the hand's ring took the spot, wherever its TNT went
+        readonly List<UnityEngine.EventSystems.RaycastResult> againUi = new List<UnityEngine.EventSystems.RaycastResult>();
+        public string lastAgainPick = "";   // bench: how each spot was found ("B41", "B44>B47" a part beside it, "B44=B43" a stand-in post)
         // bench: at most AgainMax spots, never so many that fewer than AgainKeep TNT are left after them; a building counts as
         // standing with >= AgainStandK of its mass up; the dock line stays AgainPillT s; a TNT within AgainNear m covers a spot
         public static int AgainMax = 4, AgainKeep = 3;
         // U-310 OFF (build 01/01 13:1x, bench u310.cs): the hand stuck on a spot a tap cannot reach. After L2's first BLAST the
         // rubble of the right house D lies in front of B44 (a tap at its screen point lands on D105, 7.9 m away), so that spot
         // never counts as covered and the hand keeps pointing at it: 3 of 4 runs stacked 4 TNT there, C69 / C71 never came and
-        // blast 2 made 68-71 %; the 4th run (B44 down at blast 1: spots B41, C69, C71) won at blast 2 with 5 TNT left. Off until
-        // the spots are fixed (reachable spot or another post of the house, and a tap on the hand's spot always moves it on);
-        // the bench sets it on. Off = L2 plays as before U-310 ("Hit what still stands.").
+        // blast 2 made 68-71 %; the 4th run (B44 down at blast 1: spots B41, C69, C71) won at blast 2 with 5 TNT left.
+        // PREP 319 fix (AgainReach / AgainStandIn / AgainSee, still off until u310.cs passes in Unity): every spot is one a finger
+        // reaches (Aim at its screen point lands on a part whose TNT breaks the post), else another post of the same house that
+        // still brings it down, else the house is left out; a tap in the hand's ring always moves the hand on; the hand's spot is
+        // checked again every 0.5 s of a still view; the dock line is gone before "Hit what's left!" comes. The bench sets it on.
+        // Off = L2 plays as before U-310 ("Hit what still stands.").
         public static bool AgainOn = false;
         public static float AgainStandK = 0.35f, AgainPillT = 1.2f, AgainNear = 1.6f;
         public int lastAgainSpots = -1;   // bench: spots the hand showed this try (-1 = not shown)
         public int AgainStep { get { return againStep; } }   // bench
-        public bool HoldPlaceHint { get { return againStep == 1 && armed == null; } }   // U-310: Hud keeps "Tap to place TNT" off until the lesson's words come
+        public bool HoldPlaceHint { get { return (againStep == 1 || againStep == 2) && armed == null; } }   // U-310: Hud keeps "Tap to place TNT" off until the lesson's words come (also while the dock line fades)
         readonly HashSet<string> tutSent = new HashSet<string>();   // U-217: the tutorial_step names sent this try (each goes once)
         // U-23b (web intro.js 3): forced first use of a booster on its unlock level, after the Unlocked card
         string forceKey; float forceT; bool forcing; public int forceBlocked;
@@ -166,7 +176,7 @@ namespace CityBlast
             lessonDbl = idx == 2 && Save.D.Intro("t2dbl").f == 0;   // U-286
             lessonAgain = AgainOn && idx == 1 && Save.D.Intro("t2again").f == 0;   // U-310: until the second BLAST of a try on L2 (off: AgainOn)
             againStep = 0; againT = 0f; againTap = false; againResume = false; againPill = null; lastAgainSpots = -1;
-            againHost.Clear(); againLocal.Clear();
+            againHost.Clear(); againLocal.Clear(); againPost.Clear(); againDone.Clear(); againFadeT = -1f; againSeeT = 0f; lastAgainPick = "";
             tutSent.Clear();
             lesson2WaitSwipe = false;
             forceT = 0; forcing = false; forceBlocked = 0; missN = 0; rvBoosterUsed = false;
@@ -722,12 +732,22 @@ namespace CityBlast
                 return;
             }
             if (againStep == 2)
-            {
-                if (againTap || againT >= AgainPillT) StartAgainSpots();
+            {   // the dock line for AgainPillT s (a touch skips it), then it fades out WHOLE before "Hit what's left!" comes (Lead
+                // 01/01 13:1x: one line on screen at a time; Moment.Out fades 0.25 s, then the pill is gone)
+                if (againFadeT < 0f)
+                {
+                    if (!againTap && againT < AgainPillT) return;
+                    if (againPill != null) againPill.Out();
+                    againFadeT = 0f;
+                    return;
+                }
+                againFadeT += udt;
+                if (againPill == null || againFadeT >= 0.4f) StartAgainSpots();
                 return;
             }
             if (againStep == 3)
-            {   // every spot covered (or gone), no TNT left, or more TNT placed than spots (the player's own way): on to BLAST
+            {   // every spot taken (or gone), no TNT left, or more TNT placed than spots (the player's own way): on to BLAST
+                AgainSee(udt);
                 if (AgainNext() < 0 || stock <= 0 || charges.Count - againPlaced0 > againHost.Count) AgainBlastStep();
                 return;
             }
@@ -737,7 +757,7 @@ namespace CityBlast
 
         void ShowAgainPill()
         {
-            againStep = 2; againT = 0f; againTap = false;
+            againStep = 2; againT = 0f; againTap = false; againFadeT = -1f;
             if (moment != null) { var mo = moment; EndMoment(false); if (mo != null) Destroy(mo.gameObject); }   // one hint at a time
             againPill = Moment.Make(stock + " TNT left. Blast again!", false);
             againPill.above = TntTop;
@@ -749,7 +769,8 @@ namespace CityBlast
         void StartAgainSpots()
         {
             if (againPill != null) { againPill.Out(); againPill = null; }
-            againStep = 3; againT = 0f; againTap = false; againResume = false;
+            againStep = 3; againT = 0f; againTap = false; againResume = false; againFadeT = -1f;
+            againSeeT = 0f; if (cam != null) { againCamP = cam.transform.position; againCamQ = cam.transform.rotation; }
             againPlaced0 = charges.Count;
             AgainPick();
             lastAgainSpots = againHost.Count;
@@ -785,21 +806,26 @@ namespace CityBlast
         void AgainUiOff()
         {
             if (againPill != null) { againPill.Out(); againPill = null; }
+            againFadeT = -1f;
             if (againStep == 3 || againStep == 4) EndTutor();
         }
 
         void AgainQuit() { AgainUiOff(); lessonAgain = false; againStep = 0; }   // bench (PlacePlan): no lesson, nothing saved
 
-        // the first spot (in order) still to take: its part is there and standing and no TNT is on it or within AgainNear m
+        // the first spot (in order) still to take: no tap in its ring yet, its post still up, its part there and standing, and no
+        // live TNT on the post, within AgainNear m of the spot, or near enough to break the post (AgainKills)
         int AgainNext()
         {
             for (int k = 0; k < againHost.Count; k++)
             {
+                if (againDone[k]) continue;
+                var p = againPost[k];
+                if (p.dead || !StandPart(p)) continue;
                 var h = againHost[k];
                 if (!RetPart(h) || !StandPart(h)) continue;
                 var w = OnHost(h, againLocal[k]);
                 bool covered = false;
-                foreach (var c in charges) if (!c.fired && (c.host == h || Vector3.Distance(c.world, w) < AgainNear)) { covered = true; break; }
+                foreach (var c in charges) if (!c.fired && (c.host == p || Vector3.Distance(c.world, w) < AgainNear || AgainKills(p, c.world))) { covered = true; break; }
                 if (!covered) return k;
             }
             return -1;
@@ -815,13 +841,18 @@ namespace CityBlast
         }
 
         // The spots: buildings (bid) with >= AgainStandK of their mass standing (StandPart, as the score counts it), the most
-        // standing mass first (ties: plan order); each one's L.plan spots on parts still there and standing, in plan order, moved
-        // with their part since the level start (refP / refQ). A building that does not fit whole in what is left of the cap is
-        // skipped for a smaller one that does (one TNT on a two-post house drops nothing); a first one bigger than the cap is cut.
-        // Cap = AgainMax and stock - AgainKeep (1 at least while TNT is in stock).
+        // standing mass first (ties: plan order); each one's L.plan posts still there and standing, in plan order, moved with
+        // their part since the level start (refP / refQ). Each post gets a point a finger reaches (AgainReach: on the post, else
+        // on a part beside it whose TNT still breaks it); a post no finger reaches from here gets a stand-in post of the same
+        // house that still drops it with the others (AgainStandIn); a house with a post that has neither, or whose posts would
+        // not drop it (AgainDrops, Sim.BaseRule), is left out for the next one. A building that does not fit whole in what is
+        // left of the cap is skipped for a smaller one that does (one TNT on a two-post house drops nothing); a first one bigger
+        // than the cap is cut. Cap = AgainMax and stock - AgainKeep (1 at least while TNT is in stock).
+        int againAims;   // Aim calls left for this pick (the world is still, so one pick at most ~40 ms on L2)
         void AgainPick()
         {
-            againHost.Clear(); againLocal.Clear();
+            againHost.Clear(); againLocal.Clear(); againPost.Clear(); againDone.Clear(); lastAgainPick = "";
+            againAims = 120;
             var tot = new Dictionary<string, float>();
             var up = new Dictionary<string, float>();
             foreach (var m in sim.blocks)
@@ -840,6 +871,7 @@ namespace CityBlast
             int cap = Mathf.Min(AgainMax, stock - AgainKeep);
             if (cap < 1) cap = stock > 0 ? 1 : 0;
             var ks = new List<int>();
+            var posts = new List<Member>(); var hosts = new List<Member>(); var pts = new List<Vector3>(); var tags = new List<string>();
             foreach (var id in bids)
             {
                 if (againHost.Count >= cap) break;
@@ -847,40 +879,212 @@ namespace CityBlast
                 for (int k = 0; k < L.plan.Count; k++)
                 {
                     var h = PlanHost(k);
-                    if (h == null || RetBid(h) != id || !RetPart(h) || !StandPart(h) || againHost.Contains(h)) continue;
+                    if (h == null || RetBid(h) != id || !RetPart(h) || !StandPart(h) || againPost.Contains(h)) continue;
                     bool dup = false; foreach (int j in ks) if (PlanHost(j) == h) dup = true;
                     if (!dup) ks.Add(k);
                 }
                 if (ks.Count == 0 || (againHost.Count > 0 && againHost.Count + ks.Count > cap)) continue;
-                foreach (int k in ks)
+                posts.Clear(); hosts.Clear(); pts.Clear(); tags.Clear();
+                bool ok = true, cut = false;
+                for (int i = 0; i < ks.Count; i++)
                 {
-                    if (againHost.Count >= cap) break;
-                    var h = PlanHost(k);
-                    var w = AgainSpotAt(h, h.P + h.Q * (Quaternion.Inverse(h.refQ) * (L.plan[k].Value - h.refP)));
-                    againHost.Add(h); againLocal.Add(Quaternion.Inverse(h.Q) * (w - h.P));
+                    if (againHost.Count + posts.Count >= cap) { cut = true; break; }
+                    var h = PlanHost(ks[i]);
+                    Member host, alt; Vector3 w;
+                    if (AgainReach(h, h.P + h.Q * (Quaternion.Inverse(h.refQ) * (L.plan[ks[i]].Value - h.refP)), out host, out w))
+                    {
+                        posts.Add(h); hosts.Add(host); pts.Add(w); tags.Add(AgainTag(h) + (host != h ? ">" + AgainTag(host) : ""));
+                        continue;
+                    }
+                    // the house's posts taken so far and still to take: a stand-in must drop the house with one of them
+                    var rest = new List<Member>(posts);
+                    for (int j = i + 1; j < ks.Count; j++) rest.Add(PlanHost(ks[j]));
+                    if (AgainStandIn(h, rest, out alt, out host, out w))
+                    {
+                        posts.Add(alt); hosts.Add(host); pts.Add(w);
+                        tags.Add(AgainTag(h) + "=" + AgainTag(alt) + (host != alt ? ">" + AgainTag(host) : ""));
+                        continue;
+                    }
+                    ok = false; tags.Add(AgainTag(h) + "!");
+                    break;
+                }
+                if (!ok || posts.Count == 0 || (!cut && !AgainDrops(posts)))
+                {   // a finger cannot bring this house down from here: the next house
+                    lastAgainPick += (lastAgainPick.Length > 0 ? " " : "") + "skip(" + string.Join(",", tags.ToArray()) + ")";
+                    continue;
+                }
+                for (int i = 0; i < posts.Count; i++)
+                {
+                    againPost.Add(posts[i]); againHost.Add(hosts[i]); againDone.Add(false);
+                    againLocal.Add(Quaternion.Inverse(hosts[i].Q) * (pts[i] - hosts[i].P));
+                    lastAgainPick += (lastAgainPick.Length > 0 ? " " : "") + tags[i];
                 }
             }
         }
 
-        // the plan point when a tap there lands on that part (Aim, as a finger would); else the first point up the part, 0.8 m
-        // steps, that does (rubble of the first BLAST can lie in front of a post's foot); else the plan point
-        Vector3 AgainSpotAt(Member h, Vector3 w0)
+        static string AgainTag(Member m) { return m == null ? "-" : RetBid(m) + m.i; }
+        static float XzDist(Vector3 a, Vector3 b) { float x = a.x - b.x, z = a.z - b.z; return Mathf.Sqrt(x * x + z * z); }
+
+        // the point of o's box nearest to p (Sim.NearestPoint: the blast measures its damage to this point)
+        static Vector3 BoxPoint(Member o, Vector3 p)
         {
-            if (cam == null) return w0;
-            Vector3 upAx = h.Q * Vector3.up;
-            float room = Mathf.Max(0f, h.half.y - 0.4f - Vector3.Dot(w0 - h.P, upAx));
-            for (int i = 0; i < 5; i++)
+            var lp = Quaternion.Inverse(o.Q) * (p - o.P);
+            lp.x = Mathf.Clamp(lp.x, -o.half.x, o.half.x); lp.y = Mathf.Clamp(lp.y, -o.half.y, o.half.y); lp.z = Mathf.Clamp(lp.z, -o.half.z, o.half.z);
+            return o.Q * lp + o.P;
+        }
+
+        // the farthest one TNT may sit from the post's box and still break it (Sim.Boom: tntDmg x (1 - d/R)^1.1 x the material's
+        // dmg, less its armour, against the post's hp now, with a 1.3x margin); 0 = one TNT off the post never breaks it
+        // (L2 wood posts, hp 30 vs 260: 3.1 m)
+        float AgainKillR(Member post)
+        {
+            if (post == null || post.def == null || L.tntRadius <= 0f) return 0f;
+            float per = L.tntDmg * post.def.dmg * (post.def.armor > 0f ? 1f - post.def.armor : 1f);
+            if (per <= 0f) return 0f;
+            float need = Mathf.Max(0f, post.hp) * 1.3f / per;   // (1 - d/R)^1.1 must reach this
+            if (need >= 1f) return 0f;
+            return L.tntRadius * (1f - Mathf.Pow(need, 1f / 1.1f));
+        }
+        bool AgainKills(Member post, Vector3 w) { float r = AgainKillR(post); return r > 0f && Vector3.Distance(BoxPoint(post, w), w) <= r; }
+
+        // the posts' TNT drop their house (Sim.BaseRule: a broken pier with another broken pier of its group within reach x gap;
+        // a post that is no pier, a group already down or a one-post rule cannot be judged here and passes)
+        static bool AgainDrops(List<Member> posts)
+        {
+            foreach (var p in posts)
             {
-                float d = Mathf.Min(room, 0.8f * i);
-                if (i > 0 && d <= 0.8f * (i - 1) + 0.01f) break;   // no room left up the part
-                var w = w0 + upAx * d;
-                var s = cam.WorldToScreenPoint(w);
-                if (s.z <= 0f) continue;
-                Member hit; Vector3 hp, hn; bool touched;
-                Aim(new Vector2(s.x, s.y), out hit, out hp, out hn, out touched);
-                if (hit == h) return w;
+                var G = p.baseG;
+                if (G == null || G.d == null || G.done || G.d.n <= 1 || G.d.rule == "keep" || G.d.rule == "none") return true;
+                float lim = G.d.reach * G.d.gap;
+                foreach (var q in G.piers)
+                    if (q != p && (q.dead || posts.Contains(q)) && XzDist(q.spawn, p.spawn) <= lim) return true;
             }
-            return w0;
+            return false;
+        }
+
+        // a screen point a finger can use: inside the view (4 % margins) and on no HUD / card graphic (the same UI raycast that
+        // keeps such a touch off the town: EventSystem.IsPointerOverGameObject in HandleInput)
+        bool AgainOnScreen(Vector2 s)
+        {
+            if (cam == null) return false;
+            float W = cam.pixelWidth, H = cam.pixelHeight;
+            if (s.x < W * 0.04f || s.x > W * 0.96f || s.y < H * 0.04f || s.y > H * 0.96f) return false;
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            if (es == null) return true;
+            var pe = new UnityEngine.EventSystems.PointerEventData(es);
+            pe.position = s;
+            againUi.Clear(); es.RaycastAll(pe, againUi);
+            return againUi.Count == 0;
+        }
+
+        // a finger at the screen point of `world` (Aim, as Tap does): true when it lands on a part that takes a TNT and that TNT
+        // (Place: the hit point + 0.18 m along the face) breaks the post; m / hp = that part and the point
+        bool AgainTapAt(Member post, Vector3 world, out Member m, out Vector3 hp)
+        {
+            m = null; hp = world;
+            if (cam == null || againAims <= 0) return false;
+            var s = cam.WorldToScreenPoint(world);
+            if (s.z <= 0f) return false;
+            var sp = new Vector2(s.x, s.y);
+            if (!AgainOnScreen(sp)) return false;
+            againAims--;
+            Vector3 hn; bool touched;
+            if (!Aim(sp, out m, out hp, out hn, out touched) || m == null || !RetPart(m)) { m = null; return false; }
+            if (m != post && !AgainKills(post, hp + hn * 0.18f)) { m = null; return false; }
+            return true;
+        }
+
+        // U-310 (build 01/01 13:1x: after L2's first BLAST the tap at B44 landed on D105 in front of it): the point nearest to w0
+        // that a finger reaches and whose TNT breaks the post. (a) On the post: 7 heights from 0.4 m over its foot to 0.4 m under
+        // its top, at w0's face offset, the nearest to w0's height first. (b) On a part beside it: for each standing part within
+        // AgainKillR of the post, its point nearest the post's axis, the nearest part first (at most 10).
+        bool AgainReach(Member post, Vector3 w0, out Member host, out Vector3 w)
+        {
+            host = null; w = w0;
+            if (cam == null || post == null || post.dead) return false;
+            Vector3 upAx = post.Q * Vector3.up;
+            float h0 = Vector3.Dot(w0 - post.P, upAx), lo = 0.4f - post.half.y, hi = post.half.y - 0.4f;
+            if (hi < lo) { lo = 0f; hi = 0f; }
+            Vector3 off = w0 - post.P - upAx * h0;   // the plan point's face offset, kept at every height
+            var hs = new List<float>();
+            for (int i = 0; i < 7; i++) hs.Add(Mathf.Lerp(lo, hi, i / 6f));
+            hs.Sort((a, b) => Mathf.Abs(a - h0).CompareTo(Mathf.Abs(b - h0)));
+            Member m; Vector3 hp;
+            foreach (float y in hs)
+                if (AgainTapAt(post, post.P + off + upAx * y, out m, out hp)) { host = m; w = hp; return true; }
+            float reach = AgainKillR(post);
+            if (reach <= 0f) return false;
+            var near = new List<Member>(); var nearW = new List<Vector3>(); var nearD = new List<float>();
+            foreach (var q in sim.blocks)
+            {
+                if (q == post || !RetPart(q) || !StandPart(q)) continue;
+                float bd = float.MaxValue; Vector3 bw = q.P;
+                for (int i = 0; i < 3; i++)
+                {
+                    var cp = BoxPoint(q, post.P + upAx * Mathf.Lerp(lo, hi, i / 2f));
+                    float d = Vector3.Distance(BoxPoint(post, cp), cp);
+                    if (d < bd) { bd = d; bw = cp; }
+                }
+                if (bd > reach * 0.8f) continue;   // room for the TNT's 0.18 m off the face
+                near.Add(q); nearW.Add(bw); nearD.Add(bd);
+            }
+            var idx = new List<int>();
+            for (int i = 0; i < near.Count; i++) idx.Add(i);
+            idx.Sort((a, b) => nearD[a].CompareTo(nearD[b]));
+            for (int n = 0; n < idx.Count && n < 10; n++)
+                if (AgainTapAt(post, nearW[idx[n]], out m, out hp)) { host = m; w = hp; return true; }
+            return false;
+        }
+
+        // a post no finger reaches: the nearest other standing pier of its group (AgainReach) that still drops the house with
+        // one of `rest` (the house's other posts to take) or with a pier already broken (Sim.BaseRule reach x gap)
+        bool AgainStandIn(Member post, List<Member> rest, out Member alt, out Member host, out Vector3 w)
+        {
+            alt = null; host = null; w = Vector3.zero;
+            var G = post != null ? post.baseG : null;
+            if (G == null || G.d == null) return false;
+            float lim = G.d.reach * G.d.gap;
+            var cand = new List<Member>();
+            foreach (var q in G.piers)
+            {
+                if (q == post || rest.Contains(q) || againPost.Contains(q) || !RetPart(q) || !StandPart(q)) continue;
+                bool pairs = G.d.n <= 1;
+                foreach (var o in G.piers) if (!pairs && o != q && (o.dead || rest.Contains(o)) && XzDist(o.spawn, q.spawn) <= lim) pairs = true;
+                if (pairs) cand.Add(q);
+            }
+            cand.Sort((a, b) => XzDist(a.spawn, post.spawn).CompareTo(XzDist(b.spawn, post.spawn)));
+            for (int n = 0; n < cand.Count && n < 4; n++)
+                if (AgainReach(cand[n], cand[n].P, out host, out w)) { alt = cand[n]; return true; }
+            host = null;
+            return false;
+        }
+
+        // U-310: every 0.5 s of a still view (no finger down, the camera not moving) the hand's spot is tapped in thought: rubble
+        // that slid in front of it, or a turned view -> the same post from another point, else a stand-in post; neither: the spot
+        // is dropped and the hand moves on (it never waits on a spot no finger can take)
+        void AgainSee(float udt)
+        {
+            if (cam == null) return;
+            var ct = cam.transform;
+            bool still = (ct.position - againCamP).sqrMagnitude < 1e-4f && Quaternion.Angle(ct.rotation, againCamQ) < 0.05f;
+            againCamP = ct.position; againCamQ = ct.rotation;
+            if (!still || downId != int.MinValue || pinching) { againSeeT = 0f; return; }
+            againSeeT += udt;
+            if (againSeeT < 0.5f) return;
+            againSeeT = 0f;
+            int k = AgainNext();
+            if (k < 0) return;
+            var post = againPost[k];
+            Member m, host, alt; Vector3 hp, w;
+            againAims = 60;
+            if (AgainTapAt(post, OnHost(againHost[k], againLocal[k]), out m, out hp)) return;
+            var rest = new List<Member>();
+            for (int j = 0; j < againPost.Count; j++) if (j != k) rest.Add(againPost[j]);
+            string was = AgainTag(post);
+            if (AgainReach(post, post.P, out host, out w)) alt = post;
+            else if (!AgainStandIn(post, rest, out alt, out host, out w)) { againDone[k] = true; lastAgainPick += " drop(" + was + ")"; return; }
+            againPost[k] = alt; againHost[k] = host; againLocal[k] = Quaternion.Inverse(host.Q) * (w - host.P);
+            lastAgainPick += " see(" + was + (alt != post ? "=" + AgainTag(alt) : "") + (host != alt ? ">" + AgainTag(host) : "") + ")";
         }
 
         // ------------------------------------------------------------------ U-92: moment lessons (web intro.js inSwipe / inStep)
@@ -2222,6 +2426,8 @@ namespace CityBlast
             if (phase != Phase.Plan) return;
             // L1 lesson: only the ring takes taps before the first TNT
             if (lesson1 && tutor != null && charges.Count == 0 && !tutor.Inside(screen)) { DullTap(); return; }
+            // U-310: a tap in the hand's ring always moves the hand on, wherever its TNT goes (a part in front can take it)
+            if (againStep == 3 && tutor != null && tutor.Inside(screen)) { int ak = AgainNext(); if (ak >= 0) againDone[ak] = true; }
             Member m; Vector3 point, normal; bool touched;
             Aim(screen, out m, out point, out normal, out touched);
             if (armed == "wreck" || armed == "sky")
