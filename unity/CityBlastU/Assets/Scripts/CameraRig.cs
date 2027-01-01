@@ -195,7 +195,7 @@ namespace CityBlast
             float playMid = PlayMidPx(VH, chipLiftPx);
             float halfW = Mathf.Min(VW * 0.435f, VW * 0.5f - 16f * cssK);
             float minSy = Mathf.Max((0.12f - 0.5f) * VH, (botInsetPx + 4f * sc) - VH * 0.5f) - playMid;
-            float maxSy = (0.88f - 0.5f) * VH - playMid;
+            float maxSy = Mathf.Min((0.88f - 0.5f) * VH, (VH - topInsetPx - 8f * sc) - VH * 0.5f) - playMid;
             float maxH = playH * hFrac;
 
             var inv = Quaternion.Inverse(Quaternion.Euler(pt * Mathf.Rad2Deg, yw * Mathf.Rad2Deg, 0));

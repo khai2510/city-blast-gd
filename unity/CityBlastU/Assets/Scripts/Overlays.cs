@@ -5410,11 +5410,13 @@ namespace CityBlast
             float press = Mathf.Repeat(Time.unscaledTime, 1.2f);
             float k = (Save.D != null && Save.D.rm) ? 1f : (press < 0.15f || (press > 0.3f && press < 0.45f) ? 0.85f : 1f);
 
-            // U-77a / U-77c / F003: flip hand vertically near bottom edge (BLAST! button) & horizontally near right edge (booster rail).
+            // U-77a / U-77c / F003 / U-304: flip hand vertically near bottom edge (BLAST! button) & horizontally near right edge (booster rail).
             // On "Tap BLAST!" (nearBottom && !dim), frame the outer BLAST capsule with the ring and touch the top-right rim so "BLAST!" is never covered.
+            // On booster spotlight intros (L9 Ball, L19 Net, L31 Sky Strike), place the hand ABOVE the chip pointing down so it NEVER covers the red count badge, dock, or lower chip.
             bool nearBottom = (p.y - (-size.y * 0.5f)) < 96f;
             bool nearRight = (size.x * 0.5f - p.x) < 68f;
             bool isBlastCue = nearBottom && !dim && label != null && !string.IsNullOrEmpty(label.text) && label.text.IndexOf("BLAST", StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isBoostSpot = dim && (p.y - (-size.y * 0.5f)) < 320f && Mathf.Abs(p.x) > size.x * 0.25f;
             if (isBlastCue)
             {
                 float ks = Overlays.K1Scale();
@@ -5422,6 +5424,15 @@ namespace CityBlast
                 ring.sizeDelta = new Vector2(188f * ks * pul, 88f * ks * pul);
                 hand.anchoredPosition = p + new Vector2(62f * ks, 26f * ks);
                 hand.localScale = new Vector3(-k, -k, 1f);
+            }
+            else if (isBoostSpot)
+            {
+                float ks = Overlays.K1Scale();
+                bool onRight = p.x >= 0f;
+                ring.anchoredPosition = p;
+                ring.sizeDelta = Vector2.one * R * 2.2f;
+                hand.anchoredPosition = p + new Vector2((onRight ? -8f : 8f) * ks, 28f * ks);
+                hand.localScale = new Vector3(onRight ? -k : k, -k, 1f);
             }
             else
             {

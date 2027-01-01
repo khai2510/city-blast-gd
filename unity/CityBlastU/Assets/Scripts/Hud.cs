@@ -114,7 +114,7 @@ namespace CityBlast
                 float colTop = UI.TopSafeCss;
                 if (col != null && UI.root != null && UI.root.rect.height > 1f)
                     colTop = Mathf.Max(colTop, (1f - col.anchorMax.y) * UI.root.rect.height);
-                return 102f + colTop;
+                return Mathf.Max(102f, 98f * hudK) + colTop;
             }
         }
         public float BotInsetCss

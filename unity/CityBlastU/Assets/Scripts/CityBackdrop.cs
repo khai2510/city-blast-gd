@@ -3524,8 +3524,8 @@ namespace CityBlast
                 }
                 else if (isGlassKeep && m.def.hide && k == "g7uPtCore")
                 {
-                    // L45 Glass Keep (U-237 + U-298(1)): brightened (+15%) silver-sage glass tower G (#88B8B5 WindowGlass) + satin platinum mullions (#E4EBF0) + matching fragments (0 beige boxes, 0 keep blue)
-                    m.mr.sharedMaterial = GetSkinMat(null, Hex32(0x88, 0xB8, 0xB5), 0f, 0.80f, 0.14f);
+                    // L45 Glass Keep (U-237 + U-298(1) + U-304): brightened (+15%) silver-sage glass tower G (#88B8B5 WindowGlass) + platinum mullions + matched silver-sage fracture base (#6A8283, 0 neon mint, 0 brown/beige chunks)
+                    m.mr.sharedMaterial = GetSkinMat(null, Hex32(0x6A, 0x82, 0x83), 0f, 0.78f, 0.12f);
                     if (m.go != null)
                         RetintGlassKeepCore(m);
                 }
@@ -6231,7 +6231,7 @@ namespace CityBlast
                         else if (isGlassKeep)
                         {
                             if (k == "g7uPtCore" && bid == "G")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L45_G", style = 7, winScale = 0.96f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x88, 0xB8, 0xB5), ledgeCol = Hex32(0xE4, 0xEB, 0xF0), accentCol = Hex32(0xB2, 0xC6, 0xC8) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L45_G", style = 7, winScale = 0.96f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x52, 0x6E, 0x6F), ledgeCol = Hex32(0xC0, 0xCA, 0xD2), accentCol = Hex32(0x6C, 0x7E, 0x84) };
                             else if (bid == "G" && (k == "a1mdC" || k == "concrete"))
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L45_GC", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x46, 0x62, 0x68), ledgeCol = Hex32(0xD6, 0xCF, 0xC5), accentCol = Hex32(0xCF, 0xD8, 0xE2) };
                             else if (bid == "A" && (k == "g7uGwPier" || k == "g7uGwWall" || k == "a1mdB"))
@@ -6476,8 +6476,10 @@ namespace CityBlast
                     foreach (var kv in buckets)
                         if (kv.Value.area > win.area) win = kv.Value;
 
+                    // U-304: Full curtain-wall glass towers (L45_G) have >85% WindowGlass exterior skipped above; keep their curated silver-sage glass fracture material instead of thin dark mullion/slab scraps.
+                    bool keepCuratedGlass = coreHidden && blockFragSpec.TryGetValue(m.d, out var glassSpec) && glassSpec.key == "L45_G";
                     // Hidden cores always adopt their dominant exterior wall; visible cores adopt cladding only when one wall color truly wraps the block (>= 80% of core surface, so window frames/trims never override walls)
-                    if (win.bestMat != null && (coreHidden || win.area >= coreArea * 0.80f))
+                    if (!keepCuratedGlass && win.bestMat != null && (coreHidden || win.area >= coreArea * 0.80f))
                     {
                         Material shellMat = GetCachedShellMat(win.bestMat, win.bestCol, win.bestNoUv);
                         blockMatByData[m.d] = shellMat;
