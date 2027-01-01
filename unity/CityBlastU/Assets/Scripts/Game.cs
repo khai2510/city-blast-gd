@@ -1777,7 +1777,17 @@ namespace CityBlast
         {
             float t = sim.gameT - lastBlastT;
             int moving = sim.MovingCount();
-            if (!dudChecked && t > 1f && moving < 3) { dudChecked = true; if (!Budged()) { UI.Toast("Didn't budge. Try another spot."); return true; } }
+            // U-323 (build 01/01 19:0x, u323.cs): out of TNT with a Ball / Strike left, no "Try another spot." (no TNT to try with):
+            // the booster's own line says what to do, and a toast keeps the dock line off (Hud.RefreshPlaceHint, one line at a time)
+            if (!dudChecked && t > 1f && moving < 3)
+            {
+                dudChecked = true;
+                if (!Budged())
+                {
+                    if (!(OutOfTnt() && wave < L.maxWaves && UsableBooster() != null)) UI.Toast("Didn't budge. Try another spot.");
+                    return true;
+                }
+            }
             // stableT in physics steps (web fixedStep: settled() ? stableT + DT : 0), so it runs at the world's rate under FF / slow-mo
             int k = sim.stepsThisFrame;
             if (k > 0) stableT = sim.calmSteps >= k ? stableT + k * L.dt : sim.calmSteps * L.dt;
