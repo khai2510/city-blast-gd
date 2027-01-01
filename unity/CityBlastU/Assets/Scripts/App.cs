@@ -43,6 +43,9 @@ namespace CityBlast
             I = this;
             Application.targetFrameRate = 60; QualitySettings.vSyncCount = 0; Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Save.Load();
+            // U-217: the local event log (Analytics.cs) before the first event: its pump on this object, session_start. The clock is
+            // read first for day_since_install (read again below as before: a second read moves nothing)
+            GameClock.Read(); AnalyticsLog.Begin(gameObject);
             // U-300(3): a try of the next new level spent before the app closed can't go on: Home shows the streak as it is
             int streakWas = Streak.Shown(Save.D.shop.streak);
             if (Streak.Leave(ref Save.D.shop.streak, Save.D.level + 1))
