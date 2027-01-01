@@ -1515,7 +1515,8 @@ namespace CityBlast
                     });
                     return;
                 }
-                Overlays.GetMore(def, () => RefreshChips());
+                // U-303(2): a pack bought for coins here redraws the HUD wallet at once (it kept the old number until the next BLAST)
+                Overlays.GetMore(def, WalletChanged);
                 return;
             }
             // U-77h: mark the intro as used before the Net branch returns (it skipped the mark); badges show Have()
