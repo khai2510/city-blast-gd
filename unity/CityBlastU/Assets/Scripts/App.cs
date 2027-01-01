@@ -57,6 +57,8 @@ namespace CityBlast
             }
             // U-307(a): boosters picked for a level the app closed on before its first BLAST / swing / strike come back to stock
             Boosters.RefundPick("relaunch");
+            // U-319: a try the app closed on after its first BLAST / swing / strike, not won, costs its life now
+            SettleTry("relaunch");
             gameObject.AddComponent<AudioMan>();
             UI.Init(this);
             gameObject.AddComponent<Screens>();
@@ -241,6 +243,50 @@ namespace CityBlast
             if (rig != null) rig.reduceMotion = rm;
         }
 
+        // ---------------------------------------------------------------- U-319: lives (Lives.cs)
+        // every Play button (Home, the chest card, City Map, the Win / Lose / Pause cards) comes here: go runs now, or, with no life
+        // left for a new try (the open try's life counted as gone), the More Lives card opens and go runs once a life is got there;
+        // its ✕ stays where the Play was tapped. PlayLevel itself never asks (benches, dev keys, the level editor, the direct start
+        // of L1-L3). true = went now
+        public bool Gate(string from, System.Action go)
+        {
+            if (busy || go == null) return false;
+            if (!OutOfLives()) { go(); return true; }
+            Overlays.MoreLives(from, go, () =>
+            {   // the Win card is gone once its Next was tapped (U-240(1)): a finished level with no card goes Home
+                if (game != null && game.phase == Game.Phase.Done && !game.CardOpen) GoHome(0);
+            });
+            return false;
+        }
+
+        public void Play(int idx, string from, bool retry = false, bool noPick = false, bool armNet = false)
+        {
+            if (idx >= levels.Count) { PlayLevel(idx, retry, noPick, armNet); return; }   // "More levels soon": no life needed
+            Gate(from, () => PlayLevel(idx, retry, noPick, armNet));
+        }
+
+        public static bool OutOfLives()
+        {
+            GameClock.Read();
+            return Lives.Blocks(ref Save.D.lives, Save.D.level, GameClock.Now);
+        }
+
+        // the try open now (or the one the app closed on) was spent and not won: its life goes. how: "lose" (its Lose card was
+        // left), "quit" (Pause > Restart / Home), "relaunch" (the app closed on it); null = read from the level. Nothing owed:
+        // nothing happens, so every way out of a level may call it (EndLevel does)
+        public void SettleTry(string how = null)
+        {
+            if (Save.D.lives.owe == 0) return;
+            if (how == null) how = game != null && game.phase == Game.Phase.Done ? "lose" : "quit";
+            GameClock.Read();
+            int lv = Lives.Settle(ref Save.D.lives, GameClock.Now);
+            int left = Lives.Count(ref Save.D.lives, GameClock.Now);
+            Save.Write();
+            if (Services.Analytics == null) return;
+            Services.Analytics.Event("life_lost", new Dictionary<string, object> { { "level", lv }, { "how", how }, { "lives", left } });
+            if (left == 0) Services.Analytics.Event("lives_out", new Dictionary<string, object> { { "level", lv } });
+        }
+
         // ---------------------------------------------------------------- flow
         // noPick (U-23a): Pause > Restart and the bench keys start the level straight, as web startLevel (no booster pick)
         public void PlayLevel(int idx, bool retry = false, bool noPick = false, bool armNet = false)
@@ -315,6 +361,7 @@ namespace CityBlast
 
         void EndLevel()
         {
+            SettleTry();   // U-319: a try spent and not won costs its life once its level is left (Try Again, Skip, Home, Restart)
             // U-307(a): the level is left (Home, Restart, the next level, Map): picks still held were never used, back to stock.
             // After a won / lost try there is nothing held (Game.TrySpent cleared it at the first BLAST / swing / strike).
             Boosters.RefundPick("left");

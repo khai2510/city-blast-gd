@@ -1,6 +1,7 @@
 # Màn 79 · Press Tower · phiếu (U-301, lô L71–L80)
 
-Bậc **Thường (N)**. Bài **L2**: đổ chùm. Slot 79. Kiểu nhà mới trong `lv/K79-press.js`: `g7uPress79` (toà báo), `g7uRotary79` (xưởng in mái răng cưa), `g7uBoiler79` (nhà nồi hơi), `g7uStack79` (ống khói). Không cơ chế mới, không toà xanh, không thùng đỏ.
+Bậc **Thường (N)**. Bài **L2**: đổ chùm. Slot file 79. Kiểu nhà mới trong `lv/K79-press.js`: `g7uPress79` (toà báo), `g7uRotary79` (xưởng in mái răng cưa), `g7uBoiler79` (nhà nồi hơi), `g7uStack79` (ống khói). Không cơ chế mới, không toà xanh, không thùng đỏ.
+**Vị trí trong game: 78** (nhịp khó 01/01 trưa: 78 là Thường, 79 phải rất dễ, nên đổi chỗ với Copper Quarter). Tên file vẫn theo số 79, nhà giữ nguyên.
 Trạng thái: **ĐẠT dải trên web** (01/01, 16/18 lượt, đo kiểu mới: vết nứt giữ nguyên giữa các đợt như Unity). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
@@ -22,7 +23,7 @@ Trạng thái: **ĐẠT dải trên web** (01/01, 16/18 lượt, đo kiểu mớ
 | H2, xưởng in xa | 7.0, −5.5 | 5.8 × 10.0 m | 15.2 m |
 | V, nhà nồi hơi | −6.2, 11.2 | 5.8 × 5.8 m | 16.8 m |
 | S, ống khói | −1.4, 11.8 | 2.4 × 2.4 m | 36 m |
-Góc xa nhất 17.1 m. Khác màn bên: L78 là các khối nhà thấp so le, L80 là mặt bằng chữ E. Khác L37 (tháp cạnh ba tấm song song), L41 (tháp đè một nhà dài): ở đây hai xưởng nằm ngang đường ngã, xô nhau, và có việc thứ hai tách riêng.
+Góc xa nhất 17.1 m. Khác màn bên (theo vị trí trong game): 77 là hai tháp canh và nhà xanh (Chapel Watch), 79 là các khối nhà thấp so le (Copper Quarter). Khác L37 (tháp cạnh ba tấm song song), L41 (tháp đè một nhà dài): ở đây hai xưởng nằm ngang đường ngã, xô nhau, và có việc thứ hai tách riêng.
 Ống khói che một chân sau của toà báo ở góc mở; hai chân cần bắn (phía x+) quay về người chơi.
 
 ## 3. Vật liệu và bảng màu

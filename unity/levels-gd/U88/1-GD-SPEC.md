@@ -1,52 +1,60 @@
-# Màn 88 · Riverside Flats · phiếu (U-301, lô L81–L90)
+# Màn 88 · Safe Harbour · phiếu (U-301, lô L81–L90)
 
-Bậc **Nghỉ (R)**, ngay sau màn Khó L87. Bài: không. Slot 88. Kiểu nhà mới `g7uFlats88`, `g7uRiver88` (file `lv/K88-river.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
+Bậc **Thường (N)**, vị trí 88 (trước là 89; đổi chỗ với Riverside Flats ngày 01/01 theo nhịp khó mới). Bài **L7 tránh nhà xanh + L2 đổ chùm**. Slot 88. Kiểu nhà `g7uHarbour89`, `g7uQuay89`, `g7uBasin89` (file `lv/K89-harbour.js`, giữ tên kiểu cũ). Có một bệnh viện xanh (`keep6`), không thùng đỏ.
+Trạng thái: **ĐẠT trên web** theo các cổng của dự án (01/01, đo với vết nứt giữ giữa các đợt như Unity, tính cả luật nhà xanh). **Còn hở:** cố ý tìm thì 12 trong 26 quả thắng được trong một đợt (mục 6). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
 |---|---|
-| Nhìn vào thấy | Một con sông chảy thẳng về phía người chơi, cầu gỗ nhỏ bắc ngang, mỗi bờ năm chung cư mảnh cao dần về phía xa, ban công kính và vườn trên mái |
-| Thử đầu tiên | Một quả ở sảnh kính mỗi khối. Đúng ngay: cả khối ngã |
-| Khoảnh khắc đã mắt | Hai cặp cao nhất ở cuối sông ngã chéo qua nước, hai bờ cùng sụp về phía nhau |
-| Vì sao có thể chưa xong lượt đầu | Dồn nhiều quả vào một bờ nên bờ kia còn khối chưa ai đụng |
-| `ftip` (thua) | **Give every block one bomb.** (5 từ) |
-| `dud` | "Every lobby is thin glass!" |
+| Nhìn vào thấy | Cảng nhỏ: tháp trụ sở trắng 60 m có đèn hiệu trên đỉnh, toà phụ 34 m bên trái, hai nhà kho bến bên phải, bến nước có thuyền ở giữa. Bệnh viện xanh ở góc trái gần camera, đứng chếch trước toà phụ |
+| Thử đầu tiên | Bắn toà phụ ở mặt trước vì gần và thấp: nó ngã về phía bệnh viện |
+| Khoảnh khắc "à" | Cho tháp ngã ngang sang trái: nó đè luôn toà phụ, cách bệnh viện cả một khoảng sân |
+| Khoảnh khắc đã mắt | Tháp trắng nằm đè toà phụ, đèn hiệu văng ra mép bến |
+| `ftip` (thua) | **Never push it toward the blue.** (6 từ) |
+| `dud` | "Lay the tower on its annex!" |
 
 ## 2. Bố cục (toạ độ web; góc mở nhìn từ +x +z)
-Sông rộng 5 m chạy dọc đường chéo về phía camera. Hai bờ soi gương, tim hai dãy cách nhau 15.4 m. Mỗi bờ: hai cặp nhà chung tường rồi một nhà đứng riêng ở gần camera.
-| Khối | x, z | Mặt bằng | Cao |
-|---|---|---|---|
-| A1 · B1 (mỗi khối 2 nhà) | (−2.3, −13.2) · (−13.2, −2.3) | 9.2 × 4.6 m | 25 và 23.5 m |
-| A2 · B2 (mỗi khối 2 nhà) | (4.9, −6.0) · (−6.0, 4.9) | 9.2 × 4.6 m | 23.5 và 22 m |
-| A3 · B3 (một nhà) | (12.2, 1.3) · (1.3, 12.2) | 4.6 × 4.6 m | 20.5 m |
-Góc xa nhất 17.0 m (bãi bán kính 19 m). Nước, lối dạo, cầu, đèn, bụi cây là trang trí.
-Khác màn bên: L87 là tháp kho bạc giữa hai nhà gác; L89 là trụ sở cảng. Khác các màn nghỉ khác: L85 là sáu cụm xoay vuông góc, L81 là vòng quanh quảng trường.
+| Toà | x, z | Mặt bằng | Cao | Khối lượng |
+|---|---|---|---|---|
+| T tháp trụ sở | (2.4, −7.6) | 8 × 8 m | 60 m | 50 % |
+| M toà phụ | (−7.2, −7.8) | 6.8 × 6.8 m | 34 m | 24 % |
+| H1, H2 nhà kho bến | (11.0, −7.6), (11.0, 2.6) | 5.2 × 7.2 m | 14 m | 13 % mỗi nhà |
+| Bệnh viện xanh | (−12.9, 8.4) | 2 × 3 nhịp, 3 tầng | 10 m | không tính điểm |
+
+Hai kho cách nhau 3 m: chồng ba, bốn quả chỉ hạ được một kho. Góc xa nhất 17.6 m. Bến nước, thuyền, cọc neo là trang trí.
+Khác màn bên: L87 là tháp kho bạc sau nhà gác; L89 là hai dãy chung cư bên sông. Khác L45, L63 (nhà xanh sát hoặc sau toà chính): ở đây nhà xanh ở góc xa, chỉ nằm trên một đường ngã sai.
 
 ## 3. Vật liệu và bảng màu
-Tường trát năm màu `#E9B99A`, `#F2E6C9`, `#B9CDB0`, `#E8C66E`, `#D98E73`; bê tông `#CFC9BC`, `#A39D90`; lan can kính `#BFDCD3`; kính `#4B6660`; gỗ cầu và mái hiên `#A9794C`; nước xám lục `#7FAFA0` (cố ý không xanh dương, để không lẫn với nhà cần bảo vệ); cây `#6FA35A`.
-Chịu lực: trụ bê tông 1.0 m ở tầng trệt, hai mặt phía camera là kính thật. `weak-tip`, `pierTnt 1`, `shove 2`. Tầng trên ba khối một nhà (`g7uPtCore`).
+Thép trắng `#F1EFE8`, xám `#C4C6C2`, khung chéo thép `#59666C`; vạch cam `#E07A35` ở tháp, lục `#4F8F7C` ở toà phụ; gạch kho `#B0543E`; kính xám lục `#58706E`; nước bến lục xám `#7FAE9F`. Xanh dương chỉ có ở bệnh viện.
+Chịu lực: T tám trụ 1.9 m bọc đai thép (`stiff-tip`, mất hai trụ kề nhau thì ngã, `pierTnt` 2.8: ba quả một trụ); M như vậy, trụ 1.7 m, `pierTnt` 2.4 (ba quả); kho bến trụ gạch 1.65 m (`weak-tip`, một trụ, `pierTnt` 3.35: ba quả ở trụ giữa là đổ, ở trụ góc thì mới nứt).
 
-## 4. Lời giải mẫu
-6 TNT, một đợt: một quả ở trụ giữa mặt +z của A1, A2, A3 và mặt +x của B1, B2, B3.
+## 4. Lời giải mẫu (14 trong 26 quả, hai đợt)
+Đợt 1 (6 quả): T mặt −x, 3 + 3 quả ở hai trụ kề nhau: tháp ngã sang trái, đè toà phụ: 66.1 %.
+Đợt 2 (8 quả): mỗi kho 4 quả ở trụ giữa mặt +x: 89.6 %.
 
-## 5. Số đo (web, bot có lệch tay)
-| Khối | Mối nối | TNT | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
-|---|---|---|---|---|---|---|---|
-| 121 | 232 | 32 | 0 gãy, trôi 0.002 m | 98.1 % (6 TNT, một đợt) | 6/6 | 6/6 | 6/6 |
-Cộng 18/18 = 100 % (`blind 6`, dải Nghỉ 90–100 %). TNT dùng trung bình: moi 12, thuong 23, gioi 31 (vai giỏi dồn 4 quả một chỗ nên gần hết bom). Lần đầu 30 TNT: 6/9, vai giỏi 0/3 vì hai nhà chung tường chỉ chạm hờ nên đổ riêng từng nhà; khép khe giữa hai nhà và lên 32 TNT thì 9/9.
+## 5. Số đo (web, bot có lệch tay, vết nứt giữ giữa các đợt như Unity)
+| Khối | Mối nối | TNT | Gãy lúc vào màn | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
+|---|---|---|---|---|---|---|---|---|
+| 133 | 267 | 26 | 0 | 0 gãy, trôi 0.002 m | 66.1 → 89.6 % (14 quả) | 5/6 | 4/6 | 6/6 |
 
-## 6. Tự phá
-- 15 quả dồn một chỗ: 21 %. Một quả tốt nhất: 30.1 %. Không có lối thắng rẻ một điểm.
-- Bắn mỗi khối một, hai quả thì thắng với 12–15 TNT: đúng ý màn Nghỉ.
-- Mọi khối chạm được ở góc mở hoặc sau một lần xoay; không có toà xanh.
+Cộng 15/18 = 83 % (`blind 6`, dải Thường 70–90 %), đã tính vỡ nhà xanh quá 5 % là thua; không ai thắng ở đợt 1, không lượt nào thua vì nhà xanh. TNT dùng trung bình: moi 24.5, thuong 23.8, gioi 21.7. Ba lượt thua ở 76–80 % (còn một kho hoặc một đốt tháp).
+Bản trước 11/18 vì sáu lượt toà phụ văng mảnh vào bệnh viện. Năm lần chỉnh (quá mức bốn lần cho phép một lần): (1) kho dày hơn, dừng giữa chừng; **(2) dời toà phụ 1 m vào trong, bệnh viện 0.5 m ra ngoài, hai kho tách thêm 2.4 m: 15/18 (bản này)**; (3) hai kho cách 4 m: 13/18 nhưng vai giỏi 3/6, kém người mới 5/6; (4) thêm lực đẩy kho: 16/18 nhưng bom của lời giải dồn một đợt đã 86.2 %, hỏng cổng `check`; (5) tháp và kho cần bốn quả: 6/18, người mới 0/6, quá khó.
+
+## 6. Tự phá (đo trên vật lý web)
+- Quét lối thắng rẻ: 182 cách (8 quả ở một chỗ, 4 + 4 quả ở hai cột kề nhau, mọi mặt nhìn thấy được, cao tới 60 m): không cách nào thắng, cao nhất 71.8 %.
+- Nửa số bom (13 quả) trong một đợt: `gate.js` 40 cách rải ngẫu nhiên cao nhất 72.2 %; bom của lời giải dồn một đợt 12 quả 75.3 %, 13 quả 76 %; tháp 6 quả cộng 7 quả dồn ở một mặt kho: 3 trong 54 mặt thắng (85.8–87.8 %).
+- **Lối rẻ nhất khi cố ý tìm: mỗi toà một chồng 3 quả đúng chỗ, 12 quả một đợt.** Trộn 45 cách từ các chỗ hạ được toà thì 21 cách thắng, cao nhất 99.5 %. Gốc là 3 quả dán ở tấm vách giữa hai trụ của tháp phá cả hai trụ (7 trong 25 mặt), tháp đổ ngay 63.6 %. Bot 18 lượt không lượt nào gặp. Nếu muốn chặn (chưa đo): trụ tháp nay chịu 2.4 quả, hai trụ cách nhau 1.9 m; cho trụ chịu 2.7–2.8 quả và dày thêm 0.1 m, để 3 quả phải áp sát từng trụ.
+- Cú bẫy: toà phụ 3 + 3 quả ở mặt trước thì ngã về phía bệnh viện, vỡ 14–38 % nhà xanh, thua ngay. Đúng ý bài.
+- Đẩy tháp sang trái ở cặp trụ giữa và trước: 66–71 %, bệnh viện không mất mảnh nào. Tháp ngã thẳng ra trước: 45 %, cũng an toàn.
+- Hay bực nhất: kho bến mất một trụ góc thì còn đứng (26 %), dừng ở 79–80 %; hai trong ba lượt thua là vậy.
 
 ## 7. Rủi ro khi sang Unity
-- Nhà cao gấp 5 lần bề rộng, tầng trên nhẹ: nổ chồng ×4 có thể đẩy chân nhà trượt thay vì ngã. Vẫn thắng, chỉ kiểm nhìn.
-- Cặp nhà chung tường nối ở tầng trệt và chạm nhau ở tầng trên: nếu Unity tách đôi thì mỗi nhà vẫn ngã với một quả.
-- Lớp nước là hộp mỏng cao 0.06 m trên mặt bãi: kiểm không nhấp nháy chồng mặt với nền.
+- Mảnh văng về nhà xanh là lỗi đã gặp ở L45: chạy lời giải 10 lượt, đếm số lượt bệnh viện bị chạm trước khi xét độ khó. Nếu quá 1/10 thì dời bệnh viện thêm 1 m ra góc.
+- Toà phụ có thể ngã chéo về trước khi tháp đè lệch: nếu gặp, dời toà phụ thêm 1 m về −z.
+- Tháp đè lên toà phụ rồi nằm lại ở khoảng 8–12 m: kiểm điểm đợt 1 còn trên 60 % như web.
+- Khung chéo thép ngoài thân là trang trí, không chịu lực: kiểm không lơ lửng khi lõi vỡ.
 
 ## 8. Gợi ý art
-1. Khu ven sông buổi sáng: tường trát pastel ấm, ban công kính mờ xanh ngọc, mái có vườn.
-2. Sông màu xám lục trong, gợn sáng ngắn; hai lối dạo lát đá, cầu gỗ cong thấp là điểm nhấn giữa màn.
-3. Đèn đường tròn và bụi cây thấp dọc bờ; không dùng xanh dương đậm ở bất cứ nhà nào.
+1. Cảng buổi sáng: tháp trắng khung chéo thép ngoài, vạch cam mảnh, đèn hiệu trên đỉnh là điểm nhấn.
+2. Kho bến gạch đỏ mái vòm, cửa kéo cao hai màu; bến nước lục xám, hai thuyền nhỏ có buồm kem.
+3. Bệnh viện là vật xanh dương duy nhất trong màn, để trống sân quanh nó cho mắt thấy khoảng cách an toàn.

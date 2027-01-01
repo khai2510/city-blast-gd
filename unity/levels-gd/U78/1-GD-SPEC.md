@@ -1,6 +1,7 @@
 # Màn 78 · Copper Quarter · phiếu (U-301, lô L71–L80)
 
-Bậc **Nghỉ (R)**, ngay sau màn Khó L77. Bài: không. Slot 78. Kiểu nhà mới `g7uCopper78` (file `lv/K78-copper.js`), không cơ chế mới, không toà xanh, không thùng đỏ.
+Bậc **Nghỉ (R)**, màn rất dễ ngay trước Siêu khó. Bài: không. Slot file 78. Kiểu nhà mới `g7uCopper78` (file `lv/K78-copper.js`), không cơ chế mới, không toà xanh, không thùng đỏ.
+**Vị trí trong game: 79** (nhịp khó 01/01 trưa: đuôi 9 phải rất dễ, bot mù ≥ 9/10; màn này 18/18, nên đổi chỗ với Press Tower). Tên file vẫn theo số 78, nhà giữ nguyên.
 Trạng thái: **ĐẠT dải trên web** (01/01, 18/18 lượt, đo kiểu mới: vết nứt giữ nguyên giữa các đợt như Unity). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
@@ -23,7 +24,7 @@ Lưới lệch ba hàng 4 – 3 – 4 nhà, hàng sau cao nhất, thấp dần v
 | D (trước, trái) | 2 | −6.3, 8.6 | 7.9 × 3.9 m | 15.5 m |
 | E (trước, phải) | 2 | 6.3, 8.6 | 7.9 × 3.9 m | 15.5 m |
 Chiều cao chưa tính mái đồng (mái là hình vẽ trên khối mái nhẹ). Khe trong hàng 4.7 m, khe giữa hai hàng 4.7 m. Góc xa nhất 14.7 m.
-Khác màn bên: L77 là hai tháp canh và nhà xanh, L79 là toà báo cao với hai xưởng. Khác L39 (lưới 3 × 3 đều), L71 (chữ U quanh phố), L75 (ba cụm): ở đây các khối so le, mái và vật liệu đổi từng nhà.
+Khác màn bên (theo vị trí trong game): 78 là toà báo cao với hai xưởng (Press Tower), 80 là mặt bằng chữ E có tháp giữa (Iron Parliament). Khác L39 (lưới 3 × 3 đều), L71 (chữ U quanh phố), L75 (ba cụm): ở đây các khối so le, mái và vật liệu đổi từng nhà.
 Vì sao liền tường: bản đầu để mười một nhà rời. Hai nhà cách nhau 2.6 m cùng mất trụ thì ngã tựa vào nhau rồi kẹt, vai `thuong` thua 6/6 lượt; giãn ra 3.8 m thì `thuong` và `gioi` vẫn thua 9/12.
 
 ## 3. Vật liệu và bảng màu

@@ -1,0 +1,13 @@
+ok   the unlock card shows | L9
+ok   Claim is there | unlock/claim
+ok   the chip tap is forced | hint -
+ok   the Ball is armed | armed 'wreck' hint 'Tap to Swing'
+ok   the reticle is up | bRet
+ok   swing 1 swings and strikes | kills 35 dents shown 8 (score 0.0 before)
+ok   chain top above the screen, swing 1 | min viewport y 1.15, 0/76 frames at or under the top edge
+ok   chain top above the screen, swing 2 | min viewport y 1.14, 0/76 frames at or under the top edge
+ok   after swing 2: Plan again or the level's end | phase Done at 91.5 % (target 85)
+ok   the lesson is done | wreck intro c 1 f 1
+| sw1 kills 35 e 0.30 @6s 74.4 | sw2 kills 14 e 0.30
+OK 10
+DONE

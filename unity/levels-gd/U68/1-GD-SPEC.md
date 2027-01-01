@@ -25,7 +25,7 @@ Hai kiểu mới trong `lv/K68-archive.js`.
 Màu: tháp đá vàng nghệ `#D6A668` / `#B98A50`, gờ `#F1DDB4`, khe cửa `#4A3B30`; phòng đọc gạch `#A9503A`, viền `#F6E6C4`, mái xanh rêu `#3F6B5C`. Không xanh dương.
 
 ## Lời giải
-Hai đợt, 16 quả (62 % số TNT). Đợt 1: 8 quả vào ba phòng đọc (phòng trước 2 + 2, hai bên mỗi bên 2), được 15 %. Đợt 2: 4 + 4 quả vào hai cột trước của tháp. Web: 15.3 → 94.9 %.
+Hai đợt, 16 quả (62 % số TNT). Đợt 1: 8 quả vào ba phòng đọc (phòng trước 2 + 2, hai bên mỗi bên 2), được 15 %. Đợt 2: 4 + 4 quả vào hai cột trước của tháp. Web: 15.2 → 92.1 %.
 
 ## Số đo (web)
 | Khối | Mối nối | TNT | Lời giải | Mù 6 lượt `moi` | `thuong` | `gioi` |

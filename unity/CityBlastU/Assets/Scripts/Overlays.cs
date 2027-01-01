@@ -4101,6 +4101,217 @@ namespace CityBlast
             Motion.ModalOpen(card.transform);
         }
 
+        // ---------------------------------------------------------------- U-319: More Lives (works; its look is U-320's)
+        // A Play with no life left for it (App.Gate; from = "home" / "chest" / "map" / "next" / "retry" / "skip" / "restart"), or the
+        // Home pill while not full ("pill"). Shows the lives left and "Next life in 28:24" (LivesTicker), Refill (LivesConfig.
+        // RefillCoins: full now; short of coins: the coin shortage card, back here after a pack) and Free +1 (a rewarded ad, only
+        // when one is ready). A life got: the card closes and got runs (the Play that was tapped); ✕ stays where it was (closed).
+        // Names kept for benches: moreLives, n, tm, refill, lifeAd, closeX.
+        public static void MoreLives(string from, Action got, Action closed = null)
+        {
+            if (UI.root == null) return;
+            var prev = UI.root.Find("moreLives");
+            if (prev != null) { prev.name = "_oldMoreLives"; prev.gameObject.SetActive(false); UnityEngine.Object.Destroy(prev.gameObject); }
+            float k = K1Scale();
+            bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
+            int cost = LivesConfig.RefillCoins;
+            GameClock.Read();
+            int livesNow = Lives.Left(ref Save.D.lives, GameClock.Now);
+            if (Services.Analytics != null) Services.Analytics.Event("lives_card", new Dictionary<string, object> { { "from", from ?? "" }, { "lives", livesNow } });
+
+            var r = UI.Full("moreLives", UI.root); r.SetAsLastSibling();
+            if (Screens.I != null) Screens.I.HideBackdropHudForModal(r.gameObject);
+            GameObject botFade; BuildK1Backdrop(r, k, out botFade, 0.88f);
+            var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
+
+            float coinTopY = shortScr ? 12f * k : Mathf.Max(14f, 54f * k - UI.TopSafeCss);
+            var top = UI.Node("top", col);
+            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
+            top.anchoredPosition = new Vector2(0, -coinTopY); top.sizeDelta = new Vector2(0, 52f * k);
+            RectTransform pillRt; BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(18f * k, 0f), out pillRt, showPlus: false, onPlus: null, k: k);
+
+            var card = UI.Img("panel", col, "ui-k-card-blue");
+            ApplyK1Slice(card, k);
+            AttachK1Skyline(card, k);
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.48f), Vector2.zero, new Vector2(396f * k, 460f * k));
+            var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(Mathf.RoundToInt(24f * k), Mathf.RoundToInt(24f * k), Mathf.RoundToInt(70f * k), Mathf.RoundToInt(28f * k));
+            vlg.spacing = (shortScr ? 12f : 14f) * k;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true; vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
+            var csf = card.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var header = UI.Img("ribbon", card.transform, "ui-k-header-blue");
+            header.type = UnityEngine.UI.Image.Type.Simple; header.raycastTarget = false;
+            header.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 45f * k), new Vector2(412f * k, 118f * k), new Vector2(0.5f, 1f));
+            int hFs = Mathf.Max(26, Mathf.RoundToInt(40f * k));
+            var hTxt = UI.CardTxt("t", header.transform, "More Lives", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.0f * k, 2.0f * k);
+            hTxt.resizeTextForBestFit = true; hTxt.resizeTextMinSize = 22; hTxt.resizeTextMaxSize = hFs;
+            UI.Stretch(hTxt.rectTransform, 32f * k, 24f * k, 32f * k, 14f * k);
+
+            var closeBg = UI.Img("closeX", card.transform, "ui-k-btn-x");
+            closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
+            closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1, 1));
+            var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
+            closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.gameObject.AddComponent<UIPressSpring>();
+            closeBtn.onClick.AddListener(() =>
+            {
+                AudioMan.I.Sfx("tap");
+                Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null);
+                if (closed != null) closed();
+            });
+
+            // cream well: the big heart with the lives left on it, the time to the next life under it
+            RectTransform wellContent;
+            var well = BuildK0Well(card.transform, out wellContent, raysOffsetY: 16f * k, withRays: true, k: k);
+            well.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 186f : 204f) * k;
+            var wVlg = wellContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            wVlg.padding = new RectOffset(Mathf.RoundToInt(10f * k), Mathf.RoundToInt(10f * k), Mathf.RoundToInt(10f * k), Mathf.RoundToInt(10f * k));
+            wVlg.spacing = 8f * k;
+            wVlg.childAlignment = TextAnchor.MiddleCenter;
+            wVlg.childControlWidth = true; wVlg.childControlHeight = true;
+            wVlg.childForceExpandWidth = true; wVlg.childForceExpandHeight = false;
+            var artWrap = UI.Node("artWrap", wellContent);
+            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = (shortScr ? 116f : 128f) * k;
+            var heart = UI.Img("heart", artWrap, "ic-heart");
+            heart.type = UnityEngine.UI.Image.Type.Simple; heart.preserveAspect = true; heart.raycastTarget = false;
+            float heartSz = (shortScr ? 110f : 122f) * k;
+            UI.Place(heart.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(heartSz, heartSz));
+            UI.AddIconShadow(heart, -6f * k, 0.40f);
+            int nFs = Mathf.Max(32, Mathf.RoundToInt(54f * k));
+            var nTxt = UI.CardTxt("n", heart.transform, livesNow.ToString(), nFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#8B0E0A"), 4.0f * k, 2.0f * k);
+            nTxt.raycastTarget = false;
+            UI.Stretch(nTxt.rectTransform, 0f, 10f * k, 0f, 0f);
+            int tmFs = Mathf.Max(16, Mathf.RoundToInt(22f * k));
+            var tmTxt = UI.CardTxt("tm", wellContent, "", tmFs, C.Hex("#17357D"), TextAnchor.MiddleCenter);
+            tmTxt.font = UI.bodyBold;
+            tmTxt.resizeTextForBestFit = true; tmTxt.resizeTextMinSize = 14; tmTxt.resizeTextMaxSize = tmFs;
+            tmTxt.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f * k;
+            var ticker = r.gameObject.AddComponent<LivesTicker>();
+            ticker.n = nTxt; ticker.tm = tmTxt;
+            ticker.Sync();
+
+            Action<Action> gotLife = give =>
+            {
+                give();
+                if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                if (got != null) got();
+            };
+
+            // Refill (green): full now for RefillCoins; "Need N" under it when short (the tap opens the coin shortage card)
+            bool afford = Save.D.coins >= cost;
+            float priW = 336f * k, priH = (shortScr ? 96f : 106f) * k;
+            float secW = 308f * k, secH = (shortScr ? 74f : 80f) * k;
+            var buyWrap = UI.Node("buyWrap", card.transform);
+            buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = afford ? priH : (priH + 26f * k);
+            var buy = UI.Btn("refill", buyWrap, "ui-k-btn-green", null, 0, () =>
+            {
+                AudioMan.I.Sfx("tap");
+                GameClock.Read();
+                // a life came back while the card was open: a Play goes on free; from the Home pill, full = nothing to buy
+                bool nothingToBuy = from == "pill" ? Lives.SecsToNext(ref Save.D.lives, GameClock.Now) <= 0 : !Lives.Blocks(ref Save.D.lives, Save.D.level, GameClock.Now);
+                if (nothingToBuy) { gotLife(() => { }); return; }
+                if (Save.D.coins < cost)
+                {
+                    CoinShortage(cost, "Lives", () =>
+                    {
+                        if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                        MoreLives(from, got, closed);
+                    });
+                    return;
+                }
+                gotLife(() =>
+                {
+                    if (App.I != null) App.I.SettleTry();   // the open try's life goes first (its event), then all come back
+                    GameClock.Read();
+                    int was = Lives.Left(ref Save.D.lives, GameClock.Now);
+                    Save.D.coins -= cost; Lives.Refill(ref Save.D.lives); Save.Write();
+                    Economy.TrackCoins(-cost, "lives_refill");
+                    if (Services.Analytics != null) Services.Analytics.Event("lives_refill", new Dictionary<string, object> { { "coins", cost }, { "lives", was } });
+                    AudioMan.I.Sfx("coin");
+                    UI.Toast("Lives full!");
+                });
+            });
+            var buyBg = buy.targetGraphic as UnityEngine.UI.Image; if (buyBg != null) ApplyK1Slice(buyBg, k);
+            UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(priW, priH), new Vector2(0.5f, 1f));
+            var bh = UI.Node("content", buy.transform);
+            UI.Stretch(bh, 40f * k, 22f * k, 40f * k, 14f * k);
+            var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 10f * k; hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
+            int lblFs = Mathf.Max(24, Mathf.RoundToInt(34f * k));
+            Color costOl = afford ? C.Hex("#0F5A06") : C.Hex("#8B0E0A");
+            var lbl = UI.CardTxt("lbl", bh, "Refill", lblFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.6f * k, 1.8f * k);
+            lbl.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            lbl.rectTransform.sizeDelta = new Vector2(110f * k, 48f * k);
+            float coinSz = 40f * k;
+            var ci = UI.Img("c", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
+            var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = coinSz; ciLe.preferredHeight = coinSz;
+            int costFs = Mathf.Max(24, Mathf.RoundToInt(36f * k));
+            var ct = UI.CardTxt("cost", bh, cost.ToString("N0"), costFs, afford ? Color.white : C.Hex("#FFE0DF"), TextAnchor.MiddleCenter, costOl, 3.6f * k, 1.8f * k);
+            ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            ct.rectTransform.sizeDelta = new Vector2(90f * k, 48f * k);
+            if (afford) UISheenSweep.Attach(buy.transform, 10f * k, 40f * k, 175f * k);
+            if (!afford)
+            {
+                int needFs = Mathf.Max(15, Mathf.RoundToInt(18f * k));
+                var needT = UI.CardTxt("need", buyWrap, "Need " + Mathf.Max(1, cost - Save.D.coins).ToString("N0"), needFs, C.Hex("#FFBEBA"), TextAnchor.MiddleCenter, C.Hex("#4A080A"), 2.0f * k, 1.0f * k);
+                UI.Place(needT.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(320f * k, 24f * k), new Vector2(0.5f, 0f));
+            }
+
+            // Free +1 (blue): a rewarded ad, only when one is ready (Services.RewardedOn + a network; the Editor / test store: the mock)
+            if (MockAds.RewardedAvailable())
+            {
+                var rvWrap = UI.Node("rvWrap", card.transform);
+                rvWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = secH;
+                bool rvBusy = false;
+                Color rvOl = C.Hex("#0A3A80");
+                var rvBtn = UI.Btn("lifeAd", rvWrap, "ui-k-btn-blue", null, 0, () =>
+                {
+                    if (rvBusy) return;
+                    rvBusy = true;
+                    MockAds.ShowRewarded("life_free", "+1 Life", ok =>
+                    {
+                        rvBusy = false;
+                        if (!ok) { UI.Toast("Watch full ad for +1 Life"); return; }
+                        gotLife(() =>
+                        {
+                            if (App.I != null) App.I.SettleTry();
+                            GameClock.Read();
+                            Lives.AddOne(ref Save.D.lives, GameClock.Now); Save.Write();
+                            if (Services.Analytics != null) Services.Analytics.Event("life_ad", new Dictionary<string, object> { { "lives", Lives.Left(ref Save.D.lives, GameClock.Now) } });
+                            AudioMan.I.Sfx("coin");
+                            UI.Toast("+1 Life!");
+                        });
+                    });
+                });
+                var rIm = rvBtn.targetGraphic as UnityEngine.UI.Image; if (rIm != null) ApplyK1Slice(rIm, k, 1.38f);
+                UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(secW, secH));
+                var rvh = UI.Node("content", rvBtn.transform);
+                UI.Stretch(rvh, 38f * k, 18f * k, 38f * k, 12f * k);
+                var rvl = rvh.gameObject.AddComponent<HorizontalLayoutGroup>();
+                rvl.spacing = 10f * k; rvl.childAlignment = TextAnchor.MiddleCenter;
+                rvl.childControlWidth = true; rvl.childControlHeight = false;
+                rvl.childForceExpandWidth = false; rvl.childForceExpandHeight = false;
+                float playSz = Mathf.Clamp(39f * k, 38f, 39.5f);
+                var rpi = UI.Img("play", rvh, "ui-ic-white-play"); rpi.type = UnityEngine.UI.Image.Type.Simple; rpi.preserveAspect = true; rpi.raycastTarget = false;
+                var rpiLe = rpi.gameObject.AddComponent<LayoutElement>(); rpiLe.preferredWidth = playSz; rpiLe.preferredHeight = playSz;
+                var rpiOl = rpi.gameObject.AddComponent<CartoonOutline>(); rpiOl.outlineColor = rvOl; rpiOl.thickness = 1.6f * k; rpiOl.shadowDrop = 1.0f * k;
+                int rvFs = Mathf.Max(20, Mathf.RoundToInt(28f * k));
+                var rvt = UI.CardTxt("lbl", rvh, "Free +1", rvFs, Color.white, TextAnchor.MiddleCenter, rvOl, 3.0f * k, 1.4f * k);
+                rvt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                rvt.rectTransform.sizeDelta = new Vector2(116f * k, 38f * k);
+            }
+
+            Motion.ModalOpen(card.transform);
+        }
+
         // U-262(2) + U-274 UX (3) + U-278(3) + U-279: K1 streak loss warning ("Lose Your Streak?" + "N wins in a row" + reward + "Go Back" / "Give Up Streak"; hides underlying card so no X peeks behind)
         // U-312(a): its own ✕ (top right, as the pause card's) goes back to the card it hid
         static void StreakWarn(RectTransform host, int n, Action go, GameObject hideStage = null, GameObject hideHold = null, Action onPlayOn = null)
@@ -4809,6 +5020,34 @@ namespace CityBlast
             if (closed || r == null) { if (onClose != null) onClose(); }
             else if (onPlay != null) onPlay(picks);
         }
+    }
+
+    // U-319: the More Lives card's count and "Next life in 28:24", kept up while the card is open (a life that comes back shows)
+    // Build 01/01 21:2x (u319 back1 FAIL): it counted down on its own from the card's opening and read the clock again only at
+    // 0, so a life back by the clock (a phone that slept with the card open: realtimeSinceStartup stops in sleep on iOS; a clock
+    // moved) showed only when that count ran out, 0 and "16:32" on the card meanwhile. It reads the clock once a second now.
+    public class LivesTicker : MonoBehaviour
+    {
+        public UnityEngine.UI.Text n, tm;
+        float refT;
+
+        public void Sync()
+        {
+            GameClock.Read();
+            int left = Lives.Left(ref Save.D.lives, GameClock.Now);
+            long secs = Lives.SecsToNext(ref Save.D.lives, GameClock.Now);
+            refT = Time.realtimeSinceStartup;
+            if (n != null) n.text = left.ToString();
+            if (tm != null) tm.text = secs > 0 ? "Next life in " + Lives.Clock(secs) : "Lives are full!";
+        }
+
+        void LateUpdate()
+        {
+            float el = Time.realtimeSinceStartup - refT;
+            if (el >= 1f || el < 0f) Sync();
+        }
+
+        void OnApplicationPause(bool paused) { if (!paused) Sync(); }   // back from the background: the real count at once
     }
 
     // U-284(A): Pre-level teach hand sits ABOVE the tile pointing down and bobs only upward (+ampY -> 0), never dipping over the icon or badges

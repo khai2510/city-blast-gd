@@ -1,22 +1,19 @@
-// L89 Safe Harbour (U-301, NORMAL, blue house): a 60 m harbour office tower, its 34 m annex beside it, a quay hall in two bays and the blue
-// hospital at the far left corner, in the line of fall of the annex. Lesson L7: do not push the annex forward; lay the tower over it.
-// Spec unity/levels-gd/U89.
+// L89 Riverside Flats (U-301, VERY EASY, right before the L90 super hard): ten slim concrete flats, 20-25 m, in two parallel rows along a river that runs
+// toward the camera; each row = two wall-to-wall pairs and one single flat near the water's mouth. Spec unity/levels-gd/U89/1-GD-SPEC.md.
 'use strict';
-const kT = 2.8, kM = 2.4, kH = 2.8, T = 26, rep = (s, i, n) => Array.from({ length: n }, () => ['tnt', s, 0, i]);
-const w1 = [].concat(rep('T:x-', 0, 3), rep('T:x-', 1, 3)), w2 = [].concat(rep('H1:z+', 0, 3), rep('H2:z+', 0, 3));
-const keeps = [{ kind: 'keep6', x: -12.4, z: 8.6, floors: 3, cx: 2, cz: 3, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }];
+const W = 7.7, T = 32, ts = [-11, -0.75, 9.5], q = Math.SQRT1_2;
+const c = [0xE9B99A, 0xF2E6C9, 0xB9CDB0, 0xE8C66E, 0xD98E73], c2 = [0xF2E6C9, 0xD98E73, 0xE8C66E, 0xB9CDB0, 0xE9B99A];
+const parts = [{ id: 'P', kind: 'g7uRiver88', x: 0, z: 0, w: 5.0, l: 34, bridge: 4.5 }];
+['A', 'B'].forEach((s, m) => ts.forEach((t, k) => { const x = (t + W)*q, z = (t - W)*q, C = m ? c2 : c, lists = [[{ h: 25, c: C[0], s: 0 }, { h: 23.5, c: C[1], s: 2 }], [{ h: 23.5, c: C[2], s: 1 }, { h: 22, c: C[3], s: 4 }], [{ h: 20.5, c: C[4], s: 3 }]];
+  parts.push({ id: s + (k + 1), kind: 'g7uFlats88', x: m ? z : x, z: m ? x : z, ax: m ? 'z' : 'x', list: lists[k], ns: 3, core: 'g7uPtCore', chp: 3, bg: 880 + 10*m + k }); }));
+const w1 = [['tnt', 'A1:z+', 0, 1], ['tnt', 'A2:z+', 0, 1], ['tnt', 'A3:z+', 0, 1], ['tnt', 'B1:x+', 0, 1], ['tnt', 'B2:x+', 0, 1], ['tnt', 'B3:x+', 0, 1]];
 module.exports = {
-  name: 'Safe Harbour', bp: 'U89', slot: 89, tier: 'N', f: 9, kind: 'scene', hero: 'T', heroId: 'U-U89', teaches: '',
-  target: 0.85, yaw: 0, d: 1, kits: ['K89-harbour.js'],
-  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 7, shoveAll: 1, pierTnt: kT }, M: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: kM }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: kH } }, sf: [],
-  pattern: 'ground, steel and brick, normal, blue building: a harbour tower, its lower annex between it and the line of the blue hospital, and a quay hall; lay the tower over the annex, never push the annex forward',
-  parts: [{ id: 'P', kind: 'g7uBasin89', x: 0, z: 0, water: [3.6, 9.2, 12.5, 8.4], boats: [[1.4, 7.8], [5.6, 10.8]], posts: [[-2.4, 4.0], [1.4, 4.0], [5.4, 4.0], [-3.6, 9.0]] },
-    { id: 'T', kind: 'g7uHarbour89', x: 2.2, z: -7.6, hx: 4.0, gh: 8, h: 60, ns: 5, pw: 1.9, crown: 1, seed: 1, bg0: 891 },
-    { id: 'M', kind: 'g7uHarbour89', x: -8.2, z: -7.8, hx: 3.4, gh: 7, h: 34, ns: 3, pw: 1.7, ac: 0x4F8F7C, seed: 4, skin: { def: 'wall', 'x+': 'glass' }, bg0: 892 },
-    { id: 'H1', kind: 'g7uQuay89', x: 11.0, z: -7.4, pw: 1.6, seed: 0, bg: 893 }, { id: 'H2', kind: 'g7uQuay89', x: 11.0, z: 0.4, pw: 1.6, seed: 1, ac: 0x4F8F7C, bg: 894 }],
-  charges: { tnt: T }, tntStart: T, keepMax: 0.05,
-  tip: '', dud: 'Lay the tower on its annex!', ftip: 'Never push it toward the blue.',
-  sol: w1, solW: [w1, w2], pad: { dx: 0, dz: 0, r: 19 },
-  u42: { legs: ['T'], other: true, multi: { w1min: 40, w1max: 84 }, wrong: ['M'], occInfo: 'L89: the annex side of the tower shows after turning the view' },
-  keeps, keep: { name: 'the hospital', sides: [], type: 'hospital', role: 'hospital', full: 1 }
+  name: 'Riverside Flats', bp: 'U89', slot: 89, tier: 'R', f: 9, kind: 'scene', hero: parts.slice(1).map(p => p.id).join(','), heroId: 'U-U89', teaches: '',
+  target: 0.85, yaw: 0, d: 1, kits: ['K88-river.js'],
+  base: { '*': { preset: 'weak-tip', shove: 2, pierTnt: 1 } }, sf: [],
+  pattern: 'ground, concrete and glass, very easy: ten slim flats in two rows on both banks of a river that runs toward the camera; one charge at the foot takes a pair of flats',
+  parts, charges: { tnt: T }, tntStart: T,
+  tip: '', dud: 'Every lobby is thin glass!', ftip: 'Give every block one bomb.',
+  sol: w1, solW: [w1], pad: { dx: 0, dz: 0, r: 19 },
+  u42: { phe: true, other: true, occInfo: 'L89 very easy' }
 };
