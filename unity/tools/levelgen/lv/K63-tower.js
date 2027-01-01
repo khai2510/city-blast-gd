@@ -12,10 +12,13 @@
     kd(b, g, c, x, y, z, f.X ? t : w, h, f.X ? w : t); return b; };
   T.slab = function(w, d, cx, cz, col){ var b = addBlock(cx || 0, -0.25, cz || 0, w, 0.5, d, "base", {anchor:true}); kd(b, "box", col || 0xB9B2A4, cx || 0, 0.1, cz || 0, w - 0.1, 0.2, d - 0.1); return b; };
   T.pier = function(key, x, z, wx, wz, y0, h, fl, tint, k){ var p = mem(key, x, y0 + h/2, z, wx, h, wz, fl, null, null, tint); if(k) T.tnt(p, k); return p; };
-  T.deck = function(x, y, z, sx, sy, sz, fl, tint){ var d = mem("concrete", x, y + sy/2, z, sx, sy, sz, fl, null, null, tint); d.hp = d.hp0 = d.hp*4; return d; };
-  // o = { y0, y1, ns, hx, hz, gx, gz, cx, cz, fl, col, key, chp } -> sections, each a list of core boxes with .y .h
-  T.shaft = function(o){ var out = [], sh = (o.y1 - o.y0)/o.ns, y = o.y0, cx = o.cx || 0, cz = o.cz || 0, gx = o.gx || 2, gz = o.gz || 2, wx = 2*o.hx/gx, wz = 2*o.hz/gz, k, i, j;
-    for(k = 0; k < o.ns; k++){ var cs = []; for(i = 0; i < gx; i++) for(j = 0; j < gz; j++){ var q = mem(o.key || "g7uPtCore", cx - o.hx + (i + 0.5)*wx, y + sh/2, cz - o.hz + (j + 0.5)*wz, wx - 0.02, sh - 0.02, wz - 0.02, (o.fl || 1) + k, null, null, o.col); q.hp = q.hp0 = q.hp*(o.chp || 8); cs.push(q); }
+  T.deck = function(x, y, z, sx, sy, sz, fl, tint, k){ var d = mem("concrete", x, y + sy/2, z, sx, sy, sz, fl, null, null, tint); if(k) T.tnt(d, k); else d.hp = d.hp0 = d.hp*4; return d; };
+  // o = { y0, y1, ns, hx, hz, gx, gz, cx, cz, fl, col, key, chp, sk (TNT per box: then a pile on the body is never cheaper than the feet) } -> sections, each a list of core boxes with .y .h
+  // o.mono = a height: one block per section of about that height, with reinforced joints: a charge on the body never cuts the tower, only its feet do
+  // body of a tower with reinforced joints (bond "core" = twice the strength of plain concrete): same weight and look as g7uPtCore
+  MEMBERS.g7uRcCore = Object.assign({}, MEMBERS.g7uPtCore, { bond:"core" }); MATS.g7uRcCore = MATS.g7uPtCore;
+  T.shaft = function(o){ if(o.mono){ o.key = o.key || "g7uRcCore"; o.sk = o.sk || 12; o.gx = o.gz = 1; o.ns = Math.max(1, Math.round((o.y1 - o.y0)/o.mono)); } var out = [], sh = (o.y1 - o.y0)/o.ns, y = o.y0, cx = o.cx || 0, cz = o.cz || 0, gx = o.gx || 2, gz = o.gz || 2, wx = 2*o.hx/gx, wz = 2*o.hz/gz, k, i, j;
+    for(k = 0; k < o.ns; k++){ var cs = []; for(i = 0; i < gx; i++) for(j = 0; j < gz; j++){ var q = mem(o.key || "g7uPtCore", cx - o.hx + (i + 0.5)*wx, y + sh/2, cz - o.hz + (j + 0.5)*wz, wx - 0.02, sh - 0.02, wz - 0.02, (o.fl || 1) + k, null, null, o.col); if(o.sk) T.tnt(q, o.sk); else q.hp = q.hp0 = q.hp*(o.chp || 8); cs.push(q); }
       cs.y = y; cs.h = sh; out.push(cs); y += sh; }
     return out; };
   T.bg = function(n0, g){ for(var k = n0; k < blocks.length; k++) if(!blocks[k].anchor) blocks[k].bg = g; };
@@ -50,7 +53,7 @@
       for(i = 0; i < n - 1; i++){ var u = -f.L/2 + pw/2 + (i + 0.5)*bay, w = bay - pw;      // a recessed dark lobby, a cream arch over each opening
         T.on(D, f, "box", C.glass, u, ch/2, w, ch, 0.1, -1.6); T.on(D, f, "box", i === 0 ? C.door : C.cream, u, 1.5, w*0.5, 3.0, 0.12, -1.5);
         T.on(D, f, "box", C.cream, u, ch - 0.35, w + 0.1, 0.7, 0.5, -0.6); } });
-    var secs = T.shaft({ y0:gh, y1:hs, ns:ns, hx:hx, hz:hz, gx:P.gx || 2, gz:P.gz || 2, fl:1, col:C.brick });
+    var secs = T.shaft({ y0:gh, y1:hs, ns:ns, hx:hx, hz:hz, gx:P.gx || 2, gz:P.gz || 2, fl:1, col:C.brick, sk:P.sk });
     secs.forEach(function(cs, s){ var y = cs.y, h = cs.h, nf = Math.max(1, Math.round(h/3.7)), fh = h/nf;
       F.forEach(function(f){ T.on(cs, f, "box", C.brick, 0, y + h/2, f.L + 0.02, h, 0.08, 0);
         [-1, 1].forEach(function(q){ T.on(cs, f, "box", C.brickD, q*(f.L/2 - 0.55), y + h/2, 1.1, h, 0.16, 0.05); for(i = 0; i < nf*2; i++) T.on(cs, f, "ibox", C.cream, q*(f.L/2 - (i % 2 ? 0.45 : 0.6)), y + (i + 0.5)*fh/2, i % 2 ? 0.9 : 1.2, 0.5, 0.12, 0.2); });   // corner quoins
