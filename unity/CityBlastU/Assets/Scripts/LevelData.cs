@@ -114,13 +114,16 @@ namespace CityBlast
         // list stopped at a missing file. Workshop plan for 48-60 (unity/.loop/run/plan-3010/levels/thu-tu-48-60.md): 48 L54, 49 L49,
         // 50 L50, 51 L51, 52 L52, 53 L53, 54 L48, 55 L58, 56 L56, 57 L57, 58 L59, 59 L55, 60 L60; a slot goes in here with its file
         // (until L54 is in the game, 48 = L49 and 49 = L51 as in build 106).
+        // From position 48 on: one slot per line, so a level's commit (its JSON + its line here) can be reverted on its own.
         static readonly int[] Order =
         {
              1,  2,  3,  4,  5,  6,  7,  8,  9, 10,
             11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
             21, 22, 23, 24, 25, 26, 28, 27, 29, 30,
             31, 32, 33, 35, 34, 36, 38, 37, 39, 40,
-            41, 42, 43, 44, 45, 46, 47, 49, 51,
+            41, 42, 43, 44, 45, 46, 47,
+            49,     // L49 Spiral Row (rest)
+            51,     // L51 Lantern Street
         };
 
         // every exported level in Resources/Levels (Lxx.json), in number order: adding a level = exporting it (and placing its slot
