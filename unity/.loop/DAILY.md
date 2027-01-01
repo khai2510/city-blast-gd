@@ -1790,3 +1790,4 @@
 2027-01-01 22:12 | claude | U-319+U-334 | done | MERGED=41 (PREP 321: U-319 d6a7636c 17ebaa37 467c9d5c, web U-301) compile 0/0, 0 cảnh báo Assets/Scripts; U-319 u319.cs 109/110 → sửa 99fd800c (LivesTicker đọc giờ mỗi giây) → OK 110; U-334 b001eace Ball 6.0 m, dây ngoài mép trên 0 khung / 26 lượt (xoay ±90, zoom ±3), cú 1 L26/L40/L45 vỡ 1 bê tông + 8-11 móp (trước 0), 2 cú L26 74 / L29 1 / L40 3 / L45 87 %, L9 bài dạy OK 10, luật 2 cú < 60 % chưa đạt L20/L26/L45 → NEEDS_REVIEW; m6gate 0; iap/u261 chưa chạy lại (YIELD); relay YIELD cho gemini (17 commit); MCP cuối lượt: ok (CityBlastU duy nhất, Edit mode, Console 0/0)
 2027-01-01 22:06 | claude |  | done | loop: handoff claude build U-319 (99fd800c) + U-334 (b001eace), report, QUEUE awaiting tes
 2027-01-01 22:31 | gemini | cg-good-20270101-220701-61157-27684 | pass | chấm PASS (unity/.loop/reports/test-20270101-2211.md)
+2027-01-01 22:31 | gemini | - | skip | xung đột khi gộp wt-gemini vào ws-unity
