@@ -57,11 +57,27 @@ namespace CityBlast
         public bool CardOpen { get { return LoseOpen || clearR != null || pauseR != null; } }   // U-240(1)
         public void Back() { Pause(); }   // U-300(2): Android Back in a level with no card up (Pause keeps its own guards)
         int coinsShown; float lastCoinT;
+        public static bool DebrisCoins = false;   // U-303(5): no coin flies to the wallet when a part lands (OnLand)
         // pointer
         Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching; Phase downPhase;
         float lastTapT = -9f; Vector2 lastTapPos;
         // tutorial
         Tutor tutor, seeRing; int lessonStep; float idleT; bool lesson1, lesson2, lesson2WaitSwipe, lessonDbl;
+        // U-310 (Khai 01/01/2027: "chỉ cho người chơi có thể blast nhiều lần chứ không phải đặt hết bomb rồi mới blast"): L2 teaches
+        // blasting again (Again*). againStep: 0 not started, 1 the wave ended (waiting for calm), 2 "N TNT left. Blast again!" over
+        // the dock, 3 the hand on the spots ("Hit what's left!"), 4 the hand on BLAST ("Tap BLAST!"), 5 the second BLAST went off,
+        // 6 over. againResume: back from a booster in the middle of it (no second pill).
+        bool lessonAgain, againTap, againResume; int againStep, againPlaced0; float againT; Moment againPill;
+        readonly List<Member> againHost = new List<Member>();
+        readonly List<Vector3> againLocal = new List<Vector3>();   // each spot in its part's own frame (it follows the part)
+        // bench: at most AgainMax spots, never so many that fewer than AgainKeep TNT are left after them; a building counts as
+        // standing with >= AgainStandK of its mass up; the dock line stays AgainPillT s; a TNT within AgainNear m covers a spot
+        public static int AgainMax = 4, AgainKeep = 3;
+        public static float AgainStandK = 0.35f, AgainPillT = 1.2f, AgainNear = 1.6f;
+        public int lastAgainSpots = -1;   // bench: spots the hand showed this try (-1 = not shown)
+        public int AgainStep { get { return againStep; } }   // bench
+        public bool HoldPlaceHint { get { return againStep == 1 && armed == null; } }   // U-310: Hud keeps "Tap to place TNT" off until the lesson's words come
+        readonly HashSet<string> tutSent = new HashSet<string>();   // U-217: the tutorial_step names sent this try (each goes once)
         // U-23b (web intro.js 3): forced first use of a booster on its unlock level, after the Unlocked card
         string forceKey; float forceT; bool forcing; public int forceBlocked;
         // U-92: moment lessons (web intro.js inSwipe / inStep): "Swipe to turn" on plan, "Blast again!" after a wave that was not enough
@@ -71,6 +87,10 @@ namespace CityBlast
         string armed;   // "wreck" | "sky" waiting for a tap
         bool netOn;     // Safety Net armed for the next BLAST (U-23a: its own flag, so a picked Ball and Net can both be armed)
         int ballSwings;
+        // U-303(1) (web ballLeft, "Ball put away · 1 left this level"): swings left this try on the Ball already paid for. The Ball
+        // is paid at its first swing; putting it away or arming Sky Strike keeps the 2nd swing, re-arming spends nothing, and the
+        // chip still re-arms it at 0 stock (it was set back to 2 swings and the next swing paid a second Ball).
+        int ballLeft;
         bool rvBoosterUsed;   // U-132 / U-147.7: at most one rewarded booster per try across all boosters (chip + GetMore)
         public bool RvBoosterUsed { get { return rvBoosterUsed; } }
         public void MarkRvBoosterUsed() { rvBoosterUsed = true; RefreshChips(); }
@@ -137,6 +157,10 @@ namespace CityBlast
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
             lessonDbl = idx == 2 && Save.D.Intro("t2dbl").f == 0;   // U-286
+            lessonAgain = idx == 1 && Save.D.Intro("t2again").f == 0;   // U-310: until the second BLAST of a try on L2
+            againStep = 0; againT = 0f; againTap = false; againResume = false; againPill = null; lastAgainSpots = -1;
+            againHost.Clear(); againLocal.Clear();
+            tutSent.Clear();
             lesson2WaitSwipe = false;
             forceT = 0; forcing = false; forceBlocked = 0; missN = 0; rvBoosterUsed = false;
             planLive = false; loseWaitT = -1f;   // U-186
@@ -202,6 +226,7 @@ namespace CityBlast
             if (tutor != null) Destroy(tutor.gameObject);
             if (seeRing != null) Destroy(seeRing.gameObject);   // U-256
             if (moment != null) Destroy(moment.gameObject);   // U-92: leaving the level while it shows: not saved, shows again
+            if (againPill != null) Destroy(againPill.gameObject);   // U-310: same (the lesson is set only at the second BLAST)
             if (pauseR != null) Destroy(pauseR.gameObject);
             if (clearR != null) Destroy(clearR.gameObject);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
@@ -279,6 +304,7 @@ namespace CityBlast
             if ((phase == Phase.Settle || phase == Phase.Booster) && !swinging && !Volleying && WaveDone()) WaveEnd();
             if (phase == Phase.Plan && planLive && !swinging && !Volleying) PlanLive();
             if (phase == Phase.Plan) { Lessons(udt); ForcedUse(udt); }
+            Again(udt);   // U-310
             Moments(udt);
             KeepHud();
             HandleInput();
@@ -378,6 +404,12 @@ namespace CityBlast
         // Ball can break), at 0.4 of its height on the face toward the camera, on a part the Ball breaks (not steel) that the
         // camera actually sees there. Before, it took the front of the whole level's box at 0.3 H, which on L14 is the steel
         // deck of a low wing (4.7 % for two swings against 56 % on the dome).
+        // U-303(4) (vòng tester bản 107): the aim now goes to the FOOT of the main building first (RetAimH of its height above its
+        // lowest part), RetAimSide toward a front corner (-1 left .. 1 right across the view, 0 = the middle of the face). At 0.4 H a
+        // new player who swung at once got 1 % on L9 (the tower stands on its ground-floor columns) and 0 % on L26 / L45 (concrete
+        // cores of 1040 hp against the Ball's 650). No foot part in sight (a low wing in front): the U-161 aim at 0.4 H, as before.
+        // Statics so tools/bench/u303.cs can sweep them without a compile.
+        public static float RetAimH = 0.1f, RetAimSide = 0f;
         Vector3 RetDefault()
         {
             var f = cam.transform.forward; f.y = 0f;
@@ -405,19 +437,38 @@ namespace CityBlast
             c /= n;
             float front = 0f;   // how far the nearest part of the main building stands in front of its centre, toward the camera
             foreach (var b in sim.blocks) if (RetPart(b) && RetBid(b) == main) front = Mathf.Max(front, Vector3.Dot(c - b.P, f));
-            var aim = new Vector3(c.x, Mathf.Max(1.4f, mTop * 0.4f), c.z) - f * front;
+            // U-303(4): its lowest point and how far it reaches right / left of its centre across the view (r = the camera's right)
+            var r = new Vector3(f.z, 0f, -f.x);
+            float baseY = float.MaxValue, sideR = 0f, sideL = 0f;
+            foreach (var b in sim.blocks)
+            {
+                if (!RetPart(b) || RetBid(b) != main) continue;
+                baseY = Mathf.Min(baseY, b.P.y - RetDepth(b, Vector3.up));
+                float o = Vector3.Dot(b.P - c, r), e = RetDepth(b, r);
+                sideR = Mathf.Max(sideR, o + e); sideL = Mathf.Max(sideL, e - o);
+            }
+            baseY = Mathf.Clamp(baseY, 0f, mTop);
             // breakable parts of the main building, nearest the aim point first; the first one the camera sees at its front face wins
             var cand = new List<Member>();
             foreach (var b in sim.blocks) if (RetPart(b) && RetBid(b) == main && Sim.Breakable(b)) cand.Add(b);
-            cand.Sort((x, y) => (x.P - aim).sqrMagnitude.CompareTo((y.P - aim).sqrMagnitude));
-            for (int i = 0; i < cand.Count && i < 16; i++)
+            var aim = Vector3.zero;
+            for (int pass = 0; pass < 2; pass++)
             {
-                var b = cand[i];
-                var p = b.P - f * (RetDepth(b, f) * 0.9f);
-                var sp = cam.WorldToScreenPoint(p);
-                if (sp.z <= 0f) continue;
-                Member m; Vector3 pt, nm;
-                if (PickAt(new Vector2(sp.x, sp.y), out m, out pt, out nm) && m != null && !m.keep && !m.anchor && Sim.Breakable(m) && RetBid(m) == main) return pt;
+                // pass 0: the foot (or corner) of U-303(4); pass 1: the U-161 aim, 0.4 H in the middle of the face
+                float h = pass == 0 ? RetAimH : 0.4f, sd = pass == 0 ? RetAimSide : 0f;
+                if (pass == 1 && Mathf.Abs(RetAimH - 0.4f) < 1e-3f && RetAimSide == 0f) break;   // pass 0 was that aim already
+                aim = new Vector3(c.x, Mathf.Max(1.4f, baseY + (mTop - baseY) * h), c.z) + r * ((sd >= 0f ? sideR : sideL) * sd) - f * front;
+                var a = aim;
+                cand.Sort((x, y) => (x.P - a).sqrMagnitude.CompareTo((y.P - a).sqrMagnitude));
+                for (int i = 0; i < cand.Count && i < 16; i++)
+                {
+                    var b = cand[i];
+                    var p = b.P - f * (RetDepth(b, f) * 0.9f);
+                    var sp = cam.WorldToScreenPoint(p);
+                    if (sp.z <= 0f) continue;
+                    Member m; Vector3 pt, nm;
+                    if (PickAt(new Vector2(sp.x, sp.y), out m, out pt, out nm) && m != null && !m.keep && !m.anchor && Sim.Breakable(m) && RetBid(m) == main) return pt;
+                }
             }
             return aim;
         }
@@ -458,6 +509,7 @@ namespace CityBlast
                 tutor = Tutor.Make("Tap to place TNT!", true); lessonStep = 0; var h = PlanHost(0);
                 LessonPoints();   // U-292(1)
                 tutor.target = () => h != null && !h.dead ? (Vector2?)ScreenOf(OnHost(h, lessonL0)) : null;
+                Tut("l1_place", false);
             }
             if (lesson2)
             {
@@ -479,6 +531,7 @@ namespace CityBlast
             if (!lesson2 || tutor != null || phase != Phase.Plan) return;
             tutor = Tutor.Make("", false); lessonStep = 0;
             var a = PlanHost(0); tutor.target = () => a != null && !a.dead ? (Vector2?)ScreenOf(a.P) : null;
+            Tut("l2_place", false);
         }
 
         // U-292(1): the L1 "One more TNT!" ring must stand clear of the TNT just placed (>= 60 pt on screen, so the ring never
@@ -555,7 +608,7 @@ namespace CityBlast
                     {
                         var at = SecondLessonPoint(ref b, charges.Find(c => !c.fired));   // U-292(1)
                         var loc = Quaternion.Inverse(b.Q) * (at - b.P);
-                        lessonStep = 1; tutor.SetText("One more TNT!");
+                        lessonStep = 1; tutor.SetText("One more TNT!"); Tut("l1_more", false);
                         tutor.target = () => b != null && !b.dead ? (Vector2?)ScreenOf(OnHost(b, loc)) : null;
                         var t1 = charges.Find(c => !c.fired);
                         tutor.labelBelow = t1 != null && ScreenOf(t1.world).y > ScreenOf(at).y;   // keep the words off the first TNT
@@ -564,7 +617,7 @@ namespace CityBlast
                 }
                 if (placed >= 2 && lessonStep == 1) lessonStep = 2;
                 // U-286 (Khai 31/12): L1 teaches one chain only, place -> BLAST. A double tap still fires here; its lesson is on L3.
-                if (lessonStep == 2) { lessonStep = 3; tutor.dim = false; tutor.SetText("Tap BLAST!"); tutor.target = BlastScreen; Hud.I.GlowBlast(); }
+                if (lessonStep == 2) { lessonStep = 3; tutor.dim = false; tutor.SetText("Tap BLAST!"); tutor.target = BlastScreen; Hud.I.GlowBlast(); Tut("l1_blast", false); }
             }
             // U-286: the double-tap lesson, once, on L3: after the first TNT is placed, a ring on it for a few seconds (no dim,
             // never blocks: taps, turns, more TNT and BLAST all work as usual)
@@ -578,7 +631,7 @@ namespace CityBlast
                     // U-292(3): the "Swipe to Turn" pill and its hand go at once (no 0.25 s fade under the new lesson)
                     if (moment != null) { var mo = moment; EndMoment(false); if (mo != null) Destroy(mo.gameObject); }
                     swipeDef = null;
-                    lessonDbl = false; Save.D.Intro("t2dbl").f = 1; Save.Write();
+                    lessonDbl = false; Save.D.Intro("t2dbl").f = 1; Save.Write(); Tut("dbl", true);
                     tutor = Tutor.Make("Double-tap the TNT!", false); tutor.life = 4f; tutor.Boxed();
                     tutor.target = () => tnt != null && !tnt.fired ? (Vector2?)ScreenOf(tnt.world) : null;
                 }
@@ -590,7 +643,7 @@ namespace CityBlast
                 if (placed >= 2 && lessonStep == 1)
                 {
                     lessonStep = 2; Hud.I.GlowBlast();
-                    tutor.target = BlastScreen;
+                    tutor.target = BlastScreen; Tut("l2_blast", false);
                 }
             }
             // idle hint after the L1 lesson: 5-8 s without a touch, a ring (no dim) on the other mill / the TNT
@@ -605,6 +658,220 @@ namespace CityBlast
             }
         }
 
+        // ------------------------------------------------------------------ U-310: L2 "blast again" (Khai 01/01/2027)
+        // After an L2 TNT wave that was not enough, with TNT left (the L2 lesson's first BLAST drops the tower A and the right
+        // house D: 42 %, 107-r1/m6.jpg): (a) once the world is still, "8 TNT left. Blast again!" over the dock, the count bounces
+        // and glows (Hud.CallTnt), for AgainPillT s or until a touch; (b) the hand on the plan spots of the buildings still really
+        // standing, the most standing mass first (L2: the rear house B 41 + 44, then the left house C 69 + 71), "Hit what's left!";
+        // (c) the hand on BLAST, "Tap BLAST!", TNT still in stock; (d) that BLAST not enough: the "Blast again!" pill once (IntroDef
+        // steps), nothing more. Sim.BaseRule drops a house when two of its posts are gone and L2's posts stand 6.3-8.3 m apart
+        // (TNT reach 3.8 m), so each house takes its two plan TNT: 4 TNT, 4 left. Nothing is locked: TNT elsewhere, BLAST or a
+        // double tap work at every step. Marked ("t2again" and "steps") at that second BLAST only; the meter reaching the target
+        // in Plan (a late fall) ends it unmarked, as a first wave that won never starts it.
+        static IntroDef IntroById(string id) { foreach (var d in Intros.All) if (d.id == id) return d; return null; }
+
+        // WaveEnd back in Plan: true = the lesson has this moment (no "Hit what still stands." toast)
+        bool AgainWaveEnd()
+        {
+            if (!lessonAgain) return false;
+            if (againStep == 5)
+            {   // the second BLAST was not enough: the U-92 "Blast again!" pill once (over the count; BLAST glows once a TNT is in)
+                againStep = 6;
+                if (stock <= 0 && !charges.Exists(c => !c.fired)) return false;
+                stepDef = IntroById("steps"); momWait = 0;
+                return stepDef != null;
+            }
+            if (againStep >= 1 && againStep <= 4)
+            {   // a booster wave in the middle of it: again from the still world, without a second dock line
+                AgainUiOff(); againStep = 1; againT = 0f; againResume = true;
+                return true;
+            }
+            if (againStep != 0 || stock <= 0 || !charges.Exists(c => c.fired)) return false;
+            againStep = 1; againT = 0f; againResume = false;
+            stepDef = null;
+            swipeDef = null;   // a "Swipe to turn" not shown yet waits for L3 (unsaved): one lesson at a time
+            return true;
+        }
+
+        void Again(float udt)
+        {
+            if (!lessonAgain || againStep < 1 || againStep > 4) return;
+            if (phase != Phase.Plan || armed != null)
+            {   // a booster armed or swinging: the lesson steps aside and comes back (spots, no dock line) when Plan is clear again
+                if (againStep >= 2) { AgainUiOff(); againStep = 1; againT = 0f; againResume = true; }
+                return;
+            }
+            if (pct >= L.target) { AgainUiOff(); againStep = 6; return; }   // a late fall reached it: PlanLive judges the win
+            againT += udt;
+            if (againStep == 1)
+            {   // "Mọi thứ đứng yên": the settle dust has started and the bodies are calm (1.5 s at most)
+                bool calm = sim.calmSteps * L.dt >= 0.3f;
+                if (againT < 0.35f || (!calm && againT < 1.5f)) return;
+                if (againResume) StartAgainSpots(); else ShowAgainPill();
+                return;
+            }
+            if (againStep == 2)
+            {
+                if (againTap || againT >= AgainPillT) StartAgainSpots();
+                return;
+            }
+            if (againStep == 3)
+            {   // every spot covered (or gone), no TNT left, or more TNT placed than spots (the player's own way): on to BLAST
+                if (AgainNext() < 0 || stock <= 0 || charges.Count - againPlaced0 > againHost.Count) AgainBlastStep();
+                return;
+            }
+            // 4: BLAST is locked with no TNT in, so the hand comes with the first one; then it stays until the player fires
+            if (tutor == null && charges.Exists(c => !c.fired)) AgainBlastStep();
+        }
+
+        void ShowAgainPill()
+        {
+            againStep = 2; againT = 0f; againTap = false;
+            if (moment != null) { var mo = moment; EndMoment(false); if (mo != null) Destroy(mo.gameObject); }   // one hint at a time
+            againPill = Moment.Make(stock + " TNT left. Blast again!", false);
+            againPill.above = TntTop;
+            Hud.I.CallTnt();
+            AudioMan.I.Sfx("tap");
+            Tut("again_pill", false);
+        }
+
+        void StartAgainSpots()
+        {
+            if (againPill != null) { againPill.Out(); againPill = null; }
+            againStep = 3; againT = 0f; againTap = false; againResume = false;
+            againPlaced0 = charges.Count;
+            AgainPick();
+            lastAgainSpots = againHost.Count;
+            if (AgainNext() < 0) { AgainBlastStep(); return; }
+            EndTutor();
+            tutor = Tutor.Make("Hit what's left!", false); lessonStep = 0;
+            tutor.target = AgainTarget;
+            Tut("again_spots", false);
+        }
+
+        void AgainBlastStep()
+        {
+            againStep = 4; againT = 0f;
+            if (!charges.Exists(c => !c.fired)) { EndTutor(); return; }
+            if (tutor == null) tutor = Tutor.Make("", false);
+            tutor.dim = false; tutor.labelBelow = false; tutor.SetText("Tap BLAST!");
+            tutor.target = BlastScreen;
+            Hud.I.GlowBlast();
+            Tut("again_blast", false);
+        }
+
+        // Blast() at steps 1-4: the player blasted again (on the hand or not)
+        void AgainFired()
+        {
+            AgainUiOff();
+            againStep = 5;
+            Save.D.Intro("t2again").f = 1;
+            Save.D.Intro("steps").f = 1;   // learned here: the L10-14 "Blast again!" reminder is not needed
+            Save.Write();
+            Tut("again_done", true);
+        }
+
+        void AgainUiOff()
+        {
+            if (againPill != null) { againPill.Out(); againPill = null; }
+            if (againStep == 3 || againStep == 4) EndTutor();
+        }
+
+        void AgainQuit() { AgainUiOff(); lessonAgain = false; againStep = 0; }   // bench (PlacePlan): no lesson, nothing saved
+
+        // the first spot (in order) still to take: its part is there and standing and no TNT is on it or within AgainNear m
+        int AgainNext()
+        {
+            for (int k = 0; k < againHost.Count; k++)
+            {
+                var h = againHost[k];
+                if (!RetPart(h) || !StandPart(h)) continue;
+                var w = OnHost(h, againLocal[k]);
+                bool covered = false;
+                foreach (var c in charges) if (!c.fired && (c.host == h || Vector3.Distance(c.world, w) < AgainNear)) { covered = true; break; }
+                if (!covered) return k;
+            }
+            return -1;
+        }
+
+        Vector2? AgainTarget()
+        {
+            int k = AgainNext();
+            if (k < 0 || cam == null) return null;
+            var s = cam.WorldToScreenPoint(OnHost(againHost[k], againLocal[k]));
+            if (s.z <= 0f) return null;
+            return new Vector2(s.x, s.y);
+        }
+
+        // The spots: buildings (bid) with >= AgainStandK of their mass standing (StandPart, as the score counts it), the most
+        // standing mass first (ties: plan order); each one's L.plan spots on parts still there and standing, in plan order, moved
+        // with their part since the level start (refP / refQ). A building that does not fit whole in what is left of the cap is
+        // skipped for a smaller one that does (one TNT on a two-post house drops nothing); a first one bigger than the cap is cut.
+        // Cap = AgainMax and stock - AgainKeep (1 at least while TNT is in stock).
+        void AgainPick()
+        {
+            againHost.Clear(); againLocal.Clear();
+            var tot = new Dictionary<string, float>();
+            var up = new Dictionary<string, float>();
+            foreach (var m in sim.blocks)
+            {
+                if (m.anchor || m.keep || m.prop) continue;
+                string id = RetBid(m); if (id.Length == 0) continue;
+                float t; tot.TryGetValue(id, out t); tot[id] = t + m.mass;
+                if (!StandPart(m)) continue;
+                float u; up.TryGetValue(id, out u); up[id] = u + m.mass;
+            }
+            var order = new Dictionary<string, int>();
+            for (int k = 0; k < L.plan.Count; k++) { var h = PlanHost(k); if (h != null && !order.ContainsKey(RetBid(h))) order[RetBid(h)] = k; }
+            var bids = new List<string>();
+            foreach (var kv in up) if (order.ContainsKey(kv.Key) && kv.Value >= AgainStandK * tot[kv.Key]) bids.Add(kv.Key);
+            bids.Sort((x, y) => { int cmp = up[y].CompareTo(up[x]); return cmp != 0 ? cmp : order[x].CompareTo(order[y]); });
+            int cap = Mathf.Min(AgainMax, stock - AgainKeep);
+            if (cap < 1) cap = stock > 0 ? 1 : 0;
+            var ks = new List<int>();
+            foreach (var id in bids)
+            {
+                if (againHost.Count >= cap) break;
+                ks.Clear();
+                for (int k = 0; k < L.plan.Count; k++)
+                {
+                    var h = PlanHost(k);
+                    if (h == null || RetBid(h) != id || !RetPart(h) || !StandPart(h) || againHost.Contains(h)) continue;
+                    bool dup = false; foreach (int j in ks) if (PlanHost(j) == h) dup = true;
+                    if (!dup) ks.Add(k);
+                }
+                if (ks.Count == 0 || (againHost.Count > 0 && againHost.Count + ks.Count > cap)) continue;
+                foreach (int k in ks)
+                {
+                    if (againHost.Count >= cap) break;
+                    var h = PlanHost(k);
+                    var w = AgainSpotAt(h, h.P + h.Q * (Quaternion.Inverse(h.refQ) * (L.plan[k].Value - h.refP)));
+                    againHost.Add(h); againLocal.Add(Quaternion.Inverse(h.Q) * (w - h.P));
+                }
+            }
+        }
+
+        // the plan point when a tap there lands on that part (Aim, as a finger would); else the first point up the part, 0.8 m
+        // steps, that does (rubble of the first BLAST can lie in front of a post's foot); else the plan point
+        Vector3 AgainSpotAt(Member h, Vector3 w0)
+        {
+            if (cam == null) return w0;
+            Vector3 upAx = h.Q * Vector3.up;
+            float room = Mathf.Max(0f, h.half.y - 0.4f - Vector3.Dot(w0 - h.P, upAx));
+            for (int i = 0; i < 5; i++)
+            {
+                float d = Mathf.Min(room, 0.8f * i);
+                if (i > 0 && d <= 0.8f * (i - 1) + 0.01f) break;   // no room left up the part
+                var w = w0 + upAx * d;
+                var s = cam.WorldToScreenPoint(w);
+                if (s.z <= 0f) continue;
+                Member hit; Vector3 hp, hn; bool touched;
+                Aim(new Vector2(s.x, s.y), out hit, out hp, out hn, out touched);
+                if (hit == h) return w;
+            }
+            return w0;
+        }
+
         // ------------------------------------------------------------------ U-92: moment lessons (web intro.js inSwipe / inStep)
         // Swipe to turn: on plan (0.8 s in, nothing else on screen), levels 16-19 until done; done the first time the PLAYER turns
         // the view in plan on any level (a drag that ends a quarter turn away, not a game camera move); 12 s or leaving plan hides
@@ -617,7 +884,7 @@ namespace CityBlast
         {
             foreach (var d in Intros.All)
                 if (d.how == "moment" && d.mode == "swipe" && !Save.D.IntroDone(d.id)) Intros.MomentDone(d.id);
-            if (moment != null && momDef != null && momDef.mode == "swipe") { AudioMan.I.Sfx("tap"); EndMoment(false); }
+            if (moment != null && momDef != null && momDef.mode == "swipe") { Tut("m_" + momDef.id + "_done", true); AudioMan.I.Sfx("tap"); EndMoment(false); }
         }
 
         void ShowMoment(IntroDef d)
@@ -626,11 +893,12 @@ namespace CityBlast
             moment = Moment.Make(d.title, d.mode == "swipe");
             if (d.mode != "swipe") moment.above = TntTop;
             AudioMan.I.Sfx("tap");
+            Tut("m_" + d.id, false);
         }
 
         void EndMoment(bool save)
         {
-            if (save && momDef != null) Intros.MomentDone(momDef.id);
+            if (save && momDef != null) { Tut("m_" + momDef.id + "_done", true); Intros.MomentDone(momDef.id); }
             if (moment != null) moment.Out();
             moment = null; momDef = null;
             if (lesson2WaitSwipe) StartLesson2Tutor();
@@ -672,7 +940,7 @@ namespace CityBlast
                 }
                 return;
             }
-            if (phase != Phase.Plan || tutor != null || forcing || armed != null) { momWait = 0; return; }
+            if (phase != Phase.Plan || tutor != null || forcing || armed != null || (againStep >= 1 && againStep <= 4)) { momWait = 0; return; }   // U-310: one lesson at a time
             momWait += udt;
             if (swipeDef != null && momWait > 0.8f)
             {
@@ -707,10 +975,11 @@ namespace CityBlast
             string k = forceKey;
             if (!ChipScreen(k).HasValue || Have(k) <= 0)
             {
-                if (forceT > 4.6f) { var mk = Save.D.Intro(k); mk.f = 1; Save.Write(); forceKey = null; }
+                if (forceT > 4.6f) { var mk = Save.D.Intro(k); mk.f = 1; Save.Write(); forceKey = null; Tut("force_" + k + "_skip", true); }
                 return;
             }
             forcing = true; forceBlocked = 0;
+            Tut("force_" + k, false);
             tutor = Tutor.Make("", true); tutor.radius = 30f;
             tutor.target = () => ChipScreen(k);
             var catcher = UI.Rect("swallow", tutor.transform, new Color(0, 0, 0, 0));
@@ -724,6 +993,7 @@ namespace CityBlast
             var sp = ChipScreen(k);
             if (sp.HasValue && Vector2.Distance(screen, sp.Value) > (30f + 6f) * UI.Scale) { forceBlocked++; return; }
             EndTutor(); forceKey = null;
+            Tut("force_" + k + "_done", true);
             if (sp.HasValue && phase == Phase.Plan) Chip(k);   // the use; Chip saves the mark
             var mk = Save.D.Intro(k); if (mk.f == 0) { mk.f = 1; Save.Write(); }
         }
@@ -956,8 +1226,9 @@ namespace CityBlast
                 rh.tnt = Mathf.Max(0, stock); if (rh.tnt == 0) rh.src = "";
                 Save.Write();
             }
-            if (lesson1) { Save.D.Intro("t2l1").f = 1; Save.Write(); lesson1 = false; }
-            if (lesson2) { Save.D.Intro("t2l2").f = 1; Save.Write(); lesson2 = false; }
+            if (lesson1) { Save.D.Intro("t2l1").f = 1; Save.Write(); lesson1 = false; Tut("l1_done", true); }
+            if (lesson2) { Save.D.Intro("t2l2").f = 1; Save.Write(); lesson2 = false; Tut("l2_done", true); }
+            if (lessonAgain && againStep >= 1 && againStep <= 4) AgainFired();   // U-310: blasted again (hand or not): learned
             EndTutor();
             stepDef = null;   // U-92: a "Blast again!" not shown yet is dropped (the player found it alone)
             Hud.I.ShowBlast(true, false);
@@ -1203,8 +1474,10 @@ namespace CityBlast
             Fx.I.Landing(b.P);
             if (debris != null) debris.Knock(b, SndOf(b.def));   // U-78
             if (!b.prop && AudioMan.I != null && SndOf(b.def) == "wood") AudioMan.I.MatSfx("wood_knock", "wood_knock", 1f, b.P);   // U-291
-            // debris coins: visual only (the wallet changes by the level reward), at most 12 per attempt, one per 250 ms
-            if (coinsShown < 12 && Time.unscaledTime - lastCoinT > 0.25f && !b.keep)
+            // debris coins: visual only (the wallet changes by the level reward), at most 12 per attempt, one per 250 ms.
+            // U-303(5) (tester 01/01, 107-r2/x204.jpg: a lone coin over the L20 tower at 61 %): the coin flew into the wallet and the
+            // number did not change (web polish B1, PORT-NOTES D13), so it read as a stray reward. Off; DebrisCoins = true brings it back.
+            if (DebrisCoins && coinsShown < 12 && Time.unscaledTime - lastCoinT > 0.25f && !b.keep)
             {
                 coinsShown++; lastCoinT = Time.unscaledTime;
                 Hud.I.FlyCoin(ScreenOf(b.P), Hud.I.CoinPill, () => { AudioMan.I.Sfx("coin"); Hud.I.CoinBump(); Services.Haptics.Play("coin_tick"); });
@@ -1256,6 +1529,7 @@ namespace CityBlast
             // U-92 (web inStepDue): a TNT blast that was not enough, TNT left -> "Blast again!" (its pill replaces the toast)
             stepDef = charges.Exists(c => c.fired) && (stock > 0 || charges.Exists(c => !c.fired)) ? Intros.MomentDue(levelIdx + 1, L.hard || L.boss, "wave") : null;
             momWait = 0;
+            if (AgainWaveEnd()) return;   // U-310: the L2 lesson has this moment (its words replace the toast)
             if (stepDef == null && charges.Exists(c => c.fired)) UI.Toast("Hit what still stands.");
         }
 
@@ -1295,10 +1569,29 @@ namespace CityBlast
             if (Hud.I == null) return;
             foreach (var b in Boosters.All)
             {
-                int have = Have(b.key);
+                int have = ChipN(b.key);
                 bool rv = OfferTiming.RvBooster(levelIdx + 1, Boosters.Unlocked(b.key), have, MockAds.RewardedAvailable(), rvBoosterUsed);
                 Hud.I.ChipState(b.key, have, armed == b.key || (b.key == "net" && netOn), rv);
             }
+        }
+
+        // ------------------------------------------------------------------ U-217: this try for the analytics (Analytics.cs)
+        // level, slot, res (none on level_quit), pct, waves, tnt_used = TNT fired, tnt_left = TNT not used (dock + placed unfired)
+        Dictionary<string, object> TryInfo(string res)
+        {
+            int used = 0, placed = 0;
+            foreach (var c in charges) if (c.fired) used++; else placed++;
+            var p = new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot } };
+            if (res != null) p["res"] = res;
+            p["pct"] = pct; p["waves"] = wave; p["tnt_used"] = used; p["tnt_left"] = stock + placed;
+            return p;
+        }
+
+        // a lesson step came up (done = that lesson is over: learned or skipped); each step name once a try
+        void Tut(string step, bool done)
+        {
+            if (Services.Analytics == null || !tutSent.Add(step)) return;
+            Services.Analytics.Event("tutorial_step", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "step", step }, { "done", done } });
         }
 
         void Win()
@@ -1336,7 +1629,7 @@ namespace CityBlast
             DropRescueHold();   // U-300(1): the level is won
             Save.Write();
             AudioMan.I.Sting("win");
-            Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "res", "win" }, { "pct", pct }, { "waves", wave } });
+            Services.Analytics.Event("level_end", TryInfo("win"));   // U-217: + tnt_used, tnt_left (Analytics.cs adds sec, try_n)
             Hud.I.Coins(Save.D.coins, true);
             int nextIdx = levelIdx + 1;
             // U-261 (PLAN-1.1 Bán hàng): the first win of L10 / L20 / L30 sends Next through Home once, where "AREA N COMPLETE!"
@@ -1353,7 +1646,10 @@ namespace CityBlast
             HideOrphanCharges();
             App.I.NoteResult(levelIdx, false);   // U-23a
             if (levelIdx <= 2) { Save.D.Intro("tipL" + (levelIdx + 1)).c = 1; Save.Write(); }   // U-292(2): the top tip shows from the next try
-            Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "res", "lose" }, { "pct", pct }, { "waves", wave } });
+            // U-217: why, as WaveEnd judged it: OOPS, no TNT left in the dock or on the building, or the level's waves used up
+            var endEv = TryInfo("lose");
+            endEv["fail_reason"] = reason != null ? "oops" : (stock == 0 && !charges.Exists(c => !c.fired)) ? "out_of_tnt" : "waves";
+            Services.Analytics.Event("level_end", endEv);
             bool placeable = sim.blocks.Exists(b => !b.dead && !b.anchor && !b.keep && b.rb != null);
             bool canRescue = !rescued && reason == null && placeable;   // U-132: rescue offered every time TNT runs out (no 15% cap)
             bool beaten = levelIdx < Save.D.level;
@@ -1495,7 +1791,9 @@ namespace CityBlast
             Save.D.resc = new RescueHold { slot = L.slot, tnt = add, src = viaAd ? "ad" : Store.RescueDeliverySeq != rescSeq0 ? "pack" : "coins" };
             Save.Write();
             if (!viaAd) Economy.TrackCoins(-Economy.RescueCost, "rescue", levelIdx + 1);
-            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "wave", wave }, { "pct", pct }, { "via", viaAd ? "ad" : "coins" } });
+            // U-217: via "iap" = the coins came from a pack bought on this Lose card (UA-PLAN §5.2: coin / ad / iap)
+            string via = viaAd ? "ad" : Store.RescueDeliverySeq != rescSeq0 ? "iap" : "coins";
+            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "wave", wave }, { "pct", pct }, { "via", via } });
             rescued = true; stock += add; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
             lose = null;
@@ -1510,7 +1808,14 @@ namespace CityBlast
             paused = true; Time.timeScale = 0f;
             if (retShown) { Hud.I.Reticle(false, Vector2.zero, false, 0); retShown = false; }   // U-61b: web body.paused #bRet
             int idx = levelIdx;
-            pauseR = Overlays.Pause(Resume, () => { Resume(); App.I.PlayLevel(idx, true, true); }, () => { Resume(); LeaveStreak(); App.I.GoHome(0, true); });
+            pauseR = Overlays.Pause(Resume, () => { Resume(); Quit("restart"); App.I.PlayLevel(idx, true, true); }, () => { Resume(); Quit("home"); LeaveStreak(); App.I.GoHome(0, true); });
+        }
+
+        // U-217: the try was left without a result (Pause > Restart / Home); a Lose card left by its buttons already sent level_end
+        void Quit(string how)
+        {
+            var p = TryInfo(null); p["how"] = how;
+            if (Services.Analytics != null) Services.Analytics.Event("level_quit", p);
         }
 
         // U-300(3): Pause > Home after the try was spent (a BLAST or a booster) and not won: the next start of this level breaks
@@ -1532,7 +1837,7 @@ namespace CityBlast
             var def = Boosters.Get(key);
             if (!Boosters.Unlocked(key)) { Hud.I.Wiggle(key); UI.Toast("Unlocks at Level " + def.unlockAt); return; }
             if (phase != Phase.Plan) return;
-            if (Have(key) <= 0)
+            if (Have(key) <= 0 && !(key == "wreck" && ballLeft > 0))   // U-303(1): a Ball swing still owed re-arms, no Get More
             {
                 if (OfferTiming.RvBooster(levelIdx + 1, Boosters.Unlocked(key), Have(key), MockAds.RewardedAvailable(), rvBoosterUsed))
                 {
@@ -1545,7 +1850,8 @@ namespace CityBlast
                     });
                     return;
                 }
-                Overlays.GetMore(def, () => RefreshChips());
+                // U-303(2): a pack bought for coins here redraws the HUD wallet at once (it kept the old number until the next BLAST)
+                Overlays.GetMore(def, WalletChanged);
                 return;
             }
             // U-77h: mark the intro as used before the Net branch returns (it skipped the mark); badges show Have()
@@ -1560,7 +1866,9 @@ namespace CityBlast
             Services.Haptics.Play("booster_arm");   // U-109: web selectBooster hg("play", "booster_arm")
             armed = armed == key ? null : key;
             RefreshChips();
-            if (armed == "wreck") ballSwings = 2;   // U-135(7): the dock line says what to tap and goes with the tap; a toast outlived it
+            // U-135(7): the dock line says what to tap and goes with the tap; a toast outlived it.
+            // U-303(1): a Ball already swung once this try comes back with the swing it has left, not 2 new ones
+            if (armed == "wreck") ballSwings = ballLeft > 0 ? ballLeft : 2;
         }
 
         void NetUp()
@@ -1623,11 +1931,23 @@ namespace CityBlast
 
         // U-23a: owned uses + the credit paid at the level start; a use takes the credit first
         int Have(string k) { int c; paid.TryGetValue(k, out c); return Boosters.Stock(k) + c; }
+        // U-303(1): the chip's number. A Ball with a swing still owed and no use left in stock shows that swing (not "+" or the
+        // ad offer: a tap on it re-arms the Ball)
+        int ChipN(string k) { int h = Have(k); return k == "wreck" && h <= 0 && ballLeft > 0 ? ballLeft : h; }
         void Spend(string k)
         {
             int c;
-            if (paid.TryGetValue(k, out c) && c > 0) { paid[k] = c - 1; return; }
+            if (paid.TryGetValue(k, out c) && c > 0) { paid[k] = c - 1; BoosterUse(k, "pick"); return; }
             Boosters.Add(k, -1);
+            BoosterUse(k, "stock");
+        }
+
+        // U-217: a booster goes off (Ball: its first swing of the two, Sky Strike: the strike, Net: the dome at a BLAST / swing,
+        // +3 TNT: at the level start). source = the use paid by the pre-level pick ("pick") or taken from the stock ("stock")
+        void BoosterUse(string k, string source)
+        {
+            if (Services.Analytics != null)
+                Services.Analytics.Event("booster_use", new Dictionary<string, object> { { "key", k }, { "level", levelIdx + 1 }, { "slot", L.slot }, { "source", source }, { "wave", wave } });
         }
 
         // U-135: arm Safety Net from OOPS retry toggle without spending stock yet (NetUp spends 1 at BLAST)
@@ -1655,6 +1975,7 @@ namespace CityBlast
                     Boosters.Add(k, -1);
                     stock += Economy.PreTnt; Hud.I.SetTnt(stock);
                     UI.Toast("+" + Economy.PreTnt + " TNT!");
+                    BoosterUse(k, "pick");   // U-217
                     continue;
                 }
                 Boosters.Add(k, -1);
@@ -1677,8 +1998,9 @@ namespace CityBlast
             if ((armed == "wreck" || armed == "sky") && netOn) { NetDown(); NetUp(); }
             if (armed == "wreck")
             {
-                if (ballSwings == 2) Spend("wreck");
-                ballSwings--;
+                // U-303(1): one use = 2 swings for this try, paid at the first of them (the credit of a pre-level pick first)
+                if (ballLeft <= 0) { Spend("wreck"); ballLeft = 2; }
+                ballLeft--; ballSwings = ballLeft;
                 StartCoroutine(Ball(point, s));
                 if (ballSwings <= 0) armed = null;
                 RefreshChips();
@@ -1695,6 +2017,10 @@ namespace CityBlast
         // U-223: ball size and strength. BallScale stays inside the 1.925 +- 0.2 that Fx.cs uses to find the ball (art, Gemini)
         const float BallScale = 2.1f, BallLen = 14f, BallRc = 2.2f, BallR = 3.4f, BallDmg = 650f, BallDrive = 4500f; const int BallMaxKills = 40;
         public int lastBallKills; public float lastBallEnergy;   // read by the bench (unity/tools/bench/ball.cs)
+        // U-303(4): the parts a swing dents without breaking throw chips where they were struck: those that lost >= BallDentFx of
+        // their hp, at most BallDentFxMax a swing (statics for tools/bench/u303.cs). lastBallDents = how many did, for the bench.
+        public static float BallDentFx = 0.1f; public static int BallDentFxMax = 8;
+        public int lastBallDents;
         public int lastSkyKills; public float lastSkyDmg, lastSkyDepth, lastSkyRc;   // U-224: the last Sky Strike, for the bench
         // U-224: the hard-column strike (see Sky). Static so the bench (unity/tools/bench/u224.cs) can sweep them without a compile
         // (build 23/12: depth 0.35 x height; core = the larger of 1.5 x the roof block's half width and the top floor's reach, <= 6 m;
@@ -1726,6 +2052,7 @@ namespace CityBlast
             const float TH0 = 70f * Mathf.Deg2Rad, TH1 = 70f * Mathf.Deg2Rad, EMIN = 0.3f;
             System.Func<float, Vector3> arc = th => pivot + (camF * Mathf.Sin(th) - Vector3.up * Mathf.Cos(th)) * BallLen;
             var done = new HashSet<Member>(); var near = new Dictionary<Member, float>(); int kills = 0; float energy = 1f; bool clang = false, contact = false; float chipT = 0f;
+            var dents = new List<Sim.Dent>(); int dentFx = 0;   // U-303(4)
             float th = -TH0, wt = 0f; var prev = arc(th); ball.transform.position = prev; drawChain();
             while (th < TH1)
             {
@@ -1739,7 +2066,7 @@ namespace CityBlast
                 if (step > 1e-4f)
                 {
                     vdir /= step; float e0 = energy;
-                    int n = sim.SweepHit(prev, pos, BallDmg, BallRc, BallR, near, done, ref kills, BallMaxKills, ref energy, EMIN, 14000f, ref clang, th >= TH1);
+                    int n = sim.SweepHit(prev, pos, BallDmg, BallRc, BallR, near, done, ref kills, BallMaxKills, ref energy, EMIN, 14000f, ref clang, th >= TH1, dents);
                     if (near.Count > 0) sim.Drive(pos, vdir + Vector3.up * 0.1f, BallDrive * e0 * (dth / TH1), BallR + 0.8f);
                     if (n > 0 && !contact)
                     {   // the first block: the feel of the old single hit (caption, sound, shake, chips)
@@ -1755,12 +2082,23 @@ namespace CityBlast
                         chipT += dt; lastBlastT = sim.gameT;
                         if (chipT > 0.12f && Fx.I != null) { chipT = 0f; Fx.I.Chips(pos, C.Hex("#E8CFA6"), 0.9f); }
                     }
+                    // U-303(4) (vòng tester bản 107: "L45, L26 0 %, toà không nứt, không rung"): the crack overlay is off (CityBackdrop
+                    // EnableCracks, U-108) and a dented part keeps its colour (U-290), so a swing into a hard core (concrete 1040 hp
+                    // against 650) broke nothing and showed nothing on the building. Each part it dents now throws chips of its own
+                    // colour where it was struck (after the first-contact burst above, so that one stays at the ball). Damage unchanged.
+                    for (int di = 0; di < dents.Count; di++)
+                    {
+                        var dn = dents[di];
+                        if (dn.frac < BallDentFx || dentFx >= BallDentFxMax || Fx.I == null || dn.m.dead) continue;
+                        dentFx++; Fx.I.Chips(dn.at, dn.m.color.a > 0.05f ? dn.m.color : C.Hex("#E8CFA6"), 0.8f);
+                    }
+                    dents.Clear();
                 }
                 prev = pos; ball.transform.position = pos; drawChain();
                 yield return null;
             }
             if (!contact) { sim.WakeTarget(); lastBlastT = sim.gameT; }
-            lastBallKills = kills; lastBallEnergy = energy;
+            lastBallKills = kills; lastBallEnergy = energy; lastBallDents = dentFx;
             var p0 = ball.transform.position;
             yield return UI.Tween(0.7f, x => { ball.transform.position = Vector3.Lerp(p0, pivot + Vector3.up * 2f, x); drawChain(); });
             Destroy(ball); Destroy(chainGo); Destroy(ballMat); Destroy(chainMat); ballMats.Remove(ballMat); ballMats.Remove(chainMat); swinging = false;
@@ -1833,6 +2171,7 @@ namespace CityBlast
             if (forcing) { pinching = false; downId = int.MinValue; return; }   // U-23b: no pinch / wheel / drag under the forced use
             float wh = Pointer.Wheel(); if (Mathf.Abs(wh) > 0.01f) rig.Wheel(wh);
             var pts = Pointer.Read();
+            if (againStep == 2) foreach (var q in pts) if (q.began) againTap = true;   // U-310: a touch skips "N TNT left. Blast again!" (and still works)
             if (pts.Count >= 2)
             {
                 float d = Vector2.Distance(pts[0].pos, pts[1].pos);
@@ -1913,7 +2252,7 @@ namespace CityBlast
         void Missed(bool onBuilding)
         {
             if (onBuilding) DullTap();
-            if ((tutor != null && !lesson2) || stock <= 0) { missN = 0; return; }
+            if ((tutor != null && !lesson2) || stock <= 0 || (againStep >= 1 && againStep <= 4)) { missN = 0; return; }   // U-310: the lesson has its words
             float now = Time.unscaledTime;
             if (missN == 0 || now - missT > 4f) { missN = 1; missT = now; return; }
             missN = 0;
@@ -2201,6 +2540,7 @@ namespace CityBlast
         {
             if (phase != Phase.Plan || wave != 1 || charges.Count > 0) return;
             EndTutor(); lesson1 = lesson2 = lesson2WaitSwipe = lessonDbl = false; if (moment != null) EndMoment(false); forceKey = null;   // bench: no forced booster use (web: never in the harness)
+            AgainQuit();   // U-310: nor the L2 "blast again" lesson (not set in the save)
             stock = Mathf.Max(stock, L.plan.Count);
             foreach (var kv in L.plan)
             {
