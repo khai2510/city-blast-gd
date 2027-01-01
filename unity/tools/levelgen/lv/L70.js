@@ -2,8 +2,7 @@
 // houses on each side of it, every house on one thick core at its back. Drop the crown on one pair, then lay the tower on the other. Whoever
 // fells the whole tower first has one pair left and has to walk round and pile on two cores.
 'use strict';
-const V = Object.assign({ tnt: 26, pt: 2.6, co: 3, ct: 6, ck: 2.2, bc: 4, ci: 0.1, ht: 1, reach: 2.05, shove: 2.5, pre: 'stiff-tip', gh: 7.2, yb: 55, bh: 6, ch: 14, hc: 5.2, pw: 1.7, cw: 1.4, mono: 16, t: -5.5,
-  hh: 3.1, hg: 6.4, cs: 2.7, kc: 4, hw: 1.2, kp: 2.6, nc: 2, hE: [20, 22], hS: [22, 17], a1: 5.2, b1: -7.0, a2: 12.2, b2: -4.2, dr: 1, hg1: 1, hns: 4, i2: 1, sk: 12 }, JSON.parse(process.env.PV || '{}'));
+const V = { tnt: 26, pt: 2.6, co: 3, ct: 6, ck: 2.2, bc: 4, ci: 0.1, ht: 1, reach: 2.05, shove: 2.5, pre: 'stiff-tip', gh: 7.2, yb: 55, bh: 6, ch: 14, hc: 5.2, pw: 1.7, cw: 1.4, mono: 16, t: -5.5, hh: 3.1, hg: 6.4, cs: 2.7, kc: 4, hw: 1.2, kp: 2.6, nc: 2, hE: [20,22], hS: [22,17], a1: 5.2, b1: -7, a2: 12.2, b2: -4.2, dr: 1, hg1: 1, hns: 4, i2: 1, sk: 30 };
 const st = (s, f, i, n) => Array.from({ length: n }, () => ['tnt', s, f, i]), up = k => Math.ceil(k - 0.4);
 // a house of the court: its core at the back (away from the court), lean columns towards the court, two fuel drums by the core
 const house = (id, x, z, ew, n, hs, pal) => ({ id, kind: 'g7uCore64', x, z, hx: V.hh, hz: V.hh, gh: V.hg, hs, ns: V.hns, gx: V.hg1, gz: V.hg1, cs: V.cs, cw: V.hw, ck: V.kc, pk: V.kp, nc: V.nc, inset: 0.4, dir: ew ? 'z-' : 'x-', roof: 1,
