@@ -3144,25 +3144,25 @@ namespace CityBlast
                     if (netBtn.targetGraphic is UnityEngine.UI.Image nIm) ApplyK1Slice(nIm, k, 1.38f);
                     UI.Stretch((RectTransform)netBtn.transform);
 
-                    // VI-TRI #26: shift left 1.4*k so icon+badge+label cluster is optically centered
-                    var nRow = UI.Node("row", netBtn.transform); UI.Stretch(nRow, 35.2f * k, 16f * k, 40.8f * k, 10f * k);
+                    // VI-TRI #26 + F109: widen icSlot & tuck x1 pill so badge clears "Use Safety Net" cleanly while keeping optical centering
+                    var nRow = UI.Node("row", netBtn.transform); UI.Stretch(nRow, 33.2f * k, 16f * k, 38.8f * k, 10f * k);
                     var nHlg = nRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                    nHlg.spacing = 10f * k; nHlg.childAlignment = TextAnchor.MiddleCenter;
+                    nHlg.spacing = 11f * k; nHlg.childAlignment = TextAnchor.MiddleCenter;
                     nHlg.childControlWidth = true; nHlg.childControlHeight = false;
                     nHlg.childForceExpandWidth = false; nHlg.childForceExpandHeight = false;
 
                     var icSlot = UI.Node("icSlot", nRow);
-                    icSlot.sizeDelta = new Vector2(50f * k, 44f * k);
+                    icSlot.sizeDelta = new Vector2(54f * k, 44f * k);
                     var icSlotLe = icSlot.gameObject.AddComponent<LayoutElement>();
-                    icSlotLe.preferredWidth = 50f * k; icSlotLe.preferredHeight = 44f * k;
+                    icSlotLe.preferredWidth = 54f * k; icSlotLe.preferredHeight = 44f * k;
                     var netIc = UI.Img("ic", icSlot, "ic-net");
                     netIc.type = UnityEngine.UI.Image.Type.Simple; netIc.preserveAspect = true; netIc.raycastTarget = false;
-                    UI.Place(netIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-4f * k, 2f * k), new Vector2(40f * k, 40f * k));
+                    UI.Place(netIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-5f * k, 2f * k), new Vector2(40f * k, 40f * k));
 
-                    // U-274 UX (2) + F023: corner badge ("×1" when owned, "+" when empty; lifted +3*k clear of bottom rim)
+                    // U-274 UX (2) + F023 + F109: corner badge ("×1" when owned, "+" when empty; lifted +3*k clear of bottom rim & tucked inside icSlot)
                     var badge = UI.Img("badge", icSlot, have ? "ui-k-badge-navy" : "ui-k-badge-green");
                     badge.raycastTarget = false;
-                    UI.Place(badge.rectTransform, new Vector2(1f, 0f), new Vector2(4f * k, 3f * k), have ? new Vector2(36f * k, 22f * k) : new Vector2(24f * k, 24f * k), new Vector2(1f, 0f));
+                    UI.Place(badge.rectTransform, new Vector2(1f, 0f), new Vector2(2f * k, 3f * k), have ? new Vector2(36f * k, 22f * k) : new Vector2(24f * k, 24f * k), new Vector2(1f, 0f));
                     var bTxt = UI.CardTxt("bt", badge.transform, have ? ("×" + stock) : "+", Mathf.Max(16, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, have ? C.Hex("#081B4A") : C.Hex("#135E24"), 1.6f * k, 0.6f * k);
                     UI.Stretch(bTxt.rectTransform, 1f, 0f, 1f, 0f);
 
@@ -4953,20 +4953,23 @@ namespace CityBlast
                     }
                 }
 
-                // U-284(A) + U-299(4): ~1.4x larger teach hand (58*k vs 42*k) with bold dark-blue outline, ON TOP of all tiles,
-                // pointing cleanly down onto upper tile while wrist stays <= +70.5*k (0 px overlap with "Select Boosters", neighbors, or badges)
+                // U-284(A) + U-299(4) + F107: teach hand with bold dark-blue outline ON TOP of all tiles,
+                // shifted clear of the top-left Hard/Boss +50/+100 reward badge on tile 0 and kept strictly inside the 148*k cream well (wrist <= +62*k)
                 if (teachIdx >= 0)
                 {
                     bool isRightEdge = cnt >= 2 && teachIdx == cnt - 1;
+                    bool clearBonusLeft = (isHard || isBoss) && teachIdx == 0 && !isRightEdge;
                     var hand = UI.Img("hand", row, "ic-hand");
                     hand.type = UnityEngine.UI.Image.Type.Simple; hand.preserveAspect = true; hand.raycastTarget = false;
                     var handOl = hand.gameObject.AddComponent<CartoonOutline>();
                     handOl.outlineColor = C.Hex("#0A2358");
                     handOl.thickness = 2.6f * k;
                     handOl.shadowDrop = 1.6f * k;
-                    float handSz = 58f * k;
-                    float tipX = teachX + (isRightEdge ? 20f : -20f) * k;
-                    float tipY = Mathf.Min(teachTopY, 70.5f * k - 0.90f * handSz - 2.6f * k);
+                    float handSz = (clearBonusLeft ? 50f : 54f) * k;
+                    float tipX = clearBonusLeft
+                        ? Mathf.Max(teachX + 6f * k, -98f * k)
+                        : teachX + (isRightEdge ? 20f : -20f) * k;
+                    float tipY = Mathf.Min(teachTopY, 62f * k - 0.88f * handSz - 2.6f * k);
                     UI.Place(hand.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(tipX, tipY), new Vector2(handSz, handSz), new Vector2(0.18f, 0.93f));
                     hand.rectTransform.localScale = new Vector3(isRightEdge ? -1f : 1f, 1f, 1f);
                     hand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isRightEdge ? -98f : 98f);
@@ -4974,7 +4977,7 @@ namespace CityBlast
                     if (!Save.D.rm)
                     {
                         var bob = hand.gameObject.AddComponent<PreHandBob>();
-                        bob.ampY = -3.5f * k; // bobs downward into tile so wrist never rises above +70.5*k
+                        bob.ampY = -3.5f * k; // bobs downward into tile so wrist stays <= +62*k inside cream well
                     }
                 }
             };
