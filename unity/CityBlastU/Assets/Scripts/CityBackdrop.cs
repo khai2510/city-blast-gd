@@ -10141,12 +10141,34 @@ namespace CityBlast
             nx = n0; ny = n1; nz = n2;
         }
 
+        Material GetBakedUvWindowGlassMat(Material srcMat)
+        {
+            if (srcMat == null) return null;
+            if (srcMat.HasProperty("_UseUV") && srcMat.GetFloat("_UseUV") > 0.5f) return srcMat;
+            string key = "wg_uv_" + srcMat.GetInstanceID();
+            if (glassMatCache.TryGetValue(key, out var cached) && cached != null) return cached;
+            var m = new Material(srcMat) { enableInstancing = true };
+            m.SetFloat("_UseUV", 1f);
+            glassMatCache[key] = m;
+            return m;
+        }
+
+        static Vector2 ComputeGlassPaneUv(Vector3 lv, Vector3 ln)
+        {
+            Vector3 an = new Vector3(Mathf.Abs(ln.x), Mathf.Abs(ln.y), Mathf.Abs(ln.z));
+            Vector2 uv;
+            if (an.z >= an.x && an.z >= an.y) uv = new Vector2(lv.x + 0.5f, lv.y + 0.5f);
+            else if (an.x >= an.y)            uv = new Vector2(lv.z + 0.5f, lv.y + 0.5f);
+            else                              uv = new Vector2(lv.x + 0.5f, lv.z + 0.5f);
+            return new Vector2(Mathf.Clamp01(uv.x), Mathf.Clamp01(uv.y));
+        }
+
         Material GetVertColorFragMat(Material srcMat)
         {
             if (srcMat == null) srcMat = matBase;
             if (srcMat == null) return null;
             if (srcMat.shader != null && srcMat.shader.name == "CityBlast/WindowGlass")
-                return srcMat;
+                return GetBakedUvWindowGlassMat(srcMat);
             int qDesat = srcMat.HasProperty("_TexDesat") ? Mathf.RoundToInt(srcMat.GetFloat("_TexDesat") * 10f) : 0;
             int qHemi  = srcMat.HasProperty("_HemiStrength") ? Mathf.RoundToInt(srcMat.GetFloat("_HemiStrength") * 20f) : 13;
             int qSpec  = srcMat.HasProperty("_SpecStrength") ? Mathf.RoundToInt(srcMat.GetFloat("_SpecStrength") * 20f) : 2;
@@ -10188,7 +10210,7 @@ namespace CityBlast
 
         static void ExtractTriangles(
             Mesh src, Matrix4x4 xform, Vector3 pieceScale, bool isCurved, bool hasBakedUv, bool hasVertCol,
-            Color baseCol, List<SliceTri> dst)
+            Color baseCol, List<SliceTri> dst, bool isGlassPane = false)
         {
             if (src == null) return;
             var verts = src.vertices;
@@ -10232,6 +10254,14 @@ namespace CityBlast
                 if (uvs != null && uvs.Length == verts.Length)
                 {
                     uv0 = uvs[i0]; uv1 = uvs[i1]; uv2 = uvs[i2];
+                }
+                else if (isGlassPane)
+                {
+                    Vector3 fn = (ln0 + ln1 + ln2).normalized;
+                    if (fn.sqrMagnitude < 0.01f) fn = Vector3.Cross(lv1 - lv0, lv2 - lv0).normalized;
+                    uv0 = ComputeGlassPaneUv(lv0, fn);
+                    uv1 = ComputeGlassPaneUv(lv1, fn);
+                    uv2 = ComputeGlassPaneUv(lv2, fn);
                 }
                 else
                 {
@@ -10431,11 +10461,11 @@ namespace CityBlast
                         bool isCurved = IsCurvedKdName(kr.gameObject.name);
                         var srcMesh = mf.sharedMesh;
                         bool hasUv = srcMesh.uv != null && srcMesh.uv.Length == srcMesh.vertexCount;
-                        Material sliceMat = isGlass ? kr.sharedMaterial : GetVertColorFragMat(kr.sharedMaterial);
+                        Material sliceMat = isGlass ? GetBakedUvWindowGlassMat(kr.sharedMaterial) : GetVertColorFragMat(kr.sharedMaterial);
                         Color32 capCol = ScaleRgb32(baseCol, 0.935f, 128);
 
                         var baseTris = new List<SliceTri>(srcMesh.triangles.Length / 3 + 8);
-                        ExtractTriangles(srcMesh, kr.transform.localToWorldMatrix, kr.transform.lossyScale, isCurved, hasUv, false, baseCol, baseTris);
+                        ExtractTriangles(srcMesh, kr.transform.localToWorldMatrix, kr.transform.lossyScale, isCurved, hasUv, false, baseCol, baseTris, isGlass);
                         if (baseTris.Count == 0) continue;
 
                         bool anyPlaced = false;
@@ -10916,7 +10946,7 @@ namespace CityBlast
             if (srcMat == null) srcMat = matBase;
             if (srcMat == null) return null;
             if (srcMat.shader != null && srcMat.shader.name == "CityBlast/WindowGlass")
-                return srcMat;
+                return GetBakedUvWindowGlassMat(srcMat);
             bool hasVc = srcMat.HasProperty(PropUseVertColor) && srcMat.GetFloat(PropUseVertColor) > 0.5f;
             bool hasWorldUv = srcMat.HasProperty(PropUseWorldUV) && srcMat.GetFloat(PropUseWorldUV) > 0.5f;
             if (hasVc && !hasWorldUv) return srcMat;
@@ -11346,15 +11376,24 @@ namespace CityBlast
             }
         }
 
-        // Emit one oriented quad as 2 triangles with exact parent-space 3.2 m UVs
+        // Emit one oriented quad as 2 triangles with exact parent-space 3.2 m UVs (or normalized [0..1] pane UVs for WindowGlass)
         static void EmitBoxFace(
             List<SliceTri> dst, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3,
-            Vector3 normal, Vector3 parentHalf, Color32 col, bool isCap)
+            Vector3 normal, Vector3 parentHalf, Color32 col, bool isCap, bool normalizedPaneUv = false)
         {
             const float tile = 3.2f;
             Vector3 an = new Vector3(Mathf.Abs(normal.x), Mathf.Abs(normal.y), Mathf.Abs(normal.z));
             Vector2 UvOf(Vector3 p)
             {
+                if (normalizedPaneUv)
+                {
+                    float sx = Mathf.Max(1e-4f, parentHalf.x * 2f);
+                    float sy = Mathf.Max(1e-4f, parentHalf.y * 2f);
+                    float sz = Mathf.Max(1e-4f, parentHalf.z * 2f);
+                    if (an.y >= an.x && an.y >= an.z) return new Vector2(Mathf.Clamp01((p.x + parentHalf.x) / sx), Mathf.Clamp01((p.z + parentHalf.z) / sz));
+                    if (an.x >= an.z) return new Vector2(Mathf.Clamp01((p.z + parentHalf.z) / sz), Mathf.Clamp01((p.y + parentHalf.y) / sy));
+                    return new Vector2(Mathf.Clamp01((p.x + parentHalf.x) / sx), Mathf.Clamp01((p.y + parentHalf.y) / sy));
+                }
                 if (an.y >= an.x && an.y >= an.z) return new Vector2((p.x + parentHalf.x) / tile, (p.z + parentHalf.z) / tile);
                 if (an.x >= an.z) return new Vector2((p.z + parentHalf.z) / tile, (p.y + parentHalf.y) / tile);
                 return new Vector2((p.x + parentHalf.x) / tile, (p.y + parentHalf.y) / tile);
@@ -11380,7 +11419,7 @@ namespace CityBlast
         static void EmitCellCoreBox(
             List<SliceTri> dst, Vector3 bMin, Vector3 bMax, Vector3 parentHalf,
             bool cutNX, bool cutPX, bool cutNY, bool cutPY, bool cutNZ, bool cutPZ,
-            Color32 extCol, Color32 capCol, bool brickTeeth)
+            Color32 extCol, Color32 capCol, bool brickTeeth, bool normalizedPaneUv = false)
         {
             float sx = bMax.x - bMin.x, sy = bMax.y - bMin.y, sz = bMax.z - bMin.z;
             if (sx < 1e-3f || sy < 1e-3f || sz < 1e-3f) return;
@@ -11406,23 +11445,23 @@ namespace CityBlast
                 Vector3 p001 = new Vector3(x0, y0, z1), p101 = new Vector3(x1, y0, z1);
                 Vector3 p111 = new Vector3(x1, y1, z1), p011 = new Vector3(x0, y1, z1);
 
-                EmitBoxFace(dst, p000, p010, p110, p100, Vector3.back,    parentHalf, cutNZ ? capCol : extCol, cutNZ);
-                EmitBoxFace(dst, p101, p111, p011, p001, Vector3.forward, parentHalf, cutPZ ? capCol : extCol, cutPZ);
-                EmitBoxFace(dst, p001, p011, p010, p000, Vector3.left,    parentHalf, cutNX ? capCol : extCol, cutNX);
-                EmitBoxFace(dst, p100, p110, p111, p101, Vector3.right,   parentHalf, cutPX ? capCol : extCol, cutPX);
+                EmitBoxFace(dst, p000, p010, p110, p100, Vector3.back,    parentHalf, cutNZ ? capCol : extCol, cutNZ, normalizedPaneUv);
+                EmitBoxFace(dst, p101, p111, p011, p001, Vector3.forward, parentHalf, cutPZ ? capCol : extCol, cutPZ, normalizedPaneUv);
+                EmitBoxFace(dst, p001, p011, p010, p000, Vector3.left,    parentHalf, cutNX ? capCol : extCol, cutNX, normalizedPaneUv);
+                EmitBoxFace(dst, p100, p110, p111, p101, Vector3.right,   parentHalf, cutPX ? capCol : extCol, cutPX, normalizedPaneUv);
 
                 if (r == 0)
-                    EmitBoxFace(dst, p001, p000, p100, p101, Vector3.down, parentHalf, cutNY ? capCol : extCol, cutNY);
+                    EmitBoxFace(dst, p001, p000, p100, p101, Vector3.down, parentHalf, cutNY ? capCol : extCol, cutNY, normalizedPaneUv);
                 else if (stepX || stepZ)
                 {
                     // Cap horizontal brick step ledge between courses
-                    EmitBoxFace(dst, p001, p000, p100, p101, Vector3.down, parentHalf, capCol, true);
+                    EmitBoxFace(dst, p001, p000, p100, p101, Vector3.down, parentHalf, capCol, true, normalizedPaneUv);
                 }
                 if (r == courses - 1)
-                    EmitBoxFace(dst, p010, p011, p111, p110, Vector3.up, parentHalf, cutPY ? capCol : extCol, cutPY);
+                    EmitBoxFace(dst, p010, p011, p111, p110, Vector3.up, parentHalf, cutPY ? capCol : extCol, cutPY, normalizedPaneUv);
                 else if (stepX || stepZ)
                 {
-                    EmitBoxFace(dst, p010, p011, p111, p110, Vector3.up, parentHalf, capCol, true);
+                    EmitBoxFace(dst, p010, p011, p111, p110, Vector3.up, parentHalf, capCol, true, normalizedPaneUv);
                 }
             }
         }
@@ -11452,7 +11491,7 @@ namespace CityBlast
                 // Skip decor hidden before failure (e.g., U-194 Sim.CheckSharedDecor)
                 if (sp.sourceMr != null && !sp.sourceMr.enabled) continue;
                 var list = new List<SliceTri>(sp.mesh.triangles.Length / 3 + 4);
-                ExtractTriangles(sp.mesh, sp.localToBlock, sp.lossyScale, sp.isCurved, sp.hasBakedUv, sp.isVertColor, sp.color, list);
+                ExtractTriangles(sp.mesh, sp.localToBlock, sp.lossyScale, sp.isCurved, sp.hasBakedUv, sp.isVertColor, sp.color, list, sp.isGlass);
                 if (list.Count == 0) continue;
                 Vector3 pMin = new Vector3(1e9f, 1e9f, 1e9f), pMax = new Vector3(-1e9f, -1e9f, -1e9f);
                 for (int t = 0; t < list.Count; t++)
@@ -11464,7 +11503,7 @@ namespace CityBlast
                 Vector3 pSz = pMax - pMin;
                 bool isSkinnyPole = Mathf.Min(pSz.x, pSz.z) < 1.15f && pSz.y > H.y * 2.4f;
                 pieceTrisList.Add(list);
-                pieceMats.Add(sp.isGlass ? sp.mat : GetVertColorFragMat(sp.mat));
+                pieceMats.Add(sp.isGlass ? GetBakedUvWindowGlassMat(sp.mat) : GetVertColorFragMat(sp.mat));
                 pieceCapCols.Add(ScaleRgb32(sp.color, 0.935f, 128));
                 pieceIsGlass.Add(sp.isGlass);
                 pieceIsCurved.Add(sp.isCurved);
@@ -11483,11 +11522,13 @@ namespace CityBlast
             var buckets = new Dictionary<Material, List<SliceTri>>(4);
             var planes = new List<KeyValuePair<Vector3, float>>(8);
 
+            bool coreIsGlass = snap.coreMat != null && snap.coreMat.shader != null && snap.coreMat.shader.name == "CityBlast/WindowGlass";
             Material coreVcMat = snap.coreMat != null ? GetVertColorFragMat(snap.coreMat) : null;
             bool coreBrick = snap.coreMat != null && snap.coreMat.mainTexture != null && snap.coreMat.mainTexture.name == "tx-brick";
             Color32 coreExtCol = ScaleRgb32(snap.coreColor, 1f, 255);
             Color32 coreCapCol = ScaleRgb32(snap.coreColor, 0.935f, 128);
 
+            bool backIsGlass = snap.backingMat != null && snap.backingMat.shader != null && snap.backingMat.shader.name == "CityBlast/WindowGlass";
             Material backVcMat = snap.backingMat != null ? GetVertColorFragMat(snap.backingMat) : coreVcMat;
             bool backBrick = snap.backingMat != null && snap.backingMat.mainTexture != null && snap.backingMat.mainTexture.name == "tx-brick";
             Color32 backCapCol = ScaleRgb32(snap.backingColor, 0.940f, 128);
@@ -11525,7 +11566,7 @@ namespace CityBlast
                     Vector3 bMin = new Vector3(cellO.x - ch.x + (cutNX ? ix : 0f), cellO.y - ch.y + (cutNY ? iy : 0f), cellO.z - ch.z + (cutNZ ? iz : 0f));
                     Vector3 bMax = new Vector3(cellO.x + ch.x - (cutPX ? ix : 0f), cellO.y + ch.y - (cutPY ? iy : 0f), cellO.z + ch.z - (cutPZ ? iz : 0f));
                     if (!buckets.TryGetValue(coreVcMat, out var bl)) { bl = new List<SliceTri>(32); buckets[coreVcMat] = bl; }
-                    EmitCellCoreBox(bl, bMin, bMax, H, cutNX, cutPX, cutNY, cutPY, cutNZ, cutPZ, coreExtCol, coreCapCol, coreBrick);
+                    EmitCellCoreBox(bl, bMin, bMax, H, cutNX, cutPX, cutNY, cutPY, cutNZ, cutPZ, coreExtCol, coreCapCol, coreBrick, coreIsGlass);
                 }
 
                 // (2) Slice every kd shell piece against internal split planes + generous outer envelope
@@ -11609,7 +11650,7 @@ namespace CityBlast
                         Vector3 bMin = cellO - ch * 0.90f;
                         Vector3 bMax = cellO + ch * 0.90f;
                         if (!buckets.TryGetValue(backVcMat, out var bl)) { bl = new List<SliceTri>(24); buckets[backVcMat] = bl; }
-                        EmitCellCoreBox(bl, bMin, bMax, H, true, true, true, true, true, true, backCapCol, backCapCol, backBrick);
+                        EmitCellCoreBox(bl, bMin, bMax, H, true, true, true, true, true, true, backCapCol, backCapCol, backBrick, backIsGlass);
                     }
                 }
 
