@@ -1,7 +1,7 @@
 // Real-Play bench driver: the BODY of an MCP execute_code call (Play mode). Not in Assets, Unity never compiles it. Ran 21/12 on L30.
 // Jobs: /tmp/cbm/jobs.txt "<level>:<mode>[:shot]" separated by spaces, newline at the end. F = stand 10 s, S = sample plan wave by wave
 // (L14, L28, L30), P = whole plan in one BLAST, R<n> = n random taps from the opening view, X<n> / Z<n> = n TNT on the T2 stone (L30), T<n> = WT
-// drums side (L28), B<n> = n TNT on V's back pier cluster (Unity x-, z+ = web x-, z-), nearest the corner first (L14, U-207), Q<n> = L14 plan entries 12.. (the bare back faces) only, one wave, houses untouched. G<n> (U-264, L45g) = n TNT on each of plan[0] and plan[1] (the z+ glass panes), one wave; L45 S = L45g waves [0,1] / [2..7] / [8..11] (K/N/U below are the old 30/12 L45 piers). M (U-236 L49, web solW mop-up) = wave 1 the whole plan, wave 2 one TNT on the x+ face of the first standing ground-storey member of every building still up, then stop. Results /tmp/cbm/out.txt, last line DONE. Back up the save first; close any open level when done.
+// drums side (L28), B<n> = n TNT on V's back pier cluster (Unity x-, z+ = web x-, z-), nearest the corner first (L14, U-207), Q<n> = L14 plan entries 12.. (the bare back faces) only, one wave, houses untouched. G<n> (U-264, L45g) = n TNT on each of plan[0] and plan[1] (the z+ glass panes), one wave; L45 S = L45g waves [0,1] / [2..7] / [8..11] (K/N/U below are the old 30/12 L45 piers). M (U-236 L49, web solW mop-up) = wave 1 the whole plan, wave 2 one TNT on the x+ face of the first standing ground-storey member of every building still up, then stop. U-301 (PREP 322), any level: W<k> = the first k plan entries in one BLAST, then stop (the wave-1 rule: a workshop plan must not win its wave 1 with <= 1/3 of the TNT); V<n1>,<n2>,... = the plan split into waves of n1, n2, ... entries in plan order (a workshop level's solW: its plan is solW[0] + solW[1] + ...), e.g. "48:V8,8". <level> is the play POSITION (PlayLevel index + 1), not the file slot. Results /tmp/cbm/out.txt, last line DONE. Back up the save first; close any open level when done.
 Application.runInBackground = true;
 var BF = System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public;
 var tG = typeof(CityBlast.Game);
@@ -52,11 +52,15 @@ cb = () => {
           foreach (var m in g.sim.blocks) { if (m.anchor || m.keep || m.prop || m.d == null || m.dead || m.rb == null || m.d.floor != 0 || m.spawn.y - m.P.y > 1.5f || seen.Contains(m.d.bid)) continue;
             seen.Add(m.d.bid); if ((bool)mPlace.Invoke(g, new object[]{ m, m.P + m.Q * new Vector3(m.half.x, 0, 0), (m.Q * Vector3.right).normalized })) placed++; } }
       } else
-      if (mc == 'S' || mc == 'P' || mc == 'Q' || mc == 'G') {
+      if (mc == 'S' || mc == 'P' || mc == 'Q' || mc == 'G' || mc == 'W' || mc == 'V') {
         int[][] W = lv == 45 ? new[]{ new[]{0,1}, new[]{2,3,4,5,6,7}, new[]{8,9,10,11} } : lv == 44 ? new[]{ new[]{0,1,2}, new[]{3,4,5,6} } : lv == 30 ? new[]{ new[]{0,1,2,3,4,5,6,7}, new[]{8,9,10,11,12,13} } : lv == 28 ? new[]{ new[]{0,1,2}, new[]{3,4}, new[]{5,6,7,8,9,10} } : lv == 14 ? new[]{ new[]{0,1,2,3,4,5,6,7,8,9,10,11}, new[]{12,13,14,15,16,17,18,19} } : new int[0][];
         if (mc == 'Q') { int qn = int.Parse(mode.Substring(1)); var al = new List<int>(); for (int i = 12; i < 12 + qn && i < g.L.plan.Count; i++) al.Add(i); W = new[]{ al.ToArray() }; }
         if (mc == 'G') { int gn = int.Parse(mode.Substring(1)); var al = new List<int>(); for (int r = 0; r < gn; r++) { al.Add(0); al.Add(1); } W = new[]{ al.ToArray() }; }
         if (mc == 'P') { var al = new List<int>(); for (int i=0;i<g.L.plan.Count;i++) al.Add(i); W = new[]{ al.ToArray() }; }
+        if (mc == 'W') { int wn = int.Parse(mode.Substring(1)); var al = new List<int>(); for (int i = 0; i < wn && i < g.L.plan.Count; i++) al.Add(i); W = new[]{ al.ToArray() }; }
+        if (mc == 'V') { var vl = new List<int[]>(); int at = 0;
+          foreach (var vs in mode.Substring(1).Split(',')) { int cnt = int.Parse(vs); var al = new List<int>(); for (int i = 0; i < cnt && at < g.L.plan.Count; i++) al.Add(at++); if (al.Count > 0) vl.Add(al.ToArray()); }
+          W = vl.ToArray(); }
         if (w > W.Length) { stage = 2; return; }
         foreach (int i in W[w-1]) { var kv = g.L.plan[i]; var m = g.sim.blocks[kv.Key]; if (m.dead || m.rb == null) continue;
           var pw = m.P + m.Q * (Quaternion.Inverse(m.d.q) * (kv.Value - m.d.p)); var n = pw - m.P; n.y = 0;
