@@ -46,6 +46,8 @@ namespace CityBlast
         public const int RescueMinPct = 50;
         public static int RescueTnt(int levelN) { return levelN >= 3 ? 3 : 1; }
         public const int PreTnt = 3;   // U-263: the +3 TNT pre-level booster (Boosters.Tnt3) adds this many at the level start
+        // U-319: lives (5, one back per 30 min, from L20, Refill 900 coins, on/off) are in LivesConfig (Lives.cs), settable from
+        // remote config (U-218: LivesConfig.Apply)
 
         // U-137: Booster Bundle (+2 of each unlocked booster) scales with 1 / 2 / 3 unlocked boosters so it always beats single packs
         // (1 booster: 2 Ball = 500 vs ~600 retail; 2 boosters: 950 vs ~1,100; 3 boosters: 1,450 vs ~1,700)
