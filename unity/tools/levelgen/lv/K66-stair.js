@@ -12,6 +12,9 @@
     for(i = 0; i < nc; i++) [1, -1].forEach(function(q){ var fat = i < nt, w = fat ? ct : cw, x = x0 + i*(x1 - x0)/(nc - 1), p = T.pier("concrete", x, q*(hz - w/2 - 0.2), w, w, 0, ch, 0, fat ? C.stone : C.body, fat ? P.kt || 3 : k); cols.push(p); p.gi = i; p.gj = q > 0 ? 1 : 0;
       if(fat) for(e = 0; e < 5; e++) kd(p, "ibox", C.stoneD, x, 1.5 + e*(ch - 2.2)/4.2, p.spawn.z, w + 0.1, 0.16, w + 0.1);
       kd(p, "box", fat ? C.stoneD : C.acc, x, 0.4, p.spawn.z, w + (fat ? 0.5 : 0.24), 0.8, w + (fat ? 0.5 : 0.24)); kd(p, "box", C.bodyD, x, ch - 0.25, p.spawn.z, w + 0.3, 0.5, w + 0.3); });
+    // P.lift = [x, size, TNT]: the lift shaft under the low end, a thick core in the middle of the hall: the slim columns round it can go and the low end still stands
+    if(P.lift){ var q0 = P.lift, w0 = q0[1], lp = T.pier("concrete", q0[0], 0, w0, w0, 0, ch, 0, C.stone, q0[2]); for(e = 0; e < 4; e++) kd(lp, "ibox", C.stoneD, q0[0], 1.2 + e*(ch - 2)/3.2, 0, w0 + 0.08, 0.14, w0 + 0.08);
+      kd(lp, "box", C.stoneD, q0[0], 0.35, 0, w0 + 0.4, 0.7, w0 + 0.4); kd(lp, "box", C.stoneD, q0[0], ch - 0.3, 0, w0 + 0.4, 0.6, w0 + 0.4); [1, -1].forEach(function(q){ kd(lp, "box", C.acc, q0[0], 1.5, q*(w0/2 + 0.04), w0*0.5, 3.0, 0.1); }); }
     for(i = 0; i < m; i++){ var cx = -hx + (i + 0.5)*W, d = T.deck(cx, ch, 0, W - 0.02, dk, 2*hz, 0, C.body); kd(d, "box", C.body, cx, ch + dk/2, 0, W + (i === 0 || i === m - 1 ? 0.2 : 0), dk + 0.02, 2*hz + 0.5);
       // the lobby behind the columns: glass, a warm light, a planter
       [1, -1].forEach(function(q){ kd(d, "box", C.glassD, cx, ch/2 + 0.1, q*(hz - 2.0), W - 0.1, ch - 0.3, 0.12); for(j = 0; j < 3; j++) kd(d, "box", C.rail, cx - W/2 + 0.3 + j*(W - 0.6)/2, ch/2 + 0.1, q*(hz - 1.94), 0.14, ch - 0.3, 0.14); }); kd(d, "box", C.lit, cx, ch - 0.5, 0, W*0.6, 0.2, 3.0); }
