@@ -2439,9 +2439,10 @@ namespace CityBlast
             s2Vlg.childForceExpandWidth = false;
             s2Vlg.childForceExpandHeight = false;
 
-            // Separate K1 Rescue Offer Banner BELOW the card in Step 1 (visible 404*k wide = 91.8% of screen width)
+            // Separate K1 Rescue Offer Banner BELOW the card in Step 1 (visible 404*k wide = 91.8% of screen width; U-321(1) swipeable carousel with ~16 pt peek)
             var offerBanner = UI.Img("offerBanner", loseStage, "ui-k-offer-frame");
             ApplyK1Slice(offerBanner, k);
+            offerBanner.gameObject.AddComponent<RectMask2D>();
             float offerW = 414f * k;
             float offerH = (shortScr ? 202f : 224f) * k;
             offerBanner.rectTransform.sizeDelta = new Vector2(offerW, offerH);
@@ -2757,157 +2758,260 @@ namespace CityBlast
                     UI.Stretch(noTxt.rectTransform, 34f * k, 17f * k, 34f * k, 11f * k);
                 }
 
-                // Separate K1 Rescue Offer Strip below the card (exact K1/cont.png: 404*k wide, skyline bar, green price CTA)
+                // Separate K1 Rescue Offer Strip below the card (exact K1/cont.png: 404*k wide, skyline bar, green price CTA; U-321(1) horizontal swipe carousel + ~16 pt next-pack peek)
                 if (showOfferNow)
                 {
                     offerPage = Mathf.Clamp(offerPage, 0, activeOfferIds.Length - 1);
-                    var fo = Iap.Get(activeOfferIds[offerPage]) ?? Iap.FailOffer;
-                    string foItems = Iap.ItemsLine(fo, 40);
-                    string rewSummary = "+" + addTnt + " TNT for this level!" + (foItems.Length > 0 ? " " + foItems : "");
-                    string priceStr = Store.Price(fo.id);
-                    if (shownOfferIds.Add(fo.id))
+                    bool multiOffer = activeOfferIds.Length > 1;
+                    float curOffH = offerBannerLe.preferredHeight;
+                    float cardW = multiOffer ? (offerW - 20f * k) : offerW;   // ~16 pt peek of next pack on right edge
+                    float cardGap = 6f * k;
+                    float pageStep = cardW + cardGap;
+
+                    offerBanner.color = multiOffer ? new Color(0f, 0f, 0f, 0f) : Color.white;
+                    offerBanner.raycastTarget = true;
+
+                    var trackRt = multiOffer ? UI.Node("offerTrack", offerBanner.transform) : null;
+                    if (trackRt != null)
                     {
-                        Economy.TrackOfferView(fo.id, "lose", levelN);
-                        if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", fo.id }, { "trigger", "lose" }, { "level", levelN }, { "slot", LevelData.SlotAt(levelN) }, { "pct", pct } });
+                        trackRt.anchorMin = new Vector2(0f, 0.5f);
+                        trackRt.anchorMax = new Vector2(0f, 0.5f);
+                        trackRt.pivot = new Vector2(0f, 0.5f);
+                        trackRt.sizeDelta = new Vector2(pageStep * activeOfferIds.Length, curOffH);
+                        trackRt.anchoredPosition = new Vector2(-offerPage * pageStep, 0f);
                     }
 
-                    // Collect EVERY item actually granted by this pack (coins, TNT, and every unlocked booster; U-316(2): short name under every booster)
-                    var packIcons = new List<string>();
-                    var packVals = new List<string>();
-                    var packSubs = new List<string>();
-                    if (fo.coins > 0) { packIcons.Add("ic-coin-stack"); packVals.Add(fo.coins.ToString("N0")); packSubs.Add(null); }
-                    if (fo.tnt > 0) { packIcons.Add("ic-tnt3"); packVals.Add("+" + addTnt); packSubs.Add("Now"); }
-                    foreach (var b in Boosters.All)
+                    var pageBuyBtns = new UnityEngine.UI.Button[activeOfferIds.Length];
+                    var pageDotImgs = new List<UnityEngine.UI.Image>();
+                    var pageDotLes = new List<LayoutElement>();
+
+                    Action<int> recordOfferShown = pg =>
                     {
-                        if (!Boosters.Unlocked(b.key)) continue;
-                        int n = fo.boosterEach + (b.key == "wreck" ? fo.ball : 0);
-                        if (n > 0) { packIcons.Add(b.icon); packVals.Add("×" + n); packSubs.Add(b.shortName); }
-                    }
-                    int packCount = packIcons.Count;
-
-                    var inner = UI.Node("offIn", offerBanner.transform);
-                    UI.Stretch(inner, 15f * k, 22f * k, 15f * k, 14f * k);
-
-                    // Top tiles strip (K1: 112px tall + 10px pad)
-                    float barH = (shortScr ? 60f : 72f) * k;
-                    var tilesRow = UI.Node("tiles", inner);
-                    tilesRow.anchorMin = new Vector2(0f, 0f); tilesRow.anchorMax = new Vector2(1f, 1f);
-                    tilesRow.pivot = new Vector2(0.5f, 0.5f);
-                    tilesRow.offsetMin = new Vector2(0f, barH);
-                    tilesRow.offsetMax = Vector2.zero;
-                    var tHlg = tilesRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                    int tPad = Mathf.RoundToInt((packCount >= 5 ? 4f : 8f) * k);
-                    tHlg.padding = new RectOffset(tPad, tPad, Mathf.RoundToInt(5f * k), Mathf.RoundToInt(5f * k));
-                    tHlg.spacing = (packCount >= 5 ? 4f : (packCount == 4 ? 6f : 8f)) * k;
-                    tHlg.childAlignment = TextAnchor.MiddleCenter;
-                    tHlg.childControlWidth = true; tHlg.childControlHeight = true;
-                    tHlg.childForceExpandWidth = true; tHlg.childForceExpandHeight = true;
-
-                    // U-284(2)&(6) + U-299(3) + U-316(2): "This level" >= 13 pt on TNT tile & short booster names ("Ball"/"Net"/"Strike") on every booster tile
-                    float tileZoneH = Mathf.Max(74f * k, offerBannerLe.preferredHeight - 36f * k - barH - 10f * k);
-                    float lblZoneH = (shortScr ? 22f : 24f) * k;
-                    float subLineH = 20f * k;
-                    int lblFs = Mathf.Max(16, Mathf.RoundToInt((packCount >= 5 ? 18f : (packCount == 4 ? 20f : (shortScr ? 22f : 25f))) * k));
-                    int subFs = Mathf.Max(14, Mathf.RoundToInt((packCount >= 5 ? 14f : 15f) * k));
-                    for (int ti = 0; ti < packCount; ti++)
-                    {
-                        bool isTntTile = packIcons[ti] == "ic-tnt3";
-                        string subStr = packSubs[ti];
-                        bool hasSub = !string.IsNullOrEmpty(subStr);
-                        var tile = UI.Img("tl" + ti, tilesRow, "ui-k-offer-tile");
-                        ApplyK1Slice(tile, k);
-                        tile.raycastTarget = false;
-                        if (packCount >= 4)
+                        int idx = Mathf.Clamp(pg, 0, activeOfferIds.Length - 1);
+                        var foShown = Iap.Get(activeOfferIds[idx]) ?? Iap.FailOffer;
+                        if (shownOfferIds.Add(foShown.id))
                         {
-                            var tle = tile.gameObject.AddComponent<LayoutElement>();
-                            tle.flexibleWidth = isTntTile ? 1.28f : 1.0f;
+                            Economy.TrackOfferView(foShown.id, "lose", levelN);
+                            if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", foShown.id }, { "trigger", "lose" }, { "level", levelN }, { "slot", LevelData.SlotAt(levelN) }, { "pct", pct } });
+                        }
+                    };
+                    recordOfferShown(offerPage);
+
+                    Action<int> syncPagerDots = pg =>
+                    {
+                        offerPage = Mathf.Clamp(pg, 0, activeOfferIds.Length - 1);
+                        recordOfferShown(offerPage);
+                        for (int pi = 0; pi < pageDotImgs.Count; pi++)
+                        {
+                            bool act = pi == offerPage;
+                            if (pageDotImgs[pi] != null) pageDotImgs[pi].color = act ? C.Hex("#FFD84D") : new Color(1f, 1f, 1f, 0.42f);
+                            if (pi < pageDotLes.Count && pageDotLes[pi] != null)
+                            {
+                                float dSz = (act ? 9f : 7f) * k;
+                                pageDotLes[pi].preferredWidth = dSz; pageDotLes[pi].preferredHeight = dSz;
+                            }
+                        }
+                        for (int pi = 0; pi < pageBuyBtns.Length; pi++)
+                        {
+                            if (pageBuyBtns[pi] != null) pageBuyBtns[pi].gameObject.name = pi == offerPage ? "rescueOffer" : ("rescueOffer_" + pi);
+                        }
+                    };
+
+                    for (int pg = 0; pg < activeOfferIds.Length; pg++)
+                    {
+                        int pgIdx = pg;
+                        var fo = Iap.Get(activeOfferIds[pgIdx]) ?? Iap.FailOffer;
+                        string foItems = Iap.ItemsLine(fo, 40);
+                        string rewSummary = "+" + addTnt + " TNT for this level!" + (foItems.Length > 0 ? " " + foItems : "");
+                        string priceStr = Store.Price(fo.id);
+
+                        Transform cardHost;
+                        if (multiOffer)
+                        {
+                            var cardImg = UI.Img("offerCard_" + pgIdx, trackRt, "ui-k-offer-frame");
+                            ApplyK1Slice(cardImg, k);
+                            cardImg.raycastTarget = false;
+                            cardImg.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                            cardImg.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+                            cardImg.rectTransform.pivot = new Vector2(0f, 0.5f);
+                            cardImg.rectTransform.sizeDelta = new Vector2(cardW, curOffH);
+                            cardImg.rectTransform.anchoredPosition = new Vector2(pgIdx * pageStep, 0f);
+                            cardHost = cardImg.transform;
+                        }
+                        else
+                        {
+                            cardHost = offerBanner.transform;
                         }
 
-                        float lblBot = hasSub ? (2f * k + subLineH + 1f * k) : 4f * k;
-                        float bottomReserve = lblBot + lblZoneH;
-                        float availIcH = Mathf.Max(28f * k, tileZoneH - bottomReserve - 4f * k);
-                        float maxIcW = (packCount >= 5 ? 46f : (packCount == 4 ? 56f : 70f)) * k;
-                        float iconSz = Mathf.Min(availIcH, maxIcW);
-
-                        var ic = UI.Img("ic", tile.transform, packIcons[ti]);
-                        ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
-                        UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -3f * k), new Vector2(iconSz, iconSz), new Vector2(0.5f, 1f));
-
-                        var tlLbl = UI.CardTxt("n", tile.transform, packVals[ti], lblFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#5A2F08"), 2.6f * k, 1.2f * k);
-                        tlLbl.horizontalOverflow = HorizontalWrapMode.Wrap;
-                        tlLbl.verticalOverflow = VerticalWrapMode.Truncate;
-                        tlLbl.resizeTextForBestFit = true; tlLbl.resizeTextMinSize = 13; tlLbl.resizeTextMaxSize = lblFs;
-                        tlLbl.rectTransform.anchorMin = new Vector2(0f, 0f);
-                        tlLbl.rectTransform.anchorMax = new Vector2(1f, 0f);
-                        tlLbl.rectTransform.offsetMin = new Vector2(3f * k, lblBot);
-                        tlLbl.rectTransform.offsetMax = new Vector2(-3f * k, lblBot + lblZoneH);
-
-                        if (hasSub)
+                        // Collect EVERY item actually granted by this pack (coins, TNT, and every unlocked booster; U-316(2): short name under every booster)
+                        var packIcons = new List<string>();
+                        var packVals = new List<string>();
+                        var packSubs = new List<string>();
+                        if (fo.coins > 0) { packIcons.Add("ic-coin-stack"); packVals.Add(fo.coins.ToString("N0")); packSubs.Add(null); }
+                        if (fo.tnt > 0) { packIcons.Add("ic-tnt3"); packVals.Add("+" + addTnt); packSubs.Add("Now"); }
+                        foreach (var b in Boosters.All)
                         {
-                            var subL = UI.CardTxt(isTntTile ? "thisLv" : "sub", tile.transform, subStr, subFs, C.Hex("#6B3A0A"), TextAnchor.MiddleCenter);
-                            subL.font = UI.bodyBold;
-                            subL.fontSize = subFs;
-                            subL.horizontalOverflow = isTntTile ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
-                            subL.verticalOverflow = isTntTile ? VerticalWrapMode.Overflow : VerticalWrapMode.Truncate;
-                            subL.resizeTextForBestFit = true; subL.resizeTextMinSize = 13; subL.resizeTextMaxSize = subFs;
-                            subL.rectTransform.anchorMin = new Vector2(0f, 0f);
-                            subL.rectTransform.anchorMax = new Vector2(1f, 0f);
-                            subL.rectTransform.offsetMin = new Vector2(2f * k, 1f * k);
-                            subL.rectTransform.offsetMax = new Vector2(-2f * k, 1f * k + subLineH);
+                            if (!Boosters.Unlocked(b.key)) continue;
+                            int n = fo.boosterEach + (b.key == "wreck" ? fo.ball : 0);
+                            if (n > 0) { packIcons.Add(b.icon); packVals.Add("×" + n); packSubs.Add(b.shortName); }
                         }
-                    }
+                        int packCount = packIcons.Count;
 
-                    // Bottom blue skyline bar with pack name + green price button (exact K1/cont.png)
-                    var bar = UI.Img("bar", inner, "ui-k-offer-bar");
-                    bar.type = UnityEngine.UI.Image.Type.Simple;
-                    bar.raycastTarget = false;
-                    bar.rectTransform.anchorMin = new Vector2(0f, 0f);
-                    bar.rectTransform.anchorMax = new Vector2(1f, 0f);
-                    bar.rectTransform.pivot = new Vector2(0.5f, 0f);
-                    bar.rectTransform.anchoredPosition = Vector2.zero;
-                    bar.rectTransform.sizeDelta = new Vector2(0f, barH);
+                        var inner = UI.Node("offIn", cardHost);
+                        UI.Stretch(inner, 15f * k, 22f * k, 15f * k, 14f * k);
 
-                    bool longPrice = priceStr != null && priceStr.Length > 7;
-                    float foBtnW = (longPrice ? 196f : 168f) * k;
-                    float foBtnH = (shortScr ? 58f : 70f) * k;
-                    int barNameFs = Mathf.Max(18, Mathf.RoundToInt((longPrice ? 25f : 30f) * k));
-                    var foHead = UI.CardTxt("h", bar.transform, fo.name, barNameFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.2f * k, 1.4f * k);
-                    foHead.verticalOverflow = VerticalWrapMode.Truncate;
-                    foHead.resizeTextForBestFit = true; foHead.resizeTextMinSize = 16; foHead.resizeTextMaxSize = barNameFs;
-                    foHead.rectTransform.anchorMin = new Vector2(0f, 0.5f);
-                    foHead.rectTransform.anchorMax = new Vector2(1f, 0.5f);
-                    foHead.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-                    foHead.rectTransform.offsetMin = new Vector2(18f * k, -19f * k);
-                    foHead.rectTransform.offsetMax = new Vector2(-(foBtnW + 16f * k), 19f * k);
+                        // Top tiles strip (K1: 112px tall + 10px pad)
+                        float barH = (shortScr ? 60f : 72f) * k;
+                        var tilesRow = UI.Node("tiles", inner);
+                        tilesRow.anchorMin = new Vector2(0f, 0f); tilesRow.anchorMax = new Vector2(1f, 1f);
+                        tilesRow.pivot = new Vector2(0.5f, 0.5f);
+                        tilesRow.offsetMin = new Vector2(0f, barH);
+                        tilesRow.offsetMax = Vector2.zero;
+                        var tHlg = tilesRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+                        int tPad = Mathf.RoundToInt((packCount >= 5 ? 4f : 8f) * k);
+                        tHlg.padding = new RectOffset(tPad, tPad, Mathf.RoundToInt(5f * k), Mathf.RoundToInt(5f * k));
+                        tHlg.spacing = (packCount >= 5 ? 4f : (packCount == 4 ? 6f : 8f)) * k;
+                        tHlg.childAlignment = TextAnchor.MiddleCenter;
+                        tHlg.childControlWidth = true; tHlg.childControlHeight = true;
+                        tHlg.childForceExpandWidth = true; tHlg.childForceExpandHeight = true;
 
-                    var foBtn = UI.Btn("rescueOffer", bar.transform, "ui-k-btn-green", null, 0, () =>
-                    {
-                        BuyInline(r, fo.id, fo.name, rewSummary, () =>
+                        // U-284(2)&(6) + U-299(3) + U-316(2): "Now" >= 13 pt on TNT tile & short booster names ("Ball"/"Net"/"Strike") on every booster tile
+                        float tileZoneH = Mathf.Max(74f * k, curOffH - 36f * k - barH - 10f * k);
+                        float lblZoneH = (shortScr ? 22f : 24f) * k;
+                        float subLineH = 20f * k;
+                        int lblFs = Mathf.Max(16, Mathf.RoundToInt((packCount >= 5 ? 18f : (packCount == 4 ? 20f : (shortScr ? 22f : 25f))) * k));
+                        int subFs = Mathf.Max(14, Mathf.RoundToInt((packCount >= 5 ? 14f : 15f) * k));
+                        for (int ti = 0; ti < packCount; ti++)
                         {
-                            if (r == null) return;
-                            if (Hud.I != null) Hud.I.Hide(false);
-                            onRescue?.Invoke();
+                            bool isTntTile = packIcons[ti] == "ic-tnt3";
+                            string subStr = packSubs[ti];
+                            bool hasSub = !string.IsNullOrEmpty(subStr);
+                            var tile = UI.Img("tl" + ti, tilesRow, "ui-k-offer-tile");
+                            ApplyK1Slice(tile, k);
+                            tile.raycastTarget = false;
+                            if (packCount >= 4)
+                            {
+                                var tle = tile.gameObject.AddComponent<LayoutElement>();
+                                tle.flexibleWidth = isTntTile ? 1.28f : 1.0f;
+                            }
+
+                            float lblBot = hasSub ? (2f * k + subLineH + 1f * k) : 4f * k;
+                            float bottomReserve = lblBot + lblZoneH;
+                            float availIcH = Mathf.Max(28f * k, tileZoneH - bottomReserve - 4f * k);
+                            float maxIcW = (packCount >= 5 ? 46f : (packCount == 4 ? 56f : 70f)) * k;
+                            float iconSz = Mathf.Min(availIcH, maxIcW);
+
+                            var ic = UI.Img("ic", tile.transform, packIcons[ti]);
+                            ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
+                            UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -3f * k), new Vector2(iconSz, iconSz), new Vector2(0.5f, 1f));
+
+                            var tlLbl = UI.CardTxt("n", tile.transform, packVals[ti], lblFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#5A2F08"), 2.6f * k, 1.2f * k);
+                            tlLbl.horizontalOverflow = HorizontalWrapMode.Wrap;
+                            tlLbl.verticalOverflow = VerticalWrapMode.Truncate;
+                            tlLbl.resizeTextForBestFit = true; tlLbl.resizeTextMinSize = 13; tlLbl.resizeTextMaxSize = lblFs;
+                            tlLbl.rectTransform.anchorMin = new Vector2(0f, 0f);
+                            tlLbl.rectTransform.anchorMax = new Vector2(1f, 0f);
+                            tlLbl.rectTransform.offsetMin = new Vector2(3f * k, lblBot);
+                            tlLbl.rectTransform.offsetMax = new Vector2(-3f * k, lblBot + lblZoneH);
+
+                            if (hasSub)
+                            {
+                                var subL = UI.CardTxt(isTntTile ? "thisLv" : "sub", tile.transform, subStr, subFs, C.Hex("#6B3A0A"), TextAnchor.MiddleCenter);
+                                subL.font = UI.bodyBold;
+                                subL.fontSize = subFs;
+                                subL.horizontalOverflow = isTntTile ? HorizontalWrapMode.Overflow : HorizontalWrapMode.Wrap;
+                                subL.verticalOverflow = isTntTile ? VerticalWrapMode.Overflow : VerticalWrapMode.Truncate;
+                                subL.resizeTextForBestFit = true; subL.resizeTextMinSize = 13; subL.resizeTextMaxSize = subFs;
+                                subL.rectTransform.anchorMin = new Vector2(0f, 0f);
+                                subL.rectTransform.anchorMax = new Vector2(1f, 0f);
+                                subL.rectTransform.offsetMin = new Vector2(2f * k, 1f * k);
+                                subL.rectTransform.offsetMax = new Vector2(-2f * k, 1f * k + subLineH);
+                            }
+                        }
+
+                        // Bottom blue skyline bar with pack name + green price button (exact K1/cont.png)
+                        var bar = UI.Img("bar", inner, "ui-k-offer-bar");
+                        bar.type = UnityEngine.UI.Image.Type.Simple;
+                        bar.raycastTarget = false;
+                        bar.rectTransform.anchorMin = new Vector2(0f, 0f);
+                        bar.rectTransform.anchorMax = new Vector2(1f, 0f);
+                        bar.rectTransform.pivot = new Vector2(0.5f, 0f);
+                        bar.rectTransform.anchoredPosition = Vector2.zero;
+                        bar.rectTransform.sizeDelta = new Vector2(0f, barH);
+
+                        bool longPrice = priceStr != null && priceStr.Length > 7;
+                        float foBtnW = (longPrice ? 188f : 164f) * k;
+                        float foBtnH = (shortScr ? 58f : 70f) * k;
+                        int barNameFs = Mathf.Max(18, Mathf.RoundToInt((longPrice ? 24f : 29f) * k));
+                        var foHead = UI.CardTxt("h", bar.transform, fo.name, barNameFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.2f * k, 1.4f * k);
+                        foHead.verticalOverflow = VerticalWrapMode.Truncate;
+                        foHead.resizeTextForBestFit = true; foHead.resizeTextMinSize = 16; foHead.resizeTextMaxSize = barNameFs;
+                        foHead.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                        foHead.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+                        foHead.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                        foHead.rectTransform.offsetMin = new Vector2(16f * k, -19f * k);
+                        foHead.rectTransform.offsetMax = new Vector2(-(foBtnW + 14f * k), 19f * k);
+
+                        var foCap = fo;
+                        string rewCap = rewSummary;
+                        var foBtn = UI.Btn(pgIdx == offerPage ? "rescueOffer" : ("rescueOffer_" + pgIdx), bar.transform, "ui-k-btn-green", null, 0, () =>
+                        {
+                            BuyInline(r, foCap.id, foCap.name, rewCap, () =>
+                            {
+                                if (r == null) return;
+                                if (Hud.I != null) Hud.I.Hide(false);
+                                onRescue?.Invoke();
+                            });
                         });
-                    });
-                    if (foBtn.targetGraphic is UnityEngine.UI.Image foIm) ApplyK1Slice(foIm, k, 1.42f);
-                    UI.Place((RectTransform)foBtn.transform, new Vector2(1f, 0.5f), new Vector2(-10f * k, -2f * k), new Vector2(foBtnW, foBtnH), new Vector2(1f, 0.5f));
-                    string safePrice = (priceStr ?? "").Replace(' ', '\u00A0');
-                    int pFs = Mathf.Max(16, Mathf.RoundToInt((longPrice ? 22f : 29f) * k));
-                    var pTxt = UI.CardTxt("pt", foBtn.transform, safePrice, pFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.0f * k, 1.4f * k);
-                    if (longPrice) pTxt.font = UI.bodyBold;
-                    pTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
-                    pTxt.verticalOverflow = VerticalWrapMode.Truncate;
-                    pTxt.resizeTextForBestFit = true; pTxt.resizeTextMinSize = 14; pTxt.resizeTextMaxSize = pFs;
-                    UI.Stretch(pTxt.rectTransform, 22f * k, 16f * k, 22f * k, 10f * k);
-                    if (lc.rescue == null) lc.rescue = foBtn;
+                        if (foBtn.targetGraphic is UnityEngine.UI.Image foIm) ApplyK1Slice(foIm, k, 1.42f);
+                        UI.Place((RectTransform)foBtn.transform, new Vector2(1f, 0.5f), new Vector2(-10f * k, -2f * k), new Vector2(foBtnW, foBtnH), new Vector2(1f, 0.5f));
+                        string safePrice = (priceStr ?? "").Replace(' ', '\u00A0');
+                        int pFs = Mathf.Max(16, Mathf.RoundToInt((longPrice ? 22f : 29f) * k));
+                        var pTxt = UI.CardTxt("pt", foBtn.transform, safePrice, pFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.0f * k, 1.4f * k);
+                        if (longPrice) pTxt.font = UI.bodyBold;
+                        pTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
+                        pTxt.verticalOverflow = VerticalWrapMode.Truncate;
+                        pTxt.resizeTextForBestFit = true; pTxt.resizeTextMinSize = 14; pTxt.resizeTextMaxSize = pFs;
+                        UI.Stretch(pTxt.rectTransform, 22f * k, 16f * k, 22f * k, 10f * k);
+                        pageBuyBtns[pgIdx] = foBtn;
+                        if (pgIdx == offerPage && lc.rescue == null) lc.rescue = foBtn;
+                    }
 
-                    if (activeOfferIds.Length > 1)
+                    // U-321(1): Shared UISwipeGesture horizontal carousel on offerBanner when > 1 pack
+                    var offerSwipe = offerBanner.GetComponent<UISwipeGesture>();
+                    if (multiOffer)
+                    {
+                        if (offerSwipe == null) offerSwipe = offerBanner.gameObject.AddComponent<UISwipeGesture>();
+                        offerSwipe.enabled = true;
+                        offerSwipe.mode = UISwipeGesture.Mode.HorizontalCarousel;
+                        offerSwipe.trackRt = trackRt;
+                        offerSwipe.pageCount = activeOfferIds.Length;
+                        offerSwipe.currentPage = offerPage;
+                        offerSwipe.pageStep = pageStep;
+                        offerSwipe.baseTrackX = 0f;
+                        offerSwipe.onPageChanged = syncPagerDots;
+                    }
+                    else if (offerSwipe != null)
+                    {
+                        offerSwipe.enabled = false;
+                    }
+
+                    if (multiOffer)
                     {
                         var sw = UI.Btn("nextOffer", offerPager, null, null, 0, () =>
                         {
                             AudioMan.I.Sfx("tap");
-                            offerPage = (offerPage + 1) % activeOfferIds.Length;
-                            refreshRescueSlot?.Invoke();
+                            int nextPg = (offerPage + 1) % activeOfferIds.Length;
+                            if (offerSwipe != null && offerSwipe.enabled)
+                            {
+                                offerSwipe.GoToPage(nextPg, true);
+                                syncPagerDots(nextPg);
+                            }
+                            else
+                            {
+                                offerPage = nextPg;
+                                refreshRescueSlot?.Invoke();
+                            }
                         });
                         if (sw.targetGraphic is UnityEngine.UI.Image swHit) swHit.color = new Color(0f, 0f, 0f, 0f);
                         UI.Place((RectTransform)sw.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(132f * k, 36f * k));
@@ -2928,6 +3032,8 @@ namespace CityBlast
                             dImg.sprite = dotSp; dImg.type = UnityEngine.UI.Image.Type.Simple; dImg.preserveAspect = true; dImg.raycastTarget = false;
                             float dSz = (act ? 9f : 7f) * k;
                             var dLe = dImg.gameObject.AddComponent<LayoutElement>(); dLe.preferredWidth = dSz; dLe.preferredHeight = dSz;
+                            pageDotImgs.Add(dImg);
+                            pageDotLes.Add(dLe);
                         }
                         var arr = UI.Img("arr", rowP, "ui-ic-white-chevron", Color.white);
                         arr.type = UnityEngine.UI.Image.Type.Simple; arr.preserveAspect = true; arr.raycastTarget = false;

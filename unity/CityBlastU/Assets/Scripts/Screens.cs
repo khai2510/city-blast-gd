@@ -1424,6 +1424,17 @@ namespace CityBlast
             var homeTabFit = TabBar(home, 1);
             homeTabBarRt = homeTabFit != null ? (RectTransform)homeTabFit.transform : null;
 
+            // U-321(2): Horizontal swipe on Home to switch tabs (swipe right -> Shop, swipe left -> Map; attached on `home` so drags over buttons bubble up cleanly)
+            var homeSwipeHit = UI.Rect("homeSwipe", home, new Color(0f, 0f, 0f, 0f));
+            homeSwipeHit.rectTransform.SetAsFirstSibling();
+            var homeSwipe = home.gameObject.AddComponent<UISwipeGesture>();
+            homeSwipe.mode = UISwipeGesture.Mode.HorizontalTab;
+            homeSwipe.trackRt = col;
+            homeSwipe.canSwipeRight = true;
+            homeSwipe.canSwipeLeft = true;
+            homeSwipe.onSwipeRight = () => ShowShop();
+            homeSwipe.onSwipeLeft = () => { mapChapterOffset = 0; ShowMap(); };
+
             // Responsive safe-area vertical layout: matches mk.py exactly on tall phones (1320x2868) and guarantees 0 overlap on 1080x1920 + notched devices even with 5 side badges + Win Streak + Boss!
             Action layoutHomeVert = () =>
             {
@@ -1765,6 +1776,12 @@ namespace CityBlast
             Overlays.AttachK1Skyline(panel, k);
             float cardW = 396f * k;
             UI.Place(panel.rectTransform, new Vector2(0.5f, 0.48f), Vector2.zero, new Vector2(cardW, 500f * k));
+            // U-321(5): Pull down to dismiss Level Chest preview card (non-critical info modal)
+            var chestSwipe = panel.gameObject.AddComponent<UISwipeGesture>();
+            chestSwipe.mode = UISwipeGesture.Mode.PullDownDismiss;
+            chestSwipe.trackRt = panel.rectTransform;
+            chestSwipe.fadeBackdrop = dim;
+            chestSwipe.onDismiss = closeChest;
             var vlg = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             vlg.padding = new RectOffset(Mathf.RoundToInt(26f * k), Mathf.RoundToInt(26f * k), Mathf.RoundToInt(74f * k), Mathf.RoundToInt(38f * k));
             vlg.spacing = 20f * k;
@@ -1986,6 +2003,15 @@ namespace CityBlast
             stage.pivot = new Vector2(0.5f, 0.5f);
             stage.offsetMin = new Vector2(-210f * k, (shortScr ? 18f : 32f) * k);
             stage.offsetMax = new Vector2(210f * k, -(coinTopY + (shortScr ? 54f : 62f) * k));
+            // U-321(5): Pull down to dismiss Daily Gift ONLY after today's reward has already been claimed
+            if (!canClaim)
+            {
+                var dgSwipe = dailyModal.gameObject.AddComponent<UISwipeGesture>();
+                dgSwipe.mode = UISwipeGesture.Mode.PullDownDismiss;
+                dgSwipe.trackRt = stage;
+                dgSwipe.fadeBackdrop = bgImg;
+                dgSwipe.onDismiss = closeDaily;
+            }
             var vlg = stage.gameObject.AddComponent<VerticalLayoutGroup>();
             vlg.spacing = (shortScr ? 14f : 22f) * k;
             vlg.childAlignment = TextAnchor.MiddleCenter;
@@ -2756,6 +2782,19 @@ namespace CityBlast
 
             // Consistent 3-tab bottom navigation dock (MAP active!) matching Home & Shop IA 100%!
             var mapTabFit = TabBar(map, 2);
+
+            // U-321(2,3): City Map swipe — attached on `map` so drags over level nodes bubble up cleanly; horizontal right -> Home, vertical -> prev/next chapter
+            var mapSwipe = map.gameObject.AddComponent<UISwipeGesture>();
+            mapSwipe.mode = UISwipeGesture.Mode.HorizontalAndVertical;
+            mapSwipe.trackRt = col;
+            mapSwipe.verticalRt = nodesLayer;
+            mapSwipe.canSwipeRight = true;
+            mapSwipe.canSwipeLeft = false;
+            mapSwipe.onSwipeRight = () => { mapChapterOffset = 0; ShowHome(); };
+            mapSwipe.canSwipeDown = endIdx < totalLv - 1;   // drag down reveals higher levels above
+            mapSwipe.canSwipeUp = startIdx > 0;             // drag up reveals earlier levels below
+            mapSwipe.onSwipeDown = () => { mapChapterOffset += 5; ShowMap(); };
+            mapSwipe.onSwipeUp = () => { mapChapterOffset -= 5; ShowMap(); };
             var mapPlayRt = (RectTransform)play.transform;
             float mapKs = HomeK1Scale(out _);
             Action layoutMapBottom = () =>
@@ -2870,7 +2909,7 @@ namespace CityBlast
             settings = UI.Full("settings", UI.root);
             settings.SetAsLastSibling();
             var cleanup = HideBackdropHudForModal(settings.gameObject);
-            Overlays.BuildK1Backdrop(settings, k, out _, 0.88f);
+            var setDim = Overlays.BuildK1Backdrop(settings, k, out _, 0.88f);
             var col = UI.SafeColumn("col", settings, UI.MaxContentWidth);
 
             Action closeSettings = () =>
@@ -2890,6 +2929,12 @@ namespace CityBlast
             Overlays.ApplyK1Slice(panel, k);
             Overlays.AttachK1Skyline(panel, k);
             UI.Place(panel.rectTransform, new Vector2(0.5f, 0.49f), Vector2.zero, new Vector2(396f * k, 460f * k));
+            // U-321(5): Pull down to dismiss Settings card
+            var setSwipe = panel.gameObject.AddComponent<UISwipeGesture>();
+            setSwipe.mode = UISwipeGesture.Mode.PullDownDismiss;
+            setSwipe.trackRt = panel.rectTransform;
+            setSwipe.fadeBackdrop = setDim;
+            setSwipe.onDismiss = closeSettings;
 
             var vlg = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             vlg.padding = new RectOffset(Mathf.RoundToInt(22f * k), Mathf.RoundToInt(22f * k), Mathf.RoundToInt(68f * k), Mathf.RoundToInt(24f * k));
@@ -3773,6 +3818,30 @@ namespace CityBlast
                 listHost.offsetMin = new Vector2(om.x, Mathf.Max(0f, shopTabFit.CurrentBarHeight - 6f * ks));
             };
             shopTabFit.onLayoutUpdated();
+
+            // U-321(2,4): Bottom scroll gradient affordance (fades out at end of list) + direction-locked horizontal swipe to Home
+            var botFade = UI.Img("shopBotFade", listHost, null, Color.white);
+            botFade.sprite = UI.BottomFadeSprite();
+            botFade.type = UnityEngine.UI.Image.Type.Simple;
+            botFade.raycastTarget = false;
+            botFade.rectTransform.anchorMin = new Vector2(0f, 0f);
+            botFade.rectTransform.anchorMax = new Vector2(1f, 0f);
+            botFade.rectTransform.pivot = new Vector2(0.5f, 0f);
+            botFade.rectTransform.anchoredPosition = Vector2.zero;
+            botFade.rectTransform.sizeDelta = new Vector2(0f, 34f * k);
+            var botFadeCg = botFade.gameObject.AddComponent<CanvasGroup>();
+            botFadeCg.blocksRaycasts = false;
+            botFadeCg.interactable = false;
+
+            var shopRouter = shopScroll.viewport != null
+                ? shopScroll.viewport.gameObject.AddComponent<UIScrollSwipeRouter>()
+                : shopScroll.gameObject.AddComponent<UIScrollSwipeRouter>();
+            shopRouter.scrollRect = shopScroll;
+            shopRouter.tabSlideRt = listHost;
+            shopRouter.bottomFadeCg = botFadeCg;
+            shopRouter.canSwipeLeft = true;
+            shopRouter.canSwipeRight = false;
+            shopRouter.onSwipeLeft = () => ShowHome();
 
             // U-305 Batch 2: Tab slide + active icon bounce when switching from Home/Map
             if (prevTab >= 0 && prevTab != 0)
