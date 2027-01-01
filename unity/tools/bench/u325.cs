@@ -11,6 +11,12 @@
 //                        the far end). Want: framing unchanged (TNT count only noted).
 //   pinch:out / pinch:in both fingers down 50 pt / 150 pt apart, 7 frames to 150 pt / 50 pt, both up. Want: zoomT down / up,
 //                        no TNT; then one plain tap places one TNT (no state left from the pinch).
+//   swap                 (review fix) three quick taps A, B, C: B comes down 40 px from A, A lifts, C comes down (far from B, the
+//                        pair's distance jumps) in the next frame, both lift. Want: +3 TNT, framing unchanged (before: the new
+//                        pair B-C was measured against A-B's distance and started a pinch that ate B and C).
+//   dead                 (review fix) a finger rests on the town, the game pauses, it lifts while paused (no frame ends it),
+//                        Resume: its id is forgotten (Game.downId empty) and a new finger's 120 pt drag sideways turns the view a
+//                        quarter, no TNT (before: every later touch was a second finger: no drag, no turn, U-323's wait held).
 //   streak:<n>:<how>     streak count n (step n, chest 3 paid when n >= 3) on a new L13; how = home / restart (1 TNT + BLAST,
 //                        Pause after 1.5 s, the button): n >= 2 -> the warning over the pause card (its panel hidden), Keep Playing
 //                        = back to the pause card (still paused, streak kept), the button again -> the warning, Give Up Streak
@@ -25,8 +31,8 @@ var fGame = typeof(CityBlast.App).GetField("game", BF); var fBusy = typeof(CityB
 var fRig = tG.GetField("rig", BF); var fCharges = tG.GetField("charges", BF); var fStock = tG.GetField("stock", BF); var fPaused = tG.GetField("paused", BF);
 var fZoomT = tR.GetField("zoomT", BF); var fYaw = tR.GetField("baseYaw", BF); var fPan = tR.GetField("panT", BF); var fZMin = tR.GetField("zMin", BF); var fZMax = tR.GetField("zMax", BF);
 var mAim = tG.GetMethod("Aim", BF); var mPlace = tG.GetMethod("Place", BF); var mBlast = tG.GetMethod("Blast", BF); var mEnd = tG.GetMethod("EndTutor", BF);
-var mPause = tG.GetMethod("Pause", BF);
-foreach (var o in new object[] { fGame, fBusy, fRig, fCharges, fStock, fPaused, fZoomT, fYaw, fPan, fZMin, fZMax, mAim, mPlace, mBlast, mEnd, mPause })
+var mPause = tG.GetMethod("Pause", BF); var fDownId = tG.GetField("downId", BF);
+foreach (var o in new object[] { fGame, fBusy, fRig, fCharges, fStock, fPaused, fZoomT, fYaw, fPan, fZMin, fZMax, mAim, mPlace, mBlast, mEnd, mPause, fDownId })
   if (o == null) return "a private member was renamed: read the GetField / GetMethod lines";
 string outp = "/tmp/cbm/u325.txt"; System.IO.Directory.CreateDirectory("/tmp/cbm"); System.IO.File.WriteAllText(outp, "");
 string key0 = CityBlast.Save.Key, save0 = PlayerPrefs.GetString(key0, ""), d0 = JsonUtility.ToJson(CityBlast.Save.D);
@@ -40,7 +46,7 @@ const int IDX = 12;   // position 13 = L13
 string jf = "/tmp/cbm/u325-jobs.txt";
 var jobs = System.IO.File.Exists(jf) ? new List<string>(System.IO.File.ReadAllText(jf).Split(new[] { ' ', '\n' }, System.StringSplitOptions.RemoveEmptyEntries))
   : new List<string> { "tap2:40px:a", "tap2:40px:b", "tap2:40px:s", "tap2:40px:a", "tap2:40px:b", "tap2:40px:s", "tap2:40px:a", "tap2:40px:b", "tap2:40px:s", "tap2:40px:a",
-      "tap2:40pt:a", "tap2:40pt:s", "jump:40px:12px", "jump:17pt:5pt", "jump:50pt:40pt", "pinch:out", "pinch:in",
+      "tap2:40pt:a", "tap2:40pt:s", "jump:40px:12px", "jump:17pt:5pt", "jump:50pt:40pt", "swap", "dead", "pinch:out", "pinch:in",
       "streak:4:home", "streak:4:restart", "streak:0:home", "streak:4:noblast", "streak:4:old" };
 int k = 0, stage = 0, sub = 0; double t0 = 0, tJob = 0; string line = "";
 var runOf = new Dictionary<string, int>();   // k-th run of a gap -> k-th pair of spots
@@ -150,6 +156,31 @@ cb = () => {
         feed(new[] { P(9101, p1 - u * 2f + nrm * 1f, false, true), P(9102, p2 + u * 2f - nrm * 2f, false, true) });
       }
       stage = 3; t0 = now(); return; }
+    if (kind == "swap") {
+      var ps = pairs(g, px("40px"));
+      if (ps.Count == 0) { check(nm + ": a pair of spots 40 px apart", false, "none found"); next(); return; }
+      Vector2 pa = ps[0][0], pb = ps[0][1]; var aa = aim(g, pa); var ab = aim(g, pb); float dab = Vector2.Distance(pa, pb);
+      Vector2? pc = null;
+      foreach (var q in ps) foreach (var sp in q) {
+        if (pc.HasValue) break;
+        float dbc = Vector2.Distance(pb, sp);
+        if (dbc < px("40pt") || Mathf.Abs(dbc - dab) < px("24pt") || Vector2.Distance(pa, sp) < px("30pt")) continue;
+        var ac = aim(g, sp); if (ac == null || aa == null || ab == null || ac[1] == aa[1] || ac[1] == ab[1]) continue;
+        if (Vector3.Distance((Vector3)ac[2], (Vector3)aa[2]) < 1.2f || Vector3.Distance((Vector3)ac[2], (Vector3)ab[2]) < 1.2f) continue;
+        pc = sp; }
+      if (!pc.HasValue) { check(nm + ": a third spot far from the pair", false, "none found"); next(); return; }
+      line += " | A-B " + F3(dab) + " px, B-C " + F3(Vector2.Distance(pb, pc.Value)) + " px " + frame(g);
+      feed(new[] { P(9101, pa, true, false) });
+      feed(new[] { P(9101, pa, false, false), P(9102, pb, true, false) });
+      feed(new[] { P(9101, pa + new Vector2(1f, 2f), false, true), P(9102, pb, false, false) });
+      feed(new[] { P(9102, pb, false, false), P(9103, pc.Value, true, false) });
+      feed(new[] { P(9102, pb + new Vector2(1f, 0f), false, false), P(9103, pc.Value, false, false) });
+      feed(new[] { P(9102, pb + new Vector2(2f, 1f), false, true), P(9103, pc.Value + new Vector2(-1f, 2f), false, true) });
+      stage = 3; t0 = now(); return; }
+    if (kind == "dead") {
+      var cam = Camera.main; var pa = new Vector2(cam.pixelWidth * 0.5f, cam.pixelHeight * 0.42f);
+      feed(new[] { P(9101, pa, true, false) }); feed(new[] { P(9101, pa, false, false) }); feed(new[] { P(9101, pa, false, false) });
+      stage = 40; t0 = now(); return; }
     if (kind == "pinch") {
       var cam = Camera.main; var c = new Vector2(cam.pixelWidth * 0.5f, cam.pixelHeight * 0.5f);
       float da = (a1s == "out" ? 50f : 150f) * CityBlast.UI.Scale, db = (a1s == "out" ? 150f : 50f) * CityBlast.UI.Scale;
@@ -169,6 +200,7 @@ cb = () => {
     string got = "live " + live0 + " -> " + live(g) + " stock " + stock0 + " -> " + stockOf(g) + " fired " + fired(g) + " phase " + g.phase + " | " + frame(g);
     check(nm + ": framing unchanged", sameFrame(g), got);
     if (kind == "tap2") check(nm + ": 2 TNT placed, no BLAST", live(g) == live0 + 2 && stockOf(g) == stock0 - 2 && fired(g) == 0 && g.phase == CityBlast.Game.Phase.Plan, got);
+    else if (kind == "swap") check(nm + ": 3 TNT placed, no pinch, no BLAST", live(g) == live0 + 3 && stockOf(g) == stock0 - 3 && fired(g) == 0 && g.phase == CityBlast.Game.Phase.Plan, got);
     else line += " | TNT " + got;
     next(); return; }
   // 5: pinch: zoomT moved the right way, no TNT; then one plain tap places one
@@ -189,6 +221,38 @@ cb = () => {
       feed(new[] { P(9101, p, true, false) }); feed(new[] { P(9101, p + new Vector2(1f, 1f), false, true) });
       sub = 2; t0 = now(); return; }
     check(nm + ": a plain tap after the pinch places 1 TNT", live(g) == live0 + 1 && stockOf(g) == stock0 - 1, "live " + live0 + " -> " + live(g) + " stock " + stock0 + " -> " + stockOf(g));
+    next(); return; }
+  // 40..: dead. 40: the resting finger's frames used: pause (it lifts unseen: no more frames of it)
+  if (stage == 40) {
+    if (CityBlast.Game.FakePts.Count > 0) { if (now() - t0 > 20) { check(nm + ": frames used", false, CityBlast.Game.FakePts.Count + " left"); next(); } return; }
+    int rid = (int)fDownId.GetValue(g);
+    check(nm + ": the resting finger is the first finger", rid == 9101, "downId " + rid + " (not 9101: it began over the UI, pick another spot)");
+    mPause.Invoke(g, null);
+    if (pauseT() == null) { check(nm + ": paused", false, "no pause card"); next(); return; }
+    stage = 41; t0 = now(); return; }
+  if (stage == 41) {   // 0.5 s paused, then Resume
+    if (now() - t0 < 0.5) return;
+    var rb = btnIn(pauseT(), "resume"); if (rb == null) { check(nm + ": Resume", false, "no button"); next(); return; }
+    rb.onClick.Invoke(); stage = 42; t0 = now(); return; }
+  if (stage == 42) {   // a few frames with no finger, then a new finger drags 120 pt sideways
+    if (now() - t0 < 0.4) return;
+    int did = (int)fDownId.GetValue(g);
+    check(nm + ": the finger that lifted while paused is forgotten", did == int.MinValue, "downId " + did);
+    mark(g);
+    var cam = Camera.main; var c0 = new Vector2(cam.pixelWidth * 0.35f, cam.pixelHeight * 0.45f); float w = px("120pt");
+    feed(new[] { P(9104, c0, true, false) });
+    for (int i = 1; i <= 6; i++) feed(new[] { P(9104, c0 + new Vector2(w * i / 6f, 0f), false, false) });
+    feed(new[] { P(9104, c0 + new Vector2(w, 0f), false, true) });
+    stage = 43; sub = 0; t0 = now(); return; }
+  if (stage == 43) {
+    if (CityBlast.Game.FakePts.Count > 0) { if (now() - t0 > 20) { check(nm + ": frames used", false, CityBlast.Game.FakePts.Count + " left"); next(); } return; }
+    if (sub == 0) { sub = 1; t0 = now(); return; }
+    if (now() - t0 < 0.6) return;
+    float yaw = (float)fYaw.GetValue(rigOf(g));
+    float turned = Mathf.Abs(Mathf.DeltaAngle(yaw0 * Mathf.Rad2Deg, yaw * Mathf.Rad2Deg));
+    string got = "yaw " + F3(yaw0) + " -> " + F3(yaw) + " (" + F3(turned) + " deg) live " + live0 + " -> " + live(g) + " stock " + stock0 + " -> " + stockOf(g);
+    check(nm + ": a drag after Resume turns the view a quarter", Mathf.Abs(turned - 90f) < 1f, got);
+    check(nm + ": no TNT from it", live(g) == live0 && stockOf(g) == stock0, got);
     next(); return; }
   // 20..: streak. 20: spend the try (1 TNT on the plan's first spot + BLAST) unless noblast; Pause 1.5 s later
   if (stage == 20) {

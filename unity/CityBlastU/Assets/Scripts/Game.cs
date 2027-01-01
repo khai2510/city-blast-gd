@@ -1743,9 +1743,11 @@ namespace CityBlast
         // ends once the world has been nearly still (< 3 fast bodies) for BoostStill s of game time, the level goes back to Plan
         // as after any wave (PlanLive keeps scoring: a slow lean that comes down still counts, a win is a win) and the booster is
         // shown: its chip wiggles every 1.6 s, a ring and hand (no dim, off the badge, nothing swallowed) point at it and the dock
-        // line says the booster's own line. Not used within BoostWait s (the clock starts again when a booster is armed; it waits while a finger
-        // is down, a lesson points or the game is paused) -> once the world is calm (0.5 s; at most BoostCalmMax s more, the U-186
-        // wait) the Lose card as before. No new words, the same Lose / win rules, no booster spent. Statics for tools/bench/u323.cs.
+        // line says the booster's own line. Not used within BoostWait s (the clock starts again when a booster is armed and when
+        // a card a chip opened is closed; it waits while a finger is down, a lesson points, a card or an ad is up or the game is
+        // paused) -> once the world is calm (0.5 s; at most BoostCalmMax s more, the U-186 wait) the Lose card as before (a booster
+        // still armed is put down on Play On). No new words, the same Lose / win rules, no booster spent. Statics for
+        // tools/bench/u323.cs.
         public static float BoostStill = 1f, BoostWait = 6f, BoostCalmMax = 3f;
         bool boostWait, boostArmed; float boostT, boostWiggleT, boostLowT = -1f; string boostKey; Tutor boostTutor;
         public bool BoostWaiting { get { return boostWait; } }
@@ -1859,12 +1861,31 @@ namespace CityBlast
 
         void BoostUiOff() { if (boostTutor != null) Destroy(boostTutor.gameObject); boostTutor = null; }
 
+        // the level ends while the booster is shown (a late fall won or was an OOPS, or the wait ran out): the wave WaveEnd opened
+        // for the booster was never played, so level_end and the Lose card see the last one played (review of U-323: a late win
+        // during the wait reported one wave too many)
+        void BoostOver() { BoostUiOff(); if (boostWait) wave--; boostWait = false; }
+
+        // (review of U-323) a card a chip opened while the booster is shown (Get More, the coin shortage, a purchase sheet, a
+        // sandbox ad) or an ad / a purchase on its way: the clock waits, and starts again once it is closed (the Lose card came
+        // over the Get More card, or while the ad played)
+        static readonly string[] BoostHoldCards = { "getmore", "coinShortage", "iapMockModal", "mockAdModal" };
+        static bool CardOver()
+        {
+            if (MockAds.RewardedBusy || Store.AnyWaiting) return true;
+            if (UI.root == null) return false;
+            for (int i = 0; i < BoostHoldCards.Length; i++) { var t = UI.root.Find(BoostHoldCards[i]); if (t != null && t.gameObject.activeInHierarchy) return true; }
+            return false;
+        }
+
         void BoostStep(float udt)
         {
             if (!boostWait) return;
             if (phase != Phase.Plan) { BoostUiOff(); boostWait = false; return; }   // the booster went off (or the level is over)
             if (boostKey == null || !Usable(boostKey)) boostKey = UsableBooster();   // e.g. the Ball's second swing is used up
-            bool other = forcing || tutor != null;   // a lesson points somewhere: it goes first, the clock waits
+            bool card = CardOver();
+            if (card) boostT = 0f;
+            bool other = forcing || tutor != null || card;   // a lesson points somewhere / a card is up: it goes first, the clock waits
             if (armed != null) { if (!boostArmed) { boostArmed = true; boostT = 0f; } BoostUiOff(); }   // the dock line says what to tap
             else { boostArmed = false; if (other) BoostUiOff(); else BoostUi(); }
             if (other) return;
@@ -1877,9 +1898,8 @@ namespace CityBlast
             if (boostT < BoostWait || downId != int.MinValue || pinching || pct >= L.target) return;   // a win is PlanLive's to call
             // not while anything is still coming down (a slow lean under 1 m/s too); a world that never calms waits BoostCalmMax s
             if (sim.calmSteps * L.dt < 0.5f && boostT < BoostWait + BoostCalmMax) return;
-            BoostUiOff(); boostWait = false; planLive = false;
-            wave--;   // the wave WaveEnd opened for the booster was never played: the Lose card and level_end see the last one
-            Lose(null);
+            planLive = false;
+            Lose(null);   // BoostOver takes back the wave WaveEnd opened for the booster
         }
 
         void HideOrphanCharges()
@@ -1925,7 +1945,7 @@ namespace CityBlast
         void Win()
         {
             phase = Phase.Done;
-            BoostUiOff(); boostWait = false;   // U-323: a slow lean that came down while the booster was shown
+            BoostOver();   // U-323: a slow lean that came down while the booster was shown
             HideOrphanCharges();
             GameClock.Read();
             App.I.NoteResult(levelIdx, true);   // U-23a
@@ -1972,7 +1992,7 @@ namespace CityBlast
         void Lose(string reason)
         {
             phase = Phase.Done;
-            BoostUiOff(); boostWait = false;   // U-323 (an OOPS while the booster was shown, or its time ran out)
+            BoostOver();   // U-323 (an OOPS while the booster was shown, or its time ran out)
             HideOrphanCharges();
             App.I.NoteResult(levelIdx, false);   // U-23a
             if (levelIdx <= 2) { Save.D.Intro("tipL" + (levelIdx + 1)).c = 1; Save.Write(); }   // U-292(2): the top tip shows from the next try
@@ -2126,6 +2146,9 @@ namespace CityBlast
             string via = viaAd ? "ad" : Store.RescueDeliverySeq != rescSeq0 ? "iap" : "coins";
             Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "slot", L.slot }, { "wave", wave }, { "pct", pct }, { "via", via } });
             rescued = true; stock += add; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
+            // (review of U-323) a Ball / Strike still armed when the level was lost (U-323's wait ran out with it armed) is put
+            // down: "Tap the building" places the TNT just got; the chip arms it again, its paid use or owed swing kept
+            if (armed != null) { armed = null; RefreshChips(); }
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
             lose = null;
             wave++; phase = Phase.Plan; rig.collapseMode = false; Hud.I.ShowBlast(true, false);
@@ -2531,7 +2554,7 @@ namespace CityBlast
         // instead of the real ones while any is left.
         public static float PinchSlop = 12f, PinchMinD = 40f;
         public static readonly Queue<List<Pt>> FakePts = new Queue<List<Pt>>();
-        bool pinchArm; float pinchArmD, tap2T; int tap2Id = int.MinValue; Vector2 tap2Pos; Phase tap2Phase;
+        bool pinchArm; float pinchArmD, tap2T; int tap2Id = int.MinValue, pinchA, pinchB; Vector2 tap2Pos; Phase tap2Phase;
 
         void HandleInput()
         {
@@ -2542,12 +2565,28 @@ namespace CityBlast
             if (forcing) { pinching = false; pinchArm = false; downId = int.MinValue; tap2Id = int.MinValue; return; }   // U-23b: no pinch / wheel / drag under the forced use
             float wh = Pointer.Wheel(); if (Mathf.Abs(wh) > 0.01f) rig.Wheel(wh);
             var pts = FakePts.Count > 0 ? FakePts.Dequeue() : Pointer.Read();
+            // (review of U-325(1)) a finger that lifted while no input was read (the pause card, a lesson hold) never sent its end:
+            // its id is forgotten here, a drag it had begun dropped where it began, so the next touch is a first finger again. A
+            // dead downId had made every later touch a second finger (no drag, no turn) and held U-323's wait (BoostStep) for good.
+            // Pointer.Read lists every finger still down, resting ones too.
+            bool hasDown = false, has2 = false;
+            for (int i = 0; i < pts.Count; i++) { if (pts[i].id == downId) hasDown = true; if (pts[i].id == tap2Id) has2 = true; }
+            if (downId != int.MinValue && !hasDown) { if (dragging) rig.DragEnd(downPos); downId = int.MinValue; dragging = false; }
+            if (!has2) tap2Id = int.MinValue;
             if (againStep == 2) foreach (var q in pts) if (q.began) againTap = true;   // U-310: a touch skips "N TNT left. Blast again!" (and still works)
             if (pts.Count >= 2)
             {
                 float d = Vector2.Distance(pts[0].pos, pts[1].pos), minD = PinchMinD * UI.Scale;
-                if (pinching) { rig.Pinch(Mathf.Max(d, minD)); return; }
-                if (!pinchArm) { pinchArm = true; pinchArmD = d; }
+                // (review of U-325(1)) the distance is of the two fingers that armed / began it: another pair (one lifted and a third
+                // came down in the next frame) arms or begins afresh from its own distance, so it neither starts a pinch nor jumps
+                bool samePair = (pts[0].id == pinchA && pts[1].id == pinchB) || (pts[0].id == pinchB && pts[1].id == pinchA);
+                if (pinching)
+                {
+                    if (samePair) rig.Pinch(Mathf.Max(d, minD));
+                    else { pinchA = pts[0].id; pinchB = pts[1].id; rig.PinchBegin(Mathf.Max(d, minD)); }
+                    return;
+                }
+                if (!pinchArm || !samePair) { pinchArm = true; pinchArmD = d; pinchA = pts[0].id; pinchB = pts[1].id; }
                 else if (Mathf.Abs(d - pinchArmD) > PinchSlop * UI.Scale && d >= minD)
                 {
                     // a drag the first finger had begun is dropped, not finished: it ends where it began, so no quarter turn

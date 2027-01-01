@@ -14,6 +14,12 @@
 //          1 m/s of "fast", over the 0.5 m/s of calm): no card while it slides; the card <= 2 s after it stops
 //   pause  Ball: paused (Back / Game.Pause) from shown + 2 s for 4 s (real), then Resume: the card no sooner than BoostWait s of
 //          unpaused time after it was shown
+//   armed  (review fix) Ball: armed at shown + 1.5 s and left armed: the card no sooner than BoostWait s after arming; Play On
+//          (Game.Rescue, 1,000 coins) puts the Ball down, and a tap on a standing part then places a TNT (no swing, no Ball spent)
+//   card   (review fix) Ball: the Get More card opened at shown + 1.5 s (as a 0-stock chip does) and left up 8 s: no Lose card
+//          under it; closed by its ✕: the card no sooner than BoostWait s after that
+// Every job that ends on the Lose card: the wave it reports is the one of the BLAST (+1 after a Ball swing: "use"), not the
+// one WaveEnd opened for the booster (review fix: BoostOver).
 // The real save (PlayerPrefs string + Save.D) is put back at the end. Writes /tmp/cbm/u323.txt: "ok"/"FAIL" lines, one "==" line of
 // times per job, "OK n" or "FAIL bad/all", "DONE" last. Shots /tmp/cbm/u323-<job>-shown.png (1 s after the booster is shown).
 Application.runInBackground = true;
@@ -21,11 +27,11 @@ var BF = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFla
 var tG = typeof(CityBlast.Game);
 var fGame = typeof(CityBlast.App).GetField("game", BF); var fBusy = typeof(CityBlast.App).GetField("busy", BF);
 var fStock = tG.GetField("stock", BF); var fLose = tG.GetField("lose", BF); var fClear = tG.GetField("clearR", BF); var fPct = tG.GetField("pct", BF);
-var fArmed = tG.GetField("armed", BF); var fBallLeft = tG.GetField("ballLeft", BF);
+var fArmed = tG.GetField("armed", BF); var fBallLeft = tG.GetField("ballLeft", BF); var fWave = tG.GetField("wave", BF); var mRescue = tG.GetMethod("Rescue", BF);
 var mPlace = tG.GetMethod("Place", BF); var mBlast = tG.GetMethod("Blast", BF); var mEnd = tG.GetMethod("EndTutor", BF);
 var mChip = tG.GetMethod("Chip", BF); var mTap = tG.GetMethod("Tap", BF); var mPause = tG.GetMethod("Pause", BF); var mChipScreen = tG.GetMethod("ChipScreen", BF);
 var fHintT = typeof(CityBlast.Hud).GetField("placeHintT", BF); var fHintR = typeof(CityBlast.Hud).GetField("placeHintR", BF);
-foreach (var o in new object[] { fGame, fBusy, fStock, fLose, fClear, fPct, fArmed, fBallLeft, mPlace, mBlast, mEnd, mChip, mTap, mPause, mChipScreen, fHintT, fHintR })
+foreach (var o in new object[] { fGame, fBusy, fStock, fLose, fClear, fPct, fArmed, fBallLeft, fWave, mRescue, mPlace, mBlast, mEnd, mChip, mTap, mPause, mChipScreen, fHintT, fHintR })
   if (o == null) return "a private member was renamed: read the GetField / GetMethod lines";
 string outp = "/tmp/cbm/u323.txt"; System.IO.Directory.CreateDirectory("/tmp/cbm"); System.IO.File.WriteAllText(outp, "");
 string key0 = CityBlast.Save.Key, save0 = PlayerPrefs.GetString(key0, ""), d0 = JsonUtility.ToJson(CityBlast.Save.D);
@@ -38,10 +44,10 @@ System.Func<double, string> F2 = v => v.ToString("0.00", inv);
 const int IDX = 12;   // position 13 = L13
 string jf = "/tmp/cbm/u323-jobs.txt";
 var jobs = System.IO.File.Exists(jf) ? new List<string>(System.IO.File.ReadAllText(jf).Split(new[] { ' ', '\n' }, System.StringSplitOptions.RemoveEmptyEntries))
-  : new List<string> { "ball", "sky", "none", "use", "slow", "pause", "ball", "sky" };
+  : new List<string> { "ball", "sky", "none", "use", "slow", "pause", "armed", "card", "ball", "sky" };
 int k = 0, stage = 0, sub = 0; double t0 = 0, tJob = 0; string line = "";
-double blastS = -1, stillS = -1, stillR = -1, shownS = -1, shownR = -1, cardS = -1, cardR = -1, pushEnd = -1, pausedAt = -1, pausedFor = 0;
-int st0w = 0, st0s = 0, swings = 0; bool shot = false; CityBlast.Member pushed = null;
+double blastS = -1, stillS = -1, stillR = -1, shownS = -1, shownR = -1, cardS = -1, cardR = -1, pushEnd = -1, pausedAt = -1, pausedFor = 0, armR = -1, moreR = -1, moreShutR = -1;
+int st0w = 0, st0s = 0, swings = 0, wave0 = 0, live0 = 0; bool shot = false; CityBlast.Member pushed = null;
 System.Func<double> now = () => EditorApplication.timeSinceStartup;
 System.Func<CityBlast.Game> game = () => fGame.GetValue(CityBlast.App.I) as CityBlast.Game;
 System.Func<string> stocks = () => "wreck " + CityBlast.Boosters.Stock("wreck") + " sky " + CityBlast.Boosters.Stock("sky");
@@ -78,7 +84,7 @@ cb = () => {
     restore(); CityBlast.App.I.GoHome(0, true, true); System.IO.File.Delete("/tmp/cbm/u323-save.txt");
     W(bad > 0 ? "FAIL " + bad + "/" + all : "OK " + all); W("DONE"); EditorApplication.update -= cb; return; }
   string nm = jobs[k] + "#" + k; string job = jobs[k];
-  bool ballJob = job == "ball" || job == "use" || job == "slow" || job == "pause";
+  bool ballJob = job == "ball" || job == "use" || job == "slow" || job == "pause" || job == "armed" || job == "card";
   if (stage == 0) {
     if ((bool)fBusy.GetValue(CityBlast.App.I)) return;
     var d = CityBlast.Save.D;
@@ -88,7 +94,7 @@ cb = () => {
     foreach (var kk in new[] { "wreck", "sky", "net" }) { var mk = d.Intro(kk); mk.c = 1; mk.f = 1; }
     d.Intro("rotate").f = 1; d.pick = new CityBlast.PickHold(); CityBlast.Save.Write();
     st0w = CityBlast.Boosters.Stock("wreck"); st0s = CityBlast.Boosters.Stock("sky");
-    blastS = stillS = stillR = shownS = shownR = cardS = cardR = pushEnd = pausedAt = -1; pausedFor = 0; swings = 0; shot = false; pushed = null;
+    blastS = stillS = stillR = shownS = shownR = cardS = cardR = pushEnd = pausedAt = armR = moreR = moreShutR = -1; pausedFor = 0; swings = 0; shot = false; pushed = null;
     if (k == 0) { var li = CityBlast.App.I.levels[IDX]; W("level " + (IDX + 1) + " = L" + li.slot + " " + li.name + " | BoostStill " + CityBlast.Game.BoostStill + " BoostWait " + CityBlast.Game.BoostWait + " BoostCalmMax " + CityBlast.Game.BoostCalmMax); }
     line = "== " + nm;
     CityBlast.App.I.PlayLevel(IDX, true, true); t0 = tJob = now(); stage = 1; return; }
@@ -103,7 +109,7 @@ cb = () => {
     var kv = g.L.plan[0]; var h = g.sim.blocks[kv.Key]; var nr = kv.Value - h.P; nr.y = 0;
     mPlace.Invoke(g, new object[] { h, kv.Value, nr.sqrMagnitude > 1e-6f ? nr.normalized : Vector3.forward });
     line += " | chips wreck " + (chipAt(g, "wreck").HasValue ? "on" : "off") + " sky " + (chipAt(g, "sky").HasValue ? "on" : "off") + " | stock " + fStock.GetValue(g);
-    mBlast.Invoke(g, null); blastS = g.sim.gameT; stage = 2; t0 = now(); return; }
+    mBlast.Invoke(g, null); blastS = g.sim.gameT; wave0 = (int)fWave.GetValue(g); stage = 2; t0 = now(); return; }
   // 2: the wave: track "still" until the level is back in Plan (the booster shown) or Done (a card)
   if (stage == 2) {
     if (g.phase == CityBlast.Game.Phase.Plan) {
@@ -137,8 +143,20 @@ cb = () => {
       if (job == "use") {
         check(nm + ": used: one Ball use spent", CityBlast.Boosters.Stock("wreck") == st0w - 1, stocks() + " (swings " + swings + ")");
         check(nm + ": used: ends (win or card), never stuck", true, won ? "WIN" : "card");
+        if (!won) check(nm + ": the wave reported = the swing's", (int)fWave.GetValue(g) == wave0 + 1, "wave " + fWave.GetValue(g) + " (BLAST " + wave0 + ")");
         next(); return; }
       if (won) { check(nm + ": a loss with one TNT (pick another level)", false, "WON while shown"); next(); return; }
+      check(nm + ": the wave reported = the BLAST's", (int)fWave.GetValue(g) == wave0, "wave " + fWave.GetValue(g) + " (BLAST " + wave0 + ")");
+      if (job == "card") check(nm + ": no Lose card under Get More; BoostWait s after it closed", moreShutR > 0 && cardR - moreShutR >= CityBlast.Game.BoostWait - 0.3,
+        moreShutR < 0 ? "the card came while Get More was up (" + F2(cardR - moreR) + " s after it opened)" : "closed->card " + F2(cardR - moreShutR) + " s");
+      if (job == "armed") {
+        check(nm + ": armed: no card before BoostWait after arming", armR > 0 && cardR - armR >= CityBlast.Game.BoostWait - 0.3, "armed->card " + F2(cardR - armR) + " s, armed now " + (fArmed.GetValue(g) ?? "null"));
+        CityBlast.Save.D.coins = System.Math.Max(CityBlast.Save.D.coins, 1000);
+        mRescue.Invoke(g, null);   // the Lose card's Play On
+        check(nm + ": Play On puts the Ball down", fArmed.GetValue(g) == null && g.phase == CityBlast.Game.Phase.Plan && (int)fStock.GetValue(g) > 0,
+          "armed " + (fArmed.GetValue(g) ?? "null") + " phase " + g.phase + " stock " + fStock.GetValue(g));
+        live0 = 0; foreach (var o in (System.Collections.IList)g.GetType().GetField("charges", BF).GetValue(g)) if (!(bool)o.GetType().GetField("fired").GetValue(o)) live0++;
+        stage = 50; t0 = now(); return; }
       check(nm + ": no booster lost", CityBlast.Boosters.Stock("wreck") == st0w && CityBlast.Boosters.Stock("sky") == st0s, stocks());
       double minWait = CityBlast.Game.BoostWait - 0.3;
       check(nm + ": no card before BoostWait", cardR - shownR - pausedFor >= minWait, "shown->card " + F2(cardR - shownR) + " s real, paused " + F2(pausedFor) + " s");
@@ -170,6 +188,12 @@ cb = () => {
       sub = 3; line += " | after swing 1: shown " + g.BoostWaiting + " key " + (g.BoostKey ?? "null") + " ballLeft " + fBallLeft.GetValue(g) + " armed " + (fArmed.GetValue(g) ?? "null") + " line \"" + hint() + "\"";
       check(nm + ": after the swing (one owed): shown again", g.BoostWaiting && g.BoostKey == "wreck", "shown " + g.BoostWaiting + " key " + (g.BoostKey ?? "null"));
       shownR = now(); shownS = g.sim.gameT; return; }
+    if (job == "armed" && armR < 0 && since >= 1.5) { mChip.Invoke(g, new object[] { "wreck" }); armR = now(); line += " | armed " + (fArmed.GetValue(g) ?? "null"); return; }
+    if (job == "card" && moreR < 0 && since >= 1.5) { CityBlast.Overlays.GetMore(CityBlast.Boosters.Get("wreck"), null); moreR = now(); line += " | Get More " + (CityBlast.UI.root.Find("getmore") != null ? "up" : "NOT UP"); return; }
+    if (job == "card" && moreR > 0 && moreShutR < 0 && now() - moreR >= 8.0) {
+      var gm = CityBlast.UI.root.Find("getmore"); var xb = btnIn(gm, "closeX");
+      if (xb == null) { check(nm + ": Get More's ✕", false, gm == null ? "no card" : "no closeX"); next(); return; }
+      xb.onClick.Invoke(); moreShutR = now(); line += " | Get More closed"; return; }
     if (job == "slow" && since >= 4.0 && (pushEnd < 0 || now() < pushEnd)) {
       if (pushEnd < 0) { pushEnd = now() + 4.0; pushed = rubble(g); line += " | slide " + (pushed != null ? (pushed.d != null ? pushed.d.bid : "?") + pushed.i : "NONE");
         if (pushed == null) { check(nm + ": a piece of rubble to slide", false, "none"); next(); return; } }
@@ -184,8 +208,17 @@ cb = () => {
       if (now() - pausedAt < 4.0) return;
       var rb = btnIn(pauseT(), "resume"); if (rb == null) { check(nm + ": Resume", false, "no button"); next(); return; }
       rb.onClick.Invoke(); pausedFor = now() - pausedAt; line += " | paused " + F2(pausedFor) + " s"; return; }
-    if (since > CityBlast.Game.BoostWait + CityBlast.Game.BoostCalmMax + 6.0) { check(nm + ": the card came", false, "still shown after " + F2(since) + " s, calm " + F2(g.sim.calmSteps * g.L.dt)); next(); return; }
+    if (since > CityBlast.Game.BoostWait + CityBlast.Game.BoostCalmMax + 6.0 + (job == "card" ? 9.5 : job == "armed" ? 1.5 : 0.0)) { check(nm + ": the card came", false, "still shown after " + F2(since) + " s, calm " + F2(g.sim.calmSteps * g.L.dt)); next(); return; }
     return; }
+  // 50 (armed): after Play On, a tap on a standing part places a TNT: no swing, no Ball spent
+  if (stage == 50) {
+    if (now() - t0 < 0.6) return;
+    if (sub != 51) { var p = standing(g); if (!p.HasValue) { check(nm + ": a standing part to tap", false, "none"); next(); return; }
+      mTap.Invoke(g, new object[] { p.Value }); sub = 51; t0 = now(); return; }
+    int lv = 0; foreach (var o in (System.Collections.IList)g.GetType().GetField("charges", BF).GetValue(g)) if (!(bool)o.GetType().GetField("fired").GetValue(o)) lv++;
+    check(nm + ": after Play On a tap is a TNT", lv == live0 + 1 && g.phase == CityBlast.Game.Phase.Plan && CityBlast.Boosters.Stock("wreck") == st0w,
+      "live TNT " + live0 + " -> " + lv + " phase " + g.phase + " " + stocks());
+    next(); return; }
   } catch (System.Exception e) { W("ERR " + (k < jobs.Count ? jobs[k] : "-") + " " + e); restore(); EditorApplication.update -= cb; }
 };
 EditorApplication.update += cb;
