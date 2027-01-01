@@ -60,6 +60,7 @@ Tham số nào sự kiện đã tự đặt thì giữ nguyên, khung không ghi
 | `level_continue` | `level`, `slot`, `wave`, `pct`, `via` `coins` / `ad` / `iap` | `Game.DoRescue` | Có, thêm `iap` |
 | `booster_use` | `key` (`wreck`, `sky`, `net`, `tnt3`), `level`, `slot`, `source` `stock` / `pick`, `wave` | `Game.Spend`, `Game.PrePaid` | Mới |
 | `prelevel_pick` | `level`, `slot`, `picks` (`wreck+net`) | `Game.PrePaid` | Có |
+| `booster_refund` | `key`, `level`, `slot`, `why` `left` (rời màn: Home, Restart, màn khác) / `relaunch` (app tắt giữa chừng) / `stale` | `Boosters.RefundPick` (U-307(a): booster chọn trước màn, rời màn khi chưa nổ lần nào) | Mới |
 | `coin_delta` | `delta`, `source`, `balance`, `level` | `Economy.TrackCoins` | Có |
 | `offer_view` | `id`, `placement`, `level`, `coins` | `Economy.TrackOfferView` | Có |
 | `offer_show` | `id`, `trigger`, `level`, `secs_left` (ở thẻ thua: `slot`, `pct`) | `Screens`, `Overlays` | Có |
@@ -173,6 +174,7 @@ khi Khai duyệt (QUEUE U-315).
 | `tutorial_step` | design `tutorial:<step>` | |
 | `booster_use` | design `booster:<key>:<source>`, value = màn | |
 | `prelevel_pick` | design `prelevel_pick:<picks>` (`+` thành `_`) | |
+| `booster_refund` | design `booster_refund:<key>:<why>`, value = màn | |
 | `offer_view` / `offer_show` / `offer_open` / `offer_close` | design `<ev>:<id>` | |
 | `ad_*` (`mock` false) | design `<ev>:<placement>` | |
 | `gift_show`, `gift_claim`, `streak_chest` / `streak_win`, `streak_end` / `back_gift` | design `<ev>`, value = `step` / `n` / `coins` | |

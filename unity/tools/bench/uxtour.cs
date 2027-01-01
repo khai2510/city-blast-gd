@@ -50,12 +50,12 @@ Func<bool> idle = () => !(bool)fBusy.GetValue(CityBlast.App.I);
 var A = new List<Action>(); var C = new List<Func<bool>>(); var T = new List<float>(); var N = new List<string>(); var X = new List<string>();
 Action<Action, Func<bool>, float, string, string> S = (a, c, t, n, x) => { A.Add(a); C.Add(c); T.Add(t); N.Add(n); X.Add(x); };
 S(null, () => CityBlast.App.I != null && CityBlast.Screens.I != null && CityBlast.Screens.I.HomeVisible && !up("studio"), 0.8f, "00-home-offer", "Home vừa mở, gói tự chào");
-S(() => drop("offerModal"), null, 0.3f, "01-home", "Home, màn kế là L14 (Hard)");
+S(() => drop("offerModal"), null, 0.3f, "01-home", "Home, màn kế là L14");
 S(() => typeof(CityBlast.Screens).GetMethod("OnDailyTap", F).Invoke(CityBlast.Screens.I, null), null, 0.4f, "02-daily-gift", "Vừa bấm DAILY (+100)");
 S(() => { drop("dailyModal"); typeof(CityBlast.Screens).GetMethod("OnChestTap", F).Invoke(CityBlast.Screens.I, null); }, null, 0.4f, "03-chest", "Vừa bấm CHEST ở Home");
 S(() => drop("chestModal"), idle, 0.05f, null, null);
 S(() => { drop("dailyModal"); drop("offerModal"); }, null, 1.8f, null, null);   // the toast goes away
-S(() => CityBlast.App.I.PlayLevel(13), () => up("prelevel"), 0.8f, "04-before-hard", "Trước màn Hard L14, có Ball");
+S(() => CityBlast.App.I.PlayLevel(23), () => up("prelevel"), 0.8f, "04-before-hard", "Trước màn Hard L24, có Ball");   // U-318: L14 is Normal now (no pick card)
 S(() => click("prelevel", "closeX"), () => idle() && !up("prelevel"), 0f, null, null);
 S(() => { use(mk(19, 1240, 2, "wreck net", null)); CityBlast.App.I.PlayLevel(19); }, () => up("prelevel"), 0.8f, "05-before-boss", "Trước màn Boss L20, có Ball + Net");
 S(() => click("prelevel", "closeX"), () => idle() && !up("prelevel"), 0f, null, null);

@@ -4178,3 +4178,100 @@
   (b) Chép khoá vào bản sao build, không in khoá: `python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));d['dev']=True;json.dump(d,open(sys.argv[2],'w'))" ~/cb-keys/gameanalytics.json <bản sao>/unity/CityBlastU/Assets/Resources/GaKeys.json` (bỏ `d['dev']=True` cho bản store). `GaKeys.*` đã nằm trong `.gitignore` của Assets/Resources. Bản sao là repo git thì chạy `ga-keys-check.sh` ở đó trước khi commit gì.
   (c) `ReleaseOnDefault` thành true (1 dòng, việc của Claude) chỉ khi Khai đã sửa App Privacy + Data safety (bản nháp docs §5.5), chính sách riêng tư nhắc GameAnalytics, xem lại hỏi đồng ý ở EU. Nút tắt trong Settings: chưa làm, chờ Khai duyệt.
   (d) Phiên GameAnalytics = mỗi lần ở tiền cảnh (về nền là `session_end`, như SDK của họ), nên số phiên trên GameAnalytics nhiều hơn số `session_start` của tệp (tệp gộp lần về nền < 30 s). Thua, về nền ngay ở thẻ thua, quay lại Play On rồi thắng: đã gửi Fail lúc về nền, Complete sau đó có `attempt_num` 2 (hiếm, chấp nhận).
+
+## 2027-01-01 PREP (319): U-310 sửa chỗ tay chỉ (vẫn TẮT), 2 việc chép của Gemini (U-314), chưa compile trong Unity
+- STATE lúc vào: chờ chấm `63261dc7` (U-315) → chỉ gộp `cg-good-20270101-141651-61157-19832` (`6c4bb775`); giữa phiên U-315 PASS → gộp `cg-good-20270101-143633-61157-508` (`d5190f2f`), đều sạch.
+- Commit: `71feba4d` (U-310: `Game.cs` + bench `u310.cs`), `32d04275` (U-314: `unity/tools/bench/resaudit.cs` chép nguyên từ `run/product-loop/`), `e53ed097` (U-314: `Resources/Charges/tnt.png` = `tnt-clean.png`, cùng hình 441×678, mép mượt; `.meta` giữ GUID).
+- **U-310 đổi gì** (`Game.AgainOn` vẫn `false`):
+  - Mỗi chỗ tay chỉ giờ là chỗ ngón tay chạm TỚI được: `AgainReach` thử chạm (gọi `Aim` như `Tap`) ở 7 độ cao của trụ (cách chân và đỉnh 0.4 m, gần độ cao điểm plan trước); không được thì thử phần bên cạnh trụ (≤ 0.8 × `AgainKillR`, gần nhất trước, tối đa 10) mà TNT đặt ở đó vẫn phá được trụ. `AgainKillR` tính theo `Sim.Boom` (260 × (1 − d/3.8)^1.1 × dmg vật liệu, trừ giáp, so hp hiện tại × 1.3): trụ gỗ L2 = 3.2 m. Chỗ nằm dưới HUD (dock, chip booster, thanh trên) bị loại bằng `EventSystem.RaycastAll`, lề màn 4 %.
+  - Trụ không chạm tới được → `AgainStandIn`: trụ khác cùng nhóm (`baseG.piers`) gần nhất, chạm tới được, và vẫn làm đổ nhà (`Sim.BaseRule`: có trụ khác đã gãy hoặc sẽ đặt TNT trong `reach × gap`; B: 13.3 m → thay B44 bằng B43 rồi B40; C/D: 10.1 m). Không có → bỏ cả nhà đó, lấy nhà kế (`AgainDrops` kiểm lại cả nhà).
+  - Chạm trong vòng tay (`Tutor.Inside`) thì chỗ đó tính là xong (`againDone`), TNT rơi đâu cũng vậy → không bao giờ kẹt một chỗ.
+  - `AgainSee`: cứ 0.5 s khi camera đứng yên và không có ngón tay, chạm thử lại chỗ đang chỉ; bị che (gạch trượt vào, người chơi xoay) → tìm lại trên trụ đó, rồi trụ thay; không có → bỏ chỗ đó, tay sang chỗ kế.
+  - Viên thuốc `N TNT left. Blast again!` mờ hết (`Moment.Out` 0.25 s, chờ tối đa 0.4 s) rồi mới hiện `Hit what's left!`; `HoldPlaceHint` giữ `Tap to place TNT` tắt cả lúc mờ.
+  - Chỗ được phủ khi có TNT sống trên trụ, trong 1.6 m quanh chỗ, hoặc đủ gần để phá trụ (`AgainKills`).
+  - Bench `u310.cs`: cột `pick [...]` (vd `B41 B44>B47 C69 C71`, `B44=B43` là trụ thay, `skip(B44!,…)` là bỏ nhà, `see(…)` / `drop(…)` là lần kiểm 0.5 s) và `placed on <phần>` mỗi lần chạm.
+- Đã kiểm trong PREP (không Unity): biên dịch toàn bộ `Assets/**/*.cs` (trừ `Editor/`) bằng Roslyn của Unity 6000.7.0f1 (`/tmp/cb319c/build.sh`, C# 9 như Unity, tham chiếu `Managed/UnityEngine/*.dll` + `Library/ScriptAssemblies` của repo chính) cho Editor / iOS / Android: **0 lỗi, 0 cảnh báo**; riêng `Game.cs` ở `-langversion:6`: 0 lỗi.
+- **Lượt build (Claude, Unity MCP):**
+  1. `refresh_unity(force)` → compile 0 lỗi, 0 cảnh báo; Console sạch. `Resources/Charges/tnt.png` được import lại (nếu `.meta` đổi thì commit `.meta`, việc U-314). Nhìn TNT trên L1 một lần (cùng hình, mép mượt, không viền trắng).
+  2. Home trên màn, Game view 1080×1920: chạy `unity/tools/bench/u310.cs` (loader reflection), chờ `DONE` ở `/tmp/cbm/u310.txt`. Đạt: 10/10 dòng `hand` có `END … phase Done` thắng ở lần nổ 2 (pct ≥ 85) và `stock` ≥ 3, mọi `tap` đều `placed on B…/C…` (không `NOT PLACED`), không `TOO MANY TAPS` / `STUCK?` / `TIMEOUT`; `off:*`, `restart`, `won1`, `max:2`, `max:3` không kẹt; `won1` spots −1 step 0. Đọc cột `pick` để biết B44 được chạm thẳng, qua phần bên cạnh (`>`), hay thay trụ (`=`).
+  3. Nếu thắng < 10/10: xem `END pct` + `pick`. Thua vì D còn đứng (A+B+C đổ mà chưa tới 85 %) → thử `AgainMax = 5` (bench `max:5`, vẫn còn 3 TNT) hoặc đưa D vào khi B phải thay trụ; ghi số, không đổi TNT / kết cấu / ngưỡng (QUEUE cấm).
+  4. Đạt 10/10 → đổi `Game.AgainOn = true` (1 dòng, commit riêng), chạy lại `u310.cs` với `hand` ×3 để chắc, chụp từng bước 1080 và 1320 (`/tmp/cbm/u310-*-*.png` → `mac-shots/u310/`), kiểm trên ảnh: viên thuốc biến mất trước khi chữ `Hit what's left!` hiện; tay không đè chữ.
+  5. Tester (TESTER.md mục 3, logic + bài dạy): 3 lượt mù sau L2 ở L3 (tự nổ ≥ 2 lần khi chưa đạt) là việc bên chấm.
+
+## 2027-01-01 PREP (319, tiếp): gộp xưởng màn + U-318 nhịp khó (bảng thứ tự, L8 L14 L18 Thường), chưa compile trong Unity
+- Gộp `wt-levels` (`c59ecd91`, 64 commit xưởng, chỉ `unity/tools/levelgen/lv/` + `unity/levels-gd/`). Xung đột `lv/L51.js`, phiếu U51, U53: lấy bản xưởng (L51 mới đã gồm `hold 0` của build 10:2x, nay `hold 0` mọi nhà + trụ 1.45 m + 36 TNT, bậc Thường; bản này chưa vào Unity, game vẫn chạy L51.json bản Nghỉ).
+- Commit U-318: `2584a106` (bảng thứ tự `LevelData.Order` + bench `u318.cs`, sửa `u258.cs`), `69dd2bf8` (L8 L14 L18 Thường, L8 28 TNT; `levels.js` U8 U18 + `levels-v2.js` U14v3 theo), `1cabf297` (bench cần màn Khó dùng L24: `wallet.cs`, `u283.cs`, `uxtour.cs`, `resaudit.cs`).
+- **Đổi gì:**
+  - `LevelData.Order` = 1–26, **28, 27**, 29–33, **35, 34**, 36, **38, 37**, 39–47, 49, 51. Vị trí 27 / 34 / 37 = Khó (L28 Tank Farm, L35 Grand Stage, L38 Braced Tower); 28 / 35 / 38 = L27 / L34 / L37 (Thường). Không vị trí nào có thẻ vật liệu hay mở booster bị đổi. Lần dùng đầu theo vị trí mới: gạch 4, nhà xanh 15, bê tông 21, thùng đỏ 25 (L28 ở 27 vẫn sau thẻ 25), thép 36 (L38 ở 37).
+  - `Slots`: file không có trong `Order` giờ chơi sau cùng (theo số) thay vì bị bỏ, trừ khi danh sách gặp slot thiếu file (đường dừng ở đó như U-258). Vị trí 48–60 của xưởng chưa có file trong game nên chưa ghi vào `Order` (thứ tự đã chép trong chú thích); đưa L54 / L50 vào thì sửa `Order` cùng commit.
+  - JSON L08 / L14 / L18: `tier` N, `hard` false → nhãn, xu thắng (50 → 20), thẻ chọn booster trước màn, banner + nhạc Khó đi theo. L8 `stock` / `tntStart` 22 → 28 (số đầu, lượt build chốt).
+  - Tác dụng phụ đã xem: L14 giờ có thể hiện bài "Blast again!" (wave, L10–14) nếu người chơi chưa xong bài đó (`MomentDue` bỏ qua màn Khó). L8 không có thẻ chọn booster như trước (trước đây cũng không vì chưa mở booster nào).
+  - Save cũ: `Save.D.level` là vị trí → số màn đã qua giữ nguyên (QUEUE đồng ý). Người đang dừng ở đúng 27 / 34 / 37 sẽ thấy vị trí đó "đã qua" (slot khác) và màn kế là màn đã thắng; điểm cao nhất theo slot nên không lẫn.
+- Đã kiểm trong PREP (không Unity): Roslyn `Assets` editor / iOS / Android 0 lỗi 0 cảnh báo; thân bench `u318.cs` biên dịch ở C# 6, `u258` `wallet` `u283` `uxtour` `resaudit` ở C# 9 (bọc trong một hàm, tham chiếu bản dịch runtime, `/tmp/cb319c/benchchk.sh`); mô phỏng Python đường chơi + bậc + vật liệu trên JSON: đúng như bench mong (Khó 24, 27, 34, 37; Siêu khó 20, 30, 40; vật liệu đều sau thẻ).
+- **Lượt build (Claude, Unity MCP):**
+  1. `refresh_unity(force)` → compile 0 lỗi 0 cảnh báo; **restart Play** (App giữ JSON từ lúc mở).
+  2. `u318.cs` → `OK` (bảng vị trí ở `/tmp/cbm/u318.txt`). `u258.cs` → `OK`. `wallet.cs` → `DONE`, không FAIL (2 ca mới `L24 Hard`). `iap.cs` → như lần trước (QUEUE: "iap.cs không tụt"). `u283.cs` → `24:wreck` và `20:net` armed đúng.
+  3. Nhìn: City Map với save `level` 26 → nhãn Khó ở 27, không ở 28; Siêu khó 30. `PlayLevel(26)` → thẻ chọn booster (Khó); `PlayLevel(27)` → không thẻ. Ảnh 1080 vào `mac-shots/u318/`.
+  4. **L8 đo mù** (rescue tắt như đợt u197): `BotBench.StartBlind("8", 10, "u318-L8t28")`. ≥ 27/30 → chốt 28. Thiếu → `BotBench.tntOverride = 32` rồi 36 (cùng lệnh, tag `u318-L8t32` / `t36`). Ở 36 vẫn thiếu (chắc do vai moi rải đều, không dồn bom: U-98 19/12 casual 0/10 ở L8) → bớt lớp cứng: bỏ `hard: { rows: 'z', k: 2 }` ở phần T của U8 (`levels.js`; 6 trụ ốp đá 1595 → 798 hp, ốp đá là decor nên phải xuất lại chứ không sửa hp trong JSON), xuất L8 (`build.js` + `export-levels.js`, như U-264), đo lại ở TNT thấp nhất đạt. Chốt số → sửa cả `levels.js` U8 `charges` / `tntStart` lẫn `L08.json` `stock` / `tntStart`. Lời giải mẫu L8 (20 quả) vẫn thắng; toà không đổi nên khung không đổi.
+  5. **Đuôi 9:** `StartBlind("9,29,39", 10, "u318-t9")` → mỗi màn ≥ 27/30. Vị trí 49 = L51 đã 30/30 (`u301-51h0`). Vị trí 19 (L19 Granary Wharf) 23/30, thua toàn OOPS: bot không có Lưới, còn người chơi lần đầu ở L19 luôn có Lưới (thẻ mở + bắt dùng). Đo lại một lần cho số mới; dưới 27/30 thì báo Lead (sửa kết cấu L19 là việc thiết kế màn), không tự đổi toà.
+  6. Còn thời gian: `StartBlind` các vị trí "chưa đo" ở bảng dưới (~1 phút / màn, 30 lượt) để đủ cột bot mù. Ghi chú: cột `Level` trong `bots-blind.csv` là **vị trí** (27 giờ là L28).
+  7. Báo cáo: bảng 50 vị trí (số mới), đề xuất 44 / 47, cờ vị trí 20.
+  8. Tester: L14, L18 chỉ đổi nhãn (không chơi lại, TESTER.md); L8 đổi TNT → 3 lượt; đổi chỗ 27/28, 34/35, 37/38 không đổi cách chơi từng màn.
+- **Đề xuất cho Lead (QUEUE U-318 (3)) và cờ lệch:**
+  - **47:** đổi chỗ 47 ↔ 48 với **L48 Steel Exchange** (xưởng, Khó; đã đo Unity 01/01 09:19 ở 32 TNT: moi 0/10, thuong 3/10, gioi 6/10 = 9/30, vai thuong 30 % nằm trong dải Khó 30–50 %; bản xưởng nay 34 TNT, phải đo lại). L47 Crown Tower về 48 (thay L54 Twin Banks trong kế hoạch xưởng); vị trí 54 (Khó) nhận **L64 Triple Core** (xưởng, Khó, web mù 9/18); L54 sang một vị trí Thường sau 60. Cùng kiểu "đổi chỗ với màn bên cạnh" như 27 / 34 / 37.
+  - **44:** đổi chỗ 44 ↔ 45: **L45 Glass Keep** là màn thiết kế Khó (phiếu U45), bản Khó 16 TNT đo mù 4/12. Cần Khai đồng ý vì 31/12 19:2x Khai chọn L45 Thường; làm khó lại bằng kết cấu, không bớt bom. Giữ L45 Thường thì lấy một màn Khó xưởng (L67 Steel Veil) vào 44 cũng phải dời L44 Arcade Front đi, tốn hơn.
+  - **Cờ vị trí 20:** đang Siêu khó (L20 Boss, xu 100, bot mù 4/30 thua toàn OOPS); hai đối thủ là **Khó** ở 20, Siêu khó đầu tiên ở 30. Theo đúng curve thì L20 thành Khó (`hard` true, `boss` false: xu 100 → 50, không banner Siêu khó) và nới về dải Khó. QUEUE (1)–(4) không ghi việc này nên chưa đổi: chờ Lead.
+  - Ngoài U-318, ghi để Lead xếp việc: nhiều màn Thường / Dạy / Nghỉ dưới dải 80–90 %: L6 18/30, L7 19/30, L10 23/30, L11 24/30, L15 16/30, L26 17/30.
+- **Bảng 50 vị trí** (bot mù mới nhất theo tên màn trong `bots-blind.csv`; L8 đo ở 22 TNT; cột curve chỉ ghi vị trí đối thủ có Khó / Siêu khó và đuôi 9):
+| Vị trí | Slot | Tên | Bậc (file) | Curve đối thủ | TNT | Bot mù mới nhất | Lần đo |
+|---|---|---|---|---|---|---|---|
+| 1 | L1 | Pillar Stage | Dạy |  | 4 | 3/3 (moi 1/1, thuong 1/1, gioi 1/1) | u203-on 2026-12-22 |
+| 2 | L2 | Spire Belfry | Dạy |  | 10 | 3/3 (moi 1/1, thuong 1/1, gioi 1/1) | u203-on 2026-12-22 |
+| 3 | L3 | Clock House | Dạy |  | 18 | 3/3 (moi 1/1, thuong 1/1, gioi 1/1) | u203-on 2026-12-22 |
+| 4 | L4 | Pile Light | Thường |  | 18 | 3/3 (moi 1/1, thuong 1/1, gioi 1/1) | u203-on 2026-12-22 |
+| 5 | L5 | Red Barn | Thường |  | 22 | 3/3 (moi 1/1, thuong 1/1, gioi 1/1) | u203-on 2026-12-22 |
+| 6 | L6 | Leaning Bell | Thường |  | 20 | 18/30 (moi 7/10, thuong 10/10, gioi 1/10) | bfd51b47 2026-12-20 |
+| 7 | L7 | Mill Chimneys | Nghỉ |  | 24 | 19/30 (moi 3/10, thuong 6/10, gioi 10/10) | bfd51b47 2026-12-20 |
+| 8 | L8 | Star Fort | Thường |  | 28 | 20/30 ở 22 TNT (moi 2/10, thuong 8/10, gioi 10/10) | u157-resc 2026-12-23 |
+| 9 | L9 | Wedge Tower | Nghỉ | rất dễ | 20 | 6/6 (moi 2/2, thuong 2/2, gioi 2/2) | u157-off 2026-12-23 |
+| 10 | L10 | Twin Bridge | Dạy |  | 26 | 23/30 (moi 10/10, thuong 8/10, gioi 5/10) | bfd51b47 2026-12-20 |
+| 11 | L11 | Clock Spire | Nghỉ |  | 22 | 24/30 (moi 10/10, thuong 10/10, gioi 4/10) | bfd51b47 2026-12-20 |
+| 12 | L12 | Tiered Pagoda | Thường |  | 24 | 28/30 (moi 10/10, thuong 9/10, gioi 9/10) | bfd51b47 2026-12-20 |
+| 13 | L13 | Deco Steps | Thường |  | 24 | 30/30 (moi 10/10, thuong 10/10, gioi 10/10) | bfd51b47 2026-12-20 |
+| 14 | L14 | Dome Opera | Thường |  | 20 | 29/30 (moi 10/10, thuong 9/10, gioi 10/10) | u157-resc 2026-12-23 |
+| 15 | L15 | Fire Hall | Dạy |  | 24 | 16/30 (moi 7/10, thuong 5/10, gioi 4/10) | u197-0101b 2027-01-01 |
+| 16 | L16 | Terminus Hotel | Dạy |  | 22 | chưa đo |  |
+| 17 | L17 | Brewery Yard | Thường |  | 24 | chưa đo |  |
+| 18 | L18 | Gate Keep | Thường |  | 28 | 30/30 (moi 10/10, thuong 10/10, gioi 10/10) | u197-0101 2027-01-01 |
+| 19 | L19 | Granary Wharf | Dạy | rất dễ | 22 | 23/30 (moi 8/10, thuong 6/10, gioi 9/10) | u197-0101 2027-01-01 |
+| 20 | L20 | Twin Spire Minster | Siêu khó | Khó **lệch** | 30 | 4/30 (moi 3/10, thuong 1/10, gioi 0/10) | u157-resc 2026-12-23 |
+| 21 | L21 | Pilotis Tower | Dạy |  | 22 | chưa đo |  |
+| 22 | L22 | Shell Hall | Thường |  | 22 | 27/30 (moi 7/10, thuong 10/10, gioi 10/10) | 41fb3c69 2026-12-20 |
+| 23 | L23 | Teal Curtain | Thường |  | 24 | 28/30 (moi 9/10, thuong 9/10, gioi 10/10) | 41fb3c69 2026-12-20 |
+| 24 | L24 | Civic Steps | Khó | Khó | 24 | 24/30 (moi 6/10, thuong 8/10, gioi 10/10) | u197-0101 2027-01-01 |
+| 25 | L25 | Tram Depot | Dạy |  | 22 | 30/30 (moi 10/10, thuong 10/10, gioi 10/10) | u83-L24-L25-b10 2026-12-20 |
+| 26 | L26 | Harbour Control | Thường |  | 24 | 17/30 (moi 7/10, thuong 6/10, gioi 4/10) | u157-resc 2026-12-23 |
+| 27 | L28 | Tank Farm | Khó | Khó | 28 | 12/30 (moi 6/10, thuong 0/10, gioi 6/10) | u157-resc 2026-12-23 |
+| 28 | L27 | Crown Exchange | Thường |  | 24 | chưa đo |  |
+| 29 | L29 | Car Park Tower | Nghỉ | rất dễ | 22 | chưa đo |  |
+| 30 | L30 | Lift Bridge | Siêu khó | Siêu khó | 32 | 23/30 (moi 9/10, thuong 7/10, gioi 7/10) | u157-resc 2026-12-23 |
+| 31 | L31 | Star Dome | Thường |  | 21 | chưa đo |  |
+| 32 | L32 | The Bullet | Thường |  | 15 | chưa đo |  |
+| 33 | L33 | Shell Pier | Nghỉ |  | 15 | chưa đo |  |
+| 34 | L35 | Grand Stage | Khó | Khó | 28 | chưa đo |  |
+| 35 | L34 | Rivet Depot | Thường |  | 15 | chưa đo |  |
+| 36 | L36 | Harbour Crane | Nghỉ |  | 24 | chưa đo |  |
+| 37 | L38 | Braced Tower | Khó | Khó | 26 | 9/12 (moi 2/4, thuong 3/4, gioi 4/4) | u260-s2 2026-12-31 |
+| 38 | L37 | Office Row | Thường |  | 24 | 11/12 (moi 3/4, thuong 4/4, gioi 4/4) | u200-L37 2026-12-22 |
+| 39 | L39 | Block Party | Nghỉ | rất dễ | 26 | chưa đo |  |
+| 40 | L40 | Twin Stage | Siêu khó | Siêu khó | 32 | chưa đo |  |
+| 41 | L41 | Harbour Hall | Nghỉ |  | 24 | chưa đo |  |
+| 42 | L42 | Back Court | Thường |  | 26 | chưa đo |  |
+| 43 | L43 | Fuel Yard | Thường |  | 26 | chưa đo |  |
+| 44 | L44 | Arcade Front | Thường | Khó **lệch** | 28 | chưa đo |  |
+| 45 | L45 | Glass Keep | Thường |  | 20 | bản Khó cũ 16 TNT: 4/12 (moi 0/4, thuong 0/4, gioi 4/4); L45r chưa đo | u264-45gc-t16b 2026-12-31 |
+| 46 | L46 | Night Market | Nghỉ |  | 26 | chưa đo |  |
+| 47 | L47 | Crown Tower | Thường | Khó **lệch** | 26 | chưa đo |  |
+| 48 | L49 | Spiral Row | Nghỉ |  | 26 | 30/30 (moi 10/10, thuong 10/10, gioi 10/10) | u236-49s7 2027-01-01 |
+| 49 | L51 | Lantern Street | Nghỉ | rất dễ | 32 | 30/30 (moi 10/10, thuong 10/10, gioi 10/10) | u301-51h0 2027-01-01 |
+| 50 | (L50 xưởng) | The Curtain | Siêu khó | Siêu khó | 30 | chưa vào game | |

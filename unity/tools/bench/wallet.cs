@@ -42,31 +42,35 @@ var name = new List<string>(); var kind = new List<char>(); var lvl = new List<i
 Action<string, int, int, int, bool, string, float, int, int, string> W = (n, lv, be, st, r, a, t, wa, pl, ba) => { name.Add(n); kind.Add('w'); lvl.Add(lv); beaten.Add(be); step.Add(st); rm.Add(r); act.Add(a); when.Add(t); want.Add(wa); plus.Add(pl); bar.Add(ba); };
 Action<string, int, bool, string, float, int> G = (n, claims, r, a, t, wa) => { name.Add(n); kind.Add('d'); lvl.Add(claims); beaten.Add(10); step.Add(-1); rm.Add(r); act.Add(a); when.Add(t); want.Add(wa); plus.Add(0); bar.Add(""); };
 Action<string, bool> Q = (n, r) => { name.Add(n); kind.Add('c'); lvl.Add(10); beaten.Add(9); step.Add(4); rm.Add(r); act.Add(""); when.Add(0); want.Add(0); plus.Add(0); bar.Add(""); };
-// every save starts with 1,000 coins. Win pay 20 / Hard 50 / Boss 100; chest 100; streak chests 40 / 60 / 100; x2 adds the win pay once more
-W("replay L3", 3, 10, -1, false, "", 0, 1020, 20, "0 / 5");
-W("replay L5, bar at 2", 5, 12, -1, false, "", 0, 1020, 20, "2 / 5");
-W("replay L14 Hard, skip", 14, 16, -1, false, "skip", 0.3f, 1050, 50, "1 / 5");
-W("replay L5 x2", 5, 12, -1, false, "x2", 2.5f, 1040, 40, "2 / 5");
-W("replay L3, reduce motion", 3, 10, -1, true, "", 0, 1020, 20, "0 / 5");
+// every save starts with 1,000 coins. Win pay 20 / Hard 50 / Boss 100; chest 100; streak chests 40 / 60 / 100; x2 adds the win pay once more,
+// and the chest too when it opened on this card (U-278(4): x2Pay = level + chest).
+// Card texts of the K1 / K2 win card (build 01/01/2027; the bench was written 21/12): the chest bar reads "N/5" (no spaces), and once the
+// chest opens it reads the chest's coins ("+100", "+200" after x2) instead of "5/5" (U-278(4)); the card's coin line then jumps to win +
+// chest ("+120", U-299(6) F049). The daily gift's day 1 pays 100 since U-146(4) (Khai 22/12; was 40).
+W("replay L3", 3, 10, -1, false, "", 0, 1020, 20, "0/5");
+W("replay L5, bar at 2", 5, 12, -1, false, "", 0, 1020, 20, "2/5");
+W("replay L24 Hard, skip", 24, 26, -1, false, "skip", 0.3f, 1050, 50, "1/5");   // U-318: 8 and 14 are Normal now, 24 stays Hard
+W("replay L5 x2", 5, 12, -1, false, "x2", 2.5f, 1040, 40, "2/5");
+W("replay L3, reduce motion", 3, 10, -1, true, "", 0, 1020, 20, "0/5");
 foreach (var r in new[] { false, true }) {
   string m = r ? ", reduce motion" : "";
-  W("L5 chest, opens alone" + m, 5, 4, -1, r, "", 0, 1120, 20, "5 / 5");
-  W("L8 Hard, streak 3" + m, 8, 7, 2, r, "", 0, 1090, 50, "3 / 5");
-  W("L10 chest + streak 5" + m, 10, 9, 4, r, "", 0, 1180, 20, "5 / 5");
-  W("L12 streak 7" + m, 12, 11, 6, r, "", 0, 1120, 20, "2 / 5");
-  W("L20 Boss, chest + streak 5, x2" + m, 20, 19, 4, r, "x2", r ? 1f : 9f, 1360, 200, "5 / 5"); }
-W("L10 chest + streak 5, 3 taps", 10, 9, 4, false, "taps", 0, 1180, 20, "5 / 5");
-W("L10 chest + streak 5, SKIP", 10, 9, 4, false, "skipchest", 0, 1180, 20, "5 / 5");
-foreach (var t in new[] { 0.05f, 0.25f, 0.45f, 0.6f, 0.75f }) W("L10 chest + streak 5, tap at " + t, 10, 9, 4, false, "skip", t, 1180, 20, "5 / 5");
-W("L12 streak 7, x2 while coins fly", 12, 11, 6, false, "x2", 1.1f, 1140, 40, "2 / 5");
+  W("L5 chest, opens alone" + m, 5, 4, -1, r, "", 0, 1120, 120, "+100");
+  W("L24 Hard, streak 3" + m, 24, 23, 2, r, "", 0, 1090, 50, "4/5");
+  W("L10 chest + streak 5" + m, 10, 9, 4, r, "", 0, 1180, 120, "+100");
+  W("L12 streak 7" + m, 12, 11, 6, r, "", 0, 1120, 20, "2/5");
+  W("L20 Boss, chest + streak 5, x2" + m, 20, 19, 4, r, "x2", r ? 1f : 9f, 1460, 400, "+200"); }
+W("L10 chest + streak 5, 3 taps", 10, 9, 4, false, "taps", 0, 1180, 120, "+100");
+W("L10 chest + streak 5, SKIP", 10, 9, 4, false, "skipchest", 0, 1180, 120, "+100");
+foreach (var t in new[] { 0.05f, 0.25f, 0.45f, 0.6f, 0.75f }) W("L10 chest + streak 5, tap at " + t, 10, 9, 4, false, "skip", t, 1180, 120, "+100");
+W("L12 streak 7, x2 while coins fly", 12, 11, 6, false, "x2", 1.1f, 1140, 40, "2/5");
 foreach (var t in new[] { 1.0f, 1.4f, 2.2f }) W("L12 streak 7, Home at " + t, 12, 11, 6, false, "home", t, 1120, 20, null);
 W("L12 streak 7, NEXT at 1.1", 12, 11, 6, false, "next", 1.1f, 1120, 20, null);
-// daily gift: 40 50 60 70 80 100, day 7 = 1 booster, or 300 coins before the first booster
-G("daily 1", 0, false, "", 0, 1040); G("daily 6", 5, false, "", 0, 1100); G("daily 7, Ball open", 6, false, "ball", 0, 1000); G("daily 7, no booster", 6, false, "", 0, 1300);
-G("daily 1 in the Shop", 0, false, "shop", 0, 1040); G("daily 1, reduce motion", 0, true, "", 0, 1040); G("daily 1, reduce motion, skip", 0, true, "skip", 0.3f, 1040);
-G("daily 1, skip at 0.1", 0, false, "skip", 0.1f, 1040);
+// daily gift: 100 50 60 70 80 100 (day 1 100 since U-146(4)), day 7 = 1 booster, or 300 coins before the first booster
+G("daily 1", 0, false, "", 0, 1100); G("daily 6", 5, false, "", 0, 1100); G("daily 7, Ball open", 6, false, "ball", 0, 1000); G("daily 7, no booster", 6, false, "", 0, 1300);
+G("daily 1 in the Shop", 0, false, "shop", 0, 1100); G("daily 1, reduce motion", 0, true, "", 0, 1100); G("daily 1, reduce motion, skip", 0, true, "skip", 0.3f, 1100);
+G("daily 1, skip at 0.1", 0, false, "skip", 0.1f, 1100);
 for (int i = 0; i < 20; i++) G("daily 6, skip at " + (0.56f + i * 0.021f).ToString("0.000"), 5, false, "skip", 0.56f + i * 0.021f, 1100);   // the coins land about 0.6 to 0.95 s after CLAIM
-foreach (var r in new[] { true, false }) foreach (var n in new[] { "home", "daily-card", "daily-open", "chest-popup", "win", "win-x2", "lose" }) Q(n, r);
+foreach (var r in new[] { true, false }) foreach (var n in new[] { "home", "daily-card", "daily-open", "chest-popup", "win", "win-x2", "lose" }) Q(n, r);   // U-307(c): "lose" at 62 % (a loss under 50 % has no Continue? card to watch any more)
 
 // ---- run
 int k = 0, st0 = 0, lastFrame = -1, taps = 0, bad = 0, frames = 0, errs = 0, prev = -1, moved = 0; float t0 = 0, tOk = -1, tTap = 0; bool acted = false, left = false, ad = false; string note = ""; UnityEngine.UI.Text wal = null;
@@ -116,7 +120,7 @@ cb = () => { try {
       if (a == "ball" && CityBlast.SaveData.Get(CityBlast.Save.D.bst, "wreck") != 2) note += " Ball " + CityBlast.SaveData.Get(CityBlast.Save.D.bst, "wreck"); }
     else { string n = name[k];
       if (n == "daily-card" || n == "daily-open") mDaily.Invoke(CityBlast.Screens.I, null); if (n == "daily-open") tap(btn(on("dailyModal"), "claimDaily"), null);
-      if (n == "chest-popup") mChest.Invoke(CityBlast.Screens.I, null); if (n.StartsWith("win")) win(); if (n == "lose") { var g = game(); mEnd.Invoke(g, null); fPct.SetValue(g, 0.42f); mLose.Invoke(g, new object[] { null }); } }
+      if (n == "chest-popup") mChest.Invoke(CityBlast.Screens.I, null); if (n.StartsWith("win")) win(); if (n == "lose") { var g = game(); mEnd.Invoke(g, null); fPct.SetValue(g, 0.62f); mLose.Invoke(g, new object[] { null }); } }
     t0 = now(); st0 = 2; return; }
   float t = now() - t0;
   if (q == 'd') {

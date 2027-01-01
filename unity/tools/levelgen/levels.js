@@ -285,8 +285,13 @@ const U7 = {
 // front (z+) and back (z-) pier rows, corners included, are stone-clad and take 2x hp (8 TNT on one). Its x+ / x- mid piers stay brick
 // (4 TNT): the sol pier T:x+ mid still tips it onto B. Web 22/12: sol 90.4 % (same); 6 TNT on the yard corner / mid + 2 on D 46 -> 0.6 %;
 // 10 spread on the front 46 -> 0.6 %; 3 front-mid + 3 x+ front corner 52 -> 0.6 %; 4 on T:x+ mid 49.5 % (same); 8 on one front pier 45 %.
+// U-318 (Khai 01/01/2027, the two competitors' curve: no Hard before 20): Normal, blind bots >= 9/10 without removing or
+// replacing a building; more TNT first (22 -> 28: blind 23/12 at 22 = moi 2/10, thuong 8/10, gioi 10/10, the losses all out of
+// TNT), the keep's stone-clad rows (hard k 2) only if TNT alone stays short. The Unity build measures and sets the final count.
+// Unity build 01/01 16:2x, BotBench blind 10 x 3, no rescue: 28 TNT 18/30 (moi 0/10 at 6 %: it spreads ~60 % of the stock over the
+// keep's ground storey and breaks nothing), 36 27/30 (moi 9, thuong 8, gioi 10), 38 29/30 (moi 10, thuong 9, gioi 10) -> 38, hard rows kept.
 const U8 = {
-  name: 'Star Fort', bp: 'U8', slot: 8, tier: 'H', f: 9, kind: 'scene', hero: 'A,T,B,C,D', heroId: 'U-U8', teaches: 'stack',
+  name: 'Star Fort', bp: 'U8', slot: 8, tier: 'N', f: 9, kind: 'scene', hero: 'A,T,B,C,D', heroId: 'U-U8', teaches: 'stack',
   target: 0.85, yaw: 0, d: 1,
   base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 },
     A: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, B: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 },
@@ -303,7 +308,7 @@ const U8 = {
     { id: 'L', kind: 'g7uFortWall', x: -10, z: 0.25, ax: 'z', len: 8.3, ns: 2, fh: 4.0, bg: 136 },
     { id: 'F', kind: 'g7uFortWall', x: 0.5, z: 6, ax: 'x', len: 15.8, ns: 2, fh: 3.0, bg: 138 }
   ],
-  charges: { tnt: 22 }, tntStart: 22,
+  charges: { tnt: 38 }, tntStart: 38,
   tip: '', dud: 'Not yet. Stack them on one tower!',
   ftip: 'Brick is tough: stack TNT on one corner tower.',
   // x+ faces, floor 0, z descending: [1] = mid pier; z+ faces, x ascending: [2] = right corner
@@ -620,8 +625,9 @@ const U17 = {
 // onto G2; wave 3 takes G1. Spread the TNT round the piers in one wave: everything cracks, nothing falls.
 const U18w1 = [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
 const U18w3 = [['tnt', 'G1:z+', 0, 0], ['tnt', 'G1:z+', 0, 0], ['tnt', 'G1:z+', 0, 0]];
+// U-318 (Khai 01/01/2027, no Hard before 20): Normal, label only (blind 01/01 Unity: 10/10 x 3 = 30/30); layer7 stays.
 const U18 = {
-  name: 'Gate Keep', bp: 'U18', slot: 18, tier: 'H', f: 9, kind: 'scene', hero: 'T,G1,G2', heroId: 'U-U18', teaches: '',
+  name: 'Gate Keep', bp: 'U18', slot: 18, tier: 'N', f: 9, kind: 'scene', hero: 'T,G1,G2', heroId: 'U-U18', teaches: '',
   target: 0.85, yaw: 0, d: 1,
   layer7: { keys: ['g7uGkPier'], n: 2 }, rcKeep: ['g7uGkPier'],
   base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 3 } },

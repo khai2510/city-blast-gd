@@ -40,6 +40,10 @@ namespace CityBlast
 
         // Rescue (Lose card, once per try): 900 coins, +3 TNT from L3 (buildings on the ground, 15+ TNT), +1 TNT at L1-2
         public const int RescueCost = 900;
+        // U-307(c) (Khai 01/01/2027, F013): a loss under this share (a deep loss: 17 % on L14 was asked for 900 coins) gets no
+        // Continue? card at all (no Play On 900, no free +3 TNT ad, no rescue pack): straight to Try Again. Read on the percent the
+        // card shows (UI.PctInt, floored): "49%" is not asked, "50%" is.
+        public const int RescueMinPct = 50;
         public static int RescueTnt(int levelN) { return levelN >= 3 ? 3 : 1; }
         public const int PreTnt = 3;   // U-263: the +3 TNT pre-level booster (Boosters.Tnt3) adds this many at the level start
 
@@ -191,6 +195,41 @@ namespace CityBlast
         public static bool Unlocked(string k) { return SaveData.Get(Save.D.bseen, k) != 0; }
         public static int Stock(string k) { return SaveData.Get(Save.D.bst, k); }
         public static void Add(string k, int n) { SaveData.Set(Save.D.bst, k, Mathf.Max(0, Stock(k) + n)); Save.Write(); }
+
+        // U-307(a) (Khai 01/01/2027): a booster paid on the pre-level pick card stays held in the save (Save.D.pick) until the try
+        // is spent: the first BLAST, Ball swing or Sky Strike (Game.TrySpent). Leaving the level before that (Pause > Home or
+        // Restart, Android Back > Pause, the app closed) puts it back in stock, once. Each key goes into the hold before the Add
+        // that takes it from stock and out of the hold before the Add that gives it back (Add writes the save), so the app dying
+        // at any point neither doubles nor loses a use. The +3 TNT the L12 card uses at once is a gift, not a pick: not held.
+        public static void HoldPick(int slot, string k)
+        {
+            var h = Save.D.pick;
+            if (h.keys.Count > 0 && h.slot != slot) RefundPick("stale");   // never happens: App.EndLevel gives back the last level's
+            h.slot = slot; h.keys.Add(k);
+        }
+        // the try on level file `slot` is spent: its held picks are used up. True = the save changed (the caller writes it).
+        public static bool SpendPick(int slot)
+        {
+            var h = Save.D.pick;
+            if (h.keys.Count == 0 || h.slot != slot) return false;
+            h.keys.Clear(); h.slot = 0;
+            return true;
+        }
+        // give the held picks back to stock (the level was left before its try was spent); returns how many came back
+        public static int RefundPick(string why)
+        {
+            var h = Save.D.pick; int n = 0, slot = h.slot;
+            while (h.keys.Count > 0)
+            {
+                string k = h.keys[h.keys.Count - 1];
+                h.keys.RemoveAt(h.keys.Count - 1);
+                if (h.keys.Count == 0) h.slot = 0;
+                Add(k, 1); n++;   // writes the save: out of the hold and back in stock in the same write
+                if (Services.Analytics != null)
+                    Services.Analytics.Event("booster_refund", new Dictionary<string, object> { { "key", k }, { "level", slot > 0 ? LevelData.IndexOfSlot(slot) + 1 : 0 }, { "slot", slot }, { "why", why } });
+            }
+            return n;
+        }
     }
 
     // intro schedule (build level numbers). how: hand = tutorial only, new = "New:" card, unlock = booster Unlocked card + forced use
