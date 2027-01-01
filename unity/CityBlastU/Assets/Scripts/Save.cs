@@ -12,6 +12,8 @@ namespace CityBlast
     // U-300(1): a rescue paid for (900 coins, a rescue pack or a rewarded ad) whose TNT has not all gone off yet. slot = the level
     // file it was bought on, tnt = TNT still unused, src = "coins" / "pack" / "ad". tnt 0 = none (old saves read as none).
     [Serializable] public class RescueHold { public int slot, tnt; public string src = ""; }
+    // U-307(a): boosters paid on the pre-level pick card of level file `slot`, held until the try is spent (Boosters.HoldPick)
+    [Serializable] public class PickHold { public int slot; public List<string> keys = new List<string>(); }
     [Serializable] public class Upg { public int power, charge, magnet, slowmo, pocket; }
     [Serializable] public class AdsState { public int lastLv = -99; public float lastT; public string day = ""; public int nDay, autoDay; }
     [Serializable] public class ShopState
@@ -43,6 +45,7 @@ namespace CityBlast
         public int tutv = Save.TUT_V;
         public ShopState shop = new ShopState();
         public RescueHold resc = new RescueHold();   // U-300(1)
+        public PickHold pick = new PickHold();       // U-307(a)
 
         public static int Get(List<KV> l, string k) { foreach (var e in l) if (e.k == k) return e.v; return 0; }
         public static void Set(List<KV> l, string k, int v) { foreach (var e in l) if (e.k == k) { e.v = v; return; } l.Add(new KV { k = k, v = v }); }
@@ -64,6 +67,8 @@ namespace CityBlast
             SaveData d = null;
             if (!string.IsNullOrEmpty(s)) { try { d = JsonUtility.FromJson<SaveData>(s); } catch (Exception e) { Debug.LogWarning("save: unreadable, fresh start (" + e.Message + ")"); } }
             D = d ?? new SaveData();
+            if (D.pick == null) D.pick = new PickHold();   // U-307(a)
+            if (D.pick.keys == null) D.pick.keys = new List<string>();
             if (d != null && !s.Contains("\"tutv\"")) D.tutv = 0;   // saves from before tutv existed relearn the lessons
             if (D.cv == 6) { SlotKeys(D.best); SlotKeys(D.bp); D.cv = 7; }   // U-258: build 105 saves keep their scores
             else if (D.cv != 7) { D.best.Clear(); D.bp.Clear(); D.cv = 7; }

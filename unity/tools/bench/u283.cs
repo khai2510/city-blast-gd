@@ -1,5 +1,5 @@
 // U-283 (a booster picked on the pre-level card is armed when the level opens?): the BODY of an MCP execute_code call
-// (Play mode, after App started, Home on screen). Not in Assets. Jobs: L14 Hard + Ball ("14:wreck"), L20 Boss + Net ("20:net").
+// (Play mode, after App started, Home on screen). Not in Assets. Jobs: L24 Hard + Ball ("24:wreck"; U-318: L14 is Normal now, no pick card), L20 Boss + Net ("20:net").
 // Each job: give 2 uses of the booster (bseen 1), App.PlayLevel(lv-1) WITH the pick card, tap tile "t-<key>", tap "play",
 // then log Game.armed / paid / ballSwings / netOn, Hud.chipLive, the dock line (placeHintT text + active), phase and
 // Boosters.Stock on the FIRST frame the new Game exists, on its first Plan frame and 2 s later (+ a screenshot at each).
@@ -16,7 +16,7 @@ var mPlace = tG.GetMethod("Place", BF); var mBlast = tG.GetMethod("Blast", BF); 
 var fLive = tH.GetField("chipLive", BF); var fHint = tH.GetField("placeHintT", BF); var fHintR = tH.GetField("placeHintR", BF);
 string outp = "/tmp/cbm/u283.txt"; System.IO.Directory.CreateDirectory("/tmp/cbm"); System.IO.File.WriteAllText(outp, "");
 string key0 = CityBlast.Save.Key, save0 = PlayerPrefs.GetString(key0, ""), d0 = JsonUtility.ToJson(CityBlast.Save.D);
-var jobs = new List<string> { "14:wreck", "20:net" };
+var jobs = new List<string> { "24:wreck", "20:net" };
 int k = 0, stage = 0, swings = 0, stock0 = 0; double t0 = 0, tPlan = 0; bool sawFirst = false, sawPlan = false, saw2 = false;
 System.Func<double> now = () => EditorApplication.timeSinceStartup;
 System.Action<string> W = s => System.IO.File.AppendAllText(outp, s + "\n");

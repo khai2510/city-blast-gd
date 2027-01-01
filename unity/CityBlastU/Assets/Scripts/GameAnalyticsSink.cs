@@ -352,6 +352,7 @@ namespace CityBlast
                 case "tutorial_step": Design("tutorial:" + Part(PStr(p, "step"), "step"), false, 0); return;
                 case "booster_use": Design("booster:" + Part(PStr(p, "key"), "key") + ":" + Part(PStr(p, "source"), "stock"), true, level); return;
                 case "prelevel_pick": Design("prelevel_pick:" + Part(PStr(p, "picks"), "none"), true, level); return;
+                case "booster_refund": Design("booster_refund:" + Part(PStr(p, "key"), "key") + ":" + Part(PStr(p, "why"), "left"), true, level); return;   // U-307(a)
                 case "offer_view": case "offer_show": case "offer_open": case "offer_close":
                     Design(name + ":" + Part(PStr(p, "id"), "none"), level > 0, level); return;
                 case "iap_tap": case "iap_fail": case "iap_cancel": case "iap_pending":

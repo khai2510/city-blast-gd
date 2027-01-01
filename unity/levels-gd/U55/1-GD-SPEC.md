@@ -1,7 +1,8 @@
 # Màn 55 · Garden Flats · phiếu (U-301, lô L51–L60)
 
-Bậc **Nghỉ (R)**, sau L54 Khó. Bài: không. Slot 55. Kiểu nhà mới `g7uGarden55` (file `lv/K55-garden.js`), không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
+Bậc **rất dễ** (bot mù ≥ 9/10). Bài: không. Slot file 55. Kiểu nhà mới `g7uGarden55` (file `lv/K55-garden.js`), không cơ chế mới, không toà xanh, không thùng đỏ.
+**Vị trí trong game: 59**, màn rất dễ ngay trước Siêu khó 60 (nhịp khó 01/01 trưa). Tên file vẫn theo số 55. Nhà và bố cục giữ nguyên.
+Trạng thái: **ĐẠT trên web** (01/01 chiều). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -23,20 +24,21 @@ Vòng nhà quanh sân: 1 khối góc và 4 dãy, mỗi dãy 2 căn chung tườn
 | E dãy cổng phải | 10.1, −6.75 | 4.5 × 11.2 m | 15.7 m |
 | S dãy cổng trái | −6.75, 10.1 | 11.2 × 4.5 m | 15.7 m |
 Góc xa nhất 17.8 m (bãi bán kính 19 m). Sân vườn 15.2 × 15.2 m là trang trí, cây cao dưới 2.3 m, không chặn bom. Khối lượng: K 14 %, mỗi dãy 21.5 %.
-Khác màn bên: L54 là hai tháp đôi và một hầm bạc; L56 là nhà hát trên một trục.
+Khác màn bên: vị trí 58 là khối văn phòng với kho thùng đỏ; vị trí 60 là một tháp lớn có các cánh thấp áp vào chân.
 
 ## 3. Vật liệu và bảng màu
 Gạch ba màu ấm `#C9694A`, `#E0B983`, `#D98B66`; dải sàn, tầng trệt và ban công trắng `#F1ECE1`; kính `#6FA3AD`; lá `#6FA052`, hoa `#E58A7A` và `#F0C75A`; cỏ `#8DB965`, lối đi `#E3D6BC`.
-Chịu lực: trụ gạch trệt 0.95 m vỡ với 1 TNT (`weak-tip`, `pierTnt 1`, `shove 2`); mất một trụ là cả dãy ngã; tầng trên cứng hơn để ngã nguyên khối.
+Chịu lực: trụ gạch trệt 0.95 m vỡ với 1 TNT (`weak-tip`, `pierTnt 1`, `shove 2`; bốn dãy có `hold 0`); mất một trụ là cả dãy ngã; tầng trên cứng hơn để ngã nguyên khối.
 
 ## 4. Lời giải mẫu
 5 TNT, một đợt: một quả ở chân mỗi dãy và khối góc.
 
-## 5. Số đo (web)
+## 5. Số đo (web, `KEEPHP=1`: vết nứt giữ giữa các đợt như Unity)
 | Khối | Mối nối | TNT | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
 |---|---|---|---|---|---|---|---|
-| 274 | 652 | 32 | 0 gãy, trôi 0.004 m | 95.3 % (5 TNT) | 6/6 (TB 12.3 TNT) | 6/6 (TB 23.7 TNT) | 6/6 (TB 25.8 TNT) |
-Chơi mù có độ lệch tay, 18 lượt: **18/18 = 100 %** (dải Nghỉ 90–100 %).
+| 274 | 652 | 32 | 0 gãy, trôi 0.004 m | 91.4 % (5 TNT) | 6/6 (TB 11.7 TNT) | 6/6 (TB 23.5 TNT) | 6/6 (TB 25.8 TNT) |
+Chơi mù có độ lệch tay, 18 lượt: **18/18 = 100 %** (cần ≥ 90 %). Thắng ngay đợt 1: 2/18.
+Điểm cuối từng ván: moi 86, 95, 95, 97, 97, 93 · thuong 99, 90, 97, 87, 98, 95 · gioi 97, 97, 99, 97, 98, 89.
 
 ## 6. Tự phá
 - Dồn cả 32 TNT vào tường một dãy: 16.4 %. Một quả vào một khối: 14.6 %. Không có lối thắng rẻ một điểm.
@@ -44,8 +46,9 @@ Chơi mù có độ lệch tay, 18 lượt: **18/18 = 100 %** (dải Nghỉ 90�
 - Không có phần sót ngoài tầm: dãy nào cũng chạm được ở góc mở hoặc sau một lần xoay. Không có toà xanh nên mảnh văng không gây thua.
 
 ## 7. Rủi ro khi sang Unity
-- Dãy dài 11 m, thấp: nếu Unity thả dãy sụp tại chỗ thay vì ngã thì vẫn tính điểm, màn không hỏng.
-- 274 khối, dưới trần 400 của màn Nghỉ.
+- Mỗi dãy hai căn đã đặt `hold 0` ngay từ web: trên Unity, cặp nhà ở Lantern Street giữ `hold 2.5` thì tựa lại trên hàng trụ sau như công-xôn (37.5 %, 3/3 lần).
+- Dãy dài 11 m, thấp: nếu Unity thả dãy sụp tại chỗ thay vì ngã thì vẫn tính điểm, nhưng cần xem nhà có tụt thẳng xuống rồi đứng yên không.
+- 274 khối, dưới trần 450.
 - Ban công và chậu cây là trang trí gắn vào tường: kiểm chúng rời ra khi tường vỡ.
 
 ## 8. Gợi ý art

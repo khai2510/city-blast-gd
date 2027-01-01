@@ -7,7 +7,8 @@ string key = CityBlast.Save.Key, orig = UnityEngine.PlayerPrefs.GetString(key, "
 string origD = UnityEngine.JsonUtility.ToJson(CityBlast.Save.D);
 try {
   var files = CityBlast.LevelData.FileSlots; var path = CityBlast.LevelData.Slots;
-  check("order = files (Order null)", string.Join(",", path), string.Join(",", files));
+  var sortedPath = (int[])path.Clone(); Array.Sort(sortedPath);   // U-318: Order is set (27 <-> 28, 34 <-> 35, 37 <-> 38), see u318.cs
+  check("path = every file once", string.Join(",", sortedPath), string.Join(",", files));
   check("App levels = path", "" + CityBlast.App.I.levels.Count, "" + path.Length);
   bool same = true; for (int i = 0; i < path.Length; i++) if (CityBlast.App.I.levels[i].slot != path[i]) same = false;
   check("App slot per position", same.ToString(), "True");

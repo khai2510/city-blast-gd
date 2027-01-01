@@ -1500,6 +1500,12 @@ namespace CityBlast
                 if (dailyRedDot != null) dailyRedDot.gameObject.SetActive(dailyCanClaim);
                 if (dailyWiggle != null) dailyWiggle.active = dailyCanClaim;
                 if (boostsIcImg != null) boostsIcImg.sprite = UI.S(LatestUnlockedBoosterIcon());
+                // U-307(b) (Khai 01/01/2027): the Boosters button waits for the first booster (the Ball's card at L9); a save past L9
+                // has it at once (Intros.QuietGrants at the start). No booster reaches Home before that (Daily day 7 and the Welcome
+                // back gift give coins / nothing until one is open), so nothing flies to the hidden button.
+                bool anyBooster = false;
+                foreach (var bd in Boosters.All) if (Boosters.Unlocked(bd.key)) { anyBooster = true; break; }
+                if (boostsGo.activeSelf != anyBooster) boostsGo.SetActive(anyBooster);
                 if (playStreakPill != null && playStreakTxt != null)
                 {
                     int stShown = Streak.Shown(Save.D.shop.streak);

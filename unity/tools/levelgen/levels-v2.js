@@ -54,7 +54,10 @@ const HZ = (id, x, z, hx, hz, nx, nz, ns, pw, bg, o) => Object.assign({ id, kind
 // V:x- floor 0, z descending: [0..2] = the left cluster (-x, +z), [3..4] = the thin rear cluster (-x, -z)
 const X1 = [['tnt', 'V:x-', 0, 0], ['tnt', 'V:x-', 0, 1], ['tnt', 'V:x-', 0, 2], ['tnt', 'V:x-', 0, 3], ['tnt', 'V:x-', 0, 4], ['tnt', 'V:z-', 0, 0], ['tnt', 'V:z-', 0, 2], ['tnt', 'W:x+', 0, 1]];
 const X2 = [['tnt', 'N:z+', 0, 0], ['tnt', 'N:z+', 0, 2], ['tnt', 'N:z-', 0, 1], ['tnt', 'N:z-', 0, 3], ['tnt', 'E:x+', 0, 0], ['tnt', 'E:x+', 0, 2], ['tnt', 'E:x-', 0, 1], ['tnt', 'E:x-', 0, 3], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 2], ['tnt', 'K:x-', 0, 1], ['tnt', 'K:x-', 0, 3]];
+// U-318 (Khai 01/01/2027, the two competitors' curve: no Hard before 20): Normal, label only (blind 23/12 Unity at 20 TNT:
+// moi 10/10, thuong 9/10, gioi 10/10 = 29/30). The pattern text below keeps "hard" as the structure it describes.
 const U14v3 = Object.assign({}, U14v2, {
+  tier: 'N',
   hero: 'V,K,N,E,W',
   base: { V: { preset: 'none' }, K: { preset: 'none' }, N: { preset: 'none' }, E: { preset: 'none' }, '*': { preset: 'weak-tip', shove: 1.5 } },
   pattern: 'ground, brick, many bombs, hard: an opera house, a copper dome on four corner piers of plain brick, two thin ones at the back; three thick houses hide the piers from the front, one long low house stands behind: turn, find the bare thin piers, stack TNT there',
