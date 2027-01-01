@@ -3,9 +3,10 @@
 // loader (memory: bench-loader-reflection). No LivesConfig (off for the run), no boosters (stock 0, all unlocked, every lesson done).
 // Jobs: /tmp/cbm/u344-jobs.txt, one batch a line "<positions> <runs> [mode] [knobs]", positions "31-51" or "31,32,40" (play positions,
 // not file numbers), default "31-51 2 shadow" (42 tries; a loaded machine runs a level's world at ~1/7 of real time, ~100 s a try: then
-// split it, "31-41 2 shadow" and "42-51 2 shadow" in two calls). knobs (PREP 02/01): "LoseStillV=0.25,LoseHold=1.5", Game's float
-// statics whose names start with Lose (LoseAfter LoseHold LoseStillV LoseFallV LoseFallW LoseMoveV LoseKeepV LoseReachT LosePad
-// LoseKeepPad), set for that batch only and put back at the end. mode shadow = Game.earlyLoseShadow: the old wait decides the end and the rule only notes
+// split it, "31-41 2 shadow" and "42-51 2 shadow" in two calls). knobs (PREP 02/01): "LoseRestV=0.08,LoseHold=1.5", Game's float
+// statics whose names start with Lose (LoseAfter LoseHold LoseRestV LoseStillV LoseFallV LoseFallW LoseMoveV LoseKeepV LoseReachT
+// LosePad LoseKeepPad LoseKeepCreep LoseEdgeDrop LoseEdgeTilt), set for that batch only and put back at the end (Game.LoseDefaults
+// also puts them back on every Play). mode shadow = Game.earlyLoseShadow: the old wait decides the end and the rule only notes
 // when it would have opened the card (Game.earlyLoseAt), so each try gives both times and whether the end it waited for is the loss
 // the rule called; on = the rule live (the card comes when it holds); off = Game.earlyLose false (the wait before U-344).
 // A try: all the level's TNT in ONE BLAST, placed by strategy r % 3: 0 random taps on the target buildings, 1 random taps on their
@@ -15,7 +16,10 @@
 //   "<pos> L<slot> r<k> s<strategy> <WIN|LOSE|OOPS> pct <p> w<n> | full <s> early <s|-> | real full <s> early <s|-> [CHANGED] [mode] why <w>"
 // (seconds after the last BLAST, game time; real = EditorApplication time; why = held, ok (settled at the last check, not yet for
 // LoseHold s), none (the rule never ran: the wave ended first, or something was left to play) or the last reason LoseSettled
-// said no: hard7 timer oops "keep moves" "part moves" falling "near keep" "near part" score), one "batch" line per batch:
+// said no: hard7 timer oops "keep moves" "drum moves" falling "near keep" "near drum" "loose near keep" "loose near drum"
+// "keep limit" "keep latent" score "pct may cross"; then "| info" = Game.loseInfo of the last check: bound (the score if every
+// loose building came down), now (the score then), loose buildings / buildings, rubble on the move, downed piers, awake),
+// one "batch" line per batch:
 //   "batch <line>: tries n, lose n, p95 new <s> max <s> (game), p95 new <s> (real), early held n, CHANGED n"
 // new = early if the rule held first, else full. CHANGED = the rule held but the try did not end as that loss (a win or an OOPS
 // came later): must be 0 (QUEUE U-344: no try ends otherwise than with the full wait). p95 new <= 8 s. "DONE" last.
@@ -28,8 +32,8 @@ var fStock = tG.GetField("stock", BF); var fLose = tG.GetField("lose", BF); var 
 var fWave = tG.GetField("wave", BF); var fLastBlast = tG.GetField("lastBlastT", BF);
 var mPlace = tG.GetMethod("Place", BF); var mBlast = tG.GetMethod("Blast", BF); var mEnd = tG.GetMethod("EndTutor", BF);
 var fEarlyAt = tG.GetField("earlyLoseAt", BF); var fEarly = tG.GetField("earlyLose", BF | System.Reflection.BindingFlags.Static); var fShadow = tG.GetField("earlyLoseShadow", BF | System.Reflection.BindingFlags.Static);
-var fWhy = tG.GetField("loseWhy", BF);
-foreach (var o in new object[] { fGame, fBusy, fStock, fLose, fClear, fPct, fWave, fLastBlast, mPlace, mBlast, mEnd, fEarlyAt, fEarly, fShadow, fWhy })
+var fWhy = tG.GetField("loseWhy", BF); var fInfo = tG.GetField("loseInfo", BF); var fDiag = tG.GetField("LoseDiag", BF | System.Reflection.BindingFlags.Static);
+foreach (var o in new object[] { fGame, fBusy, fStock, fLose, fClear, fPct, fWave, fLastBlast, mPlace, mBlast, mEnd, fEarlyAt, fEarly, fShadow, fWhy, fInfo, fDiag })
   if (o == null) return "a member was renamed (or U-344 is not compiled in): read the GetField / GetMethod lines";
 if (CityBlast.App.I == null || !EditorApplication.isPlaying) return "enter Play first";
 string outp = "/tmp/cbm/u344.txt", jf = "/tmp/cbm/u344-jobs.txt", sf = "/tmp/cbm/u344-stop.txt";
@@ -39,7 +43,7 @@ var inv = System.Globalization.CultureInfo.InvariantCulture;
 System.Func<double, string> F2 = v => v.ToString("0.00", inv);
 string key0 = CityBlast.Save.Key, save0 = PlayerPrefs.GetString(key0, ""), d0 = JsonUtility.ToJson(CityBlast.Save.D);
 System.IO.File.WriteAllText("/tmp/cbm/u344-save.txt", save0);
-bool lives0 = CityBlast.LivesConfig.On, early0 = (bool)fEarly.GetValue(null), shadow0 = (bool)fShadow.GetValue(null);
+bool lives0 = CityBlast.LivesConfig.On, early0 = (bool)fEarly.GetValue(null), shadow0 = (bool)fShadow.GetValue(null), diag0 = (bool)fDiag.GetValue(null);
 // the tries: (position, run, batch)
 var lines = System.IO.File.Exists(jf) ? System.IO.File.ReadAllLines(jf) : new[] { "31-51 2 shadow" };
 var tPos = new List<int>(); var tRun = new List<int>(); var tBatch = new List<int>(); var bMode = new List<string>(); var bText = new List<string>();
@@ -74,7 +78,7 @@ System.Action<int> batchLine = bi => W("batch " + bText[bi] + ": tries " + bTrie
 System.Func<double> now = () => EditorApplication.timeSinceStartup;
 System.Func<CityBlast.Game> game = () => fGame.GetValue(CityBlast.App.I) as CityBlast.Game;
 System.Action restore = () => { PlayerPrefs.SetString(key0, save0); PlayerPrefs.Save(); CityBlast.Save.D = JsonUtility.FromJson<CityBlast.SaveData>(d0);
-  CityBlast.LivesConfig.On = lives0; fEarly.SetValue(null, early0); fShadow.SetValue(null, shadow0); knobsBack(); };
+  CityBlast.LivesConfig.On = lives0; fEarly.SetValue(null, early0); fShadow.SetValue(null, shadow0); fDiag.SetValue(null, diag0); knobsBack(); };
 // random taps on target members until the stock is out (low: hit point under 4 m)
 System.Func<CityBlast.Game, System.Random, bool, int> taps = (g, rnd, low) => {
   var cam = Camera.main; var byRb = new Dictionary<Rigidbody, CityBlast.Member>(); int placed = 0;
@@ -110,7 +114,7 @@ cb = () => {
     foreach (var bd in CityBlast.Boosters.All) { CityBlast.SaveData.Set(d.bseen, bd.key, 1); CityBlast.SaveData.Set(d.bst, bd.key, 0); }
     foreach (var it in CityBlast.Intros.All) { var mk = d.Intro(it.id); mk.c = 1; mk.f = 1; }
     d.Intro("rotate").f = 1; d.pick = new CityBlast.PickHold(); d.resc = new CityBlast.RescueHold(); CityBlast.Save.Write();
-    fEarly.SetValue(null, mode != "off"); fShadow.SetValue(null, mode == "shadow");
+    fEarly.SetValue(null, mode != "off"); fShadow.SetValue(null, mode == "shadow"); fDiag.SetValue(null, true);
     knobsBack(); foreach (var kv in bKnobs[bt]) knobF[kv.Key].SetValue(null, kv.Value);
     rng = new System.Random(pos * 100 + run); waves = 0; placedN = 0; blastR = earlyR = cardR = -1; blastG = cardG = -1;
     CityBlast.App.I.PlayLevel(pos - 1, true, true); t0 = tTry = now(); stage = 1; return; }
@@ -139,9 +143,10 @@ cb = () => {
     double fullR = cardR - blastR, earlyRs = held && earlyR >= 0 ? earlyR - blastR : -1;
     bool changed = held && res != "LOSE";
     string why = held ? "held" : (fWhy.GetValue(g) as string) ?? ""; if (why == "") why = "none";
+    string info = (fInfo.GetValue(g) as string) ?? "";
     bTries[bt]++; if (held) bHeld[bt]++; if (changed) bChanged[bt]++;
     if (res == "LOSE") { double ng = held ? Mathf.Min((float)early, (float)full) : full, nr = held && earlyRs >= 0 ? earlyRs : fullR; bNewG[bt].Add(ng); bNewR[bt].Add(nr); if (ng > bMax[bt]) bMax[bt] = ng; }
-    W(pos + " L" + g.L.slot + " r" + run + " s" + (run % 3) + " " + res + " pct " + F2(pct * 100) + " w" + waves + " | full " + F2(full) + " early " + (held ? F2(early) : "-") + " | real full " + F2(fullR) + " early " + (earlyRs >= 0 ? F2(earlyRs) : "-") + (changed ? " CHANGED" : "") + " [" + mode + "] why " + why);
+    W(pos + " L" + g.L.slot + " r" + run + " s" + (run % 3) + " " + res + " pct " + F2(pct * 100) + " w" + waves + " | full " + F2(full) + " early " + (held ? F2(early) : "-") + " | real full " + F2(fullR) + " early " + (earlyRs >= 0 ? F2(earlyRs) : "-") + (changed ? " CHANGED" : "") + " [" + mode + "] why " + why + (info != "" ? " | info " + info : ""));
     stage = 3; t0 = now(); return; }
   if (stage == 3 && now() - t0 > 0.6) { k++; stage = 0; }
   } catch (System.Exception e) { W("ERR " + e); restore(); EditorApplication.update -= cb; }
