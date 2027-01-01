@@ -1800,18 +1800,21 @@ namespace CityBlast
                 if (sim.gameT - boostLowT >= BoostStill) { lastBoostLowT = boostLowT; return true; }
             }
             else boostLowT = -1f;
-            // U-344(2): nothing left to play and the loss can no longer turn (LoseSettled, checked 10 times a second, held 1 s)
-            if (earlyLose && t > 1.5f && NothingLeftToPlay())
+            // U-344(2): nothing left to play and the loss can no longer turn (LoseSettled, checked 10 times a second, held
+            // LoseHold s, and checked once more in the frame that ends the wave: a drum or a pier line due since the last check
+            // stops it). Shadow (bench): the first time it held after this blast is noted, then no more checks.
+            if (earlyLose && t > LoseAfter && NothingLeftToPlay() && !(earlyLoseShadow && earlyLoseAt >= lastBlastT))
             {
-                if (sim.gameT >= loseChkT || loseChkT - sim.gameT > 0.2f)
+                bool due = loseOkT >= lastBlastT && sim.gameT - loseOkT >= LoseHold;
+                if (due || sim.gameT >= loseChkT || loseChkT - sim.gameT > 0.2f)
                 {
                     loseChkT = sim.gameT + 0.1f;
-                    if (!LoseSettled()) loseOkT = -1f;
+                    if (!LoseSettled()) { loseOkT = -1f; due = false; }
                     else if (loseOkT < lastBlastT) loseOkT = sim.gameT;   // -1 or a stamp from before the last blast: start now
                 }
-                if (loseOkT >= lastBlastT && sim.gameT - loseOkT >= 1f)
+                if (due)
                 {
-                    if (earlyLoseAt < lastBlastT) earlyLoseAt = sim.gameT;
+                    earlyLoseAt = sim.gameT;
                     if (!earlyLoseShadow) { loseEarly = true; return true; }
                 }
             }
@@ -1824,16 +1827,32 @@ namespace CityBlast
         // pieces still rolling on open ground kept the world from calm, so the wave ran to the 10 s cap of WaveDone and then the
         // 3 s of U-186, in game time, and the emulator runs the world slower than real time. Once nothing is left to play (no TNT
         // in the dock or on the building, or the waves used up, and no booster that can go) the loss is judged as soon as it
-        // can no longer turn: no Sim timer pending (a pier line, a "no stubs" sweep or a drum still due), nothing moving above the
-        // ground (no building still coming down), no moving piece near a standing part of a building or near a protected one,
+        // can no longer turn: no Sim timer pending (a pier line, a "no stubs" sweep or a drum still due), no building still
+        // coming down, no moving piece that can still reach a standing part of a building, a part whose breaking sets something
+        // off (a fuel drum; a pier of a base that has not tipped: Sim.BaseRule) or a protected building,
         // and the score stays under the target even if every piece that is not standing came down (an upper bound: the real
         // score can only be lower). What still moves is rubble on open ground. hard7 levels (another score) keep the old wait.
         // earlyLose = false: the old wait (bench A/B); earlyLoseShadow = true: judge and note earlyLoseAt but wait as before
         // (bench: did a loss the rule called settled end in a win or an OOPS?).
+        // Fixed after an independent review (PREP 02/01), what LoseSettled now holds to:
+        // - every body that still has a physics body counts, a dead one too: a part shattered by an impact when the fragment
+        //   budget is full stays one unbonded body (Sim.Fragment: dead, rubble) and can still slide into a building;
+        // - a part that counts for the score (standing, not protected, not a prop), a protected piece and a trigger (a fuel drum,
+        //   or a pier of a base that has not tipped, even one lying on the ground) must be still: no point of it faster than
+        //   LoseStillV (a low column tipping slowly: its top moves first; the old test looked at the centre's speed only, and
+        //   at the turn only above the ground). Still, its top cannot sink either, so the upper bound may use the heights of now;
+        // - a body above the ground faster than LoseFallV or turning faster than LoseFallW is still coming down;
+        // - any other body on the move reaches its own size + LoseReachT s of its speed: none faster than LoseMoveV may reach a
+        //   part that counts or a trigger (+ LosePad), none faster than LoseKeepV (under Sim.keepHitVel, the relative speed that
+        //   marks a protected building as hit) a protected piece (+ LoseKeepPad).
+        // Statics: tools/bench/u344.cs may sweep them without a compile; loseWhy = the last reason it said no (bench).
         public static bool earlyLose = true, earlyLoseShadow = false;
-        [System.NonSerialized] public float earlyLoseAt = -1f;   // game time the rule first held 1 s after the last blast (-1 = not yet)
+        public static float LoseAfter = 1.5f, LoseHold = 1f, LoseStillV = 0.15f, LoseFallV = 0.5f, LoseFallW = 0.2f,
+            LoseMoveV = 0.25f, LoseKeepV = 0.1f, LoseReachT = 1.5f, LosePad = 0.5f, LoseKeepPad = 1f;
+        [System.NonSerialized] public float earlyLoseAt = -1f;   // game time the rule first held LoseHold s after the last blast (-1 = not yet)
+        [System.NonSerialized] public string loseWhy = "";   // "" = never checked, "ok" = settled at the last check
         float loseOkT = -1f, loseChkT = -1f; bool loseEarly;
-        readonly List<Member> loseMovers = new List<Member>();
+        float[] lmX = new float[64], lmZ = new float[64], lmR = new float[64]; bool[] lmFast = new bool[64]; int lmN;   // movers of one check
 
         bool NothingLeftToPlay()
         {
@@ -1843,41 +1862,69 @@ namespace CityBlast
 
         bool LoseSettled()
         {
-            if (L.hard7 || sim.PendingTimers > 0 || sim.Collateral() > L.keepMax) return false;
-            var mv = loseMovers; mv.Clear();
+            if (L.hard7) { loseWhy = "hard7"; return false; }
+            if (sim.PendingTimers > 0) { loseWhy = "timer"; return false; }
+            if (sim.Collateral() > L.keepMax) { loseWhy = "oops"; return false; }
+            lmN = 0;
             for (int pass = 0; pass < 2; pass++)
-                foreach (var b in pass == 0 ? sim.blocks : sim.frags)
-                {
-                    if (b.dead || b.anchor || b.rb == null || b.rb.IsSleeping()) continue;
-                    bool fast = b.rb.linearVelocity.sqrMagnitude > Sim.CalmSpeed * Sim.CalmSpeed;
-                    // above the ground: still coming down, or a tall body starting to tip (its centre is slow at first; the old calm
-                    // test let that through after 0.5 s, this one does not)
-                    if (b.P.y > L.groundY) { if (fast || b.rb.angularVelocity.sqrMagnitude > 0.04f) return false; continue; }
-                    if (!fast) continue;
-                    if (b.keep) return false;   // a protected piece on the move
-                    mv.Add(b);
-                }
-            float remain = 0f, hStay = 0f;
-            foreach (var b in sim.blocks)
             {
-                if (b.dead || b.anchor || b.prop) continue;
-                if (b.keep) { foreach (var m in mv) if (NearFlat(m, b, 1f)) return false; continue; }   // could still hurt it (OOPS)
-                if (!sim.Standing(b) || mv.Contains(b)) continue;   // counted as coming down (upper bound on the score)
-                foreach (var m in mv) if (NearFlat(m, b, 0.5f)) return false;   // could still knock a standing part
-                remain += b.mass; hStay = Mathf.Max(hStay, b.P.y + b.half.y);
+                var list = pass == 0 ? sim.blocks : sim.frags;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var b = list[i];
+                    if (b.anchor || b.rb == null || b.rb.IsSleeping()) continue;
+                    float vm = b.rb.linearVelocity.magnitude, wm = b.rb.angularVelocity.magnitude;
+                    float pt = vm + wm * b.half.magnitude;   // the fastest point of the body
+                    if (pass == 0 && (b.keep || Trigger(b) || Counts(b)))
+                    {
+                        if (pt > LoseStillV) { loseWhy = b.keep ? "keep moves" : "part moves"; return false; }
+                        continue;
+                    }
+                    var p = b.rb.position;
+                    if (p.y > L.groundY && (vm > LoseFallV || wm > LoseFallW)) { loseWhy = "falling"; return false; }
+                    if (pt <= LoseKeepV) continue;   // at rest
+                    if (lmN == lmX.Length)
+                    {
+                        int n2 = lmN * 2;
+                        System.Array.Resize(ref lmX, n2); System.Array.Resize(ref lmZ, n2); System.Array.Resize(ref lmR, n2); System.Array.Resize(ref lmFast, n2);
+                    }
+                    lmX[lmN] = p.x; lmZ[lmN] = p.z; lmR[lmN] = MaxHalf(b) + LoseReachT * vm; lmFast[lmN] = pt > LoseMoveV; lmN++;
+                }
+            }
+            float remain = 0f, hStay = 0f;
+            for (int i = 0; i < sim.blocks.Count; i++)
+            {
+                var b = sim.blocks[i];
+                if (b.anchor) continue;
+                bool keepB = b.keep && b.rb != null, counts = !keepB && Counts(b);
+                if (!keepB && !counts && !Trigger(b)) continue;
+                var p = b.P;
+                float br = MaxHalf(b) + (keepB ? LoseKeepPad : LosePad);
+                for (int k = 0; k < lmN; k++)
+                {
+                    if (!keepB && !lmFast[k]) continue;
+                    float dx = lmX[k] - p.x, dz = lmZ[k] - p.z, r = lmR[k] + br;
+                    if (dx * dx + dz * dz < r * r) { loseWhy = keepB ? "near keep" : "near part"; return false; }
+                }
+                if (counts) { remain += b.mass; hStay = Mathf.Max(hStay, p.y + b.half.y); }   // stays (the rest: as if it came down)
             }
             float massFrac = Mathf.Clamp01(1f - remain / Mathf.Max(0.01f, sim.structuralMass));
             float hFrac = Mathf.Clamp01(1f - hStay / Mathf.Max(0.01f, sim.buildingH));
-            return massFrac * 0.6f + hFrac * 0.4f < L.target;   // Sim.Score's weights
+            if (massFrac * 0.6f + hFrac * 0.4f >= L.target) { loseWhy = "score"; return false; }   // Sim.Score's weights
+            loseWhy = "ok";
+            return true;
         }
 
-        // footprints closer than pad (ground plan, each body as a circle of its largest half extent)
-        static bool NearFlat(Member a, Member b, float pad)
+        // Sim.Score: a part that counts with its full mass and sets the standing height
+        bool Counts(Member b) { return !b.dead && !b.anchor && !b.keep && !b.prop && sim.Standing(b); }
+        // a part whose breaking sets something off: a fuel drum (Sim.CookOff) or a pier of a base group that has not tipped yet
+        // (Sim.BaseRule: one more pier broken can tip the building over the rest)
+        static bool Trigger(Member b)
         {
-            float r = Mathf.Max(a.half.x, Mathf.Max(a.half.y, a.half.z)) + Mathf.Max(b.half.x, Mathf.Max(b.half.y, b.half.z)) + pad;
-            float dx = a.P.x - b.P.x, dz = a.P.z - b.P.z;
-            return dx * dx + dz * dz < r * r;
+            if (b.dead || b.anchor || b.keep || b.rb == null) return false;
+            return (b.def != null && b.def.isVolatile) || (b.baseG != null && !b.baseG.done);
         }
+        static float MaxHalf(Member b) { return Mathf.Max(b.half.x, Mathf.Max(b.half.y, b.half.z)); }
 
         void WaveEnd()
         {
