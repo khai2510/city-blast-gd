@@ -1,7 +1,8 @@
 // U-301 (PREP 322): the blind bots on several new levels in a row, with the level files' own TNT (no ladder, no override, no rescue).
 // The BODY of an MCP execute_code call (Play mode, Home on screen, no level open). Not in Assets. C# 6. Load it with the reflection
 // loader (memory: bench-loader-reflection).
-// Jobs: /tmp/cbm/u301-jobs.txt, one batch a line "<positions csv> <runs per bot> [tag]", default "48,50,51,52,53,54 10 u301-b322".
+// Jobs: /tmp/cbm/u301-jobs.txt, one batch a line "<positions csv> <runs per bot> [tag] [noise]", default "48,50,51,52,53,54 10 u301-b322".
+// noise 1 = BotBench.noise (the workshop web bot's NOISE=1 human aim), 0 or missing = the exact aim; set per batch (Stop() resets it).
 // A position is the play position (BotBench.StartBlind's level number = the "Level" column of bots-blind.csv), not the file slot.
 // BotBench.Tick runs from EditorApplication.delayCall, never inside the MCP call (the nested PlayerLoop errors, memory 01/01 10:4x).
 // Writes /tmp/cbm/u301blind.txt: BotBench's summary of each batch (indented), then one line a position
@@ -14,11 +15,12 @@ string outp = "/tmp/cbm/u301blind.txt", jf = "/tmp/cbm/u301-jobs.txt", sf = "/tm
 System.IO.Directory.CreateDirectory("/tmp/cbm"); System.IO.File.WriteAllText(outp, ""); if (System.IO.File.Exists(sf)) System.IO.File.Delete(sf);
 System.Action<string> W = s => System.IO.File.AppendAllText(outp, s + "\n");
 var lines = System.IO.File.Exists(jf) ? System.IO.File.ReadAllLines(jf) : new[] { "48,50,51,52,53,54 10 u301-b322" };
-var jobLv = new List<string>(); var jobRuns = new List<int>(); var jobTag = new List<string>();
+var jobLv = new List<string>(); var jobRuns = new List<int>(); var jobTag = new List<string>(); var jobNoise = new List<int>();
 foreach (var ln in lines) {
   var p = ln.Trim().Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries); if (p.Length < 2) continue;
   int runs; if (!int.TryParse(p[1], out runs) || runs < 1) continue;
-  jobLv.Add(p[0]); jobRuns.Add(runs); jobTag.Add(p.Length > 2 ? p[2] : "u301-b322"); }
+  int nz = 0; if (p.Length > 3) int.TryParse(p[3], out nz);
+  jobLv.Add(p[0]); jobRuns.Add(runs); jobTag.Add(p.Length > 2 ? p[2] : "u301-b322"); jobNoise.Add(nz); }
 if (jobLv.Count == 0) return "no job in " + jf;
 if (CityBlast.App.I == null || !EditorApplication.isPlaying) return "enter Play first";
 int nLv = CityBlast.App.I.levels.Count;
@@ -50,8 +52,9 @@ step = () => {
       // a variant left by another bench (u328's tntOverride, a rescue, a trial file) must not leak into these runs
       CityBlast.Bench.BotBench.tntOverride = 0; CityBlast.Bench.BotBench.rescueTnt = 0; CityBlast.Bench.BotBench.hpMul = 1f; CityBlast.Bench.BotBench.bondMul = 1f;
       CityBlast.Bench.BotBench.levelRes = null; CityBlast.Bench.BotBench.levelResSlot = 0; CityBlast.Bench.BotBench.rotFrom = 16;
+      CityBlast.Bench.BotBench.noise = jobNoise[ji];
       string r = CityBlast.Bench.BotBench.StartBlind(jobLv[ji], jobRuns[ji], jobTag[ji]);
-      W("batch " + jobLv[ji] + " x" + jobRuns[ji] + " " + jobTag[ji] + ": " + r);
+      W("batch " + jobLv[ji] + " x" + jobRuns[ji] + " " + jobTag[ji] + (jobNoise[ji] > 0 ? " noise " + jobNoise[ji] : "") + ": " + r);
       if (!r.StartsWith("queued ")) { CityBlast.Bench.BotBench.Stop(); ji++; next(); return; }
       running = true; t0 = EditorApplication.timeSinceStartup; next(); return; }
     string s = CityBlast.Bench.BotBench.Tick(8f);
