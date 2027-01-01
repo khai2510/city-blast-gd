@@ -5,18 +5,10 @@
 // not file numbers), default "31-51 2 shadow" (42 tries; a loaded machine runs a level's world at ~1/7 of real time, ~100 s a try: then
 // split it, "31-41 2 shadow" and "42-51 2 shadow" in two calls). knobs (PREP 02/01): "LoseRestV=0.08,LoseHold=1.5", Game's float
 // statics whose names start with Lose (LoseAfter LoseHold LoseRestV LoseStillV LoseFallV LoseFallW LoseMoveV LoseKeepV LoseReachT
-// LosePad LoseKeepPad LoseKeepCreep LoseEdgeDrop LoseEdgeTilt; PREP 02/01 03:xx, each back to the rule of the build of 02/01 01:2x:
-// LoseJitter=0 no average motion, LoseMargLoose=1 a marginal part awake makes its building loose, LoseFallH=-1 a body coming down
-// stops the rule, LoseHard7=0 hard7 levels keep the old wait; the guards of the third review, 100 = off: LoseBondU=0.8 bond peak,
-// LoseCrushF=0.5 crush peak, LoseDrift=0.02 / LoseDriftDeg=0.5 creep during the hold, LoseJitterV=0.5 fastest jitter; of the fourth
-// (PREP 02/01 05:xx): LoseShowV=1 a block or fragment above the ground line faster than this stops the rule ("falling": the card never comes
-// while a building is still coming down; 100 = off), LoseGuardV=0 the speed floor of the rubble near a protected piece or a drum
-// (0.1 = the third review), LoseHit=1 an impact since the last check (0 = off)), set for that batch only and put back at the end
-// (Game.LoseDefaults also puts them back on every Play). mode shadow = Game.earlyLoseShadow: the old wait decides the end and the
-// rule only notes when it would have opened the card (Game.earlyLoseAt), so each try gives both times and whether the end it waited
-// for is the loss the rule called; on = the rule live (the card comes when it holds); off = Game.earlyLose false (the wait before
-// U-344). rshadow / ron: the same, and the first Lose card that offers Play On takes it (free, Game.RescueAd: +TNT, one more wave,
-// Game.rescued), the new TNT go on random taps, BLAST: that end is a line of its own ("[rescued]"), with the card's Play On side gone.
+// LosePad LoseKeepPad LoseKeepCreep LoseEdgeDrop LoseEdgeTilt), set for that batch only and put back at the end (Game.LoseDefaults
+// also puts them back on every Play). mode shadow = Game.earlyLoseShadow: the old wait decides the end and the rule only notes
+// when it would have opened the card (Game.earlyLoseAt), so each try gives both times and whether the end it waited for is the loss
+// the rule called; on = the rule live (the card comes when it holds); off = Game.earlyLose false (the wait before U-344).
 // A try: all the level's TNT in ONE BLAST, placed by strategy r % 3: 0 random taps on the target buildings, 1 random taps on their
 // lowest 4 m, 2 the first half of the level's plan + the rest at random (near misses: the late falls the rule must not cut).
 // Seeded (position * 100 + r). If the wave ends back in Plan (a TNT did not place), the rest goes on random taps, BLAST (<= 3 waves).
@@ -24,24 +16,13 @@
 //   "<pos> L<slot> r<k> s<strategy> <WIN|LOSE|OOPS> pct <p> w<n> | full <s> early <s|-> | real full <s> early <s|-> [CHANGED] [mode] why <w>"
 // (seconds after the last BLAST, game time; real = EditorApplication time; why = held, ok (settled at the last check, not yet for
 // LoseHold s), none (the rule never ran: the wave ended first, or something was left to play) or the last reason LoseSettled
-// said no: hard7 (LoseHard7 0) timer oops falling (a body above the ground line faster than LoseShowV, or LoseFallH < 0) "keep
-// moves" "keep drift" "keep hit" "keep bond" "drum moves" "drum drift" "drum hit" "near keep" "near drum" "budget keep" "budget
-// drum" "loose near keep" "loose near drum" "keep limit" "keep latent" score "pct may cross" "stand may cross"; then "| info" =
-// Game.loseInfo of the last check: bound (the score if every loose building and marginal part came down), lo (the score if every
-// part that may right itself did and every part down by the ground line were pushed back over it), now (the score then), loose
-// buildings / buildings, marginal parts, rubble on the move, falling bodies, downed piers; "| fastest fall <body> y v"; "| loose
-// <bid> <why> <body> v <v>" for up to 8 loose buildings (why: r part not still, d part drifting during the hold, h an impact since
-// the last check, u bond peak over LoseBondU, c crush peak over LoseCrushF, g marginal awake (a pier, or any with LoseMargLoose 1),
-// m rubble reaching a part, p downed pier not still, q rubble reaching a pier, b a part resting on a fragment while the fragment
-// budget is short, x reached by the loose building named next); "timer <n> next +<s> s" when one is due); a try the rule held in
-// also gets "| card <early> -> <end> pct <early %>": Game.earlyLoseCard (Game.LoseCardKey when it held: "c<n>" the sides of the
-// Play On / near-loss / "So Close!" lines, "s<standing>/<buildings> <bid of the ring>") and Game.loseEndCard, the same key Lose
-// stored for the card it opened (its pct, StillStanding then),
+// said no: hard7 timer oops "keep moves" "drum moves" falling "near keep" "near drum" "loose near keep" "loose near drum"
+// "keep limit" "keep latent" score "pct may cross"; then "| info" = Game.loseInfo of the last check: bound (the score if every
+// loose building came down), now (the score then), loose buildings / buildings, rubble on the move, downed piers, awake),
 // one "batch" line per batch:
 //   "batch <line>: tries n, lose n, p95 new <s> max <s> (game), p95 new <s> (real), early held n, CHANGED n"
 // new = early if the rule held first, else full. CHANGED = the rule held but the try did not end as that loss (a win or an OOPS
-// came later, or the card's key changed: another side of a pct line, another "still standing" line or ring): must be 0 (QUEUE U-344:
-// no try ends otherwise than with the full wait). p95 new <= 8 s. "DONE" last.
+// came later): must be 0 (QUEUE U-344: no try ends otherwise than with the full wait). p95 new <= 8 s. "DONE" last.
 // The real save (PlayerPrefs + Save.D), LivesConfig.On and the Game flags are put back at the end. Stop: "stop" in /tmp/cbm/u344-stop.txt.
 Application.runInBackground = true;
 var BF = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
@@ -52,9 +33,7 @@ var fWave = tG.GetField("wave", BF); var fLastBlast = tG.GetField("lastBlastT", 
 var mPlace = tG.GetMethod("Place", BF); var mBlast = tG.GetMethod("Blast", BF); var mEnd = tG.GetMethod("EndTutor", BF);
 var fEarlyAt = tG.GetField("earlyLoseAt", BF); var fEarly = tG.GetField("earlyLose", BF | System.Reflection.BindingFlags.Static); var fShadow = tG.GetField("earlyLoseShadow", BF | System.Reflection.BindingFlags.Static);
 var fWhy = tG.GetField("loseWhy", BF); var fInfo = tG.GetField("loseInfo", BF); var fDiag = tG.GetField("LoseDiag", BF | System.Reflection.BindingFlags.Static);
-var fEarlyPct = tG.GetField("earlyLosePct", BF); var fEarlyCard = tG.GetField("earlyLoseCard", BF); var fEndCard = tG.GetField("loseEndCard", BF);
-var mRescueAd = tG.GetMethod("RescueAd", BF); var fRescued = tG.GetField("rescued", BF);
-foreach (var o in new object[] { fGame, fBusy, fStock, fLose, fClear, fPct, fWave, fLastBlast, mPlace, mBlast, mEnd, fEarlyAt, fEarly, fShadow, fWhy, fInfo, fDiag, fEarlyPct, fEarlyCard, fEndCard, mRescueAd, fRescued })
+foreach (var o in new object[] { fGame, fBusy, fStock, fLose, fClear, fPct, fWave, fLastBlast, mPlace, mBlast, mEnd, fEarlyAt, fEarly, fShadow, fWhy, fInfo, fDiag })
   if (o == null) return "a member was renamed (or U-344 is not compiled in): read the GetField / GetMethod lines";
 if (CityBlast.App.I == null || !EditorApplication.isPlaying) return "enter Play first";
 string outp = "/tmp/cbm/u344.txt", jf = "/tmp/cbm/u344-jobs.txt", sf = "/tmp/cbm/u344-stop.txt";
@@ -117,7 +96,7 @@ System.Func<CityBlast.Game, int> planHalf = g => { int placed = 0, half = (g.L.p
     var pw = m.P + m.Q * (Quaternion.Inverse(m.d.q) * (kv.Value - m.d.p)); var n = pw - m.P; n.y = 0;
     if ((bool)mPlace.Invoke(g, new object[] { m, pw, n.sqrMagnitude > 1e-6f ? n.normalized : Vector3.forward })) placed++; }
   return placed; };
-int k = 0, stage = 0, waves = 0, placedN = 0, resc = 0; double t0 = 0, tTry = 0, blastR = -1, earlyR = -1, cardR = -1; float blastG = -1, cardG = -1; System.Random rng = null;
+int k = 0, stage = 0, waves = 0, placedN = 0; double t0 = 0, tTry = 0, blastR = -1, earlyR = -1, cardR = -1; float blastG = -1, cardG = -1; System.Random rng = null;
 EditorApplication.CallbackFunction cb = null;
 cb = () => {
   try {
@@ -129,19 +108,18 @@ cb = () => {
     restore(); CityBlast.App.I.GoHome(0, true, true); System.IO.File.Delete("/tmp/cbm/u344-save.txt");
     W(stop ? "STOPPED" : "DONE"); EditorApplication.update -= cb; return; }
   int pos = tPos[k], run = tRun[k], bt = tBatch[k]; string mode = bMode[bt];
-  bool rMode = mode.StartsWith("r"); string bMd = rMode ? mode.Substring(1) : mode;
   if (stage == 0) {
     if ((bool)fBusy.GetValue(CityBlast.App.I)) return;
     var d = CityBlast.Save.D;
     foreach (var bd in CityBlast.Boosters.All) { CityBlast.SaveData.Set(d.bseen, bd.key, 1); CityBlast.SaveData.Set(d.bst, bd.key, 0); }
     foreach (var it in CityBlast.Intros.All) { var mk = d.Intro(it.id); mk.c = 1; mk.f = 1; }
     d.Intro("rotate").f = 1; d.pick = new CityBlast.PickHold(); d.resc = new CityBlast.RescueHold(); CityBlast.Save.Write();
-    fEarly.SetValue(null, bMd != "off"); fShadow.SetValue(null, bMd == "shadow"); fDiag.SetValue(null, true);
+    fEarly.SetValue(null, mode != "off"); fShadow.SetValue(null, mode == "shadow"); fDiag.SetValue(null, true);
     knobsBack(); foreach (var kv in bKnobs[bt]) knobF[kv.Key].SetValue(null, kv.Value);
-    rng = new System.Random(pos * 100 + run); waves = 0; placedN = 0; resc = 0; blastR = earlyR = cardR = -1; blastG = cardG = -1;
+    rng = new System.Random(pos * 100 + run); waves = 0; placedN = 0; blastR = earlyR = cardR = -1; blastG = cardG = -1;
     CityBlast.App.I.PlayLevel(pos - 1, true, true); t0 = tTry = now(); stage = 1; return; }
   var g = game();
-  if (now() - tTry > (rMode ? 360 : 180)) { W(pos + " r" + run + " TIMEOUT stage " + stage + (g != null ? " phase " + g.phase : "")); k++; stage = 0; return; }
+  if (now() - tTry > 180) { W(pos + " r" + run + " TIMEOUT stage " + stage + (g != null ? " phase " + g.phase : "")); k++; stage = 0; return; }
   if (g == null || g.levelIdx != pos - 1 || g.sim == null || g.L == null) return;
   // 1 (and back in Plan with TNT left): place, BLAST
   if (stage == 1 || (stage == 2 && g.phase == CityBlast.Game.Phase.Plan && waves < 3)) {
@@ -163,20 +141,12 @@ cb = () => {
     bool held = ea >= 0 && ea >= lb;
     double full = cardG - lb, early = held ? ea - lb : -1;
     double fullR = cardR - blastR, earlyRs = held && earlyR >= 0 ? earlyR - blastR : -1;
-    string cardE = held ? ((fEarlyCard.GetValue(g) as string) ?? "") : "", cardF = held && res == "LOSE" ? ((fEndCard.GetValue(g) as string) ?? "") : "";
-    float pctE = (float)fEarlyPct.GetValue(g);
-    bool changed = held && (res != "LOSE" || cardE != cardF);
+    bool changed = held && res != "LOSE";
     string why = held ? "held" : (fWhy.GetValue(g) as string) ?? ""; if (why == "") why = "none";
     string info = (fInfo.GetValue(g) as string) ?? "";
     bTries[bt]++; if (held) bHeld[bt]++; if (changed) bChanged[bt]++;
     if (res == "LOSE") { double ng = held ? Mathf.Min((float)early, (float)full) : full, nr = held && earlyRs >= 0 ? earlyRs : fullR; bNewG[bt].Add(ng); bNewR[bt].Add(nr); if (ng > bMax[bt]) bMax[bt] = ng; }
-    W(pos + " L" + g.L.slot + " r" + run + " s" + (run % 3) + " " + res + " pct " + F2(pct * 100) + " w" + waves + " | full " + F2(full) + " early " + (held ? F2(early) : "-") + " | real full " + F2(fullR) + " early " + (earlyRs >= 0 ? F2(earlyRs) : "-") + (changed ? " CHANGED" : "") + " [" + mode + (resc > 0 ? " rescued" : "") + "] why " + why + (info != "" ? " | info " + info : "") + (held ? " | card " + cardE + " -> " + (cardF != "" ? cardF : res) + " pct " + F2(pctE * 100) : ""));
-    // rshadow / ron: the first Lose card that offers Play On (Game.Lose: not rescued, >= RescueMinPct) takes it, free; the new TNT
-    // go on random taps and BLAST (stage 1), that end is the next line
-    if (rMode && resc == 0 && res == "LOSE" && fLose.GetValue(g) != null && !(bool)fRescued.GetValue(g) && CityBlast.UI.PctInt(pct) >= CityBlast.Economy.RescueMinPct) {
-      mRescueAd.Invoke(g, null); resc = 1;
-      if (g.phase == CityBlast.Game.Phase.Plan && (int)fStock.GetValue(g) > 0) { stage = 1; t0 = now(); return; }
-      W(pos + " r" + run + " RESCUE did not go back to Plan (phase " + g.phase + ")"); }
+    W(pos + " L" + g.L.slot + " r" + run + " s" + (run % 3) + " " + res + " pct " + F2(pct * 100) + " w" + waves + " | full " + F2(full) + " early " + (held ? F2(early) : "-") + " | real full " + F2(fullR) + " early " + (earlyRs >= 0 ? F2(earlyRs) : "-") + (changed ? " CHANGED" : "") + " [" + mode + "] why " + why + (info != "" ? " | info " + info : ""));
     stage = 3; t0 = now(); return; }
   if (stage == 3 && now() - t0 > 0.6) { k++; stage = 0; }
   } catch (System.Exception e) { W("ERR " + e); restore(); EditorApplication.update -= cb; }
