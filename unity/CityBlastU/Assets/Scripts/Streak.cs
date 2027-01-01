@@ -89,6 +89,13 @@ namespace CityBlast
                 if (StreakConfig.ChestAt[i] > s.step && (s.mask & (1 << i)) == 0) return StreakConfig.ChestAt[i];
             return 0;
         }
+        // U-325(2): leaving this level now (Pause > Home / Restart) ends the streak shown: the try is spent (tried) and not won, and
+        // the streak is one the chip shows. Only tells; GiveUp / Begin still do the breaking.
+        public static bool LostByLeaving(StreakState s, int level, bool isNew)
+        {
+            return Counts(level, isNew) && s.tried == level && s.failed != level && Shown(s) > 0;
+        }
+
         // Lose card, while continuing is still possible; null = no line
         public static string LoseLine(in StreakState s, int level, bool isNew)
         {

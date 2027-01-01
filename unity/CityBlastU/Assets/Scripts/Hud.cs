@@ -678,6 +678,11 @@ namespace CityBlast
                 txt = blastArmedVisual ? "Net up · Tap BLAST!" : "Net up · Place TNT";
                 colTxt = C.Hex("#FFE47A");
             }
+            else if (activeGame != null && activeGame.BoostKey != null && Boosters.Get(activeGame.BoostKey) != null)
+            {
+                // U-323: out of TNT with a Ball / Strike left: that booster's own line (the ring points at its chip)
+                show = true; txt = Boosters.Get(activeGame.BoostKey).line; colTxt = C.Hex("#FFE47A");
+            }
             else
             {
                 // U-322(h): only show basic "Tap to place TNT" during early onboarding (L1-L3); hide once player knows
