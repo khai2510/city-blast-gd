@@ -1,6 +1,6 @@
 # Màn 50 · The Curtain · phiếu (U-301)
 
-Bậc **Boss (B)**. Bài **L1 lái hướng ngã + L6 dồn bom chỗ cứng**. Slot 50. Hai kiểu nhà mới `g7uCurtain50` (toà rèm), `g7uLodge50` (nhà đá mái vòm) trong `lv/K50-curtain.js`. Không cơ chế mới, không toà xanh, không thùng đỏ.
+Bậc **Siêu khó** (Boss, B), vị trí trong game 50. Bài **L1 lái hướng ngã + L6 dồn bom chỗ cứng**. Slot 50. Hai kiểu nhà mới `g7uCurtain50` (toà rèm), `g7uLodge50` (nhà đá mái vòm) trong `lv/K50-curtain.js`. Không cơ chế mới, không toà xanh, không thùng đỏ.
 Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
@@ -24,7 +24,7 @@ Hai rèm ở phía trước làm thành góc vuông, bậc mái thấp dần v�
 | E nhà đá trái | −12.6, −7.9 | 4 × 4 m | 20.1 m |
 | F nhà đá phải | −7.9, −12.6 | 4 × 4 m | 20.1 m |
 Góc xa nhất 18.2 m (bãi bán kính 19 m). Khối lượng: A 44 %, B 31 %, C 10 %, E 7 %, F 7 %. Chỉ còn sót: A = 34 %, B = 52 %, C = 84 %, E = 83 %, F = 83 %.
-Khác màn bên: L49 là dãy nhà xoắn thấp, L51 là phố bốn nhà nhỏ, L60 là một tháp giữa bốn cánh. Đây là màn duy nhất có hai bức tường cao mỏng che một sân.
+Khác màn bên: L49 là bốn nhà xoáy quanh một tháp, L51 là phố mười nhà nhỏ, L60 là một tháp giữa bốn cánh. Đây là màn duy nhất có hai bức tường cao mỏng che một sân.
 
 ## 3. Vật liệu và bảng màu
 Rèm xanh chai `#2F7257` / `#4A9474` / `#1F4D3C`, đồng `#D9A547` / `#9C7430`, chân đá granit `#6E625B` / `#4E4641`, nhà đá `#CDAE94` / `#E6D2BD`, mái đồng xanh `#5FA793` / `#3F7F6E`, tủ kính `#FFCB73`.

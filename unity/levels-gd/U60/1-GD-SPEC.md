@@ -1,6 +1,6 @@
 # Màn 60 · The Citadel · phiếu (U-301, lô L51–L60)
 
-Bậc **Boss (B)**. Bài **L3 dọn trước, mở sau + L6 dồn bom chỗ cứng**. Slot 60. Hai kiểu nhà mới `g7uKeep60` (tháp), `g7uWard60` (cánh) trong `lv/K60-citadel.js`. Không cơ chế mới, không toà xanh, không thùng đỏ.
+Bậc **Siêu khó** (Boss, B), vị trí trong game 60. Bài **L3 dọn trước, mở sau + L6 dồn bom chỗ cứng**. Slot 60. Hai kiểu nhà mới `g7uKeep60` (tháp), `g7uWard60` (cánh) trong `lv/K60-citadel.js`. Không cơ chế mới, không toà xanh, không thùng đỏ.
 Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
@@ -24,7 +24,7 @@ Tháp ở giữa, bốn cánh giữ bốn mặt; hai cánh phía trước lùi l
 | W cánh sau trái | −11, 0 | 6.4 × 8 m | 15.4 m |
 | N cánh sau phải | 0, −11 | 8 × 6.4 m | 15.4 m |
 Khe tháp – cánh 2.6 m: tháp ngã về phía nào là đập trúng cánh phía đó. Góc xa nhất 16.5 m (bãi bán kính 19 m). Khối lượng: T 61 %, E 10 %, S 10 %, W 10 %, N 10 %. Chỉ còn sót: T = 24 %, E = 85 %, S = 85 %, W = 85 %, N = 85 %.
-Khác màn bên: L59 là văn phòng với kho thùng đỏ; màn 61 là chợ hai tầng thấp.
+Khác màn bên: vị trí 59 là vòng nhà thấp quanh sân (Garden Flats); màn 61 là chợ hai tầng thấp.
 
 ## 3. Vật liệu và bảng màu
 Bê tông `#BDB5A6` / `#D9D2C3` / `#8F8778` / `#676156`, thép `#56606A` / `#7C8791` / `#3A424A`, đinh tán `#9AA4AC`, khe sáng `#FFB85C`, cờ đỏ `#B2352F`, vàng `#D9A23C`.

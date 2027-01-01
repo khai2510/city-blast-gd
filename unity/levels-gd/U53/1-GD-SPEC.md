@@ -22,7 +22,7 @@ Vì sao làm lại: bản đầu (tháp ở xưởng ngoài cùng, ngã qua cả
 | B xưởng trái | −10.9, 3.6 | 5.8 × 13 m | 18.9 m |
 | C xưởng phải | 10.9, −3.6 | 5.8 × 13 m | 23.6 m |
 Khe giữa các xưởng 5.1 m. Mỗi xưởng lùi 3.6 m nên một đầu của mỗi mặt trong vẫn lộ ra ở góc mở. Góc xa nhất 17.8 m (bãi bán kính 19 m). Khối lượng: A 55 %, C 25 %, B 20 %. Chỉ còn sót: A = 27 %, C = 69 %, B = 75 %.
-Khác màn bên: L52 là chữ L có tháp ở góc gần; L54 là hai tháp đôi đối xứng.
+Khác màn bên: vị trí 52 là chữ L có tháp ở góc gần; vị trí 54 là tháp chân thép cạnh nhà thấp mặt đặc mặt rỗng (Steel Exchange).
 
 ## 3. Vật liệu và bảng màu
 Gạch `#A94E38`, trụ tường `#7D3628`, vòm cửa `#C26B4E`, nẹp đá `#D9CDB6`, tầng trệt xưởng A bê tông `#B7B3AB`, mái tôn `#525B60`, kính mái `#8FB4B8`, cửa kho `#3E6A62`, cửa sổ sáng `#FFC466`.

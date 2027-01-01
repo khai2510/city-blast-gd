@@ -1,6 +1,7 @@
 # Màn 48 · Steel Exchange · phiếu bản web mới (U-301, 01/01 chiều)
 
 Bậc **Khó (H)**. Bài **L6 dồn bom vào chỗ cứng**, thêm một nét: **chỗ yếu nằm ở mặt sau**. Slot 48. Hai kiểu nhà mới `g7uTower48`, `g7uExchange48` (file `lv/K48-exchange.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
+**Vị trí trong game: 54** (nhịp khó 01/01 trưa: 48 là Thường, 54 là Khó, nên đổi chỗ với Twin Banks; không dựng lại toà). Tên file vẫn theo số 48.
 Trạng thái: **ĐẠT trên web** (01/01). Bản này chưa thử trên Unity.
 Phiếu cũ (`1-GD-SPEC.md`, §1–§15) giữ nguyên để tra; bản này thay phần bố cục và kết cấu của L48jc.
 
@@ -23,7 +24,7 @@ Phiếu cũ (`1-GD-SPEC.md`, §1–§15) giữ nguyên để tra; bản này tha
 | A tháp kính giằng thép | 4, −10 | 10 × 10 m | 62 m | 8 m: hai chân thép 1,5 m ở góc mặt x− (có thanh giằng chéo), hai trụ đúc 2,6 m mặt x+, sảnh kính tối lùi vào |
 | B sàn giao dịch | −8.5, 3.5 | 14 × 8,2 m | 15,4 m, đỉnh vòm 19 m | 6,8 m: mặt phố z+ là MỘT bức tường đá đặc; mặt sau z− đứng trên ba trụ bốc hàng 2,6 m |
 Góc xa nhất 18.5 m (bãi bán kính 19 m). Khối lượng: A 72 %, B 28 %. Chỉ còn sót: A = 17 %, B = 73 %.
-Khác màn bên: L47 và L49 không có cặp "tháp cao cạnh nhà thấp mặt đặc mặt rỗng"; L57 (cùng chủ đề sắt) là toà gạch che một sảnh cột sắt.
+Khác màn bên: vị trí 53 là ba xưởng gạch song song; vị trí 55 là ba dãy nhà in gầy. Vị trí 57 (cùng chủ đề sắt) là toà gạch che một sảnh cột sắt.
 
 ## 3. Vật liệu và bảng màu
 Tháp: thép `#475569`, kính khói `#324A5C`, dầm vàng `#E2A832`, trụ đúc `#BDB8AE`. Sàn giao dịch: đá `#D8CAB0`, gờ đá `#E8DCC8`, trụ sau `#B5AEA0` với vạch vàng `#F0B429` và vạch tối `#2B3138`, cửa đồng `#7A5A36`, vòm kính `#6F8C99` sườn thép `#56626E`.
