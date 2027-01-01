@@ -1746,3 +1746,6 @@
 2027-01-01 06:36 | claude | U-236 | done | build L48 = L48h2 (e8cc7408): bẫy report 05:47 giữ, khung/m6phys/gate đạt, bot mù 8/12 (trên dải Khó, ghi số theo Lead, kế L49); MCP cuối lượt ok
 2027-01-01 06:36 | claude |  | done | loop: DAILY build U-236 L48h2
 2027-01-01 07:01 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0640.md), trả về cg-pre-20270101-061317-6750-22073
+2027-01-01 08:19 | gemini | U-299 | done | unity: [U-299] art: L33 Hold-to-See 0 keep hits, blue RV pill, Continue scale>=0.88, PreLe
+2027-01-01 08:40 | claude | U-299 | done | test 802f7c6d FAIL: tay dạy PreLevel to 1.4× che chữ 'Select Boosters' (1080 L40, 1320 L14); U-297/U-299(1,2,3,5) ổn; uxtour chạy lại 27/27; MCP cuối lượt ok
+2027-01-01 08:24 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0819.md), trả về cg-pre-20270101-074023-63038-22213
