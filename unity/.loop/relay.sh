@@ -500,14 +500,14 @@ next_agent(){   # ai đi lượt sau
   [ "$last" = claude ] && echo gemini || echo claude
 }
 
-human_window(){   # 06:50–08:00: backup 1 lần/ngày rồi nghỉ
+human_window(){   # 06:50–08:00: backup 1 lần/ngày
   [ -n "${RELAY_NO_CLOCK:-}" ] && return 1
   local hm; hm=$(date +%H%M)
   [ "$hm" -ge 0650 ] && [ "$hm" -lt 0800 ] || return 1
   if [ "$(cat "$RUN/backup-day" 2>/dev/null)" != "$(date +%F)" ]; then
     "$LOOP/backup.sh" >> "$RUN/relay.log" 2>&1 && date +%F > "$RUN/backup-day"
   fi
-  return 0
+  return 1   # 01/01: Khai cần chạy nhanh hơn, chỉ backup, không nghỉ nữa
 }
 
 # Sau mỗi lượt: kiểm Unity CityBlastU còn nối MCP (McpWatchdog trong Unity ghi run/unity-mcp.state mỗi 15 s
