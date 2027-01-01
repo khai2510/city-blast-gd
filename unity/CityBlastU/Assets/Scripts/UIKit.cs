@@ -946,8 +946,11 @@ namespace CityBlast
     }
 
     // U-131c / U-305: Shared motion rhythm & timing tokens across the whole game (durations, bounce, breathing, sheen, celebration FX; all <= 0.30 s interaction budget)
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-305: UAL0010/0013, reset explicitly below
     public static class Motion
     {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { CoinRollActive = false; }
         public const float PressDown = 0.09f;
         public const float PressUp = 0.14f;
         public const float PopIn = 0.28f;

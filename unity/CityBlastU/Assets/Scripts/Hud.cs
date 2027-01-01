@@ -1762,7 +1762,7 @@ namespace CityBlast
             // U-305 Batch 3: Subtle near-win tremble on progress meter when a wave settles just short of 85% (72-84%; RM-safe)
             if (meter != null && meter.gameObject.activeSelf && activeGame != null)
             {
-                bool waveActive = activeGame.phase == Game.Phase.Sim || activeGame.phase == Game.Phase.Booster;
+                bool waveActive = activeGame.phase == Game.Phase.Boom || activeGame.phase == Game.Phase.Settle || activeGame.phase == Game.Phase.Booster;
                 if (hudWaveWasActive && !waveActive && !Save.D.rm && meterTargetPct >= 0.72f && meterTargetPct < targetPct)
                 {
                     if (!meterRestInit) { meterRestPos = meter.anchoredPosition; meterRestInit = true; }
