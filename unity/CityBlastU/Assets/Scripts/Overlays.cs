@@ -3470,6 +3470,17 @@ namespace CityBlast
             closeBtn.gameObject.AddComponent<UIPressSpring>();
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); onResume?.Invoke(); });
 
+            // U-333 (22:45): Pause card carries the current level title (since in-level HUD pill was dropped)
+            string pauseLv = Hud.I != null ? Hud.I.CurrentLevelLabel : null;
+            if (!string.IsNullOrEmpty(pauseLv))
+            {
+                int lvFs = Mathf.Max(16, Mathf.RoundToInt(22f * k));
+                var lvTxt = UI.CardTxt("levelTitle", p.transform, pauseLv, lvFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.6f * k, 1.2f * k);
+                lvTxt.resizeTextForBestFit = true; lvTxt.resizeTextMinSize = 14; lvTxt.resizeTextMaxSize = lvFs;
+                lvTxt.verticalOverflow = VerticalWrapMode.Truncate;
+                lvTxt.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
+            }
+
             // Cream well holding toggle rows (exact parity with ShowSettings)
             var well = BuildK0Well(p.transform, out var wellContent, raysOffsetY: 0f, withRays: false, k: k);
             var wellV = well.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -3611,18 +3622,13 @@ namespace CityBlast
             var unlockBackFx = UI.Full("unlockBackFx", col);
             if (Save.D.rm) SpawnK2StaticConfetti(unlockBackFx, k, seed: 4, count: 34);
 
-            float coinTopY = shortScr ? 12f * k : Mathf.Max(14f, 54f * k - UI.TopSafeCss);
-            var top = UI.Node("top", col);
-            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
-            top.anchoredPosition = new Vector2(0, -coinTopY); top.sizeDelta = new Vector2(0, 52f * k);
-            BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(20f * k, 0f), out _, showPlus: false, onPlus: null, k: k);
-
+            // U-333 (22:45, chu-royal-so-minh.jpg): drop coin wallet & explanation line on item unlock (tutorial hand teaches use)
             var card = UI.Node("panel", col);
             card.anchorMin = new Vector2(0.5f, 0f);
             card.anchorMax = new Vector2(0.5f, 1f);
             card.pivot = new Vector2(0.5f, 0.5f);
-            card.offsetMin = new Vector2(-212f * k, (shortScr ? 20f : 38f) * k);
-            card.offsetMax = new Vector2(212f * k, -(coinTopY + (shortScr ? 54f : 68f) * k));
+            card.offsetMin = new Vector2(-212f * k, (shortScr ? 24f : 44f) * k);
+            card.offsetMax = new Vector2(212f * k, -(shortScr ? 24f : 44f) * k);
             var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
             vlg.spacing = (shortScr ? 10f : 18f) * k;
             vlg.childAlignment = TextAnchor.MiddleCenter;
@@ -3669,19 +3675,6 @@ namespace CityBlast
             UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(artSz, artSz));
             UI.AddIconShadow(art, -10f * k, 0.46f);
             var artFloat = art.gameObject.AddComponent<UIIdleFloat>(); artFloat.amplitude = 3.0f; artFloat.period = 2.8f;
-
-            string caption = !string.IsNullOrEmpty(line) ? line : NewCardFallbackLine(name);
-            bool hasCaption = !string.IsNullOrEmpty(caption);
-
-            if (hasCaption)
-            {
-                int capFs = Mathf.Max(18, Mathf.RoundToInt((shortScr ? 22f : 25f) * k));
-                var t = UI.CardTxt("line", card, caption, capFs, C.Hex("#FFF3D6"), TextAnchor.MiddleCenter, C.Hex("#0A1A44"), 2.6f * k, 1.2f * k);
-                t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = capFs;
-                t.rectTransform.sizeDelta = new Vector2(380f * k, 36f * k);
-                var tLe = t.gameObject.AddComponent<LayoutElement>();
-                tLe.minWidth = tLe.preferredWidth = 380f * k; tLe.minHeight = tLe.preferredHeight = 36f * k;
-            }
 
             // Primary green K1 button (326*k x 100*k = 74% x 22.7% screen width)
             var okWrap = UI.Node("okWrap", card);
@@ -3737,18 +3730,13 @@ namespace CityBlast
             var unlockBackFx = UI.Full("unlockBackFx", col);
             if (Save.D.rm) SpawnK2StaticConfetti(unlockBackFx, k, seed: 5, count: 34);
 
-            float coinTopY = shortScr ? 12f * k : Mathf.Max(14f, 54f * k - UI.TopSafeCss);
-            var top = UI.Node("top", col);
-            top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
-            top.anchoredPosition = new Vector2(0, -coinTopY); top.sizeDelta = new Vector2(0, 52f * k);
-            BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(20f * k, 0f), out _, showPlus: false, onPlus: null, k: k);
-
+            // U-333 (22:45, chu-royal-so-minh.jpg): drop coin wallet & explanation line on booster unlock (tutorial hand teaches use)
             var card = UI.Node("panel", col);
             card.anchorMin = new Vector2(0.5f, 0f);
             card.anchorMax = new Vector2(0.5f, 1f);
             card.pivot = new Vector2(0.5f, 0.5f);
-            card.offsetMin = new Vector2(-212f * k, (shortScr ? 20f : 38f) * k);
-            card.offsetMax = new Vector2(212f * k, -(coinTopY + (shortScr ? 54f : 68f) * k));
+            card.offsetMin = new Vector2(-212f * k, (shortScr ? 24f : 44f) * k);
+            card.offsetMax = new Vector2(212f * k, -(shortScr ? 24f : 44f) * k);
             var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
             vlg.spacing = (shortScr ? 10f : 18f) * k;
             vlg.childAlignment = TextAnchor.MiddleCenter;
@@ -3795,14 +3783,6 @@ namespace CityBlast
             UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(artSz, artSz));
             UI.AddIconShadow(art, -10f * k, 0.46f);
             var artFloat = art.gameObject.AddComponent<UIIdleFloat>(); artFloat.amplitude = 3.2f; artFloat.period = 2.6f;
-
-            string bLine = UI.BoosterLine(b);
-            int blFs = Mathf.Max(18, Mathf.RoundToInt((shortScr ? 21f : 24f) * k));
-            var line = UI.CardTxt("l", card, bLine, blFs, C.Hex("#FFF3D6"), TextAnchor.MiddleCenter, C.Hex("#0A1A44"), 2.6f * k, 1.2f * k);
-            line.resizeTextForBestFit = true; line.resizeTextMinSize = 16; line.resizeTextMaxSize = blFs;
-            line.rectTransform.sizeDelta = new Vector2(380f * k, 36f * k);
-            var lineLe = line.gameObject.AddComponent<LayoutElement>();
-            lineLe.minWidth = lineLe.preferredWidth = 380f * k; lineLe.minHeight = lineLe.preferredHeight = 36f * k;
 
             // Primary green K1 button (326*k x 100*k, keeps "Claim ×2")
             var okWrap = UI.Node("okWrap", card);

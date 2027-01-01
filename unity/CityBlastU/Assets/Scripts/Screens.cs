@@ -27,12 +27,12 @@ namespace CityBlast
         UIGiftWiggle dailyWiggle;
         Coroutine soonBumpCo;
         SteelChestView homeChestView;
-        UnityEngine.UI.Image homeChestPillImg, homeChestGlowImg, areaBarFill;
+        UnityEngine.UI.Image homeChestPillImg, homeChestGlowImg;
         UnityEngine.UI.Image[] homeChestDots;
         UnityEngine.UI.Text homeChestProgTxt;
         int homeChestProg = -1;
         static Sprite homeDotSpr;
-        UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt, offerChipLabelTxt, offerChipTimerTxt, offerModalTimerTxt;
+        UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, starterTimerTxt, offerChipLabelTxt, offerChipTimerTxt, offerModalTimerTxt;
         UnityEngine.UI.Image playImg, dailyRedDot, offerChipIconImg;
         GameObject offerChipGo;
         string liveOfferId, shopShownOfferId, offerModalId;
@@ -1474,7 +1474,7 @@ namespace CityBlast
             var col = UI.SafeColumn("col", home, UI.MaxContentWidth);
             homeCol = col;
 
-            // ---------------- TOP BAR (U-285 K1 Option A: 70x70 gold-rimmed avatar, 156x46 cream Area+bar pill, 124x46 cream wallet + 58 coin + 27 green +, 56x56 gold-rimmed gear) ----------------
+            // ---------------- TOP BAR (U-285 K1 + U-333 22:45: drop Area progress pill — livesPill moves into its top-bar slot beside Coins) ----------------
             var top = UI.Node("top", col);
             top.anchorMin = new Vector2(0, 1);
             top.anchorMax = new Vector2(1, 1);
@@ -1482,42 +1482,7 @@ namespace CityBlast
             top.anchoredPosition = new Vector2(0, -topOff);
             top.sizeDelta = new Vector2(0, 70f * ks);
 
-            // Cream Area pill with gold rim + "Area N · x/10" + green progress bar (spec.md: must keep x/10 readable!)
-            var areaPill = UI.Img("areaPill", top, "ui-k-home-pill-cream");
-            Overlays.ApplyK1Slice(areaPill, ks);
-            UI.Place(areaPill.rectTransform, new Vector2(0, 1), new Vector2(48f * ks, -9f * ks), new Vector2(164f * ks, 59f * ks), new Vector2(0, 1));
-            var areaBtn = areaPill.gameObject.AddComponent<UnityEngine.UI.Button>();
-            areaBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            areaBtn.gameObject.AddComponent<UIPressSpring>();
-            areaBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); ShowMap(); });
-
-            // U-333(a): Cream Area pill keeps clean "x/10" progress only (drops "Area N ·" prefix)
-            int areaFs = Mathf.Max(15, Mathf.RoundToInt(18f * ks));
-            areaText = UI.CardTxt("t", areaPill.transform, "1/10", areaFs, C.Hex("#5A3510"), TextAnchor.MiddleCenter);
-            areaText.raycastTarget = false;
-            areaText.resizeTextForBestFit = true; areaText.resizeTextMinSize = 13; areaText.resizeTextMaxSize = areaFs;
-            UI.Stretch(areaText.rectTransform, 38f * ks, 28f * ks, 12f * ks, 9f * ks);
-
-            var areaTrack = UI.Img("areaTrack", areaPill.transform, "ui-k-bar-track");
-            areaTrack.raycastTarget = false;
-            Overlays.ApplyK1Slice(areaTrack, ks);
-            areaTrack.rectTransform.anchorMin = new Vector2(0, 0);
-            areaTrack.rectTransform.anchorMax = new Vector2(1, 0);
-            areaTrack.rectTransform.pivot = new Vector2(0.5f, 0);
-            areaTrack.rectTransform.offsetMin = new Vector2(40f * ks, 17f * ks);
-            areaTrack.rectTransform.offsetMax = new Vector2(-14f * ks, 27f * ks);
-
-            var areaFillHost = UI.Node("fillClip", areaTrack.transform);
-            UI.Stretch(areaFillHost, 2f * ks, 2f * ks, 2f * ks, 2f * ks);
-            areaBarFill = UI.Img("fill", areaFillHost, "ui-k-bar-green");
-            areaBarFill.raycastTarget = false;
-            Overlays.ApplyK1Slice(areaBarFill, ks);
-            areaBarFill.rectTransform.anchorMin = new Vector2(0, 0);
-            areaBarFill.rectTransform.anchorMax = new Vector2(0.4f, 1);
-            areaBarFill.rectTransform.offsetMin = Vector2.zero;
-            areaBarFill.rectTransform.offsetMax = Vector2.zero;
-
-            // 70x70 gold-rimmed builder portrait overlapping left edge of Area pill
+            // 70x70 gold-rimmed builder portrait (opens City Map)
             var avRoot = UI.Node("avatar", top);
             UI.Place(avRoot, new Vector2(0, 1), new Vector2(14f * ks, 0f), new Vector2(70f * ks, 70f * ks), new Vector2(0, 1));
             var avHit = avRoot.gameObject.AddComponent<UnityEngine.UI.Image>();
@@ -1545,29 +1510,29 @@ namespace CityBlast
             avRim.type = UnityEngine.UI.Image.Type.Simple; avRim.raycastTarget = false;
             UI.Place(avRim.rectTransform, new Vector2(0, 1), new Vector2(-5f * ks, 4f * ks), new Vector2(80f * ks, 86f * ks), new Vector2(0, 1));
 
-            // 124x46 gold-rimmed cream Coin Wallet + 58 coin + 27 green "+" (keeps HomeCoinPill & "coinPill"/"n" for wallet.cs)
+            // 122x59 gold-rimmed cream Coin Wallet + 50 coin + green "+" (keeps HomeCoinPill & "coinPill"/"n" for wallet.cs, leaves clean slot for livesPill)
             var coinPill = UI.Img("coinPill", top, "ui-k-home-pill-cream");
             Overlays.ApplyK1Slice(coinPill, ks);
             HomeCoinPill = coinPill.rectTransform;
-            UI.Place(HomeCoinPill, new Vector2(1, 1), new Vector2(-80f * ks, -9f * ks), new Vector2(136f * ks, 59f * ks), new Vector2(1, 1));
+            UI.Place(HomeCoinPill, new Vector2(1, 1), new Vector2(-76f * ks, -9f * ks), new Vector2(122f * ks, 59f * ks), new Vector2(1, 1));
             var coinPillBtn = coinPill.gameObject.AddComponent<UnityEngine.UI.Button>();
             coinPillBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             coinPillBtn.gameObject.AddComponent<UIPressSpring>();
             coinPillBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); ShowShop(); });
 
-            int coinFs = Mathf.Max(16, Mathf.RoundToInt(23f * ks));
+            int coinFs = Mathf.Max(16, Mathf.RoundToInt(22f * ks));
             homeCoins = UI.CardTxt("n", HomeCoinPill, Save.D.coins.ToString("N0"), coinFs, C.Hex("#5A3510"), TextAnchor.MiddleCenter);
             homeCoins.raycastTarget = false;
-            homeCoins.resizeTextForBestFit = true; homeCoins.resizeTextMinSize = 14; homeCoins.resizeTextMaxSize = coinFs;
-            UI.Stretch(homeCoins.rectTransform, 42f * ks, 15f * ks, 14f * ks, 9f * ks);
+            homeCoins.resizeTextForBestFit = true; homeCoins.resizeTextMinSize = 13; homeCoins.resizeTextMaxSize = coinFs;
+            UI.Stretch(homeCoins.rectTransform, 36f * ks, 15f * ks, 12f * ks, 9f * ks);
 
             var coinIc = UI.Img("ic", HomeCoinPill, "ic-coin-gold");
             coinIc.type = UnityEngine.UI.Image.Type.Simple; coinIc.preserveAspect = true; coinIc.raycastTarget = false;
-            UI.Place(coinIc.rectTransform, new Vector2(0, 0.5f), new Vector2(-18f * ks, 3.5f * ks), new Vector2(58f * ks, 58f * ks), new Vector2(0, 0.5f));
+            UI.Place(coinIc.rectTransform, new Vector2(0, 0.5f), new Vector2(-14f * ks, 3f * ks), new Vector2(50f * ks, 50f * ks), new Vector2(0, 0.5f));
 
             // Green "+" badge with >= 44pt invisible hit target (spec.md: all touch zones >= 44 pt)
             var plusHit = UI.Node("plus", HomeCoinPill);
-            UI.Place(plusHit, new Vector2(0, 0.5f), new Vector2(20f * ks, -19f * ks), new Vector2(Mathf.Max(44f, 44f * ks), Mathf.Max(44f, 44f * ks)));
+            UI.Place(plusHit, new Vector2(0, 0.5f), new Vector2(18f * ks, -19f * ks), new Vector2(Mathf.Max(44f, 44f * ks), Mathf.Max(44f, 44f * ks)));
             var plusHitImg = plusHit.gameObject.AddComponent<UnityEngine.UI.Image>();
             plusHitImg.color = new Color(0, 0, 0, 0);
             var plusBtn = plusHit.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -1576,12 +1541,12 @@ namespace CityBlast
             plusBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); ShowShop(); });
             var plusVis = UI.Img("vis", plusHit, "ui-k-home-btn-plus");
             plusVis.type = UnityEngine.UI.Image.Type.Simple; plusVis.preserveAspect = true; plusVis.raycastTarget = false;
-            UI.Place(plusVis.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f * ks, 34f * ks));
+            UI.Place(plusVis.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(32f * ks, 32f * ks));
 
-            // 56x56 gold-rimmed blue Settings gear button
+            // 62x68 gold-rimmed blue Settings gear button
             var gearBg = UI.Img("gear", top, "ui-k-home-gear-frame");
             gearBg.type = UnityEngine.UI.Image.Type.Simple;
-            UI.Place(gearBg.rectTransform, new Vector2(1, 1), new Vector2(-9f * ks, -2f * ks), new Vector2(66f * ks, 72f * ks), new Vector2(1, 1));
+            UI.Place(gearBg.rectTransform, new Vector2(1, 1), new Vector2(-8f * ks, -3f * ks), new Vector2(62f * ks, 68f * ks), new Vector2(1, 1));
             var gearBtn = gearBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             gearBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             gearBtn.gameObject.AddComponent<UIPressSpring>();
@@ -1604,13 +1569,12 @@ namespace CityBlast
             var logoFloat = logoImg.gameObject.AddComponent<UIIdleFloat>();
             logoFloat.amplitude = 1.8f * ks; logoFloat.period = 3.8f;
 
-            // ---------------- U-319: LIVES PILL (works; its look and its place in the top bar are U-320's) ----------------
-            // under the logo, between the side rails (layoutHomeVert places it): heart with the lives left on it, "Full" or the time
-            // to the next life, "+" while not full. Hidden before LivesConfig.FromLevel. A tap: More Lives (or "Lives are full!")
+            // ---------------- U-319 + U-333 (22:45) / U-320: LIVES PILL IN TOP BAR BESIDE COINS ----------------
+            // Kept as direct child of col ("home/col/livesPill") so u319.cs path stays 100% intact, positioned in top-bar slot left by Area pill.
             var livesPill = UI.Img("livesPill", col, "ui-k-home-pill-cream");
             Overlays.ApplyK1Slice(livesPill, ks);
             var livesPillRt = livesPill.rectTransform;
-            UI.Place(livesPillRt, new Vector2(0.5f, 1f), new Vector2(7f * ks, -(topOff + 216f * ks)), new Vector2(112f * ks, 42f * ks), new Vector2(0.5f, 1f));
+            UI.Place(livesPillRt, new Vector2(0f, 1f), new Vector2(108f * ks, -(topOff + 9f * ks)), new Vector2(112f * ks, 59f * ks), new Vector2(0f, 1f));
             livesPillGo = livesPill.gameObject;
             var livesBtn = livesPillGo.AddComponent<UnityEngine.UI.Button>();
             livesBtn.navigation = new Navigation { mode = Navigation.Mode.None };
@@ -1618,19 +1582,19 @@ namespace CityBlast
             livesBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); OnLivesTap(); });
             var livesIc = UI.Img("ic", livesPillRt, "ic-heart");
             livesIc.type = UnityEngine.UI.Image.Type.Simple; livesIc.preserveAspect = true; livesIc.raycastTarget = false;
-            UI.Place(livesIc.rectTransform, new Vector2(0f, 0.5f), new Vector2(-16f * ks, 2f * ks), new Vector2(52f * ks, 52f * ks), new Vector2(0f, 0.5f));
-            int livesNFs = Mathf.Max(16, Mathf.RoundToInt(22f * ks));
+            UI.Place(livesIc.rectTransform, new Vector2(0f, 0.5f), new Vector2(-14f * ks, 3f * ks), new Vector2(48f * ks, 48f * ks), new Vector2(0f, 0.5f));
+            int livesNFs = Mathf.Max(16, Mathf.RoundToInt(21f * ks));
             livesNTxt = UI.CardTxt("n", livesIc.transform, Lives.Max.ToString(), livesNFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#8B0E0A"), 2.4f * ks, 1.2f * ks);
             livesNTxt.raycastTarget = false;
-            UI.Stretch(livesNTxt.rectTransform, 0f, 5f * ks, 0f, 0f);
-            int livesTmFs = Mathf.Max(14, Mathf.RoundToInt(18f * ks));
+            UI.Stretch(livesNTxt.rectTransform, 0f, 4f * ks, 0f, 0f);
+            int livesTmFs = Mathf.Max(14, Mathf.RoundToInt(20f * ks));
             livesTmTxt = UI.CardTxt("tm", livesPillRt, "Full", livesTmFs, C.Hex("#5A3510"), TextAnchor.MiddleCenter);
             livesTmTxt.raycastTarget = false;
             livesTmTxt.resizeTextForBestFit = true; livesTmTxt.resizeTextMinSize = 12; livesTmTxt.resizeTextMaxSize = livesTmFs;
-            UI.Stretch(livesTmTxt.rectTransform, 38f * ks, 9f * ks, 24f * ks, 7f * ks);
+            UI.Stretch(livesTmTxt.rectTransform, 34f * ks, 15f * ks, 12f * ks, 9f * ks);
             var livesPlus = UI.Img("plus", livesPillRt, "ui-k-home-btn-plus");
             livesPlus.type = UnityEngine.UI.Image.Type.Simple; livesPlus.preserveAspect = true; livesPlus.raycastTarget = false;
-            UI.Place(livesPlus.rectTransform, new Vector2(1f, 0.5f), new Vector2(-2f * ks, 1f * ks), new Vector2(26f * ks, 26f * ks), new Vector2(1f, 0.5f));
+            UI.Place(livesPlus.rectTransform, new Vector2(0f, 0.5f), new Vector2(16f * ks, -19f * ks), new Vector2(30f * ks, 30f * ks), new Vector2(0.5f, 0.5f));
             livesPlusGo = livesPlus.gameObject;
             livesPillGo.SetActive(false);
 
@@ -1837,7 +1801,7 @@ namespace CityBlast
                 float curLogoY = curTopOff + (compactH ? 66f : 78f) * ks;
                 logoStage.anchoredPosition = new Vector2(0f, -curLogoY);
                 logoStage.sizeDelta = new Vector2(248f * ks, curLogoH);
-                livesPillRt.anchoredPosition = new Vector2(7f * ks, -(curLogoY + curLogoH + 4f * ks));   // U-319: under the logo
+                livesPillRt.anchoredPosition = new Vector2(108f * ks, -(curTopOff + 9f * ks));   // U-333 (22:45) / U-320: aligned in top bar beside Coins
                 float colW = col.rect.width > 100f ? col.rect.width : Mathf.Min(UI.Size.x, UI.MaxContentWidth);
                 HomeLogoBottomCss = topSafe + curLogoY + curLogoH;
                 HomeBannerClearWidthCss = Mathf.Max(160f * ks, colW - 224f * ks);
@@ -1888,12 +1852,6 @@ namespace CityBlast
                 if (home == null) return;
                 homeCoins.text = Save.D.coins.ToString("N0");
                 int n = Save.D.level + 1;
-                int pillLv = Save.D.level;
-                if (App.I != null && App.I.levels.Count > 0) pillLv = Mathf.Min(pillLv, App.I.levels.Count - 1);
-                int inArea = (pillLv % 10) + 1;
-                // U-333(a): drop "Area N ·" prefix on Home progress pill; show clean "x/10"
-                if (areaText != null) areaText.text = inArea + "/10";
-                if (areaBarFill != null) areaBarFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(inArea / 10f), 1f);
                 GameClock.Read();
                 int chestProg = Save.D.level % Economy.ChestEvery;
                 if (homeChestView != null) homeChestView.SetState(chestProg, Economy.ChestEvery);
