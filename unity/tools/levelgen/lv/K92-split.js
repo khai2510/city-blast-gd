@@ -13,7 +13,7 @@
     var base = addBlock(0, -0.25, 0, 2*hx + 1.4, 0.5, 2*hz + 1.4, "base", {anchor:true}); kd(base, "box", C.stoneD, 0, 0.08, 0, 2*hx + 1.4, 0.16, 2*hz + 1.4);
     if(P.plinth) kd(base, "box", C.stone, P.plinth, 0.2, 0, P.plinthW || 22, 0.24, 2*hz + 1.0);
     var face = function(o){ return sl > 0 ? { "x+":o.slot, def:o.out } : { "x-":o.slot, def:o.out }; };
-    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:1.2, mw:1.1, fl:0, MT:api.mat("concrete"), deck:"mdC", skin:"wall", mat:"concrete", wall:"cpan", split:[2, 2], dk:0.6, tp:C.stone, td:C.stone, tw:C.wall });
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:1.2, mw:1.1, fl:0, MT:api.mat("concrete"), deck:"mdC", skin:"wall", mat:"concrete", wall:"cpan", split:P.sg || [2, 2], dk:0.6, tp:C.stone, td:C.stone, tw:C.wall });
     g.piers.forEach(function(p){ kd(p, "box", C.stone, p.spawn.x, 2.8, p.spawn.z, 2*p.half[0] + 0.24, 5.5, 2*p.half[2] + 0.24); kd(p, "box", C.stoneD, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.5, 0.7, 2*p.half[2] + 0.5); kd(p, "box", C.bronze, p.spawn.x, 5.2, p.spawn.z, 2*p.half[0] + 0.4, 0.3, 2*p.half[2] + 0.4); });
     g.walls.forEach(function(w){ var L = 2*Math.max(w.half[0], w.half[2]); onF(w, "box", C.glass, 0, -0.2, L - 0.1, 4.3, 0.06); [-0.33, 0, 0.33].forEach(function(u){ onF(w, "ibox", C.bronze, u*L, -0.2, 0.1, 4.3, 0.12, 0.02); }); onF(w, "ibox", C.bronze, 0, 0.7, L, 0.12, 0.12, 0.02);
       onF(w, "box", C.wall, 0, 2.35, L + 0.1, 0.9, 0.16); onF(w, "lit", C.lit, 0, 1.3, L - 0.3, 0.9, 0.03, 0.05); });
@@ -41,7 +41,7 @@
   V5_PARTS.g7uWing92 = function(P){
     var n0 = blocks.length, hx = P.hx || 3.0, hz = P.hz || 4.8, hs = P.hs || 5.2, ns = P.ns || 3, dk = 0.5, y = 0, f, k;
     var base = addBlock(0, -0.25, 0, 2*hx + 1.2, 0.5, 2*hz + 1.4, "base", {anchor:true}); kd(base, "box", C.stoneD, 0, 0.08, 0, 2*hx + 1.2, 0.16, 2*hz + 1.4);
-    for(f = 0; f < ns; f++){ var hh = hs - dk, st = H.boxSt({ y0:y, h:hs, hx:hx, hz:hz, nx:2, nz:3, pw:1.1, mw:1.0, fl:f, MT:api.mat("concrete"), deck:"mdC", skin:"wall", mat:"concrete", wall:"cpan", split:[1, 2], dk:dk, tp:C.stone, td:C.stone, tw:C.wall });
+    for(f = 0; f < ns; f++){ var hh = hs - dk, st = H.boxSt({ y0:y, h:hs, hx:hx, hz:hz, nx:hx > hz ? 3 : 2, nz:hx > hz ? 2 : 3, pw:1.1, mw:1.0, fl:f, MT:api.mat("concrete"), deck:"mdC", skin:"wall", mat:"concrete", wall:"cpan", split:hx > hz ? [2, 1] : [1, 2], dk:dk, tp:C.stone, td:C.stone, tw:C.wall });
       st.piers.forEach(function(p){ kd(p, "box", f ? C.wall : C.stone, p.spawn.x, y + hh/2, p.spawn.z, 2*p.half[0] + 0.2, hh, 2*p.half[2] + 0.2); if(!f) kd(p, "box", C.bronze, p.spawn.x, hh - 0.2, p.spawn.z, 2*p.half[0] + 0.36, 0.3, 2*p.half[2] + 0.36); });
       st.walls.forEach(function(w){ var L = 2*Math.max(w.half[0], w.half[2]), q, n = 3; onF(w, "box", (f + 1) % 2 ? C.glass : C.glassL, 0, 0, L - 0.06, hh - 0.5, 0.07); if((f + (P.seed || 0)) % 2) onF(w, "lit", C.lit, 0, 0.3, L*0.6, hh*0.4, 0.03, 0.05); for(q = 0; q <= n; q++) onF(w, "ibox", C.bronze, -L/2 + q*L/n, 0, 0.12, hh - 0.3, 0.16, 0.02); onF(w, "box", C.wall, 0, hh/2 - 0.35, L + 0.1, 0.7, 0.18); });
       st.decks.forEach(function(d){ kd(d, "box", C.fin, d.spawn.x, y + hs - 0.2, d.spawn.z, 2*d.half[0] + 0.6, 0.45, 2*d.half[2] + 0.5); });
