@@ -2725,16 +2725,16 @@ namespace CityBlast
             var header = UI.Img("ribbon", panel.transform, "ui-k-header-blue");
             header.type = UnityEngine.UI.Image.Type.Simple; header.raycastTarget = false;
             header.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 44f * k), new Vector2(424f * k, 118f * k), new Vector2(0.5f, 1f));
+            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 44f * k), new Vector2(412f * k, 118f * k), new Vector2(0.5f, 1f));
             int hFs = Mathf.Max(26, Mathf.RoundToInt(42f * k));
             var hTxt = UI.CardTxt("t", header.transform, "Settings", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.2f * k, 2.0f * k);
             UI.Stretch(hTxt.rectTransform, 32f * k, 24f * k, 32f * k, 14f * k);
 
-            float xSz = Mathf.Max(48f, 64f * k);
+            float xSz = Mathf.Max(52f, 88f * k);
             var closeBg = UI.Img("closeX", panel.transform, "ui-k-btn-x");
             closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
             closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(14f * k, 42f * k), new Vector2(xSz, xSz), new Vector2(1, 1));
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(14f * k, 55f * k), new Vector2(xSz, xSz), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); closeSettings(); });
@@ -2770,47 +2770,49 @@ namespace CityBlast
             if (done.targetGraphic is UnityEngine.UI.Image dIm) Overlays.ApplyK1Slice(dIm, k);
             UI.Place((RectTransform)done.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(332f * k, doneH));
             var doneTxt = UI.CardTxt("t", done.transform, "Done", Mathf.Max(24, Mathf.RoundToInt(36f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.8f * k, 1.8f * k);
-            UI.Stretch(doneTxt.rectTransform, 14f * k, 14f * k, 14f * k, 6f * k);
+            UI.Stretch(doneTxt.rectTransform, 42f * k, 22f * k, 42f * k, 14f * k);
 
             // U-228 (Apple 3.1.1): Restore Purchases in Settings too, wherever a store can answer it
             if (Store.CanRestore)
             {
-                float restH = Mathf.Max(48f, 54f * k);
+                float restH = Mathf.Max(50f, 58f * k);
                 var restWrap = UI.Node("restoreWrap", panel.transform);
                 restWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = restH;
                 var rest = UI.Btn("restorePurchases", restWrap, "ui-k-btn-blue", null, 0, () => { AudioMan.I.Sfx("tap"); Store.Restore(); });
                 if (rest.targetGraphic is UnityEngine.UI.Image rIm) Overlays.ApplyK1Slice(rIm, k, 1.45f);
                 UI.Place((RectTransform)rest.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f * k, restH));
                 var restT = UI.CardTxt("t", rest.transform, "Restore Purchases", Mathf.Max(16, Mathf.RoundToInt(20f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 2.4f * k, 1.1f * k);
-                UI.Stretch(restT.rectTransform, 12f * k, 10f * k, 12f * k, 6f * k);
+                restT.resizeTextForBestFit = true; restT.resizeTextMinSize = 14; restT.resizeTextMaxSize = restT.fontSize;
+                UI.Stretch(restT.rectTransform, 36f * k, 14f * k, 36f * k, 9f * k);
             }
 
             // U-229 (App Store 1.0): Privacy Policy / Support links; placed above Reset Progress so Reset sits separated at the bottom
             bool hasPrivacy = !string.IsNullOrEmpty(PrivacyPolicyUrl), hasSupport = !string.IsNullOrEmpty(SupportUrl);
             if (hasPrivacy || hasSupport)
             {
-                float linkH = Mathf.Max(46f, 50f * k);
+                float linkH = Mathf.Max(48f, 54f * k);
                 var linkWrap = UI.Node("linksWrap", panel.transform);
                 linkWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = linkH;
                 bool both = hasPrivacy && hasSupport;
-                float lw = both ? 148f * k : 300f * k;
-                float lx = both ? 78f * k : 0f;
+                float lw = both ? 160f * k : 300f * k;
+                float lx = both ? 86f * k : 0f;
                 if (hasPrivacy)
                 {
                     var pb = UI.Btn("privacyPolicy", linkWrap, "ui-k2-btn-grey", null, 0, () => { AudioMan.I.Sfx("tap"); Application.OpenURL(PrivacyPolicyUrl); });
                     if (pb.targetGraphic is UnityEngine.UI.Image pIm) Overlays.ApplyK1Slice(pIm, k, 1.45f);
                     UI.Place((RectTransform)pb.transform, new Vector2(0.5f, 0.5f), new Vector2(-lx, 0f), new Vector2(lw, linkH));
-                    var pt = UI.CardTxt("t", pb.transform, "Privacy Policy", Mathf.Max(16, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#243047"), 2.0f * k, 1.0f * k);
+                    var pt = UI.CardTxt("t", pb.transform, "Privacy Policy", Mathf.Max(15, Mathf.RoundToInt(16f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#243047"), 2.0f * k, 1.0f * k);
                     pt.resizeTextForBestFit = true; pt.resizeTextMinSize = 12; pt.resizeTextMaxSize = pt.fontSize;
-                    UI.Stretch(pt.rectTransform, 10f * k, 10f * k, 10f * k, 6f * k);
+                    UI.Stretch(pt.rectTransform, 20f * k, 13f * k, 20f * k, 8f * k);
                 }
                 if (hasSupport)
                 {
                     var sb = UI.Btn("support", linkWrap, "ui-k2-btn-grey", null, 0, () => { AudioMan.I.Sfx("tap"); Application.OpenURL(SupportUrl); });
                     if (sb.targetGraphic is UnityEngine.UI.Image sIm) Overlays.ApplyK1Slice(sIm, k, 1.45f);
                     UI.Place((RectTransform)sb.transform, new Vector2(0.5f, 0.5f), new Vector2(lx, 0f), new Vector2(lw, linkH));
-                    var st = UI.CardTxt("t", sb.transform, "Support", Mathf.Max(16, Mathf.RoundToInt(17f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#243047"), 2.0f * k, 1.0f * k);
-                    UI.Stretch(st.rectTransform, 10f * k, 10f * k, 10f * k, 6f * k);
+                    var st = UI.CardTxt("t", sb.transform, "Support", Mathf.Max(15, Mathf.RoundToInt(16f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#243047"), 2.0f * k, 1.0f * k);
+                    st.resizeTextForBestFit = true; st.resizeTextMinSize = 12; st.resizeTextMaxSize = st.fontSize;
+                    UI.Stretch(st.rectTransform, 20f * k, 13f * k, 20f * k, 8f * k);
                 }
             }
 
@@ -2903,7 +2905,7 @@ namespace CityBlast
             var header = UI.Img("ribbon", card.transform, "ui-k-header-red");
             header.type = UnityEngine.UI.Image.Type.Simple; header.raycastTarget = false;
             header.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 44f * k), new Vector2(416f * k, 114f * k), new Vector2(0.5f, 1f));
+            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 44f * k), new Vector2(412f * k, 114f * k), new Vector2(0.5f, 1f));
             int hFs = Mathf.Max(24, Mathf.RoundToInt(36f * k));
             var hTxt = UI.CardTxt("t", header.transform, "Reset Progress?", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#6E0B08"), 3.8f * k, 1.8f * k);
             hTxt.resizeTextForBestFit = true; hTxt.resizeTextMinSize = 20; hTxt.resizeTextMaxSize = hFs;
@@ -2941,11 +2943,11 @@ namespace CityBlast
             var cancel = UI.Btn("cancel", btnRow, "ui-k-btn-blue", null, 0, () => { AudioMan.I.Sfx("tap"); Destroy(r.gameObject); });
             if (cancel.targetGraphic is UnityEngine.UI.Image cIm) Overlays.ApplyK1Slice(cIm, k, 1.35f);
             var ct2 = UI.CardTxt("t", cancel.transform, "Cancel", Mathf.Max(20, Mathf.RoundToInt(26f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 3.0f * k, 1.4f * k);
-            UI.Stretch(ct2.rectTransform, 10f * k, 12f * k, 10f * k, 6f * k);
+            UI.Stretch(ct2.rectTransform, 22f * k, 17f * k, 22f * k, 11f * k);
 
             var ok = UI.Btn("restart", btnRow, "ui-btn-red-rect", null, 0, () => { AudioMan.I.Sfx("tap"); Save.Restart(); Destroy(settings.gameObject); settings = null; ShowHome(); });
             var okT = UI.CardTxt("t", ok.transform, "Reset", Mathf.Max(20, Mathf.RoundToInt(26f * k)), Color.white, TextAnchor.MiddleCenter, C.Hex("#6B0E0A"), 3.0f * k, 1.4f * k);
-            UI.Stretch(okT.rectTransform, 10f * k, 10f * k, 10f * k, 6f * k);
+            UI.Stretch(okT.rectTransform, 22f * k, 16f * k, 22f * k, 10f * k);
         }
 
         // ---------------------------------------------------------------- U-281: K2 Shop (matching DG-2/K2/shop.png, mk2.py S2, spec.md & iap.cs contract)

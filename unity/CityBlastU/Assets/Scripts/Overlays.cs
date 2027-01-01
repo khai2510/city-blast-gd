@@ -3152,19 +3152,24 @@ namespace CityBlast
             return s;
         }
 
-        // ---------------------------------------------------------------- Pause (unified v4 modal matching Settings!)
+        // ---------------------------------------------------------------- Pause (U-302 + F001: unified K1/K2 card frame matching Settings!)
         public static RectTransform Pause(Action onResume, Action onRestart, Action onHome)
         {
+            float k = K1Scale();
+            bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
+
             var r = UI.Full("pause", UI.root); r.SetAsLastSibling();
-            UI.Blocker(r, new Color(0.05f, 0.08f, 0.18f, 0.68f));
+            BuildK1Backdrop(r, k, out _, 0.88f);
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
-            var p = UI.Img("panel", col, "ui-panel-clean");
-            UI.Place(p.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(336, 390));
+            var p = UI.Img("panel", col, "ui-k-card-blue");
+            ApplyK1Slice(p, k);
+            AttachK1Skyline(p, k);
+            UI.Place(p.rectTransform, new Vector2(0.5f, 0.49f), Vector2.zero, new Vector2(396f * k, 460f * k));
 
             var vlg = p.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(22, 22, 54, 24);
-            vlg.spacing = 10f;
+            vlg.padding = new RectOffset(Mathf.RoundToInt(22f * k), Mathf.RoundToInt(22f * k), Mathf.RoundToInt(68f * k), Mathf.RoundToInt(24f * k));
+            vlg.spacing = (shortScr ? 10f : 12f) * k;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true;
             vlg.childControlHeight = true;
@@ -3175,47 +3180,78 @@ namespace CityBlast
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var rib = Screens.Ribbon(p.transform, "Paused", Vector2.zero, 222f, 66f);
-            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
-            rib.pivot = new Vector2(0.5f, 0.5f);
-            rib.anchoredPosition = new Vector2(0, 4f);
+            var header = UI.Img("ribbon", p.transform, "ui-k-header-blue");
+            header.type = UnityEngine.UI.Image.Type.Simple; header.raycastTarget = false;
+            header.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 44f * k), new Vector2(412f * k, 118f * k), new Vector2(0.5f, 1f));
+            int hFs = Mathf.Max(26, Mathf.RoundToInt(42f * k));
+            var hTxt = UI.CardTxt("t", header.transform, "Paused", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.2f * k, 2.0f * k);
+            UI.Stretch(hTxt.rectTransform, 32f * k, 24f * k, 32f * k, 14f * k);
 
-            var closeBg = UI.Img("closeX", p.transform, "ui-btn-close-red");
+            float xSz = Mathf.Max(52f, 88f * k);
+            var closeBg = UI.Img("closeX", p.transform, "ui-k-btn-x");
             closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
             closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(44, 44), new Vector2(1, 1));
+            UI.Place(closeBg.rectTransform, new Vector2(1f, 1f), new Vector2(14f * k, 55f * k), new Vector2(xSz, xSz), new Vector2(1f, 1f));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); onResume?.Invoke(); });
-            var closeIc = UI.Img("ic", closeBg.transform, "ui-ic-white-x");
-            closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
-            UI.Stretch(closeIc.rectTransform, 10f, 10f, 10f, 10f);
+
+            // Cream well holding toggle rows (exact parity with ShowSettings)
+            var well = BuildK0Well(p.transform, out var wellContent, raysOffsetY: 0f, withRays: false, k: k);
+            var wellV = well.gameObject.AddComponent<VerticalLayoutGroup>();
+            wellV.padding = new RectOffset(Mathf.RoundToInt(10f * k), Mathf.RoundToInt(10f * k), Mathf.RoundToInt(10f * k), Mathf.RoundToInt(12f * k));
+            wellV.childControlWidth = true; wellV.childControlHeight = true;
+            wellV.childForceExpandWidth = true; wellV.childForceExpandHeight = false;
+            var wellCsf = well.gameObject.AddComponent<ContentSizeFitter>();
+            wellCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            wellCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var togVlg = wellContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            togVlg.spacing = 8f * k;
+            togVlg.childAlignment = TextAnchor.UpperCenter;
+            togVlg.childControlWidth = true; togVlg.childControlHeight = true;
+            togVlg.childForceExpandWidth = true; togVlg.childForceExpandHeight = false;
 
             // U-293: saved at once, so the choice outlives the app being closed from the pause card
-            Screens.ToggleRowLayout(p.transform, "Sound", () => !Save.D.mute, v => { Save.D.mute = !v; Save.Write(); }, "ui-ic-white-sound");
-            Screens.ToggleRowLayout(p.transform, "Music", () => Save.D.music, v => { Save.D.music = v; Save.Write(); }, "ui-ic-white-music");
+            Screens.ToggleRowLayout(wellContent, "Sound", () => !Save.D.mute, v => { Save.D.mute = !v; Save.Write(); }, "ui-ic-white-sound");
+            Screens.ToggleRowLayout(wellContent, "Music", () => Save.D.music, v => { Save.D.music = v; Save.Write(); }, "ui-ic-white-music");
             if (Application.isMobilePlatform)
-                Screens.ToggleRowLayout(p.transform, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-motion");   // U-109
-            Screens.ToggleRowLayout(p.transform, "Reduce Motion", () => Save.D.rm, v => { Save.D.rm = v; App.I.ApplyReduceMotion(); }, "ui-ic-white-motion");
+                Screens.ToggleRowLayout(wellContent, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-motion");   // U-109
+            Screens.ToggleRowLayout(wellContent, "Reduce Motion", () => Save.D.rm, v => { Save.D.rm = v; App.I.ApplyReduceMotion(); }, "ui-ic-white-motion");
 
-            var sp = UI.Node("spacer", p.transform);
-            sp.gameObject.AddComponent<LayoutElement>().preferredHeight = 6f;
-
+            float pairH = (shortScr ? 66f : 72f) * k;
             var pair = UI.Node("pair", p.transform);
-            pair.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
+            pair.gameObject.AddComponent<LayoutElement>().preferredHeight = pairH;
             var ph = pair.gameObject.AddComponent<HorizontalLayoutGroup>();
-            ph.spacing = 12f; ph.childControlWidth = true; ph.childControlHeight = true; ph.childForceExpandWidth = true; ph.childForceExpandHeight = true;
-            var rBtn = UI.Btn("restart", pair, "ui-pill-ice", "Restart", 18, onRestart, C.Ink, Color.clear);
-            if (rBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text rt2) rt2.font = UI.bodyBold;
-            var hBtn = UI.Btn("home", pair, "ui-pill-ice", "Home", 18, onHome, C.Ink, Color.clear);
-            if (hBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text ht2) ht2.font = UI.bodyBold;
+            ph.spacing = 12f * k; ph.childControlWidth = true; ph.childControlHeight = true; ph.childForceExpandWidth = true; ph.childForceExpandHeight = true;
 
+            int secFs = Mathf.Max(18, Mathf.RoundToInt(24f * k));
+            var rBtn = UI.Btn("restart", pair, "ui-k-btn-blue", null, 0, onRestart);
+            if (rBtn.targetGraphic is UnityEngine.UI.Image rIm) ApplyK1Slice(rIm, k, 1.35f);
+            var rt2 = UI.CardTxt("t", rBtn.transform, "Restart", secFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 2.8f * k, 1.3f * k);
+            rt2.resizeTextForBestFit = true; rt2.resizeTextMinSize = 15; rt2.resizeTextMaxSize = secFs;
+            UI.Stretch(rt2.rectTransform, 22f * k, 16f * k, 22f * k, 10f * k);
+
+            var hBtn = UI.Btn("home", pair, "ui-k-btn-blue", null, 0, onHome);
+            if (hBtn.targetGraphic is UnityEngine.UI.Image hIm) ApplyK1Slice(hIm, k, 1.35f);
+            var ht2 = UI.CardTxt("t", hBtn.transform, "Home", secFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A3A80"), 2.8f * k, 1.3f * k);
+            ht2.resizeTextForBestFit = true; ht2.resizeTextMinSize = 15; ht2.resizeTextMaxSize = secFs;
+            UI.Stretch(ht2.rectTransform, 22f * k, 16f * k, 22f * k, 10f * k);
+
+            float rsmH = (shortScr ? 84f : 92f) * k;
             var rsmWrap = UI.Node("resumeWrap", p.transform);
-            rsmWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 66f;
-            var rsm = UI.Btn("resume", rsmWrap, "ui-btn-green-rect", "Resume", 26, onResume, Color.white, C.Hex("#135E24"));
-            if (rsm.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text rsmT) rsmT.font = UI.bodyBold;
-            UI.Place((RectTransform)rsm.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(246, 62));
+            rsmWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = rsmH;
+            var rsm = UI.Btn("resume", rsmWrap, "ui-k-btn-green", null, 0, onResume);
+            if (rsm.targetGraphic is UnityEngine.UI.Image rsmIm) ApplyK1Slice(rsmIm, k);
+            UI.Place((RectTransform)rsm.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(332f * k, rsmH));
+            int rsmFs = Mathf.Max(24, Mathf.RoundToInt(36f * k));
+            var rsmT = UI.CardTxt("t", rsm.transform, "Resume", rsmFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 3.8f * k, 1.8f * k);
+            rsmT.resizeTextForBestFit = true; rsmT.resizeTextMinSize = 20; rsmT.resizeTextMaxSize = rsmFs;
+            UI.Stretch(rsmT.rectTransform, 42f * k, 22f * k, 42f * k, 14f * k);
+
+            if (!Save.D.rm)
+                UI.Run(UI.Tween(Motion.PopIn, x => { if (p != null) p.transform.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, Motion.OutBack(x)); }));
 
             return r;
         }
