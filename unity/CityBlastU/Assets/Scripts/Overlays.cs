@@ -417,7 +417,7 @@ namespace CityBlast
             return tile;
         }
 
-        // U-281: Unified K1/K2 price/action button with VND-safe horizontal margins (>= 8 pt each side)
+        // U-281 / U-302 / LEAD-2: Unified K1/K2 price/action button with >= 12% side padding, >= 18% vertical padding & VND-safe BestFit
         internal static UnityEngine.UI.Button BuildK2PriceBtn(Transform parent, string name, string label, float k, float w, float h, Action onClick, string sprite = "ui-k-btn-green", Color? ol = null, int maxFs = 0)
         {
             var bt = UI.Btn(name, parent, sprite, null, 0, onClick);
@@ -425,12 +425,14 @@ namespace CityBlast
             UI.Place((RectTransform)bt.transform, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(w, h), new Vector2(1f, 0.5f));
             string safe = (label ?? "").Replace(' ', '\u00A0');
             bool longStr = safe.Length > 7;
-            int fs = maxFs > 0 ? maxFs : Mathf.Max(16, Mathf.RoundToInt((longStr ? 21f : 27f) * k));
+            int fs = maxFs > 0 ? maxFs : Mathf.Max(16, Mathf.RoundToInt((longStr ? 20f : 25f) * k));
             Color stroke = ol ?? (sprite == "ui-k-btn-blue" ? C.Hex("#0A3A80") : sprite == "ui-k2-btn-grey" ? C.Hex("#243047") : C.Hex("#0F5A06"));
-            var t = UI.CardTxt("t", bt.transform, safe, fs, Color.white, TextAnchor.MiddleCenter, stroke, 2.8f * k, 1.3f * k);
+            var t = UI.CardTxt("t", bt.transform, safe, fs, Color.white, TextAnchor.MiddleCenter, stroke, 2.6f * k, 1.2f * k);
             t.resizeTextForBestFit = true; t.resizeTextMinSize = 11; t.resizeTextMaxSize = fs;
-            float sidePad = Mathf.Max(10f, 12f * k);
-            UI.Stretch(t.rectTransform, sidePad, 13f * k, sidePad, 7f * k);
+            float sidePad = Mathf.Max(14f * k, w * 0.135f);
+            float botPad = Mathf.Max(14f * k, h * 0.24f);
+            float topPad = Mathf.Max(8f * k, h * 0.14f);
+            UI.Stretch(t.rectTransform, sidePad, botPad, sidePad, topPad);
             return bt;
         }
 
