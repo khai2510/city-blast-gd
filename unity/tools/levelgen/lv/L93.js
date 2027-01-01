@@ -2,9 +2,9 @@
 // blocks that cover its stone piers; drop the near blocks, then shoot two neighbour piers of the courthouse that stand free.
 // Spec unity/levels-gd/U93/1-GD-SPEC.md.
 'use strict';
-const N = +(process.env.N93 || 26), KC = +(process.env.K93 || 1.8), BX = +(process.env.X93 || 8.2), BZ = +(process.env.Z93 || 9.6);
+const N = +(process.env.N93 || 28), KC = +(process.env.K93 || 2.8), BX = +(process.env.X93 || 8.2), BZ = +(process.env.Z93 || 9.6);
 const Tn = (b, i, n, f) => Array.from({ length: n }, () => ['tnt', b, f || 0, i]);
-const w1 = Tn('D:x+', 0, 1).concat(Tn('E:z+', 0, 1), Tn('F:x+', 0, 1), Tn('G:x-', 0, 1)), W2 = KC > 2 ? 3 : 2, w2 = Tn('C:z+', 1, W2).concat(Tn('C:z+', 2, W2));
+const w1 = Tn('D:x+', 0, 1).concat(Tn('E:z+', 0, 1), Tn('F:x+', 0, 1), Tn('G:x-', 0, 1)), W2 = Math.ceil(KC - 0.4001), w2 = Tn('C:z+', 1, W2).concat(Tn('C:z+', 2, W2));
 module.exports = {
   name: 'Court of Bricks', bp: 'U93', slot: 93, tier: 'N', f: 9, kind: 'scene', hero: 'C', heroId: 'U-U93', teaches: 'L3',
   target: 0.85, yaw: 0, d: 1, kits: ['K93-court.js'],

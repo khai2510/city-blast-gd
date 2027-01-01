@@ -1,6 +1,8 @@
 # Màn 91 · Confetti Row · phiếu (U-301)
 
-Bậc: **Nghỉ (R)**, ngay sau boss L90. Bài: không. Web: **đạt** (01/01/2027). Chưa chạy Unity.
+Bậc: **Rất dễ (R)**, ngay trước màn Siêu khó 100. Bài: không. Web: **ĐẠT** (số đo chính thức 01/01 18:22–18:25, vết nứt giữ giữa các đợt như Unity). Chưa chạy Unity.
+
+**Vị trí trong game: 99** (tệp vẫn là L91). Nhịp khó 01/01 trưa: vị trí 99 phải rất dễ, 91 là Thường, nên đổi chỗ trong nhóm; toà nhà giữ nguyên.
 
 ## 1. Người chơi thấy gì
 - **Cảm giác:** một con phố sơn màu, mười hai nhà dính liền nhau thành hai dãy dài, tầng trệt toàn cửa hàng có mái hiên sọc.
@@ -15,7 +17,7 @@ Bậc: **Nghỉ (R)**, ngay sau boss L90. Bài: không. Web: **đạt** (01/01/2
 | B dãy trước | 0 | +5.2 | 28.2 × 5.0 m | 14–19.5 m | 4 3 4 3 4 3, mỗi tầng 4.6 m |
 
 Phố giữa rộng 5.4 m. Bãi (0, 0) r 19, góc xa nhất 16.1 m.
-Khác màn kề và L39–L50: L39 là lưới 9 toà, L46 là cung 7 gian rời; ở đây chỉ có hai khối dài, ngã theo bề ngang cả dãy. L92 là tháp đôi.
+Khác màn kề và L39–L50: L39 là lưới 9 toà, L46 là cung 7 gian rời; ở đây chỉ có hai khối dài, ngã theo bề ngang cả dãy. Màn 98 (Old Town) là ba khu vuông quanh quảng trường, màn 100 (City Crown) là một tháp giữa vòng sáu toà.
 
 ## 3. Kết cấu và vật liệu
 - Kit `K91-confetti.js`, kiểu `g7uConfetti91`: trụ gạch 0.9 m trên mỗi vách chung (7 trụ một mặt), tường gạch mặt phố, sàn gạch thép, mái nhẹ riêng từng nhà.
@@ -32,11 +34,12 @@ Khác màn kề và L39–L50: L39 là lưới 9 toà, L46 là cung 7 gian rời
 | Đứng yên 8 giây | 0 gãy, lệch 0.003 m |
 | TNT | 26 |
 | Lời giải đợt 1 | 93.7 % |
-| Chơi mù `moi` (`blind 6`, NOISE=1) | 6/6, TB 95.7 %, dùng 15.0 TNT |
-| Chơi mù `thuong` | 6/6, TB 96.3 %, dùng 20.7 TNT |
+| Chơi mù `moi` (`blind 6`, NOISE=1, KEEPHP=1) | 6/6, TB 95.9 %, dùng 15.0 TNT |
+| Chơi mù `thuong` | 6/6, TB 96.2 %, dùng 20.7 TNT |
 | Chơi mù `gioi` | 6/6, TB 97.5 %, dùng 21.2 TNT |
 
-Tự phá: 26 TNT dồn một trụ không đổ gì (cần hai trụ). Bắn bừa từng quả vẫn thắng, chấp nhận ở màn Nghỉ.
+Cả ba vai 18/18 (100 %).
+Tự phá: 26 TNT dồn một trụ không đổ gì (cần hai trụ). Bắn bừa từng quả vẫn thắng, đúng ý của vị trí rất dễ. Mối nối gãy lúc vào màn: 0/691.
 
 ## 6. Rủi ro khi sang Unity
 - Dãy dài 28 m là một nhóm khối. Nếu liên kết gạch gãy sớm, chỉ nửa dãy ngã: vẫn đủ bom cho đợt hai. Nếu cần thì tăng `shove` lên 3.

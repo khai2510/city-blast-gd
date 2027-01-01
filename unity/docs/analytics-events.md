@@ -72,6 +72,11 @@ Tham số nào sự kiện đã tự đặt thì giữ nguyên, khung không ghi
 | `gift_show` / `gift_claim` | `step` / `step`, `coins`, `booster` | `Screens` | Có |
 | `back_gift` | `coins` | `App.BackGift` | Có |
 | `streak_win` / `streak_chest` / `streak_end` | `n` / `step`, `coins` / `n` | `Game`, `App` | Có |
+| `life_lost` | `level` (màn của lượt mất mạng), `how` `lose` (rời thẻ thua) / `quit` (rời màn khi chưa xong: Home, Restart, Map) / `relaunch` (app tắt giữa lượt), `lives` (mạng còn lại) | `App.SettleTry` (U-319: mạng chỉ mất khi lượt đã nổ mà không thắng kết thúc; Play On rồi thắng không mất) | Mới |
+| `lives_out` | `level` | `App.SettleTry`, khi mạng còn 0 | Mới |
+| `lives_card` | `from` (`home`, `map`, `chest`, `next`, `retry`, `skip`, `restart`, `pill`), `lives` (mạng còn lúc mở) | `Overlays.MoreLives` | Mới |
+| `lives_refill` | `coins` (xu trả), `lives` (mạng trước khi nạp) | `Overlays.MoreLives` (nút Refill) | Mới |
+| `life_ad` | `lives` (mạng sau khi cộng) | `Overlays.MoreLives` (xem quảng cáo +1) | Mới, ngủ tới khi bật quảng cáo |
 | `error` | `kind` `error` / `exception` / `assert`, `msg` (dòng đầu, ≤ 120 ký tự, đường dẫn thay bằng `<path>`), `where` (khung đầu của stack), `level` (0 = ngoài màn), `device` | `AnalyticsLog.OnLog` | Mới |
 | `low_fps` | `level`, `fps` (trung bình 5 s), `device`, `q` (quality level), `w`, `h` | `AnalyticsLog.Tick` | Mới |
 | `ad_revenue` | `placement`, `format`, `network`, `usd` | | Chưa: làm cùng SDK quảng cáo (U-218) |
@@ -178,6 +183,10 @@ khi Khai duyệt (QUEUE U-315).
 | `offer_view` / `offer_show` / `offer_open` / `offer_close` | design `<ev>:<id>` | |
 | `ad_*` (`mock` false) | design `<ev>:<placement>` | |
 | `gift_show`, `gift_claim`, `streak_chest` / `streak_win`, `streak_end` / `back_gift` | design `<ev>`, value = `step` / `n` / `coins` | |
+| `life_lost` | design `lives:lost:<how>`, value = màn | U-319 |
+| `lives_out` | design `lives:out`, value = màn | |
+| `lives_card` | design `lives:card:<from>`, value = `lives` | |
+| `lives_refill` / `life_ad` | design `lives:refill` / `lives:ad`, value = `lives` | |
 | còn lại | design `<ev>`, value = màn | Ký tự ngoài `A-Z a-z 0-9 space - _ . ( ) ! ?` thành `_`, tối đa 64 |
 | `mock` true, `bench_probe` | không gửi | |
 

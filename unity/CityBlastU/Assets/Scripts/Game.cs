@@ -1994,6 +1994,7 @@ namespace CityBlast
                 Services.Analytics.Event("streak_win", new Dictionary<string, object> { { "n", Save.D.shop.streak.count } });
             string bk = L.slot.ToString(); int best = SaveData.Get(Save.D.bp, bk); SaveData.Set(Save.D.bp, bk, Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));   // U-258: per slot
             DropRescueHold();   // U-300(1): the level is won
+            Lives.Won(ref Save.D.lives);   // U-319: a won try costs no life (also after a Play On)
             Save.Write();
             AudioMan.I.Sting("win");
             Services.Analytics.Event("level_end", TryInfo("win"));   // U-217: + tnt_used, tnt_left (Analytics.cs adds sec, try_n)
@@ -2003,7 +2004,7 @@ namespace CityBlast
             // and the pack of that step (Starter / Builder / Master, OfferTiming.OnHome) come up; every other Next plays on
             bool nextViaHome = firstWin && OfferConfig.NextViaHome(levelIdx + 1);
             clearR = Overlays.Cleared(levelIdx + 1, pct, basePay, chestFrom, chestTo,
-                () => { if (nextViaHome) App.I.GoHome(0, false); else App.I.PlayLevel(nextIdx); },
+                () => { if (nextViaHome) App.I.GoHome(0, false); else App.I.Play(nextIdx, "next"); },   // U-319: App.Play asks for a life
                 () => App.I.GoHome(0, false), piggyAdd, stGift.step, stGift.coins);
         }
 
@@ -2051,11 +2052,13 @@ namespace CityBlast
                 onSeeDown = () => ShowStandRing(sb);
                 onSeeUp = HideStandRing;
             }
+            // U-319: Try Again / Next Level / Use Safety Net need a life (App.Play: out of lives = the More Lives card over this
+            // one); the try's own life goes when this card is left (App.EndLevel), so the Play On offer above always comes first
             lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue,
-                () => { onGiveUp(); App.I.PlayLevel(idx, true); },
-                () => { onGiveUp(); App.I.PlayLevel(idx + 1); },
+                () => { onGiveUp(); App.I.Play(idx, "retry", true); },
+                () => { onGiveUp(); App.I.Play(idx + 1, "skip"); },
                 () => { onGiveUp(); App.I.GoHome(0, true); },
-                () => { onGiveUp(); App.I.PlayLevel(idx, true, false, true); },
+                () => { onGiveUp(); App.I.Play(idx, "retry", true, false, true); },
                 onGiveUp, streakLine, rescuePacks, RescueAd, standLine, onSeeDown, onSeeUp,
                 streakN: streakLine != null ? Save.D.shop.streak.count : 0);   // U-262(2): the real count for the give-up warning
         }
@@ -2180,8 +2183,9 @@ namespace CityBlast
             paused = true; Time.timeScale = 0f;
             if (retShown) { Hud.I.Reticle(false, Vector2.zero, false, 0); retShown = false; }   // U-61b: web body.paused #bRet
             int idx = levelIdx;
+            // U-319: Restart needs a life for the new try (out of lives: More Lives over this card, its ✕ back here)
             pauseR = Overlays.Pause(Resume,
-                () => LeaveTry(() => { Resume(); Quit("restart"); App.I.PlayLevel(idx, true, true); }),
+                () => LeaveTry(() => App.I.Gate("restart", () => { Resume(); Quit("restart"); App.I.PlayLevel(idx, true, true); })),
                 () => LeaveTry(() => { Resume(); Quit("home"); LeaveStreak(); App.I.GoHome(0, true); }));
         }
 
@@ -2316,11 +2320,13 @@ namespace CityBlast
         }
 
         // U-133 + U-307(a): the try is spent (the first BLAST, Ball swing or Sky Strike; each calls this): the streak counts the
-        // try, and the boosters picked before the level are used up (no longer given back when the level is left)
+        // try, and the boosters picked before the level are used up (no longer given back when the level is left).
+        // U-319: from L20 on it also costs a life unless it is won (App.SettleTry takes it when the level is left)
         void TrySpent()
         {
             bool w = Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level);
             if (Boosters.SpendPick(L.slot)) w = true;
+            if (Lives.Active(Save.D.level)) { GameClock.Read(); if (Lives.Spend(ref Save.D.lives, levelIdx + 1, GameClock.Now)) w = true; }
             if (w) Save.Write();
         }
 

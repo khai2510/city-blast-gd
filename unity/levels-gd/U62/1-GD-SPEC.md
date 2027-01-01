@@ -32,6 +32,7 @@ Màu: tường đầu hồi chuyển dần `#DF7650` → `#E8925A` → `#EDA95F`
 Đo với `KEEPHP=1` (vết nứt giữ giữa các đợt như Unity). Tổng 15/18 = 83 %, đúng dải Thường; TNT dùng trung bình 18.4/24 = 77 %. Vai `gioi` kém `moi` 1 lượt.
 Bắn một cột của từng đoạn (2 quả): B 44.7 %, C 36.4 %, D 18.1 %, E 9.8 %; đoạn A mất một cột thì vẫn đứng (0.8 %).
 Tự phá: dồn 12 quả vào một cột to của A: 0.8 %. 4 quả mỗi cột to: 0 %. Đẩy B trước (2 quả) rồi 10 quả vào hai cột của A: 44.7 → 98.7 %, vẫn thắng nhưng mất hai đợt và 12 quả.
+Lối rẻ còn sót (quét thêm 01/01 chiều): 6 quả dồn một chỗ trên thân hoặc cột nhà B, C hay thân A thắng 87–93 % ở 6 trong 124 cách thử, 8 quả ở 14 trong 48 cách (ví dụ 4 + 4 quả vào hai cột mảnh của B: 90 %). Lý do: gốc nhà B văng ngược, đập gãy chân A. Đã thử thân chắc 12 TNT, mối nối `core`, nặng hơn 1.5–2.5 lần: vẫn còn 6–10 cách và bot lên 17/18. Nới khe A–B từ 2.6 lên 4.0 m: còn 4 trong 105 cách, nhưng A ngã có lúc hụt B nên bot còn 12/18 (67 %, dưới dải). Giữ khe 2.6 m. Ba vai bot không bắn vào thân nên không đo được lối này; khi sang Unity cần thử riêng cách 4 + 4 quả vào B.
 
 ## Rủi ro khi sang Unity
 - Chuỗi dựa vào cột mảnh gãy khi đoạn bên dựa sang (chịu nén `c`). Unity có thể chỉ nghiêng rồi tựa nhau: xem đoạn B, C có gục hẳn không. Nếu tựa nhau thì giảm cột mảnh còn 0.9 m, không tăng TNT.

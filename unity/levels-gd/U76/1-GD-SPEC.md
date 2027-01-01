@@ -1,7 +1,8 @@
 # Màn 76 · Leaning Ledger · phiếu (U-301, lô L71–L80)
 
-Bậc **Thường (N)**. Bài **L1**: ngắm hướng đổ. Slot 76. Kiểu nhà mới trong `lv/K76-ledger.js`: `g7uLedger76` (chồng sổ), `g7uLift76` (tháp thang máy thép), `g7uAnnex76` (toà thấp). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **CẦN ĐO LẠI (tạm dừng 01/01 12:50).** Số trong phiếu đạt dải theo cách đo cũ (mỗi lần BLAST hồi đầy độ bền). Cách mới giữ vết nứt giữa các đợt như Unity, màn thường dễ hơn; chưa đo lại nên chưa tính là đạt. Bước kế tiếp: `lv.sh 76 blind 4`; lệch dải thì siết kết cấu, tối đa 3 vòng. Lưu ý (số cũ): ở lượt chốt vai giỏi 5/6, vai mới 6/6, chênh đúng một lượt; lượt đo ngay trước đó (chỉ khác U3 mềm hơn) là 6/6 và 5/6. Chưa thử trên Unity.
+Bậc **Thường (N)**. Bài **L1**: ngắm hướng đổ. Slot file 76. Kiểu nhà mới trong `lv/K76-ledger.js`: `g7uLedger76` (chồng sổ), `g7uLift76` (tháp thang máy thép), `g7uAnnex76` (toà thấp). Không cơ chế mới, không toà xanh, không thùng đỏ.
+**Vị trí trong game: 76** (nhịp khó 01/01 trưa: 76 là Thường, không đổi chỗ).
+Trạng thái: **ĐẠT trên web** (01/01 chiều, vết nứt giữ nguyên giữa các đợt như Unity). Bản cũ đo lại được 16/18 nhưng vai giỏi kém vai mới một lượt; siết chân chồng sổ một vòng (một quả → hai quả một chân, đúng với dáng chân 1.8 m rất dày) thì vẫn 16/18 và vai giỏi hơn vai mới. Không bớt bom. Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -27,7 +28,7 @@ Góc xa nhất 16.9 m. Khác màn bên: L75 là chín ký túc xá thấp, L77 l
 
 ## 3. Vật liệu và bảng màu
 Trang sổ kem `#F4ECD8`, bìa vải sáu màu (nâu đỏ `#6B3A30`, lục `#2F6353`, vàng đất `#C28A35`, tím `#5C3B60`, rêu `#46603A`, nâu `#8C5B3B`), chữ vạch vàng `#E0B04C`, kính xanh xám.
-Chịu lực: sáu chân bê tông 1.8 m hai hàng, `pierTnt 1.25`, luật `stiff-tip` cần mất hai chân cạnh nhau, `reach 1.5`, `shove 4`; tháp thang máy chân bê tông, thân cột thép giằng chéo; toà thấp và tháp thang máy `weak-tip`, `pierTnt 1.25`; riêng U3 trụ góc tầng trệt 1.5 m có đai đá, `pierTnt 2.6` (ba quả dồn một chỗ).
+Chịu lực: sáu chân bê tông 1.8 m hai hàng, `pierTnt 2` (hai quả một chân), luật `stiff-tip` cần mất hai chân cạnh nhau, `reach 1.5`, `shove 4`; tháp thang máy chân bê tông, thân cột thép giằng chéo; toà thấp và tháp thang máy `weak-tip`, `pierTnt 1.25`; riêng U3 trụ góc tầng trệt 1.5 m có đai đá, `pierTnt 2.6` (ba quả dồn một chỗ).
 
 ## 4. Lời giải mẫu (9 TNT, hai lượt)
 1. Chồng sổ mặt z+: 2 quả vào chân giữa, 2 quả vào chân phải của hàng trước. Cả chồng gập về z+, phủ U1, U2; đuôi nhà hất đổ luôn tháp thang máy.
@@ -37,12 +38,12 @@ Người chơi không ngắm được hướng thường phải dùng gần hế
 ## 5. Số đo (web)
 | Khối | Mối nối | TNT | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
 |---|---|---|---|---|---|---|---|
-| 183 | 377 | 24 | 0 gãy, trôi 0.026 m | 68.2 → 93.4 % (4 + 5) | 6/6 (TB 17.0 TNT) | 5/6 (TB 19.7 TNT) | 5/6 (TB 22.3 TNT) |
-Chơi mù có độ lệch tay, 18 lượt: **16/18 = 89 %** (dải Thường 70–90 %).
+| 183 | 377 | 24 | 0 gãy, trôi 0.026 m | 67.9 → 92.2 % (4 + 5) | 5/6 (TB 19.8 TNT) | 5/6 (TB 20.3 TNT) | 6/6 (TB 22.3 TNT) |
+Chơi mù có độ lệch tay, 18 lượt: **16/18 = 89 %** (dải Thường 70–90 %). Không ai thắng trong đợt đầu. Hai lượt thua (20 % và 31 %) đều vì rải bom làm chồng sổ chưa ngã, trong khi ba toà thấp đã xuống hết.
 
 ## 6. Tự phá
-- Một quả vào chân giữa: 1 %. Bốn quả đúng chỗ: 68.2 %, chưa thắng vì còn U3 và phần dưới của hai toà thấp.
-- Không có lối thắng rẻ: ở lượt chốt không ai thắng trong đợt đầu, cao nhất 79 %.
+- Một quả vào chân giữa: 0 %. Bốn quả đúng chỗ: 67.9 %, chưa thắng vì còn U3 và phần dưới của hai toà thấp.
+- Không có lối thắng rẻ: ở lượt chốt đợt đầu cao nhất 68 %.
 - Phần sót là các toà thấp, trống bốn phía, góc nào cũng bắn tới. Không có toà xanh.
 
 ## 7. Rủi ro khi sang Unity

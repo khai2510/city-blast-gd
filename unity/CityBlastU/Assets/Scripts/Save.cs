@@ -46,6 +46,7 @@ namespace CityBlast
         public ShopState shop = new ShopState();
         public RescueHold resc = new RescueHold();   // U-300(1)
         public PickHold pick = new PickHold();       // U-307(a)
+        public LivesState lives;                     // U-319 (Lives.cs): a save without it = full, nothing owed
 
         public static int Get(List<KV> l, string k) { foreach (var e in l) if (e.k == k) return e.v; return 0; }
         public static void Set(List<KV> l, string k, int v) { foreach (var e in l) if (e.k == k) { e.v = v; return; } l.Add(new KV { k = k, v = v }); }

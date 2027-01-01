@@ -362,6 +362,12 @@ namespace CityBlast
                 case "gift_show": case "gift_claim": case "streak_chest": Design(name, true, PInt(p, "step")); return;
                 case "streak_win": case "streak_end": Design(name, true, PInt(p, "n")); return;
                 case "back_gift": Design(name, true, PInt(p, "coins")); return;
+                // U-319: lives (how = lose / quit / relaunch; from = the Play that was tapped, or "pill"; value = lives left)
+                case "life_lost": Design("lives:lost:" + Part(PStr(p, "how"), "lose"), true, level); return;
+                case "lives_out": Design("lives:out", true, level); return;
+                case "lives_card": Design("lives:card:" + Part(PStr(p, "from"), "none"), true, PInt(p, "lives")); return;
+                case "lives_refill": Design("lives:refill", true, PInt(p, "lives")); return;
+                case "life_ad": Design("lives:ad", true, PInt(p, "lives")); return;
                 default: Design(Part(name, "event"), level > 0, level); return;
             }
         }

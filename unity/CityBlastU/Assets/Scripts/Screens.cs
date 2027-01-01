@@ -38,6 +38,10 @@ namespace CityBlast
         string liveOfferId, shopShownOfferId, offerModalId;
         long liveOfferSecs, shopOfferSecs, offerModalSecs;
         float liveOfferRefT, shopOfferRefT, offerModalRefT, homeBuiltW, homeBuiltH;
+        // U-319: Home lives pill (livesPill: ic / n / tm / plus); livesSecs = seconds to the next life at livesRefT, 0 = full
+        GameObject livesPillGo, livesPlusGo;
+        UnityEngine.UI.Text livesNTxt, livesTmTxt;
+        long livesSecs; float livesRefT;
         Action homeRefresher;
         readonly List<Action> refreshers = new List<Action>();
 
@@ -1248,6 +1252,36 @@ namespace CityBlast
             var logoFloat = logoImg.gameObject.AddComponent<UIIdleFloat>();
             logoFloat.amplitude = 1.8f * ks; logoFloat.period = 3.8f;
 
+            // ---------------- U-319: LIVES PILL (works; its look and its place in the top bar are U-320's) ----------------
+            // under the logo, between the side rails (layoutHomeVert places it): heart with the lives left on it, "Full" or the time
+            // to the next life, "+" while not full. Hidden before LivesConfig.FromLevel. A tap: More Lives (or "Lives are full!")
+            var livesPill = UI.Img("livesPill", col, "ui-k-home-pill-cream");
+            Overlays.ApplyK1Slice(livesPill, ks);
+            var livesPillRt = livesPill.rectTransform;
+            UI.Place(livesPillRt, new Vector2(0.5f, 1f), new Vector2(7f * ks, -(topOff + 216f * ks)), new Vector2(112f * ks, 42f * ks), new Vector2(0.5f, 1f));
+            livesPillGo = livesPill.gameObject;
+            var livesBtn = livesPillGo.AddComponent<UnityEngine.UI.Button>();
+            livesBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            livesBtn.gameObject.AddComponent<UIPressSpring>();
+            livesBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); OnLivesTap(); });
+            var livesIc = UI.Img("ic", livesPillRt, "ic-heart");
+            livesIc.type = UnityEngine.UI.Image.Type.Simple; livesIc.preserveAspect = true; livesIc.raycastTarget = false;
+            UI.Place(livesIc.rectTransform, new Vector2(0f, 0.5f), new Vector2(-16f * ks, 2f * ks), new Vector2(52f * ks, 52f * ks), new Vector2(0f, 0.5f));
+            int livesNFs = Mathf.Max(16, Mathf.RoundToInt(22f * ks));
+            livesNTxt = UI.CardTxt("n", livesIc.transform, Lives.Max.ToString(), livesNFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#8B0E0A"), 2.4f * ks, 1.2f * ks);
+            livesNTxt.raycastTarget = false;
+            UI.Stretch(livesNTxt.rectTransform, 0f, 5f * ks, 0f, 0f);
+            int livesTmFs = Mathf.Max(14, Mathf.RoundToInt(18f * ks));
+            livesTmTxt = UI.CardTxt("tm", livesPillRt, "Full", livesTmFs, C.Hex("#5A3510"), TextAnchor.MiddleCenter);
+            livesTmTxt.raycastTarget = false;
+            livesTmTxt.resizeTextForBestFit = true; livesTmTxt.resizeTextMinSize = 12; livesTmTxt.resizeTextMaxSize = livesTmFs;
+            UI.Stretch(livesTmTxt.rectTransform, 38f * ks, 9f * ks, 24f * ks, 7f * ks);
+            var livesPlus = UI.Img("plus", livesPillRt, "ui-k-home-btn-plus");
+            livesPlus.type = UnityEngine.UI.Image.Type.Simple; livesPlus.preserveAspect = true; livesPlus.raycastTarget = false;
+            UI.Place(livesPlus.rectTransform, new Vector2(1f, 0.5f), new Vector2(-2f * ks, 1f * ks), new Vector2(26f * ks, 26f * ks), new Vector2(1f, 0.5f));
+            livesPlusGo = livesPlus.gameObject;
+            livesPillGo.SetActive(false);
+
             // ---------------- SIDE HEXAGONAL BADGES (100x106 hex + 94x33 gold-rimmed nameplate, mk.py lines 13-20 & 30; U-322 layout rhythm) ----------------
             float yTopHex = 296f * ks + sideShift;
             float yBotHex = 452f * ks + sideShift;
@@ -1360,8 +1394,7 @@ namespace CityBlast
             {
                 Services.Haptics.Play("play_tap");
                 if (PastLast) { ShowMap(); BumpSoonLabel(mapSoonRt); return; }   // U-251(1): open Map with gentle bounce, no duplicate toast
-                Motion.FlashTransition();
-                App.I.PlayLevel(Save.D.level);
+                App.I.Gate("home", () => { Motion.FlashTransition(); App.I.PlayLevel(Save.D.level); });   // U-319: out of lives = More Lives
             });
             playImg = playBtn.targetGraphic as UnityEngine.UI.Image;
             if (playImg != null) playImg.type = UnityEngine.UI.Image.Type.Simple;
@@ -1450,6 +1483,7 @@ namespace CityBlast
                 float curLogoY = curTopOff + (compactH ? 66f : 78f) * ks;
                 logoStage.anchoredPosition = new Vector2(0f, -curLogoY);
                 logoStage.sizeDelta = new Vector2(248f * ks, curLogoH);
+                livesPillRt.anchoredPosition = new Vector2(7f * ks, -(curLogoY + curLogoH + 4f * ks));   // U-319: under the logo
                 float colW = col.rect.width > 100f ? col.rect.width : Mathf.Min(UI.Size.x, UI.MaxContentWidth);
                 HomeLogoBottomCss = topSafe + curLogoY + curLogoH;
                 HomeBannerClearWidthCss = Mathf.Max(160f * ks, colW - 224f * ks);
@@ -1513,6 +1547,7 @@ namespace CityBlast
                 bool dailyCanClaim = DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day);
                 if (dailyRedDot != null) dailyRedDot.gameObject.SetActive(dailyCanClaim);
                 if (dailyWiggle != null) dailyWiggle.active = dailyCanClaim;
+                RefreshLivesPill();   // U-319
                 if (boostsIcImg != null) boostsIcImg.sprite = UI.S(LatestUnlockedBoosterIcon());
                 // U-307(b) (Khai 01/01/2027): the Boosters button waits for the first booster (the Ball's card at L9); a save past L9
                 // has it at once (Intros.QuietGrants at the start). No booster reaches Home before that (Daily day 7 and the Welcome
@@ -1892,8 +1927,7 @@ namespace CityBlast
             {
                 closeChest();
                 if (PastLast) { ShowMap(); BumpSoonLabel(mapSoonRt); return; }   // U-251(1): view Map cleanly without duplicate toast
-                Motion.FlashTransition();
-                App.I.PlayLevel(Save.D.level);
+                App.I.Gate("chest", () => { Motion.FlashTransition(); App.I.PlayLevel(Save.D.level); });   // U-319
             });
             Overlays.ApplyK1Slice(playBtn.targetGraphic as UnityEngine.UI.Image, k);
             UI.Place((RectTransform)playBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(326f * k, 100f * k));
@@ -2640,7 +2674,7 @@ namespace CityBlast
                 }
 
                 var node = UI.Btn("node" + i, nodesLayer, spr, (i + 1).ToString(), isCur ? 32 : 26,
-                    () => { if (k <= Save.D.level) { Motion.FlashTransition(); App.I.PlayLevel(k); } },
+                    () => { if (k <= Save.D.level) App.I.Gate("map", () => { Motion.FlashTransition(); App.I.PlayLevel(k); }); },   // U-319
                     isLock ? C.Hex("#DDE5F0") : Color.white, numOl);
                 if (isCur)
                 {
@@ -2777,8 +2811,7 @@ namespace CityBlast
             play = UI.Btn("play", col, mapPast ? "ui-k-btn-blue" : nxBoss ? "btn-boss" : nxHard ? "btn-hard" : "ui-btn-play-green", null, 0, () =>
             {
                 if (mapPast) { Services.Haptics.Play("play_tap"); BumpSoonLabel(play != null ? (RectTransform)play.transform : null); return; }
-                Motion.FlashTransition();
-                App.I.PlayLevel(nx);
+                App.I.Gate("map", () => { Motion.FlashTransition(); App.I.PlayLevel(nx); });   // U-319
             });
             mapSoonRt = mapPast ? (RectTransform)play.transform : null;
             // U-302 / LEAD-2: wider CTA (260x78) with >=12% horizontal and >=18% vertical padding around [Play] + "Level N"
@@ -4139,6 +4172,30 @@ namespace CityBlast
             if (ok.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text okt) { okt.font = UI.bodyBold; UI.Stretch(okt.rectTransform, 6f, 7f, 6f, 4f); }
         }
 
+        // U-319: the Home lives pill from the save (the caller read GameClock); hidden before lives count
+        void RefreshLivesPill()
+        {
+            if (livesPillGo == null) return;
+            bool on = Lives.Active(Save.D.level);
+            if (livesPillGo.activeSelf != on) livesPillGo.SetActive(on);
+            livesSecs = 0;
+            if (!on) return;
+            int left = Lives.Left(ref Save.D.lives, GameClock.Now);
+            livesSecs = Lives.SecsToNext(ref Save.D.lives, GameClock.Now);
+            livesRefT = Time.realtimeSinceStartup;
+            if (livesNTxt != null) livesNTxt.text = left.ToString();
+            if (livesTmTxt != null) livesTmTxt.text = livesSecs > 0 ? Lives.Clock(livesSecs) : "Full";
+            if (livesPlusGo != null) livesPlusGo.SetActive(livesSecs > 0);
+        }
+
+        // U-319: the pill's tap: More Lives while not full (Refill / Free +1 from Home), else a word
+        void OnLivesTap()
+        {
+            GameClock.Read();
+            if (Lives.SecsToNext(ref Save.D.lives, GameClock.Now) <= 0) { UI.Toast("Lives are full!"); return; }
+            Overlays.MoreLives("pill", Refresh, Refresh);
+        }
+
         // U-129a: a purchase or a restore changed the save: redraw what shows it
         public void WalletChanged()
         {
@@ -4189,6 +4246,12 @@ namespace CityBlast
                 long rem = offerModalSecs - (long)(Time.realtimeSinceStartup - offerModalRefT);
                 if (rem > 0) offerModalTimerTxt.text = "Ends " + FormatCountdown(rem);
                 else { offerModalSecs = 0; offerModalTimerTxt.text = "Offer Ended"; Refresh(); }
+            }
+            if (livesTmTxt != null && livesPillGo != null && livesPillGo.activeInHierarchy && livesSecs > 0)   // U-319
+            {
+                long rem = livesSecs - (long)(Time.realtimeSinceStartup - livesRefT);
+                if (rem > 0) livesTmTxt.text = Lives.Clock(rem);
+                else { livesSecs = 0; GameClock.Read(); RefreshLivesPill(); }   // a life is back (or the clock moved): read again
             }
             // U-196(1): Warm golden pulse on Home Chest button & subtle shimmer on 5th empty dot at 4/5 (static under Reduce Motion)
             if (home != null && home.gameObject.activeSelf && homeChestProg == Economy.ChestEvery - 1 && !PastLast)   // U-240(3): no pulse past the last level

@@ -1,4 +1,4 @@
-// L91 Confetti Row (U-301, REST after the L90 boss): twelve painted town houses in two tight terraces of six, either side of a narrow
+// L91 Confetti Row (U-301, VERY EASY, played at position 99 just before the L100 boss): twelve painted town houses in two tight terraces of six, either side of a narrow
 // street along x; every terrace is one row of shared party walls, so it goes over as one long front. Spec unity/levels-gd/U91/1-GD-SPEC.md.
 'use strict';
 const HW = 2.35, Z = +(process.env.Z91 || 5.2), FA = +(process.env.FA91 || 4.8), FB = +(process.env.FB91 || 4.6), N = +(process.env.N91 || 26), PT = +(process.env.PT91 || 1);

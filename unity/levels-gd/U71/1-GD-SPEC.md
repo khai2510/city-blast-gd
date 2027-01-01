@@ -1,17 +1,19 @@
 # Màn 71 · Tailor Street · phiếu (U-301, lô L71–L80)
 
-Bậc **Nghỉ (R)**, ngay sau Boss L70. Bài: không. Slot 71. Kiểu nhà mới `g7uTailor71` (file `lv/K71-tailor.js`), không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
+Bậc **Thường (N)** từ 01/01 trưa (trước đó Nghỉ), ngay sau Siêu khó L70. Bài **L2**: đổ chùm. Slot file 71. Kiểu nhà mới `g7uTailor71` (file `lv/K71-tailor.js`), không cơ chế mới, không toà xanh, không thùng đỏ.
+**Vị trí trong game: 71** (nhịp khó 01/01 trưa: 71 là Thường). Nhà và bố cục giữ nguyên, không bớt bom; chỉ dày trụ tầng trệt từ 0.9 m gạch trơn lên 1.2 m ốp đá, một quả làm nứt, hai quả mới vỡ.
+Trạng thái: **ĐẠT trên web** (01/01 chiều, vết nứt giữ nguyên giữa các đợt như Unity). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
 |---|---|
 | Nhìn vào thấy | Một con phố thợ may: mười nhà gạch ba tầng hẹp và cao, mái đồng, mái dốc có đầu hồi bậc, mái chóp cụt; tầng trệt là cửa hàng mái che sọc, biển hình nút áo, cuộn chỉ, cây kéo |
-| Thử đầu tiên | Đặt mỗi nhà một quả ở chân. Nhà trúng trụ góc ngã sang nhà bên |
+| Thử đầu tiên | Đặt mỗi nhà một quả ở chân: trụ đá nứt, chưa nhà nào ngã |
+| Vì sao chưa được | Trụ góc dày 1.2 m ốp đá, cần hai quả vào đúng một trụ |
 | Khoảnh khắc đã mắt | Cả dãy bốn nhà ngã dọc phố, nhà sau đè nhà trước; hai nhà cuối phố ngã vào nhau |
-| Vì sao có thể chưa xong lượt đầu | Mười nhà, một lượt thường chỉ đủ 5–7 nhà; còn một nhà đứng là điểm dừng dưới 60 % (phần chiều cao) |
-| `ftip` (thua) | **Start at the back corners.** (5 từ) |
-| `dud` | "Make them fall into each other!" |
+| Vì sao có thể chưa xong lượt đầu | Mười nhà, một lượt thường chỉ đủ 3–4 nhà; còn một nhà đứng là điểm dừng dưới 60 % (phần chiều cao) |
+| `ftip` (thua) | **Two bombs on one pier.** (5 từ) |
+| `dud` | "One bomb only cracks a pier!" |
 
 ## 2. Bố cục (toạ độ web; góc mở nhìn từ +x +z)
 Chữ U kéo dài theo trục z, miệng mở về +z. Lòng phố rộng 9.4 m, khe giữa hai nhà cùng dãy 2.5 m, đủ gần để nhà ngã chạm nhà bên.
@@ -26,23 +28,26 @@ Góc xa nhất 17.1 m (bãi bán kính 19 m). Khác màn bên: L70 là tháp gi�
 
 ## 3. Vật liệu và bảng màu
 Tường gạch `#C9583A` / `#D9714A`, bốn nhà phủ vữa màu (`#F0D9A8`, `#E7B7A0`, `#BFD3B4`), nẹp đá kem. Mái đồng `#3E7B73`, mái tím than `#5E5A58`, mái nâu `#6B4A3E`, ngói xám. Mặt tiền cửa hàng xanh rêu `#2F5D57`, mận `#7A2F3E`, ô liu `#4A5D3A`, tím `#5A3A6B`; mái che sọc vàng, cam, ngọc, hồng đậm.
-Chịu lực: trụ gạch 2 × 2 để nguyên máu gốc (1 TNT đủ vỡ trụ sát bên), luật nền `weak-tip`, `shove 1.5`.
+Chịu lực: bốn trụ góc 1.2 m, chân và đầu ốp đá kem, thân chia lớp đá; `pierTnt 1.5` (một quả chỉ làm nứt, hai quả vỡ), luật nền `weak-tip` (mất một trụ góc là nhà ngã về phía đó), `shove 1.5`.
 
-## 4. Lời giải mẫu
-7 TNT, một đợt, mỗi nhà một quả vào trụ góc phía trước: R1, R2, R3, L1, L2, L3 (mặt z+, trụ bên phải) và B1 (mặt x+, trụ gần phố). Hai dãy ngã dọc phố, nhà sau đè nhà trước, R4 và L4 đổ theo; B1 kéo B2.
+## 4. Lời giải mẫu (18 TNT, hai lượt)
+1. Dãy trái L1–L4 mặt z+, trụ bên phải, mỗi nhà 2 quả; B1 mặt x+ trụ gần phố 2 quả. Dãy trái ngã dọc phố, nhà sau đè nhà trước; B1 kéo B2: 34.8 %.
+2. Dãy phải R1–R4 mặt z+, trụ bên phải, mỗi nhà 2 quả: 97.6 %.
+Điểm chỉ nhảy khi nhà cao cuối cùng xuống (phần chiều cao), nên sau lượt một mới 34.8 % dù đã hạ năm nhà.
 
 ## 5. Số đo (web)
 | Khối | Mối nối | TNT | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
 |---|---|---|---|---|---|---|---|
-| 297 | 597 | 32 | 0 gãy, trôi 0.002 m | 97.6 % (7 TNT, một đợt) | 6/6 (TB 14.3 TNT) | 6/6 (TB 32.0 TNT) | 6/6 (TB 31.0 TNT) |
-Chơi mù có độ lệch tay, 18 lượt: **18/18** (dải Nghỉ 90–100 %). Không ai thắng trong lượt nổ đầu: vai mới 2–3 lượt, hai vai kia 3–4 lượt. Vai mới tốn ít TNT nhất vì rải đều mỗi nhà một quả, đúng ý màn Nghỉ.
+| 297 | 597 | 32 | 0 gãy, trôi 0.002 m | 34.8 → 97.6 % (10 + 8 = 18 TNT) | 5/6 (TB 26.3 TNT) | 5/6 (TB 32.0 TNT) | 6/6 (TB 31.5 TNT) |
+Chơi mù có độ lệch tay, 18 lượt: **16/18 = 89 %** (dải Thường 70–90 %). Không ai thắng trong đợt đầu. Các lượt thua dừng ở 54–56 %: còn đúng một nhà đứng (R2 hoặc B2) khi hết bom.
+Bản trụ cần đúng hai quả nặng tay hơn (`pierTnt 2.0`) chỉ được 6/12, thuộc dải Khó, nên không dùng.
 
 ## 6. Tự phá
-- Một quả vào nhà cao nhất: 11 %. Dồn cả lượt 12–13 TNT vào hai, ba nhà: 20–34 %. Không có lối thắng rẻ một điểm.
+- Một quả vào nhà cao nhất: 0.3 %, chỉ nứt trụ. Dồn cả lượt 12–13 TNT vào hai, ba nhà: 20–34 %. Không có lối thắng rẻ một điểm.
 - Không có phần sót ngoài tầm: nhà nào cũng thấy chân ở góc mở hoặc sau một lần xoay. Không có toà xanh.
 
 ## 7. Rủi ro khi sang Unity
-- Các nhà cao gần bằng nhau: còn một nhà đứng thì điểm kẹt dưới 60 %. Nếu Unity làm trụ gạch khó vỡ hơn, vai dồn bom sẽ thiếu TNT; khi đó tăng lên 34 TNT trước khi sửa kết cấu.
+- Các nhà cao gần bằng nhau: còn một nhà đứng thì điểm kẹt dưới 60 %. Nếu Unity làm trụ gạch khó vỡ hơn, vai dồn bom sẽ thiếu TNT; khi đó hạ `pierTnt` 1.5 xuống 1.3 trước khi sửa kết cấu.
 - Mái đầu hồi là vài tấm gạch xếp bậc, ngói vẽ nghiêng phủ ngoài: kiểm không lộ bậc ở góc nhìn thấp.
 - Nhà hẹp (3.7 m) và cao 19 m nên dễ ngã; kiểm đứng yên 10 giây trên PhysX.
 
