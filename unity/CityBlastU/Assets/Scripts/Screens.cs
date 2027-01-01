@@ -2919,7 +2919,7 @@ namespace CityBlast
             new Vector2( 0.16f, 0.510f), // 3: Center-right Stone Bridge & Lighthouse curve
             new Vector2(-0.22f, 0.640f), // 4: Upper-left S-curve
             new Vector2( 0.23f, 0.770f), // 5: Upper-right coastal cliff curve
-            new Vector2(-0.04f, 0.900f), // 6: Top-center harbor avenue (cleanly below CITY MAP ribbon!)
+            new Vector2(-0.04f, 0.875f), // 6: Top-center harbor avenue (F098: clean gap below Area chip even for Hard/Boss/padlock)
         };
 
         string ComputeMapKey()
@@ -3009,7 +3009,8 @@ namespace CityBlast
             var areaChip = UI.Img("mapAreaChip", top, "ui-k-hex-subpill");
             areaChip.raycastTarget = false;
             Overlays.ApplyK1Slice(areaChip, mapK, 1.25f);
-            UI.Place(areaChip.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -13f * mapK), new Vector2(138f * mapK, 24f * mapK), new Vector2(0.5f, 0.5f));
+            // F098: tuck Area chip cleanly under City Map plaque so it never touches top node padlock or Hard/Boss pill
+            UI.Place(areaChip.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -6f * mapK), new Vector2(138f * mapK, 22f * mapK), new Vector2(0.5f, 0.5f));
             int acFs = Mathf.Max(13, Mathf.RoundToInt(13.5f * mapK));
             mapAreaChipTxt = UI.CardTxt("t", areaChip.transform, "", acFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter, C.Hex("#071C4C"), 1.8f * mapK, 0.8f * mapK);
             mapAreaChipTxt.raycastTarget = false;
@@ -3813,8 +3814,9 @@ namespace CityBlast
 
             var heroChar = UI.Img("heroChar", heroSky.transform, "offer-master-hero");
             heroChar.type = UnityEngine.UI.Image.Type.Simple; heroChar.preserveAspect = true; heroChar.raycastTarget = false;
-            float hcW = (shortScr ? 174f : 198f) * k;
-            UI.Place(heroChar.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 4f * k), new Vector2(hcW, hcW * 0.96f), new Vector2(0.5f, 0f));
+            // F102: keep hard-hat cleanly below top gold divider with breathing room
+            float hcW = (shortScr ? 168f : 188f) * k;
+            UI.Place(heroChar.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 2f * k), new Vector2(hcW, hcW * 0.96f), new Vector2(0.5f, 0f));
             UI.AddIconShadow(heroChar, -7f * k, 0.46f);
 
             // Fixed K2 royal-blue top header strip behind wallet pill and "Shop" title (never overlapped by scrolling cards)
@@ -3843,10 +3845,14 @@ namespace CityBlast
             topRim.raycastTarget = false;
             topRim.rectTransform.anchorMin = new Vector2(0f, 0f); topRim.rectTransform.anchorMax = new Vector2(1f, 0f); topRim.rectTransform.pivot = new Vector2(0.5f, 0f);
             topRim.rectTransform.anchoredPosition = Vector2.zero; topRim.rectTransform.sizeDelta = new Vector2(0f, 2f * k);
-            var topDrop = UI.Img("drop", topBar, null, new Color(0.01f, 0.05f, 0.16f, 0.42f));
+            // F102: use smooth quadratic gradient fade (flipped BottomFadeSprite) instead of flat 6*k solid strip under gold divider
+            var topDrop = UI.Img("drop", topBar, null, new Color(1f, 1f, 1f, 0.50f));
+            topDrop.sprite = UI.BottomFadeSprite();
+            topDrop.type = UnityEngine.UI.Image.Type.Simple;
             topDrop.raycastTarget = false;
-            topDrop.rectTransform.anchorMin = new Vector2(0f, 0f); topDrop.rectTransform.anchorMax = new Vector2(1f, 0f); topDrop.rectTransform.pivot = new Vector2(0.5f, 1f);
-            topDrop.rectTransform.anchoredPosition = Vector2.zero; topDrop.rectTransform.sizeDelta = new Vector2(0f, 6f * k);
+            topDrop.rectTransform.anchorMin = new Vector2(0f, 0f); topDrop.rectTransform.anchorMax = new Vector2(1f, 0f); topDrop.rectTransform.pivot = new Vector2(0.5f, 0f);
+            topDrop.rectTransform.anchoredPosition = Vector2.zero; topDrop.rectTransform.sizeDelta = new Vector2(0f, 12f * k);
+            topDrop.rectTransform.localScale = new Vector3(1f, -1f, 1f);
 
             col.SetAsLastSibling();
             var top = UI.Node("top", col);
@@ -4241,7 +4247,8 @@ namespace CityBlast
                 if (isUnlocked)
                 {
                     int ownedN = Boosters.Stock(def.key);
-                    var ownBadge = UI.Img("ownedBadge", icTile.transform, ownedN > 0 ? "ui-k-badge-red" : "ui-k-badge-zero");
+                    // F096: use K1 navy inventory badge (not red alert dot) so owned stock reads distinctly from notification badges
+                    var ownBadge = UI.Img("ownedBadge", icTile.transform, ownedN > 0 ? "ui-k-badge-navy" : "ui-k-badge-zero");
                     ownBadge.type = UnityEngine.UI.Image.Type.Simple; ownBadge.preserveAspect = true; ownBadge.raycastTarget = false;
                     UI.Place(ownBadge.rectTransform, new Vector2(1f, 1f), new Vector2(6f * k, 6f * k), new Vector2(30f * k, 30f * k), new Vector2(1f, 1f));
                     int obFs = Mathf.Max(14, Mathf.RoundToInt(17f * k));
