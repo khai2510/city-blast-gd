@@ -375,7 +375,7 @@ turn(){
   local argv=() a; for a in "$@"; do if [ "$a" = @PROMPT@ ]; then argv+=("$prompt"); else argv+=("${a//@/ }"); fi; done
   ROLE=$role SUBJECT=$subject PRE=$pre AGENT=$who run_limited "$TURN_SEC" "$RUN/$who-$stamp.log" "${argv[@]}"
   rc=$?
-  if grep -qiE 'usage limit|rate limit|quota|RESOURCE_EXHAUSTED|429' "$RUN/$who-$stamp.log"; then
+  if grep -qiE 'usage limit|rate limit|quota|RESOURCE_EXHAUSTED|(^|[^0-9a-f])429([^0-9a-f]|$)' "$RUN/$who-$stamp.log"; then
     echo $(( $(date +%s) + 1800 )) > "$RUN/cooldown-$who"; log "$who hết hạn mức, nghỉ 30 phút"
   fi
   [ $rc -ne 0 ] && log "$who rc=$rc"
