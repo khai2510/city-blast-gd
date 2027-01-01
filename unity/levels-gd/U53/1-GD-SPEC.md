@@ -38,7 +38,7 @@ Chịu lực (mỗi xưởng 6 trụ, mất hai trụ cạnh nhau mới đổ): 
 Chơi mù có độ lệch tay, 36 lượt: **29/36 = 81 %** (dải Thường 70–90 %). Thắng ngay đợt 1: 8/36. Ván thua kết thúc trong khoảng 70–84 %: 3/7.
 Điểm cuối từng ván: moi 97, 88, 93, 90, 92, 99, 95, 30, 93, 91, 92, 90 · thuong 8, 70, 87, 93, 60, 85, 75, 86, 86, 94, 93, 70 · gioi 90, 93, 87, 87, 87, 64, 99, 87, 87, 87, 87, 87.
 Chạy thử với luật nổ của Unity (chồng N quả: sát thương × N, bán kính × N^0.34; tay không lệch), 6 lượt: thắng 6/6, trung bình moi 27 quả, thuong 24 quả, gioi 12 quả (gioi thắng ngay đợt 1 với 91 %). Lời giải mẫu thì không thắng ở đợt 1.
-Gộp cả 54 lượt của bản này: 43/54 = 80 %; moi 17/18, thuong 10/18, gioi 16/18. Điểm cần để ý: vai giỏi thắng ngay đợt 1 ở 8/12 lượt, lúc đó đã dùng 12 trên 30 quả (40 %), tức là dồn 4 quả vào hai trụ tháp và hai trụ xưởng bên cùng lúc.
+Gộp cả 54 lượt của bản này: 43/54 = 80 %; moi 17/18, thuong 10/18, gioi 16/18. Điểm cần để ý: vai giỏi thắng ngay đợt 1 ở 8/12 lượt, lúc đó đã dùng 12 trên 30 quả (40 %), chia ba chồng bốn quả, đánh từ phía sau.
 
 ## 6. Tự phá
 - Dồn cả 30 TNT vào tường xưởng A: 0.5 %. Một trụ bị dồn hết bom thì không đổ (phải mất hai trụ cạnh nhau).
