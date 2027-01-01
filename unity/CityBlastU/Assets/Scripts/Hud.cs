@@ -687,6 +687,11 @@ namespace CityBlast
                 txt = blastArmedVisual ? "Net up · Tap BLAST!" : "Net up · Place TNT";
                 colTxt = C.Hex("#FFE47A");
             }
+            else if (activeGame != null && activeGame.BoostKey != null && Boosters.Get(activeGame.BoostKey) != null)
+            {
+                // U-323: out of TNT with a Ball / Strike left: that booster's own line (the ring points at its chip)
+                show = true; txt = Boosters.Get(activeGame.BoostKey).line; colTxt = C.Hex("#FFE47A");
+            }
             else
             {
                 // U-322(h): only show basic "Tap to place TNT" during early onboarding (L1-L3); hide once player knows
@@ -1944,44 +1949,7 @@ namespace CityBlast
             }
         }
 
-        int modalHideDepth;
-        bool hiddenByExternal;
-        internal bool IsShown => cg != null && cg.alpha > 0.5f && gameObject.activeInHierarchy;
-
-        internal bool PushModalHide()
-        {
-            if (cg == null || !gameObject.activeInHierarchy) return false;
-            if (modalHideDepth == 0)
-            {
-                if (hiddenByExternal || cg.alpha <= 0.5f) return false;
-                modalHideDepth = 1;
-                ApplyVisibility();
-                return true;
-            }
-            modalHideDepth++;
-            return true;
-        }
-
-        internal void PopModalHide()
-        {
-            if (modalHideDepth <= 0) return;
-            modalHideDepth--;
-            ApplyVisibility();
-        }
-
-        void ApplyVisibility()
-        {
-            if (cg == null) return;
-            bool hidden = hiddenByExternal || modalHideDepth > 0;
-            cg.alpha = hidden ? 0f : 1f;
-            cg.blocksRaycasts = !hidden;
-        }
-
-        public void Hide(bool h)
-        {
-            hiddenByExternal = h;
-            ApplyVisibility();
-        }
+        public void Hide(bool h) { if (cg != null) { cg.alpha = h ? 0 : 1; cg.blocksRaycasts = !h; } }
         public void ClearFx()
         {
             if (boostCaptionCo != null) { UI.Stop(boostCaptionCo); boostCaptionCo = null; }

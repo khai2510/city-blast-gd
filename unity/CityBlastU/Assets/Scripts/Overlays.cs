@@ -3540,6 +3540,16 @@ namespace CityBlast
             return r;
         }
 
+        // U-325(2) (logic only): Pause > Home / Restart would end a win streak (the try was spent and not won): the Lose card's own
+        // "Lose Your Streak?" over the pause card, its panel hidden meanwhile. Keep Playing = back to the pause card; Give Up Streak
+        // = go. No new words, no new look.
+        public static void PauseStreakWarn(RectTransform pause, int n, Action go)
+        {
+            if (pause == null) { if (go != null) go(); return; }
+            var col = pause.Find("col");
+            StreakWarn(pause, n, go, col != null ? col.gameObject : null);
+        }
+
         // U-280 UX 31/12 15:4x: New: Blue Building must show the actual blue building of the active level (KeepSpriteForLevel), never generic grey card-keep
         static string KeepSpriteForCurrentLevel()
         {
@@ -4091,6 +4101,7 @@ namespace CityBlast
         }
 
         // U-262(2) + U-274 UX (3) + U-278(3) + U-279: K1 streak loss warning ("Lose Your Streak?" + "N wins in a row" + reward + "Go Back" / "Give Up Streak"; hides underlying card so no X peeks behind)
+        // U-312(a): its own ✕ (top right, as the pause card's) goes back to the card it hid
         static void StreakWarn(RectTransform host, int n, Action go, GameObject hideStage = null, GameObject hideHold = null, Action onPlayOn = null)
         {
             if (hideStage != null) hideStage.SetActive(false);
@@ -4131,7 +4142,35 @@ namespace CityBlast
             int hFs = Mathf.Max(26, Mathf.RoundToInt(40f * k));
             var hTxt = UI.CardTxt("t", header.transform, "Lose Your Streak?", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.0f * k, 2.0f * k);
             hTxt.resizeTextForBestFit = true; hTxt.resizeTextMinSize = 24; hTxt.resizeTextMaxSize = hFs;
-            UI.Stretch(hTxt.rectTransform, 28f * k, 24f * k, 28f * k, 14f * k);
+            // U-312(a): the title keeps clear of the ✕ below (its circle starts ~66 pt left of the card's right edge, the ribbon is 8 pt
+            // wider than the card on each side): the same side margin left and right so the title stays centred on the ribbon.
+            // One line (build 01/01 18:5x: with the 80 pt margins it wrapped in two at full size, the second line on the ribbon's
+            // lip): CardTxt lets lines overflow down, so best fit never had to shrink; Truncate makes it fit the box, and the box is
+            // 56 k high around the same centre (64 k under the ribbon's top), too low for two lines over the min size
+            hTxt.verticalOverflow = VerticalWrapMode.Truncate;
+            UI.Stretch(hTxt.rectTransform, 80f * k, 36f * k, 80f * k, 26f * k);
+
+            // U-312(a) (F040): the card's ✕ goes back to the card under it (Continue?, or the pause card) whatever the wallet. With
+            // >= 900 coins the green button is Play On, so this is the way back to the free ad and Hold to See: nothing is spent, the
+            // try goes on, as Keep Playing does. The pause card's ✕ in the same corner; named "closeX" so Android Back (App.CloseX)
+            // takes it too (before, Back did nothing on this card).
+            bool keepUsed = false;
+            float xSz = Mathf.Max(52f, 88f * k);
+            var closeBg = UI.Img("closeX", card.transform, "ui-k-btn-x");
+            closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
+            closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(closeBg.rectTransform, new Vector2(1f, 1f), new Vector2(14f * k, 55f * k), new Vector2(xSz, xSz), new Vector2(1f, 1f));
+            var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
+            closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.gameObject.AddComponent<UIPressSpring>();
+            closeBtn.onClick.AddListener(() =>
+            {
+                if (keepUsed) return;
+                keepUsed = true;
+                AudioMan.I.Sfx("tap");
+                Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null);
+                restoreBehind();
+            });
 
             // U-284(4)&(D) + U-296(2): Center StreakWarn lines inside cream well (>= 12 pt top/bottom margin, exact 6 pt gap; fix 100px coin minHeight trap)
             var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: 0f, withRays: true, k: k);
@@ -4198,7 +4237,6 @@ namespace CityBlast
             // Continue card's own path (onPlayOn = onRescue: Game.DoRescue debits 900 once and drops the Lose card, so a double tap is a
             // no-op). Short of coins (or no onPlayOn) -> "Keep Playing" as before: back to the Continue card.
             bool playOn = onPlayOn != null && Save.D.coins >= Economy.RescueCost;
-            bool keepUsed = false;
             var keep = UI.Btn("keep", keepWrap, "ui-k-btn-green", null, 0, () =>
             {
                 if (keepUsed) return;
@@ -5422,6 +5460,7 @@ namespace CityBlast
         public bool dim = true; public float radius = 40f;
         public bool noHand;          // U-256: ring only (lose card "still standing" ring)
         public bool labelBelow;      // U-292(1): the words go under the ring instead of over it
+        public bool chipSpot;        // U-323: ring and hand on a booster chip as the forced first use has them, without its dim
         public float life = -1f;     // U-256: > 0 = destroy itself after this many unscaled seconds
         Texture2D ringTex, standTex;
         Sprite standSpr;
@@ -5708,7 +5747,7 @@ namespace CityBlast
             bool nearBottom = (p.y - (-size.y * 0.5f)) < 96f;
             bool nearRight = (size.x * 0.5f - p.x) < 68f;
             bool isBlastCue = nearBottom && !dim && label != null && !string.IsNullOrEmpty(label.text) && label.text.IndexOf("BLAST", StringComparison.OrdinalIgnoreCase) >= 0;
-            bool isBoostSpot = dim && (p.y - (-size.y * 0.5f)) < 320f && Mathf.Abs(p.x) > size.x * 0.25f;
+            bool isBoostSpot = (dim || chipSpot) && (p.y - (-size.y * 0.5f)) < 320f && Mathf.Abs(p.x) > size.x * 0.25f;
             if (isBlastCue)
             {
                 float ks = Overlays.K1Scale();

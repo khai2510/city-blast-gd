@@ -19,7 +19,10 @@ Mọi con số ở `OfferConfig`, `StreakConfig`, `DailyGiftConfig` đầu mỗi
 
 Trần: mỗi lần về Home tối đa 1 thẻ tự mở; hai gói tự mở cách nhau ít nhất 1 giờ; chỉ một gói đếm giờ chạy cùng lúc; từ màn thua về
 Home thì không gói nào tự mở; L1–8 không chào gì; cửa hàng chưa bán được thì đồng hồ không chạy.
-Gói đi trước quà ngày: người chỉ thấy Home lúc mở game sẽ không bao giờ gặp gói nếu quà ngày luôn chiếm chỗ. Quà ngày vẫn còn chấm đỏ.
+Quà ngày đi trước gói (U-312(c), F036, Khai duyệt 01/01/2027): lần đầu về Home trong ngày (thường là lúc mở app) mở quà
+miễn phí; gói tới hạn tự mở ở lần về Home sau (cùng phiên cũng được, trần 1 gói/phiên chỉ đếm gói), nên mỗi lần về Home vẫn
+tối đa 1 thẻ. Gói đầu không bị quà chiếm mất: thắng L10 lần đầu thì Next đi qua Home (`NextViaHome`). Trước U-312 gói đi
+trước, quà giữ chấm đỏ.
 
 ## 2. Quà
 
