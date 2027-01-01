@@ -1,3 +1,26 @@
+# notes-gemini — PREP 2027-01-01 09:0x (`wt-gemini`, nền đã gộp sạch `last_good_tag: cg-good-20270101-060803-6750-8900`; 3 commit mới tách rời từng việc/màn: **`7b9032c9` `[U-299]`**, **`1479e203` `[U-302]` màn 1 Play HUD**, **`37b81138` `[U-302]` màn 2 PreLevel**; `100 %` vùng art/nhìn, `0` `.meta` mới, `0` Unity MCP, `0` sửa ngoài `.wt/gemini` trừ `run/product-loop/` theo `TEST-LOOP.md`):
+- **Bước 1 — Sửa sẵn trong `.wt/gemini` (mỗi việc / mỗi màn UI một commit riêng theo luật ca 3 tiếng):**
+  1. **`7b9032c9` (`U-299(4)` — sửa dứt điểm lỗi FAIL `802f7c6d` ở `test-20270101-0819.md`, `Overlays.cs`):**
+     - Đổi tay dạy `PreLevel` từ `rot=130° / sz=59*k / bob=+4*k` (trước đây cổ tay vọt lên `+89.6*k` đè vào `"Select Boosters"` ở `+76*k`) → **`rot=±98°`, `sz=58*k` (~1.38×), `tipX=teachX ± 20*k`, `tipY=min(slotCenterY + 0.22*boxSz, 70.5*k - 0.90*handSz - 2.6*k)`, `bob.ampY=-3.5*k`** (nhún xuống về phía ô, cổ tay + viền luôn `≤ +70.3*k`, hở `≥ 5.7*k` dưới `"Select Boosters"`, `0 px` chồng lên tiêu đề, ô bên cạnh, huy hiệu hay tên ở mọi `cnt = 1..4` và cả 2 pha nhún).
+  2. **`1479e203` (`U-302` màn 1 — Lúc chơi `play`, `Hud.cs` + 1 dòng `swipePillY` ở `Overlays.cs`):**
+     - Bù đúng viền đổ bóng trong suốt của bộ sprite `ui-k2-hud-*` (theo `PPU=200` + `ApplyK1Slice` 9-slice cố định & `Simple` tỷ lệ) khớp mẫu `DG-2/K2/play.png` (`440×956`) với sai số tính toán **`≤ 0.37 %` vị trí, `≤ 1.5 %` cỡ**:
+       - `Pause` (`66×66*k` tại `(7*k, -44*k)`, icon `pIc` canh giữa lòng xanh `19/20.5/19/17.5*k` → hiển thị `52×52.5*k` tại `(14, 78)`).
+       - `Level pill` (`190/174×47*k` tại `-28.5*k`, chữ canh giữa lòng màu) & `coinPill` (`102×45*k` tại `(-8*k, -28.5*k)`, hở `≥ 10 pt` với `Hard · Lv.14`).
+       - `Progress meter` (`282×44*k` tại `-51*k`, cập nhật cả `KeepRules(on)` `256×44*k` + `keepR -54*k`, `meterFill`/`ApplyMeterVisual` `pad=23*k` khớp chính xác lòng xanh navy `[23..216]`, `notch` `11×46*k` tại `+1.2*k`, `meterPct` & `targetTag` canh giữa lòng xanh).
+       - `Bottom dock` (`374×118*k` tại `dockY = tall ? -2*k : -4*k`, cập nhật cả `ShowBlast` `374/182 × 118*k`, `blastR` `178×87.5*k` tại `(-98*k, +1*k)`, `tntCard` canh giữa `+3.75*k` hở `BLAST!` `≥ 24 pt` cả khi `"28"` pulse `1.12×`, `placeHintR` tại `dockVisTop + 6*k`, nâng `swipePillY` `96→113*k` giữ `U-295` hở `≥ 24 pt`).
+       - `Booster`: khi 1 booster phải dùng `bs=92*k` tại `rY=130*k` (`1320`) / `124*k` (`1080`) khớp `78×78` ở `top=704` của `K2/play.png`; khi `≥ 2` booster phải vẫn giữ trần `ceilY = 236 / 232 CSS px` (`bs ≥ 52`) để bảo toàn **`keepHits=0, scoreHits=0`** trên `L20/L35/L40`.
+  3. **`37b81138` (`U-302` màn 2 — Trước màn `prelevel`, `Overlays.cs` + bảng đo `run/product-loop/layout-prelevel.md`):**
+     - `CloseX` `78*k → 88*k`, `pos (22*k, 52*k) → (14*k, 55*k)` (sửa lệch phải `+3.33 %W` & nhỏ `-13.6 %W`); `vlg.padding` ngang `26*k` (`≤ 3` booster) / `22*k` (`4` booster, vẫn giữ lề trong `≥ 10.5 pt ≥ 8 pt` cho `U-284(C)`/`U-296(3)`); `Header` `424*k → 412*k`; `PlayBtn` `342*k → 332*k`.
+  4. **Kiểm offline:** `Hud.cs` & `Overlays.cs` cân ngoặc sạch `0 0 0` (sau lọc comment/string); `m6gate.py` `0` chặn.
+- **Bước 2 — Test trạm 2 (`TEST-LOOP.md` — L6–15, vai "người ít chơi game", dùng ảnh `shots-lead/107-r1` & `107-r2` vì `cbtest` đang tắt):**
+  - Đã ghi 1 dòng vào `/Users/khaile/cb-unity/unity/.loop/run/product-loop/sessions.csv` và 6 phát hiện `F012..F017` vào `findings.csv` (nổi bật: `F012` L9 Wrecking Ball mở tay không chữ + tâm nhắm giữa thân tháp chỉ nhảy `0%→1%` gây hụt hẫng; `F013` L14 thua sâu `17%` vẫn mời trả `900` xu `+3 TNT`; `F014` `+1 TNT` trên Continue dùng icon cũ khác `+3 TNT`; `F015` `Need More Coins` ở Shop L10 chỉ có `"Not Now"` cụt đường).
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (ca 3 tiếng, kiểm từng commit tách rời trong Unity):**
+  1. `refresh_unity` (force) → kiểm compile `0/0`, `0` `.meta` mới, `16/16` shader sạch.
+  2. Kiểm Play Mode **`U-237` L47 Crown Tower** (`q0..q3`, đứng yên, khung, FPS, SetPass, ΔE mảnh vỡ) + **`U-297`** (4 điểm ΔE ≤ 6, ô xanh booster, `keepHits=0`) + **`U-299`** (đặc biệt `U-299(4)` chụp `L14` 3 ô & `L20/L40` 4 ô ở `1080` & `1320`, đo `hand ∩ sub = 0 px`).
+  3. Kiểm Play Mode **`U-302` màn 1 (Play HUD)** & **màn 2 (PreLevel)** ở `1080×1920` & `1320×2868`, đo lại bảng trước/sau (`dx ≤ 1.5 %W`, `dw/dh ≤ 5 %`, thẳng hàng `≤ 2 px`), xác nhận `L20/L35/L40` `keepHits=0, scoreHits=0`, `U-295` swipe gap `≥ 24 pt`, `tntN–BLAST` `≥ 12 pt`, `iap.cs OK 372`, `u261.cs OK 32`, `m6gate 0`, Console `0/0`. Rồi làm tiếp các màn `U-302` còn lại (`Cleared`, `Continue/NotQuite`, `OOPS`, `Home`, `Shop`, `Map`, `Daily/Settings`), mỗi màn 1 commit riêng.
+
+---
+
 # notes-gemini — PREP 2027-01-01 08:2x (`wt-gemini`, nền đã gộp sạch `last_good_tag: cg-good-20270101-060803-6750-8900`; KHÔNG merge `ws-unity` vì đang có commit chờ chấm; đủ hạn **`3/3` mã U: `U-297` + `U-299` + `U-237` (L47 Crown Tower)**; `100 %` vùng art/nhìn, `0` `.meta` mới, `0` Unity MCP, `0` sửa ngoài `.wt/gemini`, không chạy `gemini-done`):
 - **Đã chuẩn bị trọn bộ code cho `U-297` (ưu tiên #1 — nền lúc chơi tươi như mẫu `DG-2/K1/play.png` + nút booster ô xanh bo góc):**
   1. **Sương và giảm bão hoà chỉ áp phía sau hàng rào (`SoftSandPad.shader`, `BackdropPropSprite.shader`, `HybridCasualToy.shader`, `WindowGlass.shader`, `CityBackdrop.cs`):**
