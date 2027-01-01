@@ -1,9 +1,10 @@
 // Automatic Unity asset import pipeline for CityBlast.
-// Ensures all UI/Home/Cards PNGs import as crisp Sprite (2D and UI) with NPOT=None, no mipmaps,
-// Clamp wrap, AlphaIsTransparency, and mathematically measured 9-slice borders; all 3D tx-* and
-// la-* (la-atlas, la-sand, la-skyline) textures import as Default textures with mipmaps and
-// anisotropic filtering; and mobile targets (iOS/Android) use ASTC_6x6 (large >=256 px & 3D) or
-// ASTC_4x4 (9-slice chrome & icons) overrides (U-90).
+// Ensures all UI/Home/Cards PNGs import as crisp Sprite (2D and UI) with NPOT=None,
+// Clamp wrap, AlphaIsTransparency, mathematically measured 9-slice borders, and UI mipmaps
+// for icons/art rendered below 0.5x source size (U-314); all 3D tx-* and la-* textures import
+// as Default textures with mipmaps and anisotropic filtering; and mobile targets (iOS/Android)
+// use ASTC_4x4 for all UI, full-screen backgrounds, and la-* backdrop textures, keeping
+// ASTC_6x6 strictly for 3D tiling tx-* textures (U-90, U-314).
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
@@ -32,23 +33,51 @@ namespace CityBlast.EditorTools
 
         static bool ShouldUseAstc4x4ForUI(string fileNameNoExt, int w, int h, Vector4 border)
         {
-            if (border != Vector4.zero) return true;
-            if (Mathf.Max(w, h) < 256) return true;
+            // U-314 (DO-NET.md): ALL UI sprites and full-screen backgrounds use ASTC 4x4; only tx-* keeps 6x6.
+            return true;
+        }
+
+        // U-314: Enable mipmaps + Trilinear filtering for non-9-slice UI sprites displayed below half
+        // their source pixel size (ratio > 2.0 at 1320x2868) to eliminate shimmering and jagged downsampling.
+        // Never enable mipmaps on 9-slice frames, masks, tiled patterns, or 1:1 full-screen backdrops.
+        static bool ShouldEnableUIMipmaps(string assetPath, string fileNameNoExt, int w, int h, Vector4 border)
+        {
+            if (border != Vector4.zero) return false;
+            if (fileNameNoExt.EndsWith("-mask") || fileNameNoExt == "ui-k-skyline-tile") return false;
+            if (fileNameNoExt.StartsWith("e1-plate") || fileNameNoExt == "map-coastal-bg"
+                || fileNameNoExt == "ui-shop-bg" || fileNameNoExt.EndsWith("-bg")
+                || fileNameNoExt == "ui-k-dim-bot" || fileNameNoExt == "ui-k-home-vignette"
+                || fileNameNoExt == "ui-k2-title-cleared" || fileNameNoExt == "ui-k-offer-bar"
+                || fileNameNoExt.StartsWith("ui-k-header-") || fileNameNoExt.StartsWith("ui-k-cta-normal")
+                || fileNameNoExt.StartsWith("ui-k-cta-hard") || fileNameNoExt.StartsWith("ui-k-cta-boss")
+                || fileNameNoExt == "logo-city-blast")
+                return false;
+            if (assetPath.StartsWith("Assets/Resources/Cards/")) return true;
             if (fileNameNoExt.StartsWith("ic-")
                 || fileNameNoExt.StartsWith("ui-ic-")
+                || fileNameNoExt.StartsWith("card-")
+                || fileNameNoExt.StartsWith("offer-")
+                || fileNameNoExt.StartsWith("chest-steel-")
                 || fileNameNoExt.StartsWith("ui-node-")
-                || fileNameNoExt.StartsWith("ui-badge-")
-                || fileNameNoExt.StartsWith("ui-pre-")
-                || fileNameNoExt.StartsWith("ui-k-cta-")
+                || fileNameNoExt.StartsWith("ui-k-boost-")
+                || fileNameNoExt.StartsWith("ui-k-bonus-")
                 || fileNameNoExt.StartsWith("ui-k-hex-")
-                || fileNameNoExt.StartsWith("ui-k2-")
-                || fileNameNoExt == "ui-k-tab-active"
-                || fileNameNoExt == "ui-glow-round-soft"
+                || fileNameNoExt.StartsWith("ui-k-cta-tag-")
+                || fileNameNoExt.StartsWith("ui-k-badge-")
+                || fileNameNoExt.StartsWith("ui-k2-fw-")
+                || fileNameNoExt == "ui-k2-star-gold"
+                || fileNameNoExt == "ui-k2-hud-badge-red"
+                || fileNameNoExt == "hm-avatar-v3"
                 || fileNameNoExt == "fx-sunburst-rays"
                 || fileNameNoExt == "ui-k-well-rays"
                 || fileNameNoExt == "ui-k-win-glow"
-                || fileNameNoExt == "btn-round")
-                return true;
+                || fileNameNoExt == "ui-k2-win-glow"
+                || fileNameNoExt == "ui-k-btn-x"
+                || fileNameNoExt == "ui-k-check-circle"
+                || fileNameNoExt == "ui-k2-check-circle"
+                || fileNameNoExt == "ui-k-home-avatar-rim"
+                || fileNameNoExt == "ui-k-home-gear-frame")
+                return Mathf.Max(w, h) >= 96;
             return false;
         }
 
@@ -323,14 +352,16 @@ namespace CityBlast.EditorTools
 
                 imp.filterMode = FilterMode.Trilinear;
                 imp.anisoLevel = isRoad ? 8 : 4;
-                int maxSize = isSkyline ? 4096 : (Mathf.Max(w, h) > 1024 ? 2048 : 1024);
+                int maxSize = (isSkyline || Mathf.Max(w, h) > 2048) ? 4096 : (Mathf.Max(w, h) > 1024 ? 2048 : 1024);
                 imp.maxTextureSize = maxSize;
                 imp.textureCompression = (isSkyline || isAtlas)
                     ? TextureImporterCompression.Uncompressed
                     : TextureImporterCompression.CompressedHQ;
                 imp.compressionQuality = 100;
 
-                var mobFmt = Mathf.Max(w, h) >= 256
+                // U-314 (DO-NET.md): Only 3D tiling tx-* uses ASTC 6x6; la-skyline/la-atlas/la-sand use ASTC 4x4.
+                bool isTx = file.StartsWith("tx-");
+                var mobFmt = (isTx && Mathf.Max(w, h) >= 256)
                     ? TextureImporterFormat.ASTC_6x6
                     : TextureImporterFormat.ASTC_4x4;
                 ApplyMobileOverride(imp, "iPhone", maxSize, mobFmt);
@@ -343,19 +374,22 @@ namespace CityBlast.EditorTools
                 bool hd2x = Is2xHdChrome(name, w);
                 int maxSize = Mathf.Max(w, h) > 2048 ? 4096 : 2048;
 
+                var border = GetSpriteBorder(name, w, h);
+                bool useMip = ShouldEnableUIMipmaps(assetPath, name, w, h, border);
+
                 imp.textureType = TextureImporterType.Sprite;
                 imp.spriteImportMode = SpriteImportMode.Single;
                 imp.spritePixelsPerUnit = hd2x ? 200f : 100f;
                 imp.npotScale = TextureImporterNPOTScale.None;
-                imp.mipmapEnabled = false;
+                imp.mipmapEnabled = useMip;
+                imp.ignoreMipmapLimit = true;
                 imp.sRGBTexture = true;
                 imp.alphaIsTransparency = true;
                 imp.wrapMode = name == "ui-k-skyline-tile" ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
-                imp.filterMode = FilterMode.Bilinear;
+                imp.filterMode = useMip ? FilterMode.Trilinear : FilterMode.Bilinear;
                 imp.maxTextureSize = maxSize;
                 imp.textureCompression = TextureImporterCompression.Uncompressed;
 
-                var border = GetSpriteBorder(name, w, h);
                 imp.spriteBorder = border;
 
                 var settings = new TextureImporterSettings();
@@ -421,7 +455,7 @@ namespace CityBlast.EditorTools
         {
             string[] roots = { "Assets/Resources/UI", "Assets/Resources/Home", "Assets/Resources/Cards" };
             var guids = AssetDatabase.FindAssets("t:Texture2D", roots);
-            int total = 0, tex3D = 0, mip3DOk = 0, aniso3DOk = 0;
+            int total = 0, tex3D = 0, mip3DOk = 0, aniso3DOk = 0, uiMipOn = 0;
             int iosOk = 0, andOk = 0, cnt6x6 = 0, cnt4x4 = 0, bad = 0;
             long rgbaBytes = 0, astcBytes = 0;
 
@@ -442,10 +476,18 @@ namespace CityBlast.EditorTools
                     if (imp.mipmapEnabled) mip3DOk++;
                     if (imp.anisoLevel >= 4) aniso3DOk++;
                 }
+                else if (imp.mipmapEnabled)
+                {
+                    uiMipOn++;
+                }
 
                 var ios = imp.GetPlatformTextureSettings("iPhone");
                 var and = imp.GetPlatformTextureSettings("Android");
-                bool iOk = ios.overridden && (ios.format == TextureImporterFormat.ASTC_6x6 || ios.format == TextureImporterFormat.ASTC_4x4);
+                bool isTx = Path.GetFileName(p).StartsWith("tx-");
+                var expectedFmt = (isTx && Mathf.Max(w, h) >= 256)
+                    ? TextureImporterFormat.ASTC_6x6
+                    : TextureImporterFormat.ASTC_4x4;
+                bool iOk = ios.overridden && ios.format == expectedFmt;
                 bool aOk = and.overridden && and.format == ios.format;
                 if (iOk) iosOk++;
                 if (aOk) andOk++;
@@ -469,7 +511,7 @@ namespace CityBlast.EditorTools
             float rgbaMB = rgbaBytes / 1048576f;
             float astcMB = astcBytes / 1048576f;
             float pct = rgbaBytes > 0 ? (1f - (float)astcBytes / rgbaBytes) * 100f : 0f;
-            string msg = $"[U-90 Audit] total={total} 3D={tex3D}(mip={mip3DOk}/{tex3D},aniso>=4={aniso3DOk}/{tex3D}) "
+            string msg = $"[U-90/U-314 Audit] total={total} 3D={tex3D}(mip={mip3DOk}/{tex3D},aniso>=4={aniso3DOk}/{tex3D}) uiMip={uiMipOn} "
                 + $"iOS={iosOk}/{total} Android={andOk}/{total} ASTC_6x6={cnt6x6} ASTC_4x4={cnt4x4} bad={bad} "
                 + $"RGBA32={rgbaMB:F2}MB -> ASTC={astcMB:F2}MB (-{pct:F1}%) appIconClean={iconClean}";
             Debug.Log(msg);
