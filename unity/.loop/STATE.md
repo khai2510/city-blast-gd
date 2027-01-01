@@ -3,7 +3,7 @@
 - commit_awaiting_verdict: 5e907a66   
 - last_verdict: PASS   
 - last_good_tag: cg-good-20270101-193231-61157-20798   
-- consecutive_fails: 0   
+- consecutive_fails: 2   
 - reset_to: none   # Khai ghi tag cg-good-* để quay ws-unity về đó
 - awaiting_author: gemini   
 - awaiting_pre: cg-pre-20270101-200450-61157-22086   
