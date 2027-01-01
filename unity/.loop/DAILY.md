@@ -1784,3 +1784,4 @@
 2027-01-01 19:32 | claude |  | done | loop: handoff + báo cáo build U-310 (bật) U-325 U-323 U-312 (MERGED=10), ảnh từng 
 2027-01-01 20:04 | gemini | cg-good-20270101-193231-61157-20798 | pass | chấm PASS (unity/.loop/reports/test-20270101-1934.md)
 2027-01-01 20:51 | gemini | U-301+U-317+U-330+U-329+DG-3 | done | MERGED=15 + CONT=1 compile 0/0, 0 cảnh báo Assets/Scripts; U-301 L51 skin (f362a71b), U-317 F073/F077 (6394e903, 986c7419), U-330 F074/F075/F079..F082/Piggy (1d417164..93406f0d), U-329 đống đổ tĩnh gộp lưới cap 250 (23f26211: giữ 100.0-110.2%, 0/15 lơ lửng, FPS 46.1 vs 45.9), DG-3 V1->R1; iap OK 372, u261 OK 32, m6gate 0, uxtour 27/27; relay YIELD cho claude (38 commit); MCP cuối lượt: ok (Edit mode, Console 0 lỗi)
+2027-01-01 20:51 | gemini |  | done | loop: DAILY build U-301 L51, U-317, U-330, U-329, DG-3 V1->R1 (YIELD to claude)
