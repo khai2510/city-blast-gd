@@ -2216,6 +2216,7 @@ namespace CityBlast
     }
 
     // U-321(4): Guards ScrollRect child buttons from accidental clicks during active scrolling or fast momentum flick-stops
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-321: UAL0010/0013
     public class UIScrollTapGuard : MonoBehaviour, IBeginDragHandler, IEndDragHandler
     {
         public static float BlockUntilUnscaled;
