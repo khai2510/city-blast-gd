@@ -90,6 +90,7 @@ namespace CityBlast
         readonly Dictionary<string, UnityEngine.UI.Image> chipBadgeBg = new Dictionary<string, UnityEngine.UI.Image>();
         readonly Dictionary<string, UnityEngine.UI.Image> chipFrame = new Dictionary<string, UnityEngine.UI.Image>();
         readonly Dictionary<string, UnityEngine.UI.Image> chipGlow = new Dictionary<string, UnityEngine.UI.Image>();
+        readonly Dictionary<string, GameObject> chipRvPill = new Dictionary<string, GameObject>();
         readonly HashSet<string> chipLive = new HashSet<string>();
         float flashV, targetPct = Config.PASS;
         float meterTargetPct, meterShownPct, meterBumpT = -9f, boosterDeltaT = -9f;
@@ -146,6 +147,7 @@ namespace CityBlast
             chipBadgeBg.Clear();
             chipFrame.Clear();
             chipGlow.Clear();
+            chipRvPill.Clear();
             chipLive.Clear();
             chipPrevStock.Clear();
             xraySuppressed = false;
@@ -371,8 +373,8 @@ namespace CityBlast
             cb.disabledColor = Color.white;
             blastBtn.colors = cb;
 
-            // U-282: K2 Booster buttons (~18%W = 78x78*k when single on right; when 2+ stacked on right, tuck tightly above dock
-            // strictly inside CameraRig's 230 CSS px keep-out ceiling so Sky Strike never overlaps blue/scoring buildings on 1080x1920 or 1320x2868)
+            // U-282 + U-297(2) + U-299(2): K2 Booster buttons with crisp rounded blue box (Simple scale, never collapsed by 9-slice)
+            // When 2+ stacked on right, tuck cleanly inside CameraRig's keep-out ceiling with room for bottom RV pill & >= 6pt screen margin
             bool netOff = L != null && !L.HasKeep;
             int rightTotal = 0, preBi = 0;
             foreach (var b in Boosters.All)
@@ -383,15 +385,17 @@ namespace CityBlast
                 preBi++;
             }
             float dockTop = 96f * k;
+            bool tallScreen = UI.Size.y / Mathf.Max(1f, UI.Size.x) > 1.95f;
             float bs, bGap, rX, lX, rY;
             if (rightTotal >= 2)
             {
-                rY = dockTop + 4f;
-                bGap = 9f;
+                rY = dockTop + 8f;
+                bGap = 10f;
                 rX = -10f;
                 lX = 10f;
-                float maxBs = (230f - rY - (rightTotal - 1) * bGap) / (rightTotal + 0.13f);
-                bs = Mathf.Clamp(Mathf.Min(78f * k, maxBs), 48f, 78f * k);
+                float ceilY = tallScreen ? 236f : 230f;
+                float maxBs = (ceilY - rY - (rightTotal - 1) * bGap) / (rightTotal + 0.04f);
+                bs = Mathf.Clamp(Mathf.Min(78f * k, maxBs), 52f, 78f * k);
             }
             else
             {
@@ -399,7 +403,7 @@ namespace CityBlast
                 bGap = 14f * k;
                 rX = -14f * k;
                 lX = 14f * k;
-                rY = dockTop + 8f * k;
+                rY = dockTop + 10f * k;
             }
             int bi = 0, rightCount = 0;
             // U-277: no Safety Net chip on a level without a blue building. bi still counts it, so Ball / Strike keep their
@@ -524,24 +528,26 @@ namespace CityBlast
             UI.Place(glow.rectTransform, anchor, centerPos, new Vector2(bs + 30f * ck, bs + 30f * ck), new Vector2(0.5f, 0.5f));
             glow.gameObject.SetActive(false);
 
-            // U-282: K2 gold-rimmed blue rounded square (switches to ui-k2-hud-boost-on when armed)
+            // U-297(2): K2 gold-rimmed blue rounded square rendered as Simple so blue interior & gold rim stay crisp at EVERY size (52..78 pt)
             var frame = UI.Img("chip_" + key, parent, "ui-k2-hud-boost-off");
-            Overlays.ApplyK1Slice(frame, ck);
+            frame.type = UnityEngine.UI.Image.Type.Simple;
+            frame.preserveAspect = true;
             var r = frame.rectTransform;
             UI.Place(r, anchor, centerPos, new Vector2(bs, bs), new Vector2(0.5f, 0.5f));
             var b = frame.gameObject.AddComponent<UnityEngine.UI.Button>();
             b.navigation = new Navigation { mode = Navigation.Mode.None };
             b.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); onChip?.Invoke(key); });
 
-            // Overflowing slightly tilted booster icon (1.12x bs, +0.13*bs top overhang so stacked Sky Strike clears blue buildings)
+            // Slightly overflowing tilted booster icon (0.90*bs so rounded blue box & gold rim stay clearly visible like DG-2/K1/play.png)
             var ic = UI.Img("ic", r, def.icon);
             ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
-            UI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-2f * ck, 5.5f * ck), new Vector2(87.4f * ck, 87.4f * ck), new Vector2(0.5f, 0.5f));
+            float icSz = bs * 0.90f;
+            UI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-1.5f * ck, 3.0f * ck), new Vector2(icSz, icSz), new Vector2(0.5f, 0.5f));
             ic.rectTransform.localEulerAngles = new Vector3(0f, 0f, 8f);
-            UI.AddIconShadow(ic, -4.5f * ck, 0.36f);
+            UI.AddIconShadow(ic, -4.0f * ck, 0.36f);
 
             int stock = Boosters.Stock(key);
-            // U-282: Crisp red circular count badge (white rim) at bottom-right; bright green "+" when stock == 0
+            // U-282: Crisp red circular count badge (white rim) at bottom-right; bright green "+" when stock == 0 (no RV)
             float badgeSz = Mathf.Max(26f, 34f * ck);
             var badge = UI.Img("badge", r, stock > 0 ? "ui-k2-hud-badge-red" : "ui-badge-stock-green");
             badge.type = UnityEngine.UI.Image.Type.Simple; badge.preserveAspect = true; badge.raycastTarget = false;
@@ -549,11 +555,38 @@ namespace CityBlast
             var bt = UI.CardTxt("n", badge.transform, stock > 0 ? stock.ToString() : "+", Mathf.Max(16, Mathf.RoundToInt(20f * ck)), Color.white, TextAnchor.MiddleCenter, C.Hex("#5A0A0A"), 1.6f * ck, 0.6f * ck);
             bt.horizontalOverflow = HorizontalWrapMode.Overflow;
             UI.Stretch(bt.rectTransform);
+
+            // U-299(2): Dedicated blue rewarded-ad pill (~44x22 pt visible, movie icon 14-16 pt + "+1" 15-16 pt, >= 6 pt from screen edge)
+            var rvPill = UI.Img("rvPill", r, "ui-k2-hud-pill-normal");
+            rvPill.type = UnityEngine.UI.Image.Type.Simple;
+            rvPill.raycastTarget = false;
+            UI.Place(rvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(50f, 24f), new Vector2(0.5f, 0.35f));
+            var rvRow = UI.Node("row", rvPill.transform);
+            UI.Stretch(rvRow, 4f, 3f, 4f, 2f);
+            var rvHlg = rvRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rvHlg.spacing = 2f;
+            rvHlg.childAlignment = TextAnchor.MiddleCenter;
+            rvHlg.childControlWidth = true; rvHlg.childControlHeight = false;
+            rvHlg.childForceExpandWidth = false; rvHlg.childForceExpandHeight = false;
+            // ui-ic-white-play (96x96) movie rect is 69.8% of texture height -> 21.5 pt container = ~15.0 pt visible movie icon (14-16 pt)
+            var rvPlay = UI.Img("play", rvRow, "ui-ic-white-play");
+            rvPlay.type = UnityEngine.UI.Image.Type.Simple; rvPlay.preserveAspect = true; rvPlay.raycastTarget = false;
+            var rvPlayLe = rvPlay.gameObject.AddComponent<LayoutElement>();
+            rvPlayLe.preferredWidth = 19f; rvPlayLe.preferredHeight = 21.5f;
+            var rvPlayOl = rvPlay.gameObject.AddComponent<CartoonOutline>();
+            rvPlayOl.outlineColor = C.Hex("#0A2358"); rvPlayOl.thickness = 1.1f; rvPlayOl.shadowDrop = 0.5f;
+            var rvTxt = UI.CardTxt("t", rvRow, "+1", 15, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 1.6f, 0.7f);
+            rvTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            rvTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            rvTxt.rectTransform.sizeDelta = new Vector2(18f, 19f);
+            rvPill.gameObject.SetActive(false);
+
             chips[key] = b;
             chipBadge[key] = bt;
             chipBadgeBg[key] = badge;
             chipFrame[key] = frame;
             chipGlow[key] = glow;
+            chipRvPill[key] = rvPill.gameObject;
             chipPrevStock[key] = stock;
         }
 
@@ -564,24 +597,28 @@ namespace CityBlast
             int prevN = chipPrevStock.TryGetValue(key, out var pn) ? pn : n;
             chipPrevStock[key] = n;
             bool netArmed = key == "net" && live && n > 0;
+            bool showRvPill = n <= 0 && showRv;
             // U-227: Clean checkmark on active Safety Net badge instead of technical "-1"
             t.text = netArmed ? "✓" : (n > 0 ? n.ToString() : (showRv ? "▶+1" : "+"));
             t.font = UI.CardFontFor(t.text);
-            t.resizeTextForBestFit = n <= 0 && showRv;
-            if (n <= 0 && showRv) { t.resizeTextMinSize = 10; t.resizeTextMaxSize = 13; }
+            t.resizeTextForBestFit = false;
             var bOl = t.GetComponent<CartoonOutline>();
             if (bOl != null) bOl.outlineColor = netArmed ? C.Hex("#064952") : (n > 0 ? C.Hex("#5A0A0A") : C.BtnOl);
             if (chipBadgeBg.TryGetValue(key, out var bg) && bg != null)
             {
+                bg.gameObject.SetActive(!showRvPill);
                 bg.sprite = UI.S(netArmed ? "ui-badge-stock-green" : (n > 0 ? "ui-k2-hud-badge-red" : "ui-badge-stock-green"));
                 bg.color = netArmed ? C.Hex("#16C4D4") : Color.white;
-                if ((n != prevN || (key == "net" && wasLive != live)) && !Save.D.rm) UI.Bump(bg.rectTransform, 1.32f, 0.20f);
+                if (!showRvPill && (n != prevN || (key == "net" && wasLive != live)) && !Save.D.rm) UI.Bump(bg.rectTransform, 1.32f, 0.20f);
             }
+            if (chipRvPill.TryGetValue(key, out var rvGo) && rvGo != null)
+                rvGo.SetActive(showRvPill);
             if (live) chipLive.Add(key); else chipLive.Remove(key);
             if (chipFrame.TryGetValue(key, out var frame) && frame != null)
             {
                 frame.sprite = UI.S(live ? "ui-k2-hud-boost-on" : "ui-k2-hud-boost-off");
-                Overlays.ApplyK1Slice(frame, hudK);
+                frame.type = UnityEngine.UI.Image.Type.Simple;
+                frame.preserveAspect = true;
                 frame.color = Color.white;
                 if (!live) frame.rectTransform.localScale = Vector3.one;
                 if (!Save.D.rm && ((!wasLive && live) || (n < prevN)))

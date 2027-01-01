@@ -591,8 +591,24 @@ namespace CityBlast
             if (rt.sizeDelta.x > maxClear) rt.sizeDelta = new Vector2(maxClear, rt.sizeDelta.y);
         }
 
+        static void HideBackGiftPayFlyPlus(int coins)
+        {
+            if (root == null) return;
+            string want = "+" + coins;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var ch = root.GetChild(i);
+                if (ch == null || ch.name != "plus" || !ch.gameObject.activeSelf) continue;
+                var txt = ch.GetComponent<UnityEngine.UI.Text>();
+                if (txt != null && txt.text == want)
+                    ch.gameObject.SetActive(false);   // Hide without Destroy so App.PayFly cleanup stays safe
+            }
+        }
+
         static void ShowBackGiftToast(string raw, int coins, int bstCount, string bstIcon)
         {
+            // U-299(5): Suppress duplicate floating "+200" over the Home building while keeping PayFly coin fly intact
+            HideBackGiftPayFlyPlus(coins);
             if (toastBg != null) toastBg.gameObject.SetActive(false);
             if (toastT != null) toastT.text = raw ?? "";
             if (backGiftBg != null) { UnityEngine.Object.Destroy(backGiftBg.gameObject); backGiftBg = null; }
@@ -602,9 +618,9 @@ namespace CityBlast
             float clearW = (Screens.I != null && Screens.I.HomeBannerClearWidthCss > 120f)
                 ? Screens.I.HomeBannerClearWidthCss
                 : Mathf.Max(160f * k, colW - 224f * k);
-            float wantW = (bstCount > 0 ? 228f : 186f) * k;
-            float bannerW = Mathf.Clamp(wantW, 168f * k, Mathf.Max(168f * k, clearW));
-            float bannerH = 92f * k;
+            float wantW = (bstCount > 0 ? 244f : 196f) * k;
+            float bannerW = Mathf.Clamp(wantW, 184f * k, Mathf.Max(194f * k, clearW));
+            float bannerH = 104f * k;
 
             backGiftBg = Img("backGiftToast", root, "ui-k-hex-plate");
             Overlays.ApplyK1Slice(backGiftBg, k, 1.0f);
@@ -616,26 +632,26 @@ namespace CityBlast
             var cg = backGiftBg.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
 
-            // ui-k-hex-plate (208x92 @PPU=200) blue interior spans y=10.5..28.5*k from top/bottom (visual center +3.5*k)
-            int titleFs = Mathf.Max(16, Mathf.RoundToInt(18f * k));
+            // U-299(5): Larger ~32 pt reward icons, 22 pt amounts, clean vertical separation inside ui-k-hex-plate
+            int titleFs = Mathf.Max(17, Mathf.RoundToInt(19f * k));
             var title = CardTxt("title", backGiftBg.transform, "Welcome back!", titleFs, C.Hex("#FFE44D"), TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
             title.resizeTextForBestFit = true; title.resizeTextMinSize = 16; title.resizeTextMaxSize = titleFs;
-            Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 18f * k), new Vector2(bannerW - 28f * k, 24f * k));
+            Place(title.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 22f * k), new Vector2(bannerW - 24f * k, 24f * k));
 
             var row = Node("rewards", backGiftBg.transform);
-            Place(row, new Vector2(0.5f, 0.5f), new Vector2(0f, -9f * k), new Vector2(bannerW - 24f * k, 32f * k));
+            Place(row, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f * k), new Vector2(bannerW - 20f * k, 38f * k));
             var hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hlg.spacing = (bannerW < 196f ? 8f : 12f) * k;
+            hlg.spacing = (bannerW < 204f ? 6f : 10f) * k;
             hlg.childAlignment = TextAnchor.MiddleCenter;
             hlg.childControlWidth = true; hlg.childControlHeight = false;
             hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
 
-            int amtFs = Mathf.Max(16, Mathf.RoundToInt((bannerW < 196f ? 17f : 19f) * k));
-            float icSz = (bannerW < 196f ? 25f : 27f) * k;
+            int amtFs = 22;
+            float icSz = Mathf.Clamp(32.5f * k, 31f, 33f);
 
             // Coin reward chip (icon + amount)
             var coinGrp = Node("coinItem", row);
-            coinGrp.sizeDelta = new Vector2(0f, 30f * k);
+            coinGrp.sizeDelta = new Vector2(0f, 36f);
             var coinHlg = coinGrp.gameObject.AddComponent<HorizontalLayoutGroup>();
             coinHlg.spacing = 4f * k; coinHlg.childAlignment = TextAnchor.MiddleCenter;
             coinHlg.childControlWidth = true; coinHlg.childControlHeight = false;
@@ -651,17 +667,17 @@ namespace CityBlast
             var coinTxt = CardTxt("coinAmt", coinGrp, "+" + coins.ToString("N0"), amtFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
             coinTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
             coinTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            coinTxt.rectTransform.sizeDelta = new Vector2(54f * k, 28f * k);
+            coinTxt.rectTransform.sizeDelta = new Vector2(56f, 32f);
 
             if (bstCount > 0 && !string.IsNullOrEmpty(bstIcon))
             {
                 var bstGrp = Node("bstItem", row);
-                bstGrp.sizeDelta = new Vector2(0f, 30f * k);
+                bstGrp.sizeDelta = new Vector2(0f, 36f);
                 var bstHlg = bstGrp.gameObject.AddComponent<HorizontalLayoutGroup>();
-                bstHlg.spacing = 4f * k; bstHlg.childAlignment = TextAnchor.MiddleCenter;
+                bstHlg.spacing = 3f * k; bstHlg.childAlignment = TextAnchor.MiddleCenter;
                 bstHlg.childControlWidth = true; bstHlg.childControlHeight = false;
                 bstHlg.childForceExpandWidth = false; bstHlg.childForceExpandHeight = false;
-                float bSz = icSz + 2f * k;
+                float bSz = icSz + 1f;
                 var bstSlot = Node("bstSlot", bstGrp);
                 bstSlot.sizeDelta = new Vector2(bSz, bSz);
                 var bstSlotLe = bstSlot.gameObject.AddComponent<LayoutElement>();
@@ -673,7 +689,7 @@ namespace CityBlast
                 var bstTxt = CardTxt("bstAmt", bstGrp, "+" + bstCount, amtFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 2.4f * k, 1.1f * k);
                 bstTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
                 bstTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-                bstTxt.rectTransform.sizeDelta = new Vector2(30f * k, 28f * k);
+                bstTxt.rectTransform.sizeDelta = new Vector2(28f, 32f);
             }
 
             backGiftBg.transform.SetAsLastSibling();
@@ -681,27 +697,30 @@ namespace CityBlast
             backGiftBg.gameObject.SetActive(true);
             backGiftActive = true;
             if (toastC != null) Stop(toastC);
-            toastC = Run(BackGiftToastRun(cg, backGiftBg.rectTransform));
+            toastC = Run(BackGiftToastRun(cg, backGiftBg.rectTransform, coins));
         }
 
-        static IEnumerator BackGiftToastRun(CanvasGroup cg, RectTransform rt)
+        static IEnumerator BackGiftToastRun(CanvasGroup cg, RectTransform rt, int coins)
         {
             if (cg == null || rt == null) { backGiftActive = false; yield break; }
+            HideBackGiftPayFlyPlus(coins);
             cg.alpha = 1f;
             if (Save.D == null || !Save.D.rm)
             {
                 yield return Tween(0.18f, x =>
                 {
                     if (rt == null) return;
+                    HideBackGiftPayFlyPlus(coins);
                     ApplyBackGiftPos();
                     rt.localScale = Vector3.one * Mathf.Lerp(0.84f, 1f, Motion.OutBack(x));
                 });
             }
             if (rt != null) rt.localScale = Vector3.one;
             float t = 0f;
-            while (t < 2.1f)
+            while (t < 3.0f)
             {
                 if (cg == null || !cg.gameObject.activeSelf) { backGiftActive = false; yield break; }
+                if (t < 0.25f) HideBackGiftPayFlyPlus(coins);
                 ApplyBackGiftPos();
                 t += Time.unscaledDeltaTime;
                 yield return null;
