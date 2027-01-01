@@ -1,10 +1,15 @@
 # Màn 84 · Four Keys · phiếu (U-301, lô L81–L90)
 
+**ĐANG DỞ (01/01, tạm dừng 12:51).** Mọi mục bên dưới mô tả bản trước, chưa sửa theo file mới. Bản đó đo lại với vết nứt giữ giữa các đợt (như Unity), `blind 4`: moi 4/4, thuong 3/4, gioi 2/4 = 75 %, quá dễ so với dải Khó 30–50 %.
+File `lv/L84.js` đã đổi (lần chỉnh 1 trong 3), **chưa đo**: 30 TNT; C còn 13 m, D còn 20 m; trụ dày hơn (A 2.0, B 1.9, C 1.6, D 1.7 m); `pierTnt` A, B 2.5 và C, D 2.8; lời giải 6 + 6 + 12 TNT.
+Bước kế: `lv.sh 84 blind 6` (cần 30–50 %, vai giỏi không thua người mới, lượt thua phần lớn ở 70–84 %), rồi `check`, `export`, sửa các mục dưới.
+
+
 **CHƯA ĐẠT: lượt thua dừng thấp hơn mốc sát nút.** Tỉ lệ thắng 8/18 = 44 % nằm trong dải Khó, đứng yên và lời giải mẫu đều qua, nhưng chỉ 4 trong 10 lượt thua dừng ở 70–84 %; bốn lượt ở 64 % (còn cả C và D), hai lượt ở 4 % và 22 %. Đã hết 4 vòng chỉnh nên giữ bản này.
 Cách sửa gợi ý: hạ C, D từ 26–28 m xuống khoảng 20 m. Khi còn cả hai toà thì điểm tính theo công thức lên khoảng 72 % (chưa đo); phải kiểm lại cú ngã đè vì toà thấp khó đổ hơn.
 
 Bậc **Khó (H)**. Bài **L1 ngắm hướng đổ**. Slot 84. Kiểu nhà mới `g7uKey84`, `g7uKeyCourt84` (file `lv/K84-keys.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **trong dải thắng, CHƯA ĐẠT mốc lượt thua sát nút** (01/01). Chưa thử trên Unity.
+Trạng thái: **ĐANG DỞ, CHƯA ĐẠT** (01/01). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |

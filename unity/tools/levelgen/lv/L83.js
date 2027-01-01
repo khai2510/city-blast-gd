@@ -1,19 +1,21 @@
-// L83 Long Gallery (U-301, NORMAL): four brick and concrete gallery blocks in two staggered wings, tall on the left of each wing, low on the
-// right. Lesson L5 (order): in each wing the tall block goes first and lies down on its low neighbour; start with the low one and the tall
-// one has to be cut alone. The wings miss each other, so it takes two falls. Spec unity/levels-gd/U83.
+// L83 Long Gallery (U-301, NORMAL): four brick and concrete gallery blocks round a small court, in two wings, tall on the left of each wing,
+// low on the right; a stair tower stands in the court and no side shows it until a block is down. Lesson L5 (order): in each wing the tall
+// block lies down on its low neighbour, then the stair tower goes in the next blast. Spec unity/levels-gd/U83.
 'use strict';
-const hl = 3.4, hd = 3.8, zw = 5.5, hts = [60, 42, 50, 32], col = [0xB5583C, 0xC98A4B, 0x8E4B43, 0xC47A52], T = 26;
-const pos = [[-11.5, zw], [-2.3, zw], [2.3, -zw], [11.5, -zw]];
-const P = hts.map((h, k) => ({ id: 'ABCD'[k], kind: 'g7uGallery83', x: pos[k][0], z: pos[k][1], hx: hl, hz: hd, h, gh: [8, 6.5, 8, 6.5][k], ns: [4, 3, 3, 2][k], pw: [1.5, 1.2, 1.5, 1.2][k], c: col[k], ban: [[0xD9A336, 0x2F7F86], [0x2F7F86, 0xA63A3A], [0xA63A3A, 0xD9A336], [0xD9A336, 0x2F7F86]][k], seed: k*3, bg0: 831 + k }));
+const kA = 3.2, kC = 3.1, kB = 1.6, kQ = 2.7, hQ = 24;
+const hl = 3.4, hd = 3.8, hts = [60, 42, 50, 32], col = [0xB5583C, 0xC98A4B, 0x8E4B43, 0xC47A52], T = 30;
+const pos = [[-5.8, -6.2], [5.8, -6.2], [-5.8, 6.2], [5.8, 6.2]];
+const P = hts.map((h, k) => ({ id: 'ABCD'[k], kind: 'g7uGallery83', x: pos[k][0], z: pos[k][1], hx: hl, hz: hd, h, gh: [8, 6.5, 8, 6.5][k], ns: [4, 3, 3, 2][k], pw: [2.0, 1.5, 2.0, 1.5][k], c: col[k], ban: [[0xD9A336, 0x2F7F86], [0x2F7F86, 0xA63A3A], [0xA63A3A, 0xD9A336], [0xD9A336, 0x2F7F86]][k], seed: k*3, bg0: 831 + k }))
+  .concat([{ id: 'Q', kind: 'g7uGallery83', x: 0, z: 0, hx: 1.9, hz: 1.9, h: hQ, gh: 5.5, ns: 2, nx: 2, nz: 2, cx: 1, cz: 1, nb: 1, ng: 1, pw: 1.2, c: 0xD9CBB0, noBan: 1, seed: 5, bg0: 835 }]);
 const rep = (s, i, n) => Array.from({ length: n }, () => ['tnt', s, 0, i]);
-const w1 = [].concat(rep('A:x+', 0, 3), rep('A:x+', 1, 3)), w2 = [].concat(rep('C:x+', 0, 3), rep('C:x+', 1, 3));
+const w1 = [].concat(rep('A:x+', 1, 3), rep('A:x+', 2, 3), rep('C:x+', 0, 3), rep('C:x+', 1, 3)), w2 = rep('Q:z+', 0, 3);
 module.exports = {
   name: 'Long Gallery', bp: 'U83', slot: 83, tier: 'N', f: 9, kind: 'scene', hero: 'A,B,C,D', heroId: 'U-U83', teaches: '',
   target: 0.85, yaw: 0, d: 1, kits: ['K83-gallery.js'],
-  base: { A: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2.1 }, C: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2.1 }, '*': { preset: 'weak-tip', shove: 2, pierTnt: 1 } }, sf: [],
-  pattern: 'ground, concrete and brick, normal: a picture gallery of four blocks in two staggered wings; in each wing the tall block lies down on its low neighbour',
+  base: { A: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: kA }, C: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: kC }, Q: { preset: 'weak-tip', shove: 2, pierTnt: kQ }, '*': { preset: 'weak-tip', shove: 2, pierTnt: kB } }, sf: [],
+  pattern: 'ground, concrete and brick, normal: a picture gallery of four blocks in two wings round a small court with a stair tower; in each wing the tall block lies down on its low neighbour, the stair tower shows only after that',
   parts: P, charges: { tnt: T }, tntStart: T,
-  tip: '', dud: 'In each wing, the tall one goes first!', ftip: 'Tall one first, onto its neighbour.',
+  tip: '', dud: 'In each wing, the tall one goes first!', ftip: 'Save TNT for the court.',
   sol: w1, solW: [w1, w2], pad: { dx: 0, dz: 0, r: 19 },
-  u42: { legs: ['A', 'C'], other: true, multi: { w1min: 20, w1max: 80 }, occInfo: 'L83: the sides between two blocks show through the gap' }
+  u42: { legs: ['A', 'C'], other: true, multi: { w1min: 20, w1max: 84, extra: rep('D:x+', 1, 3) }, occInfo: 'L83: the sides of the tall blocks show across the court lanes; the stair tower hides on purpose' }
 };

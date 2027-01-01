@@ -1,7 +1,12 @@
 # Màn 89 · Safe Harbour · phiếu (U-301, lô L81–L90)
 
+**ĐANG DỞ (01/01, tạm dừng 12:51).** Mọi mục bên dưới mô tả bản trước, chưa sửa theo file mới. Bản đó đo lại với vết nứt giữ giữa các đợt (như Unity), `blind 4`: moi 4/4, thuong 3/4, gioi 4/4 = 92 % (chưa tính luật nhà xanh), quá dễ so với dải Thường 70–90 %.
+File `lv/L89.js` đã đổi (lần chỉnh 1 trong 3), **chưa đo**: trụ dày hơn (tháp 1.9, toà phụ 1.7, kho bến 1.6 m); `pierTnt` tháp 2.8, toà phụ 2.4, kho bến 2.8; vẫn 26 TNT; lời giải 6 + 6 TNT.
+Bước kế: `lv.sh 89 blind 6` (cần 70–90 %), đo thêm một lần có tính luật nhà xanh, rồi `check`, `export`, sửa các mục dưới.
+
+
 Bậc **Thường (N)**, sau màn Nghỉ L88, trước Boss L90. Bài **L7 tránh nhà xanh**. Slot 89. Kiểu nhà mới `g7uHarbour89`, `g7uQuay89`, `g7uBasin89` (file `lv/K89-harbour.js`). Có một bệnh viện xanh (`keep6`), không thùng đỏ.
-Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
+Trạng thái: **ĐANG DỞ, CHƯA ĐẠT** (01/01). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |

@@ -1,7 +1,13 @@
 # Màn 86 · Clock Arcade · phiếu (U-301, lô L81–L90)
 
+**ĐANG DỞ (01/01, tạm dừng 12:51).** Mọi mục bên dưới mô tả bản trước, chưa sửa theo file mới. Bản đó đo lại với vết nứt giữ giữa các đợt (như Unity), `blind 4`: 12/12 = 100 %, quá dễ so với dải Thường 70–90 %.
+File `lv/L86.js` đã đổi (lần chỉnh 1 trong 3), **chưa đo**: trụ dày hơn (tháp 2.0, nhà vòm 1.3, dãy chợ 1.5 m); `pierTnt` tháp 3, nhà vòm 1.8, dãy chợ 2.4; vẫn 26 TNT; lời giải 9 TNT một đợt.
+Còn vướng: ở bản trước, 6 quả đặt đúng hai chân tháp đã thắng ngay đợt 1 (dưới 1/3 số bom); bản mới mỗi trụ vẫn gãy với 3 quả nên nhiều khả năng còn lối này. Cần Lead quyết có giữ làm phần thưởng của bài "đổ chùm" không.
+Bước kế: `lv.sh 86 blind 6` (cần 70–90 %), rồi `check`, `export`, sửa các mục dưới.
+
+
 Bậc **Thường (N)**, sau màn Nghỉ L85. Bài **L2 đổ chùm**. Slot 86. Kiểu nhà mới `g7uClock86`, `g7uArcade86`, `g7uArcadeCourt86` (file `lv/K86-clock.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
+Trạng thái: **ĐANG DỞ, CHƯA ĐẠT** (01/01). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |

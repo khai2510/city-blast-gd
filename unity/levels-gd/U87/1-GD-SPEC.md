@@ -1,10 +1,15 @@
 # Màn 87 · Vault House · phiếu (U-301, lô L81–L90)
 
+**ĐANG DỞ (01/01, tạm dừng 12:51).** Mọi mục bên dưới mô tả bản trước, chưa sửa theo file mới. Bản đó đo lại với vết nứt giữ giữa các đợt (như Unity), `blind 4`: moi 4/4, thuong 3/4, gioi 1/4 = 67 %, quá dễ so với dải Khó 30–50 % và vai giỏi thua người mới.
+File `lv/L87.js` đã đổi (lần chỉnh 1 trong 3), **chưa đo**: 29 TNT; kho bạc còn 18 m; mặt thép nay là +x và +z (bền gấp 4), mặt trần là −x sau tháp và −z phía sau; khối đá vuông hơn (10 × 8 m) để khỏi kẹt nửa đứng nửa vỡ; trụ dày hơn (W 1.7, C 1.8, S 1.8 m); `pierTnt` W 2, S và C 2.8; lời giải 9 + 3 TNT.
+Bước kế: thử khối đá ngã đủ bốn hướng, rồi `lv.sh 87 blind 6` (cần 30–50 %, vai giỏi không thua người mới, lượt thua phần lớn ở 70–84 %), `check`, `export`, sửa các mục dưới.
+
+
 **CHƯA ĐẠT: lượt thua dừng thấp hơn mốc sát nút.** Tỉ lệ thắng 7/18 = 39 % nằm trong dải Khó, đứng yên và lời giải mẫu đều qua, nhưng chỉ 1 trong 11 lượt thua dừng ở 70–84 %, năm lượt ở 66–70 %. Đã hết 4 vòng chỉnh nên giữ bản này.
 Cách sửa gợi ý: hạ kho bạc từ 21 m xuống khoảng 18 m. Khi chỉ còn kho bạc thì điểm tính theo công thức lên khoảng 72 % (chưa đo).
 
 Bậc **Khó (H)**. Bài **L3 dọn trước mở sau + L6 dồn bom chỗ cứng**. Slot 87. Kiểu nhà mới `g7uVault87`, `g7uGuard87`, `g7uForecourt87` (file `lv/K87-vault.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **trong dải thắng, CHƯA ĐẠT mốc lượt thua sát nút** (01/01). Chưa thử trên Unity.
+Trạng thái: **ĐANG DỞ, CHƯA ĐẠT** (01/01). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |

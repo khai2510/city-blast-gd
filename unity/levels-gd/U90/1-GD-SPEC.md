@@ -1,7 +1,14 @@
 # Màn 90 · Grand Terminal · phiếu (U-301, lô L81–L90)
 
+**ĐANG DỞ (01/01, tạm dừng 12:51).** Mọi mục bên dưới mô tả bản trước, chưa sửa theo file mới. Bản đó đo lại với vết nứt giữ giữa các đợt (như Unity), `blind 4`: 10/12 = 83 %, quá dễ so với dải Boss 30–50 %.
+File `lv/L90.js` đã đổi (lần chỉnh 1 trong 3): trụ hai tháp dày 1.9 m, kho 1.5 m; `pierTnt` tháp 2.5, sảnh 3.2, kho 2; mặt quảng trường của sảnh bền gấp 4; vẫn 32 TNT.
+**Đã đo tỉ lệ thắng, trong dải:** `blind 6` moi 2/6, thuong 2/6, gioi 5/6 = 9/18 = 50 %. Chín lượt thua: bảy lượt ở 73–77 %, hai lượt ở 68 %. Đứng yên 8 giây: 0 gãy, trôi 0.004 m; 129 khối, 250 mối nối.
+**Chưa qua `check`:** lời giải mẫu chỉ lên 80.1 % (45.9 → 73.8 → 80.1), khớp với trường hợp còn sót kho hàng. Đã thêm 2 quả vào chân kho ở đợt 3 (4 + 12 + 8 TNT), chưa chạy lại.
+Bước kế: `lv.sh 90 check`, nếu qua thì `export` và sửa các mục dưới.
+
+
 Bậc **Boss (B)**, kết lô L81–L90. Bài **L5 thứ tự nổ + L4 phá trên gỡ dưới**. Slot 90. Kiểu nhà mới `g7uHeadTower90`, `g7uGrandHall90`, `g7uGoods90`, `g7uStation90` (file `lv/K90-terminal.js`). Có thùng đỏ (`tank`), không toà xanh.
-Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
+Trạng thái: **ĐANG DỞ, CHƯA ĐẠT** (01/01). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
