@@ -29,14 +29,24 @@
       C = Object.assign({ brick:0xB9583E, brickD:0x96432F, cream:0xF3E8D0, creamD:0xD9CBAE, glass:0x4C5F66, lit:0xFFE0A0, roof:0x5E8C74, roofD:0x4A7360, door:0x5A3A2A, ink:0x3A2A26, stone:0xA89E8C, stoneD:0x857C6C }, P.pal || {}), ch = gh - 1.0;
     var base = T.slab(2*hx + 1.6, 2*hz + 1.6, 0, 0, C.creamD);
     var back = P.back || ["x-", "z-"], sk = { def:"open" }; back.forEach(function(f){ sk[f] = "wall"; });
-    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:n, nz:n, pw:pw, mw:pw, fl:0, MT:api.mat("brick"), deck:"concrete", mat:"brick", wall:"bkw", skin:sk, dk:1.0, tp:C.brick, td:C.cream, tw:C.brickD });
+    // P.walls: the two back sides stand on a solid stone wall each (P.wl long, P.wt thick, P.bk TNT) and a stone block at the far corner, with ribs and courses; the near
+    // sides stand on 2 P.n - 3 brick piers (P.pw wide, pierTnt)
+    var stoneWall = function(x, z, X, s, L){ var t = L > 2.5 ? P.wt || 1.7 : L, wx = X ? t : L, wz = X ? L : t, q = T.pier("concrete", x, z, wx, wz, 0, ch, 0, C.stone); q.hpK = ((P.bk || 6) - 0.4)/((P.pt || 1) - 0.4);
+      for(k = 0; k < 6; k++) kd(q, "ibox", k % 2 ? C.stone : C.stoneD, x, 0.95 + (k + 0.5)*(ch - 1.0)/6, z, wx + 0.16, (ch - 1.0)/6 - 0.12, wz + 0.16);
+      kd(q, "box", C.stoneD, x, 0.45, z, wx + 0.6, 0.9, wz + 0.6); kd(q, "box", C.creamD, x, ch - 0.2, z, wx + 0.5, 0.4, wz + 0.5);
+      (L > 2.5 ? [-1, 0, 1] : [0]).forEach(function(e){ kd(q, "box", C.stone, x + (X ? s*(t/2 + 0.3) : e*(L/2 - 0.45)), ch*0.4, z + (X ? e*(L/2 - 0.45) : s*(t/2 + 0.3)), X ? 0.7 : 0.8, ch*0.8, X ? 0.8 : 0.7); }); return q; };
+    var g; if(P.walls){ var c0 = hx - pw/2 - 0.05, c1 = hz - pw/2 - 0.05, wt = P.wt || 1.7, at2 = [[c0, c1]], e1; for(i = 1; i < n - 1; i++){ e1 = 1 - 2*i/(n - 1); at2.push([c0, c1*e1], [c0*e1, c1]); } var near = at2.map(function(q){ return T.pier("bk", q[0], q[1], pw, pw, 0, ch, 0, C.brick); });
+      near.forEach(function(p){ kd(p, "box", C.cream, p.spawn.x, 0.45, p.spawn.z, pw + 0.3, 0.9, pw + 0.3); kd(p, "box", C.cream, p.spawn.x, ch - 0.35, p.spawn.z, pw + 0.3, 0.7, pw + 0.3); for(k = 0; k < 3; k++) kd(p, "ibox", C.brickD, p.spawn.x, 1.9 + k*1.5, p.spawn.z, pw + 0.06, 0.3, pw + 0.06); });
+      var wl = P.wl || 4.4, cb = P.cb || 2.4; stoneWall(-hx + wt/2 + 0.1, hz - wl/2 - 0.1, 1, -1, wl); stoneWall(hx - wl/2 - 0.1, -hz + wt/2 + 0.1, 0, -1, wl); stoneWall(-hx + cb/2 + 0.1, -hz + cb/2 + 0.1, 1, -1, cb);
+      g = { piers:[], decks:[T.deck(0, ch, 0, 2*hx, 1.0, 2*hz, 0, C.cream)] }; g.decks[0].hp = g.decks[0].hp0 = g.decks[0].hp0/4; }
+    else g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:n, nz:n, pw:pw, mw:pw, fl:0, MT:api.mat("brick"), deck:"concrete", mat:"brick", wall:"bkw", skin:sk, dk:1.0, tp:C.brick, td:C.cream, tw:C.brickD });
     g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", C.cream, 0, gh - 0.5, 0, 2*hx + 0.5, 1.0, 2*hz + 0.5); });
     // the sides named in P.butt (default: the two back sides) stand on stone-faced buttress piers (P.bk TNT each), the others on plain brick piers (pierTnt P.pt)
     g.piers.forEach(function(p){ var x = p.spawn.x, z = p.spawn.z, bt = P.butt || P.back || ["x-", "z-"], back = P.bk && (bt.indexOf(x < -1 ? "x-" : x > 1 ? "x+" : "") >= 0 || bt.indexOf(z < -1 ? "z-" : z > 1 ? "z+" : "") >= 0);
       if(back){ p.hpK = (P.bk - 0.4)/((P.pt || 1) - 0.4); kd(p, "box", C.stone, x, ch/2, z, pw + 0.7, ch, pw + 0.7); for(k = 0; k < 5; k++) kd(p, "ibox", C.creamD, x, 0.9 + k*(ch - 1.2)/4.4, z, pw + 0.78, 0.12, pw + 0.78); kd(p, "box", C.stoneD, x, 0.5, z, pw + 1.1, 1.0, pw + 1.1); }
       else { kd(p, "box", C.cream, x, 0.45, z, pw + 0.3, 0.9, pw + 0.3); } kd(p, "box", C.cream, x, ch - 0.35, z, pw + (back ? 0.9 : 0.3), 0.7, pw + (back ? 0.9 : 0.3)); });
     var F = T.F(hx, hz), D = g.decks;
-    F.forEach(function(f){ if(back.indexOf(f.n) >= 0) return; var bay = (f.L - pw)/(n - 1);
+    F.forEach(function(f){ if(back.indexOf(f.n) >= 0){ if(P.walls) T.on(D, f, "box", C.glass, 0, ch/2, f.L - 3.2, ch, 0.1, -2.4); return; } var bay = (f.L - pw)/(n - 1);
       for(i = 0; i < n - 1; i++){ var u = -f.L/2 + pw/2 + (i + 0.5)*bay, w = bay - pw;      // a recessed dark lobby, a cream arch over each opening
         T.on(D, f, "box", C.glass, u, ch/2, w, ch, 0.1, -1.6); T.on(D, f, "box", i === 0 ? C.door : C.cream, u, 1.5, w*0.5, 3.0, 0.12, -1.5);
         T.on(D, f, "box", C.cream, u, ch - 0.35, w + 0.1, 0.7, 0.5, -0.6); } });
