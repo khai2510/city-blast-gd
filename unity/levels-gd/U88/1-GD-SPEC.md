@@ -43,7 +43,7 @@ Bản trước 11/18 vì sáu lượt toà phụ văng mảnh vào bệnh viện
 ## 6. Tự phá (đo trên vật lý web)
 - Quét lối thắng rẻ: 182 cách (8 quả ở một chỗ, 4 + 4 quả ở hai cột kề nhau, mọi mặt nhìn thấy được, cao tới 60 m): không cách nào thắng, cao nhất 71.8 %.
 - Nửa số bom (13 quả) trong một đợt: `gate.js` 40 cách rải ngẫu nhiên cao nhất 72.2 %; bom của lời giải dồn một đợt 12 quả 75.3 %, 13 quả 76 %; tháp 6 quả cộng 7 quả dồn ở một mặt kho: 3 trong 54 mặt thắng (85.8–87.8 %).
-- **Lối rẻ nhất khi cố ý tìm: mỗi toà một chồng 3 quả đúng chỗ, 12 quả một đợt.** Trộn 45 cách từ các chỗ hạ được toà thì 21 cách thắng, cao nhất 99.5 %. Gốc là 3 quả dán ở tấm vách giữa hai trụ của tháp phá cả hai trụ (7 trong 25 mặt), tháp đổ ngay 63.6 %. Bot 18 lượt không lượt nào gặp. Nếu Lead muốn chặn: nới khoảng hở giữa hai trụ tháp lên 2.2 m, để chồng ở giữa không với đủ hai trụ.
+- **Lối rẻ nhất khi cố ý tìm: mỗi toà một chồng 3 quả đúng chỗ, 12 quả một đợt.** Trộn 45 cách từ các chỗ hạ được toà thì 21 cách thắng, cao nhất 99.5 %. Gốc là 3 quả dán ở tấm vách giữa hai trụ của tháp phá cả hai trụ (7 trong 25 mặt), tháp đổ ngay 63.6 %. Bot 18 lượt không lượt nào gặp. Nếu muốn chặn (chưa đo): trụ tháp nay chịu 2.4 quả, hai trụ cách nhau 1.9 m; cho trụ chịu 2.7–2.8 quả và dày thêm 0.1 m, để 3 quả phải áp sát từng trụ.
 - Cú bẫy: toà phụ 3 + 3 quả ở mặt trước thì ngã về phía bệnh viện, vỡ 14–38 % nhà xanh, thua ngay. Đúng ý bài.
 - Đẩy tháp sang trái ở cặp trụ giữa và trước: 66–71 %, bệnh viện không mất mảnh nào. Tháp ngã thẳng ra trước: 45 %, cũng an toàn.
 - Hay bực nhất: kho bến mất một trụ góc thì còn đứng (26 %), dừng ở 79–80 %; hai trong ba lượt thua là vậy.
