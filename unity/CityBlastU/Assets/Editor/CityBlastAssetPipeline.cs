@@ -68,6 +68,7 @@ namespace CityBlast.EditorTools
                 || fileNameNoExt == "ui-k2-star-gold"
                 || fileNameNoExt == "ui-k2-hud-badge-red"
                 || fileNameNoExt == "hm-avatar-v3"
+                || fileNameNoExt == "tab-map"
                 || fileNameNoExt == "fx-sunburst-rays"
                 || fileNameNoExt == "ui-k-well-rays"
                 || fileNameNoExt == "ui-k-win-glow"
