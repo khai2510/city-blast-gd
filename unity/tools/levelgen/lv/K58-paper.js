@@ -1,5 +1,5 @@
 // U-301 L58 Paper District: a terrace of slim brick printing houses, side by side, which tips over its rear feet toward the side that lost a foot, house after house.
-//   P = { h (half side), gh, fh, up, front (the street face), list:[{ dx, dz, col, sign (0-3: the painted sign panel), roof:0-2, bales, up }, ...], band, bg }
+//   P = { h (half side), gh, fh, up, pw (ground piers, 0.9 when not given), front (the street face), list:[{ dx, dz, col, sign (0-3: the painted sign panel), roof:0-2, bales, up }, ...], band, bg }
 (function(){ if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined") return;
   // decor colours are the colours meant to be SEEN (the page draws them as linear light and the exporter writes what is drawn)
   var LN = {}, ln = function(c){ if(LN[c] != null) return LN[c]; var o = 0; [16, 8, 0].forEach(function(s){ var v = ((c >> s) & 255)/255; v = v <= 0.04045 ? v/12.92 : Math.pow((v + 0.055)/1.055, 2.4); o |= Math.round(v*255) << s; }); return (LN[c] = o); };
@@ -13,11 +13,11 @@
     var y = 0, f, k, sts = [], col = P.col || 0xB65C44, sg = [C.red, C.green, C.ochre, C.ink][P.sign || 0], front = P.front || "x+";
     var base = addBlock(OX, -0.25, OZ, 2*h0 + 0.5, 0.5, 2*h0 + 0.5, "base", {anchor:true}); kd(base, "box", C.stoneD, 0, 0.05, 0, 2*h0 + 0.7, 0.16, 2*h0 + 0.7);
     for(f = 0; f <= P.up; f++){ var h = f ? P.fh : P.gh;
-      var s = H.boxSt({ y0:y, h:h, cx:OX, cz:OZ, hx:h0, hz:h0, nx:2, nz:2, pw:f ? 0.75 : 0.9, mw:0.75, fl:f, MT:api.mat("brick"), mat:"brick", wall:"bkw", deck:"mdB", skin:f ? "wall" : "open", dk:0.4, split:[1, 1], tp:col, td:band, tw:col });
+      var s = H.boxSt({ y0:y, h:h, cx:OX, cz:OZ, hx:h0, hz:h0, nx:2, nz:2, pw:f ? 0.75 : (P.pw || 0.9), mw:0.75, fl:f, MT:api.mat("brick"), mat:"brick", wall:"bkw", deck:"mdB", skin:f ? "wall" : "open", dk:0.4, split:[1, 1], tp:col, td:band, tw:col });
       sts.push(s); if(f) [s.piers, s.walls, s.decks].forEach(function(l){ l.forEach(function(p){ p.hp = p.hp0 = p.hp*3; }); });   // the upper floors hold together: a house falls in one piece
       s.piers.forEach(function(p){ var w = 2*p.half[0]; if(!f) kd(p, "box", C.stone, p.spawn.x - OX, 0.5, p.spawn.z - OZ, w + 0.14, 1.0, w + 0.14); kd(p, "box", col, p.spawn.x - OX, y + h/2 + (f ? 0 : 0.4), p.spawn.z - OZ, w + 0.05, h - (f ? 0.1 : 1.0), w + 0.05); });
       // the ground storey is piers only: its shop fronts and walls are drawn and ride on the piers (one each), so no wall is left to hold a tipping house up
-      var ws = f ? s.walls : [["x+", 1, 1], ["z-", 1, -1], ["x-", -1, -1], ["z+", -1, 1]].map(function(w){ var v = FN[w[0]], X = !!v[0], L2 = h0 - 0.92, hh = (h - 0.45)/2;
+      var ws = f ? s.walls : [["x+", 1, 1], ["z-", 1, -1], ["x-", -1, -1], ["z+", -1, 1]].map(function(w){ var v = FN[w[0]], X = !!v[0], L2 = h0 - (P.pw || 0.9) - 0.02, hh = (h - 0.45)/2;
         return { a1face:w[0], half:X ? [0.13, hh, L2] : [L2, hh, 0.13], spawn:{ x:OX + v[0]*(h0 - 0.15), y:hh, z:OZ + v[1]*(h0 - 0.15) }, host:H.near(s.piers, OX + w[1]*h0, OZ + w[2]*h0) }; });
       ws.forEach(function(q, m){ var ff = q.a1face, X = ff[0] === "x", e = X ? q.half[0] + Math.abs(q.spawn.x - OX) : q.half[2] + Math.abs(q.spawn.z - OZ), L = 2*Math.max(q.half[0], q.half[2]), st = ff === front || ff === "z+";
         if(f) pf(q, ff, e, "box", col, 0, y + h/2 - 0.2, L, h - 0.45, 0.04, 0); else pf(q, ff, e, "box", col, 0, h/2 - 0.2, L + 0.04, h - 0.42, 0.26, -0.24);
