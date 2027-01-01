@@ -1728,10 +1728,16 @@ namespace CityBlast
             hideScreenHud(home);
             hideScreenHud(shop);
             hideScreenHud(map);
+            // U-341 (F074): Ref-count gameplay HUD hiding behind modal scrim so nested/re-opened modals
+            // (e.g. GetMore -> CoinShortage -> Daily Gift -> CoinShortage) never leak Pause/0%/BLAST back behind the top modal,
+            // across level 1 and every subsequent level after Cleared/Lose/PreLevel.
+            var hudRef = Hud.I;
+            bool pushedHudHide = hudRef != null && hudRef.PushModalHide();
             return Overlays.AttachCleanup(modalHost, () =>
             {
                 for (int i = 0; i < hidden.Count; i++)
                     if (hidden[i] != null) hidden[i].SetActive(true);
+                if (pushedHudHide && hudRef != null) hudRef.PopModalHide();
             });
         }
 
