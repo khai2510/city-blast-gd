@@ -4081,38 +4081,38 @@ namespace CityBlast
                 var naCard = UI.Img("iap_noads", content, "ui-k2-shop-one-blue");
                 Overlays.ApplyK1Slice(naCard, k);
                 Overlays.AttachK2Stripes(naCard.transform, k, 6f * k, 13f * k, 6f * k, 3f * k);
-                naCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 132f * k;
-                var naIn = UI.Node("inner", naCard.transform); UI.Stretch(naIn, 22f * k, 26f * k, 22f * k, 16f * k);
+                naCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 136f * k;
+                var naIn = UI.Node("inner", naCard.transform); UI.Stretch(naIn, 18f * k, 24f * k, 18f * k, 14f * k);
 
-                var naTile = Overlays.BuildK2ItemTile(naIn, "tile", "ui-ic-no-ads", null, k, iconSz: 70f * k);
-                UI.Place(naTile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(90f * k, 84f * k), new Vector2(0f, 0.5f));
+                var naTile = Overlays.BuildK2ItemTile(naIn, "tile", "ui-ic-no-ads", null, k, iconSz: 66f * k);
+                UI.Place(naTile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(82f * k, 82f * k), new Vector2(0f, 0.5f));
 
                 string naPrice = Store.Price(Iap.NoAds.id);
-                float naBtnW = (!ownedNoAds && naPrice != null && naPrice.Length > 7 ? 148f : 140f) * k;
-                var naInfo = UI.Node("info", naIn); UI.Stretch(naInfo, 98f * k, 2f * k, naBtnW + 8f * k, 2f * k);
+                float naBtnW = (!ownedNoAds && naPrice != null && naPrice.Length > 7 ? 140f : 130f) * k;
+                var naInfo = UI.Node("info", naIn); UI.Stretch(naInfo, 88f * k, 2f * k, naBtnW + 6f * k, 2f * k);
                 var naV = naInfo.gameObject.AddComponent<VerticalLayoutGroup>();
                 naV.spacing = 2f * k; naV.childAlignment = TextAnchor.MiddleLeft;
                 naV.childControlWidth = true; naV.childControlHeight = true;
                 naV.childForceExpandWidth = true; naV.childForceExpandHeight = false;
 
-                int naFs = Mathf.Max(20, Mathf.RoundToInt(27f * k));
+                int naFs = Mathf.Max(20, Mathf.RoundToInt(26f * k));
                 var naTitle = UI.CardTxt("nm", naInfo, "Remove Ads", naFs, Color.white, TextAnchor.MiddleLeft, C.Hex("#0A2358"), 3.0f * k, 1.4f * k);
                 naTitle.verticalOverflow = VerticalWrapMode.Truncate;
                 naTitle.resizeTextForBestFit = true; naTitle.resizeTextMinSize = 17; naTitle.resizeTextMaxSize = naFs;
                 naTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f * k;
 
-                // U-316(3) (F034): <= 6 English words making clear forced ads stop while optional reward ads remain
-                int naSubFs = Mathf.Max(14, Mathf.RoundToInt((ownedNoAds ? 18f : 15f) * k));
+                // U-316(3) (F034) + F113: keep "No forced ads.\nReward ads optional." on 2 complete lines across 1320/1080/SE & USD/VND without truncating "optional."
+                int naSubFs = Mathf.Max(13, Mathf.RoundToInt((ownedNoAds ? 18f : 14.5f) * k));
                 var naDesc = UI.CardTxt("ln", naInfo, ownedNoAds ? "Active" : "No forced ads.\nReward ads optional.", naSubFs, C.Hex("#FFE27A"), TextAnchor.MiddleLeft, C.Hex("#0A2358"), 1.8f * k, 0.8f * k);
                 if (!ownedNoAds)
                 {
                     naDesc.font = UI.bodyBold;
-                    naDesc.lineSpacing = 0.96f;
+                    naDesc.lineSpacing = 0.94f;
                 }
                 naDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
                 naDesc.verticalOverflow = VerticalWrapMode.Truncate;
-                naDesc.resizeTextForBestFit = true; naDesc.resizeTextMinSize = 13; naDesc.resizeTextMaxSize = naSubFs;
-                naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = (ownedNoAds ? 24f : 40f) * k;
+                naDesc.resizeTextForBestFit = true; naDesc.resizeTextMinSize = 12; naDesc.resizeTextMaxSize = naSubFs;
+                naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = (ownedNoAds ? 24f : 44f) * k;
 
                 if (ownedNoAds)
                 {
