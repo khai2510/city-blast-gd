@@ -25,7 +25,7 @@
     var n0 = blocks.length, r = P.r || 6, h = P.h || 8, cw = P.cw || 1.8, MT = api.mat("concrete");
     var base = addBlock(0, -0.25, 0, 2*r + 1.2, 0.5, 2*r + 1.2, "base", {anchor:true});
     oct(base, 0xD5C8AC, 0, 0.18, r + 1.3); oct(base, 0xE6DBC2, 0.18, 0.17, r + 0.7);
-    var st = o8({ y0:0, h:h, r:r, cw:cw, fl:0, MT:MT, wall:"cpan", dk:0.5, tp:C.stoneD, td:C.stone, tw:C.wall, th:0.5 });
+    var st = o8({ y0:0, h:h, r:r, cw:cw, fl:0, MT:MT, wall:"cpan", dk:P.dk || 0.5, tp:C.stoneD, td:C.stone, tw:C.wall, th:0.5 });
     st.posts.forEach(function(p){ for(var k = 0; k < 5; k++) kd(p, "box", k % 2 ? C.stone : C.stoneD, p.spawn.x, 0.75 + k*(h - 0.9)/5, p.spawn.z, cw + 0.16, (h - 0.9)/5 - 0.12, cw + 0.16); });   // rusticated blocks: the thick foot
     st.walls.forEach(function(w){ var q = w.a1f, X = !!q[0], d = r + 0.03; kd(w, "box", C.dark, q[0]*d, h*0.4, q[1]*d, X ? 0.1 : 1.5, h*0.62, X ? 1.5 : 0.1); kd(w, "lit", C.lit, q[0]*(d + 0.04), h*0.36, q[1]*(d + 0.04), X ? 0.08 : 1.0, h*0.5, X ? 1.0 : 0.08); });
     oct(st.decks[0], C.stone, h - 0.55, 0.6, r + 0.4); oct(st.decks[0], C.trim, h - 0.12, 0.2, r + 0.55);

@@ -2,16 +2,15 @@
 
 Bậc **Thường (N)**. Bài **L4**: phá trên, gỡ dưới. Slot file 72. Kiểu nhà mới trong `lv/K72-obs.js`: `g7uObsBase72` (khối đế bát giác), `g7uObsHall72` (hành lang kính + tháp vòm), `g7uObsWing72` (toà phụ). Không cơ chế mới, không toà xanh, không thùng đỏ.
 **Vị trí trong game: 72** (nhịp khó 01/01 trưa: 72 là Thường, không đổi chỗ).
-**CHƯA ĐẠT: 17/18 = 94 %, dễ hơn dải Thường (70–90 %) đúng một lượt.** Đo 01/01 chiều với vết nứt giữ nguyên giữa các đợt như Unity. Mọi cổng kiểm khác đạt, vai giỏi không kém vai mới. Chưa thử trên Unity.
-Bản cũ đo lại được 18/18 (quá dễ) nên đã siết kết cấu, không bớt bom: góc tầng trệt hai toà phụ dày 1.5 m xây đá khối, trụ đế và trụ hành lang chắc thêm, khối đế thấp lại 1 m. Đã thử 13 biến thể sau 11:35, vượt mức ba vòng, nên dừng ở đây.
-Bước kế tiếp, chưa thử: trụ hành lang `pierTnt` 1.8 → 2.6 (ba quả một trụ) và dày 1.15 → 1.25 m; lời giải mẫu 3 + 3 quả vẫn đúng.
+**ĐẠT trên web (02/01):** chơi mù 16/18 = 89 % (dải 70–90 %, sát mép trên), không còn lối thắng rẻ. Đo với vết nứt giữ giữa các đợt và vai mới biết xoay như BotBench. Chưa thử trên Unity.
+Đổi so với bản 17/18, không bớt bom: trụ hành lang cần ba quả (`pierTnt` 1.8 → 2.6); khối đế to hơn (trụ 1.6 → 1.75 m, sàn mái 0.5 → 0.7 m) nên nặng 16.8 % số điểm thay vì 15.1 %: hạ tháp và hai toà phụ mà bỏ khối đế thì dừng ở khoảng 82 %. Đổi lại trụ đế chỉ cần hai quả.
 Sửa lỗi dựng (01/01 chiều): ở bản cũ, khoảng 40 mối nối của tháp đã gãy lúc vừa vào màn, trước khi người chơi bắn; `check` không báo vì nó chỉ đếm từ sau lúc đó. Lý do là sàn bát giác ghép ba mảnh, mảnh bên chỉ tựa một cặp trụ nên bị xoay. Nay mỗi sàn là hai dải bắt chéo chồng lên nhau, dải nào cũng có trụ ở cả hai đầu: 0 mối gãy lúc vào màn.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
 |---|---|
 | Nhìn vào thấy | Đài quan sát cao 60 m: tháp tám cạnh đội vòm đồng xanh có kính viễn vọng, đứng trên khối đế đá tám trụ rất to; giữa đế và tháp là một vòng hành lang kính trụ mảnh viền vàng. Hai toà phụ mái vòm nhỏ ở hai bên |
-| Thử đầu tiên | Bắn chân khối đế hoặc rải mỗi trụ một quả. Trụ đế và góc đá của hai toà phụ cần ba quả một chỗ, bắn rải thì gần như không đổi |
+| Thử đầu tiên | Bắn chân khối đế hoặc rải mỗi trụ một quả. Góc đá của hai toà phụ cần ba quả một chỗ, trụ đế hai quả, bắn rải thì gần như không đổi |
 | Vì sao chưa được | Chỗ yếu không ở dưới đất mà ở vòng kính trên cao: trụ hành lang mảnh bằng nửa trụ đế |
 | Khoảnh khắc đã mắt | Cắt hành lang về phía toà phụ A: cả tháp 53 m trượt khỏi đế, ngã đè A; đế còn trơ lại như cái bục trống |
 | Vì sao có thể chưa xong | Tháp ngã xong mới được 62–69 %. Toà phụ không bị đè phải dồn ba quả vào đúng một góc đá, và thường phải gỡ thêm vài trụ đế |
@@ -22,7 +21,7 @@ Sửa lỗi dựng (01/01 chiều): ở bản cũ, khoảng 40 mối nối của
 Tháp ở góc sau, hai toà phụ nằm đúng hai hướng tháp có thể ngã (x+ và z+), nhìn từ góc mở là bố cục đối xứng hai bên.
 | Toà | x, z | Mặt bằng | Cao |
 |---|---|---|---|
-| P (đế bát giác, 8 trụ 1.6 m) | −5.5, −5.5 | bán kính 5.8 m | 0–7 m |
+| P (đế bát giác, 8 trụ 1.75 m) | −5.5, −5.5 | bán kính 5.8 m | 0–7 m |
 | T (hành lang 5 m + 7 tầng + vòm) | −5.5, −5.5 | bán kính 5.4 m | 7–60.2 m |
 | A (toà phụ) | 10, −5.5 | 6.4 × 6.4 m | 18.4 m |
 | B (toà phụ) | −5.5, 10 | 6.4 × 6.4 m | 18.4 m |
@@ -30,21 +29,21 @@ Góc xa nhất 16.8 m. Khác màn bên: L71 là phố chữ U mười nhà thấ
 
 ## 3. Vật liệu và bảng màu
 Bê tông ốp đá kem `#E7DDC8` / `#C9BCA2`, tường `#F3EBDC`, vòm đồng xanh `#4E9A8C`, viền vàng `#E8B23A`, kính ngọc.
-Chịu lực: trụ hành lang 1.15 m, `pierTnt 1.8` (hai quả một trụ), luật `stiff-tip` cần mất hai trụ cạnh nhau; trụ đế 1.6 m `pierTnt 2.6` (ba quả), không có luật sập dây chuyền (`none`); toà phụ bốn góc tầng trệt 1.5 m xây đá khối như khối đế, `weak-tip`, `pierTnt 2.6` (ba quả vào một góc là ngã).
+Chịu lực: trụ hành lang 1.15 m, `pierTnt 2.6` (ba quả một trụ), luật `stiff-tip` cần mất hai trụ cạnh nhau; trụ đế 1.75 m `pierTnt 2.2` (hai quả), không có luật sập dây chuyền (`none`); toà phụ bốn góc tầng trệt 1.5 m xây đá khối như khối đế, `weak-tip`, `pierTnt 2.6` (ba quả vào một góc là ngã).
 
-## 4. Lời giải mẫu (18 TNT, hai lượt)
-1. Hành lang mặt x+: 3 + 3 quả vào hai trụ cạnh nhau. Tháp ngã x+ về phía A.
-2. Hai toà phụ: A mặt z+ 3 quả, B mặt x+ 3 quả vào góc đá trước. Khối đế mặt x+: 3 + 3 quả.
-Đường khác: phá hai trụ đế mặt x+ trước (2 %, tháp chưa ngã), rồi hai trụ đế mặt z+ cùng hai toà phụ: 90 %, cũng 18 TNT.
+## 4. Lời giải mẫu (20 TNT, hai lượt)
+1. Hành lang mặt x+: 3 + 3 quả vào hai trụ cạnh nhau. Tháp ngã x+: 54.6 %.
+2. Hai toà phụ: A mặt z+ 3 quả, B mặt x+ 3 quả vào góc đá trước. Khối đế: mặt x+ 2 + 2 quả, mặt z+ 2 + 2 quả: 86 %.
 
 ## 5. Số đo (web)
 | Khối | Mối nối | TNT | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
 |---|---|---|---|---|---|---|---|
-| 188 | 386 | 26 | 0 gãy (kể cả lúc vào màn), trôi 0.050 m | 68.9 → 90.5 % (6 + 12) | 5/6 (TB 23.5 TNT) | 6/6 (TB 22.5 TNT) | 6/6 (TB 24.0 TNT) |
-Chơi mù có độ lệch tay, 18 lượt: **17/18 = 94 %** (dải Thường 70–90 %). Lượt thua duy nhất (vai mới, 24 %) là rải mỗi trụ một quả nên tháp chưa ngã. Không ai thắng trong đợt đầu.
+| 188 | 380 | 26 | 0 gãy, trôi 0.047 m | 54.6 → 86 % (6 + 14) | 4/6 (TB 21.7 TNT) | 6/6 (TB 23.5 TNT) | 6/6 (TB 25 TNT) |
+Chơi mù có độ lệch tay, 18 lượt: **16/18 = 89 %** (dải Thường 70–90 %). Hai lượt thua đều của vai mới: 25 % (tháp chưa ngã) và 82.5 % (còn khối đế). Không ai thắng trong đợt đầu.
 
 ## 6. Tự phá
-- Một quả vào trụ hành lang: dưới 1 %. Dồn bom lên hành lang ở lượt đầu: tháp ngã, được 62–69 %, chưa thắng.
+- Một quả vào trụ hành lang: dưới 1 %. Dồn bom lên hành lang ở lượt đầu: tháp ngã, được 55–75 %, chưa thắng.
+- **Lối rẻ:** toà phụ A ngã vào trong kéo đổ cả tháp (4 quả được 64–71 %), thêm toà B 3 quả là hết phần trên. Trước đây 7 quả như vậy thắng 86 %; nay dừng ở 80–82.8 % (83 cách đặt 7–8 quả, 0 cách thắng). Nửa số bom (13 quả) rải ngẫu nhiên 40 cách: cao nhất 71.6 %, 0 cách thắng.
 - Đánh thẳng vào trụ đế cũng hạ được tháp (đế sập kéo tháp theo): có hai đường giải, đường "nhìn lên cao" cho điểm sớm hơn.
 - Phần sót là khối đế cao 7 m: trống bốn phía, góc nào cũng bắn tới. Không có toà xanh.
 
@@ -52,6 +51,8 @@ Chơi mù có độ lệch tay, 18 lượt: **17/18 = 94 %** (dải Thường 70
 - Luật nền chạy ở tầng của tháp (sàn 1), không ở mặt đất: cần kiểm importer giữ đúng nhóm luật của `T` và tháp đứng yên trên đế 10 giây.
 - Hành lang mảnh giữa hai khối nặng giống tầng chuyển của L40 (từng không ổn trên PhysX). Nếu lung lay: tăng trụ hành lang 1.15 lên 1.3 m, giữ `pierTnt`. Đếm cả mối gãy lúc vào màn, không chỉ sau khi đứng yên.
 - Đỉnh tháp nghiêng 5 cm khi đứng yên trên web, sát ngưỡng 0.05 m của `check`.
+- Trụ hành lang mảnh cần ba quả, trụ đế to chỉ cần hai quả: ngược với cảm giác "mảnh là yếu". Nếu người chơi thấy lạ thì đổi trụ đế về `pierTnt` 2.6 và đo lại.
+- Vạch thắng hở 2 điểm: nếu trên Unity mảnh đế vỡ nhiều hơn, lối 7 quả có thể thắng lại. Đo lối này trước.
 - Nếu tháp vỡ tại chỗ thay vì ngã: thêm `shove 7, shoveAll 1` cho `T`.
 
 ## 8. Gợi ý art
