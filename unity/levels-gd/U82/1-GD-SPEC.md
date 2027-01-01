@@ -45,7 +45,7 @@ Ba lần chỉnh: bản đầu 11/18 vì hai cánh W, N mất chân vẫn treo t
 ## 6. Tự phá (đo trên vật lý web)
 - Quét lối thắng rẻ: dồn 8 quả vào từng khối của tháp C và cánh A, 4 + 4 quả vào hai trụ gần nhau, kể cả chân C đang bị vành che, tổng 117 lần thử, **không lần nào thắng**; cao nhất 57 % (4 + 4 quả thẳng vào hai chân C).
 - Nửa số bom (15 quả) trong một đợt: `gate.js` 40 cách rải ngẫu nhiên cao nhất 58.6 %; bom của lời giải dồn một đợt 16 quả 67 %, 18 quả 67.9 %.
-- Cố ý tìm: mỗi cánh một chồng 3 quả đúng chỗ (12–15 quả), trộn 40 cách: không cách nào thắng, cao nhất 38.5 %, vì chân tháp C không lộ ra khi vành còn đứng. Chưa tìm thấy lối thắng một đợt nào với nửa số bom.
+- Cố ý tìm: mỗi cánh một chồng 3 quả đúng chỗ (12–15 quả), trộn 40 cách: không cách nào thắng, cao nhất 38.5 %, vì chân tháp C không lộ ra khi vành còn đứng. Gộp thêm nửa trên tháp rơi (2 + 2 quả ở tầng trống), 13–19 quả một đợt: 64–67 %. Chưa tìm thấy lối thắng một đợt nào.
 
 ## 7. Rủi ro khi sang Unity
 - Hai quả chồng ở một cột tầng trống thành một vụ lớn: nửa trên có thể rơi thẳng xuống nóc dưới rồi đứng lại. Nếu vậy giảm `log.tnt` hoặc thu cột còn 1.1 m.
