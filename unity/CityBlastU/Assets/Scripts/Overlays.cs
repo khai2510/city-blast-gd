@@ -2059,9 +2059,7 @@ namespace CityBlast
             cardLe.minWidth = cardLe.preferredWidth = cardW;
 
             var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            // U-302 + U-284(C): 26*k side padding matches DG-2/K1/pre.png well width (74.4%W); 22*k on 4-booster rows keeps >= 10.5 pt inner rim margin while staying <= 3% of ref
-            int padH = Mathf.RoundToInt((tiles.Count >= 4 ? 22f : 26f) * k);
-            vlg.padding = new RectOffset(padH, padH, Mathf.RoundToInt(74f * k), Mathf.RoundToInt(38f * k));
+            vlg.padding = new RectOffset(Mathf.RoundToInt(20f * k), Mathf.RoundToInt(20f * k), Mathf.RoundToInt(74f * k), Mathf.RoundToInt(38f * k));
             vlg.spacing = 20f * k;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true;
@@ -2799,7 +2797,7 @@ namespace CityBlast
                     float coinBotFromTop = coinTopY + 54f * k;
                     float holdTopFromBot = (shortScr ? 8f : 28f) * k + Mathf.Max(44f, 48f * k);
                     float gapTop = Mathf.Max(12f, 14f * k);
-                    float gapBot = Mathf.Max(8f, 10f * k);
+                    float gapBot = Mathf.Max(12f, 14f * k); // F041: keep offerPager cleanly >= 12 pt clear above "Hold to See"
                     float maxTopY = safeH * 0.5f - coinBotFromTop - gapTop;
                     float minBotY = -safeH * 0.5f + holdTopFromBot + gapBot;
                     float availVisualH = Mathf.Max(200f, maxTopY - minBotY);
@@ -3645,6 +3643,7 @@ namespace CityBlast
             UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.gameObject.AddComponent<UIPressSpring>();
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null); });
 
             // Cream well with centered booster icon + count + 1-line utility
@@ -4036,6 +4035,7 @@ namespace CityBlast
             UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(14f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.gameObject.AddComponent<UIPressSpring>();
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); Motion.ModalClose(r != null ? r.gameObject : null, card != null ? card.transform : null); });
 
             // U-296(2): Cream well centered cleanly (>= 12 pt top/bottom margin, exact 6 pt gap between lines; fix 100px balIc minHeight trap)
