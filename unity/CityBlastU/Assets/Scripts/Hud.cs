@@ -2007,7 +2007,15 @@ namespace CityBlast
                 if (fxLayers[i] != null) Destroy(fxLayers[i]);
             fxLayers.Clear();
         }
-        public void Teardown() { SetXraySuppress(false); ClearFx(); activeGame = null; chipLive.Clear(); hiddenByExternal = false; modalHideDepth = 0; if (root != null) Destroy(root.gameObject); root = null; cg = null; }
+        public void Teardown()
+        {
+            SetXraySuppress(false); ClearFx(); activeGame = null; chipLive.Clear();
+            hiddenByExternal = false; modalHideDepth = 0;
+            if (cityBackdrop == null) cityBackdrop = GetComponent<CityBackdrop>();
+            if (cityBackdrop != null) cityBackdrop.ClearFragmentVisuals();
+            if (root != null) Destroy(root.gameObject);
+            root = null; cg = null;
+        }
 
         public void Confetti(int n, Color[] pal)
         {

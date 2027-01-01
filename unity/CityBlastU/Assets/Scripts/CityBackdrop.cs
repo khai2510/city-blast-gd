@@ -9360,7 +9360,7 @@ namespace CityBlast
             public Vector3 a, b;
         }
 
-        void ClearFragmentVisuals()
+        internal void ClearFragmentVisuals()
         {
             if (hookedFailSim != null)
             {
@@ -10227,6 +10227,12 @@ namespace CityBlast
         void HandleEvictedVisual(Sim sim, Mesh mesh, Material[] mats, Vector3 pos, Quaternion rot, Vector3 vel, Vector3 angVel, Vector3 halfExt, float groundY)
         {
             if (mesh == null || mats == null || mats.Length == 0) return;
+            // U-329 follow-up: dissolve pieces flung outside the +-32 m height grid instead of baking at clamped edge height
+            if (Mathf.Abs(pos.x) >= RubbleGridHalf || Mathf.Abs(pos.z) >= RubbleGridHalf)
+            {
+                SpawnDissolveGhost(mesh, mats, pos, rot, vel, angVel, vel.sqrMagnitude >= 1.5f, 0.48f, halfExt, groundY);
+                return;
+            }
             EnsureRubbleGrid(groundY);
             float halfY = WorldHalfY(rot, halfExt);
             float bottomY = pos.y - halfY;
@@ -10349,7 +10355,8 @@ namespace CityBlast
                 {
                     Destroy(p.go);
                     fallingRubblePieces.RemoveAt(i);
-                    if (sim != null && IsInsideLiveStandingBlock(sim, p.pos, p.halfExt))
+                    bool outOfGrid = Mathf.Abs(p.pos.x) >= RubbleGridHalf || Mathf.Abs(p.pos.z) >= RubbleGridHalf;
+                    if (outOfGrid || (sim != null && IsInsideLiveStandingBlock(sim, p.pos, p.halfExt)))
                         SpawnDissolveGhost(p.mesh, p.mats, p.pos, p.rot, Vector3.zero, Vector3.zero, false, 0.45f, p.halfExt, p.groundY);
                     else
                         AddStaticRubblePiece(p.mesh, p.mats, p.pos, p.rot, p.halfExt, p.groundY);
@@ -10360,6 +10367,11 @@ namespace CityBlast
         void AddStaticRubblePiece(Mesh mesh, Material[] mats, Vector3 pos, Quaternion rot, Vector3 halfExt, float groundY)
         {
             if (mesh == null || mats == null || mats.Length == 0) return;
+            if (Mathf.Abs(pos.x) >= RubbleGridHalf || Mathf.Abs(pos.z) >= RubbleGridHalf)
+            {
+                SpawnDissolveGhost(mesh, mats, pos, rot, Vector3.zero, Vector3.zero, false, 0.45f, halfExt, groundY);
+                return;
+            }
             EnsureRubbleGrid(groundY);
 
             // FIFO eviction at cap (250): dissolve oldest piece smoothly
