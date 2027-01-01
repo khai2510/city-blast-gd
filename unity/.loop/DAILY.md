@@ -1754,3 +1754,4 @@
 2027-01-01 10:51 | claude | U-197 | done | loop: [U-197] L15 chạy lại (u197-0101b) trùng từng seed; handoff + DAILY: thêm U-1
 2027-01-01 10:54 | gemini | - | skip | lượt test không ra report
 2027-01-01 11:18 | gemini | cg-good-20270101-105514-66500-1825 | pass | chấm PASS (unity/.loop/reports/test-20270101-1055.md)
+2027-01-01 12:08 | gemini | U-311 | done | loop: [U-311] handoff + report + shots (yield to claude)
