@@ -1749,3 +1749,4 @@
 2027-01-01 08:19 | gemini | U-299 | done | unity: [U-299] art: L33 Hold-to-See 0 keep hits, blue RV pill, Continue scale>=0.88, PreLe
 2027-01-01 08:40 | claude | U-299 | done | test 802f7c6d FAIL: tay dạy PreLevel to 1.4× che chữ 'Select Boosters' (1080 L40, 1320 L14); U-297/U-299(1,2,3,5) ổn; uxtour chạy lại 27/27; MCP cuối lượt ok
 2027-01-01 08:24 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20270101-0819.md), trả về cg-pre-20270101-074023-63038-22213
+2027-01-01 10:28 | claude | U-300,U-236,U-301 | awaiting test | build ca 3h (MERGED=14): U-300 5 commit (7122351b af70e16b b037792e b9bdab12 069ed69c); L48 không nộp (ed0fa697, chờ Lead); L49 vào game 39c71d24 (T shove 7, vị trí 48); gộp wt-levels 4ab79ed3; L51 vào game cf3f9121 (4 cặp nhà hold 0, vị trí 49); L52 không nộp 08b6a66c (bot mù 30/30 quá dễ); L50 chưa có phiếu (NEEDS_REVIEW); Console 0 lỗi, save gốc trả lại, Game view 1320; MCP cuối lượt ok
