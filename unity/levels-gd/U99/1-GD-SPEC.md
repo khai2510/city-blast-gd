@@ -2,8 +2,10 @@
 
 Bậc: **Thường (N)**. Bài: **L2 đổ chùm**. Web: **đạt** (01/01/2027, đo có giữ vết nứt giữa các đợt). Chưa chạy Unity.
 
+**Vị trí trong game: 98** (tệp vẫn là L99). Nhịp khó 01/01 trưa: vị trí 99 phải rất dễ, màn này 83 % nên đổi chỗ trong nhóm; toà nhà giữ nguyên.
+
 ## 1. Người chơi thấy gì
-- **Cảm giác:** bốn toà tháp hình ống đàn phong cầm, thấp dần từ trái qua phải như một nốt nhạc ngân dài, dẫn mắt sang màn 100.
+- **Cảm giác:** bốn toà tháp hình ống đàn phong cầm, thấp dần từ trái qua phải như một nốt nhạc ngân dài.
 - **Ấn tượng:** toà cao nhất ngả dọc hàng, tì vào toà bên cạnh, rồi cả hàng nằm xuống như một dãy phím đàn.
 - **Thử đầu tiên:** bắn mặt trước của toà cao nhất vì nó lộ nhất. Nó ngã ra bãi trống, được 27 %, ba toà kia còn nguyên.
 - **Vì sao thua:** ngã sai hướng thì mỗi toà còn lại tốn một lượt bom riêng, hết bom khi toà cao hoặc toà nhỏ còn đứng.
@@ -18,7 +20,7 @@ Bậc: **Thường (N)**. Bài: **L2 đổ chùm**. Web: **đạt** (01/01/2027,
 | A nhỏ nhất | +9.4 | −9.4 | 6.0 × 6.0 m | 19.3 m |
 
 D, C, B một hàng dọc trục x, tim cách tim 9.6 m (khe 3.6 m). A đứng lệch góc, ngoài đường đổ của hàng. Bãi (0, 0) r 18, góc xa nhất 17.5 m.
-Khác màn kề và L40–L50: L98 ba khu phố quanh quảng trường, L100 một tháp giữa vòng sáu toà. Chưa màn nào có hàng tháp thấp dần với toà cuối bẻ góc.
+Khác màn kề và L40–L50: màn 97 (Triple Gate) ba tấm phẳng xếp hàng dọc, lớp trước che lớp sau; ở đây bốn ống tròn đứng ngang, lộ hết chân. Màn 99 (Confetti Row) là hai dãy phố thấp. Chưa màn nào có hàng tháp thấp dần với toà cuối bẻ góc.
 
 ## 3. Kết cấu và vật liệu
 - Kit `K99-pipes.js`, kiểu `g7uPipe99`: bốn cột thép góc, kính và sàn thép; ba ống tròn mỗi mặt mỗi tầng; vương miện ống đàn bậc thang nghiêng lên phía trái.
@@ -45,7 +47,8 @@ Khác màn kề và L40–L50: L98 ba khu phố quanh quảng trường, L100 m�
 | Chơi mù `gioi` | 6/6, TB 89.8 %, dùng 22.7 TNT |
 
 Cả ba vai 15/18 (83 %). Một ván `thuong` thắng ngay đợt 1 với 12 TNT (43 % số bom).
-Tự phá, dồn cả 28 quả vào một trụ: D 1.4–2.1 %, C 0.7 %, B 0.7 %, A 0.7 %. Cần hai trụ cạnh nhau.
+Tự phá, dồn cả 28 quả vào một trụ: D 1.4–2.1 %, C 0.7 %, B 0.7 %, A 0.7 %. Cần hai trụ cạnh nhau. Mối nối gãy lúc vào màn: 0/524.
+Quét lối thắng rẻ (01/01 tối): 67 chỗ đặt 8–9 quả (dồn một chỗ 9 quả hoặc 4 + 4, 29–32 % số bom), không chỗ nào thắng đợt 1, cao nhất 73.3 %.
 
 ## 6. Rủi ro khi sang Unity
 - Lời giải đợt 2 chỉ hơn mức qua 1.7 điểm. Nếu Unity hụt: thêm một quả vào mỗi trụ của A trước, rồi mới tính tới hạ `pierTnt`.

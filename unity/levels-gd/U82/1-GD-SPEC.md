@@ -1,10 +1,7 @@
 # Màn 82 · Terrace Ministry · phiếu (U-301, lô L81–L90)
 
-**ĐANG DỞ (01/01, tạm dừng 12:51).** Đã dùng 1 trong 3 lần chỉnh: dựng lại bố cục, **chưa đo lần nào trên vật lý** (lượt đầu bị dừng giữa chừng).
-Bước kế: thử tháp ngã khi mở từng phía và thử 15 quả trong một đợt (phải dưới 85 %); rồi `lv.sh 82 check`, `blind 6` (cần 70–90 %, vai giỏi không thua người mới) và `export`.
-
-Bậc **Thường (N)**, sau màn Nghỉ L81. Bài **L4 mở chân rồi hạ tháp**. Slot 82. Kiểu nhà mới `g7uMinistry82`, `g7uGlassHall82` (file `lv/K82-terrace.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐANG DỞ, CHƯA ĐẠT** (01/01, bố cục lần hai). Chưa thử trên Unity.
+Bậc **Thường (N)**, vị trí 82. Bài **L3 dọn trước mở sau** (mở vành rồi mới hạ tháp). Slot 82. Kiểu nhà mới `g7uMinistry82`, `g7uGlassHall82` (file `lv/K82-terrace.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
+Trạng thái: **ĐẠT trên web** (01/01, đo với vết nứt giữ giữa các đợt như Unity). Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -19,35 +16,36 @@ Trạng thái: **ĐANG DỞ, CHƯA ĐẠT** (01/01, bố cục lần hai). Chưa
 ## 2. Bố cục (toạ độ web; góc mở nhìn từ +x +z)
 | Toà | x, z | Mặt bằng (x × z) | Cao | Khối lượng |
 |---|---|---|---|---|
-| C tháp giữa | (−3.4, −3.4) | 9 × 9 m; từ tầng trống lên 8.2 × 8.2 m | 60 m, tầng trống ở 28–34.5 m | 38 % |
-| A bậc phải | (8.8, −4.55) | 7.6 × 11.3 m | 26 m | 20 % |
-| B bậc trước | (−4.55, 8.8) | 11.3 × 7.6 m | 26 m | 20 % |
-| W bậc trái | (−10.55, −3.25) | 4.1 × 13.5 m | 19 m | 11 % |
-| N bậc sau | (−2.2, −10.55) | 11.4 × 4.1 m | 19 m | 9 % |
+| C tháp giữa | (−3.4, −3.4) | 9 × 9 m; từ tầng trống lên 8.2 × 8.2 m | 60 m, tầng trống ở 28–34.5 m | 35 % |
+| A bậc phải | (8.8, −4.55) | 7.6 × 11.3 m | 26 m | 21 % |
+| B bậc trước | (−4.55, 8.8) | 11.3 × 7.6 m | 26 m | 21 % |
+| W bậc trái | (−10.55, −3.25) | 4.1 × 13.5 m | 19 m | 12 % |
+| N bậc sau | (−2.2, −10.55) | 11.4 × 4.1 m | 19 m | 10 % |
 | G sảnh kính | (8.3, 8.3) | 6 × 6 m | 13 m | 2 % |
 Đối xứng qua đường chéo về phía camera. Khe C–A và C–B 3.9 m; W và N sát tháp 0.6 m. Góc xa nhất 16.2 m. Chân C khuất ở cả bốn góc nhìn (đã dò tia): A, B dài quá mép tháp 2.3 m và sảnh kính cao 13 m bịt hai khe chéo.
 Khác màn bên: L81 là mười nhà quanh sân; L83 là bốn khối quanh sân trong. Khác L56, L66 (giật bậc một phía) ở vành kín và tầng trống giữa thân tháp.
 
 ## 3. Vật liệu và bảng màu
 Đá vôi `#E6DCC8`, `#F3ECDD`, chân `#A99B80`; khung đồng thau nâu `#7A6144`; kính lục xám `#4C6663`; vườn mái `#6E9F57`; chóp đồng `#7FA892`; cửa sáng `#FFE0A0`.
-Chịu lực: C tám trụ bê tông 1.8 m ở tầng trệt (`stiff-tip`, hai trụ kề nhau mất thì ngã, `pierTnt` 2.4); bốn cột tầng trống 1.3 m, mỗi cột hai quả; A, B trụ 1.6 m (`weak-tip`, `pierTnt` 2.2); W, N trụ 1.5 m và G khung kính (`weak-tip`, `pierTnt` W, N 2.2; G 1). Tầng trệt cả năm khối cao bằng nhau (6.5–7 m).
+Chịu lực: C tám trụ bê tông 1.8 m ở tầng trệt (`stiff-tip`, hai trụ kề nhau mất thì ngã, `pierTnt` 2.4: ba quả một trụ); bốn cột tầng trống 1.3 m, mỗi cột hai quả; A, B trụ 1.75 m (`weak-tip`, một trụ, `pierTnt` 2.6: ba quả); W, N trụ 1.6 m, `pierTnt` 2.4 (ba quả), tầng trệt là kính nên mất một trụ là cả cánh đổ ra ngoài; G một trụ một quả. Tầng trệt cả năm khối cao bằng nhau (6.5–7 m).
 
-## 4. Lời giải mẫu
-Chưa chạy thử. Dự định:
-Đợt 1 (10 TNT): hai cột tầng trống mặt +x của C, 2 + 2 quả; 2 quả ở chân B mặt +z, 2 quả ở chân W mặt −x, 2 quả ở chân N mặt −z.
-Đợt 2 (6 TNT): C mặt +z (vừa lộ ra), 3 + 3 quả ở hai trụ kề nhau.
-Đợt 3 (2 TNT): chân A mặt +x.
+## 4. Lời giải mẫu (22 trong 30 quả, ba đợt)
+Đợt 1 (13 quả): tầng trống của C, mặt +x, 2 + 2 quả ở hai cột: nửa trên tháp rơi xuống vườn mái. B mặt +z 3 quả, W mặt −x 3 quả, N mặt −z 3 quả, mỗi cánh một trụ: 54.7 %.
+Đợt 2 (6 quả): chân C (vừa lộ ra), mặt +z, 3 + 3 quả ở hai trụ kề nhau: 68.2 %.
+Đợt 3 (3 quả): A mặt +x, 3 quả ở một trụ: 89.7 %.
 
 ## 5. Số đo (web, bot có lệch tay, vết nứt giữ giữa các đợt như Unity)
-| Khối | Mối nối | TNT | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
-|---|---|---|---|---|---|---|---|
-| chưa đo | chưa đo | 30 | chưa đo | chưa đo | chưa đo | chưa đo | chưa đo |
-Chưa chạy `blind 6` cho bố cục này.
-Nửa số bom trong một đợt: chưa đo (phải dưới 85 %). Ý đồ: không thắng được trong một đợt, vì chân tháp chưa lộ.
-Bản trước (tháp đứng lộ giữa hai bậc, 28 TNT) đo lại với vết nứt giữ nguyên: 11/12, và theo mô hình tính nhanh thì 3 quả trong một đợt đã có thể thắng; vì vậy dựng lại bố cục.
+| Khối | Mối nối | TNT | Gãy lúc vào màn | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
+|---|---|---|---|---|---|---|---|---|
+| 165 | 358 | 30 | 0 | 0 gãy, trôi 0.004 m | 54.7 → 68.2 → 89.7 % (22 quả) | 5/6 | 5/6 | 4/6 |
 
-## 6. Tự phá
-Chưa đo.
+Cộng 14/18 = 78 % (`blind 6`, dải Thường 70–90 %), không ai thắng ở đợt 1. TNT dùng trung bình: moi 27.8, thuong 29, gioi 29.5. Ở mẫu này vai giỏi kém người mới một lượt, nên chạy thêm 12 lượt mỗi vai: cộng lại vai giỏi 15/18, người mới 15/18, bằng nhau.
+Ba lần chỉnh: bản đầu 11/18 vì hai cánh W, N mất chân vẫn treo trên vách tầng trệt, vai giỏi 1/6; (1) trụ cánh mảnh hơn: vai giỏi 0/6; (2) tăng lực đẩy: vai giỏi 0/6; **(3) tầng trệt hai cánh là kính, mất chân là đổ hẳn: bản này**.
+
+## 6. Tự phá (đo trên vật lý web)
+- Quét lối thắng rẻ: dồn 8 quả vào từng khối của tháp C và cánh A, 4 + 4 quả vào hai trụ gần nhau, kể cả chân C đang bị vành che, tổng 117 lần thử, **không lần nào thắng**; cao nhất 57 % (4 + 4 quả thẳng vào hai chân C).
+- Nửa số bom (15 quả) trong một đợt: `gate.js` 40 cách rải ngẫu nhiên cao nhất 58.6 %; bom của lời giải dồn một đợt 16 quả 67 %, 18 quả 67.9 %.
+- Cố ý tìm: mỗi cánh một chồng 3 quả đúng chỗ (12–15 quả), trộn 40 cách: không cách nào thắng, cao nhất 38.5 %, vì chân tháp C không lộ ra khi vành còn đứng. Gộp thêm nửa trên tháp rơi (2 + 2 quả ở tầng trống), 13–19 quả một đợt: 64–67 %. Chưa tìm thấy lối thắng một đợt nào.
 
 ## 7. Rủi ro khi sang Unity
 - Hai quả chồng ở một cột tầng trống thành một vụ lớn: nửa trên có thể rơi thẳng xuống nóc dưới rồi đứng lại. Nếu vậy giảm `log.tnt` hoặc thu cột còn 1.1 m.
