@@ -554,7 +554,8 @@ namespace CityBlast
 
         public static void Bump(Transform t, float k = 1.15f, float dur = 0.18f)
         {
-            if (t != null) Run(Tween(dur, x => { if (t != null) t.localScale = Vector3.one * (1f + (k - 1f) * Mathf.Sin(x * Mathf.PI)); }));
+            if (t == null || (Save.D != null && Save.D.rm)) return;
+            Run(Tween(dur, x => { if (t != null) t.localScale = Vector3.one * (1f + (k - 1f) * Mathf.Sin(x * Mathf.PI)); }));
         }
 
         // U-202: single consistent demolition % rounding across HUD, Win, Lose, and Continue cards
