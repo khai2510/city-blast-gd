@@ -1,4 +1,4 @@
-// U-301 L53 Mill Lofts: a brick mill turned into lofts. Long axis z, thickness x. P = { hx, hz, gh, np (piers on a long side), pw, bg0,
+// U-301 L53 Mill Lofts: a brick mill turned into lofts. Long axis z, thickness x. P = { hx, hz, gh, np (piers along z), nx (piers along x, default 2: a mill whose long axis is x has nx 4, np 2), pw, bg0,
 //   storeys: { n, fh }                     -> real brick storeys over the ground storey (mills B, C)
 //   shaft:   { sh, n, tower:{ n, hz, z } } -> light sections dressed as brick (mill A): n full-length sections, then n more of a loft tower
 //   mat "brick" | "concrete" (ground piers), saw (teeth of a north-light roof along z), stack (a brick chimney, decor), dock (faces with a loading dock) }
@@ -18,9 +18,9 @@
     P("ibox", C.frame, 0, y0 + h/2, 0.1, h - 0.2, 0.16); P("ibox", C.frame, 0, y0 + h*0.36, w, 0.09, 0.16); P("ibox", C.frame, 0, y0 + h*0.68, w, 0.09, 0.16);
     P("box", C.brickL, 0, y0 + h + 0.18, w + 0.5, 0.34, 0.13); P("ibox", C.stone, 0, y0 - 0.06, w + 0.5, 0.18, 0.2); }
   V5_PARTS.g7uMill53 = function(P){
-    var n0 = blocks.length, hx = P.hx, hz = P.hz, gh = P.gh, np = P.np || 4, y = gh, k, i, j, f, dock = P.dock || [], conc = P.mat === "concrete", T = P.shaft && P.shaft.tower;
+    var n0 = blocks.length, hx = P.hx, hz = P.hz, gh = P.gh, np = P.np || 4, nx = P.nx || 2, sp = nx > 2 ? [2, 1] : [1, 2], y = gh, k, i, j, f, dock = P.dock || [], conc = P.mat === "concrete", T = P.shaft && P.shaft.tower;
     var base = addBlock(0, -0.25, 0, 2*hx + 1.0, 0.5, 2*hz + 1.0, "base", {anchor:true}); kd(base, "box", C.stoneD, 0, 0.05, 0, 2*hx + 0.9, 0.16, 2*hz + 0.9);
-    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:2, nz:np, pw:P.pw, mw:P.pw, fl:0, MT:Object.assign({}, api.mat(conc ? "concrete" : "brick"), { deck:conc ? "mdC" : "mdB" }), mat:"brick", wall:"bkw", skin:"wall", dk:conc ? 0.8 : 0.5, split:[1, 2], tp:C.brickD, td:C.stone });
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:nx, nz:np, pw:P.pw, mw:P.pw, fl:0, MT:Object.assign({}, api.mat(conc ? "concrete" : "brick"), { deck:conc ? "mdC" : "mdB" }), mat:"brick", wall:"bkw", skin:"wall", dk:conc ? 0.8 : 0.5, split:sp, tp:C.brickD, td:C.stone });
     g.piers.forEach(function(p){ var w = 2*p.half[0]; kd(p, "box", conc ? C.concD : C.stone, p.spawn.x, 0.4, p.spawn.z, w + 0.24, 0.8, w + 0.24); kd(p, "box", conc ? C.conc : C.stone, p.spawn.x, gh - (conc ? 1.15 : 0.85), p.spawn.z, w + 0.24, 0.5, w + 0.24); });
     g.walls.forEach(function(q){ var X = q.a1face[0] === "x", L = 2*Math.max(q.half[0], q.half[2]), hh = q.half[1], e = X ? hx : hz;
       if(dock.indexOf(q.a1face) >= 0){ onF(q, "box", C.stone, 0, -hh*0.18, L*0.82, hh*1.62, 0.08); onF(q, "box", C.door, 0, -hh*0.2, L*0.74, hh*1.55, 0.14); for(k = 0; k < 4; k++) onF(q, "ibox", C.iron, 0, -hh*0.85 + k*hh*0.4, L*0.74, 0.08, 0.18);
@@ -32,7 +32,7 @@
     bgSet(n0, P.bg0);
     var topH = [], top;
     if(P.storeys){ var S = P.storeys, sts = [];   // real brick storeys
-      for(f = 0; f < S.n; f++){ var s = H.boxSt({ y0:y, h:S.fh, hx:hx, hz:hz, nx:2, nz:np, pw:0.9, mw:0.8, fl:f + 1, MT:api.mat("brick"), mat:"brick", wall:"bkw", deck:"mdB", skin:"wall", dk:0.4, split:[1, 2], tp:C.brickD, td:C.stone }); sts.push(s);
+      for(f = 0; f < S.n; f++){ var s = H.boxSt({ y0:y, h:S.fh, hx:hx, hz:hz, nx:nx, nz:np, pw:0.9, mw:0.8, fl:f + 1, MT:api.mat("brick"), mat:"brick", wall:"bkw", deck:"mdB", skin:"wall", dk:0.4, split:sp, tp:C.brickD, td:C.stone }); sts.push(s);
         s.piers.forEach(function(p){ kd(p, "box", C.stone, p.spawn.x, y + S.fh - 0.62, p.spawn.z, 2*p.half[0] + 0.14, 0.3, 2*p.half[2] + 0.14); });
         s.walls.forEach(function(q, n){ var X = q.a1face[0] === "x", L = 2*Math.max(q.half[0], q.half[2]); win(q, q.a1face, X ? hx : hz, X ? q.spawn.z : q.spawn.x, y + 0.75, Math.min(2.2, L*0.72), S.fh - 1.85, (n + f) % 4 === 1); });
         y += S.fh; }

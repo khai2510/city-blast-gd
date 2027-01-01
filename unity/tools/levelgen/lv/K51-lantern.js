@@ -25,8 +25,8 @@
     var base = addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true}); kd(base, "box", C.stone, 0, 0.06, st*(hz + 0.5), 2*hx + 0.6, 0.16, 1.1);
     if(P.street){ var sq = P.street; kd(base, "box", C.cob, 0, 0.0, st*(hz + sq[1]/2), sq[0], 0.1, sq[1]); for(k = 0; k < 9; k++) kd(base, "ibox", C.cobD, (k - 4)*sq[0]/9, 0.02, st*(hz + sq[1]/2), 0.16, 0.1, sq[1] - 0.2); kd(base, "ibox", C.cobD, 0, 0.02, st*(hz + sq[1] - 0.1), sq[0], 0.1, 0.2); }
     // ---- the shop storey: brick piers at the party walls and corners, brick walls, a stone sill band over it
-    var g = H.boxSt({ y0:0, h:P.gh, hx:hx, hz:hz, nx:n + 1, nz:2, pw:0.9, mw:0.9, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.4, tp:C.brickD, td:C.brickD, tw:C.brick });
-    g.piers.forEach(function(p){ kd(p, "box", C.stone, p.spawn.x, 0.35, p.spawn.z, 1.06, 0.7, 1.06); kd(p, "box", C.stone, p.spawn.x, P.gh - 0.75, p.spawn.z, 1.06, 0.3, 1.06); });
+    var g = H.boxSt({ y0:0, h:P.gh, hx:hx, hz:hz, nx:n + 1, nz:2, pw:P.pw || 0.9, mw:P.pw || 0.9, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.4, tp:C.brickD, td:C.brickD, tw:C.brick });
+    var tw = (P.pw || 0.9) + 0.16; g.piers.forEach(function(p){ kd(p, "box", C.stone, p.spawn.x, 0.35, p.spawn.z, tw, 0.7, tw); kd(p, "box", C.stone, p.spawn.x, P.gh - 0.75, p.spawn.z, tw, 0.3, tw); });   // P.pw: how thick the shop-storey piers are (0.9 when not given)
     g.walls.forEach(function(q){ var X = q.a1face[0] === "x", L = 2*Math.max(q.half[0], q.half[2]), front = q.a1face === (st > 0 ? "z+" : "z-"), v0 = -q.half[1];
       if(X){ onF(q, "box", C.stone, 0, 0.3, 1.2, 1.7, 0.08); onF(q, "box", C.glass, 0, 0.3, 0.9, 1.4, 0.1); return; }
       if(!front){ onF(q, "box", C.stone, 0, 0.3, 1.3, 1.9, 0.08); onF(q, "box", C.warm, 0, 0.3, 1.0, 1.6, 0.1); onF(q, "ibox", C.beam, 0, 0.3, 0.08, 1.6, 0.14); return; }

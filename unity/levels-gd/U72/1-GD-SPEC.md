@@ -1,7 +1,7 @@
 # Màn 72 · Observatory Hall · phiếu (U-301, lô L71–L80)
 
 Bậc **Thường (N)**. Bài **L4**: phá trên, gỡ dưới. Slot 72. Kiểu nhà mới trong `lv/K72-obs.js`: `g7uObsBase72` (khối đế bát giác), `g7uObsHall72` (hành lang kính + tháp vòm), `g7uObsWing72` (toà phụ). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **ĐẠT trên web** (01/01). Chưa thử trên Unity.
+Trạng thái: **CẦN ĐO LẠI (tạm dừng 01/01 12:50).** Số trong phiếu đạt dải theo cách đo cũ (mỗi lần BLAST hồi đầy độ bền). Cách mới giữ vết nứt giữa các đợt như Unity, màn thường dễ hơn; chưa đo lại nên chưa tính là đạt. Bước kế tiếp: `lv.sh 72 blind 4`; lệch dải thì siết kết cấu, tối đa 3 vòng. Chưa thử trên Unity.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
