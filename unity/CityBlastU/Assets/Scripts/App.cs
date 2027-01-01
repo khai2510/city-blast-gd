@@ -45,7 +45,9 @@ namespace CityBlast
             Save.Load();
             // U-217: the local event log (Analytics.cs) before the first event: its pump on this object, session_start. The clock is
             // read first for day_since_install (read again below as before: a second read moves nothing)
-            GameClock.Read(); AnalyticsLog.Begin(gameObject);
+            // U-315: GameAnalytics before Begin, so the first session_start reaches it too (off in the Editor, without
+            // Resources/GaKeys.json, and in store builds until GameAnalyticsSink.ReleaseOn)
+            GameClock.Read(); GameAnalyticsSink.Attach(gameObject); AnalyticsLog.Begin(gameObject);
             // U-300(3): a try of the next new level spent before the app closed can't go on: Home shows the streak as it is
             int streakWas = Streak.Shown(Save.D.shop.streak);
             if (Streak.Leave(ref Save.D.shop.streak, Save.D.level + 1))
