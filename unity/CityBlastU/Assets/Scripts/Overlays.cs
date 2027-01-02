@@ -4526,7 +4526,9 @@ namespace CityBlast
             var prev = UI.root.Find("coinShortage");
             if (prev != null) { prev.name = "_oldShortage"; prev.gameObject.SetActive(false); UnityEngine.Object.Destroy(prev.gameObject); }
 
-            int shortfall = Mathf.Max(1, cost - Save.D.coins);
+            // U-358: Do not open CoinShortage (or show a bogus "Need 1 coins") when wallet already covers cost
+            int shortfall = cost - Save.D.coins;
+            if (shortfall <= 0) return;
             IapDef pickPack = Iap.Coins[Iap.Coins.Length - 1];
             int pickIdx = Iap.Coins.Length - 1;
             // U-229: smallest pack the store can sell that covers the shortfall, else the biggest sellable one
@@ -4609,7 +4611,8 @@ namespace CityBlast
             wVlg.childForceExpandWidth = true; wVlg.childForceExpandHeight = false;
 
             int headFs = Mathf.Max(20, Mathf.RoundToInt(25f * k));
-            var head = UI.CardTxt("shortfall", wellContent, "Need " + shortfall.ToString("N0") + " coins", headFs, C.Hex("#C81E14"), TextAnchor.MiddleCenter);
+            string needStr = shortfall == 1 ? "Need 1 coin" : "Need " + shortfall.ToString("N0") + " coins";
+            var head = UI.CardTxt("shortfall", wellContent, needStr, headFs, C.Hex("#C81E14"), TextAnchor.MiddleCenter);
             head.verticalOverflow = VerticalWrapMode.Truncate;
             head.resizeTextForBestFit = true; head.resizeTextMinSize = 16; head.resizeTextMaxSize = headFs;
             var headLe = head.gameObject.AddComponent<LayoutElement>();

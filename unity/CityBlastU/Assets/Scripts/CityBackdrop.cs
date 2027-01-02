@@ -5598,6 +5598,69 @@ namespace CityBlast
                                 }
                             }
                         }
+                        else if (bid == "E1" || bid == "E2") // U-347: twin concrete harbour winch houses matching T1/T2 — harbour concrete cores/cladding (#98A7B8/#CBD5E1, eliminates terracotta brick core/debris flash), deep crimson pitched roofs (#991B1B/#7F1D1D w/ tx-stone), cast-iron sheaves & shutters (#475569 tx-steel), steel hubs (#94A3B8), brass accents (#EAB308), reflective harbour windows (#34516A)
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xA8, 0xB2, 0xBC), 0.88f, 0.56f, 0.05f);
+                            }
+                            else if (k == "g7uGwPier" || k == "bk")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0x98, 0xA7, 0xB8), 0.88f, 0.56f, 0.05f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xB9, 0xC5), 0.04f, Hex32(0x98, 0xA7, 0xB8), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x7C, 0x88, 0x96), 0.04f, Hex32(0x72, 0x80, 0x8E), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                }
+                            }
+                            else if (k == "g7uGwWall" || k == "bkw")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xCB, 0xD5, 0xE1), 0.88f, 0.56f, 0.05f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD5, 0xDE), 0.04f, Hex32(0xCB, 0xD5, 0xE1), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xB9, 0xC5), 0.04f, Hex32(0x98, 0xA7, 0xB8), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x49, 0x56, 0x66), 0.04f, Hex32(0x47, 0x55, 0x69), 0.56f, 0.22f, "tx-steel", 0.80f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xA5, 0x2A), 0.04f, Hex32(0xEA, 0xB3, 0x08), -1f, 0.22f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x40, 0x60, 0x79), 0.04f, Hex32(0x34, 0x51, 0x6A), -1f, 0.22f);
+                                }
+                            }
+                            else if (k == "a1mdB")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xCB, 0xD5, 0xE1), 0.88f, 0.56f, 0.05f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD5, 0xDE), 0.04f, Hex32(0xCB, 0xD5, 0xE1), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xA8, 0x32, 0x26), 0.04f, Hex32(0x99, 0x1B, 0x1B), 0.56f, 0.05f, "tx-stone", 0.80f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x7E, 0x22, 0x1C), 0.04f, Hex32(0x7F, 0x1D, 0x1D), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x49, 0x56, 0x66), 0.04f, Hex32(0x47, 0x55, 0x69), 0.56f, 0.22f, "tx-steel", 0.80f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xA5, 0x2A), 0.04f, Hex32(0xEA, 0xB3, 0x08), -1f, 0.22f);
+                                    var wheelHubMat = GetSkinMat("tx-steel", Hex32(0x94, 0xA3, 0xB8), 0.80f, 0.56f, 0.22f, true);
+                                    var corniceMat = GetSkinMat("tx-concrete", Hex32(0xE5, 0xEC, 0xF2), 0.88f, 0.56f, 0.05f, true);
+                                    m.go.GetComponentsInChildren(true, tmpSkinRends);
+                                    for (int r = 0; r < tmpSkinRends.Count; r++)
+                                    {
+                                        var kr = tmpSkinRends[r];
+                                        if (kr == null || kr == m.mr || kr.sharedMaterial == null) continue;
+                                        Color c = kr.sharedMaterial.color;
+                                        float dTrim = Mathf.Abs(c.r - 0xE6 / 255f) + Mathf.Abs(c.g - 0xEB / 255f) + Mathf.Abs(c.b - 0xF0 / 255f);
+                                        if (dTrim <= 0.04f)
+                                            kr.sharedMaterial = kr.gameObject.name == "kd cyl" ? wheelHubMat : corniceMat;
+                                    }
+                                }
+                            }
+                        }
+                        else if (bid == "U" && k == "base") // U-347: harbour courtyard paving slab (textured stone pavers, crisp grout bed, painted quay border)
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0x9C, 0x96, 0x8C), 0.88f, 0.56f, 0.05f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xA4, 0x9D, 0x90), 0.04f, Hex32(0x94, 0x8E, 0x84), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xC9, 0xC3, 0xB6), 0.04f, Hex32(0xC6, 0xBE, 0xAE), 0.56f, 0.04f, "tx-stone", 0.88f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xD6, 0xD1, 0xC5), 0.04f, Hex32(0xD5, 0xCE, 0xC0), 0.56f, 0.04f, "tx-stone", 0.90f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xB9, 0x3D), 0.04f, Hex32(0xE2, 0xB2, 0x32), 0.56f, 0.06f, "tx-concrete", 0.82f);
+                            }
+                        }
                     }
                     else if (isStarDome) // U-342: L31 Star Dome — heritage Siena brick rotunda A, honey-cedar wings B/C, warm russet towers D/E, limestone outer towers F/G & textured slate roofs (0 neon #FF3000, 0 colliders)
                     {
