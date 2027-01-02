@@ -64,9 +64,3 @@ K thấp 10 m, nằm trước-trái: **không che** mặt x+ của T/S và G1–
 ## 8. Điểm mở
 - Nếu Unity tháp đổ ngắn, vỡ tại chỗ (L7): mảnh rơi về −z vẫn phải cách K ≥ 5 m — nếu không, dời K ra z 11 (vẫn trong bãi, kiểm khung).
 - Góc 45° đối xứng: mặt x+ và z+ lộ như nhau; tester thấy người chơi luôn chọn z+ (bài sai) quá 3 lần liền → ghi cho Lead, không thêm gợi ý (RULES §7).
-
-## 9. U-350 (a) (QUEUE 02/01, PREP 02/01 06:xx; chưa đo Unity)
-- **Vì sao:** U-259 (Unity, 0-Net, 10 lượt mù): 4/10, `moi` 0/4, 6 OOPS (trường hỏng 39–81 %): 9–10 TNT đặt bừa ở góc mở màn làm trụ mặt z+ gãy, tháp ngã về camera đè trường. Lead: "đặt bừa phía trước không quật trúng nhà xanh; không bỏ nhà xanh, không bớt TNT".
-- **Đổi (biến thể A, vào `L15.json`):** hàng trụ mặt z+ của trạm (3 trụ, cả hai góc) ốp đá sáng cả chiều cao tầng trệt + 2 gờ đá sẫm, máu × 3 (`hpK`, như trụ đá L8 U-98): một trụ cần ~9 TNT (> 1/3 số bom). Trụ cửa xe mặt x+ vẫn gạch (3 TNT) → tháp vẫn đổ +x đè nhà xe; x− / z− (sau khi xoay) đổ ra đất trống. Bài sai (dồn 9 TNT một trụ đá mặt trước) vẫn OOPS. Không đổi bố cục, số bom, chữ.
-- **Dự phòng (tối đa 3 biến thể đo Unity):** `VARIANT=L15b` = A + trường lùi z 8 → 10 (cách mặt z+ 8.2 m, nếu còn OOPS do mảnh lăn); `VARIANT=L15c` = A + T `shove 6 shoveAll` (công thức L17, nếu tháp vặn khi đổ +x). Đường lui: `VARIANT=L15o` (trùng từng byte `L15.json` cũ).
-- **Web (chỉ so sánh, không phải số Unity):** check.js exit 0 cả A / B / C (đứng yên 0 gãy, bãi 17.7 / 18, lời giải 87 / 85.5 / 87.7 %); `blind.js` bản cũ: moi 0/10 (8 %), thuong 9/10, gioi 0/10 — web không tái hiện OOPS của Unity, nên cổng là BotBench Unity.

@@ -231,7 +231,11 @@ const U6 = {
     { id: 'C', kind: 'g7uBrickHouse', x: 6.7, z: 0, hx: 3.0, hz: 4.0, fh: 6.0, ns: 2, bg: 114, awn: 0xC63E30, chimney: 1.2 },
     { id: 'D', kind: 'g7uBrickHouse', x: 13.9, z: 0, hx: 3.0, hz: 4.0, fh: 5.5, ns: 2, bg: 115, awn: 0x2F5E8E }
   ],
-  charges: { tnt: 20 }, tntStart: 20,
+  // U-328 (Lead 01/01/2027 17:10: L6 short of TNT, blind 18/30, before the first booster at L9): more TNT only, buildings unchanged.
+  // Unity build 02/01 08:1x, BotBench blind 10 x 3, no rescue (u328.cs ladder): 20 TNT 23/30 (moi 4/10 at 55 %, thuong 10, gioi 9),
+  // 22 24/30 (moi 4/10), 24 29/30 (moi 9, thuong 10, gioi 10) and, file at 24 in a fresh Play, 29/30 again (moi 9: its one loss is out
+  // of TNT; 93 % of the stock used by moi) -> 24. Sample 4 TNT in one BLAST: 77.7 % on Unity, no wave-1 win (4 < 24 / 3): the rule holds.
+  charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Drop the tower onto the row!',
   ftip: 'Drop the tall tower onto the row.',
   // T:x+ floor 0 = the tower's right piers, z descending: [0] front, [1] mid (both in view), [2] back (behind house B); the mid one x 4
@@ -535,12 +539,7 @@ const U15 = {
   sf: [],
   pattern: 'ground, brick, many bombs, blue building: a brick fire station with a tall hose tower, two engine sheds beside it and a blue school in front; four TNT on its mid pier on the shed side and it falls down the sheds; on the front it falls on the school',
   parts: [
-    // U-350 (a) (QUEUE 02/01; Unity U-259 0-Net: blind 4/10, moi 0/4, 6 OOPS, the school 39-81 % hurt: 9-10 TNT tapped at random on the
-    // opening view tipped the tower +z onto it): the station's z+ pier row (both corners too) clad in pale stone, hp x 3 (9 TNT on one
-    // pier, > 1/3 of the stock): random TNT on the front no longer tips it that way; the x+ door piers stay brick (pierTnt 3), so the
-    // tower still falls down the sheds, and x- / z- (after a turn) drop it on open ground. Was: no hard (web blind moi 0/10 8.3 %, thuong
-    // 9/10, gioi 0/10 70.4 %: the web does not show the Unity OOPS, so the gate is Unity's BotBench).
-    { id: 'T', kind: 'g7uFireHall', x: -9, z: -5, hx: 4.0, hz: 4.5, bg0: 201, hard: { face: 'z+', k: 3 } },
+    { id: 'T', kind: 'g7uFireHall', x: -9, z: -5, hx: 4.0, hz: 4.5, bg0: 201 },
     { id: 'P', kind: 'g7uBrickHouse', x: 3.5, z: -6.5, hx: 3.5, hz: 4.0, fh: 4.6, ns: 2, bg: 203, tw: 0xC85A3E, rc: 0xB85634, rcD: 0x8E4026 },
     { id: 'Q', kind: 'g7uBrickHouse', x: 10.7, z: -6.5, hx: 3.2, hz: 4.0, fh: 4.6, ns: 2, bg: 204, tw: 0xA64430, rc: 0xB85634, rcD: 0x8E4026, chimney: 1.0 }
   ],
@@ -1532,18 +1531,6 @@ const U49 = {
 };
 module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44, 45: U45, 46: U46, 47: U47, 48: U48, 49: U49 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
-// U-350 (a) L15 trials (PREP 02/01 06:xx; QUEUE: at most 3 variants, each measured on Unity's BotBench, the old one kept past 3).
-// Slot 15 = A above (the station's z+ pier row clad in stone, hp x 3). Export the others with VARIANT=<name> + EXPORT_OUT to a side
-// dir, never over L15.json unless it is the one chosen:
-//   L15o: the way back, U15 before U-350 (no stone row: the L15.json of cg-good-20270102-043758).
-//   L15b: A + the school 2 m further forward (z 8 -> 10: 8.2 m from the station's z+ face, was 6.2): for OOPS left by debris rolling
-//         off a right-way fall (U-259 gioi #6: keep 6 %, 22/12 runs 5.6 %).
-//   L15c: A + T shove 2.5 -> 6 + shoveAll (the L17 recipe, Unity-only push: the tower's top goes with its shaft): for OOPS left by
-//         the tower twisting onto the school as it falls +x (22/12 gioi #1 "tháp vặn đổ đè trường xanh").
-const U15o = Object.assign({}, U15, { parts: U15.parts.map(p => p.id === 'T' ? Object.assign({}, p, { hard: undefined }) : p) });
-require('./levels-v2.js').VARIANTS.L15o = { 15: U15o };
-require('./levels-v2.js').VARIANTS.L15b = { 15: Object.assign({}, U15, { keeps: U15.keeps.map(k => Object.assign({}, k, { z: 10 })) }) };
-require('./levels-v2.js').VARIANTS.L15c = { 15: Object.assign({}, U15, { base: Object.assign({}, U15.base, { T: Object.assign({}, U15.base.T, { shove: 6, shoveAll: 1 }) }) }) };
 // U-260 L38 trials (PREP 283-284, 31/12). Export with VARIANT=<name> + EXPORT_OUT to a side dir, NEVER over L38.json (slot 38 = v3 above).
 //   L38p2: T's x+ side on TWO fat concrete piers (g7uBraced P.pz 3.4: z -3.4 / +3.4, 6.8 m apart, a pile x4 each) instead of one in the
 //          middle; one pier gone, T stands on the steel frame + the other pier; both gone, it falls +x onto H. Plan 4+4 T + 3+3 K = 14/26.

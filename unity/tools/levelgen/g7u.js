@@ -2105,17 +2105,6 @@
         mat:"brick", wall:"bkw", split:[1, 1], dk:0.5, tp:K15.brickD, td:K15.brickD, tw:K15.brick });
       st.piers.forEach(function(p){ if(f === 0) kd(p, "box", K15.creamD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.3, 0.8, 2*p.half[2] + 0.3);           // plinth
         for(var c = 0; c < 4; c++) kd(p, "ibox", K15.cream, p.spawn.x, y0 + 1.2 + c*1.2, p.spawn.z, 2*p.half[0] + 0.1, 0.45, 2*p.half[2] + 0.1); });      // quoins
-      // U-350 (a) (QUEUE 02/01, U-259: blind 4/10, new players 0/4, all OOPS: TNT tapped at random on the z+ face, the one the opening view
-      // shows first, tipped the tower onto the school): P.hard = { face: "z+" | "z-" | "x+" | "x-", k } -> every ground pier on that face's
-      // row (both corners too) is clad in pale stone, full height, and takes k x the hp (b.hpK, applied by build.js after the base rule, as
-      // the L8 fort piers of U-98): strength you can see. The other rows stay brick, so random TNT tips the tower along the open ways.
-      if(f === 0 && P.hard){ var hf = P.hard.face || "z+", hX = hf.charAt(0) === "x", hs = hf.charAt(1) === "-" ? -1 : 1, hcx = 0, hcz = 0;
-        st.piers.forEach(function(p){ hcx += p.spawn.x; hcz += p.spawn.z; }); hcx /= st.piers.length; hcz /= st.piers.length;
-        st.piers.forEach(function(p){ var off = hs*(hX ? p.spawn.x - hcx : p.spawn.z - hcz); if(off < 0.5*(hX ? hx : hz)) return;
-          p.hpK = P.hard.k || 2;
-          kd(p, "box", K8.stone, p.spawn.x, gh/2, p.spawn.z, 2*p.half[0] + 0.24, gh - 0.1, 2*p.half[2] + 0.24);                                    // stone cladding
-          kd(p, "box", K8.stoneD, p.spawn.x, gh*0.42, p.spawn.z, 2*p.half[0] + 0.32, 0.22, 2*p.half[2] + 0.32);                                 // band
-          kd(p, "box", K8.stoneD, p.spawn.x, gh - 0.6, p.spawn.z, 2*p.half[0] + 0.32, 0.22, 2*p.half[2] + 0.32); }); }
       st.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]);
         if(f === 0 && w.a1face === "x+"){ var dw = Math.min(L*0.8, 2.4);                                                                             // engine door
           onF(w, "box", K15.cream, 0, -hgt*0.08, dw + 0.4, hgt*0.72, 0.08); onF(w, "box", K15.door, 0, -hgt*0.12, dw, hgt*0.66, 0.1);
