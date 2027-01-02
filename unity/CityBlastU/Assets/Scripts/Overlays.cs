@@ -1030,8 +1030,8 @@ namespace CityBlast
 
             if (!Save.D.rm)
             {
-                // U-305 + U-359: Corner-burst confetti at Cleared! slam + mixed A->B radiant optical fireworks (staggered phases, zero edge clip, zero overlap)
-                StartCelebrationFx(backFxLayer, k, isBoss ? 30 : isHard ? 26 : 22, isBoss ? 4 : 3, continuous: true, continuousFireworks: true, isHard: isHard, isBoss: isBoss);
+                // U-305 + U-359: Corner-burst confetti at Cleared! slam + full 4-burst mixed A->B radiant optical fireworks (A Gold, A Blue, B Gold, B Blue; 4x18=72 rays + <=24 confetti <= 96 cap)
+                StartCelebrationFx(backFxLayer, k, isBoss ? 30 : isHard ? 26 : 22, 4, continuous: true, continuousFireworks: true, isHard: isHard, isBoss: isBoss);
             }
             AudioMan.I.Sfx("star"); Services.Haptics.Play("win");
 
@@ -1714,7 +1714,7 @@ namespace CityBlast
                 if (appPaused || !gameObject.activeInHierarchy) return;
                 if (Save.D != null && Save.D.rm)
                 {
-                    if (items.Count > 0) ClearAll();
+                    if (items.Count > 0 || (fwCanvas != null && fwCanvas.ActiveRayCount > 0)) ClearAll();
                     continuousConfetti = false;
                     continuousFireworks = false;
                     return;
@@ -1740,10 +1740,10 @@ namespace CityBlast
                         fwTimer -= dt;
                         if (fwTimer <= 0f)
                         {
-                            fwTimer = UnityEngine.Random.Range(Motion.FwStaggerMin, Motion.FwStaggerMax);
                             int room = RemainingRoom;
                             if (room >= 14)
                             {
+                                fwTimer = UnityEngine.Random.Range(Motion.FwStaggerMin, Motion.FwStaggerMax);
                                 bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
                                 var fw = EnsureFwCanvas(contLayer, scaleK);
                                 if (fw != null)
@@ -1751,6 +1751,10 @@ namespace CityBlast
                                     int idx = fwSide++;
                                     fw.SpawnSlot(FwSlots[idx % FwSlots.Length], 0f, 0f, Mathf.Min(24, room), shortScr);
                                 }
+                            }
+                            else
+                            {
+                                fwTimer = 0.12f;
                             }
                         }
                     }
