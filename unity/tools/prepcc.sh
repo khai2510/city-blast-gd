@@ -6,8 +6,9 @@
 # ENABLE_LEGACY_INPUT_MANAGER, like the project's "Both"), as UNITY_IOS, as UNITY_ANDROID, with UNITY_EDITOR, then
 # Assets/Scripts/Editor + Assets/Editor (less McpWatchdog.cs: the MCP package is not here), and each bench body given
 # (tools/bench/*.cs, wrapped in a method the way MCP execute_code runs it). UNITY_PURCHASING only with PREPCC_SA (below).
-# Not Unity's own build: no project asmdef / package versions, no Burst / IL2CPP, C# 9 as Unity 6 (the loop's rule is C# 6:
-# read the diff for that). Without PREPCC_SA it reads nothing outside the worktree but the editor app. ~95 s the first time
+# Not Unity's own build: no project asmdef / package versions, no Burst / IL2CPP. Assets at C# 9 as Unity 6 (the loop's rule is
+# C# 6: read the diff for that, the older files already use C# 7); the bench bodies at C# 6 (the loop's rule; execute_code's
+# CodeDom path refuses newer, e.g. a lambda parameter named like a local of the body, CS0136). Without PREPCC_SA it reads nothing outside the worktree but the editor app. ~95 s the first time
 # (the package libraries), ~60-90 s after. Exit 1 on any error.
 # Usage: [PREPCC_SA=<a Library/ScriptAssemblies>] unity/tools/prepcc.sh [--wt <worktree root>] [<bench.cs> ...]
 set -u
@@ -33,7 +34,7 @@ srcs(){ local r="$1"; shift; find "$@" -name "*.cs" | sort | sed 's/.*/"&"/' > "
 # cc <name> <out dll> <log> <csc args...>: compile, print the errors / warnings (paths shortened), 0 = no error
 cc(){
   local name="$1" out="$2" log="$3"; shift 3
-  "$DN" exec "$CSC" -nologo -noconfig -nostdlib -t:library -langversion:9 -nowarn:1701,1702 -out:"$out" "$@" > "$log" 2>&1
+  "$DN" exec "$CSC" -nologo -noconfig -nostdlib -t:library -langversion:"${CCLV:-9}" -nowarn:1701,1702 -out:"$out" "$@" > "$log" 2>&1
   local rc=$? ne nw; ne=$(grep -c ": error " "$log"); nw=$(grep -c ": warning " "$log")
   echo "$name: $([ $rc -eq 0 ] && echo ok || echo FAIL), $ne error(s), $nw warning(s)"
   grep -E ": (error|warning) " "$log" | sed -e "s#$WTR/##" -e "s#$PKG/##" -e "s#$O/run/##" | cut -c1-260 | sort -u | head -40
@@ -76,7 +77,7 @@ if [ $bad -eq 0 ]; then
     { echo "using System; using System.Collections.Generic; using System.Reflection; using UnityEngine; using UnityEditor;"
       echo "public static class PrepccBench { public static object Run() {"; cat "$b"; echo; echo "} }"; } > "$w"
     refs=(-r:"$O/run/GameE.dll"); [ -s "$O/run/GameEd.dll" ] && refs+=(-r:"$O/run/GameEd.dll")
-    cc "bench $n" "$O/run/bench-$n.dll" "$O/run/bench-$n.log" @"$O/refsE.rsp" -r:"$O/ed/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" ${IAP[@]+"${IAP[@]}"} "${refs[@]}" -define:"$ED;$VER;$G" "$w" || bad=1
+    CCLV=6 cc "bench $n (C# 6)" "$O/run/bench-$n.dll" "$O/run/bench-$n.log" @"$O/refsE.rsp" -r:"$O/ed/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" ${IAP[@]+"${IAP[@]}"} "${refs[@]}" -define:"$ED;$VER;$G" "$w" || bad=1
   done
 fi
 [ $bad -eq 0 ] && echo "prepcc: OK" || echo "prepcc: ERRORS"
