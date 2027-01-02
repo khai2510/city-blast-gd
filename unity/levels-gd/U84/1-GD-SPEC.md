@@ -1,7 +1,8 @@
 # Màn 84 · Four Keys · phiếu (U-301, lô L81–L90)
 
 Bậc **Khó (H)**, vị trí 84. Bài **L1 ngắm hướng đổ**. Slot 84. Kiểu nhà mới `g7uKey84`, `g7uKeyCourt84` (file `lv/K84-keys.js`). Không cơ chế mới, không toà xanh, không thùng đỏ.
-Trạng thái: **CHƯA ĐẠT luật lối thắng rẻ, sát vạch: một cách đặt 10 quả (đúng 1/3 của 30) thắng 88.8 % trong một đợt.** Hai điều kiện kia đạt: dải 8/18 = 44 %, nửa số bom một đợt cao nhất 8.3 %. Đã hết lượt chỉnh cuối (01/01, đo với vết nứt giữ giữa các đợt như Unity). Chưa thử trên Unity.
+Trạng thái: **CHƯA ĐẠT, hụt sát vạch ở cổng `check`:** 15 quả (nửa số bom) tốt nhất dồn một đợt được **85.1 %**, luật là dưới 85 %. Các số khác đạt (02/01): chơi mù 6/18 = 33 % (dải 30–50 %, nửa dưới), vai giỏi 3/6, vai thường 3/6, vai mới 0/6; lối 10 quả cũ không còn (cao nhất 83.1 %). Toà lục C dài ra (6.2 × 10 m), đổi lại trụ C chỉ cần hai quả. Không bớt bom. Hết ba lần chỉnh nên dừng. Chưa thử trên Unity.
+**Bước kế tiếp, chưa đo:** C cao thêm 0.2–0.3 m (11.1 → 11.4 m) để 15 quả xuống dưới vạch.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -16,10 +17,10 @@ Trạng thái: **CHƯA ĐẠT luật lối thắng rẻ, sát vạch: một các
 ## 2. Bố cục (toạ độ web; góc mở nhìn từ +x +z)
 | Toà | x, z | Mặt bằng | Cao | Mặt mở | Ngã vào | Khối lượng |
 |---|---|---|---|---|---|---|
-| A (dải vàng) | (−9.2, −8.1) | 7.6 × 7.6 m | 62 m | +z | D | 45 % |
-| B (dải cam) | (1.4, −7.6) | 7.0 × 7.0 m | 46 m | +x | C | 31 % |
-| C (dải lục) | (11.0, −7.6) | 6.2 × 6.2 m | 11.1 m | −x | – | 10 % |
-| D (dải tím) | (−9.2, 6.4) | 6.6 × 6.6 m | 20 m | −z | – | 15 % |
+| A (dải vàng) | (−9.2, −8.1) | 7.6 × 7.6 m | 62 m | +z | D | 44 % |
+| B (dải cam) | (1.4, −7.6) | 7.0 × 7.0 m | 46 m | +x | C | 30 % |
+| C (dải lục) | (11.0, −5.5) | 6.2 × 10 m | 11.1 m | −x | – | 12 % |
+| D (dải tím) | (−9.2, 6.4) | 6.6 × 6.6 m | 20 m | −z | – | 14 % |
 
 Góc trước bên phải là sân trống lát đá. Góc xa nhất 17.7 m.
 Mặt mở của A thấy ngay ở góc mở, của B thấy qua khe cạnh C; của C và D quay vào trong, phải xoay.
@@ -32,35 +33,29 @@ Chịu lực: tám trụ bê tông mỗi toà, `stiff-tip`: hai trụ kề nhau 
 |---|---|---|---|---|
 | A | 2.15 m | 0.57 m | 3.2 quả (`pierTnt` 3.6) | 3.9 quả (b.hpK 1.22) |
 | B | 2.05 m | 0.42 m, không còn kính | 3.2 quả | 3.9 quả |
-| C | 1.7 m | 0.55 m | 2.6 quả (`pierTnt` 3.0) | 6.2 quả (b.hpK 2.4) |
+| C | 1.7 m | 0.55 m | hai quả (`pierTnt` 2.1, `reach` 2.0) | (b.hpK 2.4) |
 | D | 1.8 m | 0.60 m | 2.6 quả | 6.2 quả |
 
 Một chồng 3 quả ở giữa khe chia cho mỗi trụ khoảng 2.8 quả, nên trụ A và B phải chịu hơn mức đó; 3 + 3 quả ở hai trụ kề nhau thì mỗi trụ nhận khoảng 3.8–4 quả và gãy.
 **Đính chính:** phiếu trước ghi hai cột mở cách nhau 1.7–2.0 m. Số đó đo nhầm (là bề rộng trụ). Khe thật chỉ 0.65–0.8 m, nên đề xuất "trụ chịu 2.6–2.8 quả" không đủ: 3 quả ở giữa vẫn hạ được cả A lẫn B.
 
 ## 4. Lời giải mẫu (24 trong 30 quả, ba đợt)
-Đợt 1 (6 quả): A mặt +z, 3 + 3 quả ở hai cột mở kề nhau: A ngã đè D: 37.9 %.
-Đợt 2 (12 quả): D mặt −z 3 + 3 quả, C mặt −x 3 + 3 quả: 47.3 %.
-Đợt 3 (6 quả): B mặt +x, 3 + 3 quả: B ngã ngang qua chỗ C: 98.3 %.
+Đợt 1 (6 quả): A mặt +z, 3 + 3 quả ở hai cột mở kề nhau: A ngã đè D: 39 %.
+Đợt 2 (12 quả): D mặt −z 3 + 3 quả, C mặt −x 3 + 3 quả: 47.4 %.
+Đợt 3 (6 quả): B mặt +x, 3 + 3 quả: B ngã ngang qua chỗ C: 97.5 %.
 Bắn B trước rồi mới tới C, D thì chỉ 85.9 % (vừa đủ thắng): gạch vụn của B đỡ nửa toà C đứng lại.
 
 ## 5. Số đo (web, bot có lệch tay, vết nứt giữ giữa các đợt như Unity)
 | Khối | Mối nối | TNT | Gãy lúc vào màn | Đứng yên 8 giây | Lời giải | moi | thuong | gioi |
 |---|---|---|---|---|---|---|---|---|
-| 119 | 250 | 30 | 0 | 0 gãy, trôi 0.002 m | 37.9 → 47.3 → 98.3 % (24 quả) | 0/6 | 3/6 | 5/6 |
+| 119 | 250 | 30 | 0 | 0 gãy, trôi 0.002 m | 39 → 47.4 → 97.5 % (24 quả) | 0/6 | 3/6 | 3/6 |
 
-Cộng 8/18 = 44 % (`blind 6`, dải Khó 30–50 %), không ai thắng ở đợt 1. TNT dùng trung bình: moi 30, thuong 30, gioi 29.5. Mười lượt thua: tám lượt ở 70.6–84.6 % (còn C hoặc D), hai lượt ở 20.1 và 45.6 %.
-Đo lại với sáu hạt giống mới (7–12) cho đúng mức này: moi 2/6, thuong 2/6, gioi 4/6, cũng 8/18. Gộp 16/36 = 44 %.
-Lượt chỉnh cuối đã đo 16 mức (độ chắc, độ dày trụ, cột giữa mảnh hơn, mặt mở chỉ còn hai cột, toà lục dài hơn, chiều cao C). Chiều cao C quyết định dải: với cùng bộ trụ này, C 10 m cho 11/18, 10.6 m cho 11/18, **11.1 m cho 8/18 (bản này)**, 11.6 m cho 4/18. Một mét của C đổi gần nửa số lượt thắng, vì A, B, D đổ hết mà C còn đứng thì điểm nằm ngay 84–86 %.
+Cộng 6/18 = 33 % (`blind 6`, dải Khó 30–50 %; vai mới biết xoay như BotBench), không ai thắng ở đợt 1. TNT dùng trung bình: moi 30, thuong 30, gioi 29. Mười hai lượt thua: bốn lượt ở 73–84.3 % (còn C đứng), tám lượt ở 5–44 % (còn A hoặc B đứng, sáu lượt của vai mới).
+Ba mức đo 02/01 với C dài: trụ C 2.1 và `reach` 1.25 cho 5/18; 2.6 và 2.0 cho 2/18; **2.1 và 2.0 cho 6/18 (bản này)**.
+Với C ngắn cũ, chiều cao C quyết định dải (10 m 11/18, 11.1 m 8/18, 11.6 m 4/18), vì A, B, D đổ hết mà C còn đứng thì điểm nằm ngay 84–86 %.
 
 ## 6. Tự phá (đo trên vật lý web)
-- **Lối rẻ nhất khi cố ý tìm: 10 quả một đợt, 88.8 %** (đúng 1/3 số bom). A 4 quả ở tấm kính bên phải của mặt +z, rồi B 3 + 3 quả ở cột giữa và cột trước của mặt +x. Cùng chỗ đó mà đặt B trước A thì chỉ 81 %.
-- Đã bắn 176 cách từ 10 quả trở xuống: 16 cách hạ A bằng một chồng và B bằng hai chồng (1 cách thắng, 15 cách còn lại cao nhất 84 %), và 160 trong 508 cách ghép mỗi toà một chồng (0 cách thắng, cao nhất 84.5 %).
-- Chỉ 8 quả đã lên 84.7 % (A 4 quả ở kính, B 4 quả nhét vào khe cạnh cột giữa), nên lối này chỉ cách vạch thắng 0.3 điểm. Trên Unity có thể thành thắng.
-- Nửa số bom (15 quả) trong một đợt: `gate.js` 40 cách rải ngẫu nhiên cao nhất 8.3 %, 0 cách thắng. 15 quả tốt nhất của lời giải dồn một đợt (A 6, B 6, D 3): 81.6 %.
-- Bot 36 lượt không lượt nào thắng ở đợt 1.
-- Bản trước còn rẻ hơn số đã báo: đo lại thấy 6 quả một đợt (A 3, B 3 ở giữa khe) thắng 87 % ở một trong bốn cách đặt, không phải 9 quả.
-- **Ý tưởng chữa (đã đo một nửa):** hai toà cao chiếm 76 % khối lượng nên đổ cả hai là đã 80–84 %. Kéo toà lục dài thành 10 × 6.2 m thì 8 quả hạ A và B chỉ còn 74–80 %, xa vạch hơn, nhưng dải tụt còn 2–3/18. Muốn dùng thì phải nới trụ của C và D cho hai quả là gãy, rồi đo lại từ đầu.
+- **Lối 10 quả một đợt (đúng 1/3 số bom): không còn.** Lối cũ (A 4 quả ở kính, B 3 + 3 quả) nay được 79.3–83.1 %; dò thêm 134 cách: cao nhất 70.8 %. Lối 8 quả cũ còn 39.5 %.
 
 ## 7. Rủi ro khi sang Unity
 - Dải rất nhạy: nhiều lượt dừng ở 83–86 %. Unity chỉ lệch một, hai phần trăm là tỉ lệ thắng đổi hẳn, nên phải đo `blind` trên Unity trước khi chốt bậc.

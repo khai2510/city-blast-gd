@@ -9,7 +9,7 @@
     var base = T.slab(2*hx + 1.4, 2*hz + 1.4, 0, 0, C.bodyD), cols = [];
     // the first P.nt rows, under the tall end, are thick stone-banded columns (P.ct wide, P.kt TNT each); the others are slim (P.cw, P.k TNT)
     var nt = P.nt || 0, ct = P.ct || 1.5, x0 = -hx + (nt ? ct : cw)/2 + 0.2, x1 = hx - cw/2 - 0.2;
-    for(i = 0; i < nc; i++) [1, -1].forEach(function(q){ var fat = i < nt, w = fat ? ct : cw, x = x0 + i*(x1 - x0)/(nc - 1), p = T.pier("concrete", x, q*(hz - w/2 - 0.2), w, w, 0, ch, 0, fat ? C.stone : C.body, fat ? P.kt || 3 : k); cols.push(p); p.gi = i; p.gj = q > 0 ? 1 : 0;
+    for(i = 0; i < nc; i++) [1, -1].forEach(function(q){ var fat = i < nt, w = fat ? ct : cw, x = x0 + i*(x1 - x0)/(nc - 1), p = T.pier("concrete", x, q*(hz - w/2 - 0.2 + (fat ? P.fz || 0 : 0)), w, w, 0, ch, 0, fat ? C.stone : C.body, fat ? P.kt || 3 : k); cols.push(p); p.gi = i; p.gj = q > 0 ? 1 : 0;
       if(fat) for(e = 0; e < 5; e++) kd(p, "ibox", C.stoneD, x, 1.5 + e*(ch - 2.2)/4.2, p.spawn.z, w + 0.1, 0.16, w + 0.1);
       kd(p, "box", fat ? C.stoneD : C.acc, x, 0.4, p.spawn.z, w + (fat ? 0.5 : 0.24), 0.8, w + (fat ? 0.5 : 0.24)); kd(p, "box", C.bodyD, x, ch - 0.25, p.spawn.z, w + 0.3, 0.5, w + 0.3); });
     // P.lift = [x, size, TNT]: the lift shaft under the low end, a thick core in the middle of the hall: the slim columns round it can go and the low end still stands
