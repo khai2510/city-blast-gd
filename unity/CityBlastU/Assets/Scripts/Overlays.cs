@@ -2651,8 +2651,8 @@ namespace CityBlast
                 if (closeHomeIc != null) closeHomeIc.gameObject.SetActive(goesHome);
             };
 
-            // U-284(D) + F128: Sunburst Cream Well inside card — align ray center to hero artwork center (OOPS +42*k after F128 lift, Continue +23*k)
-            var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: isOops ? 42f * k : 23f * k, withRays: true, k: k);
+            // U-284(D) + F128: Sunburst Cream Well inside card — align ray center to hero artwork center (OOPS +38*k, Continue +23*k)
+            var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: isOops ? 38f * k : 23f * k, withRays: true, k: k);
             var wellRaysRt = well.transform.Find("wellClip/wellRays") as RectTransform;
             var wellLe = well.gameObject.AddComponent<LayoutElement>();
             wellLe.preferredHeight = 224f * k;
@@ -2695,9 +2695,9 @@ namespace CityBlast
             if (isOops)
             {
                 // F128: card-keep-*-cracked.png (512x512) has 45-73px transparent top/bottom padding (~15-24*k),
-                // so trim keepWrap 166->153*k, lift keepArt +2->+4.5*k and balance wVlg padding (top 2*k, bot 9*k)
-                // to center the visible building + 2-line caption inside the cream well (|dy@1080| <= 1 px, 0 card height change).
-                wVlg.padding = new RectOffset(0, 0, Mathf.RoundToInt(2f * k), Mathf.RoundToInt(9f * k));
+                // so trim keepWrap 166->153*k, lift keepArt +2->+4.5*k and balance wVlg padding (top 5*k, bot 5*k)
+                // to center the visible building + 2-line caption inside the cream well (|dcy@1080| <= 1.25 px on 1320/1080/750, 0 card height change).
+                wVlg.padding = new RectOffset(0, 0, Mathf.RoundToInt(5f * k), Mathf.RoundToInt(5f * k));
                 var keepWrap = UI.Node("oopsHero", wellContent);
                 keepWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 153f * k;
                 var keepArt = UI.Img("keepArt", keepWrap, KeepCrackedSpriteForLevel(levelN));
