@@ -793,11 +793,24 @@ namespace CityBlast
                 rt.pivot = new Vector2(0.5f, 1f);
                 rt.anchoredPosition = new Vector2(0f, -Hud.I.ToastTopCss);
             }
+            else if (Screens.I != null && Screens.I.HomeVisible && Screens.I.HomeCoinPill != null && Screens.I.HomeCoinPill.gameObject.activeInHierarchy)
+            {
+                // F132: On Home (no modal covering it), place toasts in the open sky gap below CITY BLAST! logo
+                // instead of anchorY=0.22 where the pill sliced directly across the Level N CTA text.
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+                rt.pivot = new Vector2(0.5f, 1f);
+                float topY = Screens.I.HomeLogoBottomCss > 60f
+                    ? (Screens.I.HomeLogoBottomCss + 4f)
+                    : (TopSafeCss + 74f);
+                rt.anchoredPosition = new Vector2(0f, -topY);
+            }
             else
             {
-                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.22f);
-                rt.pivot = new Vector2(0.5f, 0.5f);
-                rt.anchoredPosition = Vector2.zero;
+                // F132: On Map, Shop, or modals (CoinShortage/Settings/PreLevel/DailyGift), place toasts cleanly below
+                // the top bar/wallet (same proven safe band as Win) so they never cover Level N / Play / Claim / Done.
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+                rt.pivot = new Vector2(0.5f, 1f);
+                rt.anchoredPosition = new Vector2(0f, -(TopSafeCss + 74f));
             }
         }
 
