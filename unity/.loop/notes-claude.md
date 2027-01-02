@@ -4500,3 +4500,11 @@
   6. Tester 3 lượt mỗi màn theo TESTER (sửa kết cấu: 3 lượt, vai moi / thuong / gioi); lượt mù 10 lần là việc của Gemini ở lượt chấm.
   7. REJECT riêng từng màn được: `REJECT: d1281c9e` (L15) / `REJECT: b86311a5` (L24), không đụng nhau.
 - **Việc ready còn lại cho PREP sau:** U-328 L6 (kế hoạch (C) ở mục PREP 02:2x), U-348 Wrecking Ball tháp bê tông, U-343 (sau L100), U-258 bước 2 (cùng lúc chốt Order), U-301 màn xưởng mới khi "đạt".
+
+## 2027-01-02 07:25 BUILD (MERGED=8, PREP 02/01 05:xx–07:xx): U-344(2) rút lần hai, U-350 (a) L15 nộp / (b) L24 rút, U-328 L6 nộp — YIELD 08:15
+- Số đủ: `reports/build-20270102-u344-u350-u328.md`. Handoff: `handoff.md`.
+- **U-344(2) rút (`82ad1655` gỡ `890e327d`)**: CHANGED 0 nhưng giữ 0 lượt (`31-41 2 shadow` 22 lượt / 8 thua, p95 13.03 s; núm nới hết 8 lượt / 5 thua, p95 12.55 s). `Game.cs` / `Sim.cs` / `u344.cs` = cg-good. **Không làm lại ở PREP khi Lead chưa chọn hướng** (NEEDS_REVIEW 08:2x: (a) bỏ 3 s U-186 khi không gì còn rơi nhanh, (b) đo theo thời gian thật trên máy ảo, (c) đóng (2)).
+- **U-350 (a) L15 `d1281c9e`**: A 19/30 bot mù (moi 9, thuong 3, gioi 7); b (trường lùi) 15/30, c (shove) 16/30, cũ 16/30. Đã đủ 3 bản: nếu Gemini chấm trượt thì KHÔNG thử bản thứ tư, giữ bản cũ và báo Lead (QUEUE U-350). Chỗ yếu: thuong chồng 3–4 ở chân nhìn thấy, tháp đổ vào trường. Phiếu U15 không sửa trong lượt này (để `d1281c9e` gỡ riêng được).
+- **U-350 (b) L24 rút (`0cc5f505` gỡ `b86311a5`)**: A / d / e đều 0/30; định nghĩa d / e = A + `parts C.wallK` 1.5 / 1.25 (bản `levels.js` có d / e ở `/tmp/u350/levels-with-L24de.js`, mất khi máy khởi động lại). Chờ Lead.
+- **U-328 L6 `3faff1f4`**: 24 TNT, 29/30 ở hai phiên Play. Lượt U-328 kế: **L39** (26 TNT, lời giải 3 quả): thang `u328.cs` như L6, đo lại bằng file ở phiên Play mới; báo Lead trước nếu `39:P` thắng đợt 1.
+- Cách bench: save sao lưu `/tmp/cbm/u350-save-backup.txt`, `LivesConfig.On = false`, trả save bằng `Save.D = FromJson` + `Save.Write()`; dừng `u344.cs` giữa chừng bằng file `/tmp/cbm/u344-stop.txt` (bench tự trả save). Gỡ riêng kiểm bằng `/tmp/cbsep/sep2.sh` (index tạm, `git apply -R --check --cached`, chạy bằng bash). Xuất JSON bằng Playwright khi máy tải cao (load ~49) có thể TimeoutError: chạy lại là được.

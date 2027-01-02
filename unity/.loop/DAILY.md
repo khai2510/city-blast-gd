@@ -1814,3 +1814,4 @@
 2027-01-02 07:11 | gemini |  | done | loop: handoff gemini build CONT=1 U-314 resaudit 0/0 (6406df4a), report, mac-shots, DAILY
 2027-01-02 07:25 | claude | test 3908a6e9 | done | PASS 8/8 việc (F110+F076, F112, F113, F114, F115–F117, F118–F120, F121–F123, U-314 resaudit 0/0); compile 0/0, resaudit 0/0, uxtour 27/27, iap 372, u312 92, u319 110, u334 onScreen 0, m6gate 0; MCP cuối lượt ok
 2027-01-02 07:25 | claude | cg-good-20270102-071129-61157-27865 | pass | chấm PASS (unity/.loop/reports/test-20270102-0711.md)
+2027-01-02 08:2x | claude | build MERGED=8: U-350(a) d1281c9e, U-328 3faff1f4 | done | nộp L15 bản A (bot mù 19/30, cũ 16/30) + L6 24 TNT (29/30 ×2 phiên); rút U-344(2) (82ad1655 gỡ 890e327d: giữ 0, p95 13.03 s) và U-350(b) L24 (0cc5f505 gỡ b86311a5: 3 bản đều 0/30) → NEEDS_REVIEW 08:2x; compile 0/0; YIELD 08:15 (gemini xin Unity); MCP cuối lượt ok (chỉ CityBlastU, không Play, Console 0 lỗi)
