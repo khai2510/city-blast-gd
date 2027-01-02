@@ -133,6 +133,7 @@ namespace CityBlast
         const float RubbleGridHalf = 32f;
         const float MaxRubblePileHeight = 1.35f;
         readonly HashSet<Member> skinnedFragSet = new HashSet<Member>();
+        readonly HashSet<BlockData> liveFragDataScratch = new HashSet<BlockData>();
         readonly List<TrackedFragVis> trackedFrags = new List<TrackedFragVis>();
         readonly List<DissolveGhost> dissolveGhosts = new List<DissolveGhost>();
         readonly List<StaticRubblePiece> staticRubblePieces = new List<StaticRubblePiece>(256);
@@ -2827,11 +2828,12 @@ namespace CityBlast
                 else if (isTwinBridge && m.def.hide && k == "g7uRoofK")
                 {
                     // L10 Twin Bridge foreground market hall roof (M/N): warm timber core for shattered debris + honey-cedar timber roof slopes & dark wood ridge
-                    m.mr.sharedMaterial = GetSkinMat("tx-wood", Hex32(0xAC, 0x76, 0x46), 0.55f);
+                    // U-353: Calibrated for full HybridCasualToy heroSatLift (1.34x) + postSat (1.44x) + topBevel (1.12x) so roof renders exact original warm brown intact & fragmented
+                    m.mr.sharedMaterial = GetSkinMat("tx-wood", Hex32(0x83, 0x67, 0x50), 0.55f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xB8, 0x93), 0.08f, Hex32(0xB0, 0x76, 0x46), -1f, 0.03f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.08f, Hex32(0x78, 0x4C, 0x2E), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xB8, 0x93), 0.08f, Hex32(0x83, 0x67, 0x50), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.08f, Hex32(0x62, 0x4B, 0x3B), -1f, 0.03f);
                     }
                 }
                 else if (isTwinBridge && m.def.glass)
@@ -5596,6 +5598,69 @@ namespace CityBlast
                                     RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.05f, Hex32(0x5E, 0x47, 0x3C), 0.56f, 0.05f, "tx-stone", 0.84f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xB5, 0x91), 0.05f, Hex32(0xD8, 0xC7, 0xAB), 0.56f, 0.05f, "tx-stone", 0.88f);
                                 }
+                            }
+                        }
+                        else if (bid == "E1" || bid == "E2") // U-347: twin concrete harbour winch houses matching T1/T2 — harbour concrete cores/cladding (#98A7B8/#CBD5E1, eliminates terracotta brick core/debris flash), deep crimson pitched roofs (#991B1B/#7F1D1D w/ tx-stone), cast-iron sheaves & shutters (#475569 tx-steel), steel hubs (#94A3B8), brass accents (#EAB308), reflective harbour windows (#34516A)
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xA8, 0xB2, 0xBC), 0.88f, 0.56f, 0.05f);
+                            }
+                            else if (k == "g7uGwPier" || k == "bk")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0x98, 0xA7, 0xB8), 0.88f, 0.56f, 0.05f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xB9, 0xC5), 0.04f, Hex32(0x98, 0xA7, 0xB8), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x7C, 0x88, 0x96), 0.04f, Hex32(0x72, 0x80, 0x8E), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                }
+                            }
+                            else if (k == "g7uGwWall" || k == "bkw")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xCB, 0xD5, 0xE1), 0.88f, 0.56f, 0.05f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD5, 0xDE), 0.04f, Hex32(0xCB, 0xD5, 0xE1), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xB9, 0xC5), 0.04f, Hex32(0x98, 0xA7, 0xB8), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x49, 0x56, 0x66), 0.04f, Hex32(0x47, 0x55, 0x69), 0.56f, 0.22f, "tx-steel", 0.80f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xA5, 0x2A), 0.04f, Hex32(0xEA, 0xB3, 0x08), -1f, 0.22f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x40, 0x60, 0x79), 0.04f, Hex32(0x34, 0x51, 0x6A), -1f, 0.22f);
+                                }
+                            }
+                            else if (k == "a1mdB")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xCB, 0xD5, 0xE1), 0.88f, 0.56f, 0.05f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD5, 0xDE), 0.04f, Hex32(0xCB, 0xD5, 0xE1), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xA8, 0x32, 0x26), 0.04f, Hex32(0x99, 0x1B, 0x1B), 0.56f, 0.05f, "tx-stone", 0.80f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x7E, 0x22, 0x1C), 0.04f, Hex32(0x7F, 0x1D, 0x1D), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x49, 0x56, 0x66), 0.04f, Hex32(0x47, 0x55, 0x69), 0.56f, 0.22f, "tx-steel", 0.80f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xA5, 0x2A), 0.04f, Hex32(0xEA, 0xB3, 0x08), -1f, 0.22f);
+                                    var wheelHubMat = GetSkinMat("tx-steel", Hex32(0x94, 0xA3, 0xB8), 0.80f, 0.56f, 0.22f, true);
+                                    var corniceMat = GetSkinMat("tx-concrete", Hex32(0xE5, 0xEC, 0xF2), 0.88f, 0.56f, 0.05f, true);
+                                    m.go.GetComponentsInChildren(true, tmpSkinRends);
+                                    for (int r = 0; r < tmpSkinRends.Count; r++)
+                                    {
+                                        var kr = tmpSkinRends[r];
+                                        if (kr == null || kr == m.mr || kr.sharedMaterial == null) continue;
+                                        Color c = kr.sharedMaterial.color;
+                                        float dTrim = Mathf.Abs(c.r - 0xE6 / 255f) + Mathf.Abs(c.g - 0xEB / 255f) + Mathf.Abs(c.b - 0xF0 / 255f);
+                                        if (dTrim <= 0.04f)
+                                            kr.sharedMaterial = kr.gameObject.name == "kd cyl" ? wheelHubMat : corniceMat;
+                                    }
+                                }
+                            }
+                        }
+                        else if (bid == "U" && k == "base") // U-347: harbour courtyard paving slab (textured stone pavers, crisp grout bed, painted quay border)
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0x9C, 0x96, 0x8C), 0.88f, 0.56f, 0.05f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xA4, 0x9D, 0x90), 0.04f, Hex32(0x94, 0x8E, 0x84), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xC9, 0xC3, 0xB6), 0.04f, Hex32(0xC6, 0xBE, 0xAE), 0.56f, 0.04f, "tx-stone", 0.88f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xD6, 0xD1, 0xC5), 0.04f, Hex32(0xD5, 0xCE, 0xC0), 0.56f, 0.04f, "tx-stone", 0.90f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xB9, 0x3D), 0.04f, Hex32(0xE2, 0xB2, 0x32), 0.56f, 0.06f, "tx-concrete", 0.82f);
                             }
                         }
                     }
@@ -10502,6 +10567,7 @@ namespace CityBlast
             public Vector3 half;
             public bool isGlassBlock;
             public bool isKeepOrBarrel;
+            public bool isHiddenRoofProxy;
             public bool coreVisible;
             public Material coreMat;
             public Color coreColor;
@@ -11150,6 +11216,7 @@ namespace CityBlast
                     half = m.half,
                     isGlassBlock = m.def.glass,
                     isKeepOrBarrel = m.keep || m.def.key == "tank",
+                    isHiddenRoofProxy = m.def.hide && m.def.key != null && m.def.key.StartsWith("g7uRoof", System.StringComparison.OrdinalIgnoreCase),
                     coreVisible = !m.def.hide && m.mr != null && m.mr.enabled,
                     coreMat = m.mr != null ? m.mr.sharedMaterial : null,
                     coreColor = m.mr != null ? RendererBaseColor(m.mr) : m.color,
@@ -11221,8 +11288,14 @@ namespace CityBlast
             int sliceBuildsThisFrame = 0;
 
             // 1. Skin newly spawned fragments in sim.frags with their exact sliced shell meshes (frame-budgeted to prevent collapse hitches — F073)
+            liveFragDataScratch.Clear();
             if (sim.frags != null && sim.frags.Count > 0)
             {
+                for (int i = 0; i < sim.frags.Count; i++)
+                {
+                    var fr0 = sim.frags[i];
+                    if (fr0 != null && fr0.d != null) liveFragDataScratch.Add(fr0.d);
+                }
                 int fragCap = sim.fragCap;
                 for (int i = 0; i < sim.frags.Count; i++)
                 {
@@ -11315,6 +11388,11 @@ namespace CityBlast
                             halfExt = cell.boundsHalf
                         });
                     }
+                    else if (snap.isHiddenRoofProxy)
+                    {
+                        // U-353: Empty air cell of a hidden roof proxy stays invisible instead of spawning a phantom solid box
+                        if (fr.mr != null) fr.mr.enabled = false;
+                    }
                     else if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var pMat) && pMat != null)
                     {
                         var fMat = GetFragMat(pMat);
@@ -11373,6 +11451,9 @@ namespace CityBlast
                             if (now - rec.failTime > 0.5f) list.RemoveAt(r);
                             continue;
                         }
+                        // U-353: Do not misclassify blocks whose fragments are still live in sim.frags (waiting on MaxSliceBuildsPerFrame deferral) as over-maxFrag ghosts
+                        if (liveFragDataScratch.Contains(rec.data))
+                            continue;
                         if (rec.member != null && rec.member.go == null && !rec.member.rubble)
                         {
                             rec.ghostSpawned = true;
@@ -12132,9 +12213,10 @@ namespace CityBlast
                 pieceMaxs.Add(pMax);
             }
 
-            float outerPadX = Mathf.Clamp(H.x * 0.55f, 0.45f, 1.85f);
-            float outerPadZ = Mathf.Clamp(H.z * 0.55f, 0.45f, 1.85f);
-            float outerPadYMin = Mathf.Clamp(H.y * 0.35f, 0.30f, 1.00f);
+            // U-353: Hidden pitched-roof proxies (g7uRoofK in L10/L44) carry diagonal roof slopes extending ~1.9 m below H.y across stacked roof layers
+            float outerPadX = snap.isHiddenRoofProxy ? Mathf.Clamp(H.x * 0.75f, 0.60f, 2.20f) : Mathf.Clamp(H.x * 0.55f, 0.45f, 1.85f);
+            float outerPadZ = snap.isHiddenRoofProxy ? Mathf.Clamp(H.z * 0.75f, 0.60f, 2.20f) : Mathf.Clamp(H.z * 0.55f, 0.45f, 1.85f);
+            float outerPadYMin = snap.isHiddenRoofProxy ? Mathf.Min(3.5f, Mathf.Max(2.2f, H.y * 3.8f)) : Mathf.Clamp(H.y * 0.35f, 0.30f, 1.00f);
             float outerPadYMaxRoof = Mathf.Min(5.0f, Mathf.Max(1.60f, H.y * 1.50f));
 
             var bufA = new List<SliceTri>(64);
@@ -12252,7 +12334,8 @@ namespace CityBlast
 
                 // (3) Hidden-core thin-cladding backing: if kd is only thin facade plates (e.g. L-shaped 2-wall corners on L23/L40/L42/L43/L45/L47), add recessed same-tone core (F077).
                 // Volumetric curved shells (e.g. L08 round brick arcs) skip this via hasVolumetricCurved so they stay pure curved chunks.
-                if (!snap.coreVisible && backVcMat != null)
+                // U-353: Hidden roof proxies (g7uRoofK eave/ridge/slope layers in L10/L44) must NEVER fabricate solid attic boxes when shattered.
+                if (!snap.coreVisible && !snap.isHiddenRoofProxy && backVcMat != null)
                 {
                     bool needBacking = kdTriTotal == 0;
                     if (!needBacking)
