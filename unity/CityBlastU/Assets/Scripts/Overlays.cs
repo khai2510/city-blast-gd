@@ -2322,11 +2322,12 @@ namespace CityBlast
                 tntHeroWrap = UI.Node("tntHero", wellContent);
                 var tntLe = tntHeroWrap.gameObject.AddComponent<LayoutElement>();
                 tntLe.preferredHeight = 152f * k;
+                // F129: optically center [ic-tnt3] + "+3" cluster inside cream well (old -56/+72*k sat +30.3 px @1080 right across 1320 & 1080)
                 tntArtRef = UI.Img("tntArt", tntHeroWrap, "ic-tnt3");
                 tntArtRef.type = UnityEngine.UI.Image.Type.Simple; tntArtRef.preserveAspect = true; tntArtRef.raycastTarget = false;
-                UI.Place(tntArtRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-56f * k, 2f * k), new Vector2(160f * k, 160f * k));
+                UI.Place(tntArtRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-67.5f * k, 2f * k), new Vector2(160f * k, 160f * k));
                 bigPlusRef = UI.CardTxt("bigPlus", tntHeroWrap, "+" + addTnt, Mathf.RoundToInt(92f * k), Color.white, TextAnchor.MiddleCenter, C.Hex("#A81A12"), 6.6f * k, 3.2f * k);
-                UI.Place(bigPlusRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(72f * k, -4f * k), new Vector2(150f * k, 110f * k));
+                UI.Place(bigPlusRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(56.5f * k, -4f * k), new Vector2(150f * k, 110f * k));
 
                 // Step 2 progress bar (hidden in Step 1, shown in Step 2; U-278(5) + F016: clipped rounded fill so low % < 15% never collapses into a detached dot)
                 step2MeterWrap = UI.Node("meterWrap", wellContent);
@@ -2581,7 +2582,7 @@ namespace CityBlast
                         if (tntArtRef != null)
                         {
                             float artSz = Mathf.Min(160f * k, heroH * 1.06f);
-                            UI.Place(tntArtRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-56f * k, 2f * k), new Vector2(artSz, artSz));
+                            UI.Place(tntArtRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-67.5f * k, 2f * k), new Vector2(artSz, artSz));
                         }
                         if (bigPlusRef != null)
                             bigPlusRef.fontSize = Mathf.Max(50, Mathf.RoundToInt((shortScr && showOfferNow ? (compactStack ? 64f : 76f) : 92f) * k));
