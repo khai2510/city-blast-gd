@@ -3,12 +3,13 @@
 # With the Roslyn compiler and the UnityEngine / UnityEditor assemblies that ship inside the Unity editor app, it builds under
 # /tmp/prepcc/<editor version> (kept between runs): UGUI (UnityEngine.UI, a player and an editor flavour) and the Input System
 # from the editor's built-in packages; then, from the worktree: Assets/Scripts/*.cs as the player (ENABLE_INPUT_SYSTEM and
-# ENABLE_LEGACY_INPUT_MANAGER, like the project's "Both"), the same with UNITY_EDITOR, Assets/Scripts/Editor + Assets/Editor
-# (less McpWatchdog.cs: the MCP package is not here), and each bench body given (tools/bench/*.cs, wrapped in a method the way
-# MCP execute_code runs it).
+# ENABLE_LEGACY_INPUT_MANAGER, like the project's "Both"), as UNITY_IOS, as UNITY_ANDROID, with UNITY_EDITOR, then
+# Assets/Scripts/Editor + Assets/Editor (less McpWatchdog.cs: the MCP package is not here), and each bench body given
+# (tools/bench/*.cs, wrapped in a method the way MCP execute_code runs it). UNITY_PURCHASING only with PREPCC_SA (below).
 # Not Unity's own build: no project asmdef / package versions, no Burst / IL2CPP, C# 9 as Unity 6 (the loop's rule is C# 6:
-# read the diff for that). It reads nothing outside the worktree but the editor app. Exit 1 on any error.
-# Usage: unity/tools/prepcc.sh [--wt <worktree root>] [<bench.cs> ...]
+# read the diff for that). Without PREPCC_SA it reads nothing outside the worktree but the editor app. ~95 s the first time
+# (the package libraries), ~60-90 s after. Exit 1 on any error.
+# Usage: [PREPCC_SA=<a Library/ScriptAssemblies>] unity/tools/prepcc.sh [--wt <worktree root>] [<bench.cs> ...]
 set -u
 WTR=$(cd "$(dirname "$0")/../.." && pwd)
 if [ "${1:-}" = "--wt" ]; then WTR=$(cd "$2" && pwd); shift 2; fi
@@ -52,20 +53,30 @@ if [ ! -s "$O/UnityEngine.UI.dll" ] || [ ! -s "$O/ed/UnityEngine.UI.dll" ] || [ 
 fi
 bad=0
 G="ENABLE_LEGACY_INPUT_MANAGER;ENABLE_INPUT_SYSTEM"
+# UNITY_PURCHASING (Services.cs, App.cs): the IAP package is not in the editor app. Only with PREPCC_SA=<a Library/ScriptAssemblies
+# that holds UnityEngine.Purchasing*.dll> (opt-in: that folder is outside the worktree); else those branches are not checked.
+IAP=(); SA="${PREPCC_SA:-}"
+if [ -n "$SA" ] && [ -f "$SA/UnityEngine.Purchasing.dll" ]; then
+  G="$G;UNITY_PURCHASING"
+  for f in "$SA"/Purchasing.Common.dll "$SA"/UnityEngine.Purchasing*.dll "$SA"/Unity.Services.Core*.dll; do [ -f "$f" ] && IAP+=(-r:"$f"); done
+  echo "prepcc: UNITY_PURCHASING on (${#IAP[@]} IAP assemblies from $SA)"
+else echo "prepcc: UNITY_PURCHASING off (set PREPCC_SA to check those branches)"; fi
 srcs "$O/run/game.rsp" "$PROJ/Assets/Scripts" -maxdepth 1
-cc "Assets/Scripts (player)" "$O/run/GameP.dll" "$O/run/gameP.log" @"$O/refs.rsp" -r:"$O/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" -define:"$VER;$G" @"$O/run/game.rsp" || bad=1
-cc "Assets/Scripts (UNITY_EDITOR)" "$O/run/GameE.dll" "$O/run/gameE.log" @"$O/refsE.rsp" -r:"$O/ed/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" -define:"$ED;$VER;$G" @"$O/run/game.rsp" || bad=1
+cc "Assets/Scripts (player)" "$O/run/GameP.dll" "$O/run/gameP.log" @"$O/refs.rsp" -r:"$O/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" ${IAP[@]+"${IAP[@]}"} -define:"$VER;$G" @"$O/run/game.rsp" || bad=1
+cc "Assets/Scripts (UNITY_IOS)" "$O/run/GameI.dll" "$O/run/gameI.log" @"$O/refs.rsp" -r:"$O/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" ${IAP[@]+"${IAP[@]}"} -define:"UNITY_IOS;$VER;$G" @"$O/run/game.rsp" || bad=1
+cc "Assets/Scripts (UNITY_ANDROID)" "$O/run/GameA.dll" "$O/run/gameA.log" @"$O/refs.rsp" -r:"$O/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" ${IAP[@]+"${IAP[@]}"} -define:"UNITY_ANDROID;$VER;$G" @"$O/run/game.rsp" || bad=1
+cc "Assets/Scripts (UNITY_EDITOR)" "$O/run/GameE.dll" "$O/run/gameE.log" @"$O/refsE.rsp" -r:"$O/ed/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" ${IAP[@]+"${IAP[@]}"} -define:"$ED;$VER;$G" @"$O/run/game.rsp" || bad=1
 if [ $bad -eq 0 ]; then
   { find "$PROJ/Assets/Scripts/Editor" "$PROJ/Assets/Editor" -name "*.cs" 2>/dev/null | grep -v "/McpWatchdog.cs$" | sort | sed 's/.*/"&"/'; } > "$O/run/ed.rsp"
   if [ -s "$O/run/ed.rsp" ]; then
-    cc "Editor scripts (less McpWatchdog.cs)" "$O/run/GameEd.dll" "$O/run/ed.log" @"$O/refsE.rsp" -r:"$O/ed/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" -r:"$O/run/GameE.dll" -define:"$ED;$VER;$G" @"$O/run/ed.rsp" || bad=1
+    cc "Editor scripts (less McpWatchdog.cs)" "$O/run/GameEd.dll" "$O/run/ed.log" @"$O/refsE.rsp" -r:"$O/ed/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" ${IAP[@]+"${IAP[@]}"} -r:"$O/run/GameE.dll" -define:"$ED;$VER;$G" @"$O/run/ed.rsp" || bad=1
   fi
   for b in "$@"; do
     n=$(basename "$b" .cs); w="$O/run/bench-$n.cs"
     { echo "using System; using System.Collections.Generic; using System.Reflection; using UnityEngine; using UnityEditor;"
       echo "public static class PrepccBench { public static object Run() {"; cat "$b"; echo; echo "} }"; } > "$w"
     refs=(-r:"$O/run/GameE.dll"); [ -s "$O/run/GameEd.dll" ] && refs+=(-r:"$O/run/GameEd.dll")
-    cc "bench $n" "$O/run/bench-$n.dll" "$O/run/bench-$n.log" @"$O/refsE.rsp" -r:"$O/ed/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" "${refs[@]}" -define:"$ED;$VER;$G" "$w" || bad=1
+    cc "bench $n" "$O/run/bench-$n.dll" "$O/run/bench-$n.log" @"$O/refsE.rsp" -r:"$O/ed/UnityEngine.UI.dll" -r:"$O/Unity.InputSystem.dll" ${IAP[@]+"${IAP[@]}"} "${refs[@]}" -define:"$ED;$VER;$G" "$w" || bad=1
   done
 fi
 [ $bad -eq 0 ] && echo "prepcc: OK" || echo "prepcc: ERRORS"
