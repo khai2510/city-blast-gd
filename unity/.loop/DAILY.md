@@ -1832,3 +1832,4 @@
 2027-01-02 11:33 | gemini | cg-good-20270102-105859-61157-1841 | pass | chấm PASS (unity/.loop/reports/test-20270102-1102.md)
 
 2027-01-02 11:54 | gemini | U-356 | done | build MERGED=6 (YIELD 11:53 cho Claude): 456b6e32 sua tan goc mai L33 (HybridCasualToy topBevel/under theo i.localN.y + tx-wood 0xAAA094 khop nau am 215,169,109 + tach 64 van go dac <=2.10m + OverlapsLiveStandingBlock OBB 1.05x+0.18m chan xuyen cot/nha xanh + hasLiveTwin L32); do 1:1 1320x2868 van nam dat dE=1.94-4.66 giu van go, 0 xuyen cot; quet 22/57 man sharedDecor; 18/18 shader sach, m6gate 0, Console 0, save 1568B khop, MCP Edit mode ok (reports/build-20270102-u356-roof.md)
+2027-01-02 11:56 | gemini |  | done | loop: handoff gemini build MERGED=6 (YIELD): U-356(1) L33 roof (456b6e32), report, mac-sho
