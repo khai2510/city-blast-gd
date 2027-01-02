@@ -407,7 +407,7 @@ namespace CityBlast
             ic.preserveAspect = true;
             ic.raycastTarget = false;
             if (hasLbl)
-                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f * k), new Vector2(sz, sz), new Vector2(0.5f, 1f));
+                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -3.5f * k), new Vector2(sz, sz), new Vector2(0.5f, 1f));
             else
                 UI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(sz, sz));
             UI.AddIconShadow(ic, -4.5f * k, 0.36f);
@@ -419,8 +419,9 @@ namespace CityBlast
                 lbl.resizeTextForBestFit = true; lbl.resizeTextMinSize = 13; lbl.resizeTextMaxSize = fs;
                 lbl.rectTransform.anchorMin = new Vector2(0f, 0f);
                 lbl.rectTransform.anchorMax = new Vector2(1f, 0f);
-                lbl.rectTransform.offsetMin = new Vector2(4f * k, 4f * k);
-                lbl.rectTransform.offsetMax = new Vector2(-4f * k, 4f * k + lblH);
+                // F126: keep outlined count label + comma descender cleanly inside ui-k2-offer-tile bottom bevel (5.3*k)
+                lbl.rectTransform.offsetMin = new Vector2(4f * k, 10f * k);
+                lbl.rectTransform.offsetMax = new Vector2(-4f * k, 10f * k + lblH);
             }
             return tile;
         }

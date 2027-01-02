@@ -408,10 +408,10 @@ namespace CityBlast
 
                 float icMax = hasSub
                     ? Mathf.Clamp(rowH - 54f * k, 36f * k, (count >= 4 ? 54f : 62f) * k)
-                    : Mathf.Clamp(rowH * (count >= 4 ? 0.54f : 0.60f), 40f * k, 70f * k);
+                    : Mathf.Clamp(rowH * (count >= 4 ? 0.54f : 0.60f), 40f * k, 68f * k);
                 var ic = UI.Img("ic", tile.transform, it.icon);
                 ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
-                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, (hasSub ? -5f : -6f) * k), new Vector2(icMax, icMax), new Vector2(0.5f, 1f));
+                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, (hasSub ? -5f : -4f) * k), new Vector2(icMax, icMax), new Vector2(0.5f, 1f));
                 UI.AddIconShadow(ic, -4f * k, 0.40f);
 
                 int lblFs = hasSub ? lblFsSub : lblFsBase;
@@ -440,8 +440,9 @@ namespace CityBlast
                 }
                 else
                 {
-                    tx.rectTransform.offsetMin = new Vector2(4f * k, 4f * k);
-                    tx.rectTransform.offsetMax = new Vector2(-4f * k, 34f * k);
+                    // F126: keep outlined bundle counts ("1,500", "4,500", "x2") cleanly inside ui-k2-offer-tile bottom bevel
+                    tx.rectTransform.offsetMin = new Vector2(4f * k, 10f * k);
+                    tx.rectTransform.offsetMax = new Vector2(-4f * k, 40f * k);
                 }
             }
             return row;
@@ -4444,8 +4445,9 @@ namespace CityBlast
                     tileWrap.offsetMin = new Vector2(6f * k, barH + 4f * k);
                     tileWrap.offsetMax = new Vector2(-6f * k, -6f * k);
 
-                    float icSz = Mathf.Min(64f, 50f + idx * 2.2f) * k;
-                    var cTile = Overlays.BuildK2ItemTile(tileWrap, "tile", CoinPackSprite(idx), def.coins.ToString("N0"), k, iconSz: icSz, labelFs: Mathf.Max(20, Mathf.RoundToInt(27f * k)));
+                    // F126: balance coin pack icon + amount cleanly inside the recessed cream tile (no bottom bevel spill)
+                    float icSz = Mathf.Min(57f, 51f + idx * 1.2f) * k;
+                    var cTile = Overlays.BuildK2ItemTile(tileWrap, "tile", CoinPackSprite(idx), def.coins.ToString("N0"), k, iconSz: icSz, labelFs: Mathf.Max(19, Mathf.RoundToInt(24f * k)));
                     UI.Stretch(cTile.rectTransform);
 
                     var bar = UI.Img("bar", cin, highlight ? "ui-k2-shop-bar-orange" : "ui-k2-shop-bar-blue");
