@@ -1954,7 +1954,8 @@ namespace CityBlast
                 if (past)
                     UI.Stretch(playLevelTxt.rectTransform, 24f * ks, 14f * ks, 24f * ks, 9f * ks);
                 else if (hasBonus)
-                    UI.Stretch(playLevelTxt.rectTransform, 40f * ks, 24f * ks, 60f * ks, 16f * ks);
+                    // F125: preserve VI-TRI #6 (40/60) for 2-digit Hard/Boss levels; for 3-digit (Level 100+ Boss/Hard), clear tilted +100/+50 tag (tagLeft ~248*ks)
+                    UI.Stretch(playLevelTxt.rectTransform, (n >= 100 ? 32f : 40f) * ks, 24f * ks, (n >= 100 ? 94f : 60f) * ks, 16f * ks);
                 else
                     UI.Stretch(playLevelTxt.rectTransform, 38f * ks, 24f * ks, 38f * ks, 16f * ks);
 
