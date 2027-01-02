@@ -4565,10 +4565,11 @@ namespace CityBlast
             var card = UI.Img("panel", col, "ui-k-card-blue");
             ApplyK1Slice(card, k);
             AttachK1Skyline(card, k);
-            UI.Place(card.rectTransform, new Vector2(0.5f, 0.48f), Vector2.zero, new Vector2(408f * k, 420f * k));
+            // U-356: match standard 388*k modal width (was 408*k) so blue card, gold rim & closeX never touch screen edges at 1320/1080/750
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.48f), Vector2.zero, new Vector2(388f * k, 420f * k));
 
             var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(Mathf.RoundToInt(16f * k), Mathf.RoundToInt(16f * k), Mathf.RoundToInt(70f * k), Mathf.RoundToInt(26f * k));
+            vlg.padding = new RectOffset(Mathf.RoundToInt(14f * k), Mathf.RoundToInt(14f * k), Mathf.RoundToInt(70f * k), Mathf.RoundToInt(26f * k));
             vlg.spacing = 12f * k;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true; vlg.childControlHeight = true;
@@ -4581,17 +4582,17 @@ namespace CityBlast
             var header = UI.Img("ribbon", card.transform, "ui-k-header-blue");
             header.type = UnityEngine.UI.Image.Type.Simple; header.raycastTarget = false;
             header.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 45f * k), new Vector2(412f * k, 118f * k), new Vector2(0.5f, 1f));
-            int hFs = Mathf.Max(24, Mathf.RoundToInt(38f * k));
+            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 45f * k), new Vector2(396f * k, 114f * k), new Vector2(0.5f, 1f));
+            int hFs = Mathf.Max(24, Mathf.RoundToInt(36f * k));
             var hTxt = UI.CardTxt("t", header.transform, "Need More Coins", hFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 4.0f * k, 2.0f * k);
-            hTxt.resizeTextForBestFit = true; hTxt.resizeTextMinSize = 20; hTxt.resizeTextMaxSize = hFs;
-            // VI-TRI #7: wide right clearance so title never touches X; align X horizontally with other 396*k modals
-            UI.Stretch(hTxt.rectTransform, 40f * k, 24f * k, 64f * k, 14f * k);
+            hTxt.resizeTextForBestFit = true; hTxt.resizeTextMinSize = 19; hTxt.resizeTextMaxSize = hFs;
+            // VI-TRI #7: wide right clearance so title never touches X; align X horizontally with other 388-396*k modals
+            UI.Stretch(hTxt.rectTransform, 36f * k, 24f * k, 64f * k, 14f * k);
 
             var closeBg = UI.Img("closeX", card.transform, "ui-k-btn-x");
             closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
             closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(8f * k, 55f * k), new Vector2(88f * k, 88f * k), new Vector2(1, 1));
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(4f * k, 53f * k), new Vector2(84f * k, 84f * k), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.gameObject.AddComponent<UIPressSpring>();

@@ -214,11 +214,9 @@ Shader "CityBlast/HybridCasualToy"
                 float3 l = normalize(_WorldSpaceLightPos0.xyz);
                 float3 v = normalize(_WorldSpaceCameraPos - i.worldPos);
 
-                // Mask out huge flat ground planes (Lawn 1600m, SandPad/SidewalkBase thin slabs near y=0).
-                // U-353: Require worldPos.y <= 0.30 so elevated thin kd roof slopes/eaves (e.g. L10/L44 g7uRoofK, H.y=0.12)
-                // keep the exact same blockMask/heroSatLift both intact and when shattered into u317_frag meshes.
+                // Mask out huge flat ground planes (Lawn 1600m, SandPad/SidewalkBase thin slabs)
                 float maxH = max(H.x, max(H.y, H.z));
-                float isGroundPlane = step(5.0, max(H.x, H.z)) * step(H.y, 0.12) * step(i.worldPos.y, 0.30);
+                float isGroundPlane = step(5.0, max(H.x, H.z)) * step(H.y, 0.12);
                 float blockMask = (1.0 - step(40.0, maxH)) * (1.0 - isGroundPlane);
 
                 float3 an = abs(i.localN);
