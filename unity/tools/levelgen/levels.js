@@ -535,7 +535,12 @@ const U15 = {
   sf: [],
   pattern: 'ground, brick, many bombs, blue building: a brick fire station with a tall hose tower, two engine sheds beside it and a blue school in front; four TNT on its mid pier on the shed side and it falls down the sheds; on the front it falls on the school',
   parts: [
-    { id: 'T', kind: 'g7uFireHall', x: -9, z: -5, hx: 4.0, hz: 4.5, bg0: 201 },
+    // U-350 (a) (QUEUE 02/01; Unity U-259 0-Net: blind 4/10, moi 0/4, 6 OOPS, the school 39-81 % hurt: 9-10 TNT tapped at random on the
+    // opening view tipped the tower +z onto it): the station's z+ pier row (both corners too) clad in pale stone, hp x 3 (9 TNT on one
+    // pier, > 1/3 of the stock): random TNT on the front no longer tips it that way; the x+ door piers stay brick (pierTnt 3), so the
+    // tower still falls down the sheds, and x- / z- (after a turn) drop it on open ground. Was: no hard (web blind moi 0/10 8.3 %, thuong
+    // 9/10, gioi 0/10 70.4 %: the web does not show the Unity OOPS, so the gate is Unity's BotBench).
+    { id: 'T', kind: 'g7uFireHall', x: -9, z: -5, hx: 4.0, hz: 4.5, bg0: 201, hard: { face: 'z+', k: 3 } },
     { id: 'P', kind: 'g7uBrickHouse', x: 3.5, z: -6.5, hx: 3.5, hz: 4.0, fh: 4.6, ns: 2, bg: 203, tw: 0xC85A3E, rc: 0xB85634, rcD: 0x8E4026 },
     { id: 'Q', kind: 'g7uBrickHouse', x: 10.7, z: -6.5, hx: 3.2, hz: 4.0, fh: 4.6, ns: 2, bg: 204, tw: 0xA64430, rc: 0xB85634, rcD: 0x8E4026, chimney: 1.0 }
   ],
@@ -813,10 +818,11 @@ const U23 = {
 // the spec's "BaseRule n 3" does not exist on the web, as L22 F / L23). x- pair: it falls back across the two office blocks O1, O2 (an
 // alley between them lines up with the middle x- columns [1] / [2]); z+ pair (the side the opening view shows): it falls +z into the
 // empty street and O1 + O2 still stand (a near loss: they need their own TNT). C:x- floor 0 = the x- column row, z descending ([0] z+).
-const U24w1 = [['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 2], ['tnt', 'C:x-', 0, 2], ['tnt', 'C:x-', 0, 2]];
-const U24o = (f, i) => [['tnt', f, 0, i], ['tnt', f, 0, i], ['tnt', f, 0, i]];
-const U24w2 = U24o('O1:x-', 0).concat(U24o('O1:x-', 1), U24o('O2:x-', 0), U24o('O2:x-', 1));
-const U24 = {
+// (U24o below: the level before U-350 (b); slot 24 is U24 = the U-350 (b) version after it.)
+const U24ow1 = [['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 2], ['tnt', 'C:x-', 0, 2], ['tnt', 'C:x-', 0, 2]];
+const U24o3 = (f, i) => [['tnt', f, 0, i], ['tnt', f, 0, i], ['tnt', f, 0, i]];
+const U24ow2 = U24o3('O1:x-', 0).concat(U24o3('O1:x-', 1), U24o3('O2:x-', 0), U24o3('O2:x-', 1));
+const U24o = {
   name: 'Civic Steps', bp: 'U24', slot: 24, tier: 'H', f: 9, kind: 'scene', hero: 'C,O1,O2', heroId: 'U-U24', teaches: '',
   target: 0.85, yaw: 0, d: 1,
   base: { C: { preset: 'stiff-tip', reach: 1.1, shove: 3, pierTnt: 3 }, O1: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 },
@@ -831,10 +837,34 @@ const U24 = {
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Look round the back!',
   ftip: 'The strong side faces you. Go round the back.',
-  sol: U24w1.concat(U24w2), solW: [U24w1, U24w2],
+  sol: U24ow1.concat(U24ow2), solW: [U24ow1, U24ow2],
   pad: { dx: -0.5, dz: 0, r: 19 },
   u42: { legs: ['C'], other: true, occInfo: 'L24: the lesson columns are on the hidden x- back (turn the view, by design); the x+ row is under the stone steps' }
 };
+// U-350 (b) (Lead QUEUE 02/01, F111 + U-259: blind 9/10 on a HARD level, two runs won wave 1 with 7 / 24 TNT, q0 and q2; "make the
+// load-bearing part visibly solid, no hidden hp, no fewer TNT"). Why it was cheap on Unity: every C column took 3 TNT (hp 640) and the
+// walled faces were decor riding the same columns, so a wall stack hit a column as hard as the bare back (the ftip's "strong side" was
+// not stronger), and a stack of 6 on one spot (U-203: x6 damage, radius 7 m) broke two neighbour columns 4.2 m apart at once; C's
+// collapse then flattens O1 / O2 from any side (U-259 wins 93.8-99.8 %, from q0 / q1 / q2 / q3). What changes, all of it visible:
+//  - C's ground columns are fat (pw 1.4 -> 2.2 m, 2.5 x the section) and take 8 TNT each (pierTnt 3 -> 8, hp 640 -> 1872): the two
+//    bare middle columns of the x- back are the lesson pair. Unity numbers (Sim.Boom nearest point, U-203 stacks): 8 TNT on them in any
+//    split do not break both (best: a stack of 6 in the 1.7 m gap between them + 2 more, ~1766 each; 4 + 4 on their faces ~1530;
+//    5 + 3 ~1700 / 1630), 9 do (6 in the gap + 3, ~1995) -> no wave-1 win with <= 1/3 of the stock; a blind player needs ~10-16.
+//  - every column that carries a wall (z+ / z- / x+ faces, the two x- corners too) takes 3 x that (wallK 3, hp ~5600): the walled
+//    faces you see first are really the strong side now (a front pair needs 4 stacks of 6: more than the stock).
+//  - C's foot bonds (base-pier, pier-deck, deck-deck, deck-core) x 4 (jointK, the L48j recipe): a stack pushes a fat column by its
+//    face area (Sim.Push); the foot must not snap while the column still stands (the collapse comes from dead columns only).
+// O1 / O2, the stairs, 24 TNT: as before. Plan: 7 on each middle back column (the web has no stacks: 7 singles + the neighbour's splash
+// ~2130 > 1872; on Unity 7 on one spot is a stack of 6 + 1 wasted) = 14 / 24, C falls -x onto O1 + O2.
+const U24w1 = [].concat(Array.from({ length: 7 }, () => ['tnt', 'C:x-', 0, 1]), Array.from({ length: 7 }, () => ['tnt', 'C:x-', 0, 2]));
+const U24 = Object.assign({}, U24o, {
+  base: Object.assign({}, U24o.base, { C: Object.assign({}, U24o.base.C, { pierTnt: 8 }) }),
+  pattern: 'ground, concrete and stone, hard, weak side hidden: a 60 m concrete town-hall tower behind a stone stair plinth, on fat concrete columns; the walled faces you see are the strong side; round the back two bare columns in the middle, pile on both at once and it falls back across two office blocks',
+  parts: U24o.parts.map(p => p.id === 'C' ? Object.assign({}, p, { pw: 2.2, wallK: 3 }) : p),
+  jointK: [{ bid: 'C', floorMax: 0, k: 4, skip: ['g7uStep'] }],
+  sol: U24w1, solW: [U24w1],
+  u42: Object.assign({}, U24o.u42, { occInfo: 'L24 U-350b: the lesson columns are the two bare middle columns of the hidden x- back (turn the view, by design); the x+ row is under the stone steps' })
+});
 // U-83 L25 Tram Depot (spec unity/levels-gd/U25, PA1; teaches the red drums (Economy intro "barrels" at 25, noForce); rest level after
 // the L24 hard; 22 TNT, sample with drums 8-10). A 62 m concrete clock tower D on 2 x 2 bare columns (10 m, pierTnt 2) with two pairs of
 // red drums (the web's tank prop, 1.6 x 2.0 m to read at 393 px: U25 art r >= 1.1 overlapped its own cluster spacing) 0.6 m off its x+
@@ -1527,6 +1557,18 @@ const U49 = {
 };
 module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44, 45: U45, 46: U46, 47: U47, 48: U48, 49: U49 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
+// U-350 (a) L15 trials (PREP 02/01 06:xx; QUEUE: at most 3 variants, each measured on Unity's BotBench, the old one kept past 3).
+// Slot 15 = A above (the station's z+ pier row clad in stone, hp x 3). Export the others with VARIANT=<name> + EXPORT_OUT to a side
+// dir, never over L15.json unless it is the one chosen:
+//   L15o: the way back, U15 before U-350 (no stone row: the L15.json of cg-good-20270102-043758).
+//   L15b: A + the school 2 m further forward (z 8 -> 10: 8.2 m from the station's z+ face, was 6.2): for OOPS left by debris rolling
+//         off a right-way fall (U-259 gioi #6: keep 6 %, 22/12 runs 5.6 %).
+//   L15c: A + T shove 2.5 -> 6 + shoveAll (the L17 recipe, Unity-only push: the tower's top goes with its shaft): for OOPS left by
+//         the tower twisting onto the school as it falls +x (22/12 gioi #1 "tháp vặn đổ đè trường xanh").
+const U15o = Object.assign({}, U15, { parts: U15.parts.map(p => p.id === 'T' ? Object.assign({}, p, { hard: undefined }) : p) });
+require('./levels-v2.js').VARIANTS.L15o = { 15: U15o };
+require('./levels-v2.js').VARIANTS.L15b = { 15: Object.assign({}, U15, { keeps: U15.keeps.map(k => Object.assign({}, k, { z: 10 })) }) };
+require('./levels-v2.js').VARIANTS.L15c = { 15: Object.assign({}, U15, { base: Object.assign({}, U15.base, { T: Object.assign({}, U15.base.T, { shove: 6, shoveAll: 1 }) }) }) };
 // U-260 L38 trials (PREP 283-284, 31/12). Export with VARIANT=<name> + EXPORT_OUT to a side dir, NEVER over L38.json (slot 38 = v3 above).
 //   L38p2: T's x+ side on TWO fat concrete piers (g7uBraced P.pz 3.4: z -3.4 / +3.4, 6.8 m apart, a pile x4 each) instead of one in the
 //          middle; one pier gone, T stands on the steel frame + the other pier; both gone, it falls +x onto H. Plan 4+4 T + 3+3 K = 14/26.
@@ -1791,3 +1833,14 @@ require('./levels-v2.js').VARIANTS.L48h28 = { 48: U48h28 };
 // (no L48.json): slot 48 = the draft L48jc, waiting for the Lead.
 module.exports[48] = U48jc;
 module.exports[49] = U49s7;   // build 01/01 09:4x: m6phys 48:S:T OK(tipped) 3/3 on Unity (U49 shove 3: WRONGSIDE 1/2)
+// U-350 (b) L24 trials (PREP 02/01 07:xx; same rules as L15: at most 3, Unity BotBench decides, the old one kept past 3). Slot 24 = A
+// (U24: fat columns pierTnt 8, walled ones x3, foot bonds x4). Export the others with VARIANT=<name> + EXPORT_OUT to a side dir:
+//   L24o: the way back, U24 before U-350 (the L24.json of cg-good-20270102-043758).
+//   L24b: A, back pair harder (pierTnt 8 -> 9.5, hp ~2240): for blind > 5/10 on A, or a wave-1 win with <= 8 TNT. Plan 8 + 8 = 16.
+//   L24c: A, walled columns x3 -> x2 (hp ~3740): a front pair then breaks with ~3 stacks of 6 (18 TNT), so a player who never goes
+//         round can still just win or lose close: for blind < 3/10 on A (the back pair unchanged, so still no cheap wave 1).
+const U24v = o => Object.assign({}, U24, o);
+require('./levels-v2.js').VARIANTS.L24o = { 24: U24o };
+const U24bw1 = [].concat(Array.from({ length: 8 }, () => ['tnt', 'C:x-', 0, 1]), Array.from({ length: 8 }, () => ['tnt', 'C:x-', 0, 2]));
+require('./levels-v2.js').VARIANTS.L24b = { 24: U24v({ base: Object.assign({}, U24.base, { C: Object.assign({}, U24.base.C, { pierTnt: 9.5 }) }), sol: U24bw1, solW: [U24bw1] }) };
+require('./levels-v2.js').VARIANTS.L24c = { 24: U24v({ parts: U24.parts.map(p => p.id === 'C' ? Object.assign({}, p, { wallK: 2 }) : p) }) };

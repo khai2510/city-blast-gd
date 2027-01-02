@@ -1587,13 +1587,17 @@
   MEMBERS.g7uStep = Object.assign({}, MEMBERS.stone || MEMBERS.concrete, { density:((MEMBERS.stone && MEMBERS.stone.density) || 2200)*CORE_ST, shatter:4 });
   MATS.g7uStep = MATS.stone || MATS.concrete;
   // the ground storey of C: solid concrete walls (decor) between the columns of z+ / z- / x+, every half bay riding its nearer column
-  // (a TNT tapped on a wall sits on that column, as on the web's member raycast); x- stays open over a dark lobby box 1.6 m inside
+  // (a TNT tapped on a wall sits on that column, as on the web's member raycast); x- stays open over a dark lobby box 1.6 m inside.
+  // U-350 (b) (Lead 02/01: "make the load-bearing part visibly solid, no hidden hp"): P.wallK = k -> every column that carries one of
+  // these walls (the three walled faces, the two x- corners too: their z+ / z- wall rides them) takes k x the hp (b.hpK, build.js
+  // U-98, after the base rule's pierTnt). Only the bare columns of the x- back that no wall touches (the middle two) keep the plain hp.
   function civicGround(g, sx, sz, gh, P){ var d = H.near(g.decks, 0, 0), hh = gh - 1.05, K = K24;
     kd(d, "box", K.lobby, 0.6, hh/2, 0, sx - 2.0, hh, sz - 3.0);                                                                                 // dark lobby (seen through the x- row)
     for(var m = 0; m < 6; m++){ var u = -(sz - 3.0)/2 + (m + 0.5)*(sz - 3.0)/6; kd(d, "box", K.colD, -sx/2 + 1.57, hh/2, u, 0.06, hh, 0.12); }   // lobby mullions
     [[0, 1], [0, -1], [1, 0]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2 - 0.2,
       col = g.piers.filter(function(p){ return X ? Math.abs(p.a1x - f[0]*Math.abs(p.a1x)) < 0.01 && Math.abs(Math.abs(p.a1x) - (sx/2 - p.half[0])) < 0.01 : Math.abs(Math.abs(p.a1z) - (sz/2 - p.half[2])) < 0.01 && Math.sign(p.a1z) === f[1]; })
         .sort(function(a, b){ return X ? a.a1z - b.a1z : a.a1x - b.a1x; });
+      if(P && P.wallK && col.length > 1) col.forEach(function(p){ p.hpK = P.wallK; });
       for(var i = 0; i + 1 < col.length; i++){ var a = col[i], b = col[i + 1], ua = X ? a.a1z + a.half[2] : a.a1x + a.half[0], ub = X ? b.a1z - b.half[2] : b.a1x - b.half[0], um = (ua + ub)/2;
         [[a, ua, um], [b, um, ub]].forEach(function(q){ var c = (q[1] + q[2])/2, L = q[2] - q[1] - 0.02;
           kd(q[0], "box", K.wall, X ? f[0]*e : c, hh/2, X ? c : f[1]*e, X ? 0.4 : L, hh, X ? L : 0.4);
@@ -2105,6 +2109,17 @@
         mat:"brick", wall:"bkw", split:[1, 1], dk:0.5, tp:K15.brickD, td:K15.brickD, tw:K15.brick });
       st.piers.forEach(function(p){ if(f === 0) kd(p, "box", K15.creamD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.3, 0.8, 2*p.half[2] + 0.3);           // plinth
         for(var c = 0; c < 4; c++) kd(p, "ibox", K15.cream, p.spawn.x, y0 + 1.2 + c*1.2, p.spawn.z, 2*p.half[0] + 0.1, 0.45, 2*p.half[2] + 0.1); });      // quoins
+      // U-350 (a) (QUEUE 02/01, U-259: blind 4/10, new players 0/4, all OOPS: TNT tapped at random on the z+ face, the one the opening view
+      // shows first, tipped the tower onto the school): P.hard = { face: "z+" | "z-" | "x+" | "x-", k } -> every ground pier on that face's
+      // row (both corners too) is clad in pale stone, full height, and takes k x the hp (b.hpK, applied by build.js after the base rule, as
+      // the L8 fort piers of U-98): strength you can see. The other rows stay brick, so random TNT tips the tower along the open ways.
+      if(f === 0 && P.hard){ var hf = P.hard.face || "z+", hX = hf.charAt(0) === "x", hs = hf.charAt(1) === "-" ? -1 : 1, hcx = 0, hcz = 0;
+        st.piers.forEach(function(p){ hcx += p.spawn.x; hcz += p.spawn.z; }); hcx /= st.piers.length; hcz /= st.piers.length;
+        st.piers.forEach(function(p){ var off = hs*(hX ? p.spawn.x - hcx : p.spawn.z - hcz); if(off < 0.5*(hX ? hx : hz)) return;
+          p.hpK = P.hard.k || 2;
+          kd(p, "box", K8.stone, p.spawn.x, gh/2, p.spawn.z, 2*p.half[0] + 0.24, gh - 0.1, 2*p.half[2] + 0.24);                                    // stone cladding
+          kd(p, "box", K8.stoneD, p.spawn.x, gh*0.42, p.spawn.z, 2*p.half[0] + 0.32, 0.22, 2*p.half[2] + 0.32);                                 // band
+          kd(p, "box", K8.stoneD, p.spawn.x, gh - 0.6, p.spawn.z, 2*p.half[0] + 0.32, 0.22, 2*p.half[2] + 0.32); }); }
       st.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]);
         if(f === 0 && w.a1face === "x+"){ var dw = Math.min(L*0.8, 2.4);                                                                             // engine door
           onF(w, "box", K15.cream, 0, -hgt*0.08, dw + 0.4, hgt*0.72, 0.08); onF(w, "box", K15.door, 0, -hgt*0.12, dw, hgt*0.66, 0.1);
