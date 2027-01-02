@@ -184,8 +184,9 @@ cb = () => {
   // 5: the BLAST of the lesson: want WIN
   if (stage == 5) {
     if (g.phase != CityBlast.Game.Phase.Done && dt < 40) return;
-    float pc = (float)fPct.GetValue(g);
-    check(nm + ": BLAST -> WIN (>= 85 %)", g.phase == CityBlast.Game.Phase.Done && pc >= 85f, "phase " + g.phase + " pct " + F1(pc));
+    float pc = (float)fPct.GetValue(g), cl = (float)tG.GetField("coll", BF).GetValue(g);   // pct and coll are 0-1 fractions, as L.target / L.keepMax
+    check(nm + ": BLAST -> WIN (>= 85 %)", g.phase == CityBlast.Game.Phase.Done && pc >= g.L.target && cl <= g.L.keepMax,
+      "phase " + g.phase + " pct " + F1(pc * 100f) + " % (target " + F1(g.L.target * 100f) + ") coll " + F1(cl * 100f) + " % (max " + F1(g.L.keepMax * 100f) + ")");
     shot("3"); t0 = now(); stage = 6; return; }
   if (stage == 6) { if (dt < 1.0) return; next(); return; }
   } catch (System.Exception e) { W("ERR " + e); try { restore(); } catch (System.Exception) { } W("DONE"); EditorApplication.update -= cb; }
