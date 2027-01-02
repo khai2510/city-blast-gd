@@ -59,6 +59,7 @@ namespace CityBlast.EditorTools
                 || fileNameNoExt == "hm-avatar-v3"
                 || fileNameNoExt.StartsWith("chest-steel-")
                 || fileNameNoExt.StartsWith("ui-ic-white-")
+                || fileNameNoExt == "ui-ic-no-ads"
                 || fileNameNoExt == "fx-sparkle-4pt"
                 || fileNameNoExt == "fx-sunburst-rays"
                 || fileNameNoExt == "ui-k2-fw-ice")
@@ -92,6 +93,8 @@ namespace CityBlast.EditorTools
         static float GetUiSpritePpu(string fileNameNoExt, int w)
         {
             // U-314: 3x HD vector UI chrome (PPU 300 -> exact 1.00x texel density at 1320x2868 scaleFactor=3)
+            if (fileNameNoExt == "ui-k-bar-track" && w >= 400) return 400f;
+            if ((fileNameNoExt == "ui-k-badge-navy" || fileNameNoExt == "ui-k-badge-green") && w >= 140) return 300f;
             if (fileNameNoExt == "ui-k2-bar-green" && w >= 360) return 320f;
             if ((fileNameNoExt == "ui-k-card-blue" || fileNameNoExt == "ui-k-card-hard" || fileNameNoExt == "ui-k-card-boss" || fileNameNoExt == "ui-k-card-mask") && w >= 500) return 300f;
             if ((fileNameNoExt == "ui-k-well-cream" || fileNameNoExt == "ui-k-well-mask") && w >= 360) return 300f;

@@ -59,3 +59,9 @@ Chơi mù có độ lệch tay, 18 lượt: **16/18 = 89 %** (dải Thường 70
 1. Đài quan sát đá kem, vòm đồng xanh có khe mở và ống kính vàng hướng về người chơi; đế đá thô khối lớn, tương phản rõ với vòng kính mảnh sáng đèn.
 2. Vòng hành lang là điểm sáng nhất màn: kính ngọc, nẹp vàng, đèn bên trong, để người chơi tự nhận ra chỗ mảnh.
 3. Hai toà phụ cùng bộ vật liệu, vòm nhỏ; nền sân tròn lát đá hình mặt trời, không chữ.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 54, commit màn `1ef1bce2`. Khung 1320×2868 (lúc mở màn của các lượt thử) x 0.180–0.820, y 0.256–0.854.
+- **Lối rẻ thắng đợt 1 (một đợt):** `cheap8` (8/26) **WIN 86.3 %**, `cheap7a` (7/26) **WIN 85.3 %**, `cheap7b` (7/26) **WIN 86.4 %** (web 90.2 / 84.4 / 84.2). Cả ba: A 28/28, B 28/28, T 115/115, P 0–3/14. Đúng rủi ro §7 ("lối 7 quả có thể thắng lại"): vạch hở 2 điểm trên web, Unity vỡ thêm 1–2 điểm.
+- Lời giải cắt ≤ 1/3: `Yw6` LOSE 65.9 %, `Yw8` LOSE 66.4 %. Không chạy tiếp (lời giải, bot mù, m6phys) vì đã trượt.
+- Gợi ý: lối A + B kéo tháp phải dừng dưới 85 % với ≤ 8 quả trên Unity với khoảng an toàn ≥ 5 điểm (web hiện 80–82.8 % là chưa đủ).

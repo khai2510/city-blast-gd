@@ -191,7 +191,7 @@ namespace CityBlast
         Game gameRef;
 
         // U-201 / U-223: Visual-only Wrecking Ball & Sky Strike trajectory / impact feedback (zero gameplay/physics edits)
-        Transform trackedBall, trackedBallVis, trackedBallXray, trackedSky;
+        Transform trackedBall, trackedBallVis, trackedBallXray, trackedBallShackleXray, trackedSky;
         LineRenderer trackedChain;
         bool ballImpacted, ballRetracting;
         int ballHitBursts;
@@ -201,11 +201,11 @@ namespace CityBlast
         const float BallSizeK = Game.BallVisD / 4.36f, BallChainPitch = 0.95f; const int BallChainLinks = 200;
         const int MaxBallTrailPts = 36;
         readonly List<Vector3> ballTrailPts = new List<Vector3>(MaxBallTrailPts);
-        GameObject ballTrailGo, ballChainGo, skyBeamGo;
+        GameObject ballTrailGo, ballChainGo, ballChainXrayGo, skyBeamGo;
         Mesh ballTrailMesh, ballChainMesh, skyBeamMesh;
         MeshRenderer ballTrailMr, ballChainMr, skyBeamMr;
         Texture2D ballDiscTex, ballTrailTex;
-        Material boosterRibbonMat, boosterBeamMat, ballIronMat, ballSteelMat, ballGoldMat, skyBlueMat, skyGlowMat, ballXrayMat, ballChainMat;
+        Material boosterRibbonMat, boosterBeamMat, ballIronMat, ballSteelMat, ballGoldMat, skyBlueMat, skyGlowMat, ballXrayMat, ballChainMat, ballChainXrayMat, ballShackleXrayMat;
         readonly Vector3[] ballRibbonVerts = new Vector3[MaxBallTrailPts * 2];
         readonly Vector2[] ballRibbonUvs = new Vector2[MaxBallTrailPts * 2];
         readonly Color32[] ballRibbonCols = new Color32[MaxBallTrailPts * 2];
@@ -1272,6 +1272,20 @@ namespace CityBlast
                         ballXrayMat.SetFloat("_Alpha", 0.88f);
                         ballXrayMat.SetFloat("_ZTest", 6f);  // UnityEngine.Rendering.CompareFunction.Greater
                         ballXrayMat.SetFloat("_ZWrite", 0f);
+
+                        // F110 (U-334/U-335): Full 3D occluded silver chain & shackle (ZTest Greater) so links never collapse into a 2 px white thread behind tall towers
+                        ballChainXrayMat = new Material(ballShX) { color = new Color32(0xDE, 0xE6, 0xF0, 255), renderQueue = 3049 };
+                        ballChainXrayMat.SetFloat("_Metallic", 1.0f);
+                        ballChainXrayMat.SetFloat("_SpecPower", 42f);
+                        ballChainXrayMat.SetFloat("_SpecBoost", 1.05f);
+                        ballChainXrayMat.SetFloat("_BroadSpec", 0.28f);
+                        ballChainXrayMat.SetFloat("_RimPower", 2.4f);
+                        ballChainXrayMat.SetFloat("_RimStrength", 0.56f);
+                        ballChainXrayMat.SetFloat("_Alpha", 0.88f);
+                        ballChainXrayMat.SetFloat("_ZTest", 6f);
+                        ballChainXrayMat.SetFloat("_ZWrite", 0f);
+
+                        ballShackleXrayMat = new Material(ballChainXrayMat) { renderQueue = 3053 };
                     }
                     else
                     {
@@ -1343,6 +1357,17 @@ namespace CityBlast
                 ballChainMr.sharedMaterial = ballSteelMat;
                 ballChainMr.shadowCastingMode = ShadowCastingMode.Off;
                 ballChainMr.receiveShadows = false;
+                if (ballChainXrayMat != null)
+                {
+                    ballChainXrayGo = new GameObject("u223_ball_chain3d_xray");
+                    ballChainXrayGo.transform.SetParent(ballChainGo.transform, false);
+                    var xmf = ballChainXrayGo.AddComponent<MeshFilter>();
+                    xmf.sharedMesh = ballChainMesh;
+                    var xmr = ballChainXrayGo.AddComponent<MeshRenderer>();
+                    xmr.sharedMaterial = ballChainXrayMat;
+                    xmr.shadowCastingMode = ShadowCastingMode.Off;
+                    xmr.receiveShadows = false;
+                }
                 ballChainGo.SetActive(false);
             }
             if (skyBeamGo == null)
@@ -1410,15 +1435,35 @@ namespace CityBlast
                     var xGo = AddVisualPart(PrimitiveType.Sphere, "u201_ball_xray", vis, Vector3.zero, Vector3.one * shellD, ballXrayMat);
                     trackedBallXray = xGo.transform;
                 }
+                if (ballShackleXrayMat != null)
+                {
+                    var shX = new GameObject("u201_shackle_xray").transform;
+                    shX.SetParent(vis, false);
+                    AddVisualPart(PrimitiveType.Cylinder, "collarX", shX, new Vector3(0f, shellD * 0.455f, 0f), new Vector3(shellD * 0.42f, shellD * 0.085f, shellD * 0.42f), ballShackleXrayMat);
+                    AddVisualPart(PrimitiveType.Cube, "clevisLX", shX, new Vector3(-shellD * 0.115f, shellD * 0.575f, 0f), new Vector3(shellD * 0.082f, shellD * 0.21f, shellD * 0.14f), ballShackleXrayMat);
+                    AddVisualPart(PrimitiveType.Cube, "clevisRX", shX, new Vector3(shellD * 0.115f, shellD * 0.575f, 0f), new Vector3(shellD * 0.082f, shellD * 0.21f, shellD * 0.14f), ballShackleXrayMat);
+                    var pinX = AddVisualPart(PrimitiveType.Cylinder, "clevisPinX", shX, new Vector3(0f, shellD * 0.615f, 0f), new Vector3(shellD * 0.080f, shellD * 0.175f, shellD * 0.080f), ballShackleXrayMat);
+                    pinX.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    AddVisualPart(PrimitiveType.Sphere, "topRingX", shX, new Vector3(0f, shellD * 0.675f, 0f), new Vector3(shellD * 0.18f, shellD * 0.15f, shellD * 0.18f), ballShackleXrayMat);
+                    trackedBallShackleXray = shX;
+                }
             }
             if (chain != null)
             {
-                // U-335: Crisp silver occluded X-ray fallback guide (narrower than 3D links so it never streaks through unobstructed links)
-                if (ballChainMat != null) chain.sharedMaterial = ballChainMat;
-                chain.startWidth = 0.15f * BallSizeK;
-                chain.endWidth = 0.14f * BallSizeK;
-                chain.startColor = new Color32(0xD8, 0xE4, 0xF2, 255);
-                chain.endColor = new Color32(0xF4, 0xF8, 0xFF, 255);
+                if (ballChainXrayMat != null)
+                {
+                    // F110: 3D occluded silver chain replaces the thin 2 px LineRenderer thread (keep component/positions intact for GetPosition(0) & benches)
+                    chain.enabled = false;
+                }
+                else
+                {
+                    // Fallback if WreckingBallMetal shader unavailable
+                    if (ballChainMat != null) chain.sharedMaterial = ballChainMat;
+                    chain.startWidth = 0.15f * BallSizeK;
+                    chain.endWidth = 0.14f * BallSizeK;
+                    chain.startColor = new Color32(0xD8, 0xE4, 0xF2, 255);
+                    chain.endColor = new Color32(0xF4, 0xF8, 0xFF, 255);
+                }
             }
         }
 
@@ -1699,7 +1744,8 @@ namespace CityBlast
             skyBeamVerts[2] = topPos + right * (outerHalfW * 0.55f);
             skyBeamVerts[3] = topPos - right * (outerHalfW * 0.55f);
             byte aOutBot = (byte)Mathf.Clamp(Mathf.RoundToInt(alpha * 215f), 0, 255);
-            byte aOutTop = (byte)Mathf.Clamp(Mathf.RoundToInt(alpha * 75f), 0, 255);
+            // F076: Feather top of Sky Strike column to 0 alpha so it dissolves cleanly into sky instead of cutting behind the top progress bar
+            byte aOutTop = 0;
             skyBeamCols[0] = skyBeamCols[1] = new Color32(255, 130, 32, aOutBot);
             skyBeamCols[2] = skyBeamCols[3] = new Color32(255, 198, 70, aOutTop);
 
@@ -1710,7 +1756,7 @@ namespace CityBlast
             skyBeamVerts[6] = topPos + fOff + right * (innerHalfW * 0.45f);
             skyBeamVerts[7] = topPos + fOff - right * (innerHalfW * 0.45f);
             byte aInBot = (byte)Mathf.Clamp(Mathf.RoundToInt(alpha * 250f), 0, 255);
-            byte aInTop = (byte)Mathf.Clamp(Mathf.RoundToInt(alpha * 120f), 0, 255);
+            byte aInTop = 0;
             skyBeamCols[4] = skyBeamCols[5] = new Color32(255, 252, 224, aInBot);
             skyBeamCols[6] = skyBeamCols[7] = new Color32(255, 232, 148, aInTop);
 
@@ -1747,6 +1793,7 @@ namespace CityBlast
                     trackedBall = foundBall;
                     trackedBallVis = null;
                     trackedBallXray = null;
+                    trackedBallShackleXray = null;
                     trackedChain = foundChain != null ? foundChain.GetComponent<LineRenderer>() : null;
                     ballImpacted = false;
                     ballRetracting = false;
@@ -1805,6 +1852,12 @@ namespace CityBlast
                             ballChainGo.transform.position = bp + upDir * startOff;
                             ballChainGo.transform.rotation = Quaternion.FromToRotation(Vector3.up, upDir);
                             ballChainGo.transform.localScale = new Vector3(1.12f * BallSizeK, runLen, 1.12f * BallSizeK);
+                            if (ballChainXrayGo != null)
+                            {
+                                var camChain = Camera.main;
+                                Vector3 camBias = camChain != null ? -camChain.transform.forward * 0.05f : Vector3.zero;
+                                ballChainXrayGo.transform.position = ballChainGo.transform.position + camBias;
+                            }
                             ballChainGo.SetActive(true);
                         }
                     }
@@ -1814,11 +1867,21 @@ namespace CityBlast
 
                 if (trackedBallXray != null && Camera.main != null)
                 {
-                    // U-223: Offset X-ray quad just in front of the sphere's near cap so ironShell never self-occludes ZTest Greater in open air
                     var camT = Camera.main.transform;
-                    trackedBallXray.position = bp - camT.forward * (ballWorldRadius + 0.28f);
-                    trackedBallXray.rotation = camT.rotation;
+                    if (ballXrayMat != null && ballXrayMat.HasProperty("_ZTest"))
+                    {
+                        // F110: Tiny 8 cm camera bias avoids ZTest Greater self-z-fighting on the 3D sphere in open air without perspective drift behind towers
+                        trackedBallXray.position = bp - camT.forward * 0.08f;
+                        trackedBallXray.rotation = trackedBallVis != null ? trackedBallVis.rotation : Quaternion.identity;
+                    }
+                    else
+                    {
+                        trackedBallXray.position = bp - camT.forward * (ballWorldRadius + 0.28f);
+                        trackedBallXray.rotation = camT.rotation;
+                    }
                 }
+                if (trackedBallShackleXray != null && Camera.main != null)
+                    trackedBallShackleXray.position = bp - Camera.main.transform.forward * 0.06f;
 
                 if (!ballRetracting)
                 {
@@ -1884,14 +1947,15 @@ namespace CityBlast
                     skyElapsed += dt;
                     Vector3 sp = trackedSky.position;
                     bool dropping = sp.y < skyTargetPos.y + 27.6f;
+                    float rmH = reduceMotion ? 0.65f : 1.0f;
                     if (!dropping)
                     {
-                        float pulse = 0.42f + 0.22f * Mathf.Sin(skyElapsed * 28f);
-                        UpdateSkyBeamMesh(skyTargetPos, 44f, 0.55f, 1.55f, pulse);
+                        float pulse = reduceMotion ? 0.52f : (0.42f + 0.22f * Mathf.Sin(skyElapsed * 28f));
+                        UpdateSkyBeamMesh(skyTargetPos, 34f * rmH, 0.55f, 1.55f, pulse);
                     }
                     else
                     {
-                        UpdateSkyBeamMesh(sp, 40f, 1.35f, 3.2f, 0.92f);
+                        UpdateSkyBeamMesh(sp, 32f * rmH, 1.35f, 3.2f, 0.92f);
                         skySparkAcc += dt;
                         if (skySparkAcc >= 0.022f)
                         {
@@ -1908,7 +1972,8 @@ namespace CityBlast
                     skyImpactFade = Mathf.Max(0f, skyImpactFade - dt);
                     float u = skyImpactFade / 0.72f;
                     float ease = Mathf.Pow(u, 0.75f);
-                    UpdateSkyBeamMesh(skyTargetPos, 48f, Mathf.Lerp(0.45f, 3.0f, ease), Mathf.Lerp(1.1f, 7.4f, ease), Mathf.Pow(u, 0.65f));
+                    float rmH = reduceMotion ? 0.65f : 1.0f;
+                    UpdateSkyBeamMesh(skyTargetPos, 36f * rmH, Mathf.Lerp(0.45f, 3.0f, ease), Mathf.Lerp(1.1f, 7.4f, ease), Mathf.Pow(u, 0.65f));
                     if (skyImpactFade <= 0f) { skyActive = false; if (skyBeamGo != null) skyBeamGo.SetActive(false); }
                 }
             }
@@ -2743,6 +2808,7 @@ namespace CityBlast
             trackedBall = null;
             trackedBallVis = null;
             trackedBallXray = null;
+            trackedBallShackleXray = null;
             trackedChain = null;
             trackedSky = null;
             ballImpacted = false;
@@ -2763,7 +2829,7 @@ namespace CityBlast
         void OnDestroy()
         {
             if (I == this) I = null;
-            foreach (var tex in new[] { softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, emberTex, scorchTex, ballDiscTex })
+            foreach (var tex in new[] { softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, emberTex, scorchTex, ballDiscTex, ballTrailTex })
                 if (tex != null) Destroy(tex);
             for (int s = 0; s < ShapeCount; s++)
                 if (debrisMeshes[s] != null) Destroy(debrisMeshes[s]);
@@ -2772,7 +2838,7 @@ namespace CityBlast
             if (ballTrailMesh != null) Destroy(ballTrailMesh);
             if (ballChainMesh != null) Destroy(ballChainMesh);
             if (skyBeamMesh != null) Destroy(skyBeamMesh);
-            foreach (var m in new[] { boosterRibbonMat, boosterBeamMat, ballIronMat, ballSteelMat, ballGoldMat, skyBlueMat, skyGlowMat, ballXrayMat, ballChainMat })
+            foreach (var m in new[] { boosterRibbonMat, boosterBeamMat, ballIronMat, ballSteelMat, ballGoldMat, skyBlueMat, skyGlowMat, ballXrayMat, ballChainMat, ballChainXrayMat, ballShackleXrayMat })
                 if (m != null) Destroy(m);
             LiveTntRoots.Clear();
         }
