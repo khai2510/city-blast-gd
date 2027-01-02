@@ -699,9 +699,9 @@ namespace CityBlast
             }
             else
             {
-                // U-322(h): only show basic "Tap to place TNT" during early onboarding (L1-L3); hide once player knows
-                int curLvIdx = activeGame != null ? activeGame.levelIdx : Save.D.level;
-                show = curLvIdx < 3 && blastVisibleVisual && !blastArmedVisual;
+                // U-322(h) showed the basic "Tap to place TNT" on L1-L3. U-361 (Khai 02/01/2027): the L1 lesson teaches placing
+                // (its own words), then one short "Your turn!" and no more words; L2 / L3 have no lesson words: never shown now
+                show = false;
                 txt = "Tap to place TNT"; colTxt = Color.white;
             }
             if (placeHintR.gameObject.activeSelf != show) placeHintR.gameObject.SetActive(show);

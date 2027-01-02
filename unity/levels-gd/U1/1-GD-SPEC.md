@@ -1,3 +1,60 @@
+# Màn 1 · Pillar Stage · phiếu bản làm lại 02/01/2027
+
+Khai đặt lại màn này ngày 02/01/2027: một chùa lớn và hai chùa nhỏ, dạy hết tutorial trong một màn, chùa lớn để người chơi tự phá. Bậc hướng dẫn (T), slot 1. Kiểu nhà `g7uGreatTemple`, `g7uShrine` (`lv/K01-temples.js`), bố cục `lv/L1.js`. Phần "Bản cũ" ở cuối tả màn trước đó.
+
+## 1. Thẻ màn
+| Mục | Nội dung |
+|---|---|
+| Nhìn vào thấy | Chùa lớn năm tầng đứng thẳng trên đất, mái xanh đen chồng lớp; bên trái là chùa nhỏ trên sáu cột hở, thấy ngay chỗ đặt TNT |
+| Bài dạy | Đặt TNT, chạm lại thành ×2, vuốt xoay, tìm ra chùa nhỏ 2 khuất sau chùa lớn, BLAST |
+| Cảm giác | Học xong thì hai chùa nhỏ đổ, còn nguyên chùa lớn cho mình |
+| Khoảnh khắc đã mắt | Chùa lớn 36 m ngả cả năm tầng mái |
+| `ftip` (thua) | **Posts hold it up. Stack TNT!** (PREP 02/01 22:5x rút từ "Posts hold it up. Stack TNT on one.", 8 từ > 6 của TESTER §7; chỉ đổi trường này, sha256 JSON e1473f1a → 226b06cb) |
+
+## 2. Bố cục (toạ độ web; góc mở nhìn từ +x +z)
+| Toà | Tâm (x, z) | Cỡ | Cao | Khối lượng | Cột | Cần |
+|---|---|---|---|---|---|---|
+| A chùa lớn | 6.4, 1.2 | 14.4 × 9.6 (cũ 12 × 7) | 36,1 m (cũ 30,7) | 66 % | 10 cột 1.1 m quanh tầng trệt | hai cột cạnh nhau, 2 quả mỗi cột |
+| B chùa nhỏ 1 | -9.8, 7.4 | 5.3 × 4.1 | 13,9 m | 19 % | 6 cột 1.0 m | 2 quả một cột (×2) |
+| C chùa nhỏ 2 | -1.5, -13.1 | 4.7 × 3.5 | 13,9 m | 15 % | 6 cột 0.75 m | 1 quả |
+C bị che ở góc mở là cố ý: bài dạy bắt vuốt xoay. Xoay 90° về bên nào cũng thấy rõ chân.
+
+## 3. Toạ độ bài dạy
+| Bước | Chạm |
+|---|---|
+| 1 | B, cột giữa mặt z+: (-9.80, 1.75, 10.20) |
+| 2 | chạm lại đúng điểm đó, thành ×2 |
+| 3 | vuốt xoay 90°, trái hay phải đều được |
+| 4 | C, cột góc x-/z-: mặt z- (-4.10, 1.75, -15.48), hoặc mặt x- (-4.48, 1.75, -15.10) |
+| 5 | BLAST |
+
+## 4. TNT: 15 quả = 3 dạy + 12 chơi (lời giải chùa lớn 4 quả)
+
+## 5. Cách đo lối rẻ của riêng màn này
+Lối rẻ đo **từ trạng thái sau bài dạy**, không đo từ đầu màn. Lý do: trong game, ba quả đầu bị bài dạy giữ đúng chỗ, chạm ngoài chỗ chỉ thì bị bỏ qua, nên người chơi không đi được các lối 3–4 quả tự do lúc mở màn. Đo tự do từ đầu thì có lối 4 quả làm chùa lớn ngã đè cả hai chùa nhỏ.
+Điều kiện: 1 và 2 quả ở mọi cột không thắng; 4 quả thắng là đúng ý thiết kế.
+**Nếu U-361 cho đặt tự do trong lúc dạy thì phải đo lại.**
+
+
+## 6. Kết quả Unity (02/01/2027, sha256 e1473f1adeaf317838a72aa4eb59ff25db756b959aea025d167a928f08327437): ĐẠT theo mục 5
+| Phép đo | Kết quả | Phiên `do-unity/` |
+|---|---|---|
+| Đợt dạy, 24 lượt (12 chạm mặt z-, 12 mặt x-) | 24/24 đổ cả hai chùa nhỏ, chùa lớn không mất khối nào, còn 18,7–20,4 % | 0102-144518-c |
+| Lời giải đủ màn | nhanh 3/3, thật 5/5 (98,7–99,8) | 0102-144518-c |
+| Sau bài dạy, 2 quả ở từng cột trong 10 cột | 30 lượt, 0 thắng | 0102-144539 |
+| Sau bài dạy, 1 quả ở từng cột | 30 lượt, 0 thắng (đo ở bản 14 TNT, cùng nhà) | 0102-143119-b |
+| Bot mù sau bài dạy, 12 quả | 18/18, vai mới 6/6, dùng 8,0/12 quả (67 %) | 0102-144539 |
+| S / T | ngã đúng hướng, thật 5/5 ở cả hai bản / 4,5 | cả hai |
+| Đứng yên | 0 mối gãy | 0102-143119-b |
+Trạm đo ghi "TRƯỢT" cho bản sau bài dạy vì lời giải 4/12 quả thắng trong một đợt; mục 5 cho phép điều này. 12/18 lượt bot hạ chùa lớn ngay đợt đầu, đều ở vai thường và giỏi; vai mới không lượt nào.
+Bản sau bài dạy được dựng riêng (chỉ còn chùa lớn, `SAUDAY=1` trong `lv/L1.js`), nên không có mảnh vỡ của hai chùa nhỏ trên sân, và điểm tính trên riêng chùa lớn (khó hơn thật một chút).
+**Còn phải đo:** khi U-361 nối tutorial xong, lượt Claude đo lại 6 ván vai mới từ sau bài dạy, có mảnh vỡ thật của hai chùa nhỏ trên sân.
+Chờ Khai duyệt hình.
+
+---
+
+# Bản cũ (17/12/2026), đã thay
+
 # Màn 1 · Pillar Stage · phiếu (U-40, làm lại L1 cho bản Unity)
 
 Chặng: gỗ. Bậc: Dễ, T (hướng dẫn). Slot: 1. Thay `L01.json` "Twin Mills".

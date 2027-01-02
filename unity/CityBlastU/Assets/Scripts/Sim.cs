@@ -943,9 +943,20 @@ namespace CityBlast
 
         int Room() { return L.maxFrag - frags.Count; }
 
+        // U-364 (PREP 02/01/2027; OFF = 0 until the build turn's A/B, tools/bench/u364.cs): which fragments make room when the
+        // budget (L.maxFrag, unchanged) is full. 0 = as before: pieces at rest older than 1 s, the oldest first; then any older than
+        // 1 s, glass first, then the oldest. L10's second Ball (QUEUE U-364, notes-gemini 338): the roof pieces of the first swing
+        // lay at rest on the steel ceiling a1mdB (y 10.3 m), the oldest, so they went first, and CityBackdrop.HandleEvictedVisual
+        // dissolves a taken piece that rests on a live part (case 3, so it can never float); the second roof's pieces went the
+        // same way once 1 s old. 1 = the same pieces may go (older than 1 s) and as many, in the order of what the eye loses:
+        // a piece with no body, one at rest on the ground (baked into the static rubble: it stays on screen), one still moving (it
+        // drops on as a look-only piece, then is baked), and last one at rest up on something; glass first, then the oldest.
+        public static int fragEvictMode = 0;
+
         int FreeFragSlots(int need)
         {
             if (Room() >= need) return Room();
+            if (fragEvictMode == 1) return FreeFragSlotsByLook(need);
             var order = new List<Member>(frags); order.Sort((a, b) => a.born.CompareTo(b.born));
             foreach (var f in order) { if (Room() >= need) break; if (f.rb == null || ((f.rb.IsSleeping() || f.rb.linearVelocity.sqrMagnitude < 0.01f) && gameT - f.born > 1f)) RemoveFrag(f); }
             if (Room() < need)
@@ -955,6 +966,33 @@ namespace CityBlast
                 foreach (var f in order) { if (Room() >= need) break; RemoveFrag(f); }
             }
             return Room();
+        }
+
+        // U-364 mode 1 (fragEvictMode above): one pass over the pieces mode 0 may take (older than 1 s, or with no body), by rank
+        int FreeFragSlotsByLook(int need)
+        {
+            var order = frags.FindAll(f => f.rb == null || gameT - f.born > 1f);
+            var rank = new Dictionary<Member, int>();
+            foreach (var f in order) rank[f] = EvictRank(f);
+            order.Sort((a, b) =>
+            {
+                int c = rank[a].CompareTo(rank[b]); if (c != 0) return c;
+                c = (b.def.glass ? 1 : 0).CompareTo(a.def.glass ? 1 : 0); if (c != 0) return c;
+                return a.born.CompareTo(b.born);
+            });
+            foreach (var f in order) { if (Room() >= need) break; RemoveFrag(f); }
+            return Room();
+        }
+
+        // 0 no body; 1 at rest on the ground (its bottom within 0.4 m of L.groundY: CityBackdrop's "resting on ground" case);
+        // 2 moving; 3 at rest higher up (on a part, or on other pieces: dissolved when taken)
+        int EvictRank(Member f)
+        {
+            if (f.rb == null) return 0;
+            if (!f.rb.IsSleeping() && f.rb.linearVelocity.sqrMagnitude >= 0.01f) return 2;
+            var q = f.Q;
+            float hy = Mathf.Abs((q * Vector3.right).y) * f.half.x + Mathf.Abs((q * Vector3.up).y) * f.half.y + Mathf.Abs((q * Vector3.forward).y) * f.half.z;
+            return f.P.y - hy <= L.groundY + 0.4f ? 1 : 3;
         }
 
         void RemoveFrag(Member f) { frags.Remove(f); if (f.go != null) { f.go.SetActive(false); Destroy(f.go); } f.go = null; f.rb = null; }

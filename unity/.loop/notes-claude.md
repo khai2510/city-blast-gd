@@ -4818,3 +4818,58 @@ QUEUE ghi U-343 "ready sau U-301 (L100 PASS), TRƯỚC bản TestFlight 100 màn
   - L73x tạm dừng.
 - `.wt/claude` có sửa order48.py chưa commit (thêm 70:70, 100:100), sẽ đụng với `0a445476` khi PREP gộp cg-good: lấy bản ws-unity.
 - Việc kế của Claude (Lead): U-361 (Khai vừa duyệt L1, L2 mới).
+
+## 2027-01-02 PREP (02/01 21:xx–23:0x): **U-361** L1 mới + bài dạy L1 (hết bằng "Your turn!"), L2 mới, L1–L3 bỏ chữ dạy cũ, ftip L1/L2 ≤ 6 từ — chưa chạy trong Unity
+Gộp tag `cg-good-20270102-215930-61157-13835` (sạch, `ba23a04e`). Vé: QUEUE U-361 (Lead ghi toạ độ dạy 21:3x, Khai duyệt hình L1, L2). `prepcc.sh` OK (Assets 4 cấu hình, Editor, bench `u361` / `u217` C# 6) trên cây đã gộp; `m6gate` exit 0, L1 / L2 hết cờ chữ dài.
+
+### Commit (gỡ: `/tmp/cbsep/sep3.sh` trên `merge-tree ws-unity HEAD`)
+| sha | việc | gỡ |
+|---|---|---|
+| `3813df5a` | L01.json = `run/plan-3010/levels/json/L01-moi.json` (e1473f1a) + nguồn xưởng (c9540592, af4ba60c, 11451b0f: `g7u.js`, `lv/K01-temples.js`, `lv/L1.js`, phiếu U1) + **bài dạy L1 mới** (Game.cs) + bỏ IntroDef `rotate` (Economy.cs) + `AgainOn = false` + docs/analytics-events.md + bench `u361.cs` | cùng `f614fc54`: **`f614fc54 3813df5a`** (một mình thì không gỡ được: cùng dòng JSON / `lv/L1.js`) |
+| `fbd5c65f` | L02.json = `L02-moi.json` (54b1b28e) + `lv/K02-belfry.js`, `lv/L2.js`, phiếu U2 (xưởng d3e4ce19) | cùng `39c8a53a`: **`39c8a53a fbd5c65f`** |
+| `04db1d0b` | bỏ dòng "Tap to place TNT" trên dock (Hud.RefreshPlaceHint nhánh thường, trước chỉ hiện ở L1–L3) và toast "Hit what still stands." (Game.WaveEnd, L1–L3) | một mình OK |
+| `f614fc54` | L1 ftip "Posts hold it up. Stack TNT on one." (8 từ) → **"Posts hold it up. Stack TNT!"** (6); chỉ trường ftip (so từng trường), sha256 → 226b06cb | một mình OK (về chữ 8 từ) |
+| `39c8a53a` | L2 ftip "Break two tower posts on the same side." (8) → **"Break two posts on one side."** (6); sha256 → 8f5f9904 | một mình OK |
+| `6dad8c4c` | bench `u217.cs` job l1: save level 0, hai đợt của lời giải (3 quả dạy, BLAST, "Your turn!", 4 quả chùa lớn), kiểm thêm `l1_x2`, `l1_turn` | một mình OK |
+| `5a64b11e` + `081ab879` | U-301 L90 vào lại với ftip 5 từ, rồi **revert** vì U-301 bị chặn (dưới) — cặp tự triệt, đừng REJECT lẻ | cặp |
+Cả bộ gỡ một lần (mới tới cũ) OK. Ftip mới của TESTER §7: chữ mới/sửa > 6 từ là FAIL, nên hai ftip xưởng 8 từ được rút (luật 24 giờ cho chữ: Lead/Khai đổi câu được, chỉ sửa trường ftip).
+
+### Bài dạy L1 (Game.cs) — làm gì
+- Bật khi: màn 1 (idx 0), `Save.D.level == 0`, mark `t2l1` chưa có. Mark đặt ở BLAST của bài (thoát giữa chừng → chơi lại là bài mới từ bước 0). Người đã qua L1 (level ≥ 1) hay đã xong bài: không dạy. Settings "Restart from Level 1" xoá cả hai → thấy lại bài.
+- `LessonStart()` ở EnterPlan kiểm plan (0 và 1 cùng cột B, 2 ở cột khác): sai thì LogWarning, không có bài (màn chơi như thường).
+- Bước (mỗi bước một dòng ≤ 4 chữ, tay + vòng của Tutor):
+  0 "Tap to place TNT!" vòng ở cột B (plan 0, web (−9.80, 1.75, 10.20)) → 1 "Tap again for ×2!" vòng trên TNT 1 → (2) nếu mặt C chưa quay về camera: viên "Swipe to turn" (Moment), không vòng, **không hẹn giờ**, tới khi camera đứng yên 0.3 s với mặt C dot > 0.2 → 3 "One more TNT!" vòng ở mặt C đang quay về camera (mặt z− (−4.10, 1.75, −15.48) của plan, hoặc mặt x− (−4.475, 1.75, −15.10) tính từ tâm toà C) → 4 "Tap BLAST!" (dim tắt, BLAST sáng + glow) → BLAST → về Plan: viên "Your turn!" trên dock (`YourTurnT` 1.6 s hoặc tới lần chạm đầu), rồi hết chữ.
+  Bước 3 về lại 2 nếu người chơi quay ngược (dot < −0.2 trong 0.3 s).
+- Trong bài (bước 0–4): chạm trong vòng (bán kính + 16 pt) đặt đúng quả của bước (bước 1 chồng lên TNT 1, kể cả chạm trúng hình TNT); chạm chỗ khác không đặt gì (DullTap trên toà; chạm đúp nền trống 0.6 s / 40 px = đặt lại khung). Kéo xoay, chụm zoom tự do. BLAST xám tới bước 4.
+- Analytics `tutorial_step`: `l1_place`, `l1_x2`, `l1_swipe` (chỉ khi hiện), `l1_more`, `l1_blast`, `l1_done`*, `l1_turn`*.
+- L2 / L3: không còn bài (IntroDef `rotate` bỏ, `AgainOn` tắt, không dòng dock, không toast). "Blast again!" ở L10–14 (IntroDef `steps`) giữ. Thẻ vật liệu / booster giữ.
+
+### Kế hoạch lượt build (Unity MCP)
+1. `refresh_unity` (force) + Console 0 lỗi; **khởi động lại Play** (App giữ màn đã đọc lúc mở).
+2. Khung: góc Plan mở màn 1080×1920, L1 và L2: toà chính + mọi khối tính điểm trong x 0.05–0.95, y 0.10–0.90 (C của L1 khuất sau chùa lớn là chủ ý, vẫn phải nằm trong khung). Ghi số.
+3. `u361.cs` (execute_code đọc file, như `bench-loader-reflection`): danh sách mặc định (new 1080 r/l, 1320 r/l, new 1080 r/l với seed 5/6 = vai mới chơi tiếp tới thắng, quit:1..4, reopen, won, l2, l3) → `/tmp/cbm/u361.txt` "OK n"; ảnh `/tmp/cbm/u361-<job>-<n>.png` mỗi bước. Soi: dấu "×" hiện đúng (LilitaOne), viên "Your turn!" trên dock không che số TNT / BLAST, vòng ở mặt C đúng phía sau khi kéo trái và kéo phải.
+4. Số của vé: "% còn 20–35 sau bài dạy" — xưởng đo 18,7–20,4 (phiếu U1 §6). Bench ghi `meter` riêng (dòng có thể FAIL vì số của màn, không phải code): báo Lead, không sửa màn ở lượt build.
+5. Phiếu U1 §6 "còn phải đo": 6 ván vai mới sau bài dạy có mảnh vỡ thật → chính là job `new:…:<seed>` (thêm seed 1–4 nếu cần đủ 6: `/tmp/cbm/u361-jobs.txt`).
+6. TESTER: L1 10 lượt 3 vai (màn + bài mới), L2 10 lượt (màn mới), L3 đi qua 1 lần (chỉ bớt chữ).
+7. Hồi quy: `u217.cs` (job l1 mới), `u360.cs` (lv:1 dùng L1 mới, đặt `t2l1`: đo luật chạm, không phải bài), `uxtour.cs` (đặt sẵn `t2l1`). **Bench cũ không còn đúng (đừng chạy, hoặc FAIL là dự tính):** `u292.cs`, `u352.cs` (bài L1 cũ), `u295.cs` (vuốt L2/L3), `u310.cs` (tay L2 cũ, bật `AgainOn`).
+
+### Để Lead xem
+(a) 20–35 % của vé vs 18,7–20,4 % đo ở trạm. (b) Hai ftip rút (L1, L2) — đổi câu thì chỉ sửa trường ftip. (c) Bước vuốt không hẹn giờ (viên ở đó tới khi xoay). (d) Người ở level 0 đã xong bài cũ (`t2l1`) không thấy bài mới. (e) L3 ftip "Big buildings: fill the ground floor with TNT." 8 từ là chữ cũ (cảnh báo, không đổi).
+(f) **U-301 bị relay chặn 22:47 (FAIL 5 lần, `7eaef7e6`)**: theo luật 18/12 không làm tiếp. L90 sửa ftip đã sẵn ở `5a64b11e` (JSON xưởng 2f74b5a1 chỉ đổi ftip "Iron: break two neighbour legs.", sha256 25ccd339, `.meta` GUID 7e7f04c7), đã revert `081ab879`: Khai gỡ chặn thì `git cherry-pick 5a64b11e`. L77-crate2 (ba7ca771) và L60-citadel2 (6ccca5cf) Lead cho gộp "cùng U-361" (22:37) nhưng cũng là U-301: **chưa đưa vào**. Thứ tự Siêu khó Lead 22:55 chờ Cascade b2. Nguồn xưởng `wt-levels5` `lv/L90t.js` / `L90k.js` còn ftip 7 từ.
+
+## 2027-01-02 PREP (02/01 23:0x–23:3x, tiếp): **U-364** công tắc `Sim.fragEvictMode` (TẮT) + bench `u364.cs`; **U-365** (b) bench `u365.cs` — chưa chạy trong Unity
+`prepcc.sh` OK (Assets 4 cấu hình, Editor, bench `u364` / `u365` C# 6). Mỗi commit gỡ riêng được (`sep3.sh`).
+
+### U-364 — `e96d7fba` (Sim.cs, mặc định 0 = y như cũ) + `c84b76f9` (bench)
+- **Đọc code (chưa đo, vé dặn "kiểm trước"):** Ball đánh bằng cause "blast" (`SweepHit` → `Damage` → `FailMember` → `Fragment`). Tấm mái `g7uRoofK` 13 × 1,17 × 7 m ra 4 mảnh (fragCap 4), 3 tấm mỗi nhà → 12 mảnh nằm trên trần thép `a1mdB` (y 10,3, steel, armor 0.7) — khớp notes-gemini 338. L10 `maxFrag` 60, `BallMaxKills` 40 / cú, tới 4 mảnh / khối → ngân sách hết trong một cú. Thiếu chỗ: `FreeFragSlots` lượt 1 đuổi mảnh nằm yên > 1 s, **cũ nhất trước** (mảnh mái cú 1), CityBackdrop `HandleEvictedVisual` case 3 (có khối sống đỡ bên dưới) cho tan 0,48 s; lượt 2 mọi mảnh > 1 s; vẫn thiếu thì khối "blast" hoá bụi (`RemoveBody`, bóng ma tan), khối "impact" giữ làm một thân rubble. Mảnh mái cú 2 nằm yên trên trần N rất nhanh, qua 1 s là thành ứng viên khi khối khác còn vỡ tiếp → khớp "cả mái M và N biến mất trong ≤ 1,4 s".
+- **Mode 1:** cùng tập ứng viên của mode 0 (mảnh > 1 s hoặc không còn thân), cùng số mảnh đuổi, cùng `maxFrag`, không đổi luật bụi / rubble; chỉ xếp theo cái mắt mất: không thân → nằm yên trên đất (đáy ≤ `L.groundY` + 0,4 m, đúng ngưỡng case 1 của CityBackdrop: nướng vào đống đổ tĩnh, vẫn thấy) → đang bay (rơi tiếp kiểu chỉ-nhìn rồi nướng) → nằm yên trên cao (tan); cùng hạng: kính trước, cũ trước. `Score` chỉ đọc `blocks` (không đọc mảnh) nên điểm không đổi trực tiếp; vật lý có thể khác ở một chỗ: mode 1 có thể đuổi một mảnh đang bay trước một mảnh nằm yên trên cao (mode 0 ngược lại), mảnh bay có va chạm và vào phép "đã yên" → phải đo.
+- **Kế hoạch lượt build:**
+  1. `u364.cs` danh sách mặc định (mode 0 / 1: ret → i101 ở 1080 có ảnh `m0` / `m1`, lặp không ảnh, 1320 ret → ret, i101 → ret) → `/tmp/cbm/u364.txt`; mỗi cú: `hit@` (giây từ lúc bấm tới lúc chạm), `kills`, `ev G/A/E` (và riêng mái), `dust` (và riêng tấm mái), `peak`/60, `ms` mean/max, mái `M a+b N c+d` (tấm còn + mảnh còn) ở `@0.7 @1.4 @2.6`.
+  2. **Mode 0 phải tái hiện lỗi** (cú 2: `roof E` > 0, `@1.4` mái còn ít). Không tái hiện thì KHÔNG sửa, báo Lead kèm số.
+  3. Mode 1 đạt khi: cú 2 `roof E` = 0, mảnh mái còn ở cả ba mốc (ảnh `m1` soi 1:1: rơi / nằm tự nhiên), `peak` ≤ 60, `ms` không tệ hơn mode 0 quá nhiễu, `end` / phase như mode 0 ± nhiễu.
+  4. Lời giải + bot L10 hai mode: execute_code `CityBlast.Sim.fragEvictMode = 0;` (rồi `= 1;`, static giữ qua các lần gọi) trước `play.cs` L10:P ×3 và bot (`u301blind.cs` L10 hoặc BotBench 18 ván) → bảng so.
+  5. Đạt → MỘT commit riêng đổi mặc định `fragEvictMode = 1` (một dòng) + số vào report. Không đạt → để 0, báo Lead: phương án còn lại ở phần nhìn (case 3 của CityBackdrop, vùng Gemini) hoặc luật bụi. Không đụng màu mái (U-353).
+
+### U-365 — (a) đã xong ở `5d9bbafb`; (b) `fed29184` bench `u365.cs`
+- `shoot <tag> [pos…]` (Play): L1 L5 L10 L12 L44 mặc định, Plan, camera yên 0,5 s, render Camera.main vào 1080×1920 (chỉ khung 3D) → `/tmp/cbm/u365/<tag>/L<pos>.png`. `cmp <A> <B> [pos…] [thr=12]`: % điểm ảnh lệch > 12, màu vùng đổi A → B, khung vùng đổi, mặt nạ PNG.
+- Lượt build (nếu kịp): `shoot base`, `shoot base2` (cùng bản) rồi `cmp base base2` = nền nhiễu, ghi số vào report. Commit đụng `Resources/Shaders` sau này: quy trình A/B ở đầu file.

@@ -1,8 +1,9 @@
 // U-217 (PREP 317, not run yet): the BODY of an MCP execute_code call (Play mode, after App started, Home on screen). Not in Assets.
 // The local analytics file (Assets/Scripts/Analytics.cs, unity/docs/analytics-events.md). Jobs, in this order:
 //   sink     Services.Analytics is LocalAnalytics, an AnalyticsPump on the App object, this run's first line is session_start cold
-//   l1       L1 with its lesson (t2l1 not done): the plan TNT one by one (Game.Place, 0.6 s apart), Blast, the win: tutorial_step
-//            l1_place, l1_blast, l1_done (l1_more when the 2nd spot is on another part and TNT is left); level_end res win,
+//   l1       L1 with its lesson (U-361: save level 0, t2l1 not done): the plan TNT one by one (Game.Place, 0.6 s apart) in the two
+//            waves of the solution (the lesson's 3, BLAST, "Your turn!", the rest), the win: tutorial_step l1_place, l1_x2, l1_blast,
+//            l1_done, l1_turn (l1_swipe, as the view is not turned; l1_more only when it is); level_end res win,
 //            tnt_used = TNT placed, tnt_left = TNT left, sec > 0, try_n = the level_start's
 //   out      L3, stock set to 0, Game.Lose(null): level_end lose, fail_reason out_of_tnt, tnt_used 0, tnt_left 0
 //   waves    L3 (its TNT still in stock), Game.Lose(null): fail_reason waves
@@ -97,22 +98,37 @@ cb = () => {
     W("  file " + file + " (" + off0 + " bytes before this bench)");
     next(); return; }
   if (job == "l1") {
-    if (stage == 1) { var d = CityBlast.Save.D; d.Intro("t2l1").f = 0; CityBlast.Save.Write(); play(0); stage = 2; return; }
+    // U-361 (PREP 02/01/2027): the new L1 lesson runs only at save level 0 with "t2l1" not done (play() puts level >= 3, so not
+    // used here), and it plays the level's solution in its two waves (solW): the lesson's 3 plan TNT (B x2, C), BLAST, back in
+    // Plan with "Your turn!", then plan 3.. on the big temple where its parts stand now (the bench formula of play.cs), BLAST, win
+    if (stage == 1) { var d = CityBlast.Save.D; d.Intro("t2l1").f = 0; d.level = 0; CityBlast.Save.Write(); last = game(); CityBlast.App.I.PlayLevel(0, true, true); t0 = now(); stage = 2; return; }
     if (stage == 2) { var r = ready(0); if (r == null) return; last = r; stage = 3; t0 = now(); return; }
-    if (stage == 3) {
+    if (stage == 3 || stage == 6) {
       if (now() - t0 < 0.6) return;
-      if (placed < g.L.plan.Count && (int)fStock.GetValue(g) > 0) {
+      int upto = stage == 3 ? System.Math.Min(3, g.L.plan.Count) : g.L.plan.Count;
+      if (placed < upto && (int)fStock.GetValue(g) > 0) {
         var kv = g.L.plan[placed]; placed++;
-        if (kv.Key >= 0 && kv.Key < g.sim.blocks.Count) mPlace.Invoke(g, new object[]{ g.sim.blocks[kv.Key], kv.Value, Vector3.back });
+        if (kv.Key >= 0 && kv.Key < g.sim.blocks.Count) {
+          var hm = g.sim.blocks[kv.Key];
+          Vector3 pw = hm.P + hm.Q * (Quaternion.Inverse(hm.d.q) * (kv.Value - hm.d.p));
+          Vector3 nh = pw - hm.P; nh.y = 0f; nh = nh.sqrMagnitude > 1e-6f ? nh.normalized : Vector3.back;
+          mPlace.Invoke(g, new object[]{ hm, pw, nh }); }
         t0 = now(); return; }
-      mBlast.Invoke(g, null); stage = 4; t0 = now(); return; }
+      mBlast.Invoke(g, null); stage = stage == 3 ? 5 : 4; t0 = now(); return; }
+    if (stage == 5) {
+      // the lesson's wave: a win already ends it (not the design: the checks say so), else back in Plan -> the rest of the plan
+      if (g.phase == CityBlast.Game.Phase.Done) { stage = 4; return; }
+      if (g.phase != CityBlast.Game.Phase.Plan) { if (now() - t0 > 40) { Check(false, "L1 lesson wave never ended " + g.phase); home(); next(); } return; }
+      if (now() - t0 < 1.5) return;
+      stage = 6; t0 = now(); return; }
     if (stage == 4) {
       if (g.phase != CityBlast.Game.Phase.Done) { if (now() - t0 > 40) { Check(false, "L1 no result " + g.phase); home(); next(); } return; }
       if (now() - t0 < 1) return;
       var f = fresh(); var steps = new List<string>(); foreach (var s in Of(f, "tutorial_step")) steps.Add(Val(s, "step") + (Val(s, "done") == "true" ? "*" : ""));
       W("  steps " + string.Join(" ", steps.ToArray()));
-      Check(steps.Contains("l1_place") && steps.Contains("l1_blast") && steps.Contains("l1_done*"), "tutorial_step l1_place, l1_blast, l1_done (done)");
-      W("  l1_more " + (steps.Contains("l1_more") ? "sent" : "not sent (2nd spot on the same part or no TNT left)"));
+      Check(steps.Contains("l1_place") && steps.Contains("l1_x2") && steps.Contains("l1_blast") && steps.Contains("l1_done*"), "tutorial_step l1_place, l1_x2, l1_blast, l1_done (done)");
+      Check(steps.Contains("l1_turn*"), "tutorial_step l1_turn (done): the lesson's wave did not win, \"Your turn!\" came");
+      W("  l1_swipe " + (steps.Contains("l1_swipe") ? "sent" : "not sent") + ", l1_more " + (steps.Contains("l1_more") ? "sent" : "not sent") + " (the view is never turned here: l1_swipe expected)");
       var s0 = Of(f, "level_start"); var e = Of(f, "level_end");
       Check(s0.Count == 1 && e.Count == 1, "one level_start, one level_end (" + s0.Count + ", " + e.Count + ")");
       if (e.Count > 0 && s0.Count > 0) {

@@ -89,10 +89,8 @@ Mỗi tên gửi tối đa 1 lần mỗi lượt chơi. Đánh dấu `*` là `do
 
 | Màn | Các bước theo thứ tự |
 |---|---|
-| L1 | `l1_place` (tay chỉ chỗ đặt), `l1_more` ("One more TNT!", khi chỗ 2 ở phần khác và còn TNT), `l1_blast` ("Tap BLAST!"), `l1_done*` (bấm BLAST) |
-| L2 | `m_rotate` ("Swipe to turn"), `m_rotate_done*` (người chơi xoay), `l2_place`, `l2_blast`, `l2_done*` |
-| L2 nổ lại (U-310) | `again_pill` ("N TNT left. Blast again!"), `again_spots` ("Hit what's left!"), `again_blast` ("Tap BLAST!"), `again_done*` (BLAST lần 2); lần 2 chưa đủ, còn TNT: vòng 2 `again2_spots`, `again2_blast`, `again2_done*` (BLAST lần 3, U-310 (b)); vòng 2 không có chỗ chạm tới hoặc lần 3 chưa đủ thì `m_steps` |
-| L3 | `dbl*` (vòng "Double-tap the TNT!": đánh dấu ngay khi hiện) |
+| L1 (U-361, bài dạy mới 02/01/2027) | `l1_place` ("Tap to place TNT!", vòng ở chùa nhỏ 1), `l1_x2` ("Tap again for ×2!", vòng ở quả vừa đặt), `l1_swipe` ("Swipe to Turn", chỉ khi góc nhìn chưa thấy chùa nhỏ 2), `l1_more` ("One more TNT!", vòng ở chùa nhỏ 2), `l1_blast` ("Tap BLAST!"), `l1_done*` (bấm BLAST), `l1_turn*` ("Your turn!" khi hết đợt dạy) |
+| L2, L3 | không còn bài dạy (U-361): bỏ `m_rotate`, `l2_place`, `l2_blast`, `l2_done`; bài nổ lại U-310 (`again_*`) tắt (`Game.AgainOn` = false) |
 | L10–14 | `m_steps` ("Blast again!"), `m_steps_done*` |
 | Màn mở booster | `force_<key>` (tay chỉ nút booster), `force_<key>_done*` (bấm đúng) hoặc `force_<key>_skip*` (4.6 s không có nút) |
 
