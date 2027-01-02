@@ -2383,4 +2383,6 @@
     bgSet(n0, bg0);
     return { w:sx + 2, d:sz + 2 };
   };
+  // the timber toolkit for the lv/ kits (K01-temples.js, K02-belfry.js: L1 / L2 remade 02/01/2027)
+  H.timber = { K:K, K2:K2, roofC:roofC, lantern:lantern, railRect:railRect, onF:onF, openSkin:openSkin, dressWall:dressWall, storey:storey, storeyK:storeyK, eaves:eaves, hip:hip, gable:gable, bgSet:bgSet, kq:kq, bar:bar };
 })();

@@ -63,7 +63,20 @@ namespace CityBlast
         Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching; Phase downPhase;
         float lastTapT = -9f; Vector2 lastTapPos;
         // tutorial
-        Tutor tutor, seeRing; int lessonStep; float idleT; bool lesson1, lesson2, lesson2WaitSwipe;
+        Tutor tutor, seeRing; int lessonStep; bool lesson1;
+        // U-361 (Khai 02/01/2027: "dùng tất cả tutorial vào trong một level"): the L1 lesson on the two small pagodas, the big one
+        // left to the player. lessonStep 0 "Tap to place TNT!" (the ring on small pagoda 1's post, plan 0), 1 "Tap again for x2!"
+        // (the ring on that TNT), 2 "Swipe to Turn" (the swipe pill, no ring: small pagoda 2 stands behind the big one in the
+        // opening view), 3 "One more TNT!" (the ring on small pagoda 2's corner post, plan 2, on its face turned to the camera),
+        // 4 "Tap BLAST!". Until that BLAST a TNT goes only on the ring's spot (the level was measured with these three) and BLAST
+        // stays grey; turning and zoom stay free. The BLAST ends it (saved: "t2l1"); back in Plan "Your turn!" over the TNT count
+        // once, then no more words on L1. lessonLocB / lessonLocC0 / lessonLocC1: the spots in their post's frame at the level's
+        // pose (plan 0; plan 2 and the post's other outer face), lessonLocC the one the ring takes now.
+        Moment lessonSwipe, turnPill; bool turnDue, turnTouch, lessonHasC1; float lessonSeeT, turnPillT;
+        Vector3 lessonLocB, lessonLocC0, lessonLocC1, lessonLocC;
+        // bench: "Your turn!" stays this long (or until a touch); the swipe step ends when a face of the post is turned this much
+        // to the camera (the dot of its normal and the way to the camera) with no finger down for LessonSeeT s
+        public static float YourTurnT = 1.6f, LessonSeeDot = 0.2f, LessonSeeT = 0.3f;
         // U-310 (Khai 01/01/2027: "chỉ cho người chơi có thể blast nhiều lần chứ không phải đặt hết bomb rồi mới blast"): L2 teaches
         // blasting again (Again*). againStep: 0 not started, 1 the wave ended (waiting for calm), 2 "N TNT left. Blast again!" over
         // the dock, 3 the hand on the spots ("Hit what's left!"), 4 the hand on BLAST ("Tap BLAST!"), 5 the second BLAST went off,
@@ -94,7 +107,9 @@ namespace CityBlast
         // ON (build 01/01 18:5x, U-310 (b) round 2): u310.cs 1080x1920 hand 13/13 won at blast 3 (93.8-99.7 %, 2 TNT left, once
         // 3), off:place1 / spray / idle, off2:place1 / idle, off:blast0, restart, rounds1, max:2 / 3 never stuck, won1 no lesson;
         // 1320x2868 hand 5/5 after the AgainTapAt fix (before it 1 run of 2 won only at blast 4).
-        public static bool AgainOn = true;
+        // OFF again (U-361, Khai 02/01/2027: "L2, L3 bỏ các bài cũ"): the new L1 lesson teaches it all. The code stays, asleep
+        // (u310.cs was made for the old L2, its spots and its first-blast hand, which are gone).
+        public static bool AgainOn = false;
         public static float AgainStandK = 0.35f, AgainPillT = 1.2f, AgainNear = 1.6f;
         // U-310 (b) (Lead 01/01 16:50, build 16:0x: hand 0/10 won at blast 2, 57.6-60.5 %: the right house D stood after blast 1 in
         // all 10 and hid the rear house B's post B44, so round 1 could only show C + D). AgainRounds = how many rounds of the hand
@@ -181,13 +196,14 @@ namespace CityBlast
             Fx.I.SetAmbientBounds(new Vector3(L.padX, Mathf.Max(5f, sim.buildingH * 0.45f), L.padZ), Mathf.Max(12f, L.padR));
             AudioMan.I.Music("play");
             if (L.hard || L.boss) AudioMan.I.Sting("hard");
-            lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0; lessonRingM = null;
-            lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
+            // U-361: the L1 lesson is for a player who has never won L1 and never got to its BLAST ("t2l1"); Settings "Restart
+            // from Level 1" clears both. L2 / L3 have no lesson of their own any more (the old L2 hand "t2l2" is gone).
+            lesson1 = idx == 0 && Save.D.level == 0 && Save.D.Intro("t2l1").f == 0;
+            lessonStep = 0; lessonSeeT = 0f; turnDue = false; turnTouch = false; turnPillT = 0f; lessonSwipe = null; turnPill = null;
             lessonAgain = AgainOn && idx == 1 && Save.D.Intro("t2again").f == 0;   // U-310: until the second BLAST of a try on L2 (off: AgainOn)
             againStep = 0; againRound = 0; againT = 0f; againTap = false; againResume = false; againPill = null; lastAgainSpots = lastAgainSpots2 = -1;
             againHost.Clear(); againLocal.Clear(); againPost.Clear(); againDone.Clear(); againFadeT = -1f; againSeeT = 0f; lastAgainPick = "";
             tutSent.Clear();
-            lesson2WaitSwipe = false;
             forceT = 0; forcing = false; forceBlocked = 0; missN = 0; rvBoosterUsed = false;
             planLive = false; loseWaitT = -1f;   // U-186
             FindForced();
@@ -254,6 +270,8 @@ namespace CityBlast
             if (boostTutor != null) Destroy(boostTutor.gameObject);   // U-323
             if (moment != null) Destroy(moment.gameObject);   // U-92: leaving the level while it shows: not saved, shows again
             if (againPill != null) Destroy(againPill.gameObject);   // U-310: same (the lesson is set only at the second BLAST)
+            if (lessonSwipe != null) Destroy(lessonSwipe.gameObject);   // U-361: left before the lesson's BLAST: not saved, the lesson comes again
+            if (turnPill != null) Destroy(turnPill.gameObject);
             if (pauseR != null) Destroy(pauseR.gameObject);
             if (clearR != null) Destroy(clearR.gameObject);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
@@ -333,6 +351,7 @@ namespace CityBlast
             Again(udt);   // U-310
             BoostStep(udt);   // U-323
             Moments(udt);
+            TurnPill(udt);   // U-361
             KeepHud();
             HandleInput();
             RetStep();
@@ -535,148 +554,157 @@ namespace CityBlast
             phase = Phase.Plan;
             if (rescBack > 0) { UI.Toast("+" + rescBack + " TNT from your rescue"); rescBack = 0; }   // U-300(1): the one line
             if (keepGroups.Count > 0) keepIntroT = 1.5f;   // U-135: small shield over blue building roofs for 1.5 s
-            if (lesson1)
-            {
-                tutor = Tutor.Make("Tap to place TNT!", true); lessonStep = 0; var h = PlanHost(0);
-                LessonPoints();   // U-292(1)
-                lessonRingM = h; lessonRingL = lessonL0;   // U-352
-                tutor.target = () => h != null && !h.dead ? (Vector2?)ScreenOf(OnHost(h, lessonL0)) : null;
-                Tut("l1_place", false);
-            }
-            if (lesson2)
-            {
-                // U-295: no PopBlast here: with no TNT placed the BLAST button is locked and stays grey (its gold flashes on the
-                // dim sprite read as olive); it glows once the second TNT is in (Lessons, lessonStep 2)
-                if (swipeDef != null && !Save.D.IntroDone(swipeDef.id))
-                {   // U-138: teach swipe to turn first on L2, then start the L2 TNT placement hand
-                    var d = swipeDef; swipeDef = null;
-                    lesson2WaitSwipe = true;
-                    ShowMoment(d);
-                }
-                else StartLesson2Tutor();
-            }
+            if (lesson1) LessonStart();   // U-361
         }
 
-        void StartLesson2Tutor()
-        {
-            lesson2WaitSwipe = false;
-            if (!lesson2 || tutor != null || phase != Phase.Plan) return;
-            tutor = Tutor.Make("", false); lessonStep = 0;
-            var a = PlanHost(0); tutor.target = () => a != null && !a.dead ? (Vector2?)ScreenOf(a.P) : null;
-            Tut("l2_place", false);
-        }
-
-        // U-292(1): the L1 "One more TNT!" ring must stand clear of the TNT just placed (>= 60 pt on screen, so the ring never
-        // holds the old TNT). L1's two plan spots are 10 pt apart on screen (tower post and the shed post beside it). The two
-        // rings stay on the plan's posts but move along them: the first up the tower post, the second down the shed post (each
-        // kept 1 m off its end), only as far as needed for 64 pt. L1 wins with the TNT anywhere on these posts (Unity 31/12:
-        // plan spots, +3/-1.2 m, +4/-1.5 m all 90-100 %). Points are kept in the post's own frame.
-        Vector3 lessonL0, lessonL1;
-        // U-352: the part under the L1 lesson's ring while it asks for a TNT (steps 0 and 1) and the ring's point in its frame
-        Member lessonRingM; Vector3 lessonRingL;
         static Vector3 OnHost(Member h, Vector3 local) { return h.P + h.Q * local; }
-        void LessonPoints()
+
+        // U-361: the L1 lesson needs L1's plan as the workshop made it (L01.json e1473f1a): plan 0 and 1 the two TNT on small
+        // pagoda 1's post (block 98, its z+ face), plan 2 the one on small pagoda 2's corner post (block 125, its z- face); the
+        // rest is the big pagoda's answer. The lesson wave was measured in Unity with exactly these spots (24 / 24 runs: both small
+        // pagodas down, the big one untouched, 18.7-20.4 %, do-unity/0102-144518-c). Spots are kept in the post's own frame at
+        // the level's pose (as BotBench / play.cs place a plan entry), so they ride the post.
+        void LessonStart()
         {
-            lessonL0 = lessonL1 = Vector3.zero;
-            var a = PlanHost(0); var b = PlanHost(1);
-            if (a == null) return;
-            Vector3 p0 = L.plan[0].Value, p1 = b != null ? L.plan[1].Value : Vector3.zero;
-            if (b != null && b != a)
+            var b = PlanHost(0); var c = PlanHost(2);
+            if (b == null || c == null || c == b || L.plan[1].Key != L.plan[0].Key || b.d == null || c.d == null)
             {
-                Vector3 upA = a.Q * Vector3.up, upB = b.Q * Vector3.up;
-                float riseA = Mathf.Max(0f, a.half.y - 1f - Vector3.Dot(p0 - a.P, upA)), dropB = Mathf.Max(0f, b.half.y - 1f + Vector3.Dot(p1 - b.P, upB));
-                Vector3 q0 = p0, q1 = p1;
-                for (int i = 0; i <= 10; i++)
-                {
-                    q0 = p0 + upA * riseA * (i / 10f); q1 = p1 - upB * dropB * (i / 10f);
-                    if (Vector2.Distance(ScreenOf(q0), ScreenOf(q1)) >= 64f * UI.Scale) break;
-                }
-                p0 = q0; p1 = q1;
-                lessonL1 = Quaternion.Inverse(b.Q) * (p1 - b.P);
+                Debug.LogWarning("U-361: L1 has no lesson spots in its plan (0 + 1 on one post, 2 on another): no lesson");
+                lesson1 = false; return;
             }
-            lessonL0 = Quaternion.Inverse(a.Q) * (p0 - a.P);
+            lessonLocB = Quaternion.Inverse(b.d.q) * (L.plan[0].Value - b.d.p);
+            lessonLocC0 = Quaternion.Inverse(c.d.q) * (L.plan[2].Value - c.d.p);
+            lessonHasC1 = OtherFace(c, lessonLocC0, out lessonLocC1);
+            lessonLocC = lessonLocC0; lessonStep = 0; lessonSeeT = 0f;
+            tutor = Tutor.Make("Tap to place TNT!", true);
+            tutor.target = LessonRing;
+            Tut("l1_place", false);
         }
 
-        // The ring for the second TNT: the moved plan spot when it is clear of the TNT the player placed; else the nearest
-        // other ground post of the same building that is far enough away on screen and seen (a tap there lands on it).
-        Vector3 SecondLessonPoint(ref Member b, Charge first)
+        // U-361: a spot on its part now and the face it is on, as BotBench / play.cs place a plan entry (point = P + Q x spot,
+        // normal = from the part's middle to the point, flat)
+        static void LessonSpot(Member h, Vector3 local, out Vector3 p, out Vector3 n)
         {
-            float minPx = 60f * UI.Scale;
-            if (first == null || b.d == null) return OnHost(b, lessonL1);
-            Vector2 f = ScreenOf(first.world);
-            if (Vector2.Distance(ScreenOf(OnHost(b, lessonL1)), f) >= minPx) return OnHost(b, lessonL1);
-            float floorY = float.MaxValue;
-            foreach (var m in sim.blocks) if (m.d != null && m.d.bid == b.d.bid && !m.anchor && !m.prop) floorY = Mathf.Min(floorY, m.P.y - m.half.y);
-            Member best = null; float bd = float.MaxValue;
-            foreach (var m in sim.blocks)
-            {
-                if (m == b || m.d == null || m.d.bid != b.d.bid || m.dead || m.anchor || m.keep || m.prop || m.rb == null || !sim.Standing(m)) continue;
-                if (m.P.y - m.half.y > floorY + 0.3f || m.half.y < Mathf.Max(m.half.x, m.half.z)) continue;   // ground posts only
-                var s = cam.WorldToScreenPoint(m.P);
-                if (s.z <= 0f || Vector2.Distance(new Vector2(s.x, s.y), f) < minPx) continue;
-                Member hit; Vector3 hp, hn; bool touched;
-                Aim(new Vector2(s.x, s.y), out hit, out hp, out hn, out touched);
-                if (hit != m) continue;   // hidden behind another part
-                float d = (m.P - b.P).sqrMagnitude;
-                if (d < bd) { bd = d; best = m; }
-            }
-            if (best == null) return OnHost(b, lessonL1);
-            b = best; return best.P;
+            p = h.P + h.Q * local; n = p - h.P; n.y = 0f;
+            n = n.sqrMagnitude > 1e-6f ? n.normalized : Vector3.forward;
         }
+
+        // U-361: the corner post's other outer face: the plan's point is on one side face (x or z in the post's own frame); the
+        // same height, the middle of the side face beside it that looks away from the middle of the house (its ground storey,
+        // Group.d.c). L1: post 125 of small pagoda 2, plan face z- (web -4.10, 1.75, -15.48), this one x- (web -4.48, 1.75,
+        // -15.10); the lesson wave was measured on both, 12 runs each. False = no such face (a post in the middle of a side).
+        static bool OtherFace(Member h, Vector3 lp, out Vector3 alt)
+        {
+            alt = lp;
+            if (h.d == null || h.baseG == null || h.baseG.d == null) return false;
+            var mid = new Vector3(h.baseG.d.c.x, h.d.p.y, h.baseG.d.c.y);
+            var o = Quaternion.Inverse(h.d.q) * (h.d.p - mid);   // from the house's middle to the post, in the post's frame
+            bool onZ = Mathf.Abs(lp.z) / Mathf.Max(0.01f, h.half.z) >= Mathf.Abs(lp.x) / Mathf.Max(0.01f, h.half.x);
+            if (onZ) { if (Mathf.Abs(o.x) < 0.3f) return false; alt = new Vector3(Mathf.Sign(o.x) * h.half.x, lp.y, 0f); }
+            else { if (Mathf.Abs(o.z) < 0.3f) return false; alt = new Vector3(0f, lp.y, Mathf.Sign(o.z) * h.half.z); }
+            return true;
+        }
+
+        // U-361: of the two faces of small pagoda 2's post, the one turned more to the camera takes the ring (lessonLocC; a tie
+        // keeps the plan's face). Returns how much it is turned (its normal . the way to the camera): about -0.7 in the opening
+        // view, where the big pagoda hides that house, about +0.7 a quarter turn away either way (Unity yaw 45 deg poses).
+        float LessonFaceC()
+        {
+            var h = PlanHost(2);
+            lessonLocC = lessonLocC0;
+            if (h == null || h.dead || h.go == null || cam == null) return -1f;
+            Vector3 cp = cam.transform.position, p, n;
+            LessonSpot(h, lessonLocC0, out p, out n);
+            float d0 = Vector3.Dot(n, (cp - p).normalized);
+            if (!lessonHasC1) return d0;
+            LessonSpot(h, lessonLocC1, out p, out n);
+            float d1 = Vector3.Dot(n, (cp - p).normalized);
+            if (d1 > d0 + 0.02f) { lessonLocC = lessonLocC1; return d1; }
+            return d0;
+        }
+
+        // U-361: the live TNT on a part; the first TNT of small pagoda 1's stack (the ring of step 1 is on its picture)
+        int LiveOn(Member m) { int n = 0; if (m != null) foreach (var c in charges) if (!c.fired && c.host == m) n++; return n; }
+        Charge LessonHead() { var b = PlanHost(0); return b == null ? null : charges.Find(c => !c.fired && c.host == b && c.stack == null); }
+
+        // U-361: where the ring is (the Tutor's target): steps 0 and 3 the spot, step 1 the TNT picture, else nowhere
+        Vector2? LessonRing()
+        {
+            if (!lesson1 || cam == null) return null;
+            if (lessonStep == 1)
+            {
+                var t = LessonHead();
+                if (t == null || t.go == null) return null;
+                return ScreenOf(t.art != null ? t.art.position : t.world);
+            }
+            if (lessonStep != 0 && lessonStep != 3) return null;
+            var h = PlanHost(lessonStep == 0 ? 0 : 2);
+            if (h == null || h.dead || h.go == null) return null;
+            Vector3 p, n; LessonSpot(h, lessonStep == 0 ? lessonLocB : lessonLocC, out p, out n);
+            return ScreenOf(p);
+        }
+
+        // U-361: the step's words and ring. 2 = the swipe pill alone (the Tutor stays, drawn nowhere: still one lesson at a time)
+        void LessonTo(int s)
+        {
+            lessonStep = s; lessonSeeT = 0f;
+            if (s != 2) LessonSwipeOff();
+            if (s == 1) { tutor.dim = true; tutor.SetText("Tap again for ×2!"); Tut("l1_x2", false); }
+            else if (s == 2) { if (lessonSwipe == null) { lessonSwipe = Moment.Make("Swipe to turn", true); AudioMan.I.Sfx("tap"); } Tut("l1_swipe", false); }
+            else if (s == 3) { tutor.dim = true; tutor.SetText("One more TNT!"); Tut("l1_more", false); }
+            else if (s == 4)
+            {
+                tutor.dim = false; tutor.SetText("Tap BLAST!"); tutor.target = BlastScreen;
+                Hud.I.ShowBlast(true, true); Hud.I.GlowBlast(); Tut("l1_blast", false);
+            }
+        }
+
+        void LessonSwipeOff() { if (lessonSwipe != null) { lessonSwipe.Out(); lessonSwipe = null; } }
+
+        // U-361: "Your turn!" over the TNT count once, back in Plan after the lesson's BLAST (the pill of U-310's "Blast again!",
+        // it takes no taps); gone after YourTurnT s, at the first touch, or when Plan ends
+        void YourTurn()
+        {
+            TurnPillOut();
+            turnPill = Moment.Make("Your turn!", false); turnPill.above = TntTop;
+            turnPillT = 0f; turnTouch = false;
+            AudioMan.I.Sfx("tap"); Hud.I.CallTnt();
+            Tut("l1_turn", true);
+        }
+
+        void TurnPill(float udt)
+        {
+            if (turnPill == null) return;
+            turnPillT += udt;
+            if (turnTouch || turnPillT > YourTurnT || phase != Phase.Plan) TurnPillOut();
+        }
+
+        void TurnPillOut() { if (turnPill != null) { turnPill.Out(); turnPill = null; } turnTouch = false; }
 
         Member PlanHost(int k) { return k < L.plan.Count && L.plan[k].Key >= 0 && L.plan[k].Key < sim.blocks.Count ? sim.blocks[L.plan[k].Key] : null; }
         Vector2 ScreenOf(Vector3 w) { return cam.WorldToScreenPoint(w); }
 
-        // ------------------------------------------------------------------ the L1 / L2 lessons (tap2)
+        // ------------------------------------------------------------------ U-361: the L1 lesson (Khai 02/01/2027)
+        // Steps move on from what is on the posts (a bench that places by Game.Place goes through them too): 0 -> 1 the first
+        // TNT is on small pagoda 1's post, 1 -> 2 the second on it (-> 3 at once when the view is already turned), 2 -> 3 a face
+        // of small pagoda 2's post is turned to the camera with no finger down for LessonSeeT s (a quarter turn either way; the
+        // camera has settled), 3 -> 2 turned back away, 2 / 3 -> 4 a TNT is on that post. U-360: no double-tap lesson (only BLAST
+        // fires); U-361: L2 and L3 have no lesson of their own any more ("Swipe to turn", the L2 hand, U-310 "Blast again" off)
+        // and L1 has no idle hint after its lesson.
         void Lessons(float udt)
         {
-            // U-77b (Khai 18/12): L1 teaches both ways to fire, side by side: place the plan's TNT (1 or 2), then the hand
-            // alternates every 1.6 s between "double-tap the TNT" and the BLAST button (no dim, BLAST stays in view). U-286 made
-            // it BLAST only; U-360 took the double tap out of the game.
-            if (lesson1 && tutor != null)
-            {
-                int placed = charges.FindAll(c => !c.fired).Count;
-                if (placed >= 1 && lessonStep == 0)
-                {
-                    var b = PlanHost(1);
-                    if (b != null && b != PlanHost(0) && !b.dead && stock > 0)
-                    {
-                        var at = SecondLessonPoint(ref b, charges.Find(c => !c.fired));   // U-292(1)
-                        var loc = Quaternion.Inverse(b.Q) * (at - b.P);
-                        lessonRingM = b; lessonRingL = loc;   // U-352
-                        lessonStep = 1; tutor.SetText("One more TNT!"); Tut("l1_more", false);
-                        tutor.target = () => b != null && !b.dead ? (Vector2?)ScreenOf(OnHost(b, loc)) : null;
-                        var t1 = charges.Find(c => !c.fired);
-                        tutor.labelBelow = t1 != null && ScreenOf(t1.world).y > ScreenOf(at).y;   // keep the words off the first TNT
-                    }
-                    else lessonStep = 2;
-                }
-                if (placed >= 2 && lessonStep == 1) lessonStep = 2;
-                // U-286 (Khai 31/12): L1 teaches one chain only, place -> BLAST (U-360: only BLAST fires, on every level)
-                if (lessonStep == 2) { lessonStep = 3; lessonRingM = null; tutor.dim = false; tutor.SetText("Tap BLAST!"); tutor.target = BlastScreen; Hud.I.GlowBlast(); Tut("l1_blast", false); }
-            }
-            // U-360: U-286's L3 lesson "Double-tap the TNT!" (a ring on the first TNT for 4 s) went with the double tap; a double
-            // tap on a TNT now stacks one more on it. The L3 "Swipe to turn" reminder has no lesson to give way to any more.
-            if (lesson2 && tutor != null)
-            {
-                int placed = charges.FindAll(c => !c.fired).Count;
-                if (placed >= 1 && lessonStep == 0) { lessonStep = 1; var b = PlanHost(1); tutor.target = () => b != null && !b.dead ? (Vector2?)ScreenOf(b.P) : null; }
-                if (placed >= 2 && lessonStep == 1)
-                {
-                    lessonStep = 2; Hud.I.GlowBlast();
-                    tutor.target = BlastScreen; Tut("l2_blast", false);
-                }
-            }
-            // idle hint after the L1 lesson: 5-8 s without a touch, a ring (no dim) on the other mill / the TNT
-            if (levelIdx == 0 && !lesson1 && tutor == null)
-            {
-                idleT += udt;
-                if (idleT > 6.5f)
-                {
-                    tutor = Tutor.Make("", false); var b = PlanHost(1) ?? PlanHost(0); var tnt = charges.Find(c => !c.fired);
-                    tutor.target = () => tnt != null ? (Vector2?)ScreenOf(tnt.world) : b != null && !b.dead ? (Vector2?)ScreenOf(b.P) : null;
-                }
-            }
+            if (!lesson1 || tutor == null) return;
+            var b = PlanHost(0); var c = PlanHost(2);
+            int nb = LiveOn(b);
+            if (lessonStep == 0 && nb >= 1) LessonTo(1);
+            if (lessonStep == 1 && nb >= 2) LessonTo(LessonFaceC() > LessonSeeDot ? 3 : 2);
+            if (lessonStep != 2 && lessonStep != 3) return;
+            if (LiveOn(c) >= 1) { LessonTo(4); return; }
+            float dot = LessonFaceC();
+            bool flip = lessonStep == 2 ? dot > LessonSeeDot : dot < -LessonSeeDot;
+            bool still = downId == int.MinValue && !pinching;   // no finger on the town (a drag still turning the view)
+            lessonSeeT = flip && still ? lessonSeeT + udt : 0f;
+            if (lessonSeeT >= LessonSeeT) LessonTo(lessonStep == 2 ? 3 : 2);
         }
 
         // ------------------------------------------------------------------ U-310: L2 "blast again" (Khai 01/01/2027)
@@ -1143,7 +1171,6 @@ namespace CityBlast
             if (save && momDef != null) { Tut("m_" + momDef.id + "_done", true); Intros.MomentDone(momDef.id); }
             if (moment != null) moment.Out();
             moment = null; momDef = null;
-            if (lesson2WaitSwipe) StartLesson2Tutor();
         }
 
         Vector2? TntTop()
@@ -1200,7 +1227,7 @@ namespace CityBlast
             return RectTransformUtility.WorldToScreenPoint(null, r.TransformPoint(r.rect.center));
         }
 
-        void EndTutor() { if (tutor != null) Destroy(tutor.gameObject); tutor = null; idleT = 0; forcing = false; }
+        void EndTutor() { if (tutor != null) Destroy(tutor.gameObject); tutor = null; forcing = false; }
 
         // ------------------------------------------------------------------ U-23b: forced first use (web intro.js inForcedWait)
         // Plan + 0.6 s: the screen dims except the new booster's chip, the hand points at it, every other tap is swallowed
@@ -1294,7 +1321,7 @@ namespace CityBlast
             Hud.I.SetTnt(stock); Hud.I.Tip(null);
             // U-109 (web glue place) + U-203: the 2nd TNT of one stack is a stack, the 3rd+ a stack3; two TNT on two spots are two
             AudioMan.I.Sfx(sn >= 2 ? "place_stack" : "place"); Services.Haptics.Play(sn >= 3 ? "place_stack3" : sn == 2 ? "place_stack" : "place_tnt");
-            Hud.I.ShowBlast(true, true);
+            Hud.I.ShowBlast(true, !lesson1 || lessonStep >= 4);   // U-361: grey until the L1 lesson's "Tap BLAST!" (LessonTo(4) lights it)
             return true;
         }
 
@@ -1474,8 +1501,10 @@ namespace CityBlast
                 rh.tnt = Mathf.Max(0, stock); if (rh.tnt == 0) rh.src = "";
                 Save.Write();
             }
-            if (lesson1) { Save.D.Intro("t2l1").f = 1; Save.Write(); lesson1 = false; Tut("l1_done", true); }
-            if (lesson2) { Save.D.Intro("t2l2").f = 1; Save.Write(); lesson2 = false; Tut("l2_done", true); }
+            // U-361: the L1 lesson is learned at its BLAST (a try left after it plays L1 free from the start); "Your turn!" comes
+            // when this wave is over and Plan is back
+            if (lesson1) { Save.D.Intro("t2l1").f = 1; Save.Write(); lesson1 = false; turnDue = true; LessonSwipeOff(); Tut("l1_done", true); }
+            TurnPillOut();
             if (lessonAgain && againStep >= 1 && againStep <= 4) AgainFired();   // U-310: blasted again (hand or not): learned
             EndTutor();
             stepDef = null;   // U-92: a "Blast again!" not shown yet is dropped (the player found it alone)
@@ -1822,6 +1851,7 @@ namespace CityBlast
             AudioMan.I.Sfx("dust"); Services.Haptics.Play("wave_ready");   // U-109: web hg("play", "wave_ready")
             Hud.I.ShowBlast(true, charges.Exists(c => !c.fired));
             if (boost) { stepDef = null; momWait = 0; BoostStart(); return; }   // U-323: its words replace "Hit what still stands."
+            if (turnDue) { turnDue = false; stepDef = null; momWait = 0; YourTurn(); return; }   // U-361: the L1 lesson's wave
             // U-92 (web inStepDue): a TNT blast that was not enough, TNT left -> "Blast again!" (its pill replaces the toast)
             stepDef = charges.Exists(c => c.fired) && (stock > 0 || charges.Exists(c => !c.fired)) ? Intros.MomentDue(levelIdx + 1, L.hard || L.boss, "wave") : null;
             momWait = 0;
@@ -2725,6 +2755,7 @@ namespace CityBlast
             if (downId != int.MinValue && !hasDown) { if (dragging) rig.DragEnd(downPos); downId = int.MinValue; dragging = false; }
             if (!has2) tap2Id = int.MinValue;
             if (againStep == 2) foreach (var q in pts) if (q.began) againTap = true;   // U-310: a touch skips "N TNT left. Blast again!" (and still works)
+            if (turnPill != null) foreach (var q in pts) if (q.began) turnTouch = true;   // U-361: same for "Your turn!"
             if (pts.Count >= 2)
             {
                 float d = Vector2.Distance(pts[0].pos, pts[1].pos), minD = PinchMinD * UI.Scale;
@@ -2767,14 +2798,14 @@ namespace CityBlast
                 }
                 if (overUi) { downId = int.MinValue; return; }
                 if (rig.Opening) { rig.TouchDuringOpening(); downId = int.MinValue; return; }
-                downId = p.id; downPos = p.pos; downT = Time.unscaledTime; downPhase = phase; dragging = false; idleT = 0; rig.DragBegin(p.pos); turnYaw0 = CamYaw(); return;
+                downId = p.id; downPos = p.pos; downT = Time.unscaledTime; downPhase = phase; dragging = false; rig.DragBegin(p.pos); turnYaw0 = CamYaw(); return;
             }
             if (p.id == tap2Id && p.id != downId) { Tap2(p); return; }
             if (p.id != downId) return;
             // U-122: a quick tap that slips up to 18 pt is still a tap (it was a drag of 10-18 pt that turned nothing and placed nothing)
             float slip = Vector2.Distance(p.pos, downPos) / UI.Scale;
             if (!dragging && slip > (Time.unscaledTime - downT < 0.2f ? 18f : 10f)) dragging = true;
-            if (dragging && !p.ended && !lesson1)
+            if (dragging && !p.ended)   // U-361: the L1 lesson turns the view too (its step 2 asks for it)
             {
                 rig.DragMove(p.pos);
                 if (phase == Phase.Plan && moment != null && momDef != null && momDef.mode == "swipe" && Mathf.Abs(Mathf.DeltaAngle(turnYaw0, CamYaw())) > 25f)
@@ -2782,7 +2813,7 @@ namespace CityBlast
             }
             if (p.ended)
             {
-                if (dragging) { rig.DragEnd(p.pos); if (phase == Phase.Plan && !lesson1) turnCheckT = 0f; }   // U-92: did this drag turn the view?
+                if (dragging) { rig.DragEnd(p.pos); if (phase == Phase.Plan) turnCheckT = 0f; }   // U-92: did this drag turn the view?
                 else if (downPhase == Phase.Plan) Tap(slip > 10f ? downPos : p.pos);   // U-122 / U-142: only Tap if pointer began in Plan
                 downId = int.MinValue; dragging = false;
             }
@@ -2802,9 +2833,7 @@ namespace CityBlast
         void Tap(Vector2 screen)
         {
             if (phase != Phase.Plan) return;
-            // L1 lesson: only the ring takes taps before the first TNT
-            if (lesson1 && tutor != null && charges.Count == 0 && !tutor.Inside(screen)) { DullTap(); return; }
-            if (LessonRingTap(screen)) return;   // U-352: a tap in the L1 ring puts the TNT on the ring's spot
+            if (LessonTap(screen)) return;   // U-361: the L1 lesson takes every tap until its BLAST
             // U-310: a tap in the hand's ring always moves the hand on, wherever its TNT goes (a part in front can take it)
             if (againStep == 3 && tutor != null && tutor.Inside(screen)) { int ak = AgainNext(); if (ak >= 0) againDone[ak] = true; }
             Member m; Vector3 point, normal; bool touched;
@@ -2818,21 +2847,11 @@ namespace CityBlast
             }
             // U-360 (Khai 02/01/2027: "bỏ chạm đúp để nổ"): a double tap no longer fires, only BLAST does (a quick second tap on
             // a TNT stacks one more on it, below). A quick double tap on empty ground still resets the view: 300 ms / 24 px
-            // (L1: 400 ms; in the lesson 600 ms / 40 px).
-            float dtMax = lesson1 ? 0.6f : levelIdx == 0 ? 0.4f : 0.3f, dpMax = (lesson1 ? 40f : 24f) * UI.Scale;
+            // (L1: 400 ms; in its lesson 600 ms / 40 px, LessonTap).
+            float dtMax = levelIdx == 0 ? 0.4f : 0.3f, dpMax = 24f * UI.Scale;
             bool dblRaw = Time.unscaledTime - lastTapT < dtMax && Vector2.Distance(screen, lastTapPos) < dpMax;
             lastTapT = Time.unscaledTime; lastTapPos = screen;
             var onT = TntUnder(screen);   // U-360: the TNT picture under the finger, if any
-            // U-77b: in the L1 lesson a re-tap on a placed TNT never stacks a second TNT on it: TNT 2 goes on the other post. A
-            // tap is "on a TNT" when it is on its picture (U-360), on the member carrying it or right at it. U-352: on "One more
-            // TNT!" such a tap is answered like any tap that does nothing (it was silent).
-            if (lesson1 && charges.Exists(c => !c.fired))
-            {
-                bool onCharge = onT != null || (m != null
-                    ? charges.Exists(c => !c.fired && (c.host == m || Vector3.Distance(c.world, point) < 0.8f))
-                    : charges.Exists(c => !c.fired && Vector2.Distance(ScreenOf(c.world), screen) < dpMax));
-                if (onCharge) { if (lessonStep == 1) DullTap(); return; }
-            }
             // U-360 ("chồng TNT x2 x3 bị lệch"): a tap on a TNT's picture puts one more TNT on that TNT (x2, x3 ...), whatever part
             // the picture is drawn over and wherever on the picture the finger is
             if (onT != null) { if (!PlaceOnTnt(onT)) DullTap(); return; }   // no TNT left
@@ -2840,39 +2859,40 @@ namespace CityBlast
             if (!Place(m, point, normal) && !m.keep) DullTap();   // no TNT left (a protected building has its own words)
         }
 
-        // U-352 (tester, bản 110, 02/01: 3/3 fresh opens, 1320x2868 too): the hand's fingertip sits ~13 pt off the ring's centre
-        // (Tutor: the hand's pivot at the ring + (-10, -14) pt, the finger pad ~5 pt above the pivot) and L1's two plan posts
-        // stand side by side on screen, so on "One more TNT!" a tap on the fingertip took the tower post that already carries
-        // TNT 1, counted as a tap on that TNT (onCharge: its host) and the U-77b rule in Tap dropped it without a sound. While
-        // the L1 lesson asks for a TNT (step 0 with none placed, step 1 with one), a tap anywhere in the ring (Tutor.Inside: the
-        // fingertip is in it) now puts that TNT on the ring's own spot, where a tap on the ring's centre goes when that lands on
-        // the ring's part; else (another part is drawn over the ring's centre) on the ring's part, at its face toward the camera
-        // on that line. A tap nearer a placed TNT than the ring's centre is a tap on that TNT (Tap as before). Nothing fires
-        // here (U-292(1)); the hand and the ring are drawn as approved. True = the tap was taken.
-        bool LessonRingTap(Vector2 screen)
+        // U-361: the L1 lesson takes every tap until its BLAST. A tap in the ring (Tutor.Inside: the ring + 16 pt, so the hand's
+        // fingertip counts, U-352) puts the step's TNT on the ring's own spot, the point the lesson wave was measured with (step 0
+        // small pagoda 1's post; step 1 one more on that TNT, a tap on its picture too; step 3 small pagoda 2's post, on the
+        // face the ring shows). Any other tap places nothing (the level was measured with these three): a dull tap on the town,
+        // silence on empty ground, where a quick double tap (600 ms / 40 px) still resets the view. Steps 2 (swipe) and 4
+        // (BLAST, its own button) have no ring. True = the tap was taken.
+        bool LessonTap(Vector2 screen)
         {
-            if (!lesson1 || tutor == null || armed != null || lessonStep > 1) return false;
-            var h = lessonRingM;
-            if (h == null || h.dead || h.anchor || h.go == null || !tutor.Inside(screen)) return false;
-            Vector3 at = OnHost(h, lessonRingL); Vector2 rs = ScreenOf(at);
-            float dRing = Vector2.Distance(screen, rs); int live = 0;
-            foreach (var c in charges)
+            if (!lesson1 || tutor == null) return false;
+            bool ring = (lessonStep == 0 || lessonStep == 1 || lessonStep == 3) && tutor.Inside(screen);
+            if (!ring && lessonStep == 1) { var t = LessonHead(); ring = t != null && TntUnder(screen) == t; }
+            bool dbl = Time.unscaledTime - lastTapT < 0.6f && Vector2.Distance(screen, lastTapPos) < 40f * UI.Scale;
+            lastTapT = Time.unscaledTime; lastTapPos = screen;
+            if (ring)
             {
-                if (c.fired) continue;
-                live++;
-                if (Vector2.Distance(screen, ScreenOf(c.world)) < dRing) return false;
+                bool ok;
+                if (lessonStep == 1) { var t = LessonHead(); ok = t != null && PlaceOnTnt(t); }
+                else
+                {
+                    var h = PlanHost(lessonStep == 0 ? 0 : 2);
+                    ok = false;
+                    if (h != null && !h.dead && !h.anchor && h.go != null)
+                    {
+                        Vector3 p, n; LessonSpot(h, lessonStep == 0 ? lessonLocB : lessonLocC, out p, out n);
+                        ok = Place(h, p, n);
+                    }
+                }
+                if (!ok) DullTap();
+                return true;
             }
-            if (live != lessonStep) return false;   // this step's TNT is in already: Lessons moves the ring on in the next frame
             Member m; Vector3 point, normal; bool touched;
-            Aim(rs, out m, out point, out normal, out touched);
-            if (m != h)
-            {
-                m = h; point = at; normal = -cam.transform.forward;
-                var col = h.go.GetComponent<Collider>(); RaycastHit hit;
-                if (col != null && col.Raycast(cam.ScreenPointToRay(rs), out hit, 500f)) { point = hit.point; normal = hit.normal; }
-            }
-            lastTapT = Time.unscaledTime; lastTapPos = screen;   // as any tap (U-360: a double tap never fires)
-            if (!Place(m, point, normal)) DullTap();   // no TNT left
+            Aim(screen, out m, out point, out normal, out touched);
+            if (m == null && !touched) { if (dbl) { missN = 0; rig.ResetFraming(); } return true; }
+            DullTap();
             return true;
         }
 
@@ -2887,7 +2907,7 @@ namespace CityBlast
         void Missed(bool onBuilding)
         {
             if (onBuilding) DullTap();
-            if ((tutor != null && !lesson2) || stock <= 0 || (againStep >= 1 && againStep <= 4)) { missN = 0; return; }   // U-310: the lesson has its words
+            if (tutor != null || stock <= 0 || (againStep >= 1 && againStep <= 4)) { missN = 0; return; }   // U-310: the lesson has its words
             float now = Time.unscaledTime;
             if (missN == 0 || now - missT > 4f) { missN = 1; missT = now; return; }
             missN = 0;
@@ -3174,7 +3194,7 @@ namespace CityBlast
         void PlacePlan()
         {
             if (phase != Phase.Plan || wave != 1 || charges.Count > 0) return;
-            EndTutor(); lesson1 = lesson2 = lesson2WaitSwipe = false; if (moment != null) EndMoment(false); forceKey = null;   // bench: no forced booster use (web: never in the harness)
+            EndTutor(); lesson1 = false; LessonSwipeOff(); if (moment != null) EndMoment(false); forceKey = null;   // bench: no forced booster use (web: never in the harness)
             AgainQuit();   // U-310: nor the L2 "blast again" lesson (not set in the save)
             stock = Mathf.Max(stock, L.plan.Count);
             foreach (var kv in L.plan)
