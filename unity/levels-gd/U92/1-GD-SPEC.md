@@ -1,69 +1,78 @@
-# Màn 92 · Split Tower · phiếu (U-301)
+# Màn 92 · Split Tower · phiếu (U-301 / U-354, thiết kế lại v2)
 
-Bậc: **Thường (N)**. Bài: **L1 ngắm hướng đổ**. Web: **đạt** trên máy chấm chính thức (01/01 tối): 15/18 = 83 %, không ván nào thắng đợt 1; còn một cách đặt 8 quả lọt, xem mục 5. Chưa chạy Unity.
+Bậc **Thường (N)**. Bài: đọc chân gạch (2 TNT) và chân đá khối (3 TNT) + hạ cặp tháp xẻ đôi trung tâm cùng bốn cánh vườn bao quanh. Slot 92. Kiểu nhà trong `lv/K92-split.js`: `g7uPlaza92` (quảng trường đá–đồng có dải khe sáng dọc trục `x = 0`), `g7uSplitHalf92` (hai nửa tháp xẻ đôi `A, B` tường đá ngà + mặt khe kính khung đồng phát sáng + mái kính vát dốc leo lên phía khe), `g7uWing92` (bốn cánh vườn mái xanh `C, D, E, F` trên bốn trục lệch: hai cánh chân gạch đỏ, hai cánh chân đá khối). Không cơ chế mới, không toà xanh, không thùng đỏ.
+**Vị trí trong game: 92** (bậc Thường).
+Trạng thái: **v2 (Biến thể 1) — ĐẠT trên web (02/01 10:46, `check.js` 0 lỗi, `11/12` hướng cô lập `0 %` domino & `12/12` toà tự đổ `97–100 %`, `Yw9` chồng bom Unity `35.7–44.2 %`, `Yw10` `47.5 %`, `T` trên cao `3.4–4.5 %`, `solw.js` khớp `0.0000 m`); đã xuất JSON vào `unity/.loop/run/plan-3010/levels/cho-do/L92.json` & `L92.txt` (mã nguồn tại `cho-do/L92-src/`) chờ Lead đo Unity.**
 
-**Vị trí trong game: 92** (nhịp khó 01/01 trưa: 92 là Thường). Làm lại 01/01 tối, thêm bốn bom (22 lên 26):
-- Cánh đế C rời khỏi hàng, đứng phía trước hai tháp. Trước đây tháp B ngã trúng C nên 6 quả thắng ngay đợt 1.
-- Trụ hai tháp từ hai lên **ba quả trúng** mới gãy; trụ cánh đế cũng ba quả.
-- Hai tháp lùi ra sau 2.4 m, cách cánh đế **9.1 m**. Trước đó mảnh tháp văng trúng cánh đế làm nó sập theo, nên 8 quả (31 %) thắng ngay đợt 1 ở 4/103 cách đặt đã thử; nay còn 1/103.
-- Sàn tầng trệt chia lại (hai tấm dọc thay cho bốn ô). Bản cũ có **12 mối nối của tháp B gãy ngay lúc vào màn** mà `check` không báo; nay 0.
-
-## 1. Người chơi thấy gì
-- **Cảm giác:** một toà tháp 62 m bị xẻ đôi, khe giữa 5 m sáng đèn, phần đế thấp nằm phía trước.
-- **Ấn tượng:** nửa trái ngả qua khe, tì vào nửa phải, rồi cả hai cùng đổ ra ngoài bãi.
-- **Thử đầu tiên:** bắn cánh đế vì gần nhất, hoặc bắn mặt ngoài của một nửa: nửa đó ngã ra bãi trống, được khoảng 27–30 %.
-- **Vì sao thua:** mỗi nửa tốn một đợt nếu bắn ra ngoài, hết bom khi nửa kia còn đứng (30–34 %); đẩy được cả hai mà thiếu bom cho cánh đế thì dừng ở 75–84 %.
-- **Câu thua (`ftip`):** "Drop one half onto the other." · `dud`: "Two piers on one side!"
-
-## 2. Bố cục (toạ độ web)
-| Toà | x | z | Mặt bằng (x × z) | Cao |
-|---|---|---|---|---|
-| A nửa trái | −6.7 | −7.0 | 8.4 × 9.6 m | 62 m |
-| B nửa phải | +6.7 | −7.0 | 8.4 × 9.6 m | 62 m |
-| C cánh đế | −5 | +9.9 | 9.6 × 6.0 m | 16.6 m |
-
-Khe A–B 5 m. Cánh đế cách hai tháp 9.1 m, ở góc mở màn nằm bên trái phía trước: khe vẫn hở, chân trước của nửa trái vẫn thấy. Bãi (0, 0) r 18, góc xa nhất 16.2 m.
-Khác màn kề và L40–L50: màn 91 (Festival Blocks) hai dãy vuông góc quanh sân, màn 93 (Court of Bricks) toà án với bốn toà góc. Chưa màn nào có hai tháp cao bằng nhau đổ dồn.
-
-## 3. Kết cấu và vật liệu
-- Kit `K92-split.js`: `g7uSplit92` (một nửa tháp) và `g7uWing92` (cánh đế). Tầng trệt bê tông 8 trụ, thân 6 trụ mỗi tầng, hai tầng đỉnh thép và kính, mái nghiêng lên phía khe.
-- Luật đế A, B: `stiff-tip`, `reach 2.6`, `shove 1`, `hold 2.5`, `pierTnt 2.8` (ba quả trúng một trụ). C: `weak`, `pierTnt 2.7` (ba quả một trụ là sập). `u70.bond 1.5`.
-- Sàn tầng trệt chia `[1, 2]`: trụ giữa mặt `z` không đỡ tầng trên nên không lún, chia bốn ô thì sàn bị vặn và mối nối gãy. Chia dọc thì sàn nằm phẳng.
-- Màu: tường E9E2D3, gân F6F1E6, khung đồng 8C6A45, kính 2F4A58 và 6F97A6, đèn FFD88A, đá đế B9AF9F.
-
-## 4. Lời giải
-- Đợt 1 (6 TNT): `A:x+` trụ 1 và 2, mỗi trụ 3 quả (hai trụ trong khe, thấy từ góc mở màn) → 76 %. A ngả vào B, B ngã ra ngoài.
-- Đợt 2 (3 TNT): `C:z+` trụ 2, ba quả → 93.9 %. Tổng 9/26 TNT (35 %).
-
-## 5. Số đo web
-| Mục | Số |
+## 1. Thẻ màn
+| Mục | Nội dung |
 |---|---|
-| Khối / liên kết | 308 / 755 (1140 mảnh trang trí) |
-| Đứng yên 8 giây | 0 gãy, lệch 0.028 m |
-| TNT | 26 |
-| Lời giải đợt 1 / đợt 2 | 76 % / 93.9 % |
-| Sai cách (bom lên tường) | 13.4 % (26 TNT) |
-| Chơi mù `moi` (`blind 6`, NOISE=1, KEEPHP=1) | 6/6, TB 96.9 %, dùng 24.0 TNT |
-| Chơi mù `thuong` | 3/6, TB 71.6 %, dùng 26.0 TNT; ván thua 30, 34, 83 % |
-| Chơi mù `gioi` | 6/6, TB 90.2 %, dùng 22.5 TNT |
+| Nhìn vào thấy | Hai nửa tháp hiện đại màu đá trắng ngà đứng đối xứng qua khe kính vàng rực rộng `5.8 m` ở giữa sân (`A`, `B`, mái vát kính leo lên phía khe), bao quanh bởi bốn cánh nhà mái vườn xanh (`C, F` chân gạch đỏ ấm; `D, E` chân đá khối sáng) đặt lệch trục để lộ rõ cả sáu toà ở góc mở màn |
+| Thử đầu tiên | Đặt 1 quả vào trụ gạch cánh gần nhất (`C`): trụ đứng im (`0 %`). Chồng 2 quả vào trụ gạch thì `C` ngã gọn (`100 %`); chồng 2 quả vào trụ đá của tháp xẻ đôi (`A`/`B`) hoặc cánh đá (`D`/`E`) thì toà chỉ nứt nhẹ và vẫn đứng (`4.4–4.6 %`) |
+| Khoảnh khắc "à" | Hai cánh chân gạch đỏ (`C`, `F`) cần 2 quả, bốn toà chân đá khối (hai nửa tháp xẻ đôi `A`, `B` và hai cánh đá `D`, `E`) cần 3 quả; tổng 5 toà nặng nhất chỉ đạt `84.29 % < 85 %` nên bắt buộc phải hạ đủ cả sáu toà mới thắng |
+| Khoảnh khắc đã mắt | Đợt 1 hạ sạch hai cánh gạch đối diện (`C`, `F`) và nửa tháp trái (`A`, 7 TNT → ~`48 %` khối lượng); đợt 2 hạ nốt nửa tháp phải (`B`) và hai cánh đá (`D`, `E`, 9 TNT → `99.6 %` web / `88.4 %` stack WIN), sáu công trình đá ngà–kính đồng đổ rạp quanh quảng trường sáng đèn |
+| Vì sao có thể chưa xong | Chỉ chồng 2 quả lên trụ đá của `A/B/D/E`, hoặc để sót 1 trong 6 toà (`84.29 % < 85 %`) |
+| `ftip` (thua) | **Twin stone towers take three bombs.** (6 từ) |
+| `dud` | "Brick takes two, stone takes three!" |
 
-Cả ba vai 15/18 (83 %). Ván thua sát nút (70–84 %): 1/3.
-Tự phá: dồn cả 26 quả vào một trụ thì A được 0.5 %, B 1.7 %, C 6.6 % (chỉ cánh đế sập). Mối nối gãy lúc vào màn: 0/755.
-Quét lối thắng rẻ: 89 chỗ đặt 8 quả (31 % số bom) quanh hai tháp, không chỗ nào thắng đợt 1, cao nhất 79.7 %. Trong 14 cách đặt thử riêng có một cách vẫn lọt: 4 + 4 quả vào trụ 1 và 2 mặt trong của B được 88.8 %, vì mảnh tháp văng trúng cánh đế; cũng cặp trụ đó, điểm đặt hơi khác, máy quét chỉ được dưới 80 %. Kết quả ở đây tuỳ mảnh văng, nên phải thử lại trên Unity. Bắn gộp lời giải một đợt tốn 9 quả (35 %), được 92.2 %.
+## 2. Bảng khối lượng, chịu lực & tầm ngã (chuẩn `cb-level-factory` §4.1)
+Bố cục **tháp xẻ đôi trung tâm + bốn cánh vườn lệch trục**:
+- Hai nửa tháp xẻ đôi `A (−4.8, 0)` và `B (+4.8, 0)` đứng trên bệ đá chung với khe kính vàng rộng `5.8 m` dọc trục `x = 0`.
+- Bốn cánh vườn `C (−1.5, +14.6)`, `D (+14.6, +1.5)`, `E (−14.6, −1.5)`, `F (+1.5, −14.6)` đặt lệch trục `±1.5 m` để mọi hành lang ngã chéo `±45°` hở ròng tối thiểu `≥ +1.8 m` và cả sáu toà tách biệt theo chiều ngang ở góc mở màn (`min du = 2.12 m`).
+- **Khác màn kề:** `L91` (`Confetti Row`, vị trí 99) là hai dãy phố dài song song sơn nhiều màu; `L93` (`Court of Bricks` v2) là quảng trường gạch đỏ 5 toà cối xay gió với tháp đồng hồ chóp đồng ở tâm; `L94` là ba tháp giằng thép vàng trên đường chéo. `L92` là quần thể hiện đại đá ngà–kính đồng **6 toà** với cặp tháp xẻ đôi mái vát ở giữa và 4 cánh mái vườn xanh.
 
-## 6. Rủi ro khi sang Unity
-- A phải tì được vào B. Nếu Unity làm A vỡ trước khi chạm, tăng `u70.bond` lên 2 hoặc thu khe còn 4 m.
-- Mỗi trụ cần ba quả trúng. Nếu Unity khó hơn web: hạ `pierTnt` của hai tháp xuống 2.4 (hai quả) trước; hai trong ba ván `thuong` thua trên web dừng ở 30–34 % khi mới đổ một nửa. Khi đó lời giải còn 7/26 quả (27 %), phải xem lại luật một phần ba.
-- Mảnh tháp có thể văng trúng cánh đế và làm nó sập sớm: khi đó đợt 1 thắng luôn. Trên web cánh đế còn nguyên sau đợt 1 của lời giải. Nếu Unity văng xa hơn thì dời cánh đế ra trước thêm 1 m.
-- Kính mặt khe vỡ sớm vì bom trong khe: đó là trang trí, không giữ kết cấu.
+| Toà | x, z | Mặt bằng · Cao thân (mái) | Khối lượng % điểm | Chân tầng trệt | Số TNT cần | Hướng ngã | Ngã trúng ai |
+|---|---|---|---|---|---|---|---|
+| A (Nửa tháp trái) | `−4.8, 0` | `3.8×3.8` · `16.9 m` (`19.5 m`) | **16.99 %** | Đá khối (`concrete`, `pw 1.32`, `pierTnt 2.95`, `hp 628`, `weak-tip`, `shove 5.5`, `shoveAll 1`, `jointK 2.0`) | **3** | 4 hướng chéo `±45°` | `A_out`: `0 %` domino; `A_in` (vào khe): chạm nhẹ `B` (`67 %`), `0 %` sang `C–F` |
+| B (Nửa tháp phải) | `+4.8, 0` | `3.8×3.8` · `16.9 m` (`19.5 m`) | **16.99 %** | Đá khối (`concrete`, `pw 1.32`, `pierTnt 2.95`, `hp 628`, `weak-tip`, `shove 5.5`, `shoveAll 1`, `jointK 2.0`) | **3** | 4 hướng chéo `±45°` | `0 %` domino cả 2 hướng (`B_out`, `B_in`) |
+| C (Cánh vườn trước-trái) | `−1.5, +14.6` | `4.4×4.4` · `13.35 m` (`14.9 m`) | **15.71 %** | Gạch đỏ (`bk`, `pw 1.30`, `pierTnt 2.05`, `hp 366`, `weak-tip`, `shove 3.5`, `shoveAll 1`, `jointK 1.8`) | **2** | 4 hướng chéo `±45°` | `0 %` domino cả 2 hướng (`C_out`, `C_in`) |
+| D (Cánh vườn trước-phải) | `+14.6, +1.5` | `4.4×4.4` · `13.35 m` (`14.9 m`) | **17.30 %** | Đá khối (`concrete`, `pw 1.38`, `pierTnt 2.95`, `hp 628`, `weak-tip`, `shove 5.0`, `shoveAll 1`, `jointK 2.0`) | **3** | 4 hướng chéo `±45°` | `0 %` domino cả 2 hướng (`D_out`, `D_in`) |
+| E (Cánh vườn sau-trái) | `−14.6, −1.5` | `4.4×4.4` · `13.35 m` (`14.9 m`) | **17.30 %** | Đá khối (`concrete`, `pw 1.38`, `pierTnt 2.95`, `hp 628`, `weak-tip`, `shove 5.0`, `shoveAll 1`, `jointK 2.0`) | **3** | 4 hướng chéo `±45°` | `0 %` domino cả 2 hướng (`E_out`, `E_in`) |
+| F (Cánh vườn sau-phải) | `+1.5, −14.6` | `4.4×4.4` · `13.35 m` (`14.9 m`) | **15.71 %** | Gạch đỏ (`bk`, `pw 1.30`, `pierTnt 2.05`, `hp 366`, `weak-tip`, `shove 3.5`, `shoveAll 1`, `jointK 1.8`) | **2** | 4 hướng chéo `±45°` | `0 %` domino cả 2 hướng (`F_out`, `F_in`) |
 
-## 7. Gợi ý vẽ cho Gemini
-1. Hai nửa phải đọc thành một toà bị xẻ: cùng nhịp cửa sổ, cùng mái, mép khe sáng đèn từ dưới lên đỉnh.
-2. Mặt ngoài đá trắng ngà có gân dọc; hai tầng đỉnh kính khung đồng bắt nắng.
-3. Cánh đế cùng đá, cùng khung đồng với hai tháp để đọc là một quần thể; mái vườn xanh là mảng mát duy nhất.
+- **Cộng thử cách rẻ nhất với 1/3 TNT (`9` trong `28` quả):**
+  - **Cú ngã lớn nhất một toà:** `D`/`E` = **`17.30 %`** (`<< 50 %`).
+  - **Tổng 5 toà nặng nhất (`D + E + A + B + C`):** **`84.29 % < 85 %`** → **bắt buộc phải hạ đủ cả 6 toà mới thắng.**
+  - Với `9` quả trong đợt 1: tối ưu nhất chỉ phá trọn được **3 trụ** (`C(2)+F(2)+A(3) = 7` quả, dư `2` quả không gãy trụ đá `hp 628 > 492` → **`48.4 %`** trần khối lượng; hoặc `D(3)+E(3)+A(3) = 9` quả → **`51.6 %`**). Kể cả nếu `A_in` chạm rơi thêm `B` trên Unity thì `C(2)+F(2)+A_in(3)+B = 65.4 % << 85 %`, còn đo thật `Yw9_Ain_CF_D2` với `stack-patch.js` chỉ đạt **`35.7 %`** (và `Yw9_CFA_B2 = 44.2 %`, `Yw10_CFAB = 47.5 %`).
+- Góc xa nhất mục tiêu `farT = 17.2 m` (`≤ 17.7 m`), `far = 17.6 m` (`pad.r = 19 m`).
 
-## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
-- Vị trí 66, commit màn `1c932e81`. Khung 1320×2868 x 0.192–0.847, y 0.243–0.870.
-- **Lối rẻ thắng đợt 1 (8/26):** `cheapB12` WIN 85.2 %, `cheapB01` WIN 97.2 %, `cheapB02` WIN 97.5 %, `cheapA44` WIN 97.4 % (web 88.8 / 66.1 / 76.0 / 76.9).
-- **Chính đợt 1 của lời giải thắng:** `Yw6` (6/26) **WIN 96.6 %**, `Yw8` WIN 93.9 %: A 131/131, B 131/131, C 40–43/43. Trên Unity A ngả vào B kéo cả B và gần hết C.
-- Không chạy tiếp vì đã trượt. Gợi ý: C phải đứng được khi A + B đổ (phiếu §6: dời cánh đế ra trước thêm 1 m), và lối B mặt trong không được thắng với 8 quả trên Unity.
+## 3. Vật liệu và bảng màu
+- Giữ trọn bản sắc kiến trúc `Split Tower`: tường đá trắng ngà `#E9E2D3`, gân dọc trắng sáng `#F6F1E6`, khung đồng `#8C6A45` / `#5E4630`, kính xanh trầm `#2F4A58` & kính sáng `#6F97A6`, mặt khe kính đèn vàng ấm `#FFD88A`, mái vườn cỏ xanh `#6E9E5A` + bụi cây `ibush` `#6FA257`/`#85B566`.
+- Phân biệt rõ chân tầng trệt: bốn toà 3 TNT (`A, B, D, E`) dùng trụ đá khối sáng 4 lớp mạch tối `#C4B9A6`/`#CFC6B4`/`#7B7263` cổ đồng; hai cánh 2 TNT (`C, F`) dùng trụ gạch đỏ ấm `#B85C42`/`#92402C` đế đá.
+- Chịu lực: 4 trụ góc mỗi toà, `weak-tip` + `shoveAll: 1` (`A/B` `shove 5.5`, `D/E` `5.0`, `C/F` `3.5`), `u70.bond 1.5`, `jointK` tầng trệt (`floorMax: 0`, đá `2.0`, gạch `1.8`). Các tầng trên dùng khối `g7uDoHead` đặc (`A/B` 4 tầng + mái kính vát `g7uShin`; `C–F` 3 tầng + mái vườn `g7uShin`) nên 1 quả ở 1/3 trên (`T`) chỉ chạm `3.4–4.5 %`.
+- Biên máu trụ (`perTnt` gạch `222`, đá `246`):
+  - Trụ gạch (`hp 366`): `1` TNT = `222` (`−144 HP`, đứng `0 %`); `2` TNT = `444` (`+78 HP`, gãy chắc).
+  - Trụ đá (`hp 628`): `2` TNT = `492` (`−136 HP`, đứng vững); `3` TNT = `738` (`+110 HP`, gãy chắc cả Web & Unity).
+
+## 4. Lời giải mẫu (16 trong 28 TNT, hai đợt)
+1. **Đợt 1 (7 TNT):** `C:z+ [1]` ×2, `F:x+ [0]` ×2, `A:z+ [0]` ×3 → hạ sạch hai cánh gạch và nửa tháp trái (`web 28.9 %`, ~`48.4 %` khối lượng, `3/6` toà đổ `100 %`).
+2. **Đợt 2 (9 TNT):** `B:z+ [1]` ×3, `D:z+ [1]` ×3, `E:x+ [1]` ×3 → hạ sạch nửa tháp phải và hai cánh đá (**`6/6` toà đổ, web `99.6 %` WIN / stack `88.4 %` WIN**).
+
+## 5. Số đo (web + chồng bom `stack-patch.js`, v2 biến thể 1 — 02/01 10:46)
+| Khối | Mối nối | TNT | Đứng yên 8 s | Lời giải 2 đợt (`solw`) | `oneWave` (10 TNT) | `Yw9` chồng bom (`9/28`) | `Yw10` chồng bom (`10/28`) | Cô lập 6 toà (12 hướng) | `T` 1 quả 1/3 trên |
+|---|---|---|---|---|---|---|---|---|---|
+| **87** | **146** | **28** | **0 gãy, 0 chết, trôi 0.001 m, 0 %** | **28.9 → 99.6 % WIN** (`7+9 = 16` TNT; `start == live`; stack `88.4 % WIN`) | **47.6 %** | **35.7–44.2 %** (tối đa 3/6 toà đổ) | **47.5 %** (tối đa 4/6 toà đổ) | **12/12 tự đổ `97–100 %`; 11/12 `0 %` domino** (`A_in` chạm `B` `67 %`, `0 %` `C–F`) | **A 3.4 %, C 4.5 %, D 4.5 %** |
+
+- `check.js`: **0 fails** (`far 17.6 m`, `farT 17.2 m`, `padR 19 m`, `one 0 %`, `wrong 0.3 %`).
+- `export-levels.js`: `87 bodies, 146 bonds, 6 base groups, 733 decor pieces (box/lit/ibox/ibush)`, JSON `96 KB` tại `unity/.loop/run/plan-3010/levels/cho-do/L92.json` kèm kế hoạch đợt `L92.txt` (`solw.js` khớp `0.0000 m`, `start == live`) và mã nguồn đầy đủ tại `cho-do/L92-src/`.
+
+## 6. Tự phá (v2, có `stack-patch.js` mô phỏng chồng bom Unity)
+- `1` TNT trụ gạch `C`: `0 %` (`C: 0 %`). `2` TNT chồng trụ đá `A`/`D`: `A` `4.4 %` (`19 %`), `D` `4.6 %` (`23 %`, cả hai toà vẫn đứng).
+- `Yw9` (`9/28` TNT = 1/3 kho): `C(2)+F(2)+A(3)+B(2) = 44.2 %`, `A(3)+B(3)+D(3) = 37.5 %`, `C(2)+F(2)+A_in(3)+D(2) = 35.7 %`.
+- `Yw10` (`10/28` TNT > 1/3 kho): `C(2)+F(2)+A(3)+B(3) = 47.5 %` (`D: 0 %, E: 0 %`).
+- Cô lập 6 toà (cả hướng ra ngoài lẫn hướng vào trong): 12/12 hướng tự đổ gọn `97–100 %`; 11/12 hướng `0 %` domino sang mọi toà khác (riêng `A_in` quệt `B` `67 %` nhưng vẫn `0 %` sang `C–F`).
+- `1` TNT tầng trên cùng (`m6phys T` proxy): `A (fl 4) = 3.4 %`, `C (fl 3) = 4.5 %`, `D (fl 3) = 4.5 %` (`<< 30 %`).
+
+## 7. Rủi ro khi sang Unity (cần xác nhận qua `cho-do/L92.json`)
+- Xác nhận trên Unity: `Yw9` (`9/28` TNT) đạt `0/3` thắng (`< 70 %`), `sol` `7+9` thắng `3/3` nhanh + `5/5` thật, `m6phys S` đạt `OK(tipped)` nhờ `shoveAll: 1` (`A/B 5.5`, `D/E 5.0`, `C/F 3.5`).
+- Xác nhận khi `A` nổ hướng vào khe (`A_in`), kể cả nếu `A` kéo đổ `B` trên Unity thì `Yw9` tối đa vẫn `≤ 65 % < 85 %` và `0 %` lan sang `C–F`.
+- Xác nhận bot mù `noise 1` (6 × 3) đạt dải Thường (`≥ 12/18`): `16/28` TNT dư tới `12` quả, trộn 2 chân gạch (2) + 4 chân đá (3) không phụ thuộc domino.
+
+## 8. Gợi ý art
+1. Hai nửa tháp trung tâm `A, B` đọc thành một toà hiện đại bị xẻ đôi: mặt ngoài gân dọc đá trắng ngà, mặt trong khe (`x+` của `A`, `x-` của `B`) kính xanh sáng có dải đèn vàng ấm và mái kính vát leo lên phía khe.
+2. Bốn cánh vườn `C, D, E, F` đồng bộ đá trắng ngà + khung đồng + mái vườn xanh có bụi cây, phân biệt rõ trụ gạch đỏ (`C, F`) với trụ đá khối (`A, B, D, E`).
+3. Nền quảng trường đá–đồng có dải đèn dẫn dọc khe `x = 0` giữa hai nửa tháp.
+
+## 9. Lịch sử đo Unity
+- **v1 (`1c932e81`, build 02/01 04:5x, ĐÃ GỠ):** hai nửa tháp 62 m (`A + B` chiếm ~86 % khối lượng) + 1 cánh đế `C` (~14 %). Trượt đợt 1 toàn diện: chính đợt 1 lời giải `Yw6` (`6/26`) **WIN 96.6 %**, cùng `cheapB12 / cheapB01 / cheapB02 / cheapA44` (`8/26`) đều **WIN 85.2–97.5 %** (`A 131/131, B 131/131, C 40–43/43`).
+- **v2 (Biến thể 1, 02/01 10:46, Gemini U-354):** thiết kế lại toàn bộ từ thẻ theo chuẩn `cb-level-factory` (6 toà cân đều `15.71–17.30 %`: cặp tháp xẻ đôi trung tâm `A, B` đá khối 3 TNT + 4 cánh vườn lệch trục gồm 2 gạch 2 TNT `C, F` & 2 đá 3 TNT `D, E`; tổng 5 toà nặng nhất `84.29 % < 85 %`; `28` TNT; `Yw9` chồng bom `35.7–44.2 %`, `sol` `7+9 = 16/28` WIN `99.6 %`). Đã xuất vào `unity/.loop/run/plan-3010/levels/cho-do/L92.json` & `L92.txt` (mã nguồn `cho-do/L92-src/`) chờ Lead đo Unity (`do-unity/ket-qua-tong.md`).
