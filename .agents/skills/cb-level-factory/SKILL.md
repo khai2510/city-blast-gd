@@ -86,3 +86,12 @@ Nhà phụ không được là các tầng nguyên khối mềm (độ bền 70)
 Tháp chính màn mới: thân cứng phải nhìn ra là thép (cột góc, giằng, đai từng tầng) như Clay Beacon; không dùng lõi g7uPtCore 1040 giấu bên trong (24 màn cũ giữ nguyên).
 Nhà phụ phải cách dải ngã của toà chính ≥ 4 m (02/01, cùng màn L67k, cao ốc dẹt 45 m): cách 2–3 m thì cú ngã phá tới 27/37 khối nhà bên; dời ra 4,2–5 m còn 0/37 ở cả 6 lượt hạ cao ốc.
 Chân toà chính còn đứng sau khi ngã làm mất khoảng 10 điểm chiều cao (T còn 8–9/113 khối, màn dừng ở 83–87): lời giải nên để sẵn một đợt dự phòng bắn vào hàng chân còn lại.
+Trụ tháp 3,5 (cần 4+4 quả) quá tay: bot 4/18; 3,0 (3+3 quả) như Clay Beacon cho 8/18 (02/01).
+
+- **Siêu khó phải có `boss: true` trong JSON** (02/01): game không đọc nhãn `tier`, chỉ đọc hai cờ `hard` và `boss`. Thiếu `boss` thì màn hiện là Khó và trả thưởng Khó. Soát cờ này ở mọi màn 50 60 70 80 90 100 trước khi gộp.
+Siêu khó theo mẫu một toà chính (02/01 chiều, trạm): L60 The Citadel đạt, L70 The Grand Shore đạt, đều tháp `g7uKeep` 46–52 m giữ 56 %, T 0,2–0,3, lối rẻ ≤ 58. Nhà phụ thấp 2–3 tầng, chéo góc; khe ≥ 4 m thì web tám kiểu ngã hư 0 %.
+Trụ tháp là núm chỉnh bot: `pierTnt` 3,0 (3 + 3 quả) cho 10/18 ở L60; 3,5 (4 + 4 quả) cho 4/18 ở L70 và màn 90. Mẫu còn nhỏ, màn khác nhau cả số nhà và TNT. Đổi số này thì vẽ trụ mảnh hoặc dày theo.
+Nhà thấp cần hai chân: dùng 4 trụ (`nn: 2`) và base `stiff` (`hold` 0). `stiff-tip` giữ bản lề 2,5 giây nên nhà thấp chỉ nghiêng rồi đứng lại, hạ được 33–42 % (web).
+Kiểm nhanh tám kiểu ngã và T trên web trong một trình duyệt, khoảng 2–3 phút, trước khi xếp đo.
+Màn Siêu khó phải có `boss: true`: game đọc cờ `boss`, không đọc `tier`.
+Ván bot thêm phải chốt trước hạt giống và dải; số của hạt giống đã thấy không tính lại.

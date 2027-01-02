@@ -22,6 +22,7 @@ Shader "CityBlast/HybridCasualToy"
         _BackdropMode ("Backdrop Mode (0=Hero, 1=Backdrop)", Range(0, 1)) = 0.0
         _UseVertColor ("Use Vertex Color (0=Off, 1=On)", Range(0, 1)) = 0.0
         _UseWorldUV ("Use Physical-Meter World/Cyl UV (0=Off, 1=Box/Cyl)", Range(0, 1)) = 0.0
+        _ForceFlatSlab ("Force Flat-Slab Shading (0=Auto, 1=Flat)", Range(0, 1)) = 0.0
         _Dissolve ("Fragment Dissolve (0=Solid, 1=Gone)", Range(0, 1)) = 0.0
         _FragHalf ("Frag Mesh Real Half Extents (xyz, w=1 active)", Vector) = (0, 0, 0, 0)
         _HeroRim ("Hero Sun Rim (Strength, Power, ChromaBoost, 0)", Vector) = (0.30, 2.4, 0.58, 0.0)
@@ -72,6 +73,7 @@ Shader "CityBlast/HybridCasualToy"
             half _BackdropMode;
             half _UseVertColor;
             half _UseWorldUV;
+            half _ForceFlatSlab;
             float4 _HeroRim;
             float4 _FragFacade;
             fixed4 _FragWinCol;
@@ -215,8 +217,10 @@ Shader "CityBlast/HybridCasualToy"
                 float3 v = normalize(_WorldSpaceCameraPos - i.worldPos);
 
                 // Mask out huge flat ground planes (Lawn 1600m, SandPad/SidewalkBase thin slabs)
+                // U-353: Fragments sliced from thin wide kd slabs (e.g. L10/L44 g7uRoofK slopes) set _ForceFlatSlab=1 on their fragment material
+                // so broken pieces keep the exact intact shading without changing any intact mesh anywhere in the game.
                 float maxH = max(H.x, max(H.y, H.z));
-                float isGroundPlane = step(5.0, max(H.x, H.z)) * step(H.y, 0.12);
+                float isGroundPlane = max(step(5.0, max(H.x, H.z)) * step(H.y, 0.12), step(0.5, _ForceFlatSlab));
                 float blockMask = (1.0 - step(40.0, maxH)) * (1.0 - isGroundPlane);
 
                 float3 an = abs(i.localN);

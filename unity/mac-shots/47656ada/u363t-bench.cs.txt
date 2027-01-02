@@ -1,0 +1,132 @@
+// U-363 tester bench (Claude test 02/01 18:0x). Body of execute_code, start in EDIT mode. Not in Assets.
+// Shows Overlays.Cleared at 1320x2868 / 1080x1920, tracks every firework sprite vs title / coin stack / +N / HUD / card, measures chest & bar visible centers.
+if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return "leave Play first";
+string KEY = CityBlast.Save.Key, dir = "/tmp/cbm/u363t/", log = "/tmp/cbm/u363t.txt";
+System.IO.Directory.CreateDirectory(dir); foreach (var f in System.IO.Directory.GetFiles(dir)) System.IO.File.Delete(f);
+System.IO.File.WriteAllText(log, "");
+string orig = PlayerPrefs.GetString(KEY, ""); System.IO.File.WriteAllText("/tmp/cbm/u363t-save.txt", orig);
+int q0 = QualitySettings.GetQualityLevel();
+var F = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public | BindingFlags.Static;
+var ea = typeof(Editor).Assembly; var tGV = ea.GetType("UnityEditor.GameView"); var tGS = ea.GetType("UnityEditor.GameViewSizes"); var tS = ea.GetType("UnityEditor.GameViewSize");
+var sizes = typeof(ScriptableSingleton<>).MakeGenericType(tGS).GetProperty("instance").GetValue(null, null);
+var grp = tGS.GetProperty("currentGroup", F).GetValue(sizes, null); var tGr = grp.GetType();
+Func<int, int, int> findSize = (sw, sh) => { int cnt = (int)tGr.GetMethod("GetTotalCount").Invoke(grp, null);
+  for (int i = 0; i < cnt; i++) { var z = tGr.GetMethod("GetGameViewSize").Invoke(grp, new object[] { i }); if ((int)tS.GetProperty("width").GetValue(z, null) == sw && (int)tS.GetProperty("height").GetValue(z, null) == sh) return i; } return -1; };
+int gi1320 = findSize(1320, 2868), gi1080 = findSize(1080, 1920);
+var gv = EditorWindow.GetWindow(tGV); var pSel = tGV.GetProperty("selectedSizeIndex", F); int gi0 = (int)pSel.GetValue(gv, null);
+Action<string> L = s => System.IO.File.AppendAllText(log, s + "\n");
+// jobs: res, from, to, rm, duration, shot times
+var jobs = new List<object[]> {
+  new object[] { 1320, 0, 1, false, 6.5f, new float[] { 1.0f, 2.0f, 2.8f, 3.6f, 4.6f, 6.0f } },
+  new object[] { 1320, 3, 4, false, 5.5f, new float[] { 2.6f, 4.0f } },
+  new object[] { 1320, 4, 5, false, 9.0f, new float[] { 2.6f, 5.0f, 7.0f, 8.5f } },
+  new object[] { 1080, 3, 4, false, 5.5f, new float[] { 2.6f, 4.0f } },
+  new object[] { 1080, 4, 5, false, 9.0f, new float[] { 2.6f, 8.5f } },
+  new object[] { 1320, 0, 1, true, 3.0f, new float[] { 2.0f } },
+};
+var pngCache = new Dictionary<string, Rect>();
+// visible alpha bounds (normalized 0..1 of sprite rect) of a sprite, read from the source PNG
+Func<Sprite, Rect> alphaBounds = sp => {
+  string p = AssetDatabase.GetAssetPath(sp); string key = p + "|" + sp.name; Rect rr; if (pngCache.TryGetValue(key, out rr)) return rr;
+  var tx = new Texture2D(2, 2); ImageConversion.LoadImage(tx, System.IO.File.ReadAllBytes(p));
+  float sx = tx.width / (float)sp.texture.width, sy = tx.height / (float)sp.texture.height; var sr = sp.rect;
+  int x0 = Mathf.RoundToInt(sr.x * sx), y0 = Mathf.RoundToInt(sr.y * sy), w = Mathf.RoundToInt(sr.width * sx), h = Mathf.RoundToInt(sr.height * sy);
+  var px = tx.GetPixels32(); int mnx = w, mny = h, mxx = -1, mxy = -1;
+  for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { if (px[(y0 + y) * tx.width + x0 + x].a > 127) { if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y; } }
+  UnityEngine.Object.DestroyImmediate(tx);
+  rr = mxx < 0 ? new Rect(0, 0, 0, 0) : new Rect(mnx / (float)w, mny / (float)h, (mxx + 1 - mnx) / (float)w, (mxy + 1 - mny) / (float)h); pngCache[key] = rr; return rr; };
+// screen rect of the visible part of an Image (preserveAspect honoured)
+Func<UnityEngine.UI.Image, bool, Rect> visRect = (im, useAlpha) => {
+  var rt = im.rectTransform; var r = rt.rect;
+  if (im.sprite != null && im.preserveAspect && im.type == UnityEngine.UI.Image.Type.Simple) { float sa = im.sprite.rect.width / im.sprite.rect.height, ra = r.width / r.height;
+    if (sa > ra) { float nh = r.width / sa; r.y += (r.height - nh) * rt.pivot.y; r.height = nh; } else { float nw = r.height * sa; r.x += (r.width - nw) * rt.pivot.x; r.width = nw; } }
+  if (useAlpha && im.sprite != null) { var ab = alphaBounds(im.sprite);
+    if (im.type == UnityEngine.UI.Image.Type.Sliced) r = new Rect(r.x, r.y + ab.y * r.height, r.width, ab.height * r.height);
+    else r = new Rect(r.x + ab.x * r.width, r.y + ab.y * r.height, ab.width * r.width, ab.height * r.height); }
+  var a = rt.TransformPoint(new Vector3(r.xMin, r.yMin, 0)); var b = rt.TransformPoint(new Vector3(r.xMax, r.yMax, 0));
+  return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y)); };
+Func<Rect, Rect, Rect> uni = (a, b) => a.width <= 0 ? b : b.width <= 0 ? a : Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
+Func<Rect, Rect, float> ovl = (a, b) => { float w = Mathf.Min(a.xMax, b.xMax) - Mathf.Max(a.xMin, b.xMin), h = Mathf.Min(a.yMax, b.yMax) - Mathf.Max(a.yMin, b.yMin); return (w > 0 && h > 0) ? w * h : 0f; };
+Func<Rect, string> rs = r => "(" + r.xMin.ToString("0") + "," + r.yMin.ToString("0") + ")-(" + r.xMax.ToString("0") + "," + r.yMax.ToString("0") + ")";
+Func<Transform, float> alphaOf = t => { float a = 1f; for (var p = t; p != null; p = p.parent) { var cg = p.GetComponent<CanvasGroup>(); if (cg != null) a *= cg.alpha; if (!p.gameObject.activeSelf) return 0f; } return a; };
+Func<UnityEngine.UI.Text, Rect> txtRect = tx => { var v = tx.cachedTextGenerator.verts; if (v == null || v.Count == 0) return new Rect(0, 0, 0, 0);
+  float mny = 1e9f, mxy = -1e9f, mnx = 1e9f, mxx = -1e9f; foreach (var q in v) { var w = tx.rectTransform.TransformPoint(q.position / tx.pixelsPerUnit * 1f); if (w.y < mny) mny = w.y; if (w.y > mxy) mxy = w.y; if (w.x < mnx) mnx = w.x; if (w.x > mxx) mxx = w.x; }
+  return Rect.MinMaxRect(mnx, mny, mxx, mxy); };
+
+Func<Transform, string, Transform> fnd = (root, n) => { foreach (var x in root.GetComponentsInChildren<Transform>(true)) if (x.name == n) return x; return null; };
+Func<Transform, string, UnityEngine.UI.Image> fi = (root, n) => { var x = fnd(root, n); return x != null ? x.GetComponent<UnityEngine.UI.Image>() : null; };
+int ji = -1, stage = 0, shotI = 0; double t0 = 0, start = EditorApplication.timeSinceStartup; string fail = null;
+Func<double> now = () => EditorApplication.timeSinceStartup;
+var stats = new Dictionary<string, float>(); int worstCount = 0; var worst = new List<string>();
+Action beginJob = () => {
+  var j = jobs[ji]; int res = (int)j[0]; pSel.SetValue(gv, res == 1320 ? gi1320 : gi1080, null); gv.Repaint();
+  var old = CityBlast.UI.root.Find("cleared"); if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+  CityBlast.Save.D.rm = (bool)j[3];
+  stats.Clear(); worst.Clear(); shotI = 0; t0 = -1; stage = 2; };
+EditorApplication.CallbackFunction cb = null;
+cb = () => { try {
+  if (stage == 9) return;
+  if (stage == 8) { if (!EditorApplication.isPlaying) { stage = 9; EditorApplication.update -= cb; PlayerPrefs.SetString(KEY, orig); PlayerPrefs.Save(); QualitySettings.SetQualityLevel(q0, false); pSel.SetValue(gv, gi0, null);
+      L((fail == null ? "DONE" : "ERR " + fail) + " " + (now() - start).ToString("0") + " s"); } return; }
+  if (stage == 0) { if (EditorApplication.isPlaying && CityBlast.App.I != null && CityBlast.Screens.I != null && CityBlast.Screens.I.HomeVisible) { stage = 1; t0 = now(); } else if (now() - start > 90) { fail = "no home"; stage = 8; EditorApplication.isPlaying = false; } return; }
+  if (!EditorApplication.isPlaying) { fail = "play stopped"; stage = 8; return; }
+  EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate(); Application.runInBackground = true;
+  if (stage == 1) { if (now() - t0 < 1.5) return; foreach (var n in new[] { "offerModal", "dailyModal" }) { var t = CityBlast.UI.root.Find(n); if (t != null) UnityEngine.Object.DestroyImmediate(t.gameObject); }
+    ji++; if (ji >= jobs.Count) { stage = 8; CityBlast.Save.D.rm = false; EditorApplication.isPlaying = false; return; } beginJob(); t0 = now(); return; }
+  var jb = jobs[ji]; int resJ = (int)jb[0];
+  bool is1320 = Camera.main != null && Camera.main.pixelWidth == 1320;
+  foreach (var c in CityBlast.UI.root.GetComponentsInChildren<CityBlast.SafeColumnFitter>()) { var r = (RectTransform)c.transform;
+    if (is1320) { if (r.anchorMax.y > 0.999f) { r.anchorMin = new Vector2(r.anchorMin.x, 102f / 2868f); r.anchorMax = new Vector2(r.anchorMax.x, 1f - 186f / 2868f); } } else { r.anchorMin = new Vector2(r.anchorMin.x, 0f); r.anchorMax = new Vector2(r.anchorMax.x, 1f); } }
+  if (stage == 2) { if (Camera.main == null || Camera.main.pixelWidth != resJ || now() - t0 < 0.6) return;
+    CityBlast.Overlays.Cleared(5, 0.96f, 10, (int)jb[1], (int)jb[2], () => { }, () => { }); t0 = now(); stage = 3; return; }
+  if (stage == 3) {
+    var cl = CityBlast.UI.root.Find("cleared"); if (cl == null) { fail = "no cleared"; stage = 8; EditorApplication.isPlaying = false; return; }
+    float t = (float)(now() - t0); float SW = Camera.main.pixelWidth, SH = Camera.main.pixelHeight;
+    // targets
+    var targets = new Dictionary<string, Rect>();
+    var sTxt = fi(cl, "sTxt"); if (sTxt != null && alphaOf(sTxt.transform) > 0.5f) targets["title"] = visRect(sTxt, true);
+    var hero = fi(cl, "coinHero"); if (hero != null) targets["coins"] = visRect(hero, true);
+    var cs = fnd(cl, "coinStage");
+    var cnTt = cs != null ? fnd(cs, "n") : null; var cnT = cnTt != null ? cnTt.GetComponent<UnityEngine.UI.Text>() : null; if (cnT != null) targets["+N"] = txtRect(cnT);
+    var card = fi(cl, "card"); if (card != null) targets["card"] = visRect(card, false);
+    foreach (var hn in new[] { "hud", "topBar" }) { }
+    foreach (var im in CityBlast.UI.root.GetComponentsInChildren<UnityEngine.UI.Image>(false)) { if (im.transform.IsChildOf(cl)) continue; }
+    // top HUD inside cleared: coin pill + home button
+    foreach (var b in cl.GetComponentsInChildren<UnityEngine.UI.Button>(true)) { if (b.name.ToLower().Contains("home") && alphaOf(b.transform) > 0.5f) targets["homeBtn"] = visRect(b.GetComponent<UnityEngine.UI.Image>() ?? b.GetComponentInChildren<UnityEngine.UI.Image>(), true); }
+    foreach (var im in cl.GetComponentsInChildren<UnityEngine.UI.Image>(true)) if (im.name == "coinPill" || im.name == "home") { if (alphaOf(im.transform) > 0.5f) targets["pill:" + im.name] = visRect(im, true); }
+    // firework sprites
+    foreach (var im in cl.GetComponentsInChildren<UnityEngine.UI.Image>(false)) {
+      if (im.sprite == null) continue; string sn = im.sprite.name; string kind = sn == "ui-k2-fw-gold" || sn == "ui-k2-fw-ice" ? "burst" : sn == "ui-glow-round-soft" && (im.name == "pGlow") ? "glow" : null;
+      if (kind == null) continue; float a = im.color.a * alphaOf(im.transform); if (a < 0.15f || im.rectTransform.lossyScale.x < 0.25f) continue;
+      var vr = visRect(im, true); // visible dots area
+      float off = vr.width * vr.height - ovl(vr, new Rect(0, 0, SW, SH)); float offF = off / Mathf.Max(1f, vr.width * vr.height);
+      string k1 = kind + ":offscreen"; if (!stats.ContainsKey(k1) || offF > stats[k1]) stats[k1] = offF;
+      foreach (var kv in targets) { if (kv.Key == "card" && kind == "glow") { }
+        float o = ovl(vr, kv.Value) / Mathf.Max(1f, Mathf.Min(vr.width * vr.height, kv.Value.width * kv.Value.height)); string k2 = kind + ">" + kv.Key;
+        if (!stats.ContainsKey(k2) || o > stats[k2]) { stats[k2] = o; if (o > 0.02f && worst.Count < 40) worst.Add(k2 + " t=" + t.ToString("0.0") + " o=" + o.ToString("0.00") + " fw" + rs(vr) + " a=" + a.ToString("0.00") + " tgt" + rs(kv.Value)); } } }
+    float[] shots = (float[])jb[5];
+    if (shotI < shots.Length && t >= shots[shotI]) {
+      string nm = "j" + ji + "-" + resJ + "-" + jb[1] + "to" + jb[2] + ((bool)jb[3] ? "-rm" : "") + "-t" + shots[shotI].ToString("0.0");
+      ScreenCapture.CaptureScreenshot(dir + nm + ".png");
+      // chest / bar / label visible centers vs card
+      var wrap = fnd(cl, "chestWrap");
+      string meas = "";
+      if (wrap != null && card != null) {
+        Rect chestR = new Rect(0, 0, 0, 0), glowR = new Rect(0, 0, 0, 0);
+        var track = fi(wrap, "track");
+        foreach (var im in wrap.GetComponentsInChildren<UnityEngine.UI.Image>(false)) { if (track != null && im.transform.IsChildOf(track.transform)) continue; float a = im.color.a * alphaOf(im.transform); if (a < 0.2f || im.sprite == null) continue;
+          if (im.sprite.name.Contains("glow") || im.sprite.name.Contains("ray")) { glowR = uni(glowR, visRect(im, true)); continue; } chestR = uni(chestR, visRect(im, true)); meas += im.name + "[" + im.sprite.name + "]" + rs(visRect(im, true)) + " "; }
+        var trR = track != null ? visRect(track, true) : new Rect(0, 0, 0, 0);
+        var crTt = fnd(wrap, "cr"); var crT = crTt != null ? crTt.GetComponent<UnityEngine.UI.Text>() : null; var crR = crT != null ? txtRect(crT) : new Rect(0, 0, 0, 0);
+        var cardR = visRect(card, false); float s1080 = 1080f / SW;
+        L("MEAS " + nm + " card" + rs(cardR) + " chest" + rs(chestR) + " glow" + rs(glowR) + " track" + rs(trR) + " cr" + rs(crR) + " '" + (crT != null ? crT.text : "") + "'"
+          + " | chestCy-cardCy@1080=" + ((chestR.center.y - cardR.center.y) * s1080).ToString("0.00") + " trackCy-cardCy@1080=" + ((trR.center.y - cardR.center.y) * s1080).ToString("0.00") + " crCy-cardCy@1080=" + ((crR.center.y - cardR.center.y) * s1080).ToString("0.00")
+          + " chestL-card=" + (chestR.xMin - cardR.xMin).ToString("0") + " cardR-trackR=" + (cardR.xMax - trR.xMax).ToString("0") + " glowInsideCard=" + (glowR.width <= 0 || (glowR.yMin >= cardR.yMin && glowR.yMax <= cardR.yMax && glowR.xMin >= cardR.xMin)) + " || " + meas);
+      }
+      shotI++; }
+    if (t >= (float)jb[4]) {
+      var sb = new System.Text.StringBuilder("JOB " + ji + " res " + resJ + " chest " + jb[1] + "->" + jb[2] + " rm " + jb[3] + " :"); foreach (var kv in stats) sb.Append(" " + kv.Key + "=" + kv.Value.ToString("0.000")); L(sb.ToString()); foreach (var w in worst) L("  " + w);
+      stage = 1; t0 = now() - 1.0; } }
+} catch (Exception e) { fail = "" + (e.InnerException ?? e); L("EXC " + fail); stage = 8; EditorApplication.isPlaying = false; } };
+QualitySettings.SetQualityLevel(2, false); EditorApplication.update += cb; EditorApplication.isPlaying = true;
+return "u363t started, " + jobs.Count + " jobs; gi1320=" + gi1320 + " gi1080=" + gi1080;
