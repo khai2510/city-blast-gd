@@ -4,7 +4,7 @@
 // on the next one. Where two houses meet, two feet stand 1.6 m apart: two bombs on each bring the terrace down. The middle terrace carries the
 // most, so its feet are the thickest (1.6 m, the others 1.45 m): there one stack on a single foot is not enough.
 // Wave 2 of the solution uses three bombs a foot: with two, the front terrace once stayed up after the middle one had come down (57 %).
-const STK = 32, D = 5.0, X = 10.8;
+const STK = 35, D = 5.0, X = 10.8;
 const A = 0xB65C44, B = 0xC9835A, E = 0x9C4B3C, G = 0xD3A06B;
 const h = (col, sign, roof, o) => Object.assign({ col: col, sign: sign, roof: roof }, o);
 const row = (id, x, list, o) => Object.assign({ id: id, kind: 'g7uPaper58', x: x, z: 0, h: 2.42, gh: 4.5, fh: 5.2, up: 3, pw: 1.45, front: 'x+', list: list.map((q, k) => Object.assign({ dx: k % 2 ? 0.2 : -0.2, dz: (k - (list.length - 1)/2)*D }, q)) }, o);
@@ -17,7 +17,7 @@ module.exports = {
   pattern: 'ground, brick, normal: eleven slim printing houses in three even terraces, the middle one a storey taller; a terrace tips over its rear feet onto the next one',
   parts: [
     row('B', -X, [h(E, 0, 1), h(B, 1, 0), h(E, 2, 1)], { fh: 5.7, bg: 581 }),
-    row('M', 0, [h(B, 2, 2), h(A, 3, 0), h(G, 0, 2, { up: 4 }), h(A, 1, 0), h(B, 3, 2)], { pw: 1.6, bg: 583 }),
+    row('M', 0, [h(B, 2, 2), h(A, 3, 0), h(G, 0, 2, { up: 4 }), h(A, 1, 0), h(B, 3, 2)], { pw: 1.9, h: 3.0, bg: 583 }),
     row('F', X, [h(E, 1, 0, { bales: 1 }), h(G, 2, 1, { bales: 1 }), h(E, 3, 0, { bales: 1 })], { gh: 5.0, fh: 6.5, up: 2, bg: 585 })
   ],
   kits: ['K58-paper.js'],

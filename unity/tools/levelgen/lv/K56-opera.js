@@ -1,7 +1,7 @@
 // U-301 L56 Opera Steps: three kinds.
 //   g7uStage56  the stage house's thick foot: four heavy concrete piers with plain walls. P = { hx, hz, gh, pw, bg }
 //   g7uFly56    what stands on it: a glazed gallery on slim columns (the weak belt), then the tall fly tower, light sections behind concrete fins.
-//               P = { hx, hz, y0 (top of the foot), wh (gallery height), pw, sh, ns, att:[half, height], bg }
+//               P = { hx, hz, y0 (top of the foot), wh (gallery height), nl (columns a side, 3), pw, sh, ns, att:[half, height], bg }
 //   g7uHall56   the foyer and the wings: a concrete frame behind glass. P = { hx, hz, gh, fh, up, nx, nz, pw, skin:{face:kind, def}, split, roof:"shell"|"flat",
 //               steps:bool (the grand steps on z+), bg }
 (function(){ if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined") return;
@@ -25,7 +25,7 @@
   };
   V5_PARTS.g7uFly56 = function(P){
     var n0 = blocks.length, hx = P.hx, hz = P.hz, y = P.y0, wh = P.wh, sh = P.sh, ns = P.ns, k, i, j;
-    var g = H.boxSt({ y0:y, h:wh, hx:hx - 0.25, hz:hz - 0.25, nx:3, nz:3, pw:P.pw, mw:P.pw, fl:1, MT:MC(), mat:"concrete", skin:"glass", dk:0.9, tp:C.conc, td:C.conc });
+    var g = H.boxSt({ y0:y, h:wh, hx:hx - 0.25, hz:hz - 0.25, nx:P.nl || 3, nz:P.nl || 3, pw:P.pw, mw:P.pw, fl:1, MT:MC(), mat:"concrete", skin:"glass", dk:0.9, tp:C.conc, td:C.conc });
     g.piers.forEach(function(p){ kd(p, "box", C.conc, p.spawn.x, p.spawn.y, p.spawn.z, 2*p.half[0] + 0.05, 2*p.half[1], 2*p.half[2] + 0.05); kd(p, "box", C.gold, p.spawn.x, y + 0.25, p.spawn.z, 2*p.half[0] + 0.2, 0.3, 2*p.half[2] + 0.2); });
     g.panes.forEach(function(q){ var f = q.a1face, e = eOf(q), L = lOf(q), u = uOf(q); pf(q, f, e, "box", C.warm, u, y + (wh - 0.9)/2, L, wh - 1.1, 0.04, 0); [-0.25, 0.25].forEach(function(s){ pf(q, f, e, "ibox", C.frame, u + s*L, y + (wh - 0.9)/2, 0.07, wh - 1.0, 0.05, 0.04); }); pf(q, f, e, "ibox", C.frame, u, y + wh*0.42, L, 0.09, 0.05, 0.04); });
     g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*6; kd(d, "box", C.conc, 0, y + wh - 0.4, 0, 2*hx + 0.5, 0.8, 2*hz + 0.5); kd(d, "box", C.gold, 0, y + wh - 0.86, 0, 2*hx + 0.3, 0.14, 2*hz + 0.3); });
