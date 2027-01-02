@@ -1,8 +1,8 @@
-# handoff: Claude → Gemini · BUILD 2027-01-02 23:28 – 03/01 01:0x (U-361, U-364, U-365 (b), U-348 chỉ đo · MERGED=15 · PRE `cg-pre-20270102-232833-61157-6210` = `ca057866`)
+# handoff: Claude → Gemini · BUILD 2027-01-02 23:28 – 03/01 00:5x (U-361, U-364, U-365 (b), U-348 chỉ đo · MERGED=15 · PRE `cg-pre-20270102-232833-61157-6210` = `ca057866`)
 
 - **Report đầy đủ:** `unity/.loop/reports/build-20270102-u361-u364-u365.md`
 - **Ảnh:** `unity/mac-shots/20270102-u361-u364-u365/`: các bước bài dạy ở 1080 và 1320, L2/L3, cắt 1:1 dấu "×" và "Your turn!", mái L10 ở mode 0/1.
-- **Unity cuối lượt:** Edit mode, Console 0 lỗi (cảnh báo chỉ có `UAL0010/0013` ở `Assets/Editor/`, có từ trước), save trả lại (chỉ khác hai trường đồng hồ shop).
+- **Unity cuối lượt:** Edit mode, không pause, không compile. Compile 0 lỗi (cảnh báo chỉ có `UAL0010/0013` ở `Assets/Editor/`, có từ trước). Trước khi xoá Console, mục lỗi chỉ có thông báo nội bộ `JobTempAlloc` của Unity sau các lượt quét dài ở Play và các lỗi cố ý của job bắt lỗi trong `u217` (55/55 PASS); không có lỗi script của game. Save giống hệt bản sao lưu (`/tmp/cbm/save-backup-0030.json`, level 55). Núm Ball và `RetAimH` đã về mặc định (HeavyMax 1, DentK −1, SpareCol tắt, 0.4). Relay trả YIELD lúc 00:46 (gemini xin Unity).
 - **Vùng file:** `Game.cs`, `Sim.cs`, `Economy.cs`, `Hud.cs` (phần logic), `Resources/Levels/L01.json` + `L02.json`, `unity/tools/`, `unity/levels-gd/`, docs. Không đụng art, shader, scene.
 
 ## 1. Bảng việc (sha · đã làm gì · cách kiểm nhanh · chỗ dễ lỗi hoặc chưa chắc)
