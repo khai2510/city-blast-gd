@@ -123,4 +123,16 @@ Bài học màn 73 Fuse Alley (02/01 tối, `do-unity/0102-193231`, `0102-193327
 Một lượt 36 ván có sai số khoảng ±3 ván; bảy cặp trạm–Editor lệch cả hai chiều. Khi dựng, nhắm giữa dải (Khó 15–19, Siêu khó 12–16). Kết quả cách mép ≤ 2 ván, trong hoặc ngoài: thêm đúng một lượt 36 ván hạt 13–24 và chốt theo tổng 72 (Khó 24–44, Siêu khó 20–36). Chạy lại cùng hạt không tính là lượt mới. Không có lượt thứ ba.
 
 ### Phép bom thật và trục z (02/01)
-z của file màn và lời giải (web) ngược dấu z của Unity. Mặt "z+" trong m6phys là Unity: đặt nhầm là dán bom vào mặt sau trụ và đọc sai hướng ngã. Dùng `/Users/khaile/cb-do/bom-that/do-bom.sh`, đặt theo đúng toạ độ lời giải. Màn Khó / Siêu khó: 10 lượt nhịp thật, ≥ 9/10 ngã về phía bom, 0 SLIDE (trượt ≥ 1,5 m).
+z của file màn và lời giải (web) ngược dấu z của Unity. Mặt "z+" trong m6phys là Unity: đặt nhầm là dán bom vào mặt sau trụ và đọc sai hướng ngã. Dùng `/Users/khaile/cb-do/bom-that/do-bom.sh`, đặt theo đúng toạ độ lời giải. Màn Khó / Siêu khó: 10 lượt nhịp thật, ≥ 9/10 ngã về phía bom, 0 lượt trượt thật.
+Trượt thật (Lead 02/01 tối), đọc lúc nghiêng 10°: b > 1,5 m (tâm các chân CÒN SỐNG dời), hoặc một chân sống dời > 1,5 m sau khi trừ phần xoay. Chỉ dùng khi chân sống ≥ 25 % khối lượng; dưới mức đó thì xem d-trace.txt (0,1 s) của phiên. "Chân" là các khối ngay trên tầng trệt, không phải trụ trệt. Không làm tròn: L97 có 1 lượt 1,52 m là trượt.
+Nhãn SLIDE của m6phys dựa vào a (tâm chân sống so với tâm MỌI chân lúc đầu), nên chân vỡ một phía làm tâm nhảy dù không có gì trượt. Năm lượt SLIDE giả: L74 a 1,68 / 1,75, b 0,03 / 0,00, chân sống 71 %; L87 a 1,91 / 3,51 / 3,52, b 0,00–0,03, chân sống 65 / 49 / 49 %; một chân dời nhiều nhất 0,82 m. Trượt thật để so: L50 gốc b 1,28–1,70, chân sống 97–98 %, một chân dời 2,13–2,73 m.
+`bang.py` in bảng từng lượt theo luật này. Lời giải phải chia đúng đợt (`<màn>.waves.json`); trạm dừng khi cả lời giải nằm trong một đợt > 1/3 TNT.
+
+### Lối chồng quả giữa thân tháp (02/01)
+Chapel Watch: bốn quả vào MỘT khối thân ở độ cao 15 m làm cả tháp đổ; 10/30 quả thắng 2/10. Phép T (một quả) và quét lối rẻ không thấy. Mọi màn có một tháp giữ nhiều điểm: thử 4 quả lên từng khối thân giữa tháp, phần còn lại của 1/3 TNT vào toà phụ, 10 lượt cho khối xấu nhất. Trượt khi thắng ≥ 2/10 với ≤ 1/3 TNT.
+
+### Toà chính trượt chân hoặc ngã chậm: xem dòng `shove` trong m6phys (02/01, The Cascade)
+`flat share 0.03 v 1.5` nghĩa là lực xô chỉ áp vào 3 % khối lượng toà. Với The Cascade, áp cả thân (`shoveAll: 1`, shove 5) đưa trượt chân từ 1,25–1,93 m về 0,00 và ngã nhanh hơn; tăng mối chân trụ sau ×3 không giúp. Phần khối lượng nhỏ tự nó không phải lỗi (L57, L80, L90 vẫn ngã 10/10): đo bom thật trước, sửa sau. Khi đo bản thử, đặt `L<n>.waves.json` cạnh JSON, không thì trạm có thể lấy `tools/bench/solw/L<n>.txt` và nổ mọi quả trong một đợt.
+
+### Mảnh chân bong và rơi không phải chân sống (luật Lead 02/01 tối)
+Mảnh chân đứt HẾT mối VÀ đã rơi ≥ 1,0 m so với vị trí đầu thì không tính là chân sống, ở cả hai chỗ: phép dời > 1,5 m và tỷ lệ khối lượng chân sống ≥ 25 %. Sau khi bỏ mảnh đó, tỷ lệ dưới 25 % thì ghi "không kết luận", không ghi đạt. Thiếu một trong hai điều kiện (còn mối, hoặc rơi < 1,0 m, hoặc trace không ghi độ cao và mối) thì vẫn tính là chân sống. Trace cũ của bom-that chỉ ghi độ dời ngang. Ví dụ L97 (0102-232455-b, 12 lượt): tấm sàn góc trước đứt hết mối và rơi 2,4–3,2 m ở 8 lượt, còn ba mối với cột tầng trên ở 3 lượt, vỡ ở 1 lượt; tỷ lệ chân sống từ 58–73 % còn 40–73 %.
