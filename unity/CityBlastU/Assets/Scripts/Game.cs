@@ -1971,6 +1971,7 @@ namespace CityBlast
             int piggyBefore = Save.D.shop.pk != null && Save.D.shop.pk.Count > 0 ? Save.D.shop.pk[0] : 0;
             int chestFrom, chestTo; Economy.ChestStep(Save.D.level, levelIdx, out chestFrom, out chestTo);
             Save.D.level = Mathf.Max(Save.D.level, levelIdx + 1);
+            if (firstWin) LevelLoop.NoteWin(levelIdx, L.slot);   // U-343: a position past the last level goes into the loop's record (saved below)
             OfferTiming.NoteWin(ref Save.D.shop.offer, levelIdx + 1);   // U-261: ends the near-loss row (saved below)
             if (firstWin && (levelIdx + 1) % 10 == 0 && Screens.I != null) Screens.I.areaPending = (levelIdx + 1) / 10;   // U-225
             int piggyAfter = Screens.SyncPiggyBank(false);   // U-147.10: Game.Win writes once below

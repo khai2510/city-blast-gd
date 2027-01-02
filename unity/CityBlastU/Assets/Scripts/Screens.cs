@@ -296,7 +296,7 @@ namespace CityBlast
             UI.Place(stC.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 12f * k), new Vector2(158f * k, 158f * k));
             UI.AddIconShadow(stC, -11f * k, 0.48f);
 
-            bool nextOpen = App.I == null || area * 10 < App.I.levels.Count;   // U-225: the last area of the build has no next one
+            bool nextOpen = App.I == null || LevelLoop.On || area * 10 < App.I.levels.Count;   // U-225: the last area of the build has no next one (U-343: unless the loop is on)
             int subFs = Mathf.Max(22, Mathf.RoundToInt(30f * k));
             var sub = UI.CardTxt("s", card, nextOpen ? "Area " + (area + 1) + " is open!" : "More levels soon!", subFs, C.Hex("#FFF3D6"), TextAnchor.MiddleCenter, C.Hex("#0A1A44"), 3.0f * k, 1.4f * k);
             sub.raycastTarget = false;
@@ -1408,7 +1408,8 @@ namespace CityBlast
 
         public bool HomeVisible { get { return home != null && home.gameObject.activeSelf; } }
         // U-228(6) / U-251(1): every level of the build won; flat "New Levels Soon" label opens Map with a gentle 1-beat bounce (no duplicate toast)
-        static bool PastLast { get { return App.I != null && App.I.levels.Count > 0 && Save.D.level >= App.I.levels.Count; } }
+        // U-343: never with LevelLoop.On (past the last level the loop gives the next one)
+        static bool PastLast { get { return !LevelLoop.On && App.I != null && App.I.levels.Count > 0 && Save.D.level >= App.I.levels.Count; } }
         public RectTransform HomeCoinPill;
         // U-272(1): exact Home sky-gap anchor below CITY BLAST! logo and clear width between left/right hex rails
         public float HomeLogoBottomCss { get; private set; }
@@ -2946,7 +2947,9 @@ namespace CityBlast
         string ComputeMapKey()
         {
             int totalLv = App.I != null && App.I.levels != null ? App.I.levels.Count : 0;
-            return Save.D.level + "|" + mapChapterOffset + "|" + totalLv;
+            string key = Save.D.level + "|" + mapChapterOffset + "|" + totalLv;
+            // U-343: past the last level the node to play shows the loop's level, which a replay won from the Map can change
+            return LevelLoop.On ? key + "|" + LevelData.SlotAt(Save.D.level + 1) : key;
         }
 
         void EnsureMapShell()
@@ -3099,8 +3102,9 @@ namespace CityBlast
             if (mapPlayBtnGo != null) { mapPlayBtnGo.SetActive(false); mapPlayBtnGo.transform.SetParent(null, false); Destroy(mapPlayBtnGo); mapPlayBtnGo = null; }
             mapSoonRt = null;
 
-            var lv = App.I.levels;
-            int totalLv = lv.Count;
+            // U-343: with LevelLoop.On the road goes on past the last level: the position after the one to play is always drawn
+            // (locked), the nodes past the last level show what the loop gives them (App.Info)
+            int totalLv = LevelLoop.On ? Mathf.Max(App.I.levels.Count, Save.D.level + 2) : App.I.levels.Count;
             int cur = Mathf.Max(0, Save.D.level);
             int curView = Mathf.Min(cur, Mathf.Max(0, totalLv - 1));
 
@@ -3114,7 +3118,7 @@ namespace CityBlast
             {
                 int i = startIdx + slot;
                 int k = i;
-                var li = lv[i];
+                var li = App.I.Info(i);
                 Vector2 rp = MapRoadPts[slot];
 
                 bool isCur = i == cur;
@@ -3199,7 +3203,7 @@ namespace CityBlast
                         ck.type = UnityEngine.UI.Image.Type.Simple; ck.preserveAspect = true; ck.raycastTarget = false;
                         UI.Place(ck.rectTransform, new Vector2(1, 1), (isBoss || isHard) ? new Vector2(6, -4) : new Vector2(3, 3), new Vector2(24, 24), new Vector2(1, 1));
                     }
-                    if (!string.IsNullOrEmpty(li.name))
+                    if (li != null && !string.IsNullOrEmpty(li.name))
                     {
                         var pill = UI.Img("lbl", node.transform, "ui-pill-node-label");
                         pill.raycastTarget = false;

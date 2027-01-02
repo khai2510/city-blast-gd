@@ -103,8 +103,9 @@ namespace CityBlast
             {
                 var L = LevelData.Load(slot); if (L == null) continue;
                 data[levels.Count] = L;
-                levels.Add(new LevelInfo { slot = slot, name = L.name, hard = L.hard, boss = L.boss });
+                levels.Add(new LevelInfo { slot = slot, name = L.name, tier = L.tier, hard = L.hard, boss = L.boss });
             }
+            LevelLoop.Bind(levels);   // U-343: past the last level (LevelLoop.On)
             Intros.QuietGrants(Save.D.level + 1);
             GameClock.Read();   // U-132 / U-133: guarded monotonic clock
             ApplyReduceMotion();
@@ -234,7 +235,15 @@ namespace CityBlast
         public bool LoseCardOpen { get { return game != null && game.LoseOpen; } }   // U-147.8
         public bool InLevel { get { return busy || game != null; } }   // U-228(6): a level is starting (pick card, build) or on
 
-        public LevelInfo Info(int idx) { return idx >= 0 && idx < levels.Count ? levels[idx] : null; }
+        // U-343: with LevelLoop.On a position past the last level (or one whose level is kept from the first try) answers for the
+        // level the loop gives it; off, as before
+        public LevelInfo Info(int idx)
+        {
+            if (LevelLoop.On) { int r = LevelLoop.IndexAt(idx); return r >= 0 && r < levels.Count ? levels[r] : null; }
+            return idx >= 0 && idx < levels.Count ? levels[idx] : null;
+        }
+        // nothing to play at position idx ("More levels soon"): past the last level with the loop off
+        bool Past(int idx) { return LevelLoop.On ? LevelLoop.IndexAt(idx) < 0 : idx >= levels.Count; }
 
         public void ApplyReduceMotion()
         {
@@ -261,7 +270,7 @@ namespace CityBlast
 
         public void Play(int idx, string from, bool retry = false, bool noPick = false, bool armNet = false)
         {
-            if (idx >= levels.Count) { PlayLevel(idx, retry, noPick, armNet); return; }   // "More levels soon": no life needed
+            if (Past(idx)) { PlayLevel(idx, retry, noPick, armNet); return; }   // "More levels soon": no life needed
             Gate(from, () => PlayLevel(idx, retry, noPick, armNet));
         }
 
@@ -292,20 +301,22 @@ namespace CityBlast
         public void PlayLevel(int idx, bool retry = false, bool noPick = false, bool armNet = false)
         {
             if (busy) return;
-            if (idx >= levels.Count) { GoHome(0, false, true); Screens.I.ShowMap(); UI.Toast("More levels soon"); return; } // toast last: ShowMap adds the map as the root's last child
+            if (Past(idx)) { GoHome(0, false, true); Screens.I.ShowMap(); UI.Toast("More levels soon"); return; } // toast last: ShowMap adds the map as the root's last child
             StartCoroutine(PlayRun(idx, retry, noPick, armNet));
         }
 
         IEnumerator PlayRun(int idx, bool retry, bool noPick, bool armNet = false)
         {
             busy = true;
-            var li = levels[idx];
+            // U-343: the level position idx plays (itself, or past the last level the loop's pick); idx stays the position
+            int ri = LevelLoop.On ? LevelLoop.IndexAt(idx) : idx;
+            var li = levels[ri];
             // U-23a: the booster pick before a Hard / Boss level, on top of whatever screen called Play (✕ = stay there)
             List<string> picks = null;
             if (!noPick && PreWants(idx, li))
             {
                 bool closed = false;
-                yield return Overlays.PreLevel(idx + 1, li.boss, p => picks = p, () => closed = true, data[idx].HasKeep);   // U-277
+                yield return Overlays.PreLevel(idx + 1, li.boss, p => picks = p, () => closed = true, data[ri].HasKeep);   // U-277
                 if (closed)
                 {
                     busy = false;
@@ -321,7 +332,8 @@ namespace CityBlast
             // U-94a (Khai 19/12): the level is built first and seen for 0.6 s, then its intro cards come up over it (web INTROFIRST
             // showed them before the build). Never on Hard / Boss levels (Intros.Due), so never together with picks.
             var cards = retry ? new List<IntroDef>() : Intros.Due(idx + 1, li.hard || li.boss);
-            var L = data[idx];
+            var L = data[ri];
+            LevelLoop.Started(idx, ri);   // U-343: the first try of a position past the last level keeps its level (before level_start)
             if (cityBackdrop != null) cityBackdrop.RebuildForPad(L.padX, L.padZ, L.padR);
             if (padGo != null)
             {

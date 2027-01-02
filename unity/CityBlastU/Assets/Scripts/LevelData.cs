@@ -155,8 +155,13 @@ namespace CityBlast
                 slots = l.ToArray(); return slots;
             }
         }
-        // slot played at 1-based position levelN (levelN itself when out of range: old callers keep working)
-        public static int SlotAt(int levelN) { var s = Slots; return levelN >= 1 && levelN <= s.Length ? s[levelN - 1] : levelN; }
+        // slot played at 1-based position levelN (levelN itself when out of range: old callers keep working). U-343: with
+        // LevelLoop.On the loop answers first (past the last level, or a level kept from the first try of the position)
+        public static int SlotAt(int levelN)
+        {
+            int ls = LevelLoop.SlotAt(levelN); if (ls > 0) return ls;
+            var s = Slots; return levelN >= 1 && levelN <= s.Length ? s[levelN - 1] : levelN;
+        }
         // 0-based index of a slot in play order, -1 if not on the path
         public static int IndexOfSlot(int slot) { return System.Array.IndexOf(Slots, slot); }
 

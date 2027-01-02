@@ -542,7 +542,7 @@ namespace CityBlast
             bool isHard = li != null && li.hard && !isBoss;
             bool claimed2x = false, watchedRvThisWin = false, rvBusy = false;
             bool useRvFor2x = levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable();
-            bool lastLv = App.I != null && App.I.levels.Count > 0 && levelN >= App.I.levels.Count;
+            bool lastLv = !LevelLoop.On && App.I != null && App.I.levels.Count > 0 && levelN >= App.I.levels.Count;   // U-343: the loop has a next one
             MockAds.RecordWin();
 
             float k = K1Scale();
