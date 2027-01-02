@@ -1,0 +1,39 @@
+home-1320 toast[313..1007]x[841..969] | top[0..1320]x[204..414]
+map-1320 toast[313..1007]x[573..701] | top[0..1320]x[267..495]
+mapsettings-1320 toast[385..935]x[435..562] | top=none
+shop-1320 toast[325..995]x[501..629] | top[0..1320]x[282..444]
+shortage-1320 toast[313..1007]x[841..969] | top[0..1320]x[204..414]
+oops19-1320 keepArt[378..936]x[880..1438] oopsHead[156..1164]x[1381..1586]
+oops15-1320 keepArt[402..912]x[1042..1552] oopsHead[156..1164]x[1530..1735]
+oops1-1320 keepArt[426..894]x[1063..1531] oopsHead[156..1164]x[1536..1740]
+chain1-1320 lose/col=False getmore/col=True
+chain2-1320 lose/col=False getmore/col=False coinShortage/col=True
+chain3-1320 lose/col=False getmore/col=True cs=False
+chain4-1320 lose/col=True gm=False
+chain5-1320 getmore/col=False coinShortage/col=True
+chain6-1320 getmore/col=True cs=False
+home-1080 toast[308..772]x[536..622] | top[0..1080]x[109..250]
+map-1080 toast[308..772]x[259..345] | top[0..1080]x[54..207]
+mapsettings-1080 toast[355..725]x[167..252] | top=none
+shop-1080 toast[315..765]x[195..280] | top[0..1080]x[25..157]
+shortage-1080 toast[308..772]x[535..621] | top[0..1080]x[108..249]
+oops19-1080 keepArt[318..757]x[503..942] oopsHead[144..936]x[897..1060]
+oops15-1080 keepArt[329..746]x[617..1034] oopsHead[128..952]x[1016..1185]
+oops1-1080 keepArt[349..731]x[634..1017] oopsHead[128..952]x[1020..1189]
+home-750 toast[215..535]x[372..431] | top[0..750]x[75..173]
+map-750 toast[215..535]x[180..240] | top[0..750]x[38..144]
+mapsettings-750 toast[247..503]x[116..175] | top=none
+shop-750 toast[222..528]x[135..195] | top[0..750]x[17..109]
+shortage-750 toast[215..535]x[372..431] | top[0..750]x[75..173]
+oops19-750 keepArt[221..526]x[350..654] oopsHead[100..650]x[623..736]
+oops15-750 keepArt[228..518]x[429..718] oopsHead[89..661]x[706..823]
+oops1-750 keepArt[242..508]x[441..706] oopsHead[89..661]x[709..826]
+chain1-750 lose/col=False getmore/col=True
+chain2-750 lose/col=False getmore/col=False coinShortage/col=True
+chain3-750 lose/col=False getmore/col=True cs=False
+chain4-750 lose/col=True gm=False
+chain5-750 getmore/col=False coinShortage/col=True
+chain6-750 getmore/col=True cs=False
+save same True, console errors 0
+65 s
+DONE

@@ -1,0 +1,115 @@
+// test 466df4cf4 (Claude 03/01 01:5x): U-372 Cleared fireworks, U-373 Oops centering, U-376 toast placement, U-377 nested modals.
+// Started in EDIT mode; enters/leaves Play itself; save restored byte for byte. Log /tmp/cbm/t0147.txt, shots /tmp/cbm/t0147/*.png
+if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return "leave Play first";
+var F = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public;
+string KEY = CityBlast.Save.Key, dir = "/tmp/cbm/t0147/", log = "/tmp/cbm/t0147.txt";
+System.IO.Directory.CreateDirectory(dir); foreach (var f in System.IO.Directory.GetFiles(dir)) System.IO.File.Delete(f);
+System.IO.File.WriteAllText(log, "");
+Action<string> L = s => System.IO.File.AppendAllText(log, s + "\n");
+string orig = PlayerPrefs.GetString(KEY, ""); int q0 = QualitySettings.GetQualityLevel(); bool bg0 = Application.runInBackground;
+System.IO.File.WriteAllText("/tmp/cbm/t0147-save.txt", orig);
+var ea = typeof(Editor).Assembly; var tGV = ea.GetType("UnityEditor.GameView"); var tGS = ea.GetType("UnityEditor.GameViewSizes"); var tS = ea.GetType("UnityEditor.GameViewSize"); var tT = ea.GetType("UnityEditor.GameViewSizeType");
+var sizes = typeof(ScriptableSingleton<>).MakeGenericType(tGS).GetProperty("instance").GetValue(null, null);
+var grp = tGS.GetProperty("currentGroup", F).GetValue(sizes, null); var tGr = grp.GetType();
+Func<int, int, string, int> ensureSize = (sw, sh, nm) => {
+  int cnt = (int)tGr.GetMethod("GetTotalCount").Invoke(grp, null);
+  for (int i = 0; i < cnt; i++) { var z = tGr.GetMethod("GetGameViewSize").Invoke(grp, new object[] { i }); if ((int)tS.GetProperty("width").GetValue(z, null) == sw && (int)tS.GetProperty("height").GetValue(z, null) == sh) return i; }
+  tGr.GetMethod("AddCustomSize").Invoke(grp, new[] { Activator.CreateInstance(tS, new object[] { Enum.Parse(tT, "FixedResolution"), sw, sh, nm }) });
+  return cnt; };
+var gv = EditorWindow.GetWindow(tGV); var pSel = tGV.GetProperty("selectedSizeIndex", F); int gi0 = (int)pSel.GetValue(gv, null);
+int curW = 1320, curH = 2868, curTop = 186, curBot = 102;
+Action<int, int, int, int> setRes = (sw, sh, top, bot) => { curW = sw; curH = sh; curTop = top; curBot = bot; pSel.SetValue(gv, ensureSize(sw, sh, "t " + sw + "x" + sh), null); gv.Repaint(); };
+Func<int, int, int, string, CityBlast.SaveData> mk = (lv, coins, n, keys) => {
+  var d = new CityBlast.SaveData(); d.level = lv; d.coins = coins; d.tutv = CityBlast.Save.TUT_V;
+  foreach (var k in keys.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)) { CityBlast.SaveData.Set(d.bseen, k, 1); CityBlast.SaveData.Set(d.bst, k, n); }
+  foreach (var it in CityBlast.Intros.All) { var m = d.Intro(it.id); m.c = m.f = 1; }
+  foreach (var id in new[] { "t2l1", "t2l2", "pre_wreck", "pre_net", "pre_sky" }) d.Intro(id).f = 1;
+  d.shop.offer.giftDay = CityBlast.GuardedClock.Day(DateTimeOffset.UtcNow.ToUnixTimeSeconds(), (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalSeconds);
+  return d; };
+Action<CityBlast.SaveData> use = d => { CityBlast.Save.D = d; CityBlast.Save.Write(); };
+Action<string> drop = n => { var t = CityBlast.UI.root != null ? CityBlast.UI.root.Find(n) : null; if (t != null) UnityEngine.Object.DestroyImmediate(t.gameObject); };
+Action dropAll = () => { foreach (var n in new[] { "lose", "cleared", "win", "getmore", "coinShortage", "settings", "dailyModal", "offerModal", "moreLives", "chestModal" }) drop(n); };
+Func<string, string, bool> click = (rootN, btnN) => { var t = CityBlast.UI.root != null ? CityBlast.UI.root.Find(rootN) : null; if (t == null) { L("click: no " + rootN); return false; }
+  foreach (var b in t.GetComponentsInChildren<UnityEngine.UI.Button>(false)) if (b.name == btnN) { b.onClick.Invoke(); return true; }
+  L("click: no " + rootN + "/" + btnN); return false; };
+Func<string, bool> act = n => { var t = CityBlast.UI.root != null ? CityBlast.UI.root.Find(n) : null; return t != null && t.gameObject.activeInHierarchy; };
+Func<string, string, string> colState = (rootN, sub) => { var t = CityBlast.UI.root != null ? CityBlast.UI.root.Find(rootN) : null; if (t == null) return rootN + "=none"; var c = t.Find(sub); return rootN + "/" + sub + "=" + (c == null ? "none" : c.gameObject.activeSelf.ToString()); };
+// rect of a named object in Game-view px from the top: "name[x0..x1]x[y0..y1]"
+var corners = new Vector3[4];
+Func<string, string> rectOf = nm => { if (CityBlast.UI.root == null) return nm + "?";
+  RectTransform best = null; foreach (var rt in CityBlast.UI.root.GetComponentsInChildren<RectTransform>(false)) if (rt.name == nm) { best = rt; }
+  if (best == null) return nm + "=none";
+  best.GetWorldCorners(corners); var cv = best.GetComponentInParent<Canvas>().rootCanvas; Camera cam = cv.renderMode == RenderMode.ScreenSpaceOverlay ? null : cv.worldCamera;
+  float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; foreach (var c in corners) { var p = RectTransformUtility.WorldToScreenPoint(cam, c); x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); y0 = Mathf.Min(y0, p.y); y1 = Mathf.Max(y1, p.y); }
+  return nm + "[" + x0.ToString("0") + ".." + x1.ToString("0") + "]x[" + (curH - y1).ToString("0") + ".." + (curH - y0).ToString("0") + "]"; };
+Action<string> toastInfo = tag => L(tag + " " + rectOf("toast") + " | " + rectOf("top") );
+var A = new List<Action>(); var T = new List<float>(); var N = new List<string>(); var P = new List<Action>();
+Action<Action, float, string, Action> S = (a, t, n, p) => { A.Add(a); T.Add(t); N.Add(n); P.Add(p); };
+string toastMsg = "Daily Gift: +100 Coins!";
+foreach (var sz in new[] { new[] { 1320, 2868, 186, 102 }, new[] { 1080, 1920, 0, 0 }, new[] { 750, 1334, 0, 0 } }) {
+  int w = sz[0], h = sz[1], top = sz[2], bot = sz[3]; string tg = "-" + w;
+  S(() => { setRes(w, h, top, bot); dropAll(); use(mk(15, 1240, 0, "wreck net")); CityBlast.App.I.GoHome(0); CityBlast.Screens.I.ShowHome(); }, 1.2f, null, null);
+  S(() => CityBlast.UI.Toast(toastMsg), 0.5f, "u376-home" + tg, () => toastInfo("home" + tg));
+  S(() => CityBlast.Screens.I.ShowMap(), 0.9f, null, null);
+  S(() => CityBlast.UI.Toast(toastMsg), 0.5f, "u376-map" + tg, () => toastInfo("map" + tg));
+  S(() => CityBlast.Screens.I.ShowSettings(null), 0.6f, null, null);
+  S(() => CityBlast.UI.Toast("Sound Off"), 0.5f, "u376-mapsettings" + tg, () => toastInfo("mapsettings" + tg));
+  S(() => { drop("settings"); CityBlast.Screens.I.ShowShop(); }, 0.9f, null, null);
+  S(() => CityBlast.UI.Toast("Purchases restored!"), 0.5f, "u376-shop" + tg, () => toastInfo("shop" + tg));
+  S(() => { CityBlast.Screens.I.ShowHome(); CityBlast.Overlays.CoinShortage(900, "Ball", null); }, 0.8f, null, null);
+  S(() => CityBlast.UI.Toast(toastMsg), 0.5f, "u376-shortage" + tg, () => toastInfo("shortage" + tg));
+  foreach (var lvn in new[] { 19, 15, 1 }) { int ln = lvn;
+    S(() => { dropAll(); CityBlast.Save.D.coins = 550; CityBlast.Overlays.Lose(ln, 0.5f, "OOPS!", null, false, false, null, null, null, null); }, 1.0f, "u373-oops" + ln + tg, () => L("oops" + ln + tg + " " + rectOf("keepArt") + " " + rectOf("oopsHead"))); }
+  if (w != 1080) {
+    // U-377: Oops! (L19, 0 Net) -> Get Safety Net -> GetMore -> buy (short) -> CoinShortage -> X -> X
+    S(() => { dropAll(); CityBlast.Save.D.coins = 550; CityBlast.SaveData.Set(CityBlast.Save.D.bst, "net", 0); CityBlast.Overlays.Lose(19, 0.5f, "OOPS!", null, false, false, null, null, null, null); }, 0.9f, null, null);
+    S(() => click("lose", "oopsGetNetBtn"), 0.8f, "u377-oops-getmore" + tg, () => L("chain1" + tg + " " + colState("lose", "col") + " " + colState("getmore", "col")));
+    S(() => click("getmore", "buy"), 0.8f, "u377-oops-shortage" + tg, () => L("chain2" + tg + " " + colState("lose", "col") + " " + colState("getmore", "col") + " " + colState("coinShortage", "col")));
+    S(() => click("coinShortage", "closeX"), 0.9f, "u377-oops-back1" + tg, () => L("chain3" + tg + " " + colState("lose", "col") + " " + colState("getmore", "col") + " cs=" + act("coinShortage")));
+    S(() => click("getmore", "closeX"), 0.9f, "u377-oops-back2" + tg, () => L("chain4" + tg + " " + colState("lose", "col") + " gm=" + act("getmore")));
+    // Shop -> GetMore -> CoinShortage
+    S(() => { dropAll(); CityBlast.Save.D.coins = 100; CityBlast.Screens.I.ShowShop(); }, 0.8f, null, null);
+    S(() => CityBlast.Overlays.GetMore(CityBlast.Boosters.Get("wreck"), null), 0.7f, null, null);
+    S(() => click("getmore", "buy"), 0.8f, "u377-shop-shortage" + tg, () => L("chain5" + tg + " " + colState("getmore", "col") + " " + colState("coinShortage", "col")));
+    S(() => click("coinShortage", "closeX"), 0.9f, "u377-shop-back" + tg, () => L("chain6" + tg + " " + colState("getmore", "col") + " cs=" + act("coinShortage")));
+  }
+  // U-372 Cleared!
+  S(() => { dropAll(); CityBlast.Screens.I.ShowHome(); CityBlast.Overlays.Cleared(14, 0.92f, 50, 0, 1, null, null); }, 0.55f, "u372-t055" + tg, null);
+  S(null, 0.5f, "u372-t105" + tg, null);
+  S(null, 0.5f, "u372-t155" + tg, null);
+  S(null, 0.7f, "u372-t225" + tg, null);
+  S(null, 1.0f, "u372-t325" + tg, null);
+}
+S(() => dropAll(), 0.3f, null, null);
+int step = -1, stage = 0, lastF = -1, capF = -100; double t0 = 0, start = EditorApplication.timeSinceStartup; string fail = null; int errs = 0; string errTxt = "";
+Func<double> now = () => EditorApplication.timeSinceStartup;
+Application.LogCallback onLog = (c, st, ty) => { if (ty == LogType.Error || ty == LogType.Exception) { errs++; if (errTxt.Length < 2000) errTxt += c + "\n"; } };
+EditorApplication.CallbackFunction cb = null;
+Action finish = () => { EditorApplication.update -= cb; Application.logMessageReceived -= onLog; pSel.SetValue(gv, gi0, null); QualitySettings.SetQualityLevel(q0, false); Application.runInBackground = bg0;
+  PlayerPrefs.SetString(KEY, orig); PlayerPrefs.Save(); bool same = PlayerPrefs.GetString(KEY, "") == orig; if (same) System.IO.File.Delete("/tmp/cbm/t0147-save.txt");
+  L("save same " + same + ", console errors " + errs + "\n" + errTxt + (now() - start).ToString("0") + " s\n" + (fail == null ? "DONE" : "ERR " + fail)); };
+cb = () => { try {
+  if (stage == 2) { if (!EditorApplication.isPlaying && !EditorApplication.isPlayingOrWillChangePlaymode) { stage = 3; finish(); } return; }
+  if (stage == 3) return;
+  if (stage == 0) { if (EditorApplication.isPlaying && CityBlast.App.I != null && CityBlast.Screens.I != null) { stage = 1; t0 = now(); } else if (now() - start > 90) { fail = "Play did not start"; stage = 2; EditorApplication.isPlaying = false; } return; }
+  if (!EditorApplication.isPlaying) { fail = "Play stopped at step " + step; stage = 2; return; }
+  EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate(); Application.runInBackground = true;
+  if (CityBlast.UI.root != null) foreach (var c in CityBlast.UI.root.GetComponentsInChildren<CityBlast.SafeColumnFitter>()) { var r = (RectTransform)c.transform;
+    if (curTop > 0 || curBot > 0) { if (r.anchorMax.y > 0.999f) { r.anchorMin = new Vector2(r.anchorMin.x, (float)curBot / curH); r.anchorMax = new Vector2(r.anchorMax.x, 1f - (float)curTop / curH); } }
+    else { r.anchorMin = new Vector2(r.anchorMin.x, 0f); r.anchorMax = new Vector2(r.anchorMax.x, 1f); } }
+  if (Time.frameCount == lastF) return; lastF = Time.frameCount;
+  if (step < 0) { if (now() - t0 < 2.5) return; step = 0; t0 = now(); if (A[0] != null) A[0](); return; }
+  if (capF >= 0) { if (Time.frameCount < capF + 3) return; capF = -100; }
+  else {
+    if (now() - t0 < T[step]) return;
+    if (P[step] != null) P[step]();
+    if (N[step] != null) { ScreenCapture.CaptureScreenshot(dir + N[step] + ".png"); capF = Time.frameCount; return; }
+  }
+  step++; t0 = now();
+  if (step >= A.Count) { stage = 2; EditorApplication.isPlaying = false; return; }
+  try { if (A[step] != null) A[step](); } catch (Exception e) { L("step " + step + " ERR " + (e.InnerException ?? e).Message); }
+} catch (Exception e) { fail = "" + (e.InnerException ?? e); if (stage < 2) { stage = 2; EditorApplication.isPlaying = false; } } };
+QualitySettings.SetQualityLevel(2, false); setRes(1320, 2868, 186, 102);
+use(mk(15, 1240, 0, "wreck net"));
+Application.logMessageReceived += onLog; EditorApplication.update += cb; EditorApplication.isPlaying = true;
+return "started " + A.Count + " steps";
