@@ -2098,6 +2098,8 @@ namespace CityBlast
             return root.gameObject;
         }
 
+        readonly Dictionary<GameObject, int> modalHiddenCounts = new Dictionary<GameObject, int>();
+
         internal PopupCleanupGuard HideBackdropHudForModal(GameObject modalHost)
         {
             var hidden = new List<GameObject>();
@@ -2107,10 +2109,22 @@ namespace CityBlast
                 for (int i = 0; i < screen.childCount; i++)
                 {
                     var ch = screen.GetChild(i);
-                    if ((ch.name == "col" || ch.name == "tabbar") && ch.gameObject.activeSelf)
+                    if (ch.name != "col" && ch.name != "tabbar") continue;
+                    var go = ch.gameObject;
+                    // F131: Ref-count Home/Shop/Map col & tabbar hiding (matching Hud.PushModalHide)
+                    // so nested/re-opened modals (e.g. CoinShortage -> Daily Gift -> CoinShortage, GetMore -> CoinShortage)
+                    // never leak a duplicate coin pill & Home/Shop HUD back behind the top modal when the prior modal destroys at frame end.
+                    int depth;
+                    if (modalHiddenCounts.TryGetValue(go, out depth) && depth > 0)
                     {
-                        ch.gameObject.SetActive(false);
-                        hidden.Add(ch.gameObject);
+                        modalHiddenCounts[go] = depth + 1;
+                        hidden.Add(go);
+                    }
+                    else if (go.activeSelf)
+                    {
+                        go.SetActive(false);
+                        modalHiddenCounts[go] = 1;
+                        hidden.Add(go);
                     }
                 }
             };
@@ -2125,7 +2139,27 @@ namespace CityBlast
             return Overlays.AttachCleanup(modalHost, () =>
             {
                 for (int i = 0; i < hidden.Count; i++)
-                    if (hidden[i] != null) hidden[i].SetActive(true);
+                {
+                    var go = hidden[i];
+                    int depth;
+                    if (modalHiddenCounts.TryGetValue(go, out depth))
+                    {
+                        depth--;
+                        if (depth <= 0)
+                        {
+                            modalHiddenCounts.Remove(go);
+                            if (go != null) go.SetActive(true);
+                        }
+                        else
+                        {
+                            modalHiddenCounts[go] = depth;
+                        }
+                    }
+                    else if (go != null)
+                    {
+                        go.SetActive(true);
+                    }
+                }
                 if (pushedHudHide && hudRef != null) hudRef.PopModalHide();
             });
         }
