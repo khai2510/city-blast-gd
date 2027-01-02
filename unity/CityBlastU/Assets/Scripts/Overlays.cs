@@ -4733,7 +4733,7 @@ namespace CityBlast
         // ---------------------------------------------------------------- pre-level booster pick (U-23a, web main/prelevel.js)
         // Before a Hard / Boss level: "Hard Level N" / "Boss Level N", "Pick Your Boosters", the 3 tray boosters as round tiles
         // (owned count, "+" when 0 = Get more, locked = lock + "Lv.N", picked = gold tile + check), one PLAY, ✕ (nothing spent).
-        // Teach: the first unlocked + owned booster not yet taught gets the hand on its tile (0 words), once per booster.
+        // No teach hand (U-362).
         // onPlay gets the picked keys (spent by Game.PrePaid at the level start); ✕ calls onClose. Layout = logic skeleton:
         // the look (U-23 visual) is Gemini's.
         // U-277: hasKeep false (no blue building on the level) = no Safety Net tile; the other tiles close up and centre.
@@ -4742,13 +4742,11 @@ namespace CityBlast
             bool done = false, closed = false;
             var picks = new List<string>();
             var tiles = new List<BoosterDef>();
-            foreach (var b in Boosters.Pick) if (hasKeep || b.key != "net") tiles.Add(b);
-            string teach = null;
-            foreach (var b in tiles)   // U-263: +3 TNT is a tile here too
-                if (Boosters.Unlocked(b.key) && Boosters.Stock(b.key) > 0 && Save.D.Intro("pre_" + b.key).f == 0) { teach = b.key; break; }
-            // U-284(A): Each booster shows its teach hand on at most ONE PreLevel open (closing X, pressing Play, or leaving all count as taught -> L40 has no hand)
-            if (teach != null) { Save.D.Intro("pre_" + teach).f = 1; Save.Write(); }
-            Action teachOff = () => { teach = null; };
+            foreach (var b in Boosters.Pick) if (hasKeep || b.key != "net") tiles.Add(b);   // U-263: +3 TNT is a tile here too
+            // U-362 (Khai 02/01/2027: "Có hình bàn tay khi mà chọn booster trước khi chơi, không cần cái yếu tố đó"): the teach hand
+            // of U-284(A) / U-299(4) / F107 (on the first owned booster not yet taught, once per booster, "pre_<key>") is gone with
+            // its bob (PreHandBob). It was drawn over the row, which was laid out as with no hand, so no tile moves. Old "pre_" marks
+            // in a save are never read.
 
             // U-279: K1 PreLevel card (Normal blue / Hard purple / Boss red; 88% dark scrim + hide HUD/Home behind; exact K1/pre.png geometry)
             var li = App.I != null ? App.I.Info(levelN - 1) : null;
@@ -4804,7 +4802,7 @@ namespace CityBlast
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.gameObject.AddComponent<UIPressSpring>();
-            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); teachOff(); closed = true; done = true; });
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); closed = true; done = true; });
 
             // Hard / Boss subtitle & tilted coin reward tag on top-left shoulder (U-322(d): crisp "Hard!"/"Boss!" + coin/+N without micro "Bonus")
             UnityEngine.UI.Image bonusTag = null;
@@ -4856,7 +4854,7 @@ namespace CityBlast
             var playWrap = UI.Node("playWrap", card.transform);
             playWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = priBtnH;
             playWrap.gameObject.AddComponent<UIBreathe>();
-            var play = UI.Btn("play", playWrap, "ui-k-btn-green", null, 0, () => { teachOff(); Motion.FlashTransition(); done = true; });
+            var play = UI.Btn("play", playWrap, "ui-k-btn-green", null, 0, () => { Motion.FlashTransition(); done = true; });
             if (play.targetGraphic is UnityEngine.UI.Image playIm) ApplyK1Slice(playIm, k);
             UI.Place((RectTransform)play.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(priBtnW, priBtnH));
             UISheenSweep.Attach(play.transform, 10f * k, 44f * k, 180f * k);
@@ -4886,8 +4884,6 @@ namespace CityBlast
                 float badgeSz = (cnt <= 2 ? 38f : (cnt == 3 ? 34f : 30f)) * k;
 
                 float slotCenterY = 0f;
-                int teachIdx = -1;
-                float teachX = 0f, teachTopY = 0f;
 
                 for (int i = 0; i < cnt; i++)
                 {
@@ -4904,7 +4900,6 @@ namespace CityBlast
 
                     var tileBtn = UI.Btn("t-" + bk, slotN, bgSp, null, 0, () =>
                     {
-                        teachOff();
                         if (!Boosters.Unlocked(bk)) { UI.Toast("Unlocks at Lv." + b.unlockAt); render(); return; }
                         if (Boosters.Stock(bk) <= 0)
                         {
@@ -4952,42 +4947,6 @@ namespace CityBlast
                     nt.horizontalOverflow = HorizontalWrapMode.Overflow;
                     nt.verticalOverflow = VerticalWrapMode.Overflow;
                     UI.Stretch(nt.rectTransform, 1f, 1f, 1f, 1f);
-
-                    if (bk == teach)
-                    {
-                        teachIdx = i;
-                        teachX = xOff;
-                        // U-299(4): Keep row identical to no-hand card; clamp fingertip so 1.4x hand + outline stays >= 5.5*k below "Select Boosters" (+76*k)
-                        teachTopY = slotCenterY + boxSz * 0.22f;
-                    }
-                }
-
-                // U-284(A) + U-299(4) + F107: teach hand with bold dark-blue outline ON TOP of all tiles,
-                // shifted clear of the top-left Hard/Boss +50/+100 reward badge on tile 0 and kept strictly inside the 148*k cream well (wrist <= +62*k)
-                if (teachIdx >= 0)
-                {
-                    bool isRightEdge = cnt >= 2 && teachIdx == cnt - 1;
-                    bool clearBonusLeft = (isHard || isBoss) && teachIdx == 0 && !isRightEdge;
-                    var hand = UI.Img("hand", row, "ic-hand");
-                    hand.type = UnityEngine.UI.Image.Type.Simple; hand.preserveAspect = true; hand.raycastTarget = false;
-                    var handOl = hand.gameObject.AddComponent<CartoonOutline>();
-                    handOl.outlineColor = C.Hex("#0A2358");
-                    handOl.thickness = 2.6f * k;
-                    handOl.shadowDrop = 1.6f * k;
-                    float handSz = (clearBonusLeft ? 50f : 54f) * k;
-                    float tipX = clearBonusLeft
-                        ? Mathf.Max(teachX + 6f * k, -98f * k)
-                        : teachX + (isRightEdge ? 20f : -20f) * k;
-                    float tipY = Mathf.Min(teachTopY, 62f * k - 0.88f * handSz - 2.6f * k);
-                    UI.Place(hand.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(tipX, tipY), new Vector2(handSz, handSz), new Vector2(0.18f, 0.93f));
-                    hand.rectTransform.localScale = new Vector3(isRightEdge ? -1f : 1f, 1f, 1f);
-                    hand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isRightEdge ? -98f : 98f);
-                    hand.transform.SetAsLastSibling();
-                    if (!Save.D.rm)
-                    {
-                        var bob = hand.gameObject.AddComponent<PreHandBob>();
-                        bob.ampY = -3.5f * k; // bobs downward into tile so wrist stays <= +62*k inside cream well
-                    }
                 }
             };
             render();
@@ -5035,21 +4994,6 @@ namespace CityBlast
         }
 
         void OnApplicationPause(bool paused) { if (!paused) Sync(); }   // back from the background: the real count at once
-    }
-
-    // U-284(A): Pre-level teach hand sits ABOVE the tile pointing down and bobs only upward (+ampY -> 0), never dipping over the icon or badges
-    public class PreHandBob : MonoBehaviour
-    {
-        public float ampY = 6f;
-        Vector2 p0; bool init;
-        void Update()
-        {
-            var rt = (RectTransform)transform;
-            if (!init) { p0 = rt.anchoredPosition; init = true; }
-            float k = Mathf.Repeat(Time.unscaledTime, 1.15f) / 1.15f;
-            float lift = k < 0.5f ? (1f - Mathf.Sin(k * 2f * Mathf.PI)) : 1f;
-            rt.anchoredPosition = p0 + new Vector2(0f, ampY * lift);
-        }
     }
 
     // U-128 Sample D v2: gentle inertial pendulum sway on the hanging BONUS tag (off when Reduce Motion is enabled)
