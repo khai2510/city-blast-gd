@@ -1,0 +1,45 @@
+// U-353 quick check (Claude test 02/01): L10 + L44 plan shot, Ball at block i, shots after the tap. EDIT mode start. Not in Assets.
+if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return "leave Play first";
+string KEY = CityBlast.Save.Key, dir = "/tmp/cbm/u353t/", log = "/tmp/cbm/u353t.txt";
+System.IO.Directory.CreateDirectory(dir); foreach (var f in System.IO.Directory.GetFiles(dir)) System.IO.File.Delete(f);
+System.IO.File.WriteAllText(log, "");
+string orig = PlayerPrefs.GetString(KEY, ""); System.IO.File.WriteAllText("/tmp/cbm/u353t-save.txt", orig);
+int q0 = QualitySettings.GetQualityLevel();
+var F = BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public;
+var ea = typeof(Editor).Assembly; var tGV = ea.GetType("UnityEditor.GameView"); var tGS = ea.GetType("UnityEditor.GameViewSizes"); var tS = ea.GetType("UnityEditor.GameViewSize");
+var sizes = typeof(ScriptableSingleton<>).MakeGenericType(tGS).GetProperty("instance").GetValue(null, null);
+var grp = tGS.GetProperty("currentGroup", F).GetValue(sizes, null); var tGr = grp.GetType();
+int gi1320 = -1; { int cnt = (int)tGr.GetMethod("GetTotalCount").Invoke(grp, null); for (int i = 0; i < cnt; i++) { var z = tGr.GetMethod("GetGameViewSize").Invoke(grp, new object[] { i }); if ((int)tS.GetProperty("width").GetValue(z, null) == 1320 && (int)tS.GetProperty("height").GetValue(z, null) == 2868) gi1320 = i; } }
+var gv = EditorWindow.GetWindow(tGV); var pSel = tGV.GetProperty("selectedSizeIndex", F); int gi0 = (int)pSel.GetValue(gv, null);
+pSel.SetValue(gv, gi1320, null); gv.Repaint();
+var tG = typeof(CityBlast.Game); var fGame = typeof(CityBlast.App).GetField("game", F);
+var mChip = tG.GetMethod("Chip", F, null, new[] { typeof(string) }, null); var mTap = tG.GetMethod("Tap", F);
+Func<CityBlast.Game> game = () => fGame.GetValue(CityBlast.App.I) as CityBlast.Game;
+Action<string> L = s => System.IO.File.AppendAllText(log, s + "\n");
+var jobs = new List<int[]> { new[] { 10, 51 }, new[] { 44, 95 } };
+var shotT = new float[] { 0.7f, 1.4f, 2.6f, 4.6f };
+int ji = 0, stage = 0, si = 0; double t0 = 0, tHit = 0, start = EditorApplication.timeSinceStartup; string fail = null;
+Func<double> now = () => EditorApplication.timeSinceStartup;
+EditorApplication.CallbackFunction cb = null;
+cb = () => { try {
+  if (stage == 9) return;
+  if (stage == 8) { if (!EditorApplication.isPlaying) { stage = 9; EditorApplication.update -= cb; PlayerPrefs.SetString(KEY, orig); PlayerPrefs.Save(); QualitySettings.SetQualityLevel(q0, false); pSel.SetValue(gv, gi0, null); L((fail == null ? "DONE" : "ERR " + fail) + " " + (now() - start).ToString("0") + " s"); } return; }
+  if (stage == 0) { if (EditorApplication.isPlaying && CityBlast.App.I != null && CityBlast.Screens.I != null && CityBlast.Screens.I.HomeVisible) { stage = 1; t0 = now(); } else if (now() - start > 90) { fail = "no home"; stage = 8; EditorApplication.isPlaying = false; } return; }
+  if (!EditorApplication.isPlaying) { fail = "play stopped"; stage = 8; return; }
+  EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate(); Application.runInBackground = true;
+  if (stage == 1) { if (now() - t0 < 1.0) return; if (ji >= jobs.Count) { stage = 8; EditorApplication.isPlaying = false; return; }
+    foreach (var n in new[] { "offerModal", "dailyModal" }) { var t = CityBlast.UI.root.Find(n); if (t != null) UnityEngine.Object.DestroyImmediate(t.gameObject); }
+    CityBlast.App.I.PlayLevel(jobs[ji][0] - 1, true, true); t0 = now(); stage = 2; return; }
+  var g = game();
+  if (stage == 2) { if (g == null || g.phase != CityBlast.Game.Phase.Plan || now() - t0 < 2.5) return; ScreenCapture.CaptureScreenshot(dir + "L" + jobs[ji][0] + "-plan.png"); t0 = now(); stage = 3; return; }
+  if (stage == 3) { if (now() - t0 < 0.5) return;
+    if ((string)tG.GetField("armed", F).GetValue(g) != "wreck") { CityBlast.Boosters.Add("wreck", 1); mChip.Invoke(g, new object[] { "wreck" }); }
+    var b = g.sim.blocks[jobs[ji][1]]; var sp = Camera.main.WorldToScreenPoint(b.P);
+    mTap.Invoke(g, new object[] { new Vector2(sp.x, sp.y) }); L("L" + jobs[ji][0] + " tap i=" + jobs[ji][1] + " " + b.def.key + " at " + sp.x.ToString("0") + "," + sp.y.ToString("0")); t0 = now(); stage = 4; si = 0; tHit = -1; return; }
+  if (stage == 4) { float kills = g.lastBallKills; if (tHit < 0 && kills > 0) { tHit = now(); L("  hit after " + (now() - t0).ToString("0.0") + " s kills " + kills); }
+    if (tHit < 0 && now() - t0 > 6) { tHit = now(); L("  no kill seen by 6 s"); }
+    if (tHit >= 0 && si < shotT.Length && now() - tHit >= shotT[si]) { ScreenCapture.CaptureScreenshot(dir + "L" + jobs[ji][0] + "-s1-" + shotT[si].ToString("0.0") + ".png"); si++; }
+    if (si >= shotT.Length) { ji++; stage = 1; t0 = now(); } return; }
+} catch (Exception e) { fail = "" + (e.InnerException ?? e); L("EXC " + fail); stage = 8; EditorApplication.isPlaying = false; } };
+QualitySettings.SetQualityLevel(2, false); EditorApplication.update += cb; EditorApplication.isPlaying = true;
+return "u353t started";

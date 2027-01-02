@@ -567,16 +567,16 @@ namespace CityBlast
 
             var backFxLayer = UI.Full("winBackFx", col);
 
-            // U-305 + U-363(1): Static K2 celebration fireworks (sides/top only, never behind coin stack/+N) & confetti ONLY when Reduce Motion is enabled
+            // U-305 + U-363(1): Static K2 celebration fireworks (explicit center pivot 0.5,0.5 on outer flanks only, never behind coin stack/+N) & confetti ONLY when Reduce Motion is enabled
             if (Save.D.rm)
             {
                 var fwGold = UI.Img("k1FwGold", backFxLayer, "ui-k2-fw-gold");
                 fwGold.type = UnityEngine.UI.Image.Type.Simple; fwGold.preserveAspect = true; fwGold.raycastTarget = false;
-                UI.Place(fwGold.rectTransform, new Vector2(0.92f, shortScr ? 0.68f : 0.66f), Vector2.zero, new Vector2(192f * k, 192f * k));
+                UI.Place(fwGold.rectTransform, new Vector2(0.96f, shortScr ? 0.67f : 0.65f), Vector2.zero, new Vector2(168f * k, 168f * k), new Vector2(0.5f, 0.5f));
 
                 var fwIce = UI.Img("k1FwIce", backFxLayer, "ui-k2-fw-ice");
                 fwIce.type = UnityEngine.UI.Image.Type.Simple; fwIce.preserveAspect = true; fwIce.raycastTarget = false;
-                UI.Place(fwIce.rectTransform, new Vector2(0.08f, shortScr ? 0.65f : 0.63f), Vector2.zero, new Vector2(180f * k, 180f * k));
+                UI.Place(fwIce.rectTransform, new Vector2(0.04f, shortScr ? 0.64f : 0.62f), Vector2.zero, new Vector2(160f * k, 160f * k), new Vector2(0.5f, 0.5f));
 
                 SpawnK2StaticConfetti(backFxLayer, k, seed: 4, count: 34);
             }
@@ -703,10 +703,9 @@ namespace CityBlast
             cardLe.minWidth = cardLe.preferredWidth = chestCardW;
             cardLe.minHeight = cardLe.preferredHeight = chestCardH;
 
-            // U-363(3): Align chestWrap to exact blue inner area of ui-k2-chest-frame (L=11.67, B=20.0, R=11.67, T=8.33 in k-units)
-            // so vertical center y=0 is the exact center of the blue panel (<=1px @1080) and chest left margin == bar right margin (16*k)
+            // U-363(3): Align chestWrap to exact rendered blue inner area of ui-k2-chest-frame (measured in Unity 1320 & 1080: <=1px @1080)
             var chestWrap = UI.Node("chestWrap", card.transform);
-            UI.Stretch(chestWrap, 11.67f * k, 20f * k, 11.67f * k, 8.33f * k);
+            UI.Stretch(chestWrap, 11.67f * k, 21.0f * k, 11.67f * k, 7.33f * k);
 
             float sideM = 16f * k;
             float chestSz = (shortScr ? 64f : 78f) * k;
@@ -740,14 +739,14 @@ namespace CityBlast
             notchTarget.anchorMin = notchTarget.anchorMax = new Vector2(0.5f, 0.5f);
             notchTarget.sizeDelta = new Vector2(20f * k, 20f * k);
 
-            // Keep "cr" direct child of "chestWrap" for wallet.cs compatibility; +1.4*k lift compensates outline shadowDrop for <=1px optical vertical center
+            // Keep "cr" direct child of "chestWrap" for wallet.cs compatibility; +0.8*k lift compensates outline shadowDrop for <=1px optical vertical center
             int crFs = Mathf.Max(18, Mathf.RoundToInt(27f * k));
             var cLblRight = UI.CardTxt("cr", chestWrap, "", crFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.8f * k, 1.4f * k);
             cLblRight.rectTransform.anchorMin = new Vector2(0f, 0.5f);
             cLblRight.rectTransform.anchorMax = new Vector2(1f, 0.5f);
             cLblRight.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            cLblRight.rectTransform.offsetMin = new Vector2(trackLeft, -trackH * 0.5f + 1.4f * k);
-            cLblRight.rectTransform.offsetMax = new Vector2(-sideM, trackH * 0.5f + 1.4f * k);
+            cLblRight.rectTransform.offsetMin = new Vector2(trackLeft, -trackH * 0.5f + 0.8f * k);
+            cLblRight.rectTransform.offsetMax = new Vector2(-sideM, trackH * 0.5f + 0.8f * k);
 
             Action<float> setChestFillFrac = frac =>
             {
@@ -1066,7 +1065,7 @@ namespace CityBlast
         static readonly Vector2[] WinStarPos = { new Vector2(-150, 22), new Vector2(-114, 48), new Vector2(114, 48), new Vector2(150, 22), new Vector2(-168, -18), new Vector2(168, -18) };
         static readonly float[] WinStarSz = { 26f, 20f, 20f, 26f, 18f, 18f };
         // U-363(1): Firework burst anchors strictly on outer left/right flanks and open top sky above "Cleared!", never behind coin stack or "+N"
-        static readonly Vector2[] FwCorners = { new Vector2(0.93f, 0.67f), new Vector2(0.07f, 0.64f), new Vector2(0.56f, 0.94f), new Vector2(0.06f, 0.48f), new Vector2(0.94f, 0.49f), new Vector2(0.46f, 0.93f) };
+        static readonly Vector2[] FwCorners = { new Vector2(0.96f, 0.64f), new Vector2(0.04f, 0.61f), new Vector2(0.62f, 0.95f), new Vector2(0.03f, 0.45f), new Vector2(0.97f, 0.46f), new Vector2(0.50f, 0.95f) };
 
         // U-105 / U-204 / U-305: Object-pooled, zero-churn celebration particle driver (capped <= 96 live particles, pauses when hidden/backgrounded, respects Reduce Motion)
         sealed class WinBackFxRunner : MonoBehaviour
@@ -1243,11 +1242,11 @@ namespace CityBlast
                                 int zone = idx % 3; // 0: right flank, 1: left flank, 2: open top sky above "Cleared!" (never behind coin stack/+N)
                                 Vector2 at;
                                 if (zone == 0)
-                                    at = new Vector2(UnityEngine.Random.Range(0.91f, 0.96f), UnityEngine.Random.Range(0.48f, 0.70f));
+                                    at = new Vector2(UnityEngine.Random.Range(0.94f, 0.98f), UnityEngine.Random.Range(0.45f, 0.67f));
                                 else if (zone == 1)
-                                    at = new Vector2(UnityEngine.Random.Range(0.04f, 0.09f), UnityEngine.Random.Range(0.48f, 0.70f));
+                                    at = new Vector2(UnityEngine.Random.Range(0.02f, 0.06f), UnityEngine.Random.Range(0.45f, 0.67f));
                                 else
-                                    at = new Vector2(UnityEngine.Random.Range(0.44f, 0.68f), UnityEngine.Random.Range(0.92f, 0.96f));
+                                    at = new Vector2(UnityEngine.Random.Range(0.48f, 0.72f), UnityEngine.Random.Range(0.94f, 0.97f));
                                 SpawnOneFireworkBurst(this, contLayer, at, 0f, scaleK, idx);
                             }
                         }
@@ -1436,18 +1435,18 @@ namespace CityBlast
                 ? new Vector2((at.x < 0.52f ? -72f : 72f) * k, -92f * k)
                 : new Vector2((at.x < 0.5f ? -12f : 12f) * k, -Mathf.Max(180f * k, (at.y - 0.14f) * layerH));
             var rocket = runner.Rent(WinBackFxRunner.PoolKind.Rect, layer, Color.Lerp(col, Color.white, 0.35f));
-            UI.Place(rocket.rectTransform, at, startOffset, new Vector2(4.2f * k, 28f * k));
+            UI.Place(rocket.rectTransform, at, startOffset, new Vector2(4.2f * k, 28f * k), new Vector2(0.5f, 0.5f));
             runner.Add(WinBackFxRunner.PoolKind.Rect, rocket.rectTransform, rocket, Vector2.zero, Color.Lerp(col, Color.white, 0.35f),
                 launchDelay, Motion.FwLaunchDur, 0f, 0f, 0f, 0.80f, 0.96f,
                 WinBackFxRunner.PKind.FwRocket, 0f, 0f, 0f, 0f, startOffset, (at.x < 0.5f ? 10f : -10f) * k);
 
-            // Phase 2+3 (0.25 s grow 0->full + 0.80 s gentle fall & fade): Compact burst kept strictly in side/top sky zones (U-363(1))
+            // Phase 2+3 (0.25 s grow 0->full + 0.80 s gentle fall & fade): Compact burst with explicit center pivot (0.5,0.5) kept strictly in outer flank/top sky zones (U-363(1))
             var burstPool = useGold ? WinBackFxRunner.PoolKind.FwGold : WinBackFxRunner.PoolKind.FwIce;
             var k2Spr = runner.Rent(burstPool, layer, sprTint);
             float burstSz = (topSky
-                ? UnityEngine.Random.Range(148f, 172f)
-                : (useGold ? UnityEngine.Random.Range(172f, 198f) : UnityEngine.Random.Range(162f, 186f))) * k;
-            UI.Place(k2Spr.rectTransform, at, Vector2.zero, new Vector2(burstSz, burstSz));
+                ? UnityEngine.Random.Range(132f, 152f)
+                : (useGold ? UnityEngine.Random.Range(156f, 176f) : UnityEngine.Random.Range(148f, 168f))) * k;
+            UI.Place(k2Spr.rectTransform, at, Vector2.zero, new Vector2(burstSz, burstSz), new Vector2(0.5f, 0.5f));
             k2Spr.rectTransform.localScale = Vector3.zero;
             runner.Add(burstPool, k2Spr.rectTransform, k2Spr, Vector2.zero, sprTint,
                 burstDelay, burstTotalDur, -22f * k, 0f, useGold ? 14f : -14f, 0.25f, 0.98f,
@@ -1455,8 +1454,8 @@ namespace CityBlast
 
             // Core bloom flash at burst apex
             var glow = runner.Rent(WinBackFxRunner.PoolKind.Glow, layer, new Color(col.r, col.g, col.b, 0.62f));
-            float gSz = (topSky ? UnityEngine.Random.Range(70f, 90f) : UnityEngine.Random.Range(82f, 104f)) * k;
-            UI.Place(glow.rectTransform, at, Vector2.zero, new Vector2(gSz, gSz));
+            float gSz = (topSky ? UnityEngine.Random.Range(64f, 82f) : UnityEngine.Random.Range(74f, 94f)) * k;
+            UI.Place(glow.rectTransform, at, Vector2.zero, new Vector2(gSz, gSz), new Vector2(0.5f, 0.5f));
             runner.Add(WinBackFxRunner.PoolKind.Glow, glow.rectTransform, glow, Vector2.zero, col,
                 burstDelay, 0.45f, 0f, 0f, 0f, 0f, 0.62f, WinBackFxRunner.PKind.FwGlow);
 
@@ -1465,13 +1464,13 @@ namespace CityBlast
             for (int r = 0; r < rays; r++)
             {
                 float a = r / (float)rays * Mathf.PI * 2f + UnityEngine.Random.Range(-0.15f, 0.15f);
-                float sp = (topSky ? UnityEngine.Random.Range(54f, 84f) : UnityEngine.Random.Range(64f, 104f)) * k;
+                float sp = (topSky ? UnityEngine.Random.Range(48f, 72f) : UnityEngine.Random.Range(56f, 86f)) * k;
                 bool bright = (r % 2 == 0);
                 Color sc = bright ? Color.Lerp(col, Color.white, 0.45f) : col;
                 var p = runner.Rent(WinBackFxRunner.PoolKind.Rect, layer, sc);
                 float rw = (bright ? 4.0f : 3.2f) * k;
-                float rh = UnityEngine.Random.Range(16f, 26f) * k;
-                UI.Place(p.rectTransform, at, Vector2.zero, new Vector2(rw, rh));
+                float rh = UnityEngine.Random.Range(16f, 24f) * k;
+                UI.Place(p.rectTransform, at, Vector2.zero, new Vector2(rw, rh), new Vector2(0.5f, 0.5f));
                 float deg = a * Mathf.Rad2Deg - 90f;
                 runner.Add(WinBackFxRunner.PoolKind.Rect, p.rectTransform, p, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp, sc,
                     burstDelay, burstTotalDur, -64f * k, 0f, 0f, 0.24f, 0.95f,
@@ -1482,10 +1481,10 @@ namespace CityBlast
             for (int t = 0; t < 3; t++)
             {
                 float a = (t + 0.35f) / 3f * Mathf.PI * 2f + UnityEngine.Random.Range(-0.32f, 0.32f);
-                float sp = (topSky ? UnityEngine.Random.Range(60f, 88f) : UnityEngine.Random.Range(72f, 108f)) * k;
+                float sp = (topSky ? UnityEngine.Random.Range(52f, 76f) : UnityEngine.Random.Range(62f, 90f)) * k;
                 var spImg = runner.Rent(WinBackFxRunner.PoolKind.Sparkle, layer, Color.white);
                 float sz = UnityEngine.Random.Range(14f, 19f) * k;
-                UI.Place(spImg.rectTransform, at, Vector2.zero, new Vector2(sz, sz));
+                UI.Place(spImg.rectTransform, at, Vector2.zero, new Vector2(sz, sz), new Vector2(0.5f, 0.5f));
                 runner.Add(WinBackFxRunner.PoolKind.Sparkle, spImg.rectTransform, spImg, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp, Color.white,
                     burstDelay + 0.06f, burstTotalDur - 0.06f, -44f * k, 0f, 150f, 0.35f, 0.94f,
                     WinBackFxRunner.PKind.Sparkle);
@@ -4745,7 +4744,7 @@ namespace CityBlast
         // ---------------------------------------------------------------- pre-level booster pick (U-23a, web main/prelevel.js)
         // Before a Hard / Boss level: "Hard Level N" / "Boss Level N", "Pick Your Boosters", the 3 tray boosters as round tiles
         // (owned count, "+" when 0 = Get more, locked = lock + "Lv.N", picked = gold tile + check), one PLAY, ✕ (nothing spent).
-        // Teach: the first unlocked + owned booster not yet taught gets the hand on its tile (0 words), once per booster.
+        // No teach hand (U-362).
         // onPlay gets the picked keys (spent by Game.PrePaid at the level start); ✕ calls onClose. Layout = logic skeleton:
         // the look (U-23 visual) is Gemini's.
         // U-277: hasKeep false (no blue building on the level) = no Safety Net tile; the other tiles close up and centre.
@@ -4754,13 +4753,11 @@ namespace CityBlast
             bool done = false, closed = false;
             var picks = new List<string>();
             var tiles = new List<BoosterDef>();
-            foreach (var b in Boosters.Pick) if (hasKeep || b.key != "net") tiles.Add(b);
-            string teach = null;
-            foreach (var b in tiles)   // U-263: +3 TNT is a tile here too
-                if (Boosters.Unlocked(b.key) && Boosters.Stock(b.key) > 0 && Save.D.Intro("pre_" + b.key).f == 0) { teach = b.key; break; }
-            // U-284(A): Each booster shows its teach hand on at most ONE PreLevel open (closing X, pressing Play, or leaving all count as taught -> L40 has no hand)
-            if (teach != null) { Save.D.Intro("pre_" + teach).f = 1; Save.Write(); }
-            Action teachOff = () => { teach = null; };
+            foreach (var b in Boosters.Pick) if (hasKeep || b.key != "net") tiles.Add(b);   // U-263: +3 TNT is a tile here too
+            // U-362 (Khai 02/01/2027: "Có hình bàn tay khi mà chọn booster trước khi chơi, không cần cái yếu tố đó"): the teach hand
+            // of U-284(A) / U-299(4) / F107 (on the first owned booster not yet taught, once per booster, "pre_<key>") is gone with
+            // its bob (PreHandBob). It was drawn over the row, which was laid out as with no hand, so no tile moves. Old "pre_" marks
+            // in a save are never read.
 
             // U-279: K1 PreLevel card (Normal blue / Hard purple / Boss red; 88% dark scrim + hide HUD/Home behind; exact K1/pre.png geometry)
             var li = App.I != null ? App.I.Info(levelN - 1) : null;
@@ -4816,7 +4813,7 @@ namespace CityBlast
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.gameObject.AddComponent<UIPressSpring>();
-            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); teachOff(); closed = true; done = true; });
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap"); closed = true; done = true; });
 
             // Hard / Boss subtitle & tilted coin reward tag on top-left shoulder (U-322(d): crisp "Hard!"/"Boss!" + coin/+N without micro "Bonus")
             UnityEngine.UI.Image bonusTag = null;
@@ -4868,7 +4865,7 @@ namespace CityBlast
             var playWrap = UI.Node("playWrap", card.transform);
             playWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = priBtnH;
             playWrap.gameObject.AddComponent<UIBreathe>();
-            var play = UI.Btn("play", playWrap, "ui-k-btn-green", null, 0, () => { teachOff(); Motion.FlashTransition(); done = true; });
+            var play = UI.Btn("play", playWrap, "ui-k-btn-green", null, 0, () => { Motion.FlashTransition(); done = true; });
             if (play.targetGraphic is UnityEngine.UI.Image playIm) ApplyK1Slice(playIm, k);
             UI.Place((RectTransform)play.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(priBtnW, priBtnH));
             UISheenSweep.Attach(play.transform, 10f * k, 44f * k, 180f * k);
@@ -4898,8 +4895,6 @@ namespace CityBlast
                 float badgeSz = (cnt <= 2 ? 38f : (cnt == 3 ? 34f : 30f)) * k;
 
                 float slotCenterY = 0f;
-                int teachIdx = -1;
-                float teachX = 0f, teachTopY = 0f;
 
                 for (int i = 0; i < cnt; i++)
                 {
@@ -4916,7 +4911,6 @@ namespace CityBlast
 
                     var tileBtn = UI.Btn("t-" + bk, slotN, bgSp, null, 0, () =>
                     {
-                        teachOff();
                         if (!Boosters.Unlocked(bk)) { UI.Toast("Unlocks at Lv." + b.unlockAt); render(); return; }
                         if (Boosters.Stock(bk) <= 0)
                         {
@@ -4964,42 +4958,6 @@ namespace CityBlast
                     nt.horizontalOverflow = HorizontalWrapMode.Overflow;
                     nt.verticalOverflow = VerticalWrapMode.Overflow;
                     UI.Stretch(nt.rectTransform, 1f, 1f, 1f, 1f);
-
-                    if (bk == teach)
-                    {
-                        teachIdx = i;
-                        teachX = xOff;
-                        // U-299(4): Keep row identical to no-hand card; clamp fingertip so 1.4x hand + outline stays >= 5.5*k below "Select Boosters" (+76*k)
-                        teachTopY = slotCenterY + boxSz * 0.22f;
-                    }
-                }
-
-                // U-284(A) + U-299(4) + F107: teach hand with bold dark-blue outline ON TOP of all tiles,
-                // shifted clear of the top-left Hard/Boss +50/+100 reward badge on tile 0 and kept strictly inside the 148*k cream well (wrist <= +62*k)
-                if (teachIdx >= 0)
-                {
-                    bool isRightEdge = cnt >= 2 && teachIdx == cnt - 1;
-                    bool clearBonusLeft = (isHard || isBoss) && teachIdx == 0 && !isRightEdge;
-                    var hand = UI.Img("hand", row, "ic-hand");
-                    hand.type = UnityEngine.UI.Image.Type.Simple; hand.preserveAspect = true; hand.raycastTarget = false;
-                    var handOl = hand.gameObject.AddComponent<CartoonOutline>();
-                    handOl.outlineColor = C.Hex("#0A2358");
-                    handOl.thickness = 2.6f * k;
-                    handOl.shadowDrop = 1.6f * k;
-                    float handSz = (clearBonusLeft ? 50f : 54f) * k;
-                    float tipX = clearBonusLeft
-                        ? Mathf.Max(teachX + 6f * k, -98f * k)
-                        : teachX + (isRightEdge ? 20f : -20f) * k;
-                    float tipY = Mathf.Min(teachTopY, 62f * k - 0.88f * handSz - 2.6f * k);
-                    UI.Place(hand.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(tipX, tipY), new Vector2(handSz, handSz), new Vector2(0.18f, 0.93f));
-                    hand.rectTransform.localScale = new Vector3(isRightEdge ? -1f : 1f, 1f, 1f);
-                    hand.rectTransform.localRotation = Quaternion.Euler(0f, 0f, isRightEdge ? -98f : 98f);
-                    hand.transform.SetAsLastSibling();
-                    if (!Save.D.rm)
-                    {
-                        var bob = hand.gameObject.AddComponent<PreHandBob>();
-                        bob.ampY = -3.5f * k; // bobs downward into tile so wrist stays <= +62*k inside cream well
-                    }
                 }
             };
             render();
@@ -5047,21 +5005,6 @@ namespace CityBlast
         }
 
         void OnApplicationPause(bool paused) { if (!paused) Sync(); }   // back from the background: the real count at once
-    }
-
-    // U-284(A): Pre-level teach hand sits ABOVE the tile pointing down and bobs only upward (+ampY -> 0), never dipping over the icon or badges
-    public class PreHandBob : MonoBehaviour
-    {
-        public float ampY = 6f;
-        Vector2 p0; bool init;
-        void Update()
-        {
-            var rt = (RectTransform)transform;
-            if (!init) { p0 = rt.anchoredPosition; init = true; }
-            float k = Mathf.Repeat(Time.unscaledTime, 1.15f) / 1.15f;
-            float lift = k < 0.5f ? (1f - Mathf.Sin(k * 2f * Mathf.PI)) : 1f;
-            rt.anchoredPosition = p0 + new Vector2(0f, ampY * lift);
-        }
     }
 
     // U-128 Sample D v2: gentle inertial pendulum sway on the hanging BONUS tag (off when Reduce Motion is enabled)

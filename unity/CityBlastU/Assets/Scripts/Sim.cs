@@ -1141,9 +1141,15 @@ namespace CityBlast
         // U-334: heavyLeft (optional, one number) = how many more parts of full hp >= heavyHp (a concrete tower's frame) this swing
         // may still break; once it is 0 such a part is only dented, to 1 hp at the least (Game.BallHeavy*: the bigger ball breaks
         // a visible chunk of concrete, it does not cut a whole floor of the frame at once); null = as before
+        // U-348 (off by default, Game.BallHeavyDentK / BallSpareColumns): heavyDentK >= 0 = a heavy part the swing may not break
+        // takes that share of the hit (still never below 1 hp) instead of the whole hit down to 1 hp, so the second swing does
+        // not find the frame it touched at 1 hp everywhere (U-334: 8-11 parts at 1 hp, then 72-96 % at swing 2); spareColumns =
+        // a heavy upright part (a column: half height >= 1.5 x its half width) never breaks in a swing, the cap heavyLeft goes
+        // to the frame's slabs, beams and walls the ball meets first (a chunk of wall and floor along its path, the columns
+        // hold). -1 / false = as U-334.
         public int SweepHit(Vector3 a, Vector3 b, float dmg, float rc, float R, Dictionary<Member, float> near, HashSet<Member> done,
             ref int kills, int maxKills, ref float energy, float eMin, float shoveSteel, ref bool clang, bool flush, List<Dent> dents = null,
-            float heavyHp = 0f, int[] heavyLeft = null)
+            float heavyHp = 0f, int[] heavyLeft = null, float heavyDentK = -1f, bool spareColumns = false)
         {
             foreach (var m in blocks)
             {
@@ -1178,7 +1184,9 @@ namespace CityBlast
                 if (kills >= maxKills) continue;
                 float hp0 = m.hp, hit = dmg * f * k * energy;
                 bool heavy = heavyLeft != null && (m.d != null && m.d.hp > 0f ? m.d.hp : hp0) >= heavyHp;
-                if (heavy && heavyLeft[0] <= 0 && hit >= m.hp) hit = Mathf.Max(0f, m.hp - 1f);   // U-334: a dent, not a break
+                bool held = heavy && (heavyLeft[0] <= 0 || (spareColumns && m.half.y >= 1.5f * Mathf.Max(m.half.x, m.half.z)));   // U-348
+                if (held && heavyDentK >= 0f) hit *= heavyDentK;   // U-348: a share of the hit
+                if (held && hit >= m.hp) hit = Mathf.Max(0f, m.hp - 1f);   // U-334: a dent, not a break
                 Damage(m, hit, true, "blast");
                 if (m.dead && heavy) heavyLeft[0]--;
                 if (m.dead) { kills++; energy = Mathf.Max(eMin, energy - 0.012f / k); }

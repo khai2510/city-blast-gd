@@ -3,24 +3,31 @@
 // Assets. C# 6. Finds where a Sky Strike lands against where the finger tapped, and what it breaks. Game.Sky (U-224) drops the
 // strike on the tapped part's CENTRE (m.P x/z), takes as the roof the highest live part whose centre is within 2 m of that
 // centre (any building), and cuts down from there; Sim.CapsuleHit blunts the whole hit to 0.45 when the first part it meets
-// is steel (kills 0 so far), and skips concrete cores (IsRC) outside rc. Jobs (default list; /tmp/cbm/u357sky-jobs.txt
-// overrides, one per line), <pos> = level position (1-based), <k> = how many of the level's plan TNT (L.plan, from the first)
-// go off in wave 1 before the look (0 = a fresh level):
+// is steel (kills 0 so far), and skips concrete cores (IsRC) outside rc. U-357(3) fix, off by default (Game.SkyTop, used by
+// Game.Sky and by this bench): Game.SkyAtTap = a base tap drops at the tap, a tap more than SkyAwayMax from the part's centre
+// drops at the tap kept in the part's box; Game.SkyRoofOwn = the roof from the tapped part's own building first. Jobs (default
+// list; /tmp/cbm/u357sky-jobs.txt overrides, separated by spaces or lines), <pos> = level position (1-based), <k> = how many of
+// the level's plan TNT (L.plan, from the first) go off in wave 1 before the look (0 = a fresh level):
+//   knob:<old|tap|own|both>[:<m>] sets SkyAtTap / SkyRoofOwn (old = both off, as the game is now) [and SkyAwayMax] for the
+//                             jobs after it; the end of the run puts all three back
 //   scan:<pos>:<k>            the look only: every live part's centre on screen and a 7 x 11 grid of screen points
 //                             (viewport x 0.08-0.92, y 0.14-0.86), each resolved as Tap resolves it for an armed Strike (Aim,
 //                             then PickAt when Aim found nothing but something was touched); for each distinct part the strike
-//                             plan as Game.Sky works it out (the same formulas, copied: keep in step with Sky): the tap's world
-//                             point, the strike's x/z, how far apart (AWAY > 2.5 m), the roof part and its building (OTHER = not
-//                             the tapped part's building), STEEL (the tapped or the roof part is steel), hardest hp, dmg, depth,
-//                             rc. Lines "sky" one per distinct (tapped part, roof part), the AWAY / OTHER / BASE / STEEL ones first.
+//                             plan as Game.Sky works it out (x/z and roof from Game.SkyTop; the hard-column numbers copied: keep
+//                             in step with Sky): the tap's world point, the strike's x/z, how far apart (AWAY > 2.5 m), the roof
+//                             part and its building (OTHER = not the tapped part's building), STEEL (the tapped or the roof part
+//                             is steel), hardest hp, dmg, depth, rc. A count line (AWAY, OTHER, BASE, STEEL), then lines "sky"
+//                             one per distinct (tapped part, roof part), the AWAY / OTHER / BASE / STEEL ones first.
 //   fire:<pos>:<k>:<which>    the look, then ONE Strike (Chip "sky", Game.Tap at the point) at which = worst (the look's
-//                             worst AWAY / OTHER / STEEL point), tall (the centre of the live part with the highest top), or
-//                             <vx>,<vy> (a viewport point): pct before, 2 s and 6 s after; Game.lastSky* (kills, dmg, depth, rc);
-//                             the Strike stock before / after; every live part within R + its size of the strike's axis: hp
+//                             worst AWAY / OTHER / STEEL point), same (the screen point of the last fire:<pos>:<k>:worst of this
+//                             run: the same tap under other knobs), tall (the centre of the live part with the highest top), or
+//                             <vx>,<vy> (a viewport point; the fire line prints each tap's viewport point and the knobs): pct
+//                             before, 2 s and 6 s after; Game.lastSky* (kills, dmg, depth, rc); the Strike stock before /
+//                             after; every live part within R + its size of the strike's axis: hp
 //                             before -> after (dead = x), so "broke nothing" reads as no damage, damage under the hp, or the
 //                             damage on parts that do not count. Shots before the tap and 6 s after.
-// Lives off for the run; Strike unlocked (bseen) with 3 in stock. The real save (PlayerPrefs string + Save.D) and LivesConfig.On
-// are put back at the end (also on an error). Writes /tmp/cbm/u357sky.txt ("==" line per job, "DONE" last); shots
+// Lives off for the run; Strike unlocked (bseen) with 3 in stock. The real save (PlayerPrefs string + Save.D), LivesConfig.On and
+// the three Sky knobs are put back at the end (also on an error). Writes /tmp/cbm/u357sky.txt ("==" line per job, "DONE" last); shots
 // /tmp/cbm/u357sky-<job #>-<before|after>.png.
 Application.runInBackground = true;
 var BF = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
@@ -34,8 +41,10 @@ foreach (var o in new object[] { fGame, fBusy, fPct, fStock, fSwinging, fArmed, 
 string outp = "/tmp/cbm/u357sky.txt"; System.IO.Directory.CreateDirectory("/tmp/cbm"); System.IO.File.WriteAllText(outp, "");
 string key0 = CityBlast.Save.Key, save0 = PlayerPrefs.GetString(key0, ""), d0 = JsonUtility.ToJson(CityBlast.Save.D);
 bool livesOn0 = CityBlast.LivesConfig.On; CityBlast.LivesConfig.On = false;
+bool atTap0 = CityBlast.Game.SkyAtTap, roofOwn0 = CityBlast.Game.SkyRoofOwn; float awayMax0 = CityBlast.Game.SkyAwayMax;
 System.Action<string> W = s => System.IO.File.AppendAllText(outp, s + "\n");
-System.Action restore = () => { CityBlast.LivesConfig.On = livesOn0; PlayerPrefs.SetString(key0, save0); PlayerPrefs.Save(); CityBlast.Save.D = JsonUtility.FromJson<CityBlast.SaveData>(d0); };
+System.Action restore = () => { CityBlast.LivesConfig.On = livesOn0; CityBlast.Game.SkyAtTap = atTap0; CityBlast.Game.SkyRoofOwn = roofOwn0; CityBlast.Game.SkyAwayMax = awayMax0;
+  PlayerPrefs.SetString(key0, save0); PlayerPrefs.Save(); CityBlast.Save.D = JsonUtility.FromJson<CityBlast.SaveData>(d0); };
 var inv = System.Globalization.CultureInfo.InvariantCulture;
 System.Func<float, string> F1 = v => v.ToString("0.0", inv);
 System.Func<Vector3, string> V3 = v => "(" + F1(v.x) + ", " + F1(v.y) + ", " + F1(v.z) + ")";
@@ -49,14 +58,12 @@ System.Func<CityBlast.Game, Vector2, object[]> pickFor = (gm, sc) => {
   var pm = a[1] as CityBlast.Member; var pp = (Vector3)a[2]; bool touched = (bool)a[4];
   if (pm == null && touched) { var b = new object[] { sc, null, Vector3.zero, Vector3.up }; mPick.Invoke(gm, b); pm = b[1] as CityBlast.Member; pp = (Vector3)b[2]; }
   return new object[] { pm, pp }; };
-// Game.Sky's plan for tapped part m (the same formulas; keep in step with Game.Sky): top, roof part, hardest, dmg, depth, rc, R
-System.Func<CityBlast.Game, CityBlast.Member, object[]> skyPlan = (gm, m) => {
+// Game.Sky's plan for tapped part m at world point tap: top, roof part, hardest, dmg, depth, rc, R. Where it drops and the roof
+// come from Game.SkyTop itself (U-357(3) knobs SkyAtTap / SkyRoofOwn as they are set now); the hard-column numbers below are
+// copied from Game.Sky (keep in step with it).
+System.Func<CityBlast.Game, CityBlast.Member, Vector3, object[]> skyPlan = (gm, m, tap) => {
   var sm = gm.sim; float s = Mathf.Clamp(gm.L.tnt / 8f, 0.4f, 1f);
-  float roof = 0f; CityBlast.Member roofB = m;
-  foreach (var b in sm.blocks)
-    if (!b.dead && !b.anchor && !b.keep && !b.prop && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f && b.P.y + b.half.y > roof) { roof = b.P.y + b.half.y; roofB = b; }
-  if (roof <= 0f) roof = m.P.y + m.half.y;
-  var top = new Vector3(m.P.x, roof, m.P.z);
+  CityBlast.Member roofB; var top = CityBlast.Game.SkyTop(sm, m, tap, out roofB); float roof = top.y;
   float depth = 7.5f * s, rc = 1.4f, R = 3.2f, dmg = 780f;
   float hard = sm.HardestNear(top, top - Vector3.up * depth, rc);
   if (hard > dmg)
@@ -88,11 +95,14 @@ System.Func<CityBlast.Game, Vector3, float, float, List<CityBlast.Member>> nearA
 
 string jf = "/tmp/cbm/u357sky-jobs.txt";
 var jobs = System.IO.File.Exists(jf) ? new List<string>(System.IO.File.ReadAllText(jf).Split(new[] { ' ', '\n' }, System.StringSplitOptions.RemoveEmptyEntries))
-  // L30's plan (14 TNT): 2 + 2 on T1's legs #4 / #3 (T1 tips), 2 + 2 on #135 / #137, 3 + 3 on T2's legs #32 / #31
-  : new List<string> { "scan:30:0", "scan:30:4", "fire:30:8:worst", "fire:30:8:tall", "fire:30:14:worst", "fire:30:14:tall", "scan:45:0", "fire:45:0:tall" };
+  // L30's plan (14 TNT): 2 + 2 on T1's legs #4 / #3 (T1 tips), 2 + 2 on #135 / #137, 3 + 3 on T2's legs #32 / #31.
+  // As the game is now (old), then the fix (both) on the same looks and the same worst taps; the run ends with the knobs put back.
+  : new List<string> { "knob:old", "scan:30:0", "scan:30:4", "fire:30:8:worst", "fire:30:8:tall", "fire:30:14:worst", "fire:30:14:tall", "scan:45:0", "fire:45:0:tall",
+      "knob:both", "scan:30:0", "scan:30:4", "fire:30:8:same", "fire:30:8:worst", "fire:30:14:same", "fire:30:14:tall", "scan:45:0", "fire:45:0:tall" };
 int k = 0, stage = 0, lv = 0, kPlan = 0; double t0 = now(), tJob = now(); string line = "", kind = "", which = "";
 Vector2 fireP = Vector2.zero; bool fireOk = false; float pct0 = 0f, pct2 = 0f; int sky0 = 0;
-var hp0 = new Dictionary<CityBlast.Member, float>(); object[] firePlan = null; CityBlast.Member fireM = null;
+var hp0 = new Dictionary<CityBlast.Member, float>(); object[] firePlan = null; CityBlast.Member fireM = null; Vector3 fireTap = Vector3.zero;
+var lastWorst = new Dictionary<string, Vector2>();   // "<pos>:<k>" -> the screen point the last fire:<pos>:<k>:worst struck (for "same")
 System.Action next = () => { if (line != "") W(line); line = ""; k++; stage = 0; t0 = now(); tJob = now(); };
 // the look: one line per distinct (tapped part, roof part); the worst AWAY / OTHER point for fire:worst
 System.Func<CityBlast.Game, Vector2> look = gm => {
@@ -104,25 +114,27 @@ System.Func<CityBlast.Game, Vector2> look = gm => {
   }
   for (int gx = 0; gx < 7; gx++) for (int gy = 0; gy < 11; gy++) pts.Add(new Vector2(Screen.width * (0.08f + 0.84f * gx / 6f), Screen.height * (0.14f + 0.72f * gy / 10f)));
   var seen = new HashSet<string>(); var rows = new List<KeyValuePair<float, string>>(); float worst = -1f; Vector2 wp = new Vector2(-1f, -1f);
+  int nAway = 0, nOther = 0, nBase = 0, nSteel = 0;
   foreach (var sc in pts)
   {
     var pk = pickFor(gm, sc); var pm = pk[0] as CityBlast.Member; var pp = (Vector3)pk[1];
     if (pm == null || pm.dead || pm.keep) continue;
-    var pl = skyPlan(gm, pm); var tp = (Vector3)pl[0]; var rb = pl[1] as CityBlast.Member;
+    var pl = skyPlan(gm, pm, pp); var tp = (Vector3)pl[0]; var rb = pl[1] as CityBlast.Member;
     float away = new Vector2(pp.x - tp.x, pp.z - tp.z).magnitude; bool other = bidOf(rb) != bidOf(pm);
     string key = pm.i + ">" + (rb != null ? rb.i : -1);
     if (!seen.Add(key)) continue;
     // STEEL: the tapped part or the roof part is steel (never breaks; met first, it blunts the whole strike to 0.45)
     bool steel = (rb != null && !CityBlast.Sim.Breakable(rb)) || !CityBlast.Sim.Breakable(pm);
     string fl = (away > 2.5f ? "AWAY " : "") + (other ? "OTHER " : "") + (pm.anchor ? "BASE " : "") + (steel ? "STEEL " : "");
+    if (away > 2.5f) nAway++; if (other) nOther++; if (pm.anchor) nBase++; if (steel) nSteel++;
     float score = (away > 2.5f ? away : 0f) + (other ? 5f : 0f) + (steel ? 3f : 0f);
     if (score > worst && fl != "") { worst = score; wp = sc; }
     rows.Add(new KeyValuePair<float, string>(-score, "sky " + (fl == "" ? "ok " : fl) + "| tap (" + F1(sc.x) + ", " + F1(sc.y) + ") on " + nameOf(pm) + " at " + V3(pp) + " | strike x/z " + F1(tp.x) + ", " + F1(tp.z) + " = " + F1(away) + " m from the tap, roof " + F1(tp.y) + " m on " + nameOf(rb)
       + " | hardest " + Mathf.RoundToInt((float)pl[2]) + " dmg " + Mathf.RoundToInt((float)pl[3]) + " depth " + F1((float)pl[4]) + " rc " + F1((float)pl[5]) + " R " + F1((float)pl[6])));
   }
   rows.Sort((x, y) => x.Key.CompareTo(y.Key));
-  int nf = 0; foreach (var r in rows) if (r.Key < 0f) nf++;
-  W("   " + rows.Count + " distinct strike targets, " + nf + " AWAY / OTHER / BASE");
+  W("   " + rows.Count + " distinct strike targets [AtTap " + CityBlast.Game.SkyAtTap + ", RoofOwn " + CityBlast.Game.SkyRoofOwn + "]: "
+    + nAway + " AWAY (strike > 2.5 m from the tap), " + nOther + " OTHER (roof on another building), " + nBase + " BASE, " + nSteel + " STEEL");
   foreach (var r in rows) W("   " + r.Value);
   return wp; };
 EditorApplication.CallbackFunction cb = null;
@@ -131,6 +143,16 @@ cb = () => {
   if (!EditorApplication.isPlaying) { EditorApplication.update -= cb; return; }
   EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate();
   if (k >= jobs.Count) { restore(); CityBlast.App.I.GoHome(0, true, true); W("DONE"); EditorApplication.update -= cb; return; }
+  // knob:<old|tap|own|both>[:<SkyAwayMax>] (between level jobs): sets Game.SkyAtTap / SkyRoofOwn for the jobs after it
+  if (stage == 0 && jobs[k].StartsWith("knob:"))
+  {
+    var kp = jobs[k].Split(':'); string kn = kp[1];
+    if (kn != "old" && kn != "tap" && kn != "own" && kn != "both") { W("== [" + k + "] " + jobs[k] + " | unknown knob (old, tap, own, both)"); next(); return; }
+    CityBlast.Game.SkyAtTap = kn == "tap" || kn == "both"; CityBlast.Game.SkyRoofOwn = kn == "own" || kn == "both";
+    if (kp.Length > 2) CityBlast.Game.SkyAwayMax = float.Parse(kp[2], inv);
+    W("== [" + k + "] " + jobs[k] + " | SkyAtTap " + CityBlast.Game.SkyAtTap + ", SkyRoofOwn " + CityBlast.Game.SkyRoofOwn + ", SkyAwayMax " + F1(CityBlast.Game.SkyAwayMax));
+    next(); return;
+  }
   var pr = jobs[k].Split(':'); kind = pr[0]; lv = int.Parse(pr[1]); kPlan = pr.Length > 2 ? int.Parse(pr[2]) : 0; which = pr.Length > 3 ? pr[3] : "tall";
   double dt = now() - t0;
   var g = game();
@@ -173,6 +195,7 @@ cb = () => {
     // the point to strike
     fireOk = false; fireP = Vector2.zero;
     if (which == "worst") { fireOk = wp.x >= 0f; fireP = wp; }
+    else if (which == "same") { Vector2 lw; fireOk = lastWorst.TryGetValue(lv + ":" + kPlan, out lw); fireP = lw; }
     else if (which == "tall")
     {
       CityBlast.Member tm = null; float tt = -1f;
@@ -181,9 +204,10 @@ cb = () => {
     }
     else { var xy = which.Split(','); fireOk = xy.Length == 2; if (fireOk) fireP = new Vector2(Screen.width * float.Parse(xy[0], inv), Screen.height * float.Parse(xy[1], inv)); }
     if (!fireOk) { line = "   fire " + which + ": no point to strike"; next(); return; }
-    var pk = pickFor(g, fireP); fireM = pk[0] as CityBlast.Member;
+    if (which == "worst") lastWorst[lv + ":" + kPlan] = fireP;
+    var pk = pickFor(g, fireP); fireM = pk[0] as CityBlast.Member; fireTap = (Vector3)pk[1];
     if (fireM == null || fireM.keep) { line = "   fire " + which + " at (" + F1(fireP.x) + ", " + F1(fireP.y) + "): the tap finds " + nameOf(fireM) + ", no strike"; next(); return; }
-    firePlan = skyPlan(g, fireM);
+    firePlan = skyPlan(g, fireM, fireTap);
     hp0.Clear();
     foreach (var b in nearAxis(g, (Vector3)firePlan[0], (float)firePlan[4], (float)firePlan[6])) hp0[b] = b.hp;
     sky0 = CityBlast.Boosters.Stock("sky");
@@ -196,7 +220,10 @@ cb = () => {
     string armedNow = fArmed.GetValue(g) as string;
     if (armedNow != "sky") { line = "   fire " + which + ": the Strike did not arm (armed " + (armedNow ?? "null") + ", stock " + CityBlast.Boosters.Stock("sky") + ")"; next(); return; }
     mTap.Invoke(g, new object[] { fireP });
-    line = "   fire " + which + " at (" + F1(fireP.x) + ", " + F1(fireP.y) + ") on " + nameOf(fireM) + " -> strike x/z " + F1(((Vector3)firePlan[0]).x) + ", " + F1(((Vector3)firePlan[0]).z) + " roof " + F1(((Vector3)firePlan[0]).y) + " on " + nameOf(firePlan[1] as CityBlast.Member)
+    var ftp = (Vector3)firePlan[0];
+    line = "   fire " + which + " at (" + F1(fireP.x) + ", " + F1(fireP.y) + ") = viewport " + (fireP.x / Screen.width).ToString("0.000", inv) + "," + (fireP.y / Screen.height).ToString("0.000", inv)
+      + " [AtTap " + CityBlast.Game.SkyAtTap + ", RoofOwn " + CityBlast.Game.SkyRoofOwn + "] on " + nameOf(fireM) + " at " + V3(fireTap)
+      + " -> strike x/z " + F1(ftp.x) + ", " + F1(ftp.z) + " (" + F1(new Vector2(fireTap.x - ftp.x, fireTap.z - ftp.z).magnitude) + " m from the tap) roof " + F1(ftp.y) + " on " + nameOf(firePlan[1] as CityBlast.Member)
       + " | pct before " + F1(pct0 * 100f);
     t0 = now(); stage = 4; return; }
   // 4: the strike done (+2 s)

@@ -247,7 +247,8 @@ namespace CityBlast
         {
             new IntroDef { id = "tnt",      at = 1,  how = "hand" },
             new IntroDef { id = "timber",   at = 1,  how = "hand" },
-            new IntroDef { id = "dbltap",   at = 1,  how = "hand" },
+            // U-360 (Khai 02/01/2027): the double tap fires nothing any more, so its "dbltap" entry is gone (only the web kept it;
+            // no Unity code read it). An old save's "dbltap" mark is never read.
             new IntroDef { id = "blast",    at = 1,  how = "hand" },   // U-77b (Khai 18/12): BLAST is in the L1 lesson, no "New: BLAST" card at L2
             new IntroDef { id = "wreck",    at = 9,  how = "unlock" },
             new IntroDef { id = "tnt3",     at = 12, how = "unlock" },   // U-263: card gives 2, the first one is used on L12 at once (App.PlayRun)

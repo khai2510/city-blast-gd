@@ -1,0 +1,21 @@
+level 13 = L13 Deco Steps | UI.Scale 3.359 | screen 2412x1318
+ok   tap2:40px:a: framing unchanged | live 0 -> 2 stock 24 -> 22 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+ok   tap2:40px:a: 2 TNT placed, no BLAST | live 0 -> 2 stock 24 -> 22 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+== tap2:40px:a | pair 0/12 @0.288,1.083 gap 40.000 px zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+ok   tap2:40px:b: framing unchanged | live 0 -> 2 stock 24 -> 22 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+ok   tap2:40px:b: 2 TNT placed, no BLAST | live 0 -> 2 stock 24 -> 22 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+== tap2:40px:b | pair 1/12 @0.291,1.056 gap 40.000 px zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+ok   tap2:40px:s: framing unchanged | live 0 -> 2 stock 24 -> 22 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+ok   tap2:40px:s: 2 TNT placed, no BLAST | live 0 -> 2 stock 24 -> 22 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+== tap2:40px:s | pair 2/12 @0.267,1.040 gap 40.000 px zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+ok   tap2:40pt:a: framing unchanged | live 0 -> 2 stock 24 -> 22 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+ok   tap2:40pt:a: 2 TNT placed, no BLAST | live 0 -> 2 stock 24 -> 22 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+== tap2:40pt:a | pair 0/12 @0.288,1.083 gap 134.351 px zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+ok   tap2:40pt:s: framing unchanged | live 0 -> 2 stock 24 -> 22 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+ok   tap2:40pt:s: 2 TNT placed, no BLAST | live 0 -> 2 stock 24 -> 22 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+== tap2:40pt:s | pair 1/12 @0.291,1.056 gap 134.351 px zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+ok   swap: framing unchanged | live 0 -> 3 stock 24 -> 21 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+ok   swap: 3 TNT placed, no pinch, no BLAST | live 0 -> 3 stock 24 -> 21 fired 0 phase Plan | zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+== swap | A-B 40.000 px, B-C 165.472 px zoomT 1.000 yaw -0.785 pan 0.000 (zMin 0.200 zMax 2.000)
+OK 12
+DONE

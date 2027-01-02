@@ -1,6 +1,6 @@
 # Bộ chụp UX (`unity/tools/bench/uxtour.cs`)
 
-- Commit `413b340a`, chụp 2027-01-02 14:57, 1320×2868 + U-351 audit (1320/1080/750 × USD/VND), quality level 2 như iPhone, 0 lỗi Console, save trả lại đúng.
+- Commit `46903ac0`, chụp 2027-01-02 17:57, 1320×2868 + U-351 audit (1320/1080/750 × USD/VND), quality level 2 như iPhone, 0 lỗi Console, save trả lại đúng.
 - **U-351 tự kiểm chữ & đệm nút (< 12 %):** 59 màn, 1144 chữ, 295 nút CTA → **PASS (0 lỗi)** (chi tiết: `/tmp/cbm/uxtour-u351.txt`).
 - Vùng an toàn iPhone (trên 62 pt, dưới 34 pt) chỉ áp cho cột UI ở 1320×2868.
 - Ảnh VND (`26..30-vnd-*`) dùng giá VND thật (`49.000 ₫` .. `2.499.000 ₫`, Remove Ads `199.000 ₫`).

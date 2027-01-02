@@ -1054,3 +1054,112 @@ Ngày,Level,Build,Người thử,Lần thử thứ,Kết quả,Điểm %,TNT đ�
 2027-01-02,L73 (Fuse Alley),8b0cc40b (U-301),Gemini-gioi,3,WIN,89.4,22,2,13.1,0.0,Game.Tap mù: W1->30.0% W2->89.4% (w1=10->30.0%),cheapW1=no; fps=45.4/5.5 ms=1.61/2.76
 2027-01-02,L73 (Fuse Alley),8b0cc40b (U-301),Gemini-moi,4,LOSE,47.2,30,3,14.1,0.0,Game.Tap mù: W1->10.1% W2->27.3% W3->47.2% (w1=10->10.1%),cheapW1=no; fps=50.0/7.9 ms=1.28/2.31
 2027-01-02,L73 (Fuse Alley),8b0cc40b (U-301),Gemini-thuong,5,WIN,85.1,30,3,13.5,0.0,Game.Tap mù: W1->24.4% W2->65.9% W3->85.1% (w1=10->24.4%),cheapW1=no; fps=45.5/7.4 ms=1.39/2.30
+2027-01-02,L62 (Ribbon House),7b735fd6 (U-301),Gemini-moi,1,WIN,89.3,32,4,43.2,0.0,Game.Tap mù: W1->23.3% W2->35.4% W3->47.4% W4->89.3% (w1=10->23.3%),cheapW1=no; fps=46.6/2.0 ms=2.78/39.90
+2027-01-02,L62 (Ribbon House),7b735fd6 (U-301),Gemini-thuong,2,WIN,90.8,22,2,13.3,0.0,Game.Tap mù: W1->34.0% W2->90.8% (w1=11->34.0%),cheapW1=no
+2027-01-02,L62 (Ribbon House),7b735fd6 (U-301),Gemini-gioi,3,WIN,90.9,32,3,18.8,0.0,Game.Tap mù: W1->24.0% W2->39.1% W3->90.9% (w1=12->24.0%),cheapW1=no
+2027-01-02,L62 (Ribbon House),7b735fd6 (U-301),Gemini-moi,4,WIN,100.0,32,4,25.0,0.0,Game.Tap mù: W1->21.0% W2->33.0% W3->45.3% W4->100.0% (w1=9->21.0%),cheapW1=no
+2027-01-02,L62 (Ribbon House),7b735fd6 (U-301),Gemini-thuong,5,WIN,90.9,22,2,12.6,0.0,Game.Tap mù: W1->42.7% W2->90.9% (w1=11->42.7%),cheapW1=no
+2027-01-02,L62 (Ribbon House),7b735fd6 (U-301),Gemini-gioi,6,WIN,91.2,32,3,19.3,0.0,Game.Tap mù: W1->24.0% W2->45.3% W3->91.2% (w1=12->24.0%),cheapW1=no
+2027-01-02,L62 (Ribbon House),7b735fd6 (U-301),Gemini-moi,7,WIN,100.0,32,3,17.4,0.0,Game.Tap mù: W1->22.1% W2->43.5% W3->100.0% (w1=10->22.1%),cheapW1=no
+2027-01-02,L62 (Ribbon House),7b735fd6 (U-301),Gemini-thuong,8,WIN,100.0,27,3,19.2,0.0,Game.Tap mù: W1->22.6% W2->46.4% W3->100.0% (w1=11->22.6%),cheapW1=no
+2027-01-02,L62 (Ribbon House),7b735fd6 (U-301),Gemini-gioi,9,WIN,89.0,32,3,18.0,0.0,Game.Tap mù: W1->24.0% W2->39.1% W3->89.0% (w1=12->24.0%),cheapW1=no
+2027-01-02,L62 (Ribbon House),7b735fd6 (U-301),Gemini-moi,10,LOSE,46.4,32,4,22.7,0.0,Game.Tap mù: W1->12.0% W2->24.0% W3->43.6% W4->46.4% (w1=8->12.0%),cheapW1=no
+2027-01-02,L64 (Six Cores),7b735fd6 (U-301),Gemini-moi,1,WIN,86.1,30,3,35.6,0.0,Game.Tap mù: W1->27.0% W2->37.1% W3->86.1% (w1=10->27.0%),cheapW1=no; fps=54.3/2.4 ms=2.21/6.93
+2027-01-02,L64 (Six Cores),7b735fd6 (U-301),Gemini-thuong,2,WIN,87.4,30,3,15.9,0.0,Game.Tap mù: W1->25.3% W2->45.3% W3->87.4% (w1=10->25.3%),cheapW1=no
+2027-01-02,L64 (Six Cores),7b735fd6 (U-301),Gemini-gioi,3,WIN,88.6,30,3,18.5,0.0,Game.Tap mù: W1->20.0% W2->38.5% W3->88.6% (w1=11->20.0%),cheapW1=no
+2027-01-02,L64 (Six Cores),7b735fd6 (U-301),Gemini-moi,4,LOSE,48.4,30,3,17.2,0.0,Game.Tap mù: W1->17.4% W2->34.8% W3->48.4% (w1=8->17.4%),cheapW1=no
+2027-01-02,L64 (Six Cores),7b735fd6 (U-301),Gemini-thuong,5,WIN,88.3,30,3,17.5,0.0,Game.Tap mù: W1->17.7% W2->37.6% W3->88.3% (w1=10->17.7%),cheapW1=no
+2027-01-02,L64 (Six Cores),7b735fd6 (U-301),Gemini-gioi,6,WIN,86.5,30,3,17.0,0.0,Game.Tap mù: W1->17.6% W2->37.3% W3->86.5% (w1=11->17.6%),cheapW1=no
+2027-01-02,L64 (Six Cores),7b735fd6 (U-301),Gemini-moi,7,LOSE,75.1,30,3,18.6,0.0,Game.Tap mù: W1->17.7% W2->40.0% W3->75.1% (w1=10->17.7%),cheapW1=no
+2027-01-02,L64 (Six Cores),7b735fd6 (U-301),Gemini-thuong,8,WIN,89.7,30,3,16.3,0.0,Game.Tap mù: W1->18.0% W2->38.0% W3->89.7% (w1=10->18.0%),cheapW1=no
+2027-01-02,L64 (Six Cores),7b735fd6 (U-301),Gemini-gioi,9,WIN,91.3,30,3,16.5,0.0,Game.Tap mù: W1->20.0% W2->39.1% W3->91.3% (w1=11->20.0%),cheapW1=no
+2027-01-02,L64 (Six Cores),7b735fd6 (U-301),Gemini-moi,10,WIN,86.1,30,4,20.1,0.0,Game.Tap mù: W1->16.1% W2->34.7% W3->83.9% W4->86.1% (w1=8->16.1%),cheapW1=no
+2027-01-02,L66 (Stair Hotel),7b735fd6 (U-301),Gemini-moi,1,WIN,87.5,21,2,23.8,0.0,Game.Tap mù: W1->26.9% W2->87.5% (w1=11->26.9%),cheapW1=no; fps=58.8/2.6 ms=2.23/9.48
+2027-01-02,L66 (Stair Hotel),7b735fd6 (U-301),Gemini-thuong,2,WIN,91.6,30,3,16.3,0.0,Game.Tap mù: W1->29.9% W2->77.0% W3->91.6% (w1=12->29.9%),cheapW1=no
+2027-01-02,L66 (Stair Hotel),7b735fd6 (U-301),Gemini-gioi,3,WIN,89.7,13,1,7.2,0.0,Game.Tap mù: W1->89.7% (w1=13->89.7%),cheapW1=no
+2027-01-02,L66 (Stair Hotel),7b735fd6 (U-301),Gemini-moi,4,WIN,88.5,20,2,12.3,0.0,Game.Tap mù: W1->28.5% W2->88.5% (w1=9->28.5%),cheapW1=no
+2027-01-02,L66 (Stair Hotel),7b735fd6 (U-301),Gemini-thuong,5,WIN,89.4,12,1,7.5,0.0,Game.Tap mù: W1->89.4% (w1=12->89.4%),cheapW1=no
+2027-01-02,L66 (Stair Hotel),7b735fd6 (U-301),Gemini-gioi,6,WIN,89.8,13,1,7.4,0.0,Game.Tap mù: W1->89.8% (w1=13->89.8%),cheapW1=no
+2027-01-02,L66 (Stair Hotel),7b735fd6 (U-301),Gemini-moi,7,WIN,86.9,9,1,7.1,0.0,Game.Tap mù: W1->86.9% (w1=9->86.9%),cheapW1=YES
+2027-01-02,L66 (Stair Hotel),7b735fd6 (U-301),Gemini-thuong,8,WIN,98.9,24,2,12.5,0.0,Game.Tap mù: W1->29.6% W2->98.9% (w1=12->29.6%),cheapW1=no
+2027-01-02,L66 (Stair Hotel),7b735fd6 (U-301),Gemini-gioi,9,WIN,99.5,13,1,6.9,0.0,Game.Tap mù: W1->99.5% (w1=13->99.5%),cheapW1=no
+2027-01-02,L66 (Stair Hotel),7b735fd6 (U-301),Gemini-moi,10,WIN,91.2,19,2,12.3,0.0,Game.Tap mù: W1->28.7% W2->91.2% (w1=9->28.7%),cheapW1=no
+2027-01-02,L67 (Steel Veil),7b735fd6 (U-301),Gemini-moi,1,WIN,86.8,27,3,33.7,0.0,Game.Tap mù: W1->37.1% W2->72.1% W3->86.8% (w1=9->37.1%),cheapW1=no; fps=58.5/2.5 ms=1.98/11.55
+2027-01-02,L67 (Steel Veil),7b735fd6 (U-301),Gemini-thuong,2,WIN,86.0,22,2,12.4,0.0,Game.Tap mù: W1->32.3% W2->86.0% (w1=11->32.3%),cheapW1=no
+2027-01-02,L67 (Steel Veil),7b735fd6 (U-301),Gemini-gioi,3,WIN,89.1,24,2,11.5,0.0,Game.Tap mù: W1->39.2% W2->89.1% (w1=12->39.2%),cheapW1=no
+2027-01-02,L67 (Steel Veil),7b735fd6 (U-301),Gemini-moi,4,WIN,85.7,29,3,15.9,0.0,Game.Tap mù: W1->20.4% W2->33.3% W3->85.7% (w1=10->20.4%),cheapW1=no
+2027-01-02,L67 (Steel Veil),7b735fd6 (U-301),Gemini-thuong,5,WIN,88.1,22,2,13.0,0.0,Game.Tap mù: W1->32.3% W2->88.1% (w1=11->32.3%),cheapW1=no
+2027-01-02,L67 (Steel Veil),7b735fd6 (U-301),Gemini-gioi,6,WIN,87.5,24,2,11.9,0.0,Game.Tap mù: W1->34.5% W2->87.5% (w1=12->34.5%),cheapW1=no
+2027-01-02,L67 (Steel Veil),7b735fd6 (U-301),Gemini-moi,7,WIN,88.8,32,4,20.2,0.0,Game.Tap mù: W1->38.9% W2->81.8% W3->84.1% W4->88.8% (w1=9->38.9%),cheapW1=no
+2027-01-02,L67 (Steel Veil),7b735fd6 (U-301),Gemini-thuong,8,WIN,88.2,22,2,11.4,0.0,Game.Tap mù: W1->40.6% W2->88.2% (w1=11->40.6%),cheapW1=no
+2027-01-02,L67 (Steel Veil),7b735fd6 (U-301),Gemini-gioi,9,WIN,90.8,24,2,12.2,0.0,Game.Tap mù: W1->31.9% W2->90.8% (w1=12->31.9%),cheapW1=no
+2027-01-02,L67 (Steel Veil),7b735fd6 (U-301),Gemini-moi,10,WIN,89.3,31,3,15.2,0.0,Game.Tap mù: W1->39.8% W2->83.1% W3->89.3% (w1=10->39.8%),cheapW1=no
+2027-01-02,L76 (Ledger Court),7b735fd6 (U-301),Gemini-moi,1,LOSE,78.3,32,3,36.3,0.0,Game.Tap mù: W1->22.2% W2->68.3% W3->78.3% (w1=10->22.2%),cheapW1=no; fps=58.2/2.5 ms=2.26/19.93
+2027-01-02,L76 (Ledger Court),7b735fd6 (U-301),Gemini-thuong,2,WIN,88.9,32,3,16.1,0.0,Game.Tap mù: W1->20.1% W2->70.2% W3->88.9% (w1=11->20.1%),cheapW1=no
+2027-01-02,L76 (Ledger Court),7b735fd6 (U-301),Gemini-gioi,3,WIN,85.3,32,3,16.0,0.0,Game.Tap mù: W1->22.2% W2->40.5% W3->85.3% (w1=12->22.2%),cheapW1=no
+2027-01-02,L76 (Ledger Court),7b735fd6 (U-301),Gemini-moi,4,LOSE,74.6,32,3,15.4,0.0,Game.Tap mù: W1->12.6% W2->33.0% W3->74.6% (w1=10->12.6%),cheapW1=no
+2027-01-02,L76 (Ledger Court),7b735fd6 (U-301),Gemini-thuong,5,WIN,89.5,32,3,17.0,0.0,Game.Tap mù: W1->31.3% W2->72.6% W3->89.5% (w1=11->31.3%),cheapW1=no
+2027-01-02,L76 (Ledger Court),7b735fd6 (U-301),Gemini-gioi,6,LOSE,75.1,32,3,15.1,0.0,Game.Tap mù: W1->22.8% W2->37.2% W3->75.1% (w1=12->22.8%),cheapW1=no
+2027-01-02,L76 (Ledger Court),7b735fd6 (U-301),Gemini-moi,7,WIN,88.2,32,4,20.2,0.0,Game.Tap mù: W1->25.8% W2->29.8% W3->45.0% W4->88.2% (w1=9->25.8%),cheapW1=no
+2027-01-02,L76 (Ledger Court),7b735fd6 (U-301),Gemini-thuong,8,WIN,90.3,32,3,15.9,0.0,Game.Tap mù: W1->33.3% W2->75.4% W3->90.1% (w1=11->33.3%),cheapW1=no
+2027-01-02,L76 (Ledger Court),7b735fd6 (U-301),Gemini-gioi,9,LOSE,77.6,32,3,15.2,0.0,Game.Tap mù: W1->24.3% W2->40.8% W3->77.6% (w1=12->24.3%),cheapW1=no
+2027-01-02,L79 (Press Row),7b735fd6 (U-301),Gemini-moi,1,WIN,91.6,28,3,31.7,0.0,Game.Tap mù: W1->18.2% W2->49.5% W3->91.6% (w1=10->18.2%),cheapW1=no; fps=57.7/2.6 ms=1.77/5.34
+2027-01-02,L79 (Press Row),7b735fd6 (U-301),Gemini-thuong,2,WIN,90.4,30,3,16.7,0.0,Game.Tap mù: W1->20.0% W2->40.0% W3->90.4% (w1=12->20.0%),cheapW1=no
+2027-01-02,L79 (Press Row),7b735fd6 (U-301),Gemini-gioi,3,LOSE,48.9,34,3,15.2,0.0,Game.Tap mù: W1->18.8% W2->38.8% W3->48.9% (w1=13->18.8%),cheapW1=no
+2027-01-02,L79 (Press Row),7b735fd6 (U-301),Gemini-moi,4,WIN,100.0,33,3,16.1,0.0,Game.Tap mù: W1->20.2% W2->39.4% W3->100.0% (w1=9->20.2%),cheapW1=no
+2027-01-02,L79 (Press Row),7b735fd6 (U-301),Gemini-thuong,5,WIN,100.0,28,3,15.6,0.0,Game.Tap mù: W1->30.0% W2->50.0% W3->100.0% (w1=12->30.0%),cheapW1=no
+2027-01-02,L79 (Press Row),7b735fd6 (U-301),Gemini-gioi,6,WIN,90.0,34,3,18.4,0.0,Game.Tap mù: W1->18.8% W2->40.0% W3->90.0% (w1=13->18.8%),cheapW1=no
+2027-01-02,L79 (Press Row),7b735fd6 (U-301),Gemini-moi,7,WIN,91.2,34,3,15.5,0.0,Game.Tap mù: W1->20.0% W2->38.9% W3->91.2% (w1=11->20.0%),cheapW1=no
+2027-01-02,L79 (Press Row),7b735fd6 (U-301),Gemini-thuong,8,WIN,100.0,31,3,15.5,0.0,Game.Tap mù: W1->27.9% W2->47.9% W3->100.0% (w1=12->27.9%),cheapW1=no
+2027-01-02,L79 (Press Row),7b735fd6 (U-301),Gemini-gioi,9,WIN,90.1,34,3,17.4,0.0,Game.Tap mù: W1->20.0% W2->40.0% W3->90.1% (w1=13->20.0%),cheapW1=no
+2027-01-02,L79 (Press Row),7b735fd6 (U-301),Gemini-moi,10,WIN,90.5,29,3,15.9,0.0,Game.Tap mù: W1->19.5% W2->46.2% W3->90.5% (w1=10->19.5%),cheapW1=no
+2027-01-02,L83 (Long Gallery),7b735fd6 (U-301),Gemini-moi,1,WIN,86.7,33,3,36.6,0.0,Game.Tap mù: W1->18.5% W2->35.3% W3->86.7% (w1=10->18.5%),cheapW1=no; fps=53.9/2.6 ms=2.47/7.37
+2027-01-02,L83 (Long Gallery),7b735fd6 (U-301),Gemini-thuong,2,WIN,100.0,25,3,16.2,0.0,Game.Tap mù: W1->27.2% W2->49.8% W3->100.0% (w1=11->27.2%),cheapW1=no
+2027-01-02,L83 (Long Gallery),7b735fd6 (U-301),Gemini-gioi,3,WIN,88.1,19,2,10.5,0.0,Game.Tap mù: W1->44.6% W2->88.1% (w1=12->44.6%),cheapW1=no
+2027-01-02,L83 (Long Gallery),7b735fd6 (U-301),Gemini-moi,4,LOSE,83.2,33,3,16.4,0.0,Game.Tap mù: W1->17.6% W2->75.3% W3->83.2% (w1=11->17.6%),cheapW1=no
+2027-01-02,L83 (Long Gallery),7b735fd6 (U-301),Gemini-thuong,5,WIN,88.4,25,3,14.5,0.0,Game.Tap mù: W1->33.7% W2->80.7% W3->88.4% (w1=11->33.7%),cheapW1=no
+2027-01-02,L83 (Long Gallery),7b735fd6 (U-301),Gemini-gioi,6,WIN,100.0,20,2,11.5,0.0,Game.Tap mù: W1->37.8% W2->100.0% (w1=12->37.8%),cheapW1=no
+2027-01-02,L83 (Long Gallery),7b735fd6 (U-301),Gemini-moi,7,WIN,86.5,32,3,17.6,0.0,Game.Tap mù: W1->12.0% W2->31.1% W3->86.5% (w1=9->12.0%),cheapW1=no
+2027-01-02,L83 (Long Gallery),7b735fd6 (U-301),Gemini-thuong,8,WIN,88.4,22,2,12.0,0.0,Game.Tap mù: W1->21.3% W2->88.4% (w1=11->21.3%),cheapW1=no
+2027-01-02,L83 (Long Gallery),7b735fd6 (U-301),Gemini-gioi,9,WIN,88.0,20,2,9.7,0.0,Game.Tap mù: W1->29.9% W2->88.0% (w1=12->29.9%),cheapW1=no
+2027-01-02,L83 (Long Gallery),7b735fd6 (U-301),Gemini-moi,10,WIN,99.4,31,3,18.5,0.0,Game.Tap mù: W1->17.4% W2->71.4% W3->99.4% (w1=10->17.4%),cheapW1=no
+2027-01-02,L92 (Split Tower),7b735fd6 (U-301),Gemini-moi,1,WIN,99.9,28,4,53.2,0.0,Game.Tap mù: W1->32.5% W2->48.9% W3->55.6% W4->99.9% (w1=7->32.5%),cheapW1=no; fps=56.7/2.5 ms=2.00/7.44
+2027-01-02,L92 (Split Tower),7b735fd6 (U-301),Gemini-thuong,2,WIN,89.9,20,2,10.5,0.0,Game.Tap mù: W1->51.3% W2->89.9% (w1=10->51.3%),cheapW1=no
+2027-01-02,L92 (Split Tower),7b735fd6 (U-301),Gemini-gioi,3,WIN,100.0,21,2,12.4,0.0,Game.Tap mù: W1->52.7% W2->100.0% (w1=11->52.7%),cheapW1=no
+2027-01-02,L92 (Split Tower),7b735fd6 (U-301),Gemini-moi,4,LOSE,58.0,28,4,23.8,0.0,Game.Tap mù: W1->26.2% W2->42.8% W3->54.1% W4->58.0% (w1=7->26.2%),cheapW1=no
+2027-01-02,L92 (Split Tower),7b735fd6 (U-301),Gemini-thuong,5,WIN,86.8,15,2,9.6,0.0,Game.Tap mù: W1->54.7% W2->86.8% (w1=10->54.7%),cheapW1=no
+2027-01-02,L92 (Split Tower),7b735fd6 (U-301),Gemini-gioi,6,WIN,87.4,21,2,9.1,0.0,Game.Tap mù: W1->38.9% W2->87.4% (w1=11->38.9%),cheapW1=no
+2027-01-02,L92 (Split Tower),7b735fd6 (U-301),Gemini-moi,7,LOSE,72.8,28,3,16.4,0.0,Game.Tap mù: W1->28.0% W2->47.8% W3->72.8% (w1=8->28.0%),cheapW1=no
+2027-01-02,L92 (Split Tower),7b735fd6 (U-301),Gemini-thuong,8,WIN,87.2,20,2,9.3,0.0,Game.Tap mù: W1->47.8% W2->87.2% (w1=10->47.8%),cheapW1=no
+2027-01-02,L92 (Split Tower),7b735fd6 (U-301),Gemini-gioi,9,WIN,88.7,21,2,11.6,0.0,Game.Tap mù: W1->46.3% W2->88.7% (w1=11->46.3%),cheapW1=no
+2027-01-02,L92 (Split Tower),7b735fd6 (U-301),Gemini-moi,10,WIN,85.9,28,4,24.7,0.0,Game.Tap mù: W1->17.7% W2->46.1% W3->53.3% W4->85.9% (w1=8->17.7%),cheapW1=no
+2027-01-02,L93 (Court of Bricks),7b735fd6 (U-301),Gemini-moi,1,LOSE,54.4,28,3,39.8,0.0,Game.Tap mù: W1->27.5% W2->40.8% W3->54.4% (w1=7->27.5%),cheapW1=no; fps=56.6/2.6 ms=1.76/9.64
+2027-01-02,L93 (Court of Bricks),7b735fd6 (U-301),Gemini-thuong,2,WIN,90.7,15,2,9.7,0.0,Game.Tap mù: W1->53.8% W2->90.7% (w1=10->53.8%),cheapW1=no
+2027-01-02,L93 (Court of Bricks),7b735fd6 (U-301),Gemini-gioi,3,WIN,99.8,17,2,11.3,0.0,Game.Tap mù: W1->43.9% W2->99.8% (w1=11->43.9%),cheapW1=no
+2027-01-02,L93 (Court of Bricks),7b735fd6 (U-301),Gemini-moi,4,LOSE,45.3,28,4,22.0,0.0,Game.Tap mù: W1->20.2% W2->40.3% W3->43.2% W4->45.3% (w1=7->20.2%),cheapW1=no
+2027-01-02,L93 (Court of Bricks),7b735fd6 (U-301),Gemini-thuong,5,WIN,86.8,18,2,10.1,0.0,Game.Tap mù: W1->42.4% W2->86.8% (w1=10->42.4%),cheapW1=no
+2027-01-02,L93 (Court of Bricks),7b735fd6 (U-301),Gemini-gioi,6,WIN,99.8,17,2,10.8,0.0,Game.Tap mù: W1->46.6% W2->99.8% (w1=11->46.6%),cheapW1=no
+2027-01-02,L93 (Court of Bricks),7b735fd6 (U-301),Gemini-moi,7,LOSE,84.7,28,3,17.3,0.0,Game.Tap mù: W1->27.5% W2->49.1% W3->84.7% (w1=7->27.5%),cheapW1=no
+2027-01-02,L93 (Court of Bricks),7b735fd6 (U-301),Gemini-thuong,8,WIN,85.3,18,2,9.4,0.0,Game.Tap mù: W1->40.4% W2->85.3% (w1=10->40.4%),cheapW1=no
+2027-01-02,L93 (Court of Bricks),7b735fd6 (U-301),Gemini-gioi,9,WIN,98.0,17,2,9.9,0.0,Game.Tap mù: W1->53.7% W2->98.0% (w1=11->53.7%),cheapW1=no
+2027-01-02,L93 (Court of Bricks),7b735fd6 (U-301),Gemini-moi,10,WIN,86.5,28,3,15.9,0.0,Game.Tap mù: W1->16.9% W2->39.4% W3->86.5% (w1=8->16.9%),cheapW1=no
+2027-01-02,L94 (Steel Lattice),7b735fd6 (U-301),Gemini-moi,1,LOSE,66.0,26,4,47.6,0.0,Game.Tap mù: W1->4.7% W2->5.2% W3->57.4% W4->66.0% (w1=8->4.7%),cheapW1=no; fps=49.6/2.6 ms=5.00/40.85
+2027-01-02,L94 (Steel Lattice),7b735fd6 (U-301),Gemini-thuong,2,LOSE,80.2,26,4,22.9,0.0,Game.Tap mù: W1->0.9% W2->10.1% W3->19.9% W4->80.2% (w1=6->0.9%),cheapW1=no
+2027-01-02,L94 (Steel Lattice),7b735fd6 (U-301),Gemini-gioi,3,LOSE,77.6,26,5,31.9,0.0,Game.Tap mù: W1->64.1% W2->70.1% W3->76.1% W4->77.5% W5->77.6% (w1=10->64.1%),cheapW1=no
+2027-01-02,L94 (Steel Lattice),7b735fd6 (U-301),Gemini-moi,4,LOSE,62.1,26,4,25.1,0.0,Game.Tap mù: W1->2.1% W2->50.5% W3->55.6% W4->62.1% (w1=8->2.1%),cheapW1=no
+2027-01-02,L94 (Steel Lattice),7b735fd6 (U-301),Gemini-thuong,5,WIN,86.6,26,5,25.9,0.0,Game.Tap mù: W1->0.9% W2->11.3% W3->80.2% W4->82.0% W5->86.6% (w1=6->0.9%),cheapW1=no
+2027-01-02,L94 (Steel Lattice),7b735fd6 (U-301),Gemini-gioi,6,WIN,96.8,22,3,16.7,0.0,Game.Tap mù: W1->71.5% W2->72.2% W3->96.8% (w1=10->71.5%),cheapW1=no
+2027-01-02,L94 (Steel Lattice),7b735fd6 (U-301),Gemini-moi,7,LOSE,54.6,26,5,26.3,0.0,Game.Tap mù: W1->1.6% W2->3.1% W3->51.3% W4->54.0% W5->54.6% (w1=6->1.6%),cheapW1=no
+2027-01-02,L94 (Steel Lattice),7b735fd6 (U-301),Gemini-thuong,8,LOSE,69.5,26,4,22.6,0.0,Game.Tap mù: W1->0.9% W2->1.6% W3->10.6% W4->69.5% (w1=6->0.9%),cheapW1=no
+2027-01-02,L94 (Steel Lattice),7b735fd6 (U-301),Gemini-gioi,9,WIN,92.5,26,4,24.1,0.0,Game.Tap mù: W1->64.3% W2->70.4% W3->76.4% W4->92.5% (w1=10->64.3%),cheapW1=no
+2027-01-02,L94 (Steel Lattice),7b735fd6 (U-301),Gemini-moi,10,LOSE,59.5,26,4,20.9,0.0,Game.Tap mù: W1->2.1% W2->51.0% W3->56.3% W4->59.5% (w1=8->2.1%),cheapW1=no
+2027-01-02,L99 (The Overture),7b735fd6 (U-301),Gemini-moi,1,LOSE,79.5,28,3,40.0,0.0,Game.Tap mù: W1->19.6% W2->33.9% W3->79.5% (w1=8->19.6%),cheapW1=no; fps=55.3/2.5 ms=1.78/8.54
+2027-01-02,L99 (The Overture),7b735fd6 (U-301),Gemini-thuong,2,WIN,85.4,16,2,9.1,0.0,Game.Tap mù: W1->78.6% W2->85.4% (w1=10->78.6%),cheapW1=no
+2027-01-02,L99 (The Overture),7b735fd6 (U-301),Gemini-gioi,3,WIN,85.4,18,2,11.1,0.0,Game.Tap mù: W1->42.4% W2->85.4% (w1=11->42.4%),cheapW1=no
+2027-01-02,L99 (The Overture),7b735fd6 (U-301),Gemini-moi,4,LOSE,83.7,28,4,24.5,0.0,Game.Tap mù: W1->20.9% W2->36.3% W3->45.8% W4->83.7% (w1=9->20.9%),cheapW1=no
+2027-01-02,L99 (The Overture),7b735fd6 (U-301),Gemini-thuong,5,WIN,85.5,16,2,9.4,0.0,Game.Tap mù: W1->77.6% W2->85.5% (w1=10->77.6%),cheapW1=no
+2027-01-02,L99 (The Overture),7b735fd6 (U-301),Gemini-gioi,6,WIN,100.0,18,2,11.3,0.0,Game.Tap mù: W1->43.2% W2->100.0% (w1=11->43.2%),cheapW1=no
+2027-01-02,L99 (The Overture),7b735fd6 (U-301),Gemini-moi,7,LOSE,83.5,28,4,24.6,0.0,Game.Tap mù: W1->16.7% W2->33.8% W3->45.2% W4->83.5% (w1=7->16.7%),cheapW1=no
+2027-01-02,L99 (The Overture),7b735fd6 (U-301),Gemini-thuong,8,WIN,100.0,25,3,15.2,0.0,Game.Tap mù: W1->77.0% W2->83.2% W3->100.0% (w1=10->77.0%),cheapW1=no
+2027-01-02,L99 (The Overture),7b735fd6 (U-301),Gemini-gioi,9,WIN,86.6,18,2,11.0,0.0,Game.Tap mù: W1->42.0% W2->86.6% (w1=11->42.0%),cheapW1=no
+2027-01-02,L99 (The Overture),7b735fd6 (U-301),Gemini-moi,10,LOSE,45.8,28,4,23.0,0.0,Game.Tap mù: W1->15.4% W2->27.5% W3->34.7% W4->45.8% (w1=7->15.4%),cheapW1=no
