@@ -15,6 +15,23 @@
 
 ---
 
+# notes-gemini — PREP 2027-01-02 21:12–21:22 (`wt-gemini`, nền đã đồng bộ sẵn `last_good_tag: cg-good-20270102-175343-61157-25776` (`cdeace39`, `ANCESTOR_OK`, KHÔNG merge `ws-unity` vì Claude đang dùng Unity/repo); xác nhận **5/5 commit art độc lập** trên `wt-gemini` đều `REVERT_OK` + `0` CRLF + hoàn tất **Vòng 9 Trạm 8 (`Đo vị trí so với mẫu U-302`, vai thợ kiểm thiết kế)** tại `run/product-loop/layout-r9-audit.md` & `sessions.csv`; `0` Unity MCP, `0` sửa `/Users/khaile/cb-unity` ngoài `.wt/gemini` trừ `run/product-loop/`):
+- **Bước 1 — Kiểm toán sẵn sàng 5 commit art độc lập trên `wt-gemini` (nền `cg-good-20270102-175343-61157-25776` / `cdeace39`, giữ kỷ luật Lead 08:30 #5 không thêm chỉnh pixel nhỏ; chỉ 3 file `Overlays.cs`, `Screens.cs`, `notes-gemini.md`):**
+  - Đã kiểm lại `git apply -R --check` đạt **`5/5 REVERT_OK`**, `0` CRLF trên cả `Overlays.cs` và `Screens.cs`:
+    1. `1e3aad41` — **`U-366 / F126`** (`REVERT_OK`): giữ số lượng trong mọi ô kem `ui-k2-offer-tile` của Shop & `OfferModal` gọn bên trong viền đáy (`Overlays.cs` + `Screens.cs`).
+    2. `f55d39f9` — **`U-366 / F127`** (`REVERT_OK`): căn giữa dọc `"Day 7"` / `"×1"` và giữ đáy icon gọn trong thanh vàng `ui-k2-gift-day7` (`Screens.cs`).
+    3. `cd248bf9` — **`U-366 / F128`** (`REVERT_OK`): căn giữa dọc cụm nhà xanh vỡ + chữ trong khung kem `Oops!` (`Overlays.cs`).
+    4. `86611e14` — **`U-366 / F129`** (`REVERT_OK`): căn giữa ngang cụm `[ic-tnt3] + "+3"` trong khung kem `Continue?` (`Overlays.cs`).
+    5. `032dfdf0` — **`F131`** (`REVERT_OK`): đếm tham chiếu ẩn/hiện HUD `Home`/`Shop`/`Map` khi mở chồng/mở lại modal (`CoinShortage`, `GetMore`, `ShowSettings`, `OfferModal` — `Screens.cs`).
+  - *Nhắc kiểm đầu lượt `GO ROLE=build`:* chụp kiểm 5 ca `F126–F129, F131` ở `1320×2868` & `1080×1920`, kèm kiểm thanh heo đất `ui-k2-piggy-{track,fill}` sau reimport (`test-20270102-1753.md` §4), `iap.cs OK 372`, Console `0/0`.
+- **Bước 2 — Hoàn tất Vòng 9 Trạm 8 (`Đo vị trí so với mẫu U-302`, vai thợ kiểm thiết kế, theo `LEAD-4` không chạy adb) tại `run/product-loop/layout-r9-audit.md` & `sessions.csv`:**
+  - Đo CoreGraphics 1:1 trực tiếp đối chiếu `%W/%H` với mẫu duyệt (`DG-1/K1-home`, `DG-2/K1/{pre,cont}`, `DG-2/K2/{win,gift,shop}`) kết hợp rà 9 màn phụ & biến thể `1320 / 1080 / 750 / VND` chưa nằm trong bảng Vòng 8:
+    - **Đối chiếu mẫu duyệt:** `PreLevel` CardBody lệch `0.3 %W` (`87.7` vs `88.0 %W`), `Home 1320` Level CTA lệch `0.1 %W` (`75.8` vs `75.9 %W`) & TabBar lệch `0.2 %H`, `Cleared!` `Next`/`▶ ×2` đối xứng `|L+R| ≤ 1.6 px@1080`, `Daily Gift` `Claim` lệch `1.2 %W`.
+    - **9 màn phụ & VND / 750:** `Settings` & `Paused` 3 hàng khớp từng pixel (`dcx=0.0, dy=+2.5 px@1080`), `Need More Coins` thoáng nút `X` `+24.1..+25.5 px@1080` ở đủ cả `1320/1080/750`, `Lose Your Streak?` khe `X` `+26.2..+28.1 px` & well `|dy| ≤ 3.3 px`, `So Close!` `dcx=-0.7..-0.8 px`, `OfferModal Starter Pack` `dcx=0.0 px`, `City Map` `▶ Level 1` `|dcx| ≤ 0.8 px` với khe `127..162 px` trên `Pillar Stage`, `Shop VND` 8 nút `1320` (tới `2.499.000 ₫`) đệm `11.7–23.0 %` nút (`39.3–72.0 px@1080`) & `750` `Remove Ads 199.000 ₫` đệm `8.6 %` (`25.9–31.7 px@1080`), `0` cắt chữ / gãy dòng.
+    - Ghi nhận 1 lệch dọc nhẹ mức `2` trên `More Lives` (`dy=+8.0..+8.2 px@1080`, ngang `dcx=0.0/-0.7 px`, không sửa theo Lead 08:30 #5); **`0` lỗi mới nặng `≥ 3`**. Trạm kế: **Vòng 9 Trạm 9 (`Planning`, vai trưởng sản phẩm)**.
+
+---
+
 # notes-gemini — PREP 2027-01-02 19:34–19:41 (`wt-gemini`, nền đã đồng bộ sẵn `last_good_tag: cg-good-20270102-175343-61157-25776` (`cdeace39`, `ANCESTOR_OK`, KHÔNG merge `ws-unity` vì Claude đang dùng Unity/repo); xác nhận **5/5 commit art độc lập** trên `wt-gemini` đều `REVERT_OK` + `0` CRLF + delta ngoặc `(0,0,0)` + hoàn tất **Vòng 9 Trạm 7 (`Thẻ thắng, thua, OOPS, chơi tiếp, chuỗi thắng`, vai người vừa thua sát)** tại `run/product-loop/sessions.csv`; `0` Unity MCP, `0` sửa `/Users/khaile/cb-unity` ngoài `.wt/gemini` trừ `run/product-loop/`):
 - **Bước 1 — Kiểm toán sẵn sàng 5 commit art độc lập trên `wt-gemini` (nền `cg-good-20270102-175343-61157-25776` / `cdeace39`, giữ kỷ luật Lead 08:30 #5 không thêm chỉnh pixel nhỏ; chỉ 3 file `Overlays.cs`, `Screens.cs`, `notes-gemini.md`):**
   - Đã chạy kiểm chứng lại `git apply -R --check` đạt **`5/5 REVERT_OK`**, `0` CRLF, delta ngoặc `((), {}, []) = (0, 0, 0)` so với `cdeace39`:
