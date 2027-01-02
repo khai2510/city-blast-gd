@@ -4791,3 +4791,11 @@ QUEUE ghi U-343 "ready sau U-301 (L100 PASS), TRƯỚC bản TestFlight 100 màn
 
 ### Để Lead xem
 (a) "Nhóm Thường dễ nhất" (đuôi 1) hiện là 1/6 màn Thường đầu đường chơi (L21–L32, trừ Khó); nếu Lead muốn danh sách tay (theo số đo bot) thì thay `Path` ở một chỗ. (b) Màn tier `T` ở vị trí ≥ 21 (L21, L25) tính là Thường; màn tier `R` tính là nghỉ dù đang đứng ở vị trí không đuôi 9 (L33 L36 L41 L46 L55 …). (c) Map chơi lại một vị trí lặp cũ hơn 40 vị trí sẽ ra một màn cùng nhóm rút từ hạt giống (không còn bản ghi), số vị trí và phần thưởng không đổi.
+## 2027-01-02 BUILD 15:00–16:17 (MERGED=36, gap U-360 → U-362 → lô 2; YIELD 16:1x cho Gemini) — kết quả cho PREP sau
+- **U-360** (`0a664ab6` + `2f56864a`) awaiting test: `u360.cs` 485/497 ok ở 1080 + 1320; 12 FAIL đều là `adj` ở L45 kéo xa hết cỡ (cột chạm nhau cách 17,6–18,2 pt < TntTapR 22): chọi với lưới 20 pt, không bán kính nào đạt cả hai → chờ Lead (phương án: tầm co theo zoom). `u352` OK 36 (xoá `/tmp/cbm/u352-jobs.txt` cũ để chạy đủ edge:0..7), `u325` tap2 + swap OK 12.
+- **U-362** (`b3cd40cf`) awaiting test: `u362.cs` OK 30. Ảnh u362 ghi tên theo `Screen.width` của editor (2412x1318) nên bản 1320 bị bản 1080 ghi đè: sửa tên ảnh theo `Camera.main.pixelWidth` nếu cần cả hai.
+- **Lô 2** 11 màn đạt (bảng report §3), L64 `58ffa9d0`, L67 `1cd046ca`, L94 `08aecd75` (GUID mới) + solw `7613e89a`. **Order `c995b944`**: 50–78 theo dòng Lead 14:15, slot thiếu file thì BỎ QUA (không cắt đường nữa). Màn mới sau này: commit JSON riêng (chơi ở cuối), rồi MỘT commit Order riêng sau khi có phán quyết (u301add.py docstring vẫn đúng).
+- **L86 bố cục mới** (1e8a3d49, sha 424442e724c3, phiên trạm 0102-145043) có trong san-sang.md nhưng không trong vé gap → chưa đưa vào. Vào thì: JSON riêng + dòng Order (không liền L83 / L99, cùng kiểu "sân").
+- **L28** bản mới rút lại `16b3d070`: bot n1 mới 20/36 vs cũ 7/36 (cũ thua OOPS, 3,5/18 dưới dải Khó). Lead quyết; nhận thì `git revert 16b3d070`, số đã đủ.
+- **Chưa đo, công tắc TẮT:** U-357(3) `17d50898` (kế hoạch PREP 14:xx), U-348 `a38b5db9` (kế hoạch PREP 14:3x).
+- Tốc độ (load 21–24): play.cs 129 job ~30 phút (F ~12 s, Y ~25 s, lối rẻ ~15 s), m6phys 47 job ~6 phút, bot 11 màn × 18 = 339 s, L28 18 ván 22 s.

@@ -39,7 +39,7 @@ string outp = "/tmp/cbm/m6phys-out.txt"; string jf = "/tmp/cbm/m6phys-jobs.txt";
 var jobs = new List<string>(System.IO.File.ReadAllText(jf).Split(new[]{' ','\n'}, System.StringSplitOptions.RemoveEmptyEntries));
 int k = 0, stage = 0; double t0 = 0; bool doneW = false;
 System.Func<double> now = () => EditorApplication.timeSinceStartup;
-string bid = ""; float groundTop = 0, H = 0, lean10 = 0, tiltAt10 = -1, shiftAt10 = -1, maxTilt = 0, slideAt10 = -1, slideMax = 0, hf = 0, hxF = 0, hc = 0; Vector3 c0 = Vector3.zero, f0 = Vector3.zero, t0c = Vector3.zero; int lost = 0, removed = 0;
+int fLiveAt10 = -1; string bid = ""; float groundTop = 0, H = 0, lean10 = 0, tiltAt10 = -1, shiftAt10 = -1, maxTilt = 0, slideAt10 = -1, slideMax = 0, slLiveAt10 = -1, slLiveMax = 0, hf = 0, hxF = 0, hc = 0; Vector3 c0 = Vector3.zero, f0 = Vector3.zero, t0c = Vector3.zero; int lost = 0, removed = 0;
 var lastP = new Dictionary<CityBlast.Member, Vector3>(); var upper = new List<CityBlast.Member>(); var top = new List<CityBlast.Member>(); var lower = new List<CityBlast.Member>(); var foot = new List<CityBlast.Member>();
 System.Func<CityBlast.Member, bool> live = (m) => !m.anchor && !m.keep && !m.prop && m.d != null && !string.IsNullOrEmpty(m.d.bid);
 System.Func<CityBlast.Game, string, string> pickBid = (g, want) => {
@@ -74,7 +74,7 @@ cb = () => {
   if (stage == 1) {
     if (g.phase != CityBlast.Game.Phase.Plan || now()-t0 < 2.5) { if (now()-t0 > 60) { System.IO.File.AppendAllText(outp, jobs[k]+" NOPLAN\n"); k++; stage = 0; } return; }
     if (mEnd != null) mEnd.Invoke(g, null);
-    bid = pickBid(g, want); upper.Clear(); lower.Clear(); foot.Clear(); lost = 0; tiltAt10 = -1; shiftAt10 = -1; maxTilt = 0; slideAt10 = -1; slideMax = 0; top.Clear(); lean10 = 0; removed = 0; lastP.Clear(); CityBlast.Sim.shoveLog = "";
+    bid = pickBid(g, want); upper.Clear(); lower.Clear(); foot.Clear(); lost = 0; tiltAt10 = -1; shiftAt10 = -1; maxTilt = 0; slideAt10 = -1; slideMax = 0; slLiveAt10 = -1; slLiveMax = 0; fLiveAt10 = -1; top.Clear(); lean10 = 0; removed = 0; lastP.Clear(); CityBlast.Sim.shoveLog = "";
     var mine = new List<CityBlast.Member>(); foreach (var m in g.sim.blocks) if (live(m) && m.d.bid == bid) mine.Add(m);
     if (mine.Count == 0) { System.IO.File.AppendAllText(outp, jobs[k]+" NOBID " + bid + "\n"); k++; stage = 0; return; }
     float bot = 1e9f, xmin = 1e9f, xmax = -1e9f; H = 0;
@@ -115,8 +115,12 @@ cb = () => {
     bool fAlive = false; foreach (var m in foot) if (!m.dead) { fAlive = true; break; }   // all foot members gone: no foot to read (slide 0)
     float tf = tilt(foot); var fs = fAlive ? centre(foot) - f0 : Vector3.zero; fs.y = 0;
     float slide = !fAlive ? 0f : Mathf.Max(0f, fs.magnitude - Mathf.Abs(hf) * Mathf.Sin(tf * Mathf.Deg2Rad) - hxF * (1f - Mathf.Cos(tf * Mathf.Deg2Rad)));
-    if (tiltAt10 < 0) slideMax = Mathf.Max(slideMax, slide);
-    if (tiltAt10 < 0 && tl >= 10f) { tiltAt10 = (float)(now() - t0); shiftAt10 = sh.magnitude; slideAt10 = slide; lean10 = leanX(upper); }
+    // v5 (Lead 02/01, print only, verdict unchanged): f0 counts ALL foot members, centre(foot) only the live ones, so a broken foot slab moves the centre with nothing sliding; here both ends use the same live members
+    Vector3 fsL = Vector3.zero; float fwL = 0; int fLive = 0; foreach (var m in foot) if (!m.dead) { fsL += m.spawn * m.mass; fwL += m.mass; fLive++; }
+    var fsv = fwL > 0 ? centre(foot) - fsL / fwL : Vector3.zero; fsv.y = 0;
+    float slLive = fwL <= 0 ? 0f : Mathf.Max(0f, fsv.magnitude - Mathf.Abs(hf) * Mathf.Sin(tf * Mathf.Deg2Rad) - hxF * (1f - Mathf.Cos(tf * Mathf.Deg2Rad)));
+    if (tiltAt10 < 0) { slideMax = Mathf.Max(slideMax, slide); slLiveMax = Mathf.Max(slLiveMax, slLive); }
+    if (tiltAt10 < 0 && tl >= 10f) { tiltAt10 = (float)(now() - t0); shiftAt10 = sh.magnitude; slideAt10 = slide; slLiveAt10 = slLive; fLiveAt10 = fLive; lean10 = leanX(upper); }
     if (now() - t0 < 8) return;
     float shift = sh.magnitude; float drop = c0.y - c.y; float dxAll = centreAll(upper).x - c0.x; int nDead = 0; foreach (var m in upper) if (m.dead) nDead++;
     bool tAlive = false; foreach (var m in top) if (!m.dead) { tAlive = true; break; }
@@ -128,7 +132,7 @@ cb = () => {
     if (test == "Sn") verdict = "ref-" + verdict;   // with neighbours: reference only (not a fail)
     System.IO.File.AppendAllText(outp, jobs[k] + " " + test + " " + verdict + " lean10 " + lean10.ToString("0.00") + " topDx " + topDx.ToString("0.00") + " footDx " + footDx.ToString("0.00") + " maxTilt " + maxTilt.ToString("0") + " t10 " + (tiltAt10 < 0 ? "-" : tiltAt10.ToString("0.00")) +
       " footSlideAt10 " + (slideAt10 < 0 ? "-" : slideAt10.ToString("0.00")) + " footSlideMax " + slideMax.ToString("0.00") + " foot " + foot.Count + " hf " + hf.ToString("0.0") +
-      " comAt10 " + (shiftAt10 < 0 ? "-" : shiftAt10.ToString("0.00")) + " rigidAt10 " + (Mathf.Abs(hc) * Mathf.Sin(10f * Mathf.Deg2Rad) + hxF * (1f - Mathf.Cos(10f * Mathf.Deg2Rad))).ToString("0.00") + " shift " + shift.ToString("0.00") + " dxAll " + dxAll.ToString("0.00") + " dead " + nDead + "/" + upper.Count + " dx " + sh.x.ToString("0.00") + " dz " + sh.z.ToString("0.00") + " drop " + drop.ToString("0.0") + " shove [" + CityBlast.Sim.shoveLog + "] mode " + CityBlast.Sim.shoveMode + "\n");
+      " comAt10 " + (shiftAt10 < 0 ? "-" : shiftAt10.ToString("0.00")) + " rigidAt10 " + (Mathf.Abs(hc) * Mathf.Sin(10f * Mathf.Deg2Rad) + hxF * (1f - Mathf.Cos(10f * Mathf.Deg2Rad))).ToString("0.00") + " shift " + shift.ToString("0.00") + " dxAll " + dxAll.ToString("0.00") + " dead " + nDead + "/" + upper.Count + " dx " + sh.x.ToString("0.00") + " dz " + sh.z.ToString("0.00") + " drop " + drop.ToString("0.0") + " shove [" + CityBlast.Sim.shoveLog + "] mode " + CityBlast.Sim.shoveMode + " slideLiveAt10 " + slLiveAt10.ToString("0.00") + " slideLiveMax " + slLiveMax.ToString("0.00") + " footLiveAt10 " + fLiveAt10 + "/" + foot.Count + "\n");
     stage = 4; t0 = now(); return; }
   if (stage == 3) {   // test T: wave end + 3 s
     bool end = now()-t0 > 4 && (g.phase == CityBlast.Game.Phase.Plan || g.phase == CityBlast.Game.Phase.Done);

@@ -1,0 +1,588 @@
+-- size 1080x1920 (index 7)
+== grid @ position 1 = L1 Pillar Stage | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 4
+ok   grid 0 pt fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.18 s | reach in in | picture 22.9 x 35.2 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.19 s | reach in in | picture 21.1 x 32.5 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.17 s | reach in in | picture 23.0 x 35.4 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 21.6 x 33.2 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.18 s | reach in in | picture 22.1 x 33.9 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.19 s | reach in in | picture 22.7 x 34.9 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.42 0.19 s | reach in in | picture 22.0 x 33.9 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.17 0.22 s | reach in in | picture 21.7 x 33.3 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.18 0.18 s | reach in in | picture 23.0 x 35.4 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.20 s | reach in in | picture 21.2 x 32.6 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 22.6 x 34.7 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.19 s | reach in in | picture 22.1 x 34.0 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.25 0.22 s | reach in in | picture 21.4 x 32.9 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.21 0.20 s | reach in in | picture 22.4 x 34.5 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 22.5 x 34.6 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.24 s | reach in in | picture 21.4 x 32.8 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.19 s | reach in in | picture 23.0 x 35.3 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.19 s | reach in in | picture 21.9 x 33.6 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.20 s | reach in in | picture 22.4 x 34.4 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 23.0 x 35.4 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.21 0.19 s | reach in in | picture 21.2 x 32.6 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.20 s | reach in in | picture 22.6 x 34.7 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.21 0.18 s | reach in in | picture 22.4 x 34.5 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.18 s | reach in in | picture 21.3 x 32.8 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.18 s | reach in in | picture 23.1 x 35.5 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 0 pt slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old stack stack | gaps 1.07 1.07 s | reach in in | picture 21.7 x 33.4 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.07 s | reach in in | picture 21.3 x 32.8 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.07 s | reach in in | picture 22.9 x 35.2 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old stack stack | gaps 1.08 1.06 s | reach in in | picture 22.5 x 34.6 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.07 s | reach in in | picture 21.1 x 32.5 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 22.1 x 34.0 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.08 s | reach in in | picture 23.1 x 35.5 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.06 1.07 s | reach in in | picture 22.1 x 34.1 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 21.1 x 32.5 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.11 s | reach in in | picture 22.1 x 33.9 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.08 s | reach in in | picture 23.1 x 35.5 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.07 s | reach in in | picture 22.2 x 34.1 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.07 s | reach in in | picture 21.1 x 32.5 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.07 s | reach in in | picture 22.5 x 34.6 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.06 1.08 s | reach in in | picture 22.8 x 35.1 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.07 s | reach in in | picture 21.3 x 32.8 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 21.6 x 33.2 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.08 s | reach in in | picture 23.0 x 35.4 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.07 s | reach in in | picture 22.3 x 34.4 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.09 s | reach in in | picture 21.1 x 32.5 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.11 s | reach in in | picture 22.0 x 33.8 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 23.0 x 35.4 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 22.7 x 34.9 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.08 s | reach in in | picture 21.3 x 32.8 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.10 s | reach in in | picture 21.4 x 32.9 pt | #55 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+   table grid: offset | taps | new on TNT 1's stack | new fired | old stack | old BLAST | old BESIDE | old OTHER | old nothing
+   0 pt | 4 | 4 | 0 | 2 | 2 | 0 | 0 | 0
+   8 pt | 32 | 32 | 0 | 2 | 12 | 2 | 16 | 0
+   15 pt | 32 | 32 | 0 | 0 | 4 | 4 | 24 | 0
+   20 pt | 32 | 32 | 0 | 0 | 4 | 4 | 24 | 0
+ok   grid @ 1 2412x1318: every tap on TNT 1's stack, nothing fired | 100/100 on the stack, 0 fired
+== adj @ position 1 = L1 Pillar Stage | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 4
+ok   adj #6 #53 (A) 0.44 m apart, 140.4 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.19 s | reach OUT | picture 23.8 x 36.7 pt | #6 x1, #53 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   adj #6 #53 (A) 0.44 m apart, 140.4 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.06 s | reach OUT | picture 22.5 x 34.6 pt | #6 x1, #53 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   adj #7 #54 (A) 1.25 m apart, 142.8 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.19 s | reach OUT | picture 23.8 x 36.6 pt | #7 x1, #54 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   adj #7 #54 (A) 1.25 m apart, 142.8 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.06 s | reach OUT | picture 21.3 x 32.7 pt | #7 x1, #54 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   adj #8 #56 (A) 1.25 m apart, 148.0 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.19 s | reach OUT | picture 24.0 x 36.9 pt | #8 x1, #56 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   adj #8 #56 (A) 1.25 m apart, 148.0 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.07 s | reach OUT | picture 21.7 x 33.3 pt | #8 x1, #56 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+== two @ position 1 = L1 Pillar Stage | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 4
+ok   two spots 0 and 1, 94.1 pt apart fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.18 s | reach OUT | picture 23.8 x 36.6 pt | #55 x1, #30 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   two spots 0 and 1, 94.1 pt apart slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.06 s | reach OUT | picture 23.0 x 35.4 pt | #55 x1, #30 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+== grid @ position 14 = L14 Dome Opera | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   grid 0 pt fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.17 s | reach in in | picture 19.6 x 30.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.18 s | reach in in | picture 17.9 x 27.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.23 0.22 s | reach in in | picture 19.0 x 29.2 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.23 0.24 s | reach in in | picture 19.6 x 30.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.22 0.20 s | reach in in | picture 18.7 x 28.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.20 s | reach in in | picture 18.2 x 28.0 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.20 s | reach in in | picture 19.6 x 30.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.20 s | reach in in | picture 18.0 x 27.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.27 0.19 s | reach in in | picture 18.4 x 28.3 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.19 s | reach in in | picture 19.6 x 30.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.24 s | reach in in | picture 18.1 x 27.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.20 s | reach in in | picture 18.3 x 28.2 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.22 0.21 s | reach in in | picture 19.6 x 30.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.24 s | reach in in | picture 18.4 x 28.3 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.21 0.19 s | reach in in | picture 18.0 x 27.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.20 s | reach in in | picture 19.6 x 30.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.22 0.24 s | reach in in | picture 18.6 x 28.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 18.1 x 27.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.24 s | reach in in | picture 19.6 x 30.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.22 0.21 s | reach in in | picture 18.7 x 28.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.22 s | reach in in | picture 18.0 x 27.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.21 0.21 s | reach in in | picture 19.4 x 29.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.21 0.23 s | reach in in | picture 19.1 x 29.4 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.22 0.23 s | reach in in | picture 18.0 x 27.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.19 s | reach in in | picture 18.5 x 28.4 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 0 pt slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old stack stack | gaps 1.09 1.12 s | reach in in | picture 19.5 x 30.0 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.10 1.12 s | reach in in | picture 19.3 x 29.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.10 1.09 s | reach in in | picture 18.6 x 28.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.10 s | reach in in | picture 18.1 x 27.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.11 1.10 s | reach in in | picture 18.0 x 27.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.10 1.12 s | reach in in | picture 18.0 x 27.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.10 2.51 s | reach in in | picture 18.6 x 28.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.10 1.09 s | reach in in | picture 18.6 x 28.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.09 s | reach in in | picture 17.9 x 27.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.12 1.09 s | reach in in | picture 18.2 x 28.0 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.12 s | reach in in | picture 19.2 x 29.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.68 1.08 s | reach in in | picture 18.3 x 28.2 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.12 1.11 s | reach in in | picture 17.9 x 27.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.11 s | reach in in | picture 18.7 x 28.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.10 1.07 s | reach in in | picture 19.4 x 29.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.10 s | reach in in | picture 19.2 x 29.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.09 s | reach in in | picture 18.4 x 28.3 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.07 s | reach in in | picture 17.9 x 27.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.10 1.10 s | reach in in | picture 18.8 x 28.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.09 s | reach in in | picture 19.6 x 30.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.10 1.10 s | reach in in | picture 19.1 x 29.4 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.11 1.07 s | reach in in | picture 18.2 x 28.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.11 s | reach in in | picture 18.1 x 27.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.11 1.09 s | reach in in | picture 18.9 x 29.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.08 s | reach in in | picture 19.6 x 30.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+   table grid: offset | taps | new on TNT 1's stack | new fired | old stack | old BLAST | old BESIDE | old OTHER | old nothing
+   0 pt | 4 | 4 | 0 | 2 | 2 | 0 | 0 | 0
+   8 pt | 32 | 32 | 0 | 0 | 16 | 16 | 0 | 0
+   15 pt | 32 | 32 | 0 | 0 | 10 | 10 | 12 | 0
+   20 pt | 32 | 32 | 0 | 0 | 8 | 8 | 16 | 0
+ok   grid @ 14 2412x1318: every tap on TNT 1's stack, nothing fired | 100/100 on the stack, 0 fired
+== adj @ position 14 = L14 Dome Opera | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   adj #265 #290 (E) 0.00 m apart, 47.5 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.17 s | reach OUT | picture 20.5 x 31.5 pt | #265 x1, #290 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #265 #290 (E) 0.00 m apart, 47.5 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.06 s | reach OUT | picture 17.5 x 27.0 pt | #265 x1, #290 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #253 #278 (E) 0.00 m apart, 47.7 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.21 s | reach OUT | picture 20.9 x 32.1 pt | #253 x1, #278 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #253 #278 (E) 0.00 m apart, 47.7 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.10 s | reach OUT | picture 18.1 x 27.9 pt | #253 x1, #278 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #263 #288 (E) 0.00 m apart, 47.1 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.22 s | reach OUT | picture 18.9 x 29.0 pt | #263 x1, #288 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #263 #288 (E) 0.00 m apart, 47.1 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.06 s | reach OUT | picture 18.1 x 27.9 pt | #263 x1, #288 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+== two @ position 14 = L14 Dome Opera | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   two spots 0 and 1, 107.0 pt apart fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.19 s | reach OUT | picture 20.1 x 30.9 pt | #107 x1, #66 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   two spots 0 and 1, 107.0 pt apart slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.07 s | reach OUT | picture 19.5 x 30.1 pt | #107 x1, #66 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+== grid @ position 45 = L45 Glass Keep | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   grid 0 pt fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.17 s | reach in in | picture 14.5 x 22.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 15.5 x 23.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.18 s | reach in in | picture 14.3 x 21.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.17 s | reach in in | picture 15.5 x 23.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 14.7 x 22.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.20 s | reach in in | picture 14.7 x 22.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.18 s | reach in in | picture 15.5 x 23.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 14.2 x 21.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.19 s | reach in in | picture 15.4 x 23.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 14.7 x 22.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.18 0.19 s | reach in in | picture 14.8 x 22.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.18 s | reach in in | picture 15.3 x 23.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.20 s | reach in in | picture 14.3 x 22.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.19 s | reach in in | picture 15.5 x 23.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 14.8 x 22.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.19 s | reach in in | picture 14.6 x 22.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.20 s | reach in in | picture 15.5 x 23.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.18 s | reach in in | picture 14.3 x 21.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 15.3 x 23.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 14.9 x 22.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.21 s | reach in in | picture 14.5 x 22.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.23 0.18 s | reach in in | picture 15.5 x 23.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 14.5 x 22.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.19 s | reach in in | picture 15.0 x 23.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.18 0.20 s | reach in in | picture 15.2 x 23.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 0 pt slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old stack stack | gaps 1.06 1.08 s | reach in in | picture 14.3 x 21.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.06 s | reach in in | picture 15.0 x 23.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.08 s | reach in in | picture 15.6 x 23.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.07 s | reach in in | picture 14.5 x 22.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.07 s | reach in in | picture 14.4 x 22.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.07 s | reach in in | picture 15.4 x 23.7 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.08 s | reach in in | picture 15.2 x 23.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.06 1.07 s | reach in in | picture 14.3 x 22.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.07 s | reach in in | picture 14.6 x 22.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.08 s | reach in in | picture 15.6 x 24.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.08 s | reach in in | picture 14.8 x 22.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.05 s | reach in in | picture 14.3 x 22.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.10 s | reach in in | picture 15.3 x 23.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.08 s | reach in in | picture 15.5 x 23.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.07 s | reach in in | picture 14.5 x 22.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.08 s | reach in in | picture 14.5 x 22.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.12 s | reach in in | picture 15.3 x 23.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.07 s | reach in in | picture 15.6 x 24.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.10 1.08 s | reach in in | picture 14.9 x 22.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 14.2 x 21.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.06 1.07 s | reach in in | picture 14.9 x 22.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.06 s | reach in in | picture 15.6 x 24.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.07 s | reach in in | picture 14.6 x 22.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.07 s | reach in in | picture 14.3 x 22.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.06 s | reach in in | picture 15.3 x 23.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+   table grid: offset | taps | new on TNT 1's stack | new fired | old stack | old BLAST | old BESIDE | old OTHER | old nothing
+   0 pt | 4 | 4 | 0 | 2 | 2 | 0 | 0 | 0
+   8 pt | 32 | 32 | 0 | 0 | 16 | 16 | 0 | 0
+   15 pt | 32 | 32 | 0 | 0 | 10 | 10 | 12 | 0
+   20 pt | 32 | 32 | 0 | 0 | 8 | 8 | 16 | 0
+ok   grid @ 45 2412x1318: every tap on TNT 1's stack, nothing fired | 100/100 on the stack, 0 fired
+== adj @ position 45 = L45 Glass Keep | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   adj #75 #84 (A) 0.00 m apart, 34.2 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.18 s | reach OUT | picture 15.6 x 23.9 pt | #75 x1, #84 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #75 #84 (A) 0.00 m apart, 34.2 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.05 s | reach OUT | picture 14.0 x 21.6 pt | #75 x1, #84 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #76 #85 (A) 0.00 m apart, 34.7 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.18 s | reach OUT | picture 16.8 x 25.8 pt | #76 x1, #85 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #76 #85 (A) 0.00 m apart, 34.7 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.08 s | reach OUT | picture 14.9 x 22.9 pt | #76 x1, #85 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #85 #94 (A) 0.00 m apart, 35.4 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.19 s | reach OUT | picture 15.2 x 23.4 pt | #85 x1, #94 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #85 #94 (A) 0.00 m apart, 35.4 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.07 s | reach OUT | picture 15.7 x 24.1 pt | #85 x1, #94 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+== two @ position 45 = L45 Glass Keep | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   two spots 0 and 1, 101.9 pt apart fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.18 s | reach OUT | picture 16.1 x 24.7 pt | #53 x1, #45 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   two spots 0 and 1, 101.9 pt apart slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.07 s | reach OUT | picture 14.6 x 22.4 pt | #53 x1, #45 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+== grid @ position 45 = L45 Glass Keep (zoomed out, zoomT 2.00) | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   grid 0 pt fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.17 0.17 s | reach in in | picture 7.1 x 10.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.25 0.19 s | reach in in | picture 7.3 x 11.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 7.7 x 11.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.18 s | reach in in | picture 7.1 x 10.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 7.4 x 11.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.20 s | reach in in | picture 7.6 x 11.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.20 s | reach in in | picture 7.1 x 10.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 7.7 x 11.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 7.3 x 11.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.19 s | reach in in | picture 7.3 x 11.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.19 s | reach in in | picture 7.1 x 10.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 7.6 x 11.7 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.36 0.19 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 7.1 x 10.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.19 s | reach in in | picture 7.6 x 11.7 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.20 s | reach in in | picture 7.4 x 11.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.22 0.19 s | reach in in | picture 7.1 x 10.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 0 pt slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old stack stack | gaps 1.07 1.06 s | reach in in | picture 7.4 x 11.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 7.1 x 10.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.07 s | reach in in | picture 7.6 x 11.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.06 1.07 s | reach in in | picture 7.7 x 11.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.06 1.07 s | reach in in | picture 7.1 x 11.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.07 s | reach in in | picture 7.3 x 11.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.07 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.07 s | reach in in | picture 7.3 x 11.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.08 s | reach in in | picture 7.1 x 11.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.10 1.07 s | reach in in | picture 7.6 x 11.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 7.7 x 11.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.10 1.08 s | reach in in | picture 7.3 x 11.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.07 s | reach in in | picture 7.1 x 11.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.08 s | reach in in | picture 7.6 x 11.7 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.07 s | reach in in | picture 7.7 x 11.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.07 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.06 1.10 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.10 s | reach in in | picture 7.6 x 11.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.07 s | reach in in | picture 7.7 x 11.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.08 s | reach in in | picture 7.1 x 11.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.08 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.08 s | reach in in | picture 7.7 x 11.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 7.1 x 11.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+   table grid: offset | taps | new on TNT 1's stack | new fired | old stack | old BLAST | old BESIDE | old OTHER | old nothing
+   0 pt | 4 | 4 | 0 | 2 | 2 | 0 | 0 | 0
+   8 pt | 32 | 32 | 0 | 0 | 10 | 10 | 12 | 0
+   15 pt | 32 | 32 | 0 | 0 | 8 | 8 | 16 | 0
+   20 pt | 32 | 32 | 0 | 0 | 4 | 4 | 24 | 0
+ok   grid @ 45 far 2412x1318: every tap on TNT 1's stack, nothing fired | 100/100 on the stack, 0 fired
+== adj @ position 45 = L45 Glass Keep (zoomed out, zoomT 2.00) | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+FAIL adj #76 #85 (A) 0.00 m apart, 17.8 pt on screen fast: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 0.19 s | reach in | picture 8.0 x 12.3 pt | #76 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+FAIL adj #76 #85 (A) 0.00 m apart, 17.8 pt on screen slow: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 1.06 s | reach in | picture 7.6 x 11.6 pt | #76 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+FAIL adj #75 #84 (A) 0.00 m apart, 17.6 pt on screen fast: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 0.18 s | reach in | picture 7.9 x 12.2 pt | #75 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+FAIL adj #75 #84 (A) 0.00 m apart, 17.6 pt on screen slow: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 1.16 s | reach in | picture 7.1 x 10.9 pt | #75 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+FAIL adj #74 #83 (A) 0.00 m apart, 17.6 pt on screen fast: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 0.19 s | reach in | picture 7.8 x 12.0 pt | #74 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+FAIL adj #74 #83 (A) 0.00 m apart, 17.6 pt on screen slow: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 1.05 s | reach in | picture 7.2 x 11.1 pt | #74 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+== two @ position 45 = L45 Glass Keep (zoomed out, zoomT 2.00) | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   two spots 0 and 1, 92.7 pt apart fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.19 s | reach OUT | picture 8.0 x 12.3 pt | #53 x1, #89 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   two spots 0 and 1, 92.7 pt apart slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.06 s | reach OUT | picture 7.7 x 11.9 pt | #53 x1, #89 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+== pic:mid @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   pic:mid a tap on the picture, mid: x2 on TNT 1's stack, nothing fired | new T1 S | old stack | gaps 0.58 s | reach in | picture 19.6 x 30.2 pt | #121 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== pic:top @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   pic:top a tap on the picture, top: x2 on TNT 1's stack, nothing fired | new T1 S | old BESIDE | gaps 0.57 s | reach in | picture 18.2 x 28.0 pt | #121 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== pic:bot @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   pic:bot a tap on the picture, bot: x2 on TNT 1's stack, nothing fired | new T1 S | old BESIDE | gaps 0.57 s | reach in | picture 18.7 x 28.8 pt | #121 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== pic:left @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   pic:left a tap on the picture, left: x2 on TNT 1's stack, nothing fired | new T1 S | old BESIDE | gaps 0.57 s | reach in | picture 18.6 x 28.5 pt | #121 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== pic:right @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   pic:right a tap on the picture, right: x2 on TNT 1's stack, nothing fired | new T1 S | old BESIDE | gaps 0.57 s | reach in | picture 19.1 x 29.4 pt | #121 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== pic:tr @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   pic:tr a tap on the picture, tr: x2 on TNT 1's stack, nothing fired | new T1 S | old BESIDE | gaps 0.56 s | reach in | picture 18.5 x 28.5 pt | #121 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== pic:top:1 @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   pic:top:1 a tap on the picture, top: x2 on TNT 1's stack, nothing fired | new T1 S | old OTHER | gaps 0.57 s | reach in | picture 18.7 x 28.8 pt | #101 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== pic:tr:1 @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   pic:tr:1 a tap on the picture, tr: x2 on TNT 1's stack, nothing fired | new T1 S | old BESIDE | gaps 0.56 s | reach in | picture 17.6 x 27.1 pt | #101 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== out @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   out a tap outside the reach: as the old rule (OTHER) | new T1 N | old OTHER | gaps 0.57 s | reach OUT | picture 19.7 x 30.3 pt | #121 x1, #119 x1 | 2 picture(s) | stock 22 | fired 0 | phase Plan
+== out:1 @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   out:1 a tap outside the reach: as the old rule (OTHER) | new T1 N | old OTHER | gaps 0.57 s | reach OUT | picture 18.4 x 28.3 pt | #101 x1, #153 x1 | 2 picture(s) | stock 22 | fired 0 | phase Plan
+== dbl @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   dbl a double tap: x2 on TNT 1's stack, nothing fired | new T1 S | old BLAST | gaps 0.07 s | reach in | picture 15.6 x 24.0 pt | #121 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== dbl:1 @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   dbl:1 a double tap: x2 on TNT 1's stack, nothing fired | new T1 S | old BLAST | gaps 0.07 s | reach in | picture 14.9 x 23.0 pt | #101 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== tri @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   tri a triple tap: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.07 0.07 s | reach in in | picture 22.6 x 34.8 pt | #121 x3 | 1 picture(s) | stock 21 | fired 0 | phase Plan
+== tri:1 @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   tri:1 a triple tap: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.07 0.07 s | reach in in | picture 21.8 x 33.6 pt | #101 x3 | 1 picture(s) | stock 21 | fired 0 | phase Plan
+== many:3 @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   many:3 3 taps on the picture: x4 on TNT 1's stack, nothing fired | new T1 S S S | old stack stack stack | gaps 0.41 0.42 0.43 s | reach in in in | picture 19.0 x 29.2 pt | #121 x4 | 1 picture(s) | stock 20 | fired 0 | phase Plan
+== blast @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   blast x3 + 1, then BLAST: x3 + 1 before BLAST | new T1 S S N | old BLAST BLAST OTHER | gaps 0.07 0.07 0.07 s | reach in in OUT | picture 19.3 x 29.6 pt | #121 x3, #101 x1 | 2 picture(s) | stock 20 | fired 0 | phase Plan
+ok   blast: BLAST fires the 4 TNT (x3 and x1) | none | 0 picture(s) | stock 20 | fired 4 | phase Boom
+== l3 @ position 3 = L3 Clock House | screen 2412x1318 | UI.Scale 2.25 | TntTapPad 6.0 TntTapR 22.0 pt | stock 18
+ok   l3 L3 with the old mark gone: no 'Double-tap' words after the first TNT | live 1 | tutor none
+-- size 1320x2868 (index 8)
+== grid @ position 1 = L1 Pillar Stage | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 4
+ok   grid 0 pt fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.20 s | reach in in | picture 22.1 x 34.1 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.18 s | reach in in | picture 21.2 x 32.6 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.18 s | reach in in | picture 22.8 x 35.1 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.19 s | reach in in | picture 21.8 x 33.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.20 s | reach in in | picture 21.8 x 33.6 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.19 s | reach in in | picture 23.1 x 35.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.20 s | reach in in | picture 21.3 x 32.8 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.20 s | reach in in | picture 22.1 x 34.1 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 22.8 x 35.1 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.20 s | reach in in | picture 21.1 x 32.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.23 0.19 s | reach in in | picture 22.6 x 34.8 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.18 0.21 s | reach in in | picture 22.5 x 34.7 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.20 s | reach in in | picture 21.1 x 32.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.21 s | reach in in | picture 22.8 x 35.1 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.21 0.22 s | reach in in | picture 22.7 x 35.0 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.21 0.18 s | reach in in | picture 21.2 x 32.7 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.18 0.23 s | reach in in | picture 22.5 x 34.6 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.20 s | reach in in | picture 22.7 x 35.0 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.19 s | reach in in | picture 21.1 x 32.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.19 s | reach in in | picture 22.9 x 35.2 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.20 s | reach in in | picture 22.0 x 33.8 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.20 s | reach in in | picture 21.6 x 33.2 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.19 s | reach in in | picture 23.1 x 35.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.20 s | reach in in | picture 21.5 x 33.1 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.22 0.20 s | reach in in | picture 21.9 x 33.7 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 0 pt slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old stack stack | gaps 1.07 1.06 s | reach in in | picture 23.1 x 35.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.11 1.08 s | reach in in | picture 22.1 x 34.0 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.09 s | reach in in | picture 21.1 x 32.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.11 1.09 s | reach in in | picture 21.8 x 33.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.07 s | reach in in | picture 23.0 x 35.4 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.08 s | reach in in | picture 22.5 x 34.6 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.07 s | reach in in | picture 21.2 x 32.6 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.07 s | reach in in | picture 22.0 x 33.8 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 8 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 23.1 x 35.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.07 s | reach in in | picture 22.4 x 34.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.08 s | reach in in | picture 21.1 x 32.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.11 1.11 s | reach in in | picture 21.8 x 33.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.11 1.09 s | reach in in | picture 22.8 x 35.0 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.07 s | reach in in | picture 23.0 x 35.4 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.10 1.07 s | reach in in | picture 21.9 x 33.7 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.10 1.09 s | reach in in | picture 21.1 x 32.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 15 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.08 s | reach in in | picture 21.9 x 33.7 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.07 s | reach in in | picture 23.1 x 35.5 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.10 s | reach in in | picture 22.5 x 34.6 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.09 s | reach in in | picture 21.3 x 32.7 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.07 s | reach in in | picture 21.5 x 33.1 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.10 s | reach in in | picture 22.8 x 35.0 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.07 s | reach in in | picture 23.0 x 35.4 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.07 s | reach in in | picture 21.6 x 33.2 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+ok   grid 20 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.08 s | reach in in | picture 21.3 x 32.8 pt | #46 x3 | 1 picture(s) | stock 1 | fired 0 | phase Plan
+   table grid: offset | taps | new on TNT 1's stack | new fired | old stack | old BLAST | old BESIDE | old OTHER | old nothing
+   0 pt | 4 | 4 | 0 | 2 | 2 | 0 | 0 | 0
+   8 pt | 32 | 32 | 0 | 0 | 12 | 8 | 12 | 0
+   15 pt | 32 | 32 | 0 | 0 | 4 | 4 | 24 | 0
+   20 pt | 32 | 32 | 0 | 0 | 2 | 2 | 28 | 0
+ok   grid @ 1 2412x1318: every tap on TNT 1's stack, nothing fired | 100/100 on the stack, 0 fired
+== adj @ position 1 = L1 Pillar Stage | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 4
+ok   adj #4 #51 (A) 0.43 m apart, 110.8 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.19 s | reach OUT | picture 22.4 x 34.5 pt | #4 x1, #51 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   adj #4 #51 (A) 0.43 m apart, 110.8 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.06 s | reach OUT | picture 21.3 x 32.8 pt | #4 x1, #51 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   adj #6 #53 (A) 0.44 m apart, 115.7 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.19 s | reach OUT | picture 23.5 x 36.1 pt | #6 x1, #53 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   adj #6 #53 (A) 0.44 m apart, 115.7 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.06 s | reach OUT | picture 20.9 x 32.2 pt | #6 x1, #53 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   adj #8 #56 (A) 1.25 m apart, 121.4 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.18 s | reach OUT | picture 24.3 x 37.3 pt | #8 x1, #56 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   adj #8 #56 (A) 1.25 m apart, 121.4 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.07 s | reach OUT | picture 21.7 x 33.3 pt | #8 x1, #56 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+== two @ position 1 = L1 Pillar Stage | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 4
+ok   two spots 0 and 1, 93.8 pt apart fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.17 s | reach OUT | picture 24.9 x 38.2 pt | #46 x1, #84 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+ok   two spots 0 and 1, 93.8 pt apart slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.06 s | reach OUT | picture 22.8 x 35.1 pt | #46 x1, #84 x1 | 2 picture(s) | stock 2 | fired 0 | phase Plan
+== grid @ position 14 = L14 Dome Opera | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   grid 0 pt fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.20 s | reach in in | picture 18.1 x 27.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 16.8 x 25.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.22 s | reach in in | picture 17.5 x 26.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.22 0.41 s | reach in in | picture 17.6 x 27.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.20 s | reach in in | picture 17.5 x 26.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.22 s | reach in in | picture 16.8 x 25.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.20 s | reach in in | picture 18.1 x 27.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.19 s | reach in in | picture 17.0 x 26.2 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.20 s | reach in in | picture 17.2 x 26.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.19 s | reach in in | picture 18.1 x 27.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.21 s | reach in in | picture 16.6 x 25.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.20 s | reach in in | picture 17.7 x 27.3 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 17.6 x 27.1 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.20 s | reach in in | picture 16.7 x 25.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 18.2 x 27.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.18 s | reach in in | picture 16.9 x 26.0 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.20 s | reach in in | picture 17.3 x 26.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.20 s | reach in in | picture 18.0 x 27.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.21 s | reach in in | picture 16.6 x 25.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.19 s | reach in in | picture 17.8 x 27.4 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 17.5 x 27.0 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 16.7 x 25.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.20 s | reach in in | picture 18.2 x 27.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.20 s | reach in in | picture 17.2 x 26.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.20 s | reach in in | picture 16.8 x 25.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 0 pt slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old stack stack | gaps 1.08 1.08 s | reach in in | picture 17.9 x 27.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.08 s | reach in in | picture 17.9 x 27.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.08 s | reach in in | picture 16.8 x 25.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.10 s | reach in in | picture 16.8 x 25.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.10 s | reach in in | picture 17.9 x 27.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.08 s | reach in in | picture 18.1 x 27.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.11 s | reach in in | picture 16.9 x 26.0 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.08 s | reach in in | picture 16.6 x 25.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.09 s | reach in in | picture 17.5 x 26.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.10 s | reach in in | picture 18.2 x 27.9 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.12 s | reach in in | picture 17.6 x 27.0 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.09 s | reach in in | picture 16.7 x 25.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.08 s | reach in in | picture 16.9 x 26.0 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.09 s | reach in in | picture 18.0 x 27.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.10 1.12 s | reach in in | picture 17.9 x 27.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.10 1.08 s | reach in in | picture 17.2 x 26.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.11 s | reach in in | picture 16.6 x 25.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.10 1.09 s | reach in in | picture 16.9 x 26.0 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.10 s | reach in in | picture 17.8 x 27.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 18.1 x 27.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.10 1.06 s | reach in in | picture 17.2 x 26.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.10 1.11 s | reach in in | picture 16.6 x 25.6 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.09 s | reach in in | picture 17.4 x 26.7 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.08 s | reach in in | picture 18.1 x 27.8 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.11 1.12 s | reach in in | picture 17.9 x 27.5 pt | #107 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+   table grid: offset | taps | new on TNT 1's stack | new fired | old stack | old BLAST | old BESIDE | old OTHER | old nothing
+   0 pt | 4 | 4 | 0 | 2 | 2 | 0 | 0 | 0
+   8 pt | 32 | 32 | 0 | 0 | 16 | 16 | 0 | 0
+   15 pt | 32 | 32 | 0 | 0 | 10 | 10 | 12 | 0
+   20 pt | 32 | 32 | 0 | 0 | 8 | 8 | 16 | 0
+ok   grid @ 14 2412x1318: every tap on TNT 1's stack, nothing fired | 100/100 on the stack, 0 fired
+== adj @ position 14 = L14 Dome Opera | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   adj #261 #286 (E) 0.00 m apart, 43.5 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.18 s | reach OUT | picture 18.5 x 28.5 pt | #261 x1, #286 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #261 #286 (E) 0.00 m apart, 43.5 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.09 s | reach OUT | picture 17.4 x 26.8 pt | #261 x1, #286 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #252 #277 (E) 0.00 m apart, 44.0 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.23 s | reach OUT | picture 17.7 x 27.2 pt | #252 x1, #277 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #252 #277 (E) 0.00 m apart, 44.0 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.08 s | reach OUT | picture 17.7 x 27.2 pt | #252 x1, #277 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #257 #282 (E) 0.00 m apart, 44.1 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.20 s | reach OUT | picture 19.2 x 29.5 pt | #257 x1, #282 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #257 #282 (E) 0.00 m apart, 44.1 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.10 s | reach OUT | picture 17.3 x 26.5 pt | #257 x1, #282 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+== two @ position 14 = L14 Dome Opera | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   two spots 0 and 1, 111.0 pt apart fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.19 s | reach OUT | picture 18.7 x 28.7 pt | #107 x1, #293 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   two spots 0 and 1, 111.0 pt apart slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.08 s | reach OUT | picture 18.1 x 27.8 pt | #107 x1, #293 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+== grid @ position 45 = L45 Glass Keep | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   grid 0 pt fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.17 s | reach in in | picture 14.5 x 22.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 15.8 x 24.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.20 s | reach in in | picture 14.6 x 22.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.20 s | reach in in | picture 15.1 x 23.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.22 s | reach in in | picture 15.6 x 24.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 14.4 x 22.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.20 s | reach in in | picture 15.6 x 24.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.19 s | reach in in | picture 15.1 x 23.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 14.5 x 22.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 15.8 x 24.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.18 s | reach in in | picture 14.6 x 22.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 15.2 x 23.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.19 s | reach in in | picture 15.3 x 23.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.19 s | reach in in | picture 14.5 x 22.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.21 0.18 s | reach in in | picture 15.7 x 24.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 14.8 x 22.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.20 s | reach in in | picture 14.8 x 22.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.19 s | reach in in | picture 15.7 x 24.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.18 0.18 s | reach in in | picture 14.4 x 22.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 15.6 x 24.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.19 s | reach in in | picture 15.0 x 23.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.18 s | reach in in | picture 14.8 x 22.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.20 s | reach in in | picture 15.7 x 24.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.22 0.20 s | reach in in | picture 14.6 x 22.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.20 0.18 s | reach in in | picture 15.1 x 23.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 0 pt slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old stack stack | gaps 1.07 1.10 s | reach in in | picture 15.7 x 24.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.06 s | reach in in | picture 14.9 x 23.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.06 s | reach in in | picture 14.5 x 22.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.07 s | reach in in | picture 15.4 x 23.7 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.07 s | reach in in | picture 15.7 x 24.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.07 s | reach in in | picture 14.5 x 22.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.10 1.07 s | reach in in | picture 14.6 x 22.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.09 s | reach in in | picture 15.6 x 24.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.08 s | reach in in | picture 15.6 x 23.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.07 s | reach in in | picture 14.5 x 22.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.09 s | reach in in | picture 14.8 x 22.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.08 s | reach in in | picture 15.7 x 24.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.08 s | reach in in | picture 15.4 x 23.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.07 s | reach in in | picture 14.4 x 22.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.09 s | reach in in | picture 15.1 x 23.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.08 s | reach in in | picture 15.7 x 24.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 15.4 x 23.7 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.10 1.09 s | reach in in | picture 14.6 x 22.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 14.5 x 22.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.08 s | reach in in | picture 15.5 x 23.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.10 1.09 s | reach in in | picture 15.7 x 24.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.06 1.08 s | reach in in | picture 14.7 x 22.7 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.07 s | reach in in | picture 14.5 x 22.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.08 s | reach in in | picture 15.4 x 23.7 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.08 s | reach in in | picture 15.6 x 24.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+   table grid: offset | taps | new on TNT 1's stack | new fired | old stack | old BLAST | old BESIDE | old OTHER | old nothing
+   0 pt | 4 | 4 | 0 | 2 | 2 | 0 | 0 | 0
+   8 pt | 32 | 32 | 0 | 0 | 16 | 16 | 0 | 0
+   15 pt | 32 | 32 | 0 | 0 | 10 | 10 | 12 | 0
+   20 pt | 32 | 32 | 0 | 0 | 8 | 8 | 16 | 0
+ok   grid @ 45 2412x1318: every tap on TNT 1's stack, nothing fired | 100/100 on the stack, 0 fired
+== adj @ position 45 = L45 Glass Keep | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   adj #76 #85 (A) 0.00 m apart, 35.1 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.18 s | reach OUT | picture 15.6 x 24.0 pt | #76 x1, #85 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #76 #85 (A) 0.00 m apart, 35.1 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.10 s | reach OUT | picture 14.8 x 22.8 pt | #76 x1, #85 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #75 #84 (A) 0.00 m apart, 34.5 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.18 s | reach OUT | picture 16.1 x 24.8 pt | #75 x1, #84 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #75 #84 (A) 0.00 m apart, 34.5 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.06 s | reach OUT | picture 15.3 x 23.5 pt | #75 x1, #84 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #85 #94 (A) 0.00 m apart, 35.8 pt on screen fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.18 s | reach OUT | picture 16.8 x 25.9 pt | #85 x1, #94 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   adj #85 #94 (A) 0.00 m apart, 35.8 pt on screen slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.07 s | reach OUT | picture 15.9 x 24.4 pt | #85 x1, #94 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+== two @ position 45 = L45 Glass Keep | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   two spots 0 and 1, 103.0 pt apart fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.19 s | reach OUT | picture 16.2 x 25.0 pt | #53 x1, #45 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   two spots 0 and 1, 103.0 pt apart slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.07 s | reach OUT | picture 14.5 x 22.3 pt | #53 x1, #45 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+== grid @ position 45 = L45 Glass Keep (zoomed out, zoomT 2.00) | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   grid 0 pt fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.17 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.18 s | reach in in | picture 7.8 x 12.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.17 0.17 s | reach in in | picture 7.7 x 11.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.17 0.19 s | reach in in | picture 7.4 x 11.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.19 s | reach in in | picture 7.4 x 11.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.19 s | reach in in | picture 7.2 x 11.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.18 s | reach in in | picture 7.8 x 12.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.18 0.18 s | reach in in | picture 7.3 x 11.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.18 0.19 s | reach in in | picture 7.4 x 11.4 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.18 0.19 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.17 0.17 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.18 0.19 s | reach in in | picture 7.8 x 12.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.20 0.19 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 7.6 x 11.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.19 s | reach in in | picture 7.6 x 11.7 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.18 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.18 s | reach in in | picture 7.8 x 12.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.17 s | reach in in | picture 7.2 x 11.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.19 0.19 s | reach in in | picture 7.4 x 11.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.18 0.18 s | reach in in | picture 7.4 x 11.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.19 0.17 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE fast: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 0.17 0.19 s | reach in in | picture 7.2 x 11.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 0 pt slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old stack stack | gaps 1.06 1.06 s | reach in in | picture 7.7 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.06 1.07 s | reach in in | picture 7.6 x 11.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.08 s | reach in in | picture 7.2 x 11.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.06 s | reach in in | picture 7.6 x 11.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.06 1.07 s | reach in in | picture 7.8 x 11.9 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.06 1.07 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.06 1.05 s | reach in in | picture 7.4 x 11.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.06 s | reach in in | picture 7.8 x 12.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 8 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.06 1.06 s | reach in in | picture 7.3 x 11.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.05 1.07 s | reach in in | picture 7.4 x 11.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.06 1.06 s | reach in in | picture 7.8 x 12.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.06 s | reach in in | picture 7.4 x 11.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.05 1.07 s | reach in in | picture 7.3 x 11.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.07 s | reach in in | picture 7.8 x 12.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.08 1.07 s | reach in in | picture 7.6 x 11.6 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.07 s | reach in in | picture 7.2 x 11.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 15 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.07 s | reach in in | picture 7.5 x 11.5 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt E slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.06 1.10 s | reach in in | picture 7.7 x 11.8 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.07 1.07 s | reach in in | picture 7.4 x 11.3 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt N slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.07 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt NW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.09 1.07 s | reach in in | picture 7.6 x 11.7 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt W slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old BESIDE BESIDE | gaps 1.07 1.07 s | reach in in | picture 7.8 x 12.0 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SW slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.07 s | reach in in | picture 7.3 x 11.2 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt S slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.08 1.09 s | reach in in | picture 7.2 x 11.1 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+ok   grid 20 pt SE slow: x3 on TNT 1's stack, nothing fired | new T1 S S | old OTHER OTHER | gaps 1.09 1.08 s | reach in in | picture 7.6 x 11.7 pt | #53 x3 | 1 picture(s) | stock 17 | fired 0 | phase Plan
+   table grid: offset | taps | new on TNT 1's stack | new fired | old stack | old BLAST | old BESIDE | old OTHER | old nothing
+   0 pt | 4 | 4 | 0 | 2 | 2 | 0 | 0 | 0
+   8 pt | 32 | 32 | 0 | 0 | 10 | 10 | 12 | 0
+   15 pt | 32 | 32 | 0 | 0 | 8 | 8 | 16 | 0
+   20 pt | 32 | 32 | 0 | 0 | 4 | 4 | 24 | 0
+ok   grid @ 45 far 2412x1318: every tap on TNT 1's stack, nothing fired | 100/100 on the stack, 0 fired
+== adj @ position 45 = L45 Glass Keep (zoomed out, zoomT 2.00) | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+FAIL adj #75 #84 (A) 0.00 m apart, 17.8 pt on screen fast: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 0.19 s | reach in | picture 8.0 x 12.3 pt | #75 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+FAIL adj #75 #84 (A) 0.00 m apart, 17.8 pt on screen slow: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 1.07 s | reach in | picture 7.4 x 11.4 pt | #75 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+FAIL adj #74 #83 (A) 0.00 m apart, 17.8 pt on screen fast: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 0.19 s | reach in | picture 8.0 x 12.2 pt | #74 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+FAIL adj #74 #83 (A) 0.00 m apart, 17.8 pt on screen slow: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 1.06 s | reach in | picture 7.7 x 11.9 pt | #74 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+FAIL adj #102 #111 (B) 0.00 m apart, 18.2 pt on screen fast: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 0.19 s | reach in | picture 7.7 x 11.9 pt | #102 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+FAIL adj #102 #111 (B) 0.00 m apart, 18.2 pt on screen slow: two TNT apart, nothing fired | new T1 S | old OTHER | gaps 1.08 s | reach in | picture 7.5 x 11.5 pt | #102 x2 | 1 picture(s) | stock 18 | fired 0 | phase Plan
+== two @ position 45 = L45 Glass Keep (zoomed out, zoomT 2.00) | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 20
+ok   two spots 0 and 1, 90.1 pt apart fast: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 0.19 s | reach OUT | picture 8.1 x 12.4 pt | #53 x1, #43 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+ok   two spots 0 and 1, 90.1 pt apart slow: two TNT apart, nothing fired | new T1 N | old OTHER | gaps 1.07 s | reach OUT | picture 7.8 x 11.9 pt | #53 x1, #43 x1 | 2 picture(s) | stock 18 | fired 0 | phase Plan
+== pic:top @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   pic:top a tap on the picture, top: x2 on TNT 1's stack, nothing fired | new T1 S | old BESIDE | gaps 0.57 s | reach in | picture 17.7 x 27.2 pt | #121 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== pic:tr @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   pic:tr a tap on the picture, tr: x2 on TNT 1's stack, nothing fired | new T1 S | old BESIDE | gaps 0.56 s | reach in | picture 16.4 x 25.2 pt | #121 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== out @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   out a tap outside the reach: as the old rule (OTHER) | new T1 N | old OTHER | gaps 0.56 s | reach OUT | picture 16.7 x 25.7 pt | #121 x1, #119 x1 | 2 picture(s) | stock 22 | fired 0 | phase Plan
+== dbl @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   dbl a double tap: x2 on TNT 1's stack, nothing fired | new T1 S | old BLAST | gaps 0.07 s | reach in | picture 14.0 x 21.5 pt | #121 x2 | 1 picture(s) | stock 22 | fired 0 | phase Plan
+== tri @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   tri a triple tap: x3 on TNT 1's stack, nothing fired | new T1 S S | old BLAST BLAST | gaps 0.07 0.07 s | reach in in | picture 20.5 x 31.5 pt | #121 x3 | 1 picture(s) | stock 21 | fired 0 | phase Plan
+== blast @ position 13 = L13 Deco Steps | screen 2412x1318 | UI.Scale 3.36 | TntTapPad 6.0 TntTapR 22.0 pt | stock 24
+ok   blast x3 + 1, then BLAST: x3 + 1 before BLAST | new T1 S S N | old BLAST BLAST OTHER | gaps 0.07 0.07 0.07 s | reach in in OUT | picture 17.5 x 27.0 pt | #121 x3, #101 x1 | 2 picture(s) | stock 20 | fired 0 | phase Plan
+ok   blast: BLAST fires the 4 TNT (x3 and x1) | none | 0 picture(s) | stock 20 | fired 4 | phase Boom
+FAIL 12/497
+DONE

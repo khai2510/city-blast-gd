@@ -1,0 +1,65 @@
+levels: hard = position 24, boss = position 20, normal = position 21 (of 75)
+-- size 1320x2868 (index 8)
+== hard @ position 24 = L24 Civic Steps (hard True, boss False) | screen 2412x1318 | first booster tnt3 x2
+ok   hard: no teach hand on the pick card (every booster untaught) | none
+   tile tnt3: slot at (-96.5, 0.0) size 80.4 x 80.4, screen (201.0, 1354.7)-(471.0, 1624.7)
+   tile wreck: slot at (0.0, 0.0) size 80.4 x 80.4, screen (525.0, 1354.7)-(795.0, 1624.7)
+   tile net: none (no Net tile without a blue building)
+   tile sky: slot at (96.5, 0.0) size 80.4 x 80.4, screen (849.0, 1354.7)-(1119.0, 1624.7)
+ok   hard: tap 1 on tnt3 -> picked (check) | check shown
+ok   hard: tap 2 on tnt3 -> not picked | no check
+ok   hard: tap 3 on tnt3 -> picked (check) | check shown
+ok   hard: Play starts the level with tnt3 held | level 24 | card gone | tnt3 2 -> 1
+== boss @ position 20 = L20 Twin Spire Minster (hard False, boss True) | screen 2412x1318 | first booster tnt3 x2
+ok   boss: no teach hand on the pick card (every booster untaught) | none
+   tile tnt3: slot at (-110.5, 0.0) size 67.0 x 67.0, screen (176.3, 1377.2)-(401.3, 1602.2)
+   tile wreck: slot at (-36.8, 0.0) size 67.0 x 67.0, screen (423.8, 1377.2)-(648.8, 1602.2)
+   tile net: slot at (36.8, 0.0) size 67.0 x 67.0, screen (671.3, 1377.2)-(896.3, 1602.2)
+   tile sky: slot at (110.5, 0.0) size 67.0 x 67.0, screen (918.8, 1377.2)-(1143.8, 1602.2)
+ok   boss: tap 1 on tnt3 -> picked (check) | check shown
+ok   boss: tap 2 on tnt3 -> not picked | no check
+ok   boss: tap 3 on tnt3 -> picked (check) | check shown
+ok   boss: Play starts the level with tnt3 held | level 20 | card gone | tnt3 2 -> 1
+== normal @ position 21 = L21 Pilotis Tower (hard False, boss False) | screen 2412x1318 | first booster tnt3 x2
+ok   normal: no teach hand on the pick card (every booster untaught) | none
+   tile tnt3: slot at (-110.5, 0.0) size 67.0 x 67.0, screen (176.3, 1459.5)-(401.3, 1684.5)
+   tile wreck: slot at (-36.8, 0.0) size 67.0 x 67.0, screen (423.8, 1459.5)-(648.8, 1684.5)
+   tile net: slot at (36.8, 0.0) size 67.0 x 67.0, screen (671.3, 1459.5)-(896.3, 1684.5)
+   tile sky: slot at (110.5, 0.0) size 67.0 x 67.0, screen (918.8, 1459.5)-(1143.8, 1684.5)
+ok   normal: tap 1 on tnt3 -> picked (check) | check shown
+ok   normal: tap 2 on tnt3 -> not picked | no check
+ok   normal: tap 3 on tnt3 -> picked (check) | check shown
+ok   normal: Play gives the pick | tnt3
+-- size 1080x1920 (index 7)
+== hard @ position 24 = L24 Civic Steps (hard True, boss False) | screen 2412x1318 | first booster tnt3 x2
+ok   hard: no teach hand on the pick card (every booster untaught) | none
+   tile tnt3: slot at (-117.6, 0.0) size 98.0 x 98.0, screen (164.5, 900.2)-(385.4, 1121.1)
+   tile wreck: slot at (0.0, 0.0) size 98.0 x 98.0, screen (429.5, 900.2)-(650.5, 1121.1)
+   tile net: none (no Net tile without a blue building)
+   tile sky: slot at (117.6, 0.0) size 98.0 x 98.0, screen (694.6, 900.2)-(915.5, 1121.1)
+ok   hard: tap 1 on tnt3 -> picked (check) | check shown
+ok   hard: tap 2 on tnt3 -> not picked | no check
+ok   hard: tap 3 on tnt3 -> picked (check) | check shown
+ok   hard: Play starts the level with tnt3 held | level 24 | card gone | tnt3 2 -> 1
+== boss @ position 20 = L20 Twin Spire Minster (hard False, boss True) | screen 2412x1318 | first booster tnt3 x2
+ok   boss: no teach hand on the pick card (every booster untaught) | none
+   tile tnt3: slot at (-134.8, 0.0) size 81.7 x 81.7, screen (144.2, 918.6)-(328.3, 1102.7)
+   tile wreck: slot at (-44.9, 0.0) size 81.7 x 81.7, screen (346.7, 918.6)-(530.8, 1102.7)
+   tile net: slot at (44.9, 0.0) size 81.7 x 81.7, screen (549.2, 918.6)-(733.3, 1102.7)
+   tile sky: slot at (134.8, 0.0) size 81.7 x 81.7, screen (751.7, 918.6)-(935.8, 1102.7)
+ok   boss: tap 1 on tnt3 -> picked (check) | check shown
+ok   boss: tap 2 on tnt3 -> not picked | no check
+ok   boss: tap 3 on tnt3 -> picked (check) | check shown
+ok   boss: Play starts the level with tnt3 held | level 20 | card gone | tnt3 2 -> 1
+== normal @ position 21 = L21 Pilotis Tower (hard False, boss False) | screen 2412x1318 | first booster tnt3 x2
+ok   normal: no teach hand on the pick card (every booster untaught) | none
+   tile tnt3: slot at (-134.8, 0.0) size 81.7 x 81.7, screen (144.2, 986.0)-(328.3, 1170.1)
+   tile wreck: slot at (-44.9, 0.0) size 81.7 x 81.7, screen (346.7, 986.0)-(530.8, 1170.1)
+   tile net: slot at (44.9, 0.0) size 81.7 x 81.7, screen (549.2, 986.0)-(733.3, 1170.1)
+   tile sky: slot at (134.8, 0.0) size 81.7 x 81.7, screen (751.7, 986.0)-(935.8, 1170.1)
+ok   normal: tap 1 on tnt3 -> picked (check) | check shown
+ok   normal: tap 2 on tnt3 -> not picked | no check
+ok   normal: tap 3 on tnt3 -> picked (check) | check shown
+ok   normal: Play gives the pick | tnt3
+OK 30
+DONE

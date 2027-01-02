@@ -102,19 +102,25 @@ namespace CityBlast
 
         // U-258: play order. Position k (1-based, what the player sees as "Level k") plays file L{Order[k-1]}.json; the file number
         // is the level's slot (L.slot): CityBackdrop / Fx / keep sprite / best scores / analytics "slot" follow it, never the position.
-        // null = every exported file in number order (the order of build 105). A listed slot without a file ends the path there
-        // (later positions not built yet). Never rename the JSON files.
+        // null = every exported file in number order (the order of build 105). A listed slot without a file is skipped (U-301
+        // lô 2, 02/01/2027: it used to end the path there; now a level's own commit can be taken out by a REJECT and the levels
+        // after it just move up one, instead of the path stopping at it). Never rename the JSON files.
         // U-318 (Khai 01/01/2027: "theo đúng curve" of the two competitors, run/rd-competitors/play-emu/*/kb.md): no Hard before 20;
         // Hard at 20, 24, 27, 34, 37, 44, 47; Super Hard at 30, 40, 50; from 51 on tails 4 and 7 Hard, round tens Super Hard; tail 9
         // very easy. The Hard slots 28, 35, 38 trade places with the level before them (27 <-> 28, 34 <-> 35, 37 <-> 38). No position
         // with a card moves: every material still opens before its first use (brick 4, blue building 15, concrete 21, barrels 25,
         // steel 36) and the boosters open where they did (Ball 9, +3 TNT 12, Net 19, Strike 31). Old saves keep their count of
         // levels beaten (Save.D.level is a position).
-        // Files not in the list come after it in number order (a new export shows at the end until it is placed here), unless the
-        // list stopped at a missing file. Workshop plan for 48-60 (unity/.loop/run/plan-3010/levels/thu-tu-48-60.md): 48 L54, 49 L49,
-        // 50 L50, 51 L51, 52 L52, 53 L53, 54 L48, 55 L58, 56 L56, 57 L57, 58 L59, 59 L55, 60 L60; a slot goes in here with its file
+        // Files not in the list come after it in number order (a new export shows at the end until it is placed here).
+        // Workshop plan for 48-60 (unity/.loop/run/plan-3010/levels/thu-tu-48-60.md): 48 L54, 49 L49, 50 L50, 51 L51, 52 L52, 53 L53, 54 L48, 55 L58, 56 L56, 57 L57, 58 L59, 59 L55, 60 L60; a slot goes in here with its file
         // (until L54 is in the game, 48 = L49 and 49 = L51 as in build 106).
-        // From position 48 on: one slot per line, so a level's commit (its JSON + its line here) can be reverted on its own.
+        // From position 48 on: one slot per line.
+        // U-301 lô 2 (Lead 02/01/2027 14:15, san-sang.md): 50 on placed by the curve above with the levels there are (only one
+        // Hard, no Super Hard yet): L94 (Khó) at 54, the Hard slot L57 left; tail 9 very easy (L69 at 59, L78 at 69); the
+        // look-alike yards (L62 L64 L67 L83 L92 L93 L99: 5-6 even blocks round a square, L92 L93 L99 one lesson "brick 2, stone
+        // 3") never next to each other, a level of another kind between (L65 L66 L71 L73 L75 L76 L79 L95 L96); L54 / L66 (one
+        // kind) apart; L64 / L67 (now Thường) not on 64 / 67. One commit for the whole list, taken out on its own (number order
+        // again); a level REJECTed out of it is skipped (above).
         static readonly int[] Order =
         {
              1,  2,  3,  4,  5,  6,  7,  8,  9, 10,
@@ -122,8 +128,37 @@ namespace CityBlast
             21, 22, 23, 24, 25, 26, 28, 27, 29, 30,
             31, 32, 33, 35, 34, 36, 38, 37, 39, 40,
             41, 42, 43, 44, 45, 46, 47,
-            49,     // L49 Spiral Row (rest)
-            51,     // L51 Lantern Street
+            49,     // 48 L49 Spiral Row (rest)
+            51,     // 49 L51 Lantern Street
+            53,     // 50 L53 Mill Court
+            54,     // 51 L54 Twin Banks
+            55,     // 52 L55 Garden Flats (rest)
+            56,     // 53 L56 Opera Steps
+            94,     // 54 L94 Steel Lattice (Khó)
+            59,     // 55 L59 Red Cellar
+            61,     // 56 L61 Morning Market
+            62,     // 57 L62 Ribbon House (yard)
+            65,     // 58 L65 Painter's Row
+            69,     // 59 L69 Harbour Lodgings (rest)
+            64,     // 60 L64 Six Cores (yard)
+            66,     // 61 L66 Stair Hotel
+            67,     // 62 L67 Steel Veil (yard)
+            71,     // 63 L71 Tailor Street
+            73,     // 64 L73 Fuse Alley
+            75,     // 65 L75 Student Yards
+            81,     // 66 L81 Lamp Square
+            83,     // 67 L83 Long Gallery (yard)
+            76,     // 68 L76 Ledger Court
+            78,     // 69 L78 Copper Quarter (rest)
+            85,     // 70 L85 Weaver Blocks
+            92,     // 71 L92 Split Tower (yard)
+            79,     // 72 L79 Press Row
+            89,     // 73 L89 Riverside Flats (rest)
+            93,     // 74 L93 Court of Bricks (yard)
+            95,     // 75 L95 Festival Blocks
+            91,     // 76 L91 Confetti Row (rest)
+            96,     // 77 L96 Hanging Gardens
+            99,     // 78 L99 The Overture (yard)
         };
 
         // every exported level in Resources/Levels (Lxx.json), in number order: adding a level = exporting it (and placing its slot
@@ -149,9 +184,9 @@ namespace CityBlast
                 if (slots != null) return slots;
                 var files = FileSlots;
                 if (Order == null) { slots = (int[])files.Clone(); return slots; }
-                var have = new HashSet<int>(files); var l = new List<int>(); bool cut = false;
-                foreach (var s in Order) { if (!have.Contains(s)) { cut = true; break; } if (!l.Contains(s)) l.Add(s); }
-                if (!cut) foreach (var s in files) if (!l.Contains(s)) l.Add(s);   // U-318: an unplaced export still gets played, at the end
+                var have = new HashSet<int>(files); var l = new List<int>();
+                foreach (var s in Order) if (have.Contains(s) && !l.Contains(s)) l.Add(s);   // a listed slot without a file is skipped
+                foreach (var s in files) if (!l.Contains(s)) l.Add(s);   // U-318: an unplaced export still gets played, at the end
                 slots = l.ToArray(); return slots;
             }
         }
