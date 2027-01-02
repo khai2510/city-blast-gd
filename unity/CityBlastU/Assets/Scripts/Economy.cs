@@ -165,7 +165,7 @@ namespace CityBlast
         }
     }
 
-    public class LevelInfo { public int slot; public string name; public bool hard, boss; }
+    public class LevelInfo { public int slot; public string name, tier; public bool hard, boss; }   // tier: the JSON's ("R" = rest, U-343)
 
     public class BoosterDef { public string key, name, shortName, line, icon, art; public int unlockAt, packN, packCost; }
 
@@ -227,8 +227,10 @@ namespace CityBlast
                 h.keys.RemoveAt(h.keys.Count - 1);
                 if (h.keys.Count == 0) h.slot = 0;
                 Add(k, 1); n++;   // writes the save: out of the hold and back in stock in the same write
-                if (Services.Analytics != null)
-                    Services.Analytics.Event("booster_refund", new Dictionary<string, object> { { "key", k }, { "level", slot > 0 ? LevelData.IndexOfSlot(slot) + 1 : 0 }, { "slot", slot }, { "why", why } });
+                if (Services.Analytics == null) continue;
+                int lvAt = LevelLoop.PositionOf(slot);   // U-343: a level played past the last one has its own position
+                if (lvAt <= 0) lvAt = slot > 0 ? LevelData.IndexOfSlot(slot) + 1 : 0;
+                Services.Analytics.Event("booster_refund", new Dictionary<string, object> { { "key", k }, { "level", lvAt }, { "slot", slot }, { "why", why } });
             }
             return n;
         }

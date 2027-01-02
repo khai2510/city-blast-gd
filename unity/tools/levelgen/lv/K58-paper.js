@@ -16,6 +16,9 @@
       var s = H.boxSt({ y0:y, h:h, cx:OX, cz:OZ, hx:h0, hz:h0, nx:2, nz:2, pw:f ? 0.75 : (P.pw || 0.9), mw:0.75, fl:f, MT:api.mat("brick"), mat:"brick", wall:"bkw", deck:"mdB", skin:f ? "wall" : "open", dk:0.4, split:[1, 1], tp:col, td:band, tw:col });
       sts.push(s); if(f) [s.piers, s.walls, s.decks].forEach(function(l){ l.forEach(function(p){ p.hp = p.hp0 = p.hp*3; }); });   // the upper floors hold together: a house falls in one piece
       s.piers.forEach(function(p){ var w = 2*p.half[0]; if(!f) kd(p, "box", C.stone, p.spawn.x - OX, 0.5, p.spawn.z - OZ, w + 0.14, 1.0, w + 0.14); kd(p, "box", col, p.spawn.x - OX, y + h/2 + (f ? 0 : 0.4), p.spawn.z - OZ, w + 0.05, h - (f ? 0.1 : 1.0), w + 0.05); });
+      // P.rk: the two feet on the side away from the front are stone blocks that take P.rk TNT (P.pt = the level's pierTnt): the house only goes over its front
+      if(!f && P.rk) s.piers.forEach(function(p){ var v = FN[front], w = 2*p.half[0]; if((p.spawn.x - OX)*v[0] + (p.spawn.z - OZ)*v[1] > 0) return; p.hpK = (P.rk - 0.4)/((P.pt || 1) - 0.4);
+        for(k = 0; k < 4; k++) kd(p, "box", k % 2 ? C.stone : C.stoneD, p.spawn.x - OX, 0.55 + (k + 0.5)*(h - 0.7)/4, p.spawn.z - OZ, w + 0.3, (h - 0.7)/4 - 0.08, w + 0.3); });
       // the ground storey is piers only: its shop fronts and walls are drawn and ride on the piers (one each), so no wall is left to hold a tipping house up
       var ws = f ? s.walls : [["x+", 1, 1], ["z-", 1, -1], ["x-", -1, -1], ["z+", -1, 1]].map(function(w){ var v = FN[w[0]], X = !!v[0], L2 = h0 - (P.pw || 0.9) - 0.02, hh = (h - 0.45)/2;
         return { a1face:w[0], half:X ? [0.13, hh, L2] : [L2, hh, 0.13], spawn:{ x:OX + v[0]*(h0 - 0.15), y:hh, z:OZ + v[1]*(h0 - 0.15) }, host:H.near(s.piers, OX + w[1]*h0, OZ + w[2]*h0) }; });

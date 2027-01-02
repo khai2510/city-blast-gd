@@ -343,7 +343,9 @@ S(() => {
 }, null, 0.6f, null, null, null);
 S(() => click("lose", "loseClose"), null, 0.55f, null, null, "streakwarn-1320");
 S(() => click("lose", "giveUp"), null, 0.45f, null, null, "soclose-1320");
-S(() => { drop("lose"); CityBlast.Overlays.CoinShortage(900, "Play On", null); }, null, 0.5f, null, null, "shortage-vnd");
+// U-358: CoinShortage no longer opens when the wallet already covers the cost (the streak shots above leave 1240 >= 900),
+// so drop the wallet to 640 first, as Pass 3/4 does, to keep the shortage-vnd shot at 1320
+S(() => { drop("lose"); CityBlast.Save.D.coins = 640; CityBlast.Hud.I.Coins(640, true); CityBlast.Overlays.CoinShortage(900, "Play On", null); }, null, 0.5f, null, null, "shortage-vnd");
 S(() => { drop("shortage"); drop("coinShortage"); CityBlast.App.I.GoHome(0); CityBlast.Screens.I.ShowSettings(null); }, null, 0.45f, null, null, "settings-1320");
 S(() => { drop("settings"); CityBlast.Screens.I.ShowMap(); }, null, 0.5f, null, null, "map-1320");
 
