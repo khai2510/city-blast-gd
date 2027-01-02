@@ -1,6 +1,6 @@
 // One level, as the web plays it (spec: unity/PORT-NOTES.md). Built by App on Play, destroyed on Home.
 //   build (opening camera) -> plan: a tap places a TNT (stock = level TNT + Starting TNT upgrade); BLAST button on every
-//   level (U-77b, Khai 18/12), BLAST or a double tap fires (a double tap on a building places and fires) -> count 3-2-1 ->
+//   level (U-77b, Khai 18/12), only BLAST fires (U-360: no double tap; a tap on a TNT stacks one more on it) -> count 3-2-1 ->
 //   charges fire in Volley's rhythm (they ride their block; a lost block sets its TNT off) -> the world settles -> wave end: >= 85 % = win (stamp, coins, Home);
 //   TNT left = next wave; else the lose card (+1 TNT for 150 coins, Try Again, Skip for Now on a beaten level).
 //   TIMBER: once per level when the building comes down: slow-mo 0.35 x for 0.8 + 0.1 x Slow-mo s, caption, voice, roll.
@@ -19,7 +19,8 @@ namespace CityBlast
 
         class Charge { public Member host; public Vector3 local, world; public GameObject go; public bool fired; public float fallV; public Transform art, tip;
             public Charge lead; public int n = 1, tag = -1; public Vector2 scr; public float depth;   // U-135(6): whose picture stands for this one (itself when shown), how many it stands for
-            public Charge stack; }   // U-203: the first TNT of the stack this one was put on (same block, same spot); null = it is the first
+            public Charge stack;   // U-203: the first TNT of the stack this one was put on (same block, same spot); null = it is the first
+            public Vector3 nrmL; }   // U-360: the face it was put on (normal, in its block's space): PlaceOnTnt stacks on that face
 
         // U-61c: the TNT is the web's Figma picture (FD_IMG "tnt", Resources/Charges/tnt.png made by unity/tools/u61c_tnt.py with
         // main/look.js's white rim baked in) on a camera-facing quad, sized like web fdChargeModel: area = 1.5 x the front box of
@@ -62,7 +63,7 @@ namespace CityBlast
         Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching; Phase downPhase;
         float lastTapT = -9f; Vector2 lastTapPos;
         // tutorial
-        Tutor tutor, seeRing; int lessonStep; float idleT; bool lesson1, lesson2, lesson2WaitSwipe, lessonDbl;
+        Tutor tutor, seeRing; int lessonStep; float idleT; bool lesson1, lesson2, lesson2WaitSwipe;
         // U-310 (Khai 01/01/2027: "chỉ cho người chơi có thể blast nhiều lần chứ không phải đặt hết bomb rồi mới blast"): L2 teaches
         // blasting again (Again*). againStep: 0 not started, 1 the wave ended (waiting for calm), 2 "N TNT left. Blast again!" over
         // the dock, 3 the hand on the spots ("Hit what's left!"), 4 the hand on BLAST ("Tap BLAST!"), 5 the second BLAST went off,
@@ -182,7 +183,6 @@ namespace CityBlast
             if (L.hard || L.boss) AudioMan.I.Sting("hard");
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0; lessonRingM = null;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
-            lessonDbl = idx == 2 && Save.D.Intro("t2dbl").f == 0;   // U-286
             lessonAgain = AgainOn && idx == 1 && Save.D.Intro("t2again").f == 0;   // U-310: until the second BLAST of a try on L2 (off: AgainOn)
             againStep = 0; againRound = 0; againT = 0f; againTap = false; againResume = false; againPill = null; lastAgainSpots = lastAgainSpots2 = -1;
             againHost.Clear(); againLocal.Clear(); againPost.Clear(); againDone.Clear(); againFadeT = -1f; againSeeT = 0f; lastAgainPick = "";
@@ -631,7 +631,8 @@ namespace CityBlast
         void Lessons(float udt)
         {
             // U-77b (Khai 18/12): L1 teaches both ways to fire, side by side: place the plan's TNT (1 or 2), then the hand
-            // alternates every 1.6 s between "double-tap the TNT" and the BLAST button (no dim, BLAST stays in view).
+            // alternates every 1.6 s between "double-tap the TNT" and the BLAST button (no dim, BLAST stays in view). U-286 made
+            // it BLAST only; U-360 took the double tap out of the game.
             if (lesson1 && tutor != null)
             {
                 int placed = charges.FindAll(c => !c.fired).Count;
@@ -651,26 +652,11 @@ namespace CityBlast
                     else lessonStep = 2;
                 }
                 if (placed >= 2 && lessonStep == 1) lessonStep = 2;
-                // U-286 (Khai 31/12): L1 teaches one chain only, place -> BLAST. A double tap still fires here; its lesson is on L3.
+                // U-286 (Khai 31/12): L1 teaches one chain only, place -> BLAST (U-360: only BLAST fires, on every level)
                 if (lessonStep == 2) { lessonStep = 3; lessonRingM = null; tutor.dim = false; tutor.SetText("Tap BLAST!"); tutor.target = BlastScreen; Hud.I.GlowBlast(); Tut("l1_blast", false); }
             }
-            // U-286: the double-tap lesson, once, on L3: after the first TNT is placed, a ring on it for a few seconds (no dim,
-            // never blocks: taps, turns, more TNT and BLAST all work as usual)
-            // The L3 "Swipe to turn" reminder (not done on L2) gives way to it: one hint on screen at a time; the reminder stays
-            // due for the next try (not marked done).
-            if (lessonDbl && tutor == null && phase == Phase.Plan && (moment == null || (momDef != null && momDef.mode == "swipe")))
-            {
-                var tnt = charges.FindLast(c => !c.fired);
-                if (tnt != null)
-                {
-                    // U-292(3): the "Swipe to Turn" pill and its hand go at once (no 0.25 s fade under the new lesson)
-                    if (moment != null) { var mo = moment; EndMoment(false); if (mo != null) Destroy(mo.gameObject); }
-                    swipeDef = null;
-                    lessonDbl = false; Save.D.Intro("t2dbl").f = 1; Save.Write(); Tut("dbl", true);
-                    tutor = Tutor.Make("Double-tap the TNT!", false); tutor.life = 4f; tutor.Boxed();
-                    tutor.target = () => tnt != null && !tnt.fired ? (Vector2?)ScreenOf(tnt.world) : null;
-                }
-            }
+            // U-360: U-286's L3 lesson "Double-tap the TNT!" (a ring on the first TNT for 4 s) went with the double tap; a double
+            // tap on a TNT now stacks one more on it. The L3 "Swipe to turn" reminder has no lesson to give way to any more.
             if (lesson2 && tutor != null)
             {
                 int placed = charges.FindAll(c => !c.fired).Count;
@@ -703,7 +689,7 @@ namespace CityBlast
         // hides B44, the hand shows B41 + B44, blast 3 wins with 2 TNT left); (e) the BLAST of the last round not enough: the
         // "Blast again!" pill once (IntroDef steps), nothing more. Sim.BaseRule drops a house when two of its posts are gone and
         // L2's posts stand 6.3-8.3 m apart (TNT reach 3.8 m), so each house takes its two plan TNT. Nothing is locked: TNT
-        // elsewhere, BLAST or a double tap work at every step. Marked ("t2again" and "steps") at the second BLAST (the end of
+        // elsewhere and BLAST work at every step. Marked ("t2again" and "steps") at the second BLAST (the end of
         // round 1: the player has blasted again); the meter reaching the target in Plan (a late fall) ends it (unmarked before
         // that BLAST), as a first wave that won never starts it.
         static IntroDef IntroById(string id) { foreach (var d in Intros.All) if (d.id == id) return d; return null; }
@@ -1263,11 +1249,29 @@ namespace CityBlast
         }
 
         // ------------------------------------------------------------------ placing and firing
-        bool Place(Member m, Vector3 point, Vector3 normal)
+        bool Place(Member m, Vector3 point, Vector3 normal) { return PlaceTnt(m, point, normal, null); }
+
+        // U-360 (Khai 02/01/2027: "chồng TNT x2 x3 bị lệch"): a re-tap on a TNT stacked only when the finger's point on the
+        // block fell within 0.6 m of it. The picture is 0.86 x 1.33 m (up to 2.2 x that, TNT_MINPX) and drawn over what is in
+        // front of it, so a tap on its top or side took a point past 0.6 m, or the part in front: a second TNT beside the first,
+        // or on another building. A tap on the picture (TntUnder) now puts one more TNT on that stack, as a tap right on the
+        // stack's own point and face would: the same block, the same U-203 offsets (0.18 off the face, 0.22 up per TNT below
+        // it in 0.6 m), so N tapped on a TNT make the blast a plan with N TNT on one point makes (BotBench.Place).
+        bool PlaceOnTnt(Charge t)
+        {
+            var h = t.stack ?? t;
+            if (h.fired || h.host == null || h.host.go == null) return false;
+            var n = h.host.go.transform.TransformDirection(h.nrmL);
+            n = n.sqrMagnitude > 0.01f ? n.normalized : Vector3.forward;
+            return PlaceTnt(h.host, h.world - n * 0.18f, n, h);
+        }
+
+        // onto = the first TNT of the stack this one goes on (PlaceOnTnt); null = the stack found within 0.6 m, if any
+        bool PlaceTnt(Member m, Vector3 point, Vector3 normal, Charge onto)
         {
             if (stock <= 0 || m.dead || m.anchor || m.go == null) return false;
             if (m.keep) { UI.Toast("Protected! Hands off."); AudioMan.I.Sfx("protected"); Services.Haptics.Play("protected_tap"); return false; }   // U-109: web snd("protected_hit") -> protected_tap
-            int stacked = 0; Charge head = null;
+            int stacked = 0; Charge head = onto;
             foreach (var c in charges) if (!c.fired && c.host == m && Vector3.Distance(c.world, point) < 0.6f) { stacked++; if (head == null) head = c.stack ?? c; }
             stock--;
             Transform art, tip;
@@ -1282,7 +1286,8 @@ namespace CityBlast
             // under a placed TNT is gone (its quad, its dashed material and the charge's ring field); blast radius and damage unchanged
             int sn = 1; if (head != null) foreach (var c in charges) if (!c.fired && (c == head || c.stack == head)) sn++;
             float blastR = L.tntRadius * Sim.StackR(sn);
-            var ch = new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g, art = art, tip = tip, stack = head };
+            var ch = new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g, art = art, tip = tip, stack = head,
+                nrmL = m.go.transform.InverseTransformDirection(normal) };
             charges.Add(ch);
             FitArt(ch);
             if (Fx.I != null) Fx.I.PlaceRing(head != null ? head.world : w, blastR);
@@ -1396,6 +1401,26 @@ namespace CityBlast
         static bool Shown(Charge c) { return c.lead == null || c.lead == c; }
 
         static bool Live(Charge c) { return !c.fired && c.go != null && c.art != null && c.go.activeSelf; }
+
+        // U-360: the stack whose picture is under the finger: the first TNT of a stack (the picture that is drawn), its quad as
+        // FitArt last put it (it faces the camera, so its corners give its rect on screen) + TntTapPad pt around it; the one
+        // whose middle is nearest the finger. null = the finger is on no TNT. Static pad for tools/bench/u360.cs.
+        public static float TntTapPad = 6f;
+        Charge TntUnder(Vector2 screen)
+        {
+            if (cam == null) return null;
+            Charge best = null; float bd = float.MaxValue, pad = TntTapPad * UI.Scale;
+            foreach (var c in charges)
+            {
+                if (c.stack != null || !Live(c) || c.host == null || c.host.go == null) continue;
+                Vector3 a = cam.WorldToScreenPoint(c.art.TransformPoint(-0.5f, -0.5f, 0f)), b = cam.WorldToScreenPoint(c.art.TransformPoint(0.5f, 0.5f, 0f));
+                if (a.z <= 0f || b.z <= 0f) continue;
+                if (screen.x < Mathf.Min(a.x, b.x) - pad || screen.x > Mathf.Max(a.x, b.x) + pad || screen.y < Mathf.Min(a.y, b.y) - pad || screen.y > Mathf.Max(a.y, b.y) + pad) continue;
+                float d = Vector2.Distance(screen, new Vector2((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f));
+                if (d < bd) { bd = d; best = c; }
+            }
+            return best;
+        }
 
         void GroupTnt()
         {
@@ -2779,26 +2804,26 @@ namespace CityBlast
                 else if (armed == "wreck") RetRefuse(screen, true);   // U-61b
                 return;
             }
-            // double tap fires (same as BLAST). 300 ms / 24 px (L1: 400 ms; in the lesson 600 ms / 40 px)
+            // U-360 (Khai 02/01/2027: "bỏ chạm đúp để nổ"): a double tap no longer fires, only BLAST does (a quick second tap on
+            // a TNT stacks one more on it, below). A quick double tap on empty ground still resets the view: 300 ms / 24 px
+            // (L1: 400 ms; in the lesson 600 ms / 40 px).
             float dtMax = lesson1 ? 0.6f : levelIdx == 0 ? 0.4f : 0.3f, dpMax = (lesson1 ? 40f : 24f) * UI.Scale;
             bool dblRaw = Time.unscaledTime - lastTapT < dtMax && Vector2.Distance(screen, lastTapPos) < dpMax;
-            // U-77b: in the L1 lesson the two solution columns stand ~50 px apart on a phone, inside the 40 pt double-tap window.
-            // A tap counts as "on a TNT" only when it lands on the member carrying an unfired TNT (or right at it); a quick tap
-            // on the next column places the second TNT instead of firing the first one.
-            // U-262(3) / U-255: the same rule on every level (two quick taps on two nearby parts placed 2 TNT, the 2nd one fired).
-            // A quick double tap on empty ground still resets the view (dblRaw).
-            bool onCharge = m != null
-                ? charges.Exists(c => !c.fired && (c.host == m || Vector3.Distance(c.world, point) < 0.8f))
-                : charges.Exists(c => !c.fired && Vector2.Distance(ScreenOf(c.world), screen) < dpMax);
-            // U-292(1): "One more TNT!" - the old TNT does not fire. U-352 (review): nor on step 0, where two fingers lifting in one
-            // frame in the first ring made the 2nd a double tap on TNT 1 before Lessons moved on to step 1
-            bool dbl = dblRaw && onCharge && !(lesson1 && lessonStep <= 1);
             lastTapT = Time.unscaledTime; lastTapPos = screen;
-            if (dbl && charges.Exists(c => !c.fired)) { lastTapT = -9f; Blast(); return; }
-            // U-77b: in the L1 lesson a slow re-tap on a placed TNT (the double tap missed the window) never stacks a second
-            // TNT on it; it only starts a new double tap. U-352: on "One more TNT!" no double tap fires (U-292(1)), so such a
-            // tap does nothing at all and is answered like any tap that does nothing (it was silent)
-            if (lesson1 && onCharge && charges.Exists(c => !c.fired)) { if (lessonStep == 1) DullTap(); return; }
+            var onT = TntUnder(screen);   // U-360: the TNT picture under the finger, if any
+            // U-77b: in the L1 lesson a re-tap on a placed TNT never stacks a second TNT on it: TNT 2 goes on the other post. A
+            // tap is "on a TNT" when it is on its picture (U-360), on the member carrying it or right at it. U-352: on "One more
+            // TNT!" such a tap is answered like any tap that does nothing (it was silent).
+            if (lesson1 && charges.Exists(c => !c.fired))
+            {
+                bool onCharge = onT != null || (m != null
+                    ? charges.Exists(c => !c.fired && (c.host == m || Vector3.Distance(c.world, point) < 0.8f))
+                    : charges.Exists(c => !c.fired && Vector2.Distance(ScreenOf(c.world), screen) < dpMax));
+                if (onCharge) { if (lessonStep == 1) DullTap(); return; }
+            }
+            // U-360 ("chồng TNT x2 x3 bị lệch"): a tap on a TNT's picture puts one more TNT on that TNT (x2, x3 ...), whatever part
+            // the picture is drawn over and wherever on the picture the finger is
+            if (onT != null) { if (!PlaceOnTnt(onT)) DullTap(); return; }   // no TNT left
             if (m == null) { if (dblRaw && !touched) { missN = 0; rig.ResetFraming(); } else Missed(touched); return; }
             if (!Place(m, point, normal) && !m.keep) DullTap();   // no TNT left (a protected building has its own words)
         }
@@ -2834,7 +2859,7 @@ namespace CityBlast
                 var col = h.go.GetComponent<Collider>(); RaycastHit hit;
                 if (col != null && col.Raycast(cam.ScreenPointToRay(rs), out hit, 500f)) { point = hit.point; normal = hit.normal; }
             }
-            lastTapT = Time.unscaledTime; lastTapPos = screen;   // as any tap (a double tap fires only once both TNT are in)
+            lastTapT = Time.unscaledTime; lastTapPos = screen;   // as any tap (U-360: a double tap never fires)
             if (!Place(m, point, normal)) DullTap();   // no TNT left
             return true;
         }
@@ -3137,7 +3162,7 @@ namespace CityBlast
         void PlacePlan()
         {
             if (phase != Phase.Plan || wave != 1 || charges.Count > 0) return;
-            EndTutor(); lesson1 = lesson2 = lesson2WaitSwipe = lessonDbl = false; if (moment != null) EndMoment(false); forceKey = null;   // bench: no forced booster use (web: never in the harness)
+            EndTutor(); lesson1 = lesson2 = lesson2WaitSwipe = false; if (moment != null) EndMoment(false); forceKey = null;   // bench: no forced booster use (web: never in the harness)
             AgainQuit();   // U-310: nor the L2 "blast again" lesson (not set in the save)
             stock = Mathf.Max(stock, L.plan.Count);
             foreach (var kv in L.plan)
