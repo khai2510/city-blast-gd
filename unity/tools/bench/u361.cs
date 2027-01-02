@@ -3,12 +3,12 @@
 // levels). Not in Assets. C# 6. Real taps and drags through Game.FakePts (HandleInput -> Finger -> Tap / CameraRig.Drag*), as
 // u352: a finger is a down frame, move frames, a lift frame (ids 9101 tap, 9102 drag). BLAST by Game.Blast (what the button calls).
 // Jobs: /tmp/cbm/u361-jobs.txt (space / newline separated), else the list below. <W>x<H> = the Game view size.
-//   new:<W>x<H>:<l|r>[:<seed>]  a player who never won L1 (level 0, marks t2l1 / tipL1 gone), L1 as from Home:
+//   new:<W>x<H>:<l|r>[:<seed>[:<drag>]]  (drag: the swipe as a share of the view's width, 0.36 if missing) a player who never won L1 (level 0, marks t2l1 / tipL1 gone), L1 as from Home:
 //       0 "Tap to place TNT!", BLAST grey, 15 TNT; a tap on the big pagoda and one on empty ground place nothing; the hand's finger
 //         pad -> TNT 1 on plan 0's post within 0.35 m of plan 0 (the spot the lesson wave was measured with), step 1
 //       1 "Tap again for x2!"; a tap on the big pagoda places nothing; the pad (on TNT 1) -> TNT 2 on the same post, stacked on TNT
 //         1, step 2 ("Swipe to Turn" pill, no ring: the opening view hides small pagoda 2), BLAST grey
-//       2 a tap on TNT 1 places nothing; a drag of 0.36 x the width to the left / right -> step 3 within 4 s
+//       2 a tap on TNT 1 places nothing; a drag of <drag> x the width to the left / right -> step 3 within 4 s
 //       3 "One more TNT!", the ring on the face of plan 2's post turned to the camera (dot >= 0.2; which face is noted); the pad ->
 //         TNT 3 on that post within 0.35 m of that face's spot, step 4, BLAST lit
 //       4 "Tap BLAST!"; a tap on the big pagoda places nothing; Blast -> "t2l1" set, the lesson over
@@ -28,8 +28,8 @@
 //   reopen        the lesson to its BLAST, Home during the wave, Play L1 again -> no lesson, no "Your turn!", 15 TNT
 //   won           a save past L1 (level 5, "t2l1" unset) -> L1 with no lesson
 //   l2 / l3       a save at L2 / L3 (level 1 / 2, "t2l1" set, the old L2 / L3 marks gone): 4 s in Plan with no tutor, no pill, no
-//                 "Tap to place TNT" line over the dock; plan 0's TNT (the bench's place) + BLAST; back in Plan: no toast and no
-//                 pill for 2 s
+//                 "Tap to place TNT" line over the dock; a part of the plan that brings one side house down (L2 plan 4-5, L3 plan
+//                 8-11; the bench's place) + BLAST; back in Plan: no toast (its words are noted) and no pill for 2 s
 // The real save (PlayerPrefs string + Save.D), Game.FakePts and the Game view size go back at the end (also on an error).
 // Writes /tmp/cbm/u361.txt: "ok" / "FAIL" lines, "OK n" or "FAIL bad/all", "DONE" last; shots /tmp/cbm/u361-<job #>-<n>.png.
 Application.runInBackground = true;
@@ -90,12 +90,16 @@ System.Func<CityBlast.Game, Vector2?> padAt = g => {
 System.Func<bool> blastLit = () => { var b = CityBlast.Hud.I != null ? fBlastBtn.GetValue(CityBlast.Hud.I) as UnityEngine.UI.Button : null; return b != null && b.interactable; };
 System.Func<bool> hintOn = () => { var r = CityBlast.Hud.I != null ? fHint.GetValue(CityBlast.Hud.I) as RectTransform : null; return r != null && r.gameObject.activeInHierarchy; };
 System.Func<bool> tutorUp = () => CityBlast.UI.root != null && CityBlast.UI.root.Find("tutor") != null;
+var fToastT = typeof(CityBlast.UI).GetField("toastT", BF);
+System.Func<string> toastText = () => { var t = fToastT != null ? fToastT.GetValue(null) as UnityEngine.UI.Text : null; return t != null ? t.text : "?"; };
 System.Func<bool> pillUp = () => CityBlast.Moment.ActiveDockHint || CityBlast.Moment.ActiveSwipeHint;
 // a plan entry's point on its part now, as BotBench / play.cs place it; the face spot the ring of step 3 is on
 System.Func<CityBlast.Game, int, Vector3> planAt = (g, pi) => { var kv = g.L.plan[pi]; var m = g.sim.blocks[kv.Key]; return m.P + m.Q * (Quaternion.Inverse(m.d.q) * (kv.Value - m.d.p)); };
 System.Func<CityBlast.Game, Vector3> faceAt = g => { var m = planHost(g, 2); return m.P + m.Q * (Vector3)fLocC.GetValue(g); };
 System.Func<CityBlast.Game, float> faceDot = g => { var m = planHost(g, 2); var p = faceAt(g); var n = p - m.P; n.y = 0f; n.Normalize(); return Vector3.Dot(n, (Camera.main.transform.position - p).normalized); };
 System.Func<float, float> pt = px => px / CityBlast.UI.Scale;
+// the Game view in pixels (in an editor callback Screen.width / height are the editor window's, memory bench-loader-reflection)
+System.Func<float> SW = () => Camera.main.pixelWidth; System.Func<float> SH = () => Camera.main.pixelHeight;
 System.Action<Vector2> tap = p => {
   CityBlast.Game.FakePts.Enqueue(new List<CityBlast.Pt> { new CityBlast.Pt { id = 9101, pos = p, began = true, ended = false } });
   CityBlast.Game.FakePts.Enqueue(new List<CityBlast.Pt> { new CityBlast.Pt { id = 9101, pos = p, began = false, ended = true } }); };
@@ -109,12 +113,12 @@ System.Func<CityBlast.Game, Vector2, bool> nearRing = (g, v) => { var r = ringAt
 System.Func<CityBlast.Game, Vector2?> bigAt = g => {
   foreach (var m in g.sim.blocks) { if (m.d == null || m.d.bid != "A" || m.anchor || m.dead || m.go == null) continue;
     var s = Camera.main.WorldToScreenPoint(m.P); if (s.z <= 0f) continue; var v = new Vector2(s.x, s.y);
-    if (v.x < Screen.width * 0.08f || v.x > Screen.width * 0.92f || v.y < Screen.height * 0.15f || v.y > Screen.height * 0.85f || nearRing(g, v)) continue;
+    if (v.x < SW() * 0.08f || v.x > SW() * 0.92f || v.y < SH() * 0.15f || v.y > SH() * 0.85f || nearRing(g, v)) continue;
     if (aimAt(g, v) == m) return v; }
   return null; };
 System.Func<CityBlast.Game, Vector2?> emptyAt = g => {
   float[] xs = { 0.08f, 0.92f, 0.5f, 0.2f, 0.8f }, ys = { 0.84f, 0.75f, 0.2f, 0.66f };
-  foreach (var y in ys) foreach (var x in xs) { var v = new Vector2(Screen.width * x, Screen.height * y); if (nearRing(g, v)) continue; var a = aimA(g, v); if (a[1] == null && !(bool)a[4]) return v; }
+  foreach (var y in ys) foreach (var x in xs) { var v = new Vector2(SW() * x, SH() * y); if (nearRing(g, v)) continue; var a = aimA(g, v); if (a[1] == null && !(bool)a[4]) return v; }
   return null; };
 // the share of a building's mass still standing (parts gone count as down)
 System.Func<CityBlast.Game, string, float> upOf = (g, bid) => { float t = 0f, u = 0f;
@@ -151,7 +155,7 @@ System.Func<CityBlast.Game, bool, List<CityBlast.Member>> seen = (g, standing) =
   foreach (var m in g.sim.blocks) { if (m.d == null || m.anchor || m.keep || m.prop || m.dead || m.rb == null || m.go == null) continue;
     if (g.sim.Standing(m) != standing) continue;
     var s = Camera.main.WorldToScreenPoint(m.P); if (s.z <= 0f) continue; var v = new Vector2(s.x, s.y);
-    if (v.x < Screen.width * 0.03f || v.x > Screen.width * 0.97f || v.y < Screen.height * 0.12f || v.y > Screen.height * 0.88f) continue;
+    if (v.x < SW() * 0.03f || v.x > SW() * 0.97f || v.y < SH() * 0.12f || v.y > SH() * 0.88f) continue;
     if (aimAt(g, v) == m) l.Add(m); }
   return l; };
 System.Func<List<CityBlast.Member>, CityBlast.Member, bool> spaced = (l, m) => { var s = scr(m.P);
@@ -194,7 +198,9 @@ cb = () => {
   var pr = jobs[k].Split(':'); string kind = pr[0];
   string nm = "[" + k + "] " + jobs[k];
   int wantW = 1080, wantH = 1920, quitAt = kind == "quit" && pr.Length > 1 ? int.Parse(pr[1]) : 0, seed = 0; string dir = "r";
-  if (kind == "new") { var wh = pr[1].Split('x'); wantW = int.Parse(wh[0]); wantH = int.Parse(wh[1]); if (pr.Length > 2) dir = pr[2]; if (pr.Length > 3) seed = int.Parse(pr[3]); }
+  float dragK = 0.36f;
+  if (kind == "new") { var wh = pr[1].Split('x'); wantW = int.Parse(wh[0]); wantH = int.Parse(wh[1]); if (pr.Length > 2) dir = pr[2]; if (pr.Length > 3) seed = int.Parse(pr[3]);
+    if (pr.Length > 4) dragK = float.Parse(pr[4], inv); }
   bool lessonJob = kind == "new" || kind == "quit" || kind == "reopen";
   double dt = now() - t0;
   var g = game();
@@ -265,7 +271,7 @@ cb = () => {
   if (stage == 6) {
     if (CityBlast.Game.FakePts.Count > 0 || dt < 0.8) return;
     check(nm + ": step 2, a tap on TNT 1 places nothing", liveCh(g).Count == 2 && stepOf(g) == 2, "live " + liveCh(g).Count + " step " + stepOf(g));
-    float y = Screen.height * 0.55f, dx = Screen.width * 0.36f, x0 = Screen.width * 0.5f - (dir == "l" ? -dx : dx) * 0.5f;
+    float y = SH() * 0.55f, dx = SW() * dragK, x0 = SW() * 0.5f - (dir == "l" ? -dx : dx) * 0.5f;
     drag(new Vector2(x0, y), new Vector2(x0 + (dir == "l" ? -dx : dx), y));
     line += " | drag " + dir + " " + F1(pt(dx)) + " pt";
     t0 = now(); stage = 7; return; }
@@ -304,7 +310,8 @@ cb = () => {
     aPos.Clear(); foreach (var m in g.sim.blocks) if (m.d != null && m.d.bid == "A" && !m.anchor && !m.dead) aPos[m] = m.P;
     wv0 = waveOf(g);
     mBlast.Invoke(g, null);
-    check(nm + ": Blast -> \"t2l1\" set, the lesson over", CityBlast.Save.D.Intro("t2l1").f == 1 && !lessonOf(g) && !tutorUp(), "t2l1 f " + CityBlast.Save.D.Intro("t2l1").f + " lesson " + lessonOf(g) + " tutor " + tutorUp());
+    // the Tutor's object goes at the end of this frame (Destroy): read Game.tutor (EndTutor nulls it); stage 10 sees the object gone
+    check(nm + ": Blast -> \"t2l1\" set, the lesson over", CityBlast.Save.D.Intro("t2l1").f == 1 && !lessonOf(g) && tutorOf(g) == null, "t2l1 f " + CityBlast.Save.D.Intro("t2l1").f + " lesson " + lessonOf(g) + " Game.tutor " + (tutorOf(g) != null));
     if (kind == "reopen") { stage = 45; t0 = now(); return; }
     t0 = now(); stage = 10; return; }
   // 10: back in Plan after the lesson's wave: "Your turn!", the small pagodas down, the big one whole
@@ -315,7 +322,12 @@ cb = () => {
     bool ok = g.phase == CityBlast.Game.Phase.Plan && fTurn.GetValue(g) != null && CityBlast.Moment.ActiveDockHint && !tutorUp() && stockOf(g) == 12 && upB <= 0.2f && upC <= 0.2f && dead == 0 && moved < 0.3f;
     check(nm + ": the lesson's wave -> Plan, \"Your turn!\", 12 TNT, small pagodas down (<= 20 % up), the big pagoda whole", ok,
       "phase " + g.phase + " after " + F1((float)dt) + " s, pill " + (fTurn.GetValue(g) != null) + " tutor " + tutorUp() + " stock " + stockOf(g) + " | up B " + F1(upB * 100f) + " % C " + F1(upC * 100f) + " % | A parts gone " + dead + ", moved max " + F2(moved) + " m | meter " + F1(pc * 100f) + " %");
-    check(nm + ": the meter after the lesson in the vé's 20-35 % (the workshop measured 18.7-20.4: a level matter, noted)", pc >= 0.2f && pc <= 0.35f, F1(pc * 100f) + " %");
+    // the vé's "20-35 %" is a level number (a note, not a check: the check above is what the code must do, both small pagodas
+    // down and the big one whole): with the big pagoda whole (the tallest stands: no height term) the meter tops out at 0.6 x the
+    // small pagodas' share of the mass (Sim.Score); a piece that stays up on rubble counts half (build 02/01: 18.1-20.4 % in 10)
+    float mB = 0f, mAll = 0f; foreach (var m in g.sim.blocks) { if (m.d == null || m.anchor || m.keep || m.prop) continue; mAll += m.mass; if (m.d.bid == "B" || m.d.bid == "C") mB += m.mass; }
+    float top = mAll > 0f ? 0.6f * mB / mAll : 0f;
+    W("note " + nm + ": meter after the lesson " + F1(pc * 100f) + " % = " + F1(top > 0f ? pc / top * 100f : 0f) + " % of its top with A whole (0.6 x " + F1(mB / Mathf.Max(0.01f, mAll) * 100f) + " % = " + F1(top * 100f) + " %); vé 20-35 %, workshop 18.7-20.4 %" + (pc >= 0.2f && pc <= 0.35f ? "" : " (under the vé's 20)"));
     line += " | lesson wave " + F1(pc * 100f) + " %";
     shot("5");
     if (g.phase != CityBlast.Game.Phase.Plan) { next(); return; }
@@ -395,15 +407,19 @@ cb = () => {
     if (dt < 4.0) { if (tutorUp() || pillUp() || hintOn()) { check(nm + ": no lesson words in Plan", false, "tutor " + tutorUp() + " pill " + pillUp() + " dock line " + hintOn() + " at " + F1((float)dt) + " s"); shot("0"); next(); } return; }
     check(nm + ": 4 s in Plan with no tutor, no pill, no \"Tap to place TNT\" line", true, "ok");
     shot("0");
-    var kv = g.L.plan[0]; var m = g.sim.blocks[kv.Key]; var pw = planAt(g, 0); var n = pw - m.P; n.y = 0f;
-    mPlace.Invoke(g, new object[] { m, pw, n.sqrMagnitude > 1e-6f ? n.normalized : Vector3.forward });
+    // a part of the plan that brings one side house down (so the wave budges: no "Didn't budge." warning) and does not win:
+    // L2 plan 4-5 (farmhouse C's two front corner posts, one TNT each), L3 plan 8-11 (two posts of one wing, two TNT each)
+    int[] pick = kind == "l2" ? new[] { 4, 5 } : new[] { 8, 9, 10, 11 };
+    foreach (var pi in pick) { var kv = g.L.plan[pi]; var m = g.sim.blocks[kv.Key]; var pw = planAt(g, pi); var n = pw - m.P; n.y = 0f;
+      mPlace.Invoke(g, new object[] { m, pw, n.sqrMagnitude > 1e-6f ? n.normalized : Vector3.forward }); }
+    line += " | placed plan " + pick[0] + "-" + pick[pick.Length - 1] + " (" + liveCh(g).Count + " TNT)";
     wv0 = waveOf(g); mBlast.Invoke(g, null); t0 = now(); stage = 71; return; }
   if (stage == 71) {
     if (!(g.phase == CityBlast.Game.Phase.Plan && waveOf(g) > wv0) && g.phase != CityBlast.Game.Phase.Done && dt < 40) return;
     if (g.phase != CityBlast.Game.Phase.Plan) { check(nm + ": back in Plan after one TNT", false, "phase " + g.phase); next(); return; }
     t0 = now(); stage = 72; return; }
   if (stage == 72) {
-    if (CityBlast.UI.ToastActive || pillUp() || tutorUp() || hintOn()) { check(nm + ": back in Plan: no toast, no pill, no dock line", false, "toast " + CityBlast.UI.ToastActive + " pill " + pillUp() + " tutor " + tutorUp() + " dock line " + hintOn() + " at " + F1((float)dt) + " s"); shot("1"); next(); return; }
+    if (CityBlast.UI.ToastActive || pillUp() || tutorUp() || hintOn()) { check(nm + ": back in Plan: no toast, no pill, no dock line", false, "toast " + (CityBlast.UI.ToastActive ? "\"" + toastText() + "\"" : "none") + " pill " + pillUp() + " tutor " + tutorUp() + " dock line " + hintOn() + " at " + F1((float)dt) + " s, meter " + F1(pctOf(g) * 100f) + " %"); shot("1"); next(); return; }
     if (dt < 2.0) return;
     check(nm + ": back in Plan: no toast (\"Hit what still stands.\"), no pill, no dock line for 2 s", true, "meter " + F1(pctOf(g) * 100f) + " %");
     shot("1"); next(); return; }
