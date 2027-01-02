@@ -614,7 +614,8 @@ namespace CityBlast
             UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(336f * k, buyH));
             int prFs = Mathf.Max(26, Mathf.RoundToInt(40f * k));
             var buyT = UI.CardTxt("t", buy.transform, Store.Price(d.id), prFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.0f * k);
-            UI.Stretch(buyT.rectTransform, 40f * k, 22f * k, 40f * k, 14f * k);
+            // F124: 48*k inset reserves 4.2*k stroke so long VND prices stay >= 13.0% padded inside 336*k modal CTA
+            UI.Stretch(buyT.rectTransform, 48f * k, 22f * k, 48f * k, 14f * k);
             FitPrice(buyT);
             UISheenSweep.Attach(buy.transform, 10f * k, 42f * k, 180f * k);
 
@@ -1953,7 +1954,8 @@ namespace CityBlast
                 if (past)
                     UI.Stretch(playLevelTxt.rectTransform, 24f * ks, 14f * ks, 24f * ks, 9f * ks);
                 else if (hasBonus)
-                    UI.Stretch(playLevelTxt.rectTransform, 40f * ks, 24f * ks, 60f * ks, 16f * ks);
+                    // F125: preserve VI-TRI #6 (40/60) for 2-digit Hard/Boss levels; for 3-digit (Level 100+ Boss/Hard), clear tilted +100/+50 tag (tagLeft ~248*ks)
+                    UI.Stretch(playLevelTxt.rectTransform, (n >= 100 ? 32f : 40f) * ks, 24f * ks, (n >= 100 ? 94f : 60f) * ks, 16f * ks);
                 else
                     UI.Stretch(playLevelTxt.rectTransform, 38f * ks, 24f * ks, 38f * ks, 16f * ks);
 
@@ -4117,8 +4119,8 @@ namespace CityBlast
                 }
                 naDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
                 naDesc.verticalOverflow = VerticalWrapMode.Truncate;
-                naDesc.resizeTextForBestFit = true; naDesc.resizeTextMinSize = 12; naDesc.resizeTextMaxSize = naSubFs;
-                naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = (ownedNoAds ? 24f : 44f) * k;
+                naDesc.resizeTextForBestFit = true; naDesc.resizeTextMinSize = 11; naDesc.resizeTextMaxSize = naSubFs;
+                naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = (ownedNoAds ? 24f : 46f) * k;
 
                 if (ownedNoAds)
                 {
@@ -4383,8 +4385,8 @@ namespace CityBlast
                         var bvTxt = UI.CardTxt("t", bvPill.transform, "Best Value", bvFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#6E0B08"), 2.2f * k, 1.0f * k);
                         bvTxt.verticalOverflow = VerticalWrapMode.Truncate;
                         bvTxt.resizeTextForBestFit = true; bvTxt.resizeTextMinSize = 14; bvTxt.resizeTextMaxSize = bvFs;
-                        // F121 (R5-S8 + build tune): 6.4/9.6*k vertical inset centers "Best Value" optically inside red ribbon (|dcy| <= 1 px @1080)
-                        UI.Stretch(bvTxt.rectTransform, 18f * k, 6.4f * k, 18f * k, 9.6f * k);
+                        // F121 (Lead 02/01 07:15): 8.7/7.3*k centers "Best Value" on the visible red pill interior (white -0.6 px, outline +0.6 px @1080)
+                        UI.Stretch(bvTxt.rectTransform, 18f * k, 8.7f * k, 18f * k, 7.3f * k);
                     }
                     continue;
                 }

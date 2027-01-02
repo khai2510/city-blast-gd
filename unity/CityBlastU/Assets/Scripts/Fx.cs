@@ -1258,34 +1258,36 @@ namespace CityBlast
                     ballChainMat.SetFloat("_VisibleStrength", 0f);
                     ballChainMat.SetFloat("_IgnoreSuppress", 1f);
 
-                    // U-335 (Lead 23:10): Full 3D glossy black occluded sphere (NOT a flat 2D disc) using WreckingBallMetal with ZTest Greater
+                    // U-335 (Lead 23:10) + U-353: True 3D glossy occluded sphere behind unbroken walls (ZTest Greater).
+                    // Keep alpha at 0.46 with soft specular + crisp silver rim so unbroken walls clearly read IN FRONT of the ball (never looking like the ball slid in front of intact walls).
                     var ballShX = FindShader("CityBlast/WreckingBallMetal", "WreckingBallMetal");
                     if (ballShX != null)
                     {
-                        ballXrayMat = new Material(ballShX) { color = new Color32(0x0D, 0x10, 0x16, 255), renderQueue = 3052 };
+                        ballXrayMat = new Material(ballShX) { color = new Color32(0x10, 0x16, 0x22, 255), renderQueue = 3052 };
                         ballXrayMat.SetFloat("_Metallic", 0.0f);
-                        ballXrayMat.SetFloat("_SpecPower", 56f);
-                        ballXrayMat.SetFloat("_SpecBoost", 1.65f);
-                        ballXrayMat.SetFloat("_BroadSpec", 0.34f);
-                        ballXrayMat.SetFloat("_RimPower", 2.2f);
-                        ballXrayMat.SetFloat("_RimStrength", 0.88f);
-                        ballXrayMat.SetFloat("_Alpha", 0.88f);
+                        ballXrayMat.SetFloat("_SpecPower", 48f);
+                        ballXrayMat.SetFloat("_SpecBoost", 0.78f);
+                        ballXrayMat.SetFloat("_BroadSpec", 0.15f);
+                        ballXrayMat.SetFloat("_RimPower", 2.4f);
+                        ballXrayMat.SetFloat("_RimStrength", 0.78f);
+                        ballXrayMat.SetFloat("_Alpha", 0.46f);
                         ballXrayMat.SetFloat("_ZTest", 6f);  // UnityEngine.Rendering.CompareFunction.Greater
                         ballXrayMat.SetFloat("_ZWrite", 0f);
 
-                        // F110 (U-334/U-335): Full 3D occluded silver chain & shackle (ZTest Greater) so links never collapse into a 2 px white thread behind tall towers
-                        ballChainXrayMat = new Material(ballShX) { color = new Color32(0xDE, 0xE6, 0xF0, 255), renderQueue = 3049 };
-                        ballChainXrayMat.SetFloat("_Metallic", 1.0f);
-                        ballChainXrayMat.SetFloat("_SpecPower", 42f);
-                        ballChainXrayMat.SetFloat("_SpecBoost", 1.05f);
-                        ballChainXrayMat.SetFloat("_BroadSpec", 0.28f);
-                        ballChainXrayMat.SetFloat("_RimPower", 2.4f);
-                        ballChainXrayMat.SetFloat("_RimStrength", 0.56f);
-                        ballChainXrayMat.SetFloat("_Alpha", 0.88f);
+                        // F110 (Lead 02/01 07:15) + U-353: High-contrast dark-silver 3D occluded chain behind walls (ZTest Greater) so every link reads crisply over cream/yellow/brick towers while visibly stepping behind intact facades
+                        ballChainXrayMat = new Material(ballShX) { color = new Color32(0x74, 0x84, 0x98, 255), renderQueue = 3049 };
+                        ballChainXrayMat.SetFloat("_Metallic", 0.90f);
+                        ballChainXrayMat.SetFloat("_SpecPower", 46f);
+                        ballChainXrayMat.SetFloat("_SpecBoost", 1.25f);
+                        ballChainXrayMat.SetFloat("_BroadSpec", 0.22f);
+                        ballChainXrayMat.SetFloat("_RimPower", 3.2f);
+                        ballChainXrayMat.SetFloat("_RimStrength", 0.22f);
+                        ballChainXrayMat.SetFloat("_Alpha", 0.72f);
                         ballChainXrayMat.SetFloat("_ZTest", 6f);
                         ballChainXrayMat.SetFloat("_ZWrite", 0f);
 
                         ballShackleXrayMat = new Material(ballChainXrayMat) { renderQueue = 3053 };
+                        ballShackleXrayMat.SetFloat("_Alpha", 0.56f);
                     }
                     else
                     {
@@ -1317,13 +1319,13 @@ namespace CityBlast
                 if (ballIronMat.HasProperty("_RimStrength")) ballIronMat.SetFloat("_RimStrength", 0.56f);
                 if (ballIronMat.HasProperty("_SpecStrength")) ballIronMat.SetFloat("_SpecStrength", 0.95f);
 
-                ballSteelMat = new Material(ballSh) { color = new Color32(0xDE, 0xE6, 0xF0, 255) };
-                if (ballSteelMat.HasProperty("_Metallic")) ballSteelMat.SetFloat("_Metallic", 1.0f);
-                if (ballSteelMat.HasProperty("_SpecPower")) ballSteelMat.SetFloat("_SpecPower", 42f);
-                if (ballSteelMat.HasProperty("_SpecBoost")) ballSteelMat.SetFloat("_SpecBoost", 0.98f);
-                if (ballSteelMat.HasProperty("_BroadSpec")) ballSteelMat.SetFloat("_BroadSpec", 0.24f);
-                if (ballSteelMat.HasProperty("_RimStrength")) ballSteelMat.SetFloat("_RimStrength", 0.34f);
-                if (ballSteelMat.HasProperty("_SpecStrength")) ballSteelMat.SetFloat("_SpecStrength", 0.80f);
+                ballSteelMat = new Material(ballSh) { color = new Color32(0xAE, 0xBC, 0xCC, 255) };
+                if (ballSteelMat.HasProperty("_Metallic")) ballSteelMat.SetFloat("_Metallic", 0.94f);
+                if (ballSteelMat.HasProperty("_SpecPower")) ballSteelMat.SetFloat("_SpecPower", 46f);
+                if (ballSteelMat.HasProperty("_SpecBoost")) ballSteelMat.SetFloat("_SpecBoost", 1.32f);
+                if (ballSteelMat.HasProperty("_BroadSpec")) ballSteelMat.SetFloat("_BroadSpec", 0.22f);
+                if (ballSteelMat.HasProperty("_RimStrength")) ballSteelMat.SetFloat("_RimStrength", 0.24f);
+                if (ballSteelMat.HasProperty("_SpecStrength")) ballSteelMat.SetFloat("_SpecStrength", 0.84f);
 
                 ballGoldMat = new Material(sh) { color = new Color32(0xE8, 0xAE, 0x36, 255) };
                 if (ballGoldMat.HasProperty("_SpecStrength")) ballGoldMat.SetFloat("_SpecStrength", 0.34f);
