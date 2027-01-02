@@ -103,7 +103,7 @@ namespace CityBlast
         // reaches (Aim at its screen point lands on a part whose TNT breaks the post), else another post of the same house that
         // still brings it down, else the house is left out; a tap in the hand's ring always moves the hand on; the hand's spot is
         // checked again every 0.5 s of a still view; the dock line is gone before "Hit what's left!" comes. The bench sets it on.
-        // Off = L2 plays as before U-310 ("Hit what still stands.").
+        // Off = L2 plays as before U-310 (then "Hit what still stands."; since U-361 no words at all).
         // ON (build 01/01 18:5x, U-310 (b) round 2): u310.cs 1080x1920 hand 13/13 won at blast 3 (93.8-99.7 %, 2 TNT left, once
         // 3), off:place1 / spray / idle, off2:place1 / idle, off:blast0, restart, rounds1, max:2 / 3 never stuck, won1 no lesson;
         // 1320x2868 hand 5/5 after the AgainTapAt fix (before it 1 run of 2 won only at blast 4).
@@ -1856,9 +1856,9 @@ namespace CityBlast
             stepDef = charges.Exists(c => c.fired) && (stock > 0 || charges.Exists(c => !c.fired)) ? Intros.MomentDue(levelIdx + 1, L.hard || L.boss, "wave") : null;
             momWait = 0;
             if (AgainWaveEnd()) return;   // U-310: the L2 lesson has this moment (its words replace the toast)
-            // F089 / U-333(i) (Khai 01/01 22:35: after L3 no line in a level but warnings): the hint only while learning, L1-L3
-            // (as Hud's "Tap to place TNT", U-322(h)); the one-time "Blast again!" lesson above (stepDef) is kept
-            if (stepDef == null && charges.Exists(c => c.fired) && levelIdx < 3) UI.Toast("Hit what still stands.");
+            // F089 / U-333(i) (Khai 01/01 22:35: after L3 no line in a level but warnings) toasted "Hit what still stands." here on
+            // L1-L3. U-361 (Khai 02/01/2027): L1's lesson ends with "Your turn!" and no more words, L2 / L3 have no lesson words:
+            // gone. The one-time "Blast again!" moment of L10-14 above (stepDef, IntroDef "steps") is kept.
         }
 
         // U-186 (Khai 22/12): a building that comes down after the wave ended (back in Plan) still counts: the meter runs on
