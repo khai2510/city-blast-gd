@@ -11,10 +11,15 @@ last level is dropped.
 
 Prints the cost (hard breaks listed, 0 wanted), a table, then the C# lines of the Order block from position 48 on (they
 replace the lines from "// 48" down to the closing brace). Rules (Lead 02/01/2027 14:15-17:45, san-sang.md, plus ftip):
-  - FIXED below (Hard 54 57 64 67 74 84 97, Super Hard 50 60, rest 48 59 69 79 89, L98 at 98). A Hard level (hard, not
-    boss) only on tails 4 / 7, a Super Hard (boss) only on round tens: one whose FIXED position is not there yet (L97
-    Bridge House while the game has fewer than 97 levels) takes a free slot of its kind (Lead: no two Hard next to each
-    other). A Thường level may stand on a Hard / Super Hard slot that has no level yet.
+  - FIXED below (Hard 54 57 64 67 74 77 84 87 97, Super Hard 50 60 70 80 90 100, rest 48 59 69 79 89; Lead 18:10 L77
+    Crate Tower at 77, 18:20 Chapel Watch = file L98, Hard, at 87 and 98 left to a Thường level, 18:45 Abbey Green = file
+    L101 at 84 (Four Keys out), L80 Iron Parliament at 80, The Cascade = file L50 at 50, Grand Terminal L90 at 90; build
+    21:2x-21:4x: the Editor took out L60 The Citadel, L77 Crate Tower, Chapel Watch, The Cascade and The Grand Shore, so
+    their slots hold what is there; Long Mill = file L102, Hard, at 87; 60 / 77 keep the file numbers of the levels the
+    workshop is fixing). A file that is not there frees its position (above). A Hard level (hard, not boss)
+    only on tails 4 / 7, a Super Hard (boss) only on round tens: one whose FIXED position is not there yet (L97 Bridge
+    House, L100 Crown Court while the game has fewer levels) takes the nearest free slot of its kind (Lead: no two Hard
+    next to each other). A Thường level may stand on a Hard / Super Hard slot that has no level yet.
   - YARD (5-6 even blocks round a square) never next to each other and 3+ apart; LESSON (one lesson "brick 2, stone 3")
     5+ apart; EVEN (the even-block kind) never next to each other; NOT_NEXT pairs; rest levels (tier R) 4+ apart.
   - The same ftip never next to each other (3+ apart wanted); ftips of one kind (GROUPS: one pier / leg, stone + three
@@ -27,13 +32,13 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(os.path.join(HERE,
 LV = os.path.join(ROOT, 'unity', 'CityBlastU', 'Assets', 'Resources', 'Levels')
 CS = os.path.join(ROOT, 'unity', 'CityBlastU', 'Assets', 'Scripts', 'LevelData.cs')
 FIRST = 48
-FIXED = {48: 49, 50: 50, 54: 94, 57: 48, 59: 69, 60: 60, 64: 57, 67: 87, 69: 78, 74: 74, 79: 89, 84: 84, 89: 91, 97: 97,
-         98: 98}
+FIXED = {48: 49, 50: 50, 54: 94, 57: 48, 59: 69, 60: 60, 64: 57, 67: 87, 69: 78, 70: 70, 74: 74, 77: 77, 79: 89, 80: 80,
+         84: 101, 87: 102, 89: 91, 90: 90, 97: 97, 100: 100}
 YARD = {58, 62, 63, 64, 67, 83, 86, 92, 93, 99}
 LESSON = {92, 93, 99}
 EVEN = {72, 82, 83, 86, 88}
 NOT_NEXT = [(58, 84), (82, 84), (88, 84), (82, 87), (52, 54), (52, 66), (54, 66), (68, 54), (68, 66), (60, 83), (74, 79),
-            (60, 70)]
+            (60, 70), (66, 62), (66, 64), (66, 67)]
 GROUPS = [
     ('pier', lambda t: re.search(r'\bone (\w+ )?(pier|leg)\b', t) is not None),
     ('stone3', lambda t: 'stone' in t and 'three' in t),
