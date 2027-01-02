@@ -4799,3 +4799,22 @@ QUEUE ghi U-343 "ready sau U-301 (L100 PASS), TRƯỚC bản TestFlight 100 màn
 - **L28** bản mới rút lại `16b3d070`: bot n1 mới 20/36 vs cũ 7/36 (cũ thua OOPS, 3,5/18 dưới dải Khó). Lead quyết; nhận thì `git revert 16b3d070`, số đã đủ.
 - **Chưa đo, công tắc TẮT:** U-357(3) `17d50898` (kế hoạch PREP 14:xx), U-348 `a38b5db9` (kế hoạch PREP 14:3x).
 - Tốc độ (load 21–24): play.cs 129 job ~30 phút (F ~12 s, Y ~25 s, lối rẻ ~15 s), m6phys 47 job ~6 phút, bot 11 màn × 18 = 339 s, L28 18 ván 22 s.
+
+## 2027-01-02 BUILD 18:07–22:0x (MERGED=45, lô 3 + U-343 + U-347; máy ngủ 19:49–21:11; YIELD 21:57) — kết quả cho PREP sau
+
+- Report: `reports/build-20270102-u301-lo3.md`; handoff có bảng sha và hướng dẫn REJECT.
+- Game 97 màn. Order `7ab2da03` (order48.py `0a445476`, FIXED thêm 87: 102). Ô 60 là L100 Crown Court (tạm); ô 50 là L53 và ô 77 là L81 (Thường tạm). Chưa đủ 100 nên chưa TestFlight.
+- Editor gỡ các màn sau; trạm đang làm lại:
+  - L60 The Citadel: 19/36.
+  - L77 Crate Tower: 23/36. Bản siết `json/L77-crate2.json` (ba7ca771, trạm 15/36) đã có sẵn: lượt sau thêm bằng `u301add.py --src <dir có L77.json> 77`, solw ở `do-unity/solw/L77-crate2.txt`.
+  - L98 Chapel Watch: 23/36.
+  - The Grand Shore (đã thử ở ô 60): 5/36.
+  - L50 The Cascade: bom thật 4/10 SLIDE. Lưu ý phép B: `z+` là z Unity, ngược dấu web, nên muốn bom ở mặt người chơi thấy thì dùng `z-`.
+- Luật 72 ván (Lead 21:4x): màn cách mép dải ≤ 2 ván thì đo thêm một lượt 36 ván hạt 13–24 và chốt theo tổng (Khó 24–44, Siêu khó 20–36). `u301blind.cs` không có tham số hạt, nên chạy 24 ván mỗi vai rồi lấy hạt 13–24 từ `bots-runs.csv`. Nếu muốn thêm tham số, sửa ở `tools/bench`.
+- Còn nợ:
+  - Chạy m6phys ở Editor cho L102 (trạm S 5/5).
+  - Mở Play đọc `map` sau `7ab2da03`.
+  - Lead đang rà bom thật cho 12 màn Khó / Siêu khó; màn nào SLIDE thì gỡ riêng.
+  - L73x tạm dừng.
+- `.wt/claude` có sửa order48.py chưa commit (thêm 70:70, 100:100), sẽ đụng với `0a445476` khi PREP gộp cg-good: lấy bản ws-unity.
+- Việc kế của Claude (Lead): U-361 (Khai vừa duyệt L1, L2 mới).
