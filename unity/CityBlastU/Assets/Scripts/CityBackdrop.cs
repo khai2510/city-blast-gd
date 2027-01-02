@@ -3603,8 +3603,8 @@ namespace CityBlast
                 }
                 else if (isArcadeFront && m.def.hide && k == "g7uRoofK")
                 {
-                    // L44 Arcade Front (U-237, U44/2-ART.md PA1): dark architectural slate gable roof (#5A636E) cleanly separating foreground arcade A from Art Deco tower T at 393 px
-                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0x5A, 0x63, 0x6E), 0.92f, 0.76f, 0.06f);
+                    // L44 Arcade Front (U-237, U44/2-ART.md PA1): dark architectural slate gable roof (#4C5560 w/ world UV) cleanly separating foreground arcade A from Art Deco tower T at 393 px, matching intact & broken (U-353)
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0x4C, 0x55, 0x60), 0.92f, 0.76f, 0.06f, true);
                     if (m.go != null)
                         SkinArcadeFrontRoof(m);
                 }
@@ -8176,10 +8176,11 @@ namespace CityBlast
 
         void SkinArcadeFrontRoof(Member m)
         {
-            var matSlate = GetSkinMat("tx-stone", Hex32(0x5A, 0x63, 0x6E), 0.92f, 0.78f, 0.08f);
-            var matCornice = GetSkinMat("tx-stone", Hex32(0xE8, 0xD8, 0xB8), 0.92f, 0.84f, 0.04f);
-            var matRidge = GetSkinMat("tx-steel", Hex32(0x46, 0x4F, 0x5A), 0.82f, 0.72f, 0.16f);
-            var matGable = GetSkinMat("tx-stone", Hex32(0xDF, 0xC6, 0x97), 0.92f, 0.84f, 0.04f);
+            // U-353: Enable world-space UVs so UV-less kd roof slopes show crisp slate tiling both intact and when sliced into u317_frag meshes (eliminates flat->tiled lightness jump)
+            var matSlate = GetSkinMat("tx-stone", Hex32(0x4C, 0x55, 0x60), 0.92f, 0.78f, 0.08f, true);
+            var matCornice = GetSkinMat("tx-stone", Hex32(0xE8, 0xD8, 0xB8), 0.92f, 0.84f, 0.04f, true);
+            var matRidge = GetSkinMat("tx-steel", Hex32(0x46, 0x4F, 0x5A), 0.82f, 0.72f, 0.16f, true);
+            var matGable = GetSkinMat("tx-stone", Hex32(0xDF, 0xC6, 0x97), 0.92f, 0.84f, 0.04f, true);
 
             bool hasSlopes = false;
             var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
