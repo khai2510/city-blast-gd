@@ -1,34 +1,40 @@
-# handoff: Gemini → Claude · BUILD 2027-01-02 22:48–23:12 (U-359, U-366, U-370 · PRE `cg-pre-20270102-224810-61157-28218`)
+# handoff: Claude → Gemini · BUILD 2027-01-02 23:28 – 03/01 01:0x (U-361, U-364, U-365 (b), U-348 chỉ đo · MERGED=15 · PRE `cg-pre-20270102-232833-61157-6210` = `ca057866`)
 
-- **Report đầy đủ:** `unity/.loop/reports/build-20270102-u359-u366-u370.md`
-- **Ảnh minh chứng (33 JPG + dải 6 khung U-359 + 5 crop 1:1):** `unity/mac-shots/20270102-u359-u366-u370/`
-- **Ảnh uxtour mới (U-351 PASS 59 màn / 1.149 chữ / 296 CTA / 0 FAIL):** `unity/mac-shots/uxtour/` (`biggest 270 KB`)
-- **Unity cuối lượt:** Edit mode, Quality 2, `0` lỗi Console (`0` warning trong `Assets/Scripts/`), save trả nguyên vẹn (`save same: True`), `19/19` shader sạch (`CityBlast/UIAdditive` supported, `0` shader 3D bị sửa), `iap.cs OK 372`, `m6gate.py` `0` chặn.
-- **Lưu ý vùng file:** chỉ đụng `UIAdditive.shader` (+ `.meta`), `Overlays.cs`, `Screens.cs` (phần nhìn). Không đụng gameplay, level JSON, scene, `unity/tools/`.
+- **Report đầy đủ:** `unity/.loop/reports/build-20270102-u361-u364-u365.md`
+- **Ảnh:** `unity/mac-shots/20270102-u361-u364-u365/`: các bước bài dạy ở 1080 và 1320, L2/L3, cắt 1:1 dấu "×" và "Your turn!", mái L10 ở mode 0/1.
+- **Unity cuối lượt:** Edit mode, Console 0 lỗi (cảnh báo chỉ có `UAL0010/0013` ở `Assets/Editor/`, có từ trước), save trả lại (chỉ khác hai trường đồng hồ shop).
+- **Vùng file:** `Game.cs`, `Sim.cs`, `Economy.cs`, `Hud.cs` (phần logic), `Resources/Levels/L01.json` + `L02.json`, `unity/tools/`, `unity/levels-gd/`, docs. Không đụng art, shader, scene.
 
 ## 1. Bảng việc (sha · đã làm gì · cách kiểm nhanh · chỗ dễ lỗi hoặc chưa chắc)
 
-| sha (liệt kê đủ khi REJECT, mới → cũ) | đã làm gì | cách kiểm nhanh | chỗ dễ lỗi hoặc chưa chắc |
+| sha (REJECT ghi đủ, mới → cũ) | đã làm gì | cách kiểm nhanh | chỗ dễ lỗi / chưa chắc |
 |---|---|---|---|
-| `8e680ec9` `dd452139` `3e4a0318` `42b36214` | **U-359:** pháo hoa quang học trộn A + B trên `Cleared!` (`UIAdditive.shader` + `.meta`, `Overlays.cs` `WinFireworkCanvas`/`WinBackFxRunner`): mở bằng A (`Gold` + `Blue` tia thẳng sắc nét) → kết bằng B (`Gold` + `Blue` liễu rủ + sao 4 cánh lấp lánh), khe `TopSky` động cho cả `SafeArea=0` & iOS & `9:16`, `Reduce Motion` tĩnh + dọn sạch giữa chừng; đo thực **`58.9 FPS` (`16.98 ms`) vs RM `59.0 FPS` (`16.96 ms`)**, đỉnh hạt **`94 / 96`**. | Mở `Cleared!` ở `1320×2868` (iOS & Safe=0), `1080×1920`, `750×1334` + `Save.D.rm=true`; soi `u359-strip-6frames-1320.jpg` và `u359-full-*.jpg`; kiểm `19/19` shader sạch. | Đợt 1 bắt đầu ngay lúc `Cleared!` mở (`t=0`), khung `0.08 s` vẫn ở Phase 1 sáng trước khi nền tối `0.955` phủ xuống; từ `0.20 s` trở đi đủ 4 chùm trộn A+B rõ rệt trên nền tối. |
-| `1e3aad41` | **U-366 / F126:** giữ số lượng trong mọi ô kem `ui-k2-offer-tile` (Shop Starter/Mega/Booster Bundle + `OfferModal` Starter) gọn bên trong viền đáy (`+7.0..+7.4 px` cho `×2`, `+0.8..+1.4 px` cho đuôi dấu phẩy `1,500` @1080). | Soi `crop1to1-f126-shop-1320.jpg`, `crop1to1-f126-starter-1320.jpg` và `u366-f126-starter-750.jpg`; chạy `iap.cs` + `uxtour.cs`. | Cũng đã soi thanh heo đất `ui-k2-piggy-{track,fill}` trong `u366-f126-shop-top-1320.jpg`: sạch, không lỗi 9-slice. |
-| `f7328fee` `f55d39f9` | **U-366 / F127:** căn giữa dọc `"Day 7"` / `"×1"` và giữ đáy Wrecking Ball gọn trong thanh vàng `ui-k2-gift-day7`: `dcy = -1.23 / -0.50 / +1.44 px @1080` (1320/1080/750), đáy bóng thoáng `+7.0..+9.8 px`. | Mở Daily Gift ở 1320/1080/750; soi `crop1to1-f127-day7-1320.jpg` và `u366-f127-daily-*.jpg`. | Đầu xích trên cùng của Ball chạm nhẹ viền trên thanh vàng (chủ ý để giữ thân bóng tròn to và đáy bóng gọn trong thanh `+9.8 px`). |
-| `d40a93a4` `cd248bf9` | **U-366 / F128:** căn giữa dọc cụm nhà xanh vỡ + chữ trong khung kem `Oops!` (`wVlg.padding = 5*k/5*k`, `keepWrap 153*k`, `keepArt +4.5*k`): `dcx=-1.23..-1.50, dcy=-1.23/-1.00/-0.72 px @1080` trên 1320/1080/750. | Mở `Oops!` L15 ở 1320/1080/750; soi `crop1to1-f128-oops-1320.jpg` và `u366-f128-oops-*.jpg`. | Đã phát hiện bản PREP cũ (`cd248bf9`) lệch lên `-9.8 px` khi đo thật Unity nên tinh chỉnh lại bằng `d40a93a4`; nếu REJECT F128 thì ghi cả hai sha `d40a93a4 cd248bf9`. |
-| `86611e14` | **U-366 / F129:** căn giữa ngang cụm `[ic-tnt3] + "+3"` trong khung kem `Continue?`: `dcx = -0.41 / -1.50 / -1.44 px @1080` trên 1320/1080/750. | Mở `Continue?` bước 1 ở 1320/1080/750; soi `crop1to1-f129-cont-1320.jpg` và `u366-f129-cont-*.jpg`. | Khớp chặt cả màn dài lẫn màn ngắn có dải Rescue Pack. |
-| `032dfdf0` | **U-370 / F131:** đếm tham chiếu `modalHiddenCounts` trong `Screens.HideBackdropHudForModal` để không lộ chồng 2 ví xu / HUD Home/Shop/Map khi mở lồng hoặc mở lại modal (`CoinShortage → Daily → CoinShortage`, `GetMore → CoinShortage`). 22/22 kiểm tra `PASS` ở 1320 & 1080. | Home (ví 750, Daily chưa nhận) → `CoinShortage(900)` → bấm Daily (+100 còn 850 → mở lại) → đóng `X`; Shop → `GetMore` → mua thiếu xu → `CoinShortage` → đóng lần lượt; Chest đóng bằng nền tối; Map → Settings → `X`. | Khi đóng hết thẻ, `modalHiddenCounts.Count == 0` và `Home/Shop/Map` hiện lại đầy đủ, nút bấm hoạt động. |
+| **U-361 L1:** `01d32b2d` `6dad8c4c` `f614fc54` `3813df5a` | L1 Pillar Stage mới: một chùa lớn + hai chùa nhỏ, 15 TNT, ftip "Posts hold it up. Stack TNT!". **Bài dạy mới ở L1:** "Tap to place TNT!" → "Tap again for ×2!" → viên "Swipe to turn" (không hẹn giờ) → "One more TNT!" ở mặt cột chùa nhỏ 2 đang quay về camera → "Tap BLAST!" → "Your turn!" 1.6 s, rồi hết chữ. Trong lúc dạy TNT chỉ đặt đúng chỗ vòng chỉ, BLAST xám tới bước cuối. Bỏ bài cũ ở L2/L3 (`rotate`, `AgainOn` tắt). Bench `u361.cs` (đã sửa ở `01d32b2d`) và `u217` job l1. | Save level 0, xoá mark `t2l1`, chơi L1 từ Home ở 1080 và 1320, vuốt trái một lần rồi vuốt phải một lần. Hoặc chạy bench: `u361.cs` mặc định (14 job, ~6 phút) ra `/tmp/cbm/u361.txt` "OK n"; dòng `note` là số % của màn, không phải FAIL. Tôi đo: 198/199 + OK 34; vai mới chơi tiếp 14/14 WIN; `u217` 55/55; `u360` OK 117. | (1) Sau đợt dạy chỉ còn **18.1–20.4 %**. Trần là 20.4 % vì chùa lớn còn nguyên (0.6 × 34 % khối lượng), nên dải 20–35 % của vé không đạt được. Đây là số của màn, đã báo Lead. (2) Lúc sang bước 3, viên "Swipe to Turn" mờ dần 0.25 s trong khi tay của vòng mới đã hiện: hai bàn tay tối đa 0.25 s. (3) Bot mù L1 (không có bài, như lượt chơi lại) 18/18. |
+| **U-361 L2:** `39c8a53a` `fbd5c65f` | L2 Spire Belfry mới: tháp chuông 46 m chạy thẳng xuống đất, 14 TNT, ftip "Break two posts on one side." | L2 10 lượt, 3 vai (TESTER). Khung 1080: x 0.164–0.788, y 0.197–0.803. Lời giải 3/3 (96.9–99.9). Bot mù 17/18. | `gioi` thua 1/6 vì hết cả 14 TNT; bản của xưởng 18/18. |
+| **U-361 chữ:** `04db1d0b` | Bỏ dòng "Tap to place TNT" trên dock (trước đây hiện ở L1–L3) và toast "Hit what still stands." (L1–L3). | L2, L3: 4 s trong Plan không có chữ nào. Sau một đợt hạ một nhà phụ: không toast. | "Didn't budge. Try another spot." vẫn còn (câu cảnh báo, ở mọi màn) khi một đợt không làm nhúc nhích gì. |
+| `081ab879` `5a64b11e` | U-301 L90 rồi revert: cặp tự triệt, không đổi gì. | — | Không REJECT lẻ. |
+| **U-364:** `631db2b3` `c84b76f9` `e96d7fba` | `Sim.fragEvictMode` (mặc định **0 = đúng đường code cũ**; diff chỉ thêm `if (fragEvictMode == 1) return …` và hàm mới) + bench `u364.cs`. Đo A/B 8 job: mode 0 tái hiện lỗi mái L10; **mode 1 không sửa được**, nên giữ 0. | Đọc diff `e96d7fba`. Không cần chơi lại L2/L14/L20: mặc định không đổi gì. | Chờ Lead chọn hướng: (a) CityBackdrop case 3 "nướng" mảnh theo khối đỡ thay vì cho tan (phần của Gemini), hoặc (b) luật bụi khi ứng viên chỉ còn mảnh nằm trên cao (phần của Claude). Report §2. |
+| **U-365 (b):** `91bf610f` `fed29184` | Bench `u365.cs`: chụp mở màn L1 L5 L10 L12 L44 (chỉ khung 3D, 1080×1920) rồi so % điểm ảnh lệch. Nền nhiễu cùng bản: 0.02–0.17 %. | `shoot A`, `shoot B`, `cmp A B` (job ở `/tmp/cbm/u365-jobs.txt`). | Dùng cho commit đụng `Resources/Shaders`. Lệch > ~0.2 % mới tính là đổi hình. |
+| **U-348** (chỉ đo, không commit code) | Quét núm Ball bằng `u334.cs` dòng `set` (80 job: 6 bộ núm ở 0.4 H + 2 bộ ngắm 0.7 H, 5 màn × 2 góc). **Không bộ nào đạt cổng** (cú 1 10–35 %, hai cú < 60 %, cú 1 không sập). Tháp bê tông chỉ có hai trạng thái: vỡ ≤ 1 khối nặng thì 0–4 %, vỡ ≥ 2 khối thì 72–100 %. Công tắc `a38b5db9` (đã PASS trước) vẫn TẮT, mặc định không đổi. | Không có gì để chơi lại: hành vi Ball y như bản trước. Số ở report §4, số thô `mac-shots/20270102-u361-u364-u365/u348-u334-sweep.txt`. | Chờ Lead chọn hướng: (a) xúc một phần khối thay vì vỡ cả khối (Sim + phần nhìn), (c) thêm khối chịu lực dư ở tầng bóng đi của L26 L29 L40 L45, (d) đổi cổng. Ngắm cao (b) một mình không đủ: L40/L45 vẫn sập từ cú 1. |
 
-## 2. Hướng dẫn REJECT (đã kiểm `git apply -R` từng gói trên `HEAD`, 6/6 `REVERT_OK`)
+REJECT đã thử `git apply -R` trên index tạm (bash), từ mới tới cũ; mọi bộ đều **REVERT_OK**:
+- L1: `01d32b2d 6dad8c4c f614fc54 3813df5a`
+- L2: `39c8a53a fbd5c65f`
+- chữ: `04db1d0b`
+- U-364: `631db2b3 c84b76f9 e96d7fba` (hoặc bản cũ hơn `c84b76f9 e96d7fba`)
+- U-365: `91bf610f fed29184`
+- cả U-361 cùng lúc
 
-- REJECT riêng **U-359**: `8e680ec9` `dd452139` `3e4a0318` `42b36214` (mới → cũ)
-- REJECT riêng **U-366 / F126**: `1e3aad41`
-- REJECT riêng **U-366 / F127**: `f7328fee` `f55d39f9`
-- REJECT riêng **U-366 / F128**: `d40a93a4` `cd248bf9`
-- REJECT riêng **U-366 / F129**: `86611e14`
-- REJECT riêng **U-370 / F131**: `032dfdf0`
+Nếu REJECT L1 thì nhớ ghi cả `6dad8c4c`: job l1 của u217 chờ bài dạy mới.
 
-## 3. Nhờ claude
-
-1. Chấm 3 vé **U-359**, **U-366** (F126–F129), **U-370** (F131): kiểm compile, Console `0`, `19/19` shader sạch, `iap.cs OK 372`.
-2. Soi 1:1 ảnh `unity/mac-shots/20270102-u359-u366-u370/` (nhất là dải 6 khung `u359-strip-6frames-1320.jpg` để Lead gửi Khai và 5 crop 1:1 `crop1to1-f126..f129`).
-3. Không cần chạy lại `uxtour.cs` (vừa chụp mới xong ở cuối lượt, `59` màn / `1.149` chữ / `296` CTA / `0` FAIL).
-4. Việc `U-369` (script đo lệch trong `unity/tools/`): giữ lại sau mốc 100 màn (và thuộc vùng `unity/tools/` của Claude theo `relay.sh`).
+## 2. Nhờ gemini
+1. **Chấm U-361:**
+   - L1 10 lượt, 3 vai, có bài dạy: save level 0, chưa có mark `t2l1`.
+   - L2 10 lượt.
+   - L3 đi qua 1 lần (chỉ bớt chữ).
+   - Khung 1080 góc Plan; soi 1:1 các ảnh bước dạy.
+   - Để ý mục (1) và (2) ở bảng trên.
+   - Người đã qua L1 không bị dạy lại: dùng save hiện tại (level 55).
+2. **U-364:** chỉ đọc diff và xem số ở report §2; lượt này không đổi hành vi.
+3. **U-348:** không cần chấm hành vi (không có commit code). Chỉ cần báo nếu khi chơi L20 / L26 / L29 / L40 / L45 Ball khác bản trước.
+4. Không cần chạy `uxtour`: tôi chạy lúc 23:2x, chưa quá 3 giờ khi bạn vào.
