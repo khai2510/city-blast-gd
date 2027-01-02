@@ -1273,15 +1273,15 @@ namespace CityBlast
                         ballXrayMat.SetFloat("_ZTest", 6f);  // UnityEngine.Rendering.CompareFunction.Greater
                         ballXrayMat.SetFloat("_ZWrite", 0f);
 
-                        // F110 (U-334/U-335): Full 3D occluded silver chain & shackle (ZTest Greater) so links never collapse into a 2 px white thread behind tall towers
-                        ballChainXrayMat = new Material(ballShX) { color = new Color32(0xDE, 0xE6, 0xF0, 255), renderQueue = 3049 };
-                        ballChainXrayMat.SetFloat("_Metallic", 1.0f);
-                        ballChainXrayMat.SetFloat("_SpecPower", 42f);
-                        ballChainXrayMat.SetFloat("_SpecBoost", 1.05f);
-                        ballChainXrayMat.SetFloat("_BroadSpec", 0.28f);
-                        ballChainXrayMat.SetFloat("_RimPower", 2.4f);
-                        ballChainXrayMat.SetFloat("_RimStrength", 0.56f);
-                        ballChainXrayMat.SetFloat("_Alpha", 0.88f);
+                        // F110 (U-334/U-335 + Lead 02/01 07:15): High-contrast shaded metallic silver 3D occluded chain & shackle (ZTest Greater) so every link reads crisply against bright cream/yellow towers without icy washout
+                        ballChainXrayMat = new Material(ballShX) { color = new Color32(0x98, 0xA6, 0xB8, 255), renderQueue = 3049 };
+                        ballChainXrayMat.SetFloat("_Metallic", 0.90f);
+                        ballChainXrayMat.SetFloat("_SpecPower", 48f);
+                        ballChainXrayMat.SetFloat("_SpecBoost", 1.25f);
+                        ballChainXrayMat.SetFloat("_BroadSpec", 0.22f);
+                        ballChainXrayMat.SetFloat("_RimPower", 3.2f);
+                        ballChainXrayMat.SetFloat("_RimStrength", 0.22f);
+                        ballChainXrayMat.SetFloat("_Alpha", 0.96f);
                         ballChainXrayMat.SetFloat("_ZTest", 6f);
                         ballChainXrayMat.SetFloat("_ZWrite", 0f);
 
@@ -1317,13 +1317,13 @@ namespace CityBlast
                 if (ballIronMat.HasProperty("_RimStrength")) ballIronMat.SetFloat("_RimStrength", 0.56f);
                 if (ballIronMat.HasProperty("_SpecStrength")) ballIronMat.SetFloat("_SpecStrength", 0.95f);
 
-                ballSteelMat = new Material(ballSh) { color = new Color32(0xDE, 0xE6, 0xF0, 255) };
-                if (ballSteelMat.HasProperty("_Metallic")) ballSteelMat.SetFloat("_Metallic", 1.0f);
-                if (ballSteelMat.HasProperty("_SpecPower")) ballSteelMat.SetFloat("_SpecPower", 42f);
-                if (ballSteelMat.HasProperty("_SpecBoost")) ballSteelMat.SetFloat("_SpecBoost", 0.98f);
-                if (ballSteelMat.HasProperty("_BroadSpec")) ballSteelMat.SetFloat("_BroadSpec", 0.24f);
-                if (ballSteelMat.HasProperty("_RimStrength")) ballSteelMat.SetFloat("_RimStrength", 0.34f);
-                if (ballSteelMat.HasProperty("_SpecStrength")) ballSteelMat.SetFloat("_SpecStrength", 0.80f);
+                ballSteelMat = new Material(ballSh) { color = new Color32(0xC6, 0xD2, 0xE0, 255) };
+                if (ballSteelMat.HasProperty("_Metallic")) ballSteelMat.SetFloat("_Metallic", 0.92f);
+                if (ballSteelMat.HasProperty("_SpecPower")) ballSteelMat.SetFloat("_SpecPower", 46f);
+                if (ballSteelMat.HasProperty("_SpecBoost")) ballSteelMat.SetFloat("_SpecBoost", 1.18f);
+                if (ballSteelMat.HasProperty("_BroadSpec")) ballSteelMat.SetFloat("_BroadSpec", 0.22f);
+                if (ballSteelMat.HasProperty("_RimStrength")) ballSteelMat.SetFloat("_RimStrength", 0.26f);
+                if (ballSteelMat.HasProperty("_SpecStrength")) ballSteelMat.SetFloat("_SpecStrength", 0.82f);
 
                 ballGoldMat = new Material(sh) { color = new Color32(0xE8, 0xAE, 0x36, 255) };
                 if (ballGoldMat.HasProperty("_SpecStrength")) ballGoldMat.SetFloat("_SpecStrength", 0.34f);
