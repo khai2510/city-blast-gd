@@ -1338,16 +1338,17 @@ namespace CityBlast
                 bool isKBtn = spName.StartsWith("ui-k-btn-");
                 bool isKCta = spName.StartsWith("ui-k-cta-");
                 bool isK2Btn = spName.StartsWith("ui-k2-btn-");
-                if (isKBtn || isKCta || isK2Btn)
+                bool isKHex = spName.StartsWith("ui-k-hex-");
+                if (isKBtn || isKCta || isK2Btn || isKHex)
                 {
                     var btnRt = btnTransform as RectTransform;
                     float spH = sourceImage.sprite.rect.height;
                     float pxToUi = sourceImage.type == UnityEngine.UI.Image.Type.Simple && btnRt != null && btnRt.sizeDelta.y > 1f && spH > 1f
                         ? (btnRt.sizeDelta.y / spH)
                         : ((sourceImage.sprite.pixelsPerUnit > 0f ? 100f / sourceImage.sprite.pixelsPerUnit : 1f) / Mathf.Max(0.1f, sourceImage.pixelsPerUnitMultiplier));
-                    float needB = isKBtn ? 50f : 38f;
-                    float needT = isKBtn ? 16f : 14f;
-                    float needS = isKBtn ? 26f : 22f;
+                    float needB = isKHex ? 42f : (isKBtn ? 50f : 38f);
+                    float needT = isKHex ? 20f : (isKBtn ? 16f : 14f);
+                    float needS = isKHex ? 36f : (isKBtn ? 26f : 22f);
                     padB = Mathf.Max(padB, needB * pxToUi);
                     padT = Mathf.Max(padT, needT * pxToUi);
                     padL = Mathf.Max(padL, needS * pxToUi);

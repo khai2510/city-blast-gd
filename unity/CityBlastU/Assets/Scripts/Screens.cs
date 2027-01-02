@@ -614,7 +614,8 @@ namespace CityBlast
             UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(336f * k, buyH));
             int prFs = Mathf.Max(26, Mathf.RoundToInt(40f * k));
             var buyT = UI.CardTxt("t", buy.transform, Store.Price(d.id), prFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.0f * k);
-            UI.Stretch(buyT.rectTransform, 40f * k, 22f * k, 40f * k, 14f * k);
+            // F124: 48*k inset reserves 4.2*k stroke so long VND prices stay >= 13.0% padded inside 336*k modal CTA
+            UI.Stretch(buyT.rectTransform, 48f * k, 22f * k, 48f * k, 14f * k);
             FitPrice(buyT);
             UISheenSweep.Attach(buy.transform, 10f * k, 42f * k, 180f * k);
 
@@ -1598,31 +1599,31 @@ namespace CityBlast
             livesPlusGo = livesPlus.gameObject;
             livesPillGo.SetActive(false);
 
-            // ---------------- SIDE HEXAGONAL BADGES (100x106 hex + 94x33 gold-rimmed nameplate, mk.py lines 13-20 & 30; U-322 layout rhythm) ----------------
+            // ---------------- SIDE HEXAGONAL BADGES (U-355: compact ~18%W 80x86 hex, icons pop 15-20% over top rim while sides/bottom stay inside) ----------------
             float yTopHex = 296f * ks + sideShift;
-            float yBotHex = 452f * ks + sideShift;
+            float yBotHex = 434f * ks + sideShift;
 
-            // Left Top: Chest + 5-dot sub-pill (U-333(a): icon +10% larger, nameplate dropped, sub-pill snug under hex)
-            var chestSideGo = HomeHexBadge(col, "Chest", null, false, ks, new Vector2(0, 1), new Vector2(10f * ks, -yTopHex), new Vector2(0, 1), 74f, Vector2.zero, false, OnChestTap, out _);
+            // Left Top: Chest + 5-dot sub-pill (U-355: 80x86 hex, chest lid pops ~16% above top rim)
+            var chestSideGo = HomeHexBadge(col, "Chest", null, false, ks, new Vector2(0, 1), new Vector2(10f * ks, -yTopHex), new Vector2(0, 1), 84f, Vector2.zero, false, OnChestTap, out _);
             homeChestGlowImg = UI.Img("chestGlow4", chestSideGo.transform, "chest-steel-glow", new Color(1f, 0.90f, 0.36f, 0.92f));
             homeChestGlowImg.type = UnityEngine.UI.Image.Type.Simple; homeChestGlowImg.preserveAspect = true; homeChestGlowImg.raycastTarget = false;
-            UI.Place(homeChestGlowImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -50f * ks), new Vector2(92f * ks, 92f * ks), new Vector2(0.5f, 0.5f));
+            UI.Place(homeChestGlowImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -31f * ks), new Vector2(80f * ks, 80f * ks), new Vector2(0.5f, 0.5f));
             homeChestGlowImg.transform.SetSiblingIndex(1);
             homeChestGlowImg.gameObject.SetActive(false);
 
-            homeChestView = SteelChestView.Create(chestSideGo.transform, 74f * ks);
-            UI.Place(homeChestView.root, new Vector2(0.5f, 1f), new Vector2(0f, -50f * ks), new Vector2(74f * ks, 74f * ks), new Vector2(0.5f, 0.5f));
+            homeChestView = SteelChestView.Create(chestSideGo.transform, 82f * ks);
+            UI.Place(homeChestView.root, new Vector2(0.5f, 1f), new Vector2(0f, -27f * ks), new Vector2(82f * ks, 82f * ks), new Vector2(0.5f, 0.5f));
             homeChestView.transform.SetSiblingIndex(2);
             homeChestView.SetState(Save.D.level % Economy.ChestEvery, Economy.ChestEvery);
 
             homeChestPillImg = UI.Img("chestProgPill", chestSideGo.transform, "ui-k-hex-subpill");
             homeChestPillImg.raycastTarget = false;
             Overlays.ApplyK1Slice(homeChestPillImg, ks);
-            UI.Place(homeChestPillImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -94f * ks), new Vector2(104f * ks, 24f * ks), new Vector2(0.5f, 1f));
+            UI.Place(homeChestPillImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -75f * ks), new Vector2(88f * ks, 21f * ks), new Vector2(0.5f, 1f));
             var cDotRow = UI.Node("dots", homeChestPillImg.transform);
-            UI.Stretch(cDotRow, 8f * ks, 3f * ks, 8f * ks, 3f * ks);
+            UI.Stretch(cDotRow, 6f * ks, 2.5f * ks, 6f * ks, 2.5f * ks);
             var cDotHlg = cDotRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            cDotHlg.spacing = 2f * ks; cDotHlg.childAlignment = TextAnchor.MiddleCenter;
+            cDotHlg.spacing = 1.6f * ks; cDotHlg.childAlignment = TextAnchor.MiddleCenter;
             cDotHlg.childControlWidth = false; cDotHlg.childControlHeight = false;
             cDotHlg.childForceExpandWidth = false; cDotHlg.childForceExpandHeight = false;
             var dotSpr = GetHomeDotSprite();
@@ -1632,23 +1633,23 @@ namespace CityBlast
                 var dGo = new GameObject("d" + di, typeof(RectTransform), typeof(UnityEngine.UI.Image));
                 dGo.transform.SetParent(cDotRow, false);
                 var dRt = (RectTransform)dGo.transform;
-                dRt.sizeDelta = new Vector2(7.5f * ks, 7.5f * ks);
+                dRt.sizeDelta = new Vector2(6.2f * ks, 6.2f * ks);
                 var dImg = dGo.GetComponent<UnityEngine.UI.Image>();
                 dImg.sprite = dotSpr;
                 dImg.raycastTarget = false;
                 homeChestDots[di] = dImg;
             }
             var cSp = UI.Node("sp", cDotRow);
-            cSp.sizeDelta = new Vector2(3f * ks, 2f * ks);
-            int cpFs = Mathf.Max(13, Mathf.RoundToInt(13.5f * ks));
+            cSp.sizeDelta = new Vector2(2.5f * ks, 2f * ks);
+            int cpFs = Mathf.Max(12, Mathf.RoundToInt(12f * ks));
             homeChestProgTxt = UI.CardTxt("cnt", cDotRow, "0/" + Economy.ChestEvery, cpFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter);
             homeChestProgTxt.raycastTarget = false;
             homeChestProgTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
-            homeChestProgTxt.rectTransform.sizeDelta = new Vector2(26f * ks, 17f * ks);
+            homeChestProgTxt.rectTransform.sizeDelta = new Vector2(23f * ks, 15f * ks);
             SyncHomeChestProgress(Save.D.level % Economy.ChestEvery);
 
-            // Left Bottom: Starter / Builder / Master amber hex + countdown sub-pill (U-333(a) + F117: icon 76f/y+3f stays cleanly inside hex rims and above timer pill)
-            offerChipGo = HomeHexBadge(col, "Starter", "offer-starter-hero", true, ks, new Vector2(0, 1), new Vector2(10f * ks, -yBotHex), new Vector2(0, 1), 76f, new Vector2(0f, 3f), false, () =>
+            // Left Bottom: Starter / Builder / Master amber hex + countdown sub-pill (U-355: 80x86 hex, hero pops ~16% above top rim)
+            offerChipGo = HomeHexBadge(col, "Starter", "offer-starter-hero", true, ks, new Vector2(0, 1), new Vector2(10f * ks, -yBotHex), new Vector2(0, 1), 84f, new Vector2(0f, 18f), false, () =>
             {
                 var live = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
                 if (live.kind != OfferKind.Timed) { Refresh(); return; }
@@ -1660,27 +1661,43 @@ namespace CityBlast
             var ocTimerPill = UI.Img("timerPill", offerChipGo.transform, "ui-k-hex-subpill");
             ocTimerPill.raycastTarget = false;
             Overlays.ApplyK1Slice(ocTimerPill, ks);
-            UI.Place(ocTimerPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -94f * ks), new Vector2(102f * ks, 26f * ks), new Vector2(0.5f, 1f));
-            int tmFs = Mathf.Max(14, Mathf.RoundToInt(15f * ks));
+            UI.Place(ocTimerPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -75f * ks), new Vector2(84f * ks, 22f * ks), new Vector2(0.5f, 1f));
+            int tmFs = Mathf.Max(12, Mathf.RoundToInt(13f * ks));
             offerChipTimerTxt = UI.CardTxt("tm", ocTimerPill.transform, "", tmFs, C.Hex("#FFE27A"), TextAnchor.MiddleCenter);
             offerChipTimerTxt.raycastTarget = false;
-            offerChipTimerTxt.resizeTextForBestFit = true; offerChipTimerTxt.resizeTextMinSize = 13; offerChipTimerTxt.resizeTextMaxSize = tmFs;
-            UI.Stretch(offerChipTimerTxt.rectTransform, 8f * ks, 3f * ks, 8f * ks, 3f * ks);
+            offerChipTimerTxt.resizeTextForBestFit = true; offerChipTimerTxt.resizeTextMinSize = 11; offerChipTimerTxt.resizeTextMaxSize = tmFs;
+            UI.Stretch(offerChipTimerTxt.rectTransform, 7f * ks, 2.5f * ks, 7f * ks, 2.5f * ks);
             offerChipGo.SetActive(false);
 
-            // Right Top: Daily + red "!" badge (U-333(a): icon +10%, nameplate dropped)
-            var dailyGo = HomeHexBadge(col, "Daily", "ic-daily", false, ks, new Vector2(1, 1), new Vector2(-10f * ks, -yTopHex), new Vector2(1, 1), 80f, new Vector2(0f, -1f), true, OnDailyTap, out dailyRedDot);
+            // Right Top: Daily + red "!" badge (U-355: 80x86 hex, ribbon pops ~16% above top rim, box stays cleanly inside hex sides)
+            var dailyGo = HomeHexBadge(col, "Daily", "ic-daily", false, ks, new Vector2(1, 1), new Vector2(-10f * ks, -yTopHex), new Vector2(1, 1), 82f, new Vector2(0f, 13f), true, OnDailyTap, out dailyRedDot);
             var dailyIcTr = dailyGo.transform.Find("ic");
             dailyWiggle = dailyIcTr != null ? dailyIcTr.gameObject.AddComponent<UIGiftWiggle>() : null;
             if (dailyWiggle != null) dailyWiggle.phase = 1.8f;
-            // Right Bottom: Boosters (LEAD-16: jump directly to Shop Boosters section; keeps exact "side_Boosters" name for u307b.cs!)
-            var boostsGo = HomeHexBadge(col, "Boosters", LatestUnlockedBoosterIcon(), false, ks, new Vector2(1, 1), new Vector2(-10f * ks, -yBotHex), new Vector2(1, 1), 84f, new Vector2(2f, 0f), false, () => ShowShop("sec_Boosters"), out _);
+            // Right Mid: Boosters (LEAD-16: jump directly to Shop Boosters section; keeps exact "side_Boosters" name for u307b.cs!)
+            var boostsGo = HomeHexBadge(col, "Boosters", LatestUnlockedBoosterIcon(), false, ks, new Vector2(1, 1), new Vector2(-10f * ks, -yBotHex), new Vector2(1, 1), 84f, new Vector2(0f, 21f), false, () => ShowShop("sec_Boosters"), out _);
             var boostsIcImg = boostsGo.transform.Find("ic")?.GetComponent<UnityEngine.UI.Image>();
-            // 5th side button: No Ads (F099: upgraded 512px glossy 3D icon matched to Daily/Boosters weight)
-            var noAdsGo = HomeHexBadge(col, "No Ads", "ui-ic-no-ads", false, ks, new Vector2(1, 1), new Vector2(-10f * ks, -(510f * ks + sideShift)), new Vector2(1, 1), 78f, Vector2.zero, false, () =>
+            // 5th side button: No Ads (U-355: amber hex + new "ADS" crossed-out monitor popping ~16% over top rim + "No Ads" label pill + gentle 7s sheen)
+            var noAdsGo = HomeHexBadge(col, "No Ads", "ui-ic-no-ads", true, ks, new Vector2(1, 1), new Vector2(-10f * ks, -(490f * ks + sideShift)), new Vector2(1, 1), 80f, new Vector2(0f, 15f), false, () =>
             {
                 RequestIapPurchase(Iap.NoAds.id, "Remove Ads", "Removes all interstitial ads forever.\nRewarded bonuses stay free!");
             }, out _);
+            var noAdsHexTr = noAdsGo.transform.Find("hex");
+            if (noAdsHexTr != null)
+            {
+                var noAdsSheen = UISheenSweep.Attach(noAdsHexTr, 5f * ks, 26f * ks, 95f * ks);
+                noAdsSheen.interval = 7.0f;
+                noAdsSheen.duration = 0.65f;
+            }
+            var noAdsPill = UI.Img("noAdsPill", noAdsGo.transform, "ui-k-hex-subpill");
+            noAdsPill.raycastTarget = false;
+            Overlays.ApplyK1Slice(noAdsPill, ks);
+            UI.Place(noAdsPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -75f * ks), new Vector2(82f * ks, 22f * ks), new Vector2(0.5f, 1f));
+            int naLblFs = Mathf.Max(12, Mathf.RoundToInt(13.5f * ks));
+            var noAdsLblTxt = UI.CardTxt("t", noAdsPill.transform, "No Ads", naLblFs, Color.white, TextAnchor.MiddleCenter);
+            noAdsLblTxt.raycastTarget = false;
+            noAdsLblTxt.resizeTextForBestFit = true; noAdsLblTxt.resizeTextMinSize = 10; noAdsLblTxt.resizeTextMaxSize = naLblFs;
+            UI.Stretch(noAdsLblTxt.rectTransform, 10f * ks, 2.5f * ks, 10f * ks, 2.5f * ks);
             noAdsGo.SetActive(false);
 
             var chestRt = (RectTransform)chestSideGo.transform;
@@ -1827,7 +1844,7 @@ namespace CityBlast
                     if (HomeCoinPill != null) HomeCoinPill.anchoredPosition = new Vector2(cx, -9f * ks);
                 }
                 HomeLogoBottomCss = topSafe + curLogoY + curLogoH;
-                HomeBannerClearWidthCss = Mathf.Max(160f * ks, colW - 224f * ks);
+                HomeBannerClearWidthCss = Mathf.Max(160f * ks, colW - 188f * ks);
 
                 bool hasStreak = playStreakPill != null && playStreakPill.gameObject.activeSelf;
                 TabBarSafeFitter.ComputeMetrics(botSafe, ks, out _, out _, out float activeTabTopFromScreen);
@@ -1836,13 +1853,13 @@ namespace CityBlast
                 playWrap.anchoredPosition = new Vector2(0f, ctaBotInCol);
 
                 float ctaTopFromColTop = colH - (ctaBotInCol + 116f * ks);
-                float railMinTop = curTopOff + 74f * ks;
-                // U-322 layout: tighten left/right hex rails (~2.2%H inter-badge gap matching CHU.md 2.0%H) & add breathing space above CTA Hard!/Boss! tab
-                float idealTopHex = Mathf.Max(railMinTop, 296f * ks - topSafe);
-                float idealBotHex = 452f * ks - topSafe;
-                float maxBotHex = ctaTopFromColTop - 148f * ks - 16f * ks;
+                float railMinTop = curTopOff + 86f * ks;
+                // U-355: 80x86 compact hex rails with 15-20% top-pop icons & sub-pills cleanly spaced above CTA
+                float idealTopHex = Mathf.Max(railMinTop, 300f * ks - topSafe);
+                float idealBotHex = 434f * ks - topSafe;
+                float maxBotHex = ctaTopFromColTop - 118f * ks - 16f * ks;
                 float curBotHex = Mathf.Min(idealBotHex, maxBotHex);
-                float curTopHex = Mathf.Max(railMinTop, Mathf.Min(idealTopHex, curBotHex - 152f * ks));
+                float curTopHex = Mathf.Max(railMinTop, Mathf.Min(idealTopHex, curBotHex - 134f * ks));
 
                 chestRt.anchoredPosition = new Vector2(10f * ks, -curTopHex);
                 offerChipRt.anchoredPosition = new Vector2(10f * ks, -curBotHex);
@@ -1851,9 +1868,9 @@ namespace CityBlast
                 bool showBoostsNow = boostsGo != null && boostsGo.activeSelf;
                 if (showNoAdsNow && showBoostsNow)
                 {
-                    float rMaxBot = ctaTopFromColTop - 118f * ks - 14f * ks;
-                    float span = Mathf.Max(180f * ks, rMaxBot - railMinTop);
-                    float step = Mathf.Min(134f * ks, span * 0.5f);
+                    float rMaxBot = ctaTopFromColTop - 108f * ks - 14f * ks;
+                    float span = Mathf.Max(190f * ks, rMaxBot - railMinTop);
+                    float step = Mathf.Min(124f * ks, span * 0.5f);
                     float r2 = rMaxBot;
                     float r1 = r2 - step;
                     float r0 = Mathf.Max(railMinTop, r2 - 2f * step);
@@ -1953,7 +1970,8 @@ namespace CityBlast
                 if (past)
                     UI.Stretch(playLevelTxt.rectTransform, 24f * ks, 14f * ks, 24f * ks, 9f * ks);
                 else if (hasBonus)
-                    UI.Stretch(playLevelTxt.rectTransform, 40f * ks, 24f * ks, 60f * ks, 16f * ks);
+                    // F125: preserve VI-TRI #6 (40/60) for 2-digit Hard/Boss levels; for 3-digit (Level 100+ Boss/Hard), clear tilted +100/+50 tag (tagLeft ~248*ks)
+                    UI.Stretch(playLevelTxt.rectTransform, (n >= 100 ? 32f : 40f) * ks, 24f * ks, (n >= 100 ? 94f : 60f) * ks, 16f * ks);
                 else
                     UI.Stretch(playLevelTxt.rectTransform, 38f * ks, 24f * ks, 38f * ks, 16f * ks);
 
@@ -2034,14 +2052,14 @@ namespace CityBlast
             return tx;
         }
 
-        // U-285 / U-333(a): K1 Hexagonal Home Side Badge (nameplate removed; larger centered icon speaks for itself; keeps exact "side_<label>" name)
+        // U-285 / U-333(a) / U-355: Compact ~18%W (80x86) K1 Hexagonal Home Side Badge with top-popping icon (keeps exact "side_<label>" name)
         GameObject HomeHexBadge(Transform parent, string label, string iconSprite, bool amber, float ks,
             Vector2 anchor, Vector2 pos, Vector2 pivot, float iconSizePt, Vector2 iconOffPt, bool showBangDot,
             Action onClick, out UnityEngine.UI.Image dotImg)
         {
             dotImg = null;
             var root = UI.Node("side_" + label, parent);
-            UI.Place(root, anchor, pos, new Vector2(100f * ks, 108f * ks), pivot);
+            UI.Place(root, anchor, pos, new Vector2(80f * ks, 86f * ks), pivot);
 
             var hit = root.gameObject.AddComponent<UnityEngine.UI.Image>();
             hit.color = new Color(0, 0, 0, 0);
@@ -2052,26 +2070,26 @@ namespace CityBlast
 
             var hex = UI.Img("hex", root, amber ? "ui-k-hex-amber" : "ui-k-hex-blue");
             hex.type = UnityEngine.UI.Image.Type.Simple; hex.raycastTarget = false;
-            UI.Place(hex.rectTransform, new Vector2(0, 1), new Vector2(-9f * ks, 7f * ks), new Vector2(118f * ks, 128f * ks), new Vector2(0, 1));
+            UI.Place(hex.rectTransform, new Vector2(0, 1), new Vector2(-7.2f * ks, 5.6f * ks), new Vector2(94.4f * ks, 102.4f * ks), new Vector2(0, 1));
 
             if (!string.IsNullOrEmpty(iconSprite))
             {
                 var ic = UI.Img("ic", root, iconSprite);
                 ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
-                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(iconOffPt.x * ks, (-50f + iconOffPt.y) * ks), new Vector2(iconSizePt * ks, iconSizePt * ks), new Vector2(0.5f, 0.5f));
+                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(iconOffPt.x * ks, (-42f + iconOffPt.y) * ks), new Vector2(iconSizePt * ks, iconSizePt * ks), new Vector2(0.5f, 0.5f));
                 var sh = ic.gameObject.AddComponent<Shadow>();
                 sh.effectColor = new Color(0f, 0f, 0f, 0.35f);
-                sh.effectDistance = new Vector2(0f, -4f * ks);
+                sh.effectDistance = new Vector2(0f, -3.5f * ks);
             }
 
             if (showBangDot)
             {
                 dotImg = UI.Img("dot", root, "ui-k-dot-bang");
                 dotImg.type = UnityEngine.UI.Image.Type.Simple; dotImg.preserveAspect = true; dotImg.raycastTarget = false;
-                UI.Place(dotImg.rectTransform, new Vector2(1, 1), new Vector2(7f * ks, 13f * ks), new Vector2(38f * ks, 38f * ks), new Vector2(1, 1));
-                var bang = UI.CardTxt("b", dotImg.transform, "!", Mathf.Max(16, Mathf.RoundToInt(21f * ks)), Color.white, TextAnchor.MiddleCenter);
+                UI.Place(dotImg.rectTransform, new Vector2(1, 1), new Vector2(7f * ks, 14f * ks), new Vector2(30f * ks, 30f * ks), new Vector2(1, 1));
+                var bang = UI.CardTxt("b", dotImg.transform, "!", Mathf.Max(14, Mathf.RoundToInt(17f * ks)), Color.white, TextAnchor.MiddleCenter);
                 bang.raycastTarget = false;
-                UI.Stretch(bang.rectTransform, 2f * ks, 4f * ks, 2f * ks, 2f * ks);
+                UI.Stretch(bang.rectTransform, 2f * ks, 3f * ks, 2f * ks, 2f * ks);
             }
             return root.gameObject;
         }
@@ -2913,12 +2931,12 @@ namespace CityBlast
 
         static readonly Vector2[] MapRoadPts =
         {
-            new Vector2(-0.18f, 0.155f), // 0: Lower-left beach road (F115: node + label cleanly above 106pt CTA button even when current!)
-            new Vector2( 0.21f, 0.265f), // 1: Lower-right bend near Red Barn
-            new Vector2(-0.19f, 0.385f), // 2: Mid-left bend by Windmills
-            new Vector2( 0.16f, 0.510f), // 3: Center-right Stone Bridge & Lighthouse curve
+            new Vector2(-0.18f, 0.175f), // 0: Lower-left beach road (U-356: node + label pill cleanly above CTA across 1320/1080/750 & short Android ratios)
+            new Vector2( 0.21f, 0.280f), // 1: Lower-right bend near Red Barn
+            new Vector2(-0.19f, 0.395f), // 2: Mid-left bend by Windmills
+            new Vector2( 0.16f, 0.515f), // 3: Center-right Stone Bridge & Lighthouse curve
             new Vector2(-0.22f, 0.635f), // 4: Upper-left S-curve
-            new Vector2( 0.23f, 0.755f), // 5: Upper-right coastal cliff curve
+            new Vector2( 0.23f, 0.750f), // 5: Upper-right coastal cliff curve
             new Vector2(-0.04f, 0.865f), // 6: Top-center harbor avenue (F098/F115: clean gap below Area chip even for Hard/Boss/padlock)
         };
 
@@ -2977,7 +2995,7 @@ namespace CityBlast
 
             mapCol = UI.SafeColumn("col", map, UI.MaxContentWidth);
             mapNodesLayer = UI.Node("nodes", mapCol);
-            UI.Stretch(mapNodesLayer, 0f, 218f, 0f, 104f);
+            UI.Stretch(mapNodesLayer, 0f, 234f, 0f, 110f);
 
             // ---------------- FLOATING TOP HEADER (U-322 / F066 / F067: K1 centered "City Map" plaque + Area sub-pill + K1 gold-rimmed coin pill!) ----------------
             float mapK = HomeK1Scale(out _);
@@ -3047,9 +3065,9 @@ namespace CityBlast
                 ((RectTransform)mapPlayBtnGo.transform).anchoredPosition = new Vector2(0f, ctaY);
                 if (mapNodesLayer != null)
                 {
-                    // F115: keep bottom node label pill cleanly above live CTA top across 1320, 1080, and SE (even when slot 0 is current 90pt)
+                    // U-356 / F115: keep bottom node label pill cleanly above live CTA top across 1320, 1080, 750 & compact heights even when slot 0 is current 90pt
                     float ctaTopInCol = ctaY + (isPast ? 56f : 106f);
-                    mapNodesLayer.offsetMin = new Vector2(0f, Mathf.Max(218f, ctaTopInCol + 14f));
+                    mapNodesLayer.offsetMin = new Vector2(0f, Mathf.Max(234f, ctaTopInCol + 28f));
                 }
                 if (mapPrevChGo != null) ((RectTransform)mapPrevChGo.transform).anchoredPosition = new Vector2(34f * mapKs - 22f, ctaY + 16f * mapKs);
             };
@@ -4117,8 +4135,8 @@ namespace CityBlast
                 }
                 naDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
                 naDesc.verticalOverflow = VerticalWrapMode.Truncate;
-                naDesc.resizeTextForBestFit = true; naDesc.resizeTextMinSize = 12; naDesc.resizeTextMaxSize = naSubFs;
-                naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = (ownedNoAds ? 24f : 44f) * k;
+                naDesc.resizeTextForBestFit = true; naDesc.resizeTextMinSize = 11; naDesc.resizeTextMaxSize = naSubFs;
+                naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = (ownedNoAds ? 24f : 46f) * k;
 
                 if (ownedNoAds)
                 {
@@ -4162,15 +4180,31 @@ namespace CityBlast
                 dtx.resizeTextForBestFit = true; dtx.resizeTextMinSize = 17; dtx.resizeTextMaxSize = dFs;
                 dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f * k;
 
-                int dSubFs = Mathf.Max(16, Mathf.RoundToInt(17f * k));
+                int dSubFs = Mathf.Max(14, Mathf.RoundToInt(15.5f * k));
                 // U-300(4): claimed today -> the day just claimed ("Day 1/7", the button says Claimed), not tomorrow's step and gift.
                 // claims = the last step paid (1..6), 0 after day 7 or never (never claimed can't be "claimed" here)
                 int claimedStep = Save.D.shop.gift.claims > 0 ? Save.D.shop.gift.claims : 7;
-                string dailyCompact = dailyPreview.booster != null ? ("+" + dailyPreview.coins + " & ×" + dailyPreview.boosterN) : ("+" + dailyPreview.coins.ToString("N0"));
+                string dailyCompact;
+                if (!string.IsNullOrEmpty(dailyPreview.booster))
+                {
+                    string bk = dailyPreview.booster;
+                    string shortB = bk == "wreck" ? "Ball"
+                        : bk == "net" ? "Net"
+                        : bk == "sky" ? "Strike"
+                        : bk;
+                    dailyCompact = dailyPreview.coins > 0
+                        ? ("+" + dailyPreview.coins.ToString("N0") + " & ×" + dailyPreview.boosterN)
+                        : ("×" + dailyPreview.boosterN + " " + shortB);
+                }
+                else
+                {
+                    dailyCompact = "+" + dailyPreview.coins.ToString("N0");
+                }
                 string dsubLine = claimed ? "Day " + claimedStep + "/7" : "Day " + nextDailyStep + "/7 · " + dailyCompact;
                 var dsub = UI.CardTxt("sub", dInfo, dsubLine, dSubFs, C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.0f * k, 0.9f * k);
-                dsub.resizeTextForBestFit = true; dsub.resizeTextMinSize = 13; dsub.resizeTextMaxSize = dSubFs;
-                dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f * k;
+                dsub.resizeTextForBestFit = true; dsub.resizeTextMinSize = 11; dsub.resizeTextMaxSize = dSubFs;
+                dsub.verticalOverflow = VerticalWrapMode.Truncate;
+                dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f * k;
 
                 Overlays.BuildK2PriceBtn(din, "claim", claimed ? "Claimed" : "Free", k, dBtnW, 64f * k, () => { OnDailyTap(); },
                     claimed ? "ui-k2-btn-grey" : "ui-k-btn-green",
@@ -4383,8 +4417,8 @@ namespace CityBlast
                         var bvTxt = UI.CardTxt("t", bvPill.transform, "Best Value", bvFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#6E0B08"), 2.2f * k, 1.0f * k);
                         bvTxt.verticalOverflow = VerticalWrapMode.Truncate;
                         bvTxt.resizeTextForBestFit = true; bvTxt.resizeTextMinSize = 14; bvTxt.resizeTextMaxSize = bvFs;
-                        // F121 (R5-S8 + build tune): 6.4/9.6*k vertical inset centers "Best Value" optically inside red ribbon (|dcy| <= 1 px @1080)
-                        UI.Stretch(bvTxt.rectTransform, 18f * k, 6.4f * k, 18f * k, 9.6f * k);
+                        // F121 (Lead 02/01 07:15): 8.7/7.3*k centers "Best Value" on the visible red pill interior (white -0.6 px, outline +0.6 px @1080)
+                        UI.Stretch(bvTxt.rectTransform, 18f * k, 8.7f * k, 18f * k, 7.3f * k);
                     }
                     continue;
                 }

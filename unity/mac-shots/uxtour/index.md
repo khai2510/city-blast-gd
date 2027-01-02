@@ -1,9 +1,9 @@
 # Bộ chụp UX (`unity/tools/bench/uxtour.cs`)
 
-- Commit `53f4076b`, chụp 2027-01-02 07:15, 1320×2868 (ảnh lưu 1/2), quality level 2 như iPhone, 0 lỗi Console, save trả lại đúng.
-- Vùng an toàn iPhone (trên 62 pt, dưới 34 pt) chỉ áp cho cột UI. Khung hình 3D và toast chưa tính vùng này: đừng chấm lỗi khung từ bộ này.
-- Editor có mua hàng và quảng cáo GIẢ, nên thẻ thắng/thua có nút quảng cáo và giá `$`. Bản lên máy chưa có SDK thì các nút đó ẩn.
-- Mọi save trong bộ này là save tạm dựng tay.
+- Commit `e98efcb9`, chụp 2027-01-02 09:51, 1320×2868 + U-351 audit (1320/1080/750 × USD/VND), quality level 2 như iPhone, 0 lỗi Console, save trả lại đúng.
+- **U-351 tự kiểm chữ & đệm nút (< 12 %):** 59 màn, 1154 chữ, 297 nút CTA → **PASS (0 lỗi)** (chi tiết: `/tmp/cbm/uxtour-u351.txt`).
+- Vùng an toàn iPhone (trên 62 pt, dưới 34 pt) chỉ áp cho cột UI ở 1320×2868.
+- Ảnh VND (`26..30-vnd-*`) dùng giá VND thật (`49.000 ₫` .. `2.499.000 ₫`, Remove Ads `199.000 ₫`).
 
 | Ảnh | Màn hình |
 | --- | --- |
@@ -34,3 +34,8 @@
 | 23-get-more.jpg | Hết booster, mời mua thêm |
 | 24-unlock-booster.jpg | Mở khoá Wrecking Ball ở L9 |
 | 25-new-material.jpg | Thẻ vật liệu mới (Brick) ở L4 |
+| 26-vnd-shop-top-1320.jpg | U-351 Shop VND đầu trang (79.000–199.000 ₫) |
+| 27-vnd-shop-bot-1320.jpg | U-351 Shop VND cuối trang (2.499.000 ₫) |
+| 28-vnd-noads-1320.jpg | U-351 Shop Remove Ads VND thật (199.000 ₫) |
+| 29-vnd-continue-1320.jpg | U-351 Continue? gói cứu VND (99.000 ₫) |
+| 30-vnd-noads-750.jpg | U-351 Shop Remove Ads VND 750x1334 (199.000 ₫) |
