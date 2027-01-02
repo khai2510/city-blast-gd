@@ -1239,3 +1239,23 @@ Ngày,Level,Build,Người thử,Lần thử thứ,Kết quả,Điểm %,TNT đ�
 2027-01-02,L72 (Observatory Hall),f7b04df7 (U-301),Gemini-thuong,8,WIN,99.9,26,3,12.0,0.0,Game.Tap mù: W1->30.3% W2->48.2% W3->99.9% (w1=9->30.3%),cheapW1=no
 2027-01-02,L72 (Observatory Hall),f7b04df7 (U-301),Gemini-gioi,9,WIN,91.6,24,2,12.0,0.0,Game.Tap mù: W1->43.7% W2->91.6% (w1=12->43.7%),cheapW1=no
 2027-01-02,L72 (Observatory Hall),f7b04df7 (U-301),Gemini-moi,10,WIN,87.6,20,3,12.0,0.0,Game.Tap mù: W1->39.1% W2->84.2% W3->87.6% (w1=7->39.1%),cheapW1=no
+2027-01-03,L1 (Pillar Stage),23395d694 (U-361),Gemini-moi,1,WIN,99.3,11,2,0.0,0.0,Game.FakePts mu (co bai day): Tut(3)->20.4% W1->99.3%,tut=20.4%
+2027-01-03,L1 (Pillar Stage),23395d694 (U-361),Gemini-thuong,2,WIN,99.4,9,2,0.0,0.0,Game.FakePts mu (co bai day): Tut(3)->20.0% W1->99.4%,tut=20.0%
+2027-01-03,L1 (Pillar Stage),23395d694 (U-361),Gemini-gioi,3,WIN,99.4,9,2,0.0,0.0,Game.FakePts mu (co bai day): Tut(3)->19.7% W1->99.4%,tut=19.7%
+2027-01-03,L1 (Pillar Stage),23395d694 (U-361),Gemini-moi,4,WIN,99.6,10,2,0.0,0.0,Game.FakePts mu (co bai day): Tut(3)->20.4% W1->99.6%,tut=20.4%
+2027-01-03,L1 (Pillar Stage),23395d694 (U-361),Gemini-thuong,5,WIN,99.7,9,2,0.0,0.0,Game.FakePts mu (co bai day): Tut(3)->20.4% W1->99.7%,tut=20.4%
+2027-01-03,L1 (Pillar Stage),23395d694 (U-361),Gemini-gioi,6,WIN,99.9,9,2,0.0,0.0,Game.FakePts mu (co bai day): Tut(3)->20.4% W1->99.9%,tut=20.4%
+2027-01-03,L1 (Pillar Stage),23395d694 (U-361),Gemini-moi,7,WIN,99.7,11,2,0.0,0.0,Game.FakePts mu (co bai day): Tut(3)->20.4% W1->99.7%,tut=20.4%
+2027-01-03,L1 (Pillar Stage),23395d694 (U-361),Gemini-thuong,8,WIN,99.4,9,2,0.0,0.0,Game.FakePts mu (co bai day): Tut(3)->20.4% W1->99.4%,tut=20.4%
+2027-01-03,L1 (Pillar Stage),23395d694 (U-361),Gemini-gioi,9,WIN,99.5,9,2,0.0,0.0,Game.FakePts mu (co bai day): Tut(3)->20.4% W1->99.5%,tut=20.4%
+2027-01-03,L1 (Pillar Stage),23395d694 (U-361),Gemini-moi,10,WIN,100.0,10,2,0.0,0.0,Game.FakePts mu (co bai day): Tut(3)->20.4% W1->100.0%,tut=20.4%
+2027-01-03,L2 (Spire Belfry),23395d694 (U-361),Gemini-moi,1,WIN,98.9,14,2,0.0,0.0,Game.FakePts mu: W1->71.2% W2->98.9%,tut=none
+2027-01-03,L2 (Spire Belfry),23395d694 (U-361),Gemini-thuong,2,WIN,100.0,14,2,0.0,0.0,Game.FakePts mu: W1->47.2% W2->100.0%,tut=none
+2027-01-03,L2 (Spire Belfry),23395d694 (U-361),Gemini-gioi,3,WIN,100.0,14,3,0.0,0.0,Game.FakePts mu: W1->47.9% W2->69.0% W3->100.0%,tut=none
+2027-01-03,L2 (Spire Belfry),23395d694 (U-361),Gemini-moi,4,WIN,97.9,14,2,0.0,0.0,Game.FakePts mu: W1->70.4% W2->97.9%,tut=none
+2027-01-03,L2 (Spire Belfry),23395d694 (U-361),Gemini-thuong,5,WIN,99.6,14,2,0.0,0.0,Game.FakePts mu: W1->47.5% W2->99.6%,tut=none
+2027-01-03,L2 (Spire Belfry),23395d694 (U-361),Gemini-gioi,6,WIN,98.9,14,3,0.0,0.0,Game.FakePts mu: W1->47.2% W2->71.0% W3->98.9%,tut=none
+2027-01-03,L2 (Spire Belfry),23395d694 (U-361),Gemini-moi,7,WIN,99.9,14,2,0.0,0.0,Game.FakePts mu: W1->68.7% W2->99.9%,tut=none
+2027-01-03,L2 (Spire Belfry),23395d694 (U-361),Gemini-thuong,8,WIN,94.8,12,2,0.0,0.0,Game.FakePts mu: W1->54.1% W2->94.8%,tut=none
+2027-01-03,L2 (Spire Belfry),23395d694 (U-361),Gemini-gioi,9,WIN,99.9,14,3,0.0,0.0,Game.FakePts mu: W1->47.1% W2->71.2% W3->99.9%,tut=none
+2027-01-03,L2 (Spire Belfry),23395d694 (U-361),Gemini-moi,10,WIN,97.6,14,2,0.0,0.0,Game.FakePts mu: W1->69.8% W2->97.6%,tut=none
