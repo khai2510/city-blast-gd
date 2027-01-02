@@ -2506,6 +2506,25 @@ namespace CityBlast
             return Resources.Load<Sprite>("UI/" + cracked) != null ? cracked : baseName;
         }
 
+        // U-373: Exact opaque-pixel bounding metrics for every Oops! keep-building sprite (measured 1:1 on source PNGs)
+        // so tall, medium, and flat buildings (e.g. L15 school vs L19 flat helipad vs generic fallback) all sit optically centered <= 2 px @1080 with uniform gap to text.
+        static void GetOopsArtMetrics(string spriteName, out float drawSzK, out float visHFrac, out float yBiasFrac, out float xBiasFrac)
+        {
+            switch (spriteName)
+            {
+                case "card-keep-hospital-cracked":
+                    drawSzK = 186f; visHFrac = 0.7148f; yBiasFrac = 0f; xBiasFrac = -0.0059f; return;
+                case "card-keep-hospital":
+                    drawSzK = 178f; visHFrac = 0.7910f; yBiasFrac = -0.0010f; xBiasFrac = 0f; return;
+                case "card-keep-school-cracked":
+                    drawSzK = 170f; visHFrac = 0.8242f; yBiasFrac = 0f; xBiasFrac = -0.0059f; return;
+                case "card-keep-school":
+                    drawSzK = 162f; visHFrac = 0.8926f; yBiasFrac = -0.0010f; xBiasFrac = 0f; return;
+                default: // "card-keep" and any future fallback
+                    drawSzK = 156f; visHFrac = 0.9219f; yBiasFrac = 0f; xBiasFrac = 0f; return;
+            }
+        }
+
         // ---------------------------------------------------------------- U-279: K1 Lose / Continue? / OOPS! / Rescue Offer Strip
         public class LoseCard { public RectTransform r; public UnityEngine.UI.Button rescue; public Action refresh; }
 
@@ -2694,17 +2713,36 @@ namespace CityBlast
 
             if (isOops)
             {
-                var keepWrap = UI.Node("oopsHero", wellContent);
-                keepWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 166f * k;
-                var keepArt = UI.Img("keepArt", keepWrap, KeepCrackedSpriteForLevel(levelN));
-                keepArt.type = UnityEngine.UI.Image.Type.Simple; keepArt.preserveAspect = true; keepArt.raycastTarget = false;
-                UI.Place(keepArt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f * k), new Vector2(170f * k, 170f * k));
+                // U-373: Pixel-accurate optical vertical & horizontal centering inside the cream well for EVERY Oops! building art (L15 tall school, L19 flat helipad, generic card-keep)
+                wellLe.preferredHeight = 258f * k;
+                UI.Stretch(wellContent, 10f * k, 10f * k, 10f * k, 10f * k); // Symmetric top/bottom so wellContent center == visible cream interior center
+                wVlg.enabled = false;
+
+                string keepSpr = KeepCrackedSpriteForLevel(levelN);
+                GetOopsArtMetrics(keepSpr, out float drawSzK, out float visHFrac, out float yBiasFrac, out float xBiasFrac);
+                float artSz = drawSzK * k;
+                float visArtH = artSz * visHFrac;
 
                 int oopsFs = Mathf.Max(20, Mathf.RoundToInt(29f * k));
+                float txtScale = oopsFs / 29f;
+                float visGap = 15f * k;
+                float visTxtH = 60.67f * txtScale;
+                float txtOpticalLift = 3.67f * txtScale;
+                float totalVisH = visArtH + visGap + visTxtH;
+                float artVisCenterY = totalVisH * 0.5f - visArtH * 0.5f;
+                float txtVisCenterY = -totalVisH * 0.5f + visTxtH * 0.5f;
+
+                var keepWrap = UI.Node("oopsHero", wellContent);
+                UI.Place(keepWrap, new Vector2(0.5f, 0.5f), new Vector2(0f, artVisCenterY), new Vector2(artSz, artSz));
+                var keepArt = UI.Img("keepArt", keepWrap, keepSpr);
+                keepArt.type = UnityEngine.UI.Image.Type.Simple; keepArt.preserveAspect = true; keepArt.raycastTarget = false;
+                UI.Place(keepArt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(xBiasFrac * artSz, yBiasFrac * artSz), new Vector2(artSz, artSz));
+
                 var headTxt = UI.CardTxt("oopsHead", wellContent, "You hit the <color=#1C6FE0>blue\nbuilding!</color>", oopsFs, C.Hex("#17357D"), TextAnchor.MiddleCenter);
                 headTxt.lineSpacing = 1.04f;
-                headTxt.gameObject.AddComponent<LayoutElement>().preferredHeight = 68f * k;
-                wellLe.preferredHeight = 258f * k;
+                UI.Place(headTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, txtVisCenterY + txtOpticalLift), new Vector2(336f * k, 68f * txtScale));
+
+                if (wellRaysRt != null) wellRaysRt.anchoredPosition = new Vector2(0f, artVisCenterY);
             }
             else
             {
