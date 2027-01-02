@@ -1,3 +1,41 @@
+# Màn 2 · Spire Belfry · phiếu bản làm lại 02/01/2027
+
+Khai đặt lại tháp chuông ngày 02/01/2027: bỏ bốn chân hở, thân chạy thẳng xuống đất, thêm 4–5 tầng. Bậc hướng dẫn (T), slot 2. Kiểu tháp `g7uBellTower` (`lv/K02-belfry.js`), bố cục `lv/L2.js`. Phần "Bản cũ" ở cuối tả màn trước đó.
+
+## 1. Thẻ màn
+| Mục | Nội dung |
+|---|---|
+| Nhìn vào thấy | Tháp chuông gỗ 46 m cửa sổ sáng đèn vươn lên trước nhà thờ gỗ, hai nhà nông hai bên |
+| Bài học | không dạy thêm; màn phá cho sướng sau Level 1 |
+| Khoảnh khắc đã mắt | Cả tháp ngả ra sau, chóp nhọn đè dọc mái nhà thờ |
+| `ftip` (thua) | **Break two tower posts on the same side.** |
+
+## 2. Bố cục (toạ độ web; góc mở nhìn từ +x +z)
+| Toà | Tâm (x, z) | Cỡ | Cao | Khối lượng | Cần |
+|---|---|---|---|---|---|
+| A tháp chuông | 0, 10 | 6.8 × 6.8, thon 5.9 ở giữa | 46 m (cũ 33,2) | khoảng 35 % | hai cột góc một bên, 2 quả mỗi cột |
+| B nhà thờ | 0, -7.5 | 9 × 15 | 16 m | khoảng 29 % | hai cột góc trước, 2 quả mỗi cột |
+| C, D nhà nông | ∓12, 3.3 | 7 × 7 | 13 m | khoảng 18 % mỗi nhà | hai cột góc trước, 1 quả mỗi cột |
+Tầng trệt tháp kín, có cửa và cột góc dày trên đế đá. Thân từ 2 tầng lên 6 tầng. Giữ chóp, bốn tháp con, gác chuông.
+Nhà thờ ngắn lại 3 m và lùi 1,5 m, hai nhà nông hẹp 2 m và dời ra 0,5 m: ở bố cục cũ, hạ hai nhà nông bằng 4 quả thì nhà nghiêng vào nhà thờ, kéo đổ cả tháp và thắng ngay (4/10 lượt).
+
+## 3. TNT: 14 quả, lời giải 12 (tháp 4, nhà thờ 4, mỗi nhà nông 2)
+
+
+## 4. Kết quả Unity (02/01/2027, `do-unity/0102-142330-c`, sha256 54b1b28e7393f59a…): ĐẠT
+| Phép đo | Kết quả |
+|---|---|
+| Đứng yên | 0 mối gãy; khung 1080 x 0,16–0,79, y 0,20–0,80 |
+| Lời giải | nhanh 3/3, thật 5/5 (97,9–100) |
+| Lối ≤ 1/3 TNT (4 quả) | cao nhất 76,4, 0 lượt thắng |
+| S / T | ngã đúng hướng, thật 5/5 / 12,8 |
+| Bot mù | 18/18, vai mới 6/6, không lượt nào thắng đợt 1 |
+Chờ Khai duyệt hình.
+
+---
+
+# Bản cũ (17/12/2026), đã thay
+
 # Màn 2 · Spire Belfry · phiếu (U-40, làm lại L2 cho bản Unity)
 
 Chặng: gỗ. Bậc: Dễ, T. Slot: 2. Thay `L02.json` "Pit Head".
