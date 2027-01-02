@@ -1587,13 +1587,17 @@
   MEMBERS.g7uStep = Object.assign({}, MEMBERS.stone || MEMBERS.concrete, { density:((MEMBERS.stone && MEMBERS.stone.density) || 2200)*CORE_ST, shatter:4 });
   MATS.g7uStep = MATS.stone || MATS.concrete;
   // the ground storey of C: solid concrete walls (decor) between the columns of z+ / z- / x+, every half bay riding its nearer column
-  // (a TNT tapped on a wall sits on that column, as on the web's member raycast); x- stays open over a dark lobby box 1.6 m inside
+  // (a TNT tapped on a wall sits on that column, as on the web's member raycast); x- stays open over a dark lobby box 1.6 m inside.
+  // U-350 (b) (Lead 02/01: "make the load-bearing part visibly solid, no hidden hp"): P.wallK = k -> every column that carries one of
+  // these walls (the three walled faces, the two x- corners too: their z+ / z- wall rides them) takes k x the hp (b.hpK, build.js
+  // U-98, after the base rule's pierTnt). Only the bare columns of the x- back that no wall touches (the middle two) keep the plain hp.
   function civicGround(g, sx, sz, gh, P){ var d = H.near(g.decks, 0, 0), hh = gh - 1.05, K = K24;
     kd(d, "box", K.lobby, 0.6, hh/2, 0, sx - 2.0, hh, sz - 3.0);                                                                                 // dark lobby (seen through the x- row)
     for(var m = 0; m < 6; m++){ var u = -(sz - 3.0)/2 + (m + 0.5)*(sz - 3.0)/6; kd(d, "box", K.colD, -sx/2 + 1.57, hh/2, u, 0.06, hh, 0.12); }   // lobby mullions
     [[0, 1], [0, -1], [1, 0]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2 - 0.2,
       col = g.piers.filter(function(p){ return X ? Math.abs(p.a1x - f[0]*Math.abs(p.a1x)) < 0.01 && Math.abs(Math.abs(p.a1x) - (sx/2 - p.half[0])) < 0.01 : Math.abs(Math.abs(p.a1z) - (sz/2 - p.half[2])) < 0.01 && Math.sign(p.a1z) === f[1]; })
         .sort(function(a, b){ return X ? a.a1z - b.a1z : a.a1x - b.a1x; });
+      if(P && P.wallK && col.length > 1) col.forEach(function(p){ p.hpK = P.wallK; });
       for(var i = 0; i + 1 < col.length; i++){ var a = col[i], b = col[i + 1], ua = X ? a.a1z + a.half[2] : a.a1x + a.half[0], ub = X ? b.a1z - b.half[2] : b.a1x - b.half[0], um = (ua + ub)/2;
         [[a, ua, um], [b, um, ub]].forEach(function(q){ var c = (q[1] + q[2])/2, L = q[2] - q[1] - 0.02;
           kd(q[0], "box", K.wall, X ? f[0]*e : c, hh/2, X ? c : f[1]*e, X ? 0.4 : L, hh, X ? L : 0.4);
