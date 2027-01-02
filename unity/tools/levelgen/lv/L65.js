@@ -1,7 +1,7 @@
 // L65 Painter's Row (U-301, NORMAL, lessons L3 + L5): nine painted studio houses in two staggered rows across a narrow alley. The back row is a storey
 // taller and stands on thicker posts. Blown together the two rows lean on each other over the alley and stay up; one row first, then the other.
 'use strict';
-const V = { px: 5.2, hx: 2.2, hz: 2.6, al: 2, sh: 7, tnt: 36, snap: 3.5, pad: 0.42, h0: 5.2, h1: 5, pt: 1.5, fat: [5,6,7,8], pf: 3.6, pwf: 1.3, pw: 0.85, nsf: 3 };
+const V = { px: 5.2, hx: 2.2, hz: 2.6, al: 2.6, sh: 7, tnt: 36, snap: 3.5, pad: 0.42, h0: 5.2, h1: 5, pt: 2.9, fat: [5,6,7,8], pf: 3.2, pwf: 1.3, pw: 1.2, nsf: 3 };
 const col = [0xE8735A, 0xF2B84B, 0x8CBF9A, 0xEFA3A0, 0xF6E3BE, 0xC7634F, 0xB79AC8, 0xE9975B, 0x6FAE97], ZR = V.hz + V.al/2;
 const parts = Array.from({ length: 9 }, (_, n) => { const r = n < 5 ? 0 : 1, i = r ? n - 5 : n;      // A1-A5 front (near the camera), B1-B4 behind, half a pitch over
   return { id: 'AB'[r] + (i + 1), kind: 'g7uStudio65', x: +((i - (r ? 1.5 : 2))*V.px).toFixed(2), z: r ? -ZR : ZR, hx: V.hx, hz: V.hz, h0: V.h0, h1: +(V.h1 + 0.25*((n*3) % 4)).toFixed(2), ns: V.fat.indexOf(n) >= 0 ? V.nsf : 2, rh: 4.2, front: r ? 'z-' : 'z+', up: n % 2 ? 'x-' : 'x+',
