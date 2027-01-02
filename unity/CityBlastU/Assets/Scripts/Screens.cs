@@ -408,10 +408,10 @@ namespace CityBlast
 
                 float icMax = hasSub
                     ? Mathf.Clamp(rowH - 54f * k, 36f * k, (count >= 4 ? 54f : 62f) * k)
-                    : Mathf.Clamp(rowH * (count >= 4 ? 0.54f : 0.60f), 40f * k, 70f * k);
+                    : Mathf.Clamp(rowH * (count >= 4 ? 0.54f : 0.60f), 40f * k, 68f * k);
                 var ic = UI.Img("ic", tile.transform, it.icon);
                 ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
-                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, (hasSub ? -5f : -6f) * k), new Vector2(icMax, icMax), new Vector2(0.5f, 1f));
+                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, (hasSub ? -5f : -4f) * k), new Vector2(icMax, icMax), new Vector2(0.5f, 1f));
                 UI.AddIconShadow(ic, -4f * k, 0.40f);
 
                 int lblFs = hasSub ? lblFsSub : lblFsBase;
@@ -440,8 +440,9 @@ namespace CityBlast
                 }
                 else
                 {
-                    tx.rectTransform.offsetMin = new Vector2(4f * k, 4f * k);
-                    tx.rectTransform.offsetMax = new Vector2(-4f * k, 34f * k);
+                    // F126: keep outlined bundle counts ("1,500", "4,500", "x2") cleanly inside ui-k2-offer-tile bottom bevel
+                    tx.rectTransform.offsetMin = new Vector2(4f * k, 10f * k);
+                    tx.rectTransform.offsetMax = new Vector2(-4f * k, 40f * k);
                 }
             }
             return row;
@@ -2098,6 +2099,8 @@ namespace CityBlast
             return root.gameObject;
         }
 
+        readonly Dictionary<GameObject, int> modalHiddenCounts = new Dictionary<GameObject, int>();
+
         internal PopupCleanupGuard HideBackdropHudForModal(GameObject modalHost)
         {
             var hidden = new List<GameObject>();
@@ -2107,10 +2110,22 @@ namespace CityBlast
                 for (int i = 0; i < screen.childCount; i++)
                 {
                     var ch = screen.GetChild(i);
-                    if ((ch.name == "col" || ch.name == "tabbar") && ch.gameObject.activeSelf)
+                    if (ch.name != "col" && ch.name != "tabbar") continue;
+                    var go = ch.gameObject;
+                    // F131: Ref-count Home/Shop/Map col & tabbar hiding (matching Hud.PushModalHide)
+                    // so nested/re-opened modals (e.g. CoinShortage -> Daily Gift -> CoinShortage, GetMore -> CoinShortage)
+                    // never leak a duplicate coin pill & Home/Shop HUD back behind the top modal when the prior modal destroys at frame end.
+                    int depth;
+                    if (modalHiddenCounts.TryGetValue(go, out depth) && depth > 0)
                     {
-                        ch.gameObject.SetActive(false);
-                        hidden.Add(ch.gameObject);
+                        modalHiddenCounts[go] = depth + 1;
+                        hidden.Add(go);
+                    }
+                    else if (go.activeSelf)
+                    {
+                        go.SetActive(false);
+                        modalHiddenCounts[go] = 1;
+                        hidden.Add(go);
                     }
                 }
             };
@@ -2125,7 +2140,27 @@ namespace CityBlast
             return Overlays.AttachCleanup(modalHost, () =>
             {
                 for (int i = 0; i < hidden.Count; i++)
-                    if (hidden[i] != null) hidden[i].SetActive(true);
+                {
+                    var go = hidden[i];
+                    int depth;
+                    if (modalHiddenCounts.TryGetValue(go, out depth))
+                    {
+                        depth--;
+                        if (depth <= 0)
+                        {
+                            modalHiddenCounts.Remove(go);
+                            if (go != null) go.SetActive(true);
+                        }
+                        else
+                        {
+                            modalHiddenCounts[go] = depth;
+                        }
+                    }
+                    else if (go != null)
+                    {
+                        go.SetActive(true);
+                    }
+                }
                 if (pushedHudHide && hudRef != null) hudRef.PopModalHide();
             });
         }
@@ -2587,15 +2622,16 @@ namespace CityBlast
                     var b7 = Boosters.Get(g7.booster);
                     if (b7 != null && !string.IsNullOrEmpty(b7.icon)) d7Spr = b7.icon;
                 }
-                // U-345 (F086): Center the [hero icon + Day 7 text] cluster horizontally inside the Day 7 bar
-                float d7IcSz = (shortScr ? 104f : 126f) * k;
+                // U-345 (F086) + F127: Center [hero icon + Day 7 text] vertically inside visible gold bar of ui-k2-gift-day7
+                // (d7Frame stretches -4*k bot / -14*k top = +5.0*k up, sprite opaque body shifts +5.83*k up -> visible gold center = +10.83*k)
+                float d7IcSz = (shortScr ? 98f : 114f) * k;
                 var c7Ic = UI.Img("ic", d7Slot, d7Spr);
                 c7Ic.type = UnityEngine.UI.Image.Type.Simple; c7Ic.preserveAspect = true; c7Ic.raycastTarget = false;
-                UI.Place(c7Ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-72f * k, 14f * k), new Vector2(d7IcSz, d7IcSz), new Vector2(0.5f, 0.5f));
-                UI.AddIconShadow(c7Ic, -8f * k, 0.44f);
+                UI.Place(c7Ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-72f * k, 20f * k), new Vector2(d7IcSz, d7IcSz), new Vector2(0.5f, 0.5f));
+                UI.AddIconShadow(c7Ic, -6f * k, 0.40f);
 
                 var d7TxtCol = UI.Node("row", d7Slot);
-                UI.Place(d7TxtCol, new Vector2(0.5f, 0.5f), new Vector2(72f * k, 2f * k), new Vector2(150f * k, d7H - 18f * k), new Vector2(0.5f, 0.5f));
+                UI.Place(d7TxtCol, new Vector2(0.5f, 0.5f), new Vector2(72f * k, 10.2f * k), new Vector2(150f * k, d7H - 18f * k), new Vector2(0.5f, 0.5f));
                 var d7Vlg = d7TxtCol.gameObject.AddComponent<VerticalLayoutGroup>();
                 d7Vlg.spacing = 0f; d7Vlg.childAlignment = TextAnchor.MiddleLeft;
                 d7Vlg.childControlWidth = true; d7Vlg.childControlHeight = true;
@@ -4448,8 +4484,9 @@ namespace CityBlast
                     tileWrap.offsetMin = new Vector2(6f * k, barH + 4f * k);
                     tileWrap.offsetMax = new Vector2(-6f * k, -6f * k);
 
-                    float icSz = Mathf.Min(64f, 50f + idx * 2.2f) * k;
-                    var cTile = Overlays.BuildK2ItemTile(tileWrap, "tile", CoinPackSprite(idx), def.coins.ToString("N0"), k, iconSz: icSz, labelFs: Mathf.Max(20, Mathf.RoundToInt(27f * k)));
+                    // F126: balance coin pack icon + amount cleanly inside the recessed cream tile (no bottom bevel spill)
+                    float icSz = Mathf.Min(57f, 51f + idx * 1.2f) * k;
+                    var cTile = Overlays.BuildK2ItemTile(tileWrap, "tile", CoinPackSprite(idx), def.coins.ToString("N0"), k, iconSz: icSz, labelFs: Mathf.Max(19, Mathf.RoundToInt(24f * k)));
                     UI.Stretch(cTile.rectTransform);
 
                     var bar = UI.Img("bar", cin, highlight ? "ui-k2-shop-bar-orange" : "ui-k2-shop-bar-blue");

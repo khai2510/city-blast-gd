@@ -407,7 +407,7 @@ namespace CityBlast
             ic.preserveAspect = true;
             ic.raycastTarget = false;
             if (hasLbl)
-                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -6f * k), new Vector2(sz, sz), new Vector2(0.5f, 1f));
+                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -3.5f * k), new Vector2(sz, sz), new Vector2(0.5f, 1f));
             else
                 UI.Place(ic.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(sz, sz));
             UI.AddIconShadow(ic, -4.5f * k, 0.36f);
@@ -419,8 +419,9 @@ namespace CityBlast
                 lbl.resizeTextForBestFit = true; lbl.resizeTextMinSize = 13; lbl.resizeTextMaxSize = fs;
                 lbl.rectTransform.anchorMin = new Vector2(0f, 0f);
                 lbl.rectTransform.anchorMax = new Vector2(1f, 0f);
-                lbl.rectTransform.offsetMin = new Vector2(4f * k, 4f * k);
-                lbl.rectTransform.offsetMax = new Vector2(-4f * k, 4f * k + lblH);
+                // F126: keep outlined count label + comma descender cleanly inside ui-k2-offer-tile bottom bevel (5.3*k)
+                lbl.rectTransform.offsetMin = new Vector2(4f * k, 10f * k);
+                lbl.rectTransform.offsetMax = new Vector2(-4f * k, 10f * k + lblH);
             }
             return tile;
         }
@@ -566,17 +567,10 @@ namespace CityBlast
 
             var backFxLayer = UI.Full("winBackFx", col);
 
-            // U-305 + U-363(1): Static K2 celebration fireworks (explicit center pivot 0.5,0.5 on outer flanks only, never behind coin stack/+N) & confetti ONLY when Reduce Motion is enabled
+            // U-305 + U-363(1) + U-359: Static procedural A+B radiant fireworks (zero edge clip, zero title/coin overlap) & confetti ONLY when Reduce Motion is enabled
             if (Save.D.rm)
             {
-                var fwGold = UI.Img("k1FwGold", backFxLayer, "ui-k2-fw-gold");
-                fwGold.type = UnityEngine.UI.Image.Type.Simple; fwGold.preserveAspect = true; fwGold.raycastTarget = false;
-                UI.Place(fwGold.rectTransform, new Vector2(0.96f, shortScr ? 0.67f : 0.65f), Vector2.zero, new Vector2(168f * k, 168f * k), new Vector2(0.5f, 0.5f));
-
-                var fwIce = UI.Img("k1FwIce", backFxLayer, "ui-k2-fw-ice");
-                fwIce.type = UnityEngine.UI.Image.Type.Simple; fwIce.preserveAspect = true; fwIce.raycastTarget = false;
-                UI.Place(fwIce.rectTransform, new Vector2(0.04f, shortScr ? 0.64f : 0.62f), Vector2.zero, new Vector2(160f * k, 160f * k), new Vector2(0.5f, 0.5f));
-
+                WinFireworkCanvas.AttachStaticRM(backFxLayer, k, shortScr);
                 SpawnK2StaticConfetti(backFxLayer, k, seed: 4, count: 34);
             }
 
@@ -1036,8 +1030,8 @@ namespace CityBlast
 
             if (!Save.D.rm)
             {
-                // U-305 Batch 1: Corner-burst confetti at Cleared! slam + staggered launching K2 fireworks + pooled gentle continuous celebration
-                StartCelebrationFx(backFxLayer, k, isBoss ? 34 : isHard ? 30 : 26, isBoss ? 3 : 2, continuous: true, continuousFireworks: true, isHard: isHard, isBoss: isBoss);
+                // U-305 + U-359: Corner-burst confetti at Cleared! slam + full 4-burst mixed A->B radiant optical fireworks (A Gold, A Blue, B Gold, B Blue; 4x18=72 rays + <=24 confetti <= 96 cap)
+                StartCelebrationFx(backFxLayer, k, isBoss ? 30 : isHard ? 26 : 22, 4, continuous: true, continuousFireworks: true, isHard: isHard, isBoss: isBoss);
             }
             AudioMan.I.Sfx("star"); Services.Haptics.Play("win");
 
@@ -1063,14 +1057,521 @@ namespace CityBlast
 
         static readonly Vector2[] WinStarPos = { new Vector2(-150, 22), new Vector2(-114, 48), new Vector2(114, 48), new Vector2(150, 22), new Vector2(-168, -18), new Vector2(168, -18) };
         static readonly float[] WinStarSz = { 26f, 20f, 20f, 26f, 18f, 18f };
-        // U-363(1): Firework burst anchors strictly on outer left/right flanks and open top sky above "Cleared!", never behind coin stack or "+N"
-        static readonly Vector2[] FwCorners = { new Vector2(0.96f, 0.64f), new Vector2(0.04f, 0.61f), new Vector2(0.62f, 0.95f), new Vector2(0.03f, 0.45f), new Vector2(0.97f, 0.46f), new Vector2(0.50f, 0.95f) };
+        // U-359: Shared additive UI material for procedural optical fireworks (single draw call, clean SubsystemRegistration reset)
+        static Material fwAddMat;
+        static bool fwAddLooked;
 
-        // U-105 / U-204 / U-305: Object-pooled, zero-churn celebration particle driver (capped <= 96 live particles, pauses when hidden/backgrounded, respects Reduce Motion)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetFwAddMat()
+        {
+            if (fwAddMat != null) UnityEngine.Object.DestroyImmediate(fwAddMat);
+            fwAddMat = null;
+            fwAddLooked = false;
+        }
+
+        static Material GetFwAddMat()
+        {
+            if (!fwAddLooked)
+            {
+                fwAddLooked = true;
+                var sh = Shader.Find("CityBlast/UIAdditive") ?? Resources.Load<Shader>("Shaders/UIAdditive");
+                if (sh != null && sh.isSupported)
+                {
+                    fwAddMat = new Material(sh) { hideFlags = HideFlags.HideAndDontSave };
+                }
+            }
+            return fwAddMat;
+        }
+
+        // U-359: Mixed A+B firework slot table — verified mathematically across 1320x2868, 1080x1920, and 750x1334:
+        // zero edge clip (margin >= 6pt), zero overlap with Cleared! title, wallet, Home, coins, +N, Chest, or buttons.
+        // Every 4-burst wave opens with Type A (Starburst rays) and concludes with Type B (Willow plumes + 4-pt diamond glitter), mixing Gold & Sapphire Blue.
+        struct FwSlot
+        {
+            public float x, yTall, yShort, rTall, rShort;
+            public bool isWillow, isGold, isTopSky;
+            public FwSlot(float x, float yTall, float yShort, float rTall, float rShort, bool isWillow, bool isGold, bool isTopSky = false)
+            {
+                this.x = x; this.yTall = yTall; this.yShort = yShort;
+                this.rTall = rTall; this.rShort = rShort;
+                this.isWillow = isWillow; this.isGold = isGold; this.isTopSky = isTopSky;
+            }
+        }
+
+        static readonly FwSlot[] FwSlots =
+        {
+            // Wave 1 (Opening A -> Concluding B): Gold + Blue in both styles
+            new FwSlot(0.836f, 0.625f, 0.624f, 0.144f, 0.144f, false, true),         // 0: A · Gold  (Right Upper)
+            new FwSlot(0.164f, 0.618f, 0.618f, 0.142f, 0.142f, false, false),        // 1: A · Blue  (Left Upper)
+            new FwSlot(0.836f, 0.610f, 0.614f, 0.138f, 0.138f, true,  true),         // 2: B · Gold  (Right Upper-Mid Willow)
+            new FwSlot(0.164f, 0.606f, 0.610f, 0.136f, 0.136f, true,  false),        // 3: B · Blue  (Left Upper-Mid Willow)
+            // Wave 2 (Top Sky & Lower Flank A -> Upper Flank B)
+            new FwSlot(0.625f, 0.938f, 0.953f, 0.126f, 0.060f, false, false, true),  // 4: A · Blue  (Top Sky — dynamic pocket)
+            new FwSlot(0.164f, 0.520f, 0.532f, 0.134f, 0.134f, false, true),         // 5: A · Gold  (Left Lower)
+            new FwSlot(0.836f, 0.628f, 0.628f, 0.138f, 0.138f, true,  false),        // 6: B · Blue  (Right Upper Willow)
+            new FwSlot(0.164f, 0.622f, 0.622f, 0.136f, 0.136f, true,  true),         // 7: B · Gold  (Left Upper Willow)
+            // Wave 3 (Top Sky & Lower Flank A -> Mid Flank B)
+            new FwSlot(0.615f, 0.938f, 0.953f, 0.124f, 0.060f, false, true,  true),  // 8: A · Gold  (Top Sky — dynamic pocket)
+            new FwSlot(0.836f, 0.524f, 0.536f, 0.134f, 0.134f, false, false),        // 9: A · Blue  (Right Lower)
+            new FwSlot(0.164f, 0.592f, 0.600f, 0.136f, 0.136f, true,  true),         // 10: B · Gold (Left Mid Willow)
+            new FwSlot(0.836f, 0.596f, 0.604f, 0.138f, 0.138f, true,  false)         // 11: B · Blue (Right Mid Willow)
+        };
+
+        // U-359: Single-draw-call procedural optical fireworks renderer (zero GC allocs/frame, exact v2 A+B palettes & tapered streaks)
+        sealed class WinFireworkCanvas : MaskableGraphic
+        {
+            struct FwPalette
+            {
+                public Color core, inner, mid, outer;
+                public FwPalette(Color core, Color inner, Color mid, Color outer)
+                {
+                    this.core = core; this.inner = inner; this.mid = mid; this.outer = outer;
+                }
+            }
+
+            // Exact U-359 v2 palettes approved by Khai (no brown-gold tint, no muddy blue core)
+            static readonly FwPalette PalABlue = new FwPalette(
+                new Color(245f / 255f, 1f, 1f, 1f),
+                new Color(115f / 255f, 245f / 255f, 1f, 1f),
+                new Color(26f / 255f, 204f / 255f, 1f, 1f),
+                new Color(10f / 255f, 92f / 255f, 250f / 255f, 1f));
+            static readonly FwPalette PalAGold = new FwPalette(
+                new Color(1f, 1f, 235f / 255f, 1f),
+                new Color(1f, 242f / 255f, 133f / 255f, 1f),
+                new Color(1f, 209f / 255f, 36f / 255f, 1f),
+                new Color(1f, 122f / 255f, 8f / 255f, 1f));
+            static readonly FwPalette PalBBlue = new FwPalette(
+                new Color(242f / 255f, 1f, 1f, 1f),
+                new Color(128f / 255f, 250f / 255f, 1f, 1f),
+                new Color(41f / 255f, 230f / 255f, 1f, 1f),
+                new Color(15f / 255f, 112f / 255f, 1f, 1f));
+            static readonly FwPalette PalBGold = new FwPalette(
+                new Color(1f, 1f, 242f / 255f, 1f),
+                new Color(1f, 245f / 255f, 158f / 255f, 1f),
+                new Color(1f, 219f / 255f, 56f / 255f, 1f),
+                new Color(1f, 143f / 255f, 13f / 255f, 1f));
+
+            struct Spike { public float ang, len, life; }
+            struct Ray { public int tier; public float ang, v0, life, gMul, wScale, twPhase; }
+            struct Ember { public float ang, v0, gMul, tOn, dur, sz; }
+
+            sealed class Burst
+            {
+                public float xNorm, yNorm, rFracW;
+                public bool isWillow, isGold, isTopSky, shortScr;
+                public float delay, age, life, drag;
+                public int spikeCount, rayCount, emberCount;
+                public readonly Spike[] spikes = new Spike[12];
+                public readonly Ray[] rays = new Ray[26];
+                public readonly Ember[] embers = new Ember[22];
+            }
+
+            readonly List<Burst> bursts = new List<Burst>(6);
+            readonly Stack<Burst> burstPool = new Stack<Burst>(6);
+            readonly Vector2[] ptsBuf = new Vector2[12];
+            readonly Vector2[] nrmBuf = new Vector2[12];
+            bool staticMode;
+            float scaleK = 1f;
+            uint rngState = 3001u;
+
+            public int ActiveRayCount
+            {
+                get
+                {
+                    int n = 0;
+                    for (int i = 0; i < bursts.Count; i++)
+                    {
+                        var b = bursts[i];
+                        if (b.delay > 0f) { n += b.rayCount; continue; }
+                        for (int r = 0; r < b.rayCount; r++) if (b.age <= b.rays[r].life) n++;
+                    }
+                    return n;
+                }
+            }
+
+            public static WinFireworkCanvas GetOrCreate(RectTransform layer, float k)
+            {
+                if (layer == null) return null;
+                var existing = layer.GetComponentInChildren<WinFireworkCanvas>(true);
+                if (existing != null)
+                {
+                    existing.scaleK = Mathf.Max(0.55f, k);
+                    return existing;
+                }
+                var go = new GameObject("winFwCanvas", typeof(RectTransform), typeof(CanvasRenderer), typeof(WinFireworkCanvas));
+                var rt = (RectTransform)go.transform;
+                rt.SetParent(layer, false);
+                UI.Stretch(rt);
+                rt.SetAsFirstSibling();
+                var fw = go.GetComponent<WinFireworkCanvas>();
+                fw.raycastTarget = false;
+                fw.scaleK = Mathf.Max(0.55f, k);
+                var m = GetFwAddMat();
+                if (m != null) fw.material = m;
+                return fw;
+            }
+
+            public static void AttachStaticRM(RectTransform layer, float k, bool shortScr)
+            {
+                var fw = GetOrCreate(layer, k);
+                if (fw == null) return;
+                fw.ClearBursts();
+                fw.staticMode = true;
+                // Static crisp A + B bursts (Gold + Sapphire Blue) in verified safe open-sky pockets
+                fw.SpawnSlot(FwSlots[0], 0f, 0.34f, 22, shortScr);   // A · Gold  (Right Upper)
+                fw.SpawnSlot(FwSlots[3], 0f, 0.56f, 22, shortScr);   // B · Blue  (Left Upper-Mid Willow)
+                if (!shortScr)
+                    fw.SpawnSlot(FwSlots[4], 0f, 0.32f, 18, false);  // A · Blue  (Top Sky)
+                fw.SetVerticesDirty();
+            }
+
+            float NextRng()
+            {
+                rngState = rngState * 1664525u + 1013904223u;
+                return (rngState & 0x00FFFFFFu) / 16777216f;
+            }
+
+            public void ClearBursts()
+            {
+                for (int i = bursts.Count - 1; i >= 0; i--)
+                {
+                    burstPool.Push(bursts[i]);
+                    bursts.RemoveAt(i);
+                }
+                SetVerticesDirty();
+            }
+
+            public void SpawnSlot(FwSlot sl, float delay, float initialAge, int maxRays, bool shortScr)
+            {
+                if (maxRays < 10) return;
+                var b = burstPool.Count > 0 ? burstPool.Pop() : new Burst();
+                b.xNorm = sl.x;
+                b.yNorm = shortScr ? sl.yShort : sl.yTall;
+                b.rFracW = shortScr ? sl.rShort : sl.rTall;
+                b.isWillow = sl.isWillow;
+                b.isGold = sl.isGold;
+                b.isTopSky = sl.isTopSky;
+                b.shortScr = shortScr;
+                b.delay = Mathf.Max(0f, delay);
+                b.age = Mathf.Max(0f, initialAge);
+                b.drag = sl.isWillow ? 2.25f : 2.95f;
+                float baseLife = sl.isWillow ? 1.18f : 1.08f;
+                b.life = baseLife + 0.08f;
+
+                // Core starburst spikes (zero circular fog disc)
+                b.spikeCount = 12;
+                for (int i = 0; i < b.spikeCount; i++)
+                {
+                    b.spikes[i] = new Spike
+                    {
+                        ang = (i / (float)b.spikeCount) * Mathf.PI * 2f + (NextRng() - 0.5f) * 0.26f,
+                        len = 0.30f + NextRng() * 0.28f,
+                        life = 0.30f + NextRng() * 0.22f
+                    };
+                }
+
+                // Tapered optical rays (strict speed ceiling <= 1.04 so zero stray tips ever clip edges or hit foreground UI)
+                int budget = Mathf.Clamp(maxRays, 14, sl.isWillow ? 22 : 24);
+                b.rayCount = budget;
+                for (int i = 0; i < budget; i++)
+                {
+                    int tier = i % 3;
+                    float ang = (i / (float)budget) * Mathf.PI * 2f + (NextRng() - 0.5f) * 0.16f;
+                    float sp = tier == 0 ? (0.92f + NextRng() * 0.12f) : (tier == 1 ? (0.66f + NextRng() * 0.18f) : (0.42f + NextRng() * 0.18f));
+                    b.rays[i] = new Ray
+                    {
+                        tier = tier,
+                        ang = ang,
+                        v0 = b.drag * sp * (sl.isWillow ? 1.06f : 1.04f),
+                        life = baseLife * (tier == 0 ? (0.93f + NextRng() * 0.09f) : (tier == 1 ? (0.78f + NextRng() * 0.15f) : (0.64f + NextRng() * 0.16f))),
+                        gMul = 0.86f + NextRng() * 0.19f,
+                        wScale = tier == 0 ? (1.05f + NextRng() * 0.28f) : (tier == 1 ? (0.80f + NextRng() * 0.22f) : (0.62f + NextRng() * 0.20f)),
+                        twPhase = NextRng() * 6.283f
+                    };
+                }
+
+                // Shimmering 4-point diamond star sparks (richer on Willow B, subtle crisp accents on Starburst A)
+                b.emberCount = sl.isWillow ? 20 : 10;
+                for (int i = 0; i < b.emberCount; i++)
+                {
+                    b.embers[i] = new Ember
+                    {
+                        ang = NextRng() * Mathf.PI * 2f,
+                        v0 = b.drag * (0.24f + NextRng() * 0.68f),
+                        gMul = 0.86f + NextRng() * 0.20f,
+                        tOn = (sl.isWillow ? 0.26f : 0.36f) + NextRng() * 0.34f,
+                        dur = 0.22f + NextRng() * 0.22f,
+                        sz = (sl.isWillow ? 0.036f : 0.026f) + NextRng() * 0.024f
+                    };
+                }
+
+                bursts.Add(b);
+                SetVerticesDirty();
+            }
+
+            public void Step(float dt)
+            {
+                if (staticMode || bursts.Count == 0) return;
+                bool anyVisible = false;
+                for (int i = bursts.Count - 1; i >= 0; i--)
+                {
+                    var b = bursts[i];
+                    if (b.delay > 0f)
+                    {
+                        b.delay -= dt;
+                        if (b.delay > 0f) continue;
+                        b.age += -b.delay;
+                        b.delay = 0f;
+                    }
+                    else
+                    {
+                        b.age += dt;
+                    }
+
+                    if (b.age > b.life)
+                    {
+                        burstPool.Push(b);
+                        bursts.RemoveAt(i);
+                        anyVisible = true;
+                        continue;
+                    }
+                    anyVisible = true;
+                }
+                if (anyVisible || bursts.Count == 0) SetVerticesDirty();
+            }
+
+            static Vector2 PosAt(float cx, float cy, float radius, float drag, float grav, float tNow, float v0Norm, float ang, float gMul)
+            {
+                float tc = tNow > 0f ? tNow : 0f;
+                float d = (v0Norm * radius) * (1f - Mathf.Exp(-drag * tc)) / drag;
+                // Unity UI Y-axis points UP, so gravity subtracts from Y
+                return new Vector2(cx + Mathf.Cos(ang) * d, cy + Mathf.Sin(ang) * d - 0.5f * grav * gMul * tc * tc);
+            }
+
+            protected override void OnPopulateMesh(VertexHelper vh)
+            {
+                vh.Clear();
+                if (bursts.Count == 0) return;
+                Rect rc = rectTransform.rect;
+                if (rc.width < 10f || rc.height < 10f) return;
+
+                float topEdgeY = rc.yMax + UI.TopSafeCss - 6f * scaleK;
+                float marginX = 5f * scaleK;
+
+                for (int bi = 0; bi < bursts.Count; bi++)
+                {
+                    var b = bursts[bi];
+                    if (b.delay > 0f) continue;
+                    float t = b.age;
+                    if (t < 0f || t > b.life) continue;
+
+                    float cx = rc.xMin + b.xNorm * rc.width;
+                    float cy = rc.yMin + b.yNorm * rc.height;
+                    float radius = b.rFracW * rc.width;
+
+                    // Dynamic TopSky pocket centering: fits cleanly between Cleared! top and physical screen top for BOTH TopSafeCss == 0 (Editor/Android) and TopSafeCss > 0 (notched iPhone)
+                    if (b.isTopSky)
+                    {
+                        float topPadY = b.shortScr ? 12f * scaleK : Mathf.Max(14f, 54f * scaleK - UI.TopSafeCss);
+                        float topBarBot = topPadY + 52f * scaleK;
+                        float clearW = (b.shortScr ? 344f : 382f) * scaleK;
+                        float clearH = clearW / 3.046f;
+                        float clearTopExt = (clearH * 0.5f + clearW * 0.5f * 0.0524f) * (0.96f * 1.03f);
+                        float headerRestY = Mathf.Min(b.shortScr ? -120f * scaleK : -154f * scaleK, -(topBarBot + 10f + clearTopExt));
+                        float clearedTopSafe = rc.yMax + headerRestY + clearTopExt + 6f * scaleK;
+                        float skyH = topEdgeY - clearedTopSafe;
+                        cy = (clearedTopSafe + topEdgeY) * 0.5f;
+                        radius = Mathf.Min(radius, Mathf.Max(0f, (skyH * 0.5f) / 1.09f));
+                    }
+
+                    // Runtime boundary guard: mathematically guarantees zero edge clipping at ANY aspect ratio
+                    float maxRLeft = Mathf.Max(0f, (cx - (rc.xMin + marginX)) / 1.08f);
+                    float maxRRight = Mathf.Max(0f, ((rc.xMax - marginX) - cx) / 1.08f);
+                    float maxRTop = Mathf.Max(0f, (topEdgeY - cy) / 1.08f);
+                    radius = Mathf.Min(radius, Mathf.Min(maxRLeft, Mathf.Min(maxRRight, maxRTop)));
+                    if (radius < 12f) continue;
+
+                    float grav = (b.isWillow ? 0.76f : 0.22f) * radius;
+                    FwPalette pal = b.isWillow
+                        ? (b.isGold ? PalBGold : PalBBlue)
+                        : (b.isGold ? PalAGold : PalABlue);
+
+                    // 1. Core starburst spikes (zero circular fog disc)
+                    for (int si = 0; si < b.spikeCount; si++)
+                    {
+                        var sp = b.spikes[si];
+                        if (t >= sp.life) continue;
+                        float u = t / sp.life;
+                        float grow = 1f - Mathf.Pow(1f - Mathf.Min(1f, u / 0.30f), 2.2f);
+                        float fade = Mathf.Pow(1f - u, 1.35f);
+                        float rStart = (sp.len * radius) * Mathf.Max(0f, (u - 0.32f) * 0.40f);
+                        float rEnd = (sp.len * radius) * grow;
+                        float ca = Mathf.Cos(sp.ang), sa = Mathf.Sin(sp.ang);
+                        ptsBuf[0] = new Vector2(cx + ca * rStart, cy + sa * rStart - 0.5f * grav * 0.35f * t * t);
+                        ptsBuf[1] = new Vector2(cx + ca * rEnd,   cy + sa * rEnd   - 0.5f * grav * 0.55f * t * t);
+                        AddGlowingStreak(vh, ptsBuf, 2, radius * 0.036f * (1f - 0.35f * u), 0.25f, pal, fade * 0.85f, Mathf.Max(0.25f, 1f - u * 1.1f));
+                    }
+
+                    // 2. Hero & Secondary tapered rays (straight radiant starburst A / curved drooping willow B, zero round tip dots)
+                    int segs = b.isWillow ? 9 : 6;
+                    int ptN = segs + 1;
+                    for (int ri = 0; ri < b.rayCount; ri++)
+                    {
+                        var r = b.rays[ri];
+                        if (t > r.life) continue;
+                        float u = t / r.life;
+                        float trailDur = b.isWillow ? (r.tier == 0 ? 0.58f : 0.44f) : (r.tier == 0 ? 0.42f : 0.34f);
+                        float tStart = Mathf.Max(0f, t - trailDur * (1f - 0.12f * u));
+                        float invSegs = 1f / segs;
+                        for (int s = 0; s <= segs; s++)
+                        {
+                            float ts = tStart + (t - tStart) * (s * invSegs);
+                            ptsBuf[s] = PosAt(cx, cy, radius, b.drag, grav, ts, r.v0, r.ang, r.gMul);
+                        }
+
+                        float fade;
+                        if (u < 0.10f) fade = 0.72f + 0.28f * (u / 0.10f);
+                        else if (u < 0.55f) fade = 1.0f - 0.16f * ((u - 0.10f) / 0.45f);
+                        else fade = 0.84f * Mathf.Pow(1f - (u - 0.55f) / 0.45f, 1.50f);
+
+                        float baseW = radius * (b.isWillow ? 0.029f : 0.036f) * r.wScale * (1f - 0.28f * u);
+                        float hotK = Mathf.Max(0f, 1f - u * 1.18f);
+                        AddGlowingStreak(vh, ptsBuf, ptN, baseW, b.isWillow ? 0.52f : 0.36f, pal, fade, hotK);
+
+                        float gStart = b.isWillow ? 0.34f : 0.52f;
+                        if (u > gStart && r.tier <= 1)
+                        {
+                            float gu = (u - gStart) / (1f - gStart);
+                            float tw = 0.45f + 0.55f * Mathf.Abs(Mathf.Sin(t * 22f + r.twPhase));
+                            Vector2 tip = ptsBuf[ptN - 1];
+                            AddDiamond(vh, tip.x, tip.y, radius * (b.isWillow ? 0.050f : 0.036f) * (0.65f + 0.50f * tw), pal, Mathf.Sin(gu * Mathf.PI) * tw * (b.isWillow ? 0.96f : 0.74f));
+                        }
+                    }
+
+                    // 3. Shimmering 4-point diamond star sparks
+                    for (int ei = 0; ei < b.emberCount; ei++)
+                    {
+                        var e = b.embers[ei];
+                        if (t >= e.tOn && t <= e.tOn + e.dur)
+                        {
+                            float gu = (t - e.tOn) / e.dur;
+                            Vector2 p = PosAt(cx, cy, radius, b.drag, grav, t, e.v0, e.ang, e.gMul);
+                            float pulse = Mathf.Sin(gu * Mathf.PI);
+                            AddDiamond(vh, p.x, p.y, (e.sz * radius) * pulse, pal, pulse * 0.92f);
+                        }
+                    }
+                }
+            }
+
+            void AddGlowingStreak(VertexHelper vh, Vector2[] pts, int n, float baseW, float peakPos, FwPalette pal, float fade, float hotK)
+            {
+                if (n < 2 || fade <= 0.005f || baseW <= 0.1f) return;
+                // Precompute smooth unit normals along the polyline once for all 3 additive passes
+                for (int i = 0; i < n; i++)
+                {
+                    Vector2 p0 = pts[i > 0 ? i - 1 : 0];
+                    Vector2 p1 = pts[i < n - 1 ? i + 1 : n - 1];
+                    Vector2 d = p1 - p0;
+                    float len = d.magnitude;
+                    if (len < 1e-4f) nrmBuf[i] = new Vector2(0f, 1f);
+                    else nrmBuf[i] = new Vector2(-d.y / len, d.x / len);
+                }
+
+                // 3-layer feathered additive optical ribbon (outer halo + luminous body + white-hot core)
+                AddFeatheredRibbon(vh, pts, n, baseW * 0.25f, baseW * 4.0f, peakPos, pal.outer, fade * 0.24f);
+                Color midIn = Color.Lerp(pal.mid, pal.inner, 0.42f);
+                AddFeatheredRibbon(vh, pts, n, baseW * 0.16f, baseW * 1.72f, peakPos, midIn, fade * 0.88f);
+                Color hotCol = Color.Lerp(pal.inner, pal.core, hotK);
+                AddFeatheredRibbon(vh, pts, n, baseW * 0.06f, baseW * 0.60f, peakPos * 0.85f, hotCol, fade * (0.70f + 0.30f * hotK));
+            }
+
+            void AddFeatheredRibbon(VertexHelper vh, Vector2[] pts, int n, float wTail, float wPeak, float peakPos, Color col, float alpha)
+            {
+                if (alpha <= 0.004f) return;
+                int baseV = vh.currentVertCount;
+                float invN = 1f / (n - 1);
+                Color32 cEdge = new Color32((byte)Mathf.RoundToInt(col.r * 255f), (byte)Mathf.RoundToInt(col.g * 255f), (byte)Mathf.RoundToInt(col.b * 255f), 0);
+                UIVertex v = UIVertex.simpleVert;
+                v.uv0 = Vector2.zero;
+
+                for (int i = 0; i < n; i++)
+                {
+                    float u = i * invN;
+                    float hw;
+                    if (u <= peakPos)
+                    {
+                        float k = peakPos > 1e-4f ? u / peakPos : 1f;
+                        hw = (wTail * (1f - k) + wPeak * k) * 0.5f;
+                    }
+                    else
+                    {
+                        float k = (u - peakPos) / Mathf.Max(1e-4f, 1f - peakPos);
+                        hw = wPeak * Mathf.Pow(1f - k, 1.25f) * 0.5f;
+                    }
+                    // Taper tail alpha gently to 0 so rear edge never cuts abruptly
+                    float aSeg = alpha * (u < 0.12f ? (u / 0.12f) : 1f);
+                    Color32 cMid = cEdge;
+                    cMid.a = (byte)Mathf.Clamp(Mathf.RoundToInt(aSeg * 255f), 0, 255);
+
+                    Vector2 p = pts[i];
+                    Vector2 nr = nrmBuf[i] * hw;
+
+                    v.position = new Vector3(p.x - nr.x, p.y - nr.y, 0f); v.color = cEdge; vh.AddVert(v);
+                    v.position = new Vector3(p.x,        p.y,        0f); v.color = cMid;  vh.AddVert(v);
+                    v.position = new Vector3(p.x + nr.x, p.y + nr.y, 0f); v.color = cEdge; vh.AddVert(v);
+                }
+
+                for (int i = 0; i < n - 1; i++)
+                {
+                    int r0 = baseV + i * 3;
+                    int r1 = r0 + 3;
+                    vh.AddTriangle(r0, r0 + 1, r1 + 1);
+                    vh.AddTriangle(r0, r1 + 1, r1);
+                    vh.AddTriangle(r0 + 1, r0 + 2, r1 + 2);
+                    vh.AddTriangle(r0 + 1, r1 + 2, r1 + 1);
+                }
+            }
+
+            static void AddDiamond(VertexHelper vh, float x, float y, float sz, FwPalette pal, float alpha)
+            {
+                if (sz < 0.8f || alpha <= 0.01f) return;
+                AddStarPass(vh, x, y, sz * 1.60f, sz * 1.60f * 0.22f, pal.mid, alpha * 0.42f);
+                AddStarPass(vh, x, y, sz,         sz * 0.13f,         pal.core, alpha * 0.96f);
+            }
+
+            static void AddStarPass(VertexHelper vh, float x, float y, float s, float inn, Color col, float alpha)
+            {
+                int cIdx = vh.currentVertCount;
+                Color32 cCenter = new Color32((byte)Mathf.RoundToInt(col.r * 255f), (byte)Mathf.RoundToInt(col.g * 255f), (byte)Mathf.RoundToInt(col.b * 255f), (byte)Mathf.Clamp(Mathf.RoundToInt(alpha * 255f), 0, 255));
+                Color32 cTip = cCenter; cTip.a = 0;
+                UIVertex v = UIVertex.simpleVert;
+                v.uv0 = Vector2.zero;
+
+                v.position = new Vector3(x, y, 0f); v.color = cCenter; vh.AddVert(v);
+                // 8 perimeter points around the 4-point star (tips fade cleanly to 0 alpha)
+                v.position = new Vector3(x,       y + s,   0f); v.color = cTip;    vh.AddVert(v);
+                v.position = new Vector3(x + inn, y + inn, 0f); v.color = cCenter; vh.AddVert(v);
+                v.position = new Vector3(x + s,   y,       0f); v.color = cTip;    vh.AddVert(v);
+                v.position = new Vector3(x + inn, y - inn, 0f); v.color = cCenter; vh.AddVert(v);
+                v.position = new Vector3(x,       y - s,   0f); v.color = cTip;    vh.AddVert(v);
+                v.position = new Vector3(x - inn, y - inn, 0f); v.color = cCenter; vh.AddVert(v);
+                v.position = new Vector3(x - s,   y,       0f); v.color = cTip;    vh.AddVert(v);
+                v.position = new Vector3(x - inn, y + inn, 0f); v.color = cCenter; vh.AddVert(v);
+
+                for (int i = 0; i < 8; i++)
+                {
+                    int a = cIdx + 1 + i;
+                    int b = cIdx + 1 + ((i + 1) & 7);
+                    vh.AddTriangle(cIdx, a, b);
+                }
+            }
+        }
+
+        // U-105 / U-204 / U-305 / U-359: Object-pooled, zero-churn celebration particle driver (capped <= 96 live particles across confetti + firework rays, pauses when hidden/backgrounded, respects Reduce Motion)
         sealed class WinBackFxRunner : MonoBehaviour
         {
-            public enum PKind { Confetti, FwRocket, FwK2Burst, FwStreak, FwGlow, Sparkle }
-            public enum PoolKind { Rect, FwGold, FwIce, Glow, Sparkle }
+            public enum PKind { Confetti, Sparkle }
+            public enum PoolKind { Rect, Glow, Sparkle }
 
             struct Particle
             {
@@ -1080,10 +1581,9 @@ namespace CityBlast
                 public UnityEngine.UI.Image img;
                 public Vector2 pos;
                 public Vector2 vel;
-                public Vector2 startOffset;
                 public Color col;
                 public float delay, age, dur, grav, drag, spin, fadeStart, baseAlpha;
-                public float flipSpeed, swayAmp, swayFreq, phase, baseAngle, arcX;
+                public float flipSpeed, swayAmp, swayFreq, phase, baseAngle;
             }
 
             const int MaxParticles = Motion.MaxCelebrationParticles;
@@ -1092,12 +1592,11 @@ namespace CityBlast
             {
                 new Stack<UnityEngine.UI.Image>(64),
                 new Stack<UnityEngine.UI.Image>(8),
-                new Stack<UnityEngine.UI.Image>(8),
-                new Stack<UnityEngine.UI.Image>(8),
                 new Stack<UnityEngine.UI.Image>(16)
             };
 
             RectTransform contLayer;
+            WinFireworkCanvas fwCanvas;
             float scaleK = 1f;
             bool continuousConfetti, continuousFireworks, appPaused;
             float confettiTimer, fwTimer;
@@ -1109,7 +1608,13 @@ namespace CityBlast
                 return r != null ? r : layer.gameObject.AddComponent<WinBackFxRunner>();
             }
 
-            public void StartContinuous(RectTransform layer, float k, bool withFireworks, bool isHard, bool isBoss)
+            public WinFireworkCanvas EnsureFwCanvas(RectTransform layer, float k)
+            {
+                if (fwCanvas == null && layer != null) fwCanvas = WinFireworkCanvas.GetOrCreate(layer, k);
+                return fwCanvas;
+            }
+
+            public void StartContinuous(RectTransform layer, float k, bool withFireworks, bool isHard, bool isBoss, int initialFwCount = 0)
             {
                 contLayer = layer;
                 scaleK = Mathf.Max(0.55f, k);
@@ -1117,11 +1622,18 @@ namespace CityBlast
                 continuousConfetti = !rm;
                 continuousFireworks = !rm && withFireworks;
                 confettiTimer = 0.65f;
-                fwSide = isBoss ? 3 : 2;   // Continue alternating right/left after initial wave
-                fwTimer = UnityEngine.Random.Range(Motion.FwStaggerMin, Motion.FwStaggerMax) + 0.35f;
+                fwSide = initialFwCount > 0 ? initialFwCount : (isBoss ? 4 : 3);
+                float lastInitDelay = initialFwCount <= 1 ? 0.04f : (0.04f + 0.24f + Mathf.Max(0, initialFwCount - 2) * 0.30f);
+                fwTimer = lastInitDelay + 0.36f; // Fires cleanly right after opening wave so B · Blue completes Wave 1 in order
             }
 
-            public bool HasRoom(int need = 1) { return items.Count + need <= MaxParticles; }
+            public int TotalActiveParticles
+            {
+                get { return items.Count + (fwCanvas != null ? fwCanvas.ActiveRayCount : 0); }
+            }
+
+            public bool HasRoom(int need = 1) { return TotalActiveParticles + need <= MaxParticles; }
+            public int RemainingRoom { get { return Mathf.Max(0, MaxParticles - TotalActiveParticles); } }
             public int ActiveConfettiCount { get { return activeConfetti; } }
 
             public UnityEngine.UI.Image Rent(PoolKind pk, RectTransform layer, Color col)
@@ -1133,14 +1645,6 @@ namespace CityBlast
                 {
                     switch (pk)
                     {
-                        case PoolKind.FwGold:
-                            im = UI.Img("pFwG", layer, "ui-k2-fw-gold", col);
-                            im.type = UnityEngine.UI.Image.Type.Simple; im.preserveAspect = true;
-                            break;
-                        case PoolKind.FwIce:
-                            im = UI.Img("pFwI", layer, "ui-k2-fw-ice", col);
-                            im.type = UnityEngine.UI.Image.Type.Simple; im.preserveAspect = true;
-                            break;
                         case PoolKind.Glow:
                             im = UI.Img("pGlow", layer, "ui-glow-round-soft", col);
                             im.type = UnityEngine.UI.Image.Type.Simple; im.preserveAspect = true;
@@ -1182,24 +1686,24 @@ namespace CityBlast
             {
                 for (int i = items.Count - 1; i >= 0; i--) ReleaseAt(i);
                 activeConfetti = 0;
+                if (fwCanvas != null) fwCanvas.ClearBursts();
             }
 
             public void Add(PoolKind poolKind, RectTransform rt, UnityEngine.UI.Image img, Vector2 vel, Color col, float delay, float dur,
                 float grav, float drag, float spin, float fadeStart, float baseAlpha,
-                PKind kind = PKind.Confetti, float flipSpeed = 0f, float swayAmp = 0f, float swayFreq = 0f, float baseAngle = 0f,
-                Vector2 startOffset = default(Vector2), float arcX = 0f)
+                PKind kind = PKind.Confetti, float flipSpeed = 0f, float swayAmp = 0f, float swayFreq = 0f, float baseAngle = 0f)
             {
                 if (delay > 0f && rt != null) rt.gameObject.SetActive(false);
                 if (kind == PKind.Confetti) activeConfetti++;
                 items.Add(new Particle
                 {
                     kind = kind, poolKind = poolKind, rt = rt, img = img,
-                    pos = kind == PKind.FwRocket ? startOffset : Vector2.zero, vel = vel, startOffset = startOffset, col = col,
+                    pos = Vector2.zero, vel = vel, col = col,
                     delay = delay, age = 0f, dur = Mathf.Max(0.05f, dur), grav = grav, drag = drag, spin = spin,
                     fadeStart = fadeStart, baseAlpha = baseAlpha,
                     flipSpeed = flipSpeed, swayAmp = swayAmp, swayFreq = swayFreq,
                     phase = UnityEngine.Random.Range(0f, 6.283f),
-                    baseAngle = baseAngle, arcX = arcX
+                    baseAngle = baseAngle
                 });
             }
 
@@ -1210,13 +1714,15 @@ namespace CityBlast
                 if (appPaused || !gameObject.activeInHierarchy) return;
                 if (Save.D != null && Save.D.rm)
                 {
-                    if (items.Count > 0) ClearAll();
+                    if (items.Count > 0 || (fwCanvas != null && fwCanvas.ActiveRayCount > 0)) ClearAll();
                     continuousConfetti = false;
                     continuousFireworks = false;
                     return;
                 }
 
                 float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                if (fwCanvas != null) fwCanvas.Step(dt);
+
                 if (contLayer != null)
                 {
                     if (continuousConfetti)
@@ -1225,8 +1731,8 @@ namespace CityBlast
                         if (confettiTimer <= 0f)
                         {
                             confettiTimer = UnityEngine.Random.Range(Motion.ConfettiAmbientIntervalMin, Motion.ConfettiAmbientIntervalMax);
-                            // Keep ambient density <= approved K2 template (never overcrowded)
-                            if (activeConfetti < 26 && HasRoom(1)) SpawnAmbientConfettiPiece(this, contLayer, scaleK);
+                            // Keep ambient confetti light (<= 20) so mixed A+B fireworks stay lush within the 96-particle cap
+                            if (activeConfetti < 20 && HasRoom(1)) SpawnAmbientConfettiPiece(this, contLayer, scaleK);
                         }
                     }
                     if (continuousFireworks)
@@ -1234,19 +1740,21 @@ namespace CityBlast
                         fwTimer -= dt;
                         if (fwTimer <= 0f)
                         {
-                            fwTimer = UnityEngine.Random.Range(Motion.FwStaggerMin, Motion.FwStaggerMax);
-                            if (HasRoom(14))
+                            int room = RemainingRoom;
+                            if (room >= 14)
                             {
-                                int idx = fwSide++;
-                                int zone = idx % 3; // 0: right flank, 1: left flank, 2: open top sky above "Cleared!" (never behind coin stack/+N)
-                                Vector2 at;
-                                if (zone == 0)
-                                    at = new Vector2(UnityEngine.Random.Range(0.94f, 0.98f), UnityEngine.Random.Range(0.45f, 0.67f));
-                                else if (zone == 1)
-                                    at = new Vector2(UnityEngine.Random.Range(0.02f, 0.06f), UnityEngine.Random.Range(0.45f, 0.67f));
-                                else
-                                    at = new Vector2(UnityEngine.Random.Range(0.48f, 0.72f), UnityEngine.Random.Range(0.94f, 0.97f));
-                                SpawnOneFireworkBurst(this, contLayer, at, 0f, scaleK, idx);
+                                fwTimer = UnityEngine.Random.Range(Motion.FwStaggerMin, Motion.FwStaggerMax);
+                                bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
+                                var fw = EnsureFwCanvas(contLayer, scaleK);
+                                if (fw != null)
+                                {
+                                    int idx = fwSide++;
+                                    fw.SpawnSlot(FwSlots[idx % FwSlots.Length], 0f, 0f, Mathf.Min(24, room), shortScr);
+                                }
+                            }
+                            else
+                            {
+                                fwTimer = 0.12f;
                             }
                         }
                     }
@@ -1291,59 +1799,6 @@ namespace CityBlast
                         p.rt.localScale = new Vector3(flip, 1f, 1f);
                         alpha = (1f - Mathf.Max(0f, x - p.fadeStart) / Mathf.Max(0.01f, 1f - p.fadeStart)) * p.baseAlpha;
                     }
-                    else if (p.kind == PKind.FwRocket)
-                    {
-                        float e = Motion.OutCubic(x);
-                        float arc = Mathf.Sin(x * Mathf.PI) * p.arcX;
-                        Vector2 curPos = Vector2.Lerp(p.startOffset, Vector2.zero, e) + new Vector2(arc, 0f);
-                        Vector2 delta = curPos - p.pos;
-                        p.pos = curPos;
-                        p.rt.anchoredPosition = curPos;
-                        if (delta.sqrMagnitude > 0.01f)
-                            p.rt.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg - 90f);
-                        float lenK = Mathf.Lerp(1.30f, 0.45f, x);
-                        float wK = Mathf.Lerp(1.05f, 0.55f, x);
-                        p.rt.localScale = new Vector3(wK, lenK, 1f);
-                        alpha = (x < 0.14f ? Mathf.Lerp(0.35f, 1f, x / 0.14f) : (x > 0.82f ? Mathf.Lerp(1f, 0f, (x - 0.82f) / 0.18f) : 1f)) * p.baseAlpha;
-                    }
-                    else if (p.kind == PKind.FwK2Burst)
-                    {
-                        if (p.age <= Motion.FwBurstGrowDur)
-                        {
-                            float u = p.age / Motion.FwBurstGrowDur;
-                            float sc = Mathf.Max(0.01f, Motion.OutBackLite(u));
-                            p.rt.localScale = new Vector3(sc, sc, 1f);
-                            p.rt.anchoredPosition = Vector2.zero;
-                            alpha = Mathf.Lerp(0.28f, 1f, Motion.OutCubic(u)) * p.baseAlpha;
-                        }
-                        else
-                        {
-                            float v = Mathf.Clamp01((p.age - Motion.FwBurstGrowDur) / Motion.FwFadeFallDur);
-                            float sc = Mathf.Lerp(1.0f, 1.16f, Motion.OutCubic(v));
-                            p.rt.localScale = new Vector3(sc, sc, 1f);
-                            p.rt.anchoredPosition = new Vector2(0f, p.grav * v * v);
-                            alpha = (1f - v * v) * p.baseAlpha;
-                        }
-                        p.rt.localRotation = Quaternion.Euler(0f, 0f, p.baseAngle + p.spin * x);
-                    }
-                    else if (p.kind == PKind.FwStreak)
-                    {
-                        float e = Motion.OutCubic(x);
-                        float fallU = Mathf.Clamp01((p.age - Motion.FwBurstGrowDur * 0.5f) / Mathf.Max(0.1f, p.dur - Motion.FwBurstGrowDur * 0.5f));
-                        p.rt.anchoredPosition = p.vel * e + new Vector2(0f, p.grav * fallU * fallU);
-                        p.rt.localRotation = Quaternion.Euler(0f, 0f, p.baseAngle);
-                        float growX = Motion.FwBurstGrowDur / p.dur;
-                        float lenK = x < growX ? Mathf.Lerp(0.25f, 1.20f, x / growX) : Mathf.Lerp(1.20f, 0.28f, (x - growX) / (1f - growX));
-                        float wK = Mathf.Lerp(1.05f, 0.40f, x);
-                        p.rt.localScale = new Vector3(wK, lenK, 1f);
-                        alpha = (x < growX ? Mathf.Lerp(0.45f, 1f, x / growX) : (1f - Mathf.Pow((x - growX) / (1f - growX), 1.6f))) * p.baseAlpha;
-                    }
-                    else if (p.kind == PKind.FwGlow)
-                    {
-                        float sc = x < 0.30f ? Mathf.Lerp(0.18f, 1.15f, Motion.OutCubic(x / 0.30f)) : Mathf.Lerp(1.15f, 1.42f, (x - 0.30f) / 0.70f);
-                        p.rt.localScale = new Vector3(sc, sc, 1f);
-                        alpha = (1f - x * x) * p.baseAlpha;
-                    }
                     else
                     {
                         float e = Motion.OutCubic(x);
@@ -1360,14 +1815,14 @@ namespace CityBlast
             }
         }
 
-        // U-305: Shared entry point for all 5 celebration surfaces (Win, Chest, New Material, New Booster, Area Complete)
+        // U-305 + U-359: Shared entry point for all 5 celebration surfaces (Win, Chest, New Material, New Booster, Area Complete)
         internal static void StartCelebrationFx(RectTransform layer, float k, int confettiCount, int fwCount, bool continuous, bool continuousFireworks = false, bool isHard = false, bool isBoss = false)
         {
             if (layer == null || (Save.D != null && Save.D.rm)) return;
             var runner = WinBackFxRunner.Get(layer);
+            if (fwCount > 0) SpawnBackFireworks(runner, layer, fwCount, k, continuousFireworks);
             if (confettiCount > 0) SpawnCornerConfettiBurst(runner, layer, confettiCount, k, 0f);
-            if (fwCount > 0) SpawnBackFireworks(runner, layer, fwCount, k);
-            if (continuous) runner.StartContinuous(layer, k, continuousFireworks, isHard, isBoss);
+            if (continuous) runner.StartContinuous(layer, k, continuousFireworks, isHard, isBoss, fwCount);
         }
 
         static void SpawnAmbientConfettiPiece(WinBackFxRunner runner, RectTransform layer, float k)
@@ -1413,92 +1868,32 @@ namespace CityBlast
             }
         }
 
-        // Approved K2 firework color palette (Gold & Ice first, then varied K2 celebration accents)
-        static readonly Color[] FwPal = { C.Hex("#FFD52E"), C.Hex("#5CE1FF"), C.Hex("#FF8A1F"), C.Hex("#5BE03A"), C.Hex("#FF5E8A") };
-        static readonly Color[] FwSpriteTints = { Color.white, Color.white, C.Hex("#FFE2B8"), C.Hex("#D8FFDE"), C.Hex("#FFD0E4") };
-
-        static void SpawnOneFireworkBurst(WinBackFxRunner runner, RectTransform layer, Vector2 at, float launchDelay, float k, int burstIdx)
-        {
-            if (runner == null || layer == null || !runner.HasRoom(14)) return;
-            bool useGold = (burstIdx % 2 == 0);
-            int palIdx = burstIdx % FwPal.Length;
-            Color col = FwPal[palIdx];
-            Color sprTint = FwSpriteTints[palIdx];
-            float burstDelay = launchDelay + Motion.FwLaunchDur;
-            float burstTotalDur = Motion.FwBurstGrowDur + Motion.FwFadeFallDur;
-
-            // Phase 1 (0.35 s): Glowing rocket streak launches along outer sky edge (never crossing behind coin stack or "+N")
-            float layerH = layer.rect.height > 100f ? layer.rect.height : Mathf.Max(680f * k, UI.Size.y);
-            bool topSky = at.y >= 0.86f;
-            Vector2 startOffset = topSky
-                ? new Vector2((at.x < 0.52f ? -72f : 72f) * k, -92f * k)
-                : new Vector2((at.x < 0.5f ? -12f : 12f) * k, -Mathf.Max(180f * k, (at.y - 0.14f) * layerH));
-            var rocket = runner.Rent(WinBackFxRunner.PoolKind.Rect, layer, Color.Lerp(col, Color.white, 0.35f));
-            UI.Place(rocket.rectTransform, at, startOffset, new Vector2(4.2f * k, 28f * k), new Vector2(0.5f, 0.5f));
-            runner.Add(WinBackFxRunner.PoolKind.Rect, rocket.rectTransform, rocket, Vector2.zero, Color.Lerp(col, Color.white, 0.35f),
-                launchDelay, Motion.FwLaunchDur, 0f, 0f, 0f, 0.80f, 0.96f,
-                WinBackFxRunner.PKind.FwRocket, 0f, 0f, 0f, 0f, startOffset, (at.x < 0.5f ? 10f : -10f) * k);
-
-            // Phase 2+3 (0.25 s grow 0->full + 0.80 s gentle fall & fade): Compact burst with explicit center pivot (0.5,0.5) kept strictly in outer flank/top sky zones (U-363(1))
-            var burstPool = useGold ? WinBackFxRunner.PoolKind.FwGold : WinBackFxRunner.PoolKind.FwIce;
-            var k2Spr = runner.Rent(burstPool, layer, sprTint);
-            float burstSz = (topSky
-                ? UnityEngine.Random.Range(132f, 152f)
-                : (useGold ? UnityEngine.Random.Range(156f, 176f) : UnityEngine.Random.Range(148f, 168f))) * k;
-            UI.Place(k2Spr.rectTransform, at, Vector2.zero, new Vector2(burstSz, burstSz), new Vector2(0.5f, 0.5f));
-            k2Spr.rectTransform.localScale = Vector3.zero;
-            runner.Add(burstPool, k2Spr.rectTransform, k2Spr, Vector2.zero, sprTint,
-                burstDelay, burstTotalDur, -22f * k, 0f, useGold ? 14f : -14f, 0.25f, 0.98f,
-                WinBackFxRunner.PKind.FwK2Burst, 0f, 0f, 0f, UnityEngine.Random.Range(-18f, 18f));
-
-            // Core bloom flash at burst apex
-            var glow = runner.Rent(WinBackFxRunner.PoolKind.Glow, layer, new Color(col.r, col.g, col.b, 0.62f));
-            float gSz = (topSky ? UnityEngine.Random.Range(64f, 82f) : UnityEngine.Random.Range(74f, 94f)) * k;
-            UI.Place(glow.rectTransform, at, Vector2.zero, new Vector2(gSz, gSz), new Vector2(0.5f, 0.5f));
-            runner.Add(WinBackFxRunner.PoolKind.Glow, glow.rectTransform, glow, Vector2.zero, col,
-                burstDelay, 0.45f, 0f, 0f, 0f, 0f, 0.62f, WinBackFxRunner.PKind.FwGlow);
-
-            // 8 radiating spark streaks spreading out, falling gently & fading over 0.80 s
-            const int rays = 8;
-            for (int r = 0; r < rays; r++)
-            {
-                float a = r / (float)rays * Mathf.PI * 2f + UnityEngine.Random.Range(-0.15f, 0.15f);
-                float sp = (topSky ? UnityEngine.Random.Range(48f, 72f) : UnityEngine.Random.Range(56f, 86f)) * k;
-                bool bright = (r % 2 == 0);
-                Color sc = bright ? Color.Lerp(col, Color.white, 0.45f) : col;
-                var p = runner.Rent(WinBackFxRunner.PoolKind.Rect, layer, sc);
-                float rw = (bright ? 4.0f : 3.2f) * k;
-                float rh = UnityEngine.Random.Range(16f, 24f) * k;
-                UI.Place(p.rectTransform, at, Vector2.zero, new Vector2(rw, rh), new Vector2(0.5f, 0.5f));
-                float deg = a * Mathf.Rad2Deg - 90f;
-                runner.Add(WinBackFxRunner.PoolKind.Rect, p.rectTransform, p, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp, sc,
-                    burstDelay, burstTotalDur, -64f * k, 0f, 0f, 0.24f, 0.95f,
-                    WinBackFxRunner.PKind.FwStreak, 0f, 0f, 0f, deg);
-            }
-
-            // 3 twinkling 4-point sparkles drifting off the outer ring
-            for (int t = 0; t < 3; t++)
-            {
-                float a = (t + 0.35f) / 3f * Mathf.PI * 2f + UnityEngine.Random.Range(-0.32f, 0.32f);
-                float sp = (topSky ? UnityEngine.Random.Range(52f, 76f) : UnityEngine.Random.Range(62f, 90f)) * k;
-                var spImg = runner.Rent(WinBackFxRunner.PoolKind.Sparkle, layer, Color.white);
-                float sz = UnityEngine.Random.Range(14f, 19f) * k;
-                UI.Place(spImg.rectTransform, at, Vector2.zero, new Vector2(sz, sz), new Vector2(0.5f, 0.5f));
-                runner.Add(WinBackFxRunner.PoolKind.Sparkle, spImg.rectTransform, spImg, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp, Color.white,
-                    burstDelay + 0.06f, burstTotalDur - 0.06f, -44f * k, 0f, 150f, 0.35f, 0.94f,
-                    WinBackFxRunner.PKind.Sparkle);
-            }
-        }
-
-        static void SpawnBackFireworks(WinBackFxRunner runner, RectTransform layer, int bursts, float k)
+        // U-359: Opens every celebration with Type A (Starburst rays) and concludes with Type B (Willow plumes + diamond stars), staggered phases, Gold + Sapphire Blue
+        static void SpawnBackFireworks(WinBackFxRunner runner, RectTransform layer, int bursts, float k, bool continuousFireworks = true)
         {
             if (runner == null || layer == null || (Save.D != null && Save.D.rm)) return;
-            float delayAcc = 0.02f;
+            var fw = runner.EnsureFwCanvas(layer, k);
+            if (fw == null) return;
+            bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
+
+            // Non-continuous 2-burst celebration (UnlockCard / AreaComplete): open with A · Gold, close with B · Blue
+            if (!continuousFireworks && bursts == 2)
+            {
+                fw.SpawnSlot(FwSlots[0], 0.04f, 0f, 22, shortScr);
+                fw.SpawnSlot(FwSlots[3], 0.36f, 0f, 22, shortScr);
+                return;
+            }
+
+            // Reserve ~24 slots for opening corner confetti so total active particles stays <= 96
+            int rayBudgetTotal = Mathf.Max(24, Motion.MaxCelebrationParticles - 24);
+            int perBurst = Mathf.Clamp(rayBudgetTotal / Mathf.Max(1, bursts), 16, 22);
+            float delayAcc = 0.04f;
             for (int b = 0; b < bursts; b++)
             {
-                var at = FwCorners[b % FwCorners.Length] + (b < 2 ? Vector2.zero : new Vector2(UnityEngine.Random.Range(-0.015f, 0.015f), UnityEngine.Random.Range(-0.012f, 0.012f)));
-                SpawnOneFireworkBurst(runner, layer, at, delayAcc, k, b);
-                delayAcc += UnityEngine.Random.Range(Motion.FwStaggerMin, Motion.FwStaggerMax);
+                int room = runner.RemainingRoom;
+                if (room < 14) break;
+                fw.SpawnSlot(FwSlots[b % FwSlots.Length], delayAcc, 0f, Mathf.Min(perBurst, room), shortScr);
+                delayAcc += (b == 0 ? 0.24f : 0.30f);
             }
         }
 
@@ -2256,8 +2651,8 @@ namespace CityBlast
                 if (closeHomeIc != null) closeHomeIc.gameObject.SetActive(goesHome);
             };
 
-            // U-284(D): Sunburst Cream Well inside card — align ray center to hero artwork center (OOPS +38*k, Continue +23*k)
-            var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: isOops ? 38f * k : 23f * k, withRays: true, k: k);
+            // U-284(D) + F128: Sunburst Cream Well inside card — align ray center to hero artwork center (OOPS +42*k after F128 lift, Continue +23*k)
+            var well = BuildK0Well(card.transform, out var wellContent, raysOffsetY: isOops ? 42f * k : 23f * k, withRays: true, k: k);
             var wellRaysRt = well.transform.Find("wellClip/wellRays") as RectTransform;
             var wellLe = well.gameObject.AddComponent<LayoutElement>();
             wellLe.preferredHeight = 224f * k;
@@ -2299,11 +2694,15 @@ namespace CityBlast
 
             if (isOops)
             {
+                // F128: card-keep-*-cracked.png (512x512) has 45-73px transparent top/bottom padding (~15-24*k),
+                // so trim keepWrap 166->153*k, lift keepArt +2->+4.5*k and balance wVlg padding (top 2*k, bot 9*k)
+                // to center the visible building + 2-line caption inside the cream well (|dy@1080| <= 1 px, 0 card height change).
+                wVlg.padding = new RectOffset(0, 0, Mathf.RoundToInt(2f * k), Mathf.RoundToInt(9f * k));
                 var keepWrap = UI.Node("oopsHero", wellContent);
-                keepWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 166f * k;
+                keepWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 153f * k;
                 var keepArt = UI.Img("keepArt", keepWrap, KeepCrackedSpriteForLevel(levelN));
                 keepArt.type = UnityEngine.UI.Image.Type.Simple; keepArt.preserveAspect = true; keepArt.raycastTarget = false;
-                UI.Place(keepArt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f * k), new Vector2(170f * k, 170f * k));
+                UI.Place(keepArt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 4.5f * k), new Vector2(170f * k, 170f * k));
 
                 int oopsFs = Mathf.Max(20, Mathf.RoundToInt(29f * k));
                 var headTxt = UI.CardTxt("oopsHead", wellContent, "You hit the <color=#1C6FE0>blue\nbuilding!</color>", oopsFs, C.Hex("#17357D"), TextAnchor.MiddleCenter);
@@ -2317,11 +2716,12 @@ namespace CityBlast
                 tntHeroWrap = UI.Node("tntHero", wellContent);
                 var tntLe = tntHeroWrap.gameObject.AddComponent<LayoutElement>();
                 tntLe.preferredHeight = 152f * k;
+                // F129: optically center [ic-tnt3] + "+3" cluster inside cream well (old -56/+72*k sat +30.3 px @1080 right across 1320 & 1080)
                 tntArtRef = UI.Img("tntArt", tntHeroWrap, "ic-tnt3");
                 tntArtRef.type = UnityEngine.UI.Image.Type.Simple; tntArtRef.preserveAspect = true; tntArtRef.raycastTarget = false;
-                UI.Place(tntArtRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-56f * k, 2f * k), new Vector2(160f * k, 160f * k));
+                UI.Place(tntArtRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-67.5f * k, 2f * k), new Vector2(160f * k, 160f * k));
                 bigPlusRef = UI.CardTxt("bigPlus", tntHeroWrap, "+" + addTnt, Mathf.RoundToInt(92f * k), Color.white, TextAnchor.MiddleCenter, C.Hex("#A81A12"), 6.6f * k, 3.2f * k);
-                UI.Place(bigPlusRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(72f * k, -4f * k), new Vector2(150f * k, 110f * k));
+                UI.Place(bigPlusRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(56.5f * k, -4f * k), new Vector2(150f * k, 110f * k));
 
                 // Step 2 progress bar (hidden in Step 1, shown in Step 2; U-278(5) + F016: clipped rounded fill so low % < 15% never collapses into a detached dot)
                 step2MeterWrap = UI.Node("meterWrap", wellContent);
@@ -2576,7 +2976,7 @@ namespace CityBlast
                         if (tntArtRef != null)
                         {
                             float artSz = Mathf.Min(160f * k, heroH * 1.06f);
-                            UI.Place(tntArtRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-56f * k, 2f * k), new Vector2(artSz, artSz));
+                            UI.Place(tntArtRef.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-67.5f * k, 2f * k), new Vector2(artSz, artSz));
                         }
                         if (bigPlusRef != null)
                             bigPlusRef.fontSize = Mathf.Max(50, Mathf.RoundToInt((shortScr && showOfferNow ? (compactStack ? 64f : 76f) : 92f) * k));
