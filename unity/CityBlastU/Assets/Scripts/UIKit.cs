@@ -1432,6 +1432,8 @@ namespace CityBlast
         public RectTransform root, glowRt, bodyRt, crackGlowRt, coinsRt, lidRt;
         public UnityEngine.UI.Image glowImg, bodyImg, crackGlowImg, coinsImg, lidImg;
         public float baseSize = 64f;
+        // U-363(3): Opt-in compact-in-frame layout (used ONLY on Cleared! chest bar so Home / Level Chest / Streak stay unchanged)
+        public bool compactFrameMode;
         float rattleAmp, rattleSpeed, shakeT, shakeDur, shakeAmp;
         bool spinGlow, allowLidBob;
         Vector2 lidRestPos;
@@ -1481,6 +1483,57 @@ namespace CityBlast
             lidRestPos = new Vector2(0f, 0.095f * s);
             lidRestRot = 0f;
             rattleAmp = 0f; rattleSpeed = 0f; spinGlow = false; allowLidBob = false;
+
+            if (compactFrameMode)
+            {
+                if (openBurst)
+                {
+                    // U-363(3): Open lid hinged straight back behind chest rim (rot=0, x=0), centered vertically (<=1px @1080) & strictly inside ui-k2-chest-frame
+                    glowA = 0.52f; crackA = 0f; spinGlow = true;
+                    coinsA = 1f; coinsY = 0.005f * s; coinsSc = 1.00f;
+                    lidRestPos = new Vector2(0f, 0.205f * s);
+                    lidRestRot = 0f;
+                    if (glowRt != null) glowRt.sizeDelta = new Vector2(s * 0.96f, s * 0.96f);
+                    if (bodyRt != null) { bodyRt.anchoredPosition = new Vector2(0f, -0.145f * s); bodyRt.sizeDelta = new Vector2(s * 0.86f, s * 0.86f); }
+                    if (coinsRt != null) { coinsRt.sizeDelta = new Vector2(s * 0.78f, s * 0.78f); }
+                    if (lidRt != null)
+                    {
+                        lidRt.sizeDelta = new Vector2(s * 0.79f, s * 0.79f);
+                        lidRt.localScale = new Vector3(1f, 0.80f, 1f);
+                        if (bodyRt != null) lidRt.SetSiblingIndex(bodyRt.GetSiblingIndex());
+                    }
+                    if (glowImg != null) glowImg.color = new Color(1f, 0.94f, 0.62f, glowA);
+                    if (crackGlowImg != null) crackGlowImg.color = new Color(1f, 0.96f, 0.68f, crackA);
+                    if (coinsImg != null) coinsImg.color = new Color(1f, 1f, 1f, coinsA);
+                    if (coinsRt != null) { coinsRt.anchoredPosition = new Vector2(0f, coinsY); coinsRt.localScale = Vector3.one * coinsSc; }
+                    if (lidRt != null) { lidRt.anchoredPosition = lidRestPos; lidRt.localEulerAngles = new Vector3(0f, 0f, lidRestRot); }
+                    return;
+                }
+                else
+                {
+                    // Closed chest lifted +0.036*s so visible (body+lid) vertical center sits at exact 0.000 inside chestWrap; glow compact inside frame
+                    if (glowRt != null) glowRt.sizeDelta = new Vector2(s * 0.92f, s * 0.92f);
+                    if (bodyRt != null) { bodyRt.anchoredPosition = new Vector2(0f, -0.124f * s); bodyRt.sizeDelta = new Vector2(s * 0.90f, s * 0.90f); }
+                    if (coinsRt != null) { coinsRt.sizeDelta = new Vector2(s * 0.78f, s * 0.78f); }
+                    if (lidRt != null) { lidRt.sizeDelta = new Vector2(s * 0.90f, s * 0.90f); lidRt.localScale = Vector3.one; lidRt.SetAsLastSibling(); }
+                    lidRestPos = new Vector2(0f, 0.131f * s);
+                    if (progress >= max)
+                    {
+                        glowA = 0.36f; spinGlow = true; rattleAmp = 2.4f; rattleSpeed = 10f;
+                    }
+                    else if (progress >= max - 1)
+                    {
+                        glowA = 0.30f; spinGlow = true; rattleAmp = 2.0f; rattleSpeed = 10f;
+                    }
+                    else if (progress >= 3) glowA = 0.14f;
+                    else if (progress >= 2) glowA = 0.08f;
+                    if (glowImg != null) glowImg.color = new Color(1f, 0.94f, 0.62f, glowA);
+                    if (crackGlowImg != null) crackGlowImg.color = new Color(1f, 0.96f, 0.68f, 0f);
+                    if (coinsImg != null) coinsImg.color = new Color(1f, 1f, 1f, 0f);
+                    if (lidRt != null) { lidRt.anchoredPosition = lidRestPos; lidRt.localEulerAngles = Vector3.zero; }
+                    return;
+                }
+            }
 
             if (openBurst)
             {

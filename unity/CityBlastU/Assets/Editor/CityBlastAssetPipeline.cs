@@ -196,7 +196,8 @@ namespace CityBlast.EditorTools
             if (fileNameNoExt == "ui-k2-bar-track" || fileNameNoExt == "ui-k2-bar-green"
                 || fileNameNoExt == "ui-k2-piggy-track" || fileNameNoExt == "ui-k2-piggy-fill")
             {
-                float cap = Mathf.Min(Mathf.Round(h * 0.5f), Mathf.Floor(w * 0.45f));
+                // U-363(3): +4 px inset guarantees 9-slice caps terminate well inside the horizontally uniform center band (0 seam under bilinear UV)
+                float cap = Mathf.Min(Mathf.Ceil(h * 0.5f) + 4f, Mathf.Floor(w * 0.45f));
                 return new Vector4(cap, 0, cap, 0);
             }
             if (fileNameNoExt == "ui-k2-gift-tile-done" || fileNameNoExt == "ui-k2-gift-tile-now" || fileNameNoExt == "ui-k2-gift-tile-next")

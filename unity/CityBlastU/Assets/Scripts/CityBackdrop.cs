@@ -133,6 +133,7 @@ namespace CityBlast
         const float RubbleGridHalf = 32f;
         const float MaxRubblePileHeight = 1.35f;
         readonly HashSet<Member> skinnedFragSet = new HashSet<Member>();
+        readonly HashSet<BlockData> liveFragDataScratch = new HashSet<BlockData>();
         readonly List<TrackedFragVis> trackedFrags = new List<TrackedFragVis>();
         readonly List<DissolveGhost> dissolveGhosts = new List<DissolveGhost>();
         readonly List<StaticRubblePiece> staticRubblePieces = new List<StaticRubblePiece>(256);
@@ -155,6 +156,7 @@ namespace CityBlast
         static readonly int PropFragHalf = Shader.PropertyToID("_FragHalf");
         static readonly int PropUseWorldUV = Shader.PropertyToID("_UseWorldUV");
         static readonly int PropUseVertColor = Shader.PropertyToID("_UseVertColor");
+        static readonly int PropForceFlatSlab = Shader.PropertyToID("_ForceFlatSlab");
 
         // U-289: Allow Fx.cs debris particles to query the resolved visible exterior shell color of any block
         public bool TryGetBlockShellColor(BlockData d, out Color col)
@@ -10556,6 +10558,8 @@ namespace CityBlast
             public bool isCurved;
             public bool hasBakedUv;
             public bool isVertColor;
+            public bool isFlatSlab;
+            public bool usesWorldUv;
             public MeshRenderer sourceMr;
         }
 
@@ -10565,6 +10569,7 @@ namespace CityBlast
             public Vector3 half;
             public bool isGlassBlock;
             public bool isKeepOrBarrel;
+            public bool isHiddenRoofProxy;
             public bool coreVisible;
             public Material coreMat;
             public Color coreColor;
@@ -10796,17 +10801,27 @@ namespace CityBlast
             return new Vector2(Mathf.Clamp01(uv.x), Mathf.Clamp01(uv.y));
         }
 
-        Material GetVertColorFragMat(Material srcMat)
+        static bool IsFlatSlabScale(Vector3 lossyScale)
+        {
+            float hx = Mathf.Abs(lossyScale.x) * 0.5f;
+            float hy = Mathf.Abs(lossyScale.y) * 0.5f;
+            float hz = Mathf.Abs(lossyScale.z) * 0.5f;
+            return Mathf.Max(hx, hz) >= 5.0f && hy <= 0.1201f;
+        }
+
+        Material GetVertColorFragMat(Material srcMat, bool forceFlatSlab = false)
         {
             if (srcMat == null) srcMat = matBase;
             if (srcMat == null) return null;
             if (srcMat.shader != null && srcMat.shader.name == "CityBlast/WindowGlass")
                 return GetBakedUvWindowGlassMat(srcMat);
+            if (!forceFlatSlab && srcMat.HasProperty(PropForceFlatSlab) && srcMat.GetFloat(PropForceFlatSlab) > 0.5f)
+                forceFlatSlab = true;
             int qDesat = srcMat.HasProperty("_TexDesat") ? Mathf.RoundToInt(srcMat.GetFloat("_TexDesat") * 10f) : 0;
             int qHemi  = srcMat.HasProperty("_HemiStrength") ? Mathf.RoundToInt(srcMat.GetFloat("_HemiStrength") * 20f) : 13;
             int qSpec  = srcMat.HasProperty("_SpecStrength") ? Mathf.RoundToInt(srcMat.GetFloat("_SpecStrength") * 20f) : 2;
             string texId = srcMat.mainTexture != null ? srcMat.mainTexture.name : "plain";
-            string key = "vc_" + texId + "_" + qDesat + "_" + qHemi + "_" + qSpec;
+            string key = "vc_" + texId + "_" + qDesat + "_" + qHemi + "_" + qSpec + (forceFlatSlab ? "_fs" : "");
             if (vertColorFragMatCache.TryGetValue(key, out var cached) && cached != null) return cached;
             var m = new Material(matBase != null ? matBase : srcMat)
             {
@@ -10819,6 +10834,7 @@ namespace CityBlast
             if (m.HasProperty("_SpecStrength") && srcMat.HasProperty("_SpecStrength")) m.SetFloat("_SpecStrength", srcMat.GetFloat("_SpecStrength"));
             if (m.HasProperty(PropUseVertColor)) m.SetFloat(PropUseVertColor, 1f);
             if (m.HasProperty(PropUseWorldUV)) m.SetFloat(PropUseWorldUV, 0f);
+            if (m.HasProperty(PropForceFlatSlab)) m.SetFloat(PropForceFlatSlab, forceFlatSlab ? 1f : 0f);
             vertColorFragMatCache[key] = m;
             return m;
         }
@@ -10843,7 +10859,7 @@ namespace CityBlast
 
         static void ExtractTriangles(
             Mesh src, Matrix4x4 xform, Vector3 pieceScale, bool isCurved, bool hasBakedUv, bool hasVertCol,
-            Color baseCol, List<SliceTri> dst, bool isGlassPane = false)
+            Color baseCol, List<SliceTri> dst, bool isGlassPane = false, bool preserveZeroUv = false)
         {
             if (src == null) return;
             var verts = src.vertices;
@@ -10895,6 +10911,11 @@ namespace CityBlast
                     uv0 = ComputeGlassPaneUv(lv0, fn);
                     uv1 = ComputeGlassPaneUv(lv1, fn);
                     uv2 = ComputeGlassPaneUv(lv2, fn);
+                }
+                else if (preserveZeroUv)
+                {
+                    // U-353: Intact UV-less textured kd slabs without _UseWorldUV sample UV (0,0); keep UV (0,0) on sliced pieces so luminance matches intact 100%
+                    uv0 = Vector2.zero; uv1 = Vector2.zero; uv2 = Vector2.zero;
                 }
                 else
                 {
@@ -11094,11 +11115,14 @@ namespace CityBlast
                         bool isCurved = IsCurvedKdName(kr.gameObject.name);
                         var srcMesh = mf.sharedMesh;
                         bool hasUv = srcMesh.uv != null && srcMesh.uv.Length == srcMesh.vertexCount;
-                        Material sliceMat = isGlass ? GetBakedUvWindowGlassMat(kr.sharedMaterial) : GetVertColorFragMat(kr.sharedMaterial);
+                        bool krFlatSlab = IsFlatSlabScale(kr.transform.lossyScale);
+                        bool krWorldUv = kr.sharedMaterial.HasProperty(PropUseWorldUV) && kr.sharedMaterial.GetFloat(PropUseWorldUV) > 0.5f;
+                        bool krZeroUv = !hasUv && !isGlass && !krWorldUv && kr.sharedMaterial.mainTexture != null;
+                        Material sliceMat = isGlass ? GetBakedUvWindowGlassMat(kr.sharedMaterial) : GetVertColorFragMat(kr.sharedMaterial, krFlatSlab);
                         Color32 capCol = ScaleRgb32(baseCol, 0.935f, 128);
 
                         var baseTris = new List<SliceTri>(srcMesh.triangles.Length / 3 + 8);
-                        ExtractTriangles(srcMesh, kr.transform.localToWorldMatrix, kr.transform.lossyScale, isCurved, hasUv, false, baseCol, baseTris, isGlass);
+                        ExtractTriangles(srcMesh, kr.transform.localToWorldMatrix, kr.transform.lossyScale, isCurved, hasUv, false, baseCol, baseTris, isGlass, krZeroUv);
                         if (baseTris.Count == 0) continue;
 
                         bool anyPlaced = false;
@@ -11213,6 +11237,7 @@ namespace CityBlast
                     half = m.half,
                     isGlassBlock = m.def.glass,
                     isKeepOrBarrel = m.keep || m.def.key == "tank",
+                    isHiddenRoofProxy = m.def.hide && m.def.key != null && m.def.key.StartsWith("g7uRoof", System.StringComparison.OrdinalIgnoreCase),
                     coreVisible = !m.def.hide && m.mr != null && m.mr.enabled,
                     coreMat = m.mr != null ? m.mr.sharedMaterial : null,
                     coreColor = m.mr != null ? RendererBaseColor(m.mr) : m.color,
@@ -11232,6 +11257,7 @@ namespace CityBlast
                     var sm = mf.sharedMesh;
                     bool isGlass = kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass";
                     bool isVc = kr.sharedMaterial.HasProperty(PropUseVertColor) && kr.sharedMaterial.GetFloat(PropUseVertColor) > 0.5f;
+                    bool isWuv = kr.sharedMaterial.HasProperty(PropUseWorldUV) && kr.sharedMaterial.GetFloat(PropUseWorldUV) > 0.5f;
                     Color krCol = RendererBaseColor(kr);
                     snap.pieces.Add(new ShellPieceSnap
                     {
@@ -11244,6 +11270,8 @@ namespace CityBlast
                         isCurved = IsCurvedKdName(kr.gameObject.name),
                         hasBakedUv = sm.uv != null && sm.uv.Length == sm.vertexCount,
                         isVertColor = isVc && sm.colors32 != null && sm.colors32.Length == sm.vertexCount,
+                        isFlatSlab = IsFlatSlabScale(kr.transform.lossyScale),
+                        usesWorldUv = isWuv,
                         sourceMr = kr
                     });
                 }
@@ -11323,7 +11351,11 @@ namespace CityBlast
                         if (sliceBuildsThisFrame >= MaxSliceBuildsPerFrame)
                         {
                             // Apply matching fallback material on frame 0 and defer heavy CSG slicing to next frame
-                            if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var deferMat) && deferMat != null)
+                            if (snap.isHiddenRoofProxy)
+                            {
+                                if (fr.mr != null) fr.mr.enabled = false;
+                            }
+                            else if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var deferMat) && deferMat != null)
                                 fr.mr.sharedMaterial = GetFragMat(deferMat);
                             continue;
                         }
@@ -11378,6 +11410,11 @@ namespace CityBlast
                             halfExt = cell.boundsHalf
                         });
                     }
+                    else if (snap.isHiddenRoofProxy)
+                    {
+                        // U-353: Hidden pitched-roof proxies (g7uRoofK) must never show a fallback solid box for empty cells
+                        if (fr.mr != null) fr.mr.enabled = false;
+                    }
                     else if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var pMat) && pMat != null)
                     {
                         var fMat = GetFragMat(pMat);
@@ -11422,6 +11459,15 @@ namespace CityBlast
             // 3. Detect blocks removed over maxFrag (0 fragments spawned) and route through U-329 persistent rubble / ballistic landing
             if (failedBlockQueue.Count > 0)
             {
+                liveFragDataScratch.Clear();
+                if (sim.frags != null)
+                {
+                    for (int i = 0; i < sim.frags.Count; i++)
+                    {
+                        var f = sim.frags[i];
+                        if (f != null && f.go != null && f.d != null) liveFragDataScratch.Add(f.d);
+                    }
+                }
                 float now = Time.time;
                 float gY = groundYNow;
                 List<BlockData> toPrune = null;
@@ -11436,6 +11482,9 @@ namespace CityBlast
                             if (now - rec.failTime > 0.5f) list.RemoveAt(r);
                             continue;
                         }
+                        // U-353: Do not misclassify blocks whose fragments are still live in sim.frags (waiting on MaxSliceBuildsPerFrame deferral) as over-maxFrag ghosts
+                        if (liveFragDataScratch.Contains(rec.data))
+                            continue;
                         if (rec.member != null && rec.member.go == null && !rec.member.rubble)
                         {
                             rec.ghostSpawned = true;
@@ -12174,7 +12223,8 @@ namespace CityBlast
                 // Skip decor hidden before failure (e.g., U-194 Sim.CheckSharedDecor)
                 if (sp.sourceMr != null && !sp.sourceMr.enabled) continue;
                 var list = new List<SliceTri>(sp.mesh.triangles.Length / 3 + 4);
-                ExtractTriangles(sp.mesh, sp.localToBlock, sp.lossyScale, sp.isCurved, sp.hasBakedUv, sp.isVertColor, sp.color, list, sp.isGlass);
+                bool preserveZeroUv = !sp.hasBakedUv && !sp.isGlass && !sp.usesWorldUv && sp.mat.mainTexture != null;
+                ExtractTriangles(sp.mesh, sp.localToBlock, sp.lossyScale, sp.isCurved, sp.hasBakedUv, sp.isVertColor, sp.color, list, sp.isGlass, preserveZeroUv);
                 if (list.Count == 0) continue;
                 Vector3 pMin = new Vector3(1e9f, 1e9f, 1e9f), pMax = new Vector3(-1e9f, -1e9f, -1e9f);
                 for (int t = 0; t < list.Count; t++)
@@ -12186,7 +12236,7 @@ namespace CityBlast
                 Vector3 pSz = pMax - pMin;
                 bool isSkinnyPole = Mathf.Min(pSz.x, pSz.z) < 1.15f && pSz.y > H.y * 2.4f;
                 pieceTrisList.Add(list);
-                pieceMats.Add(sp.isGlass ? GetBakedUvWindowGlassMat(sp.mat) : GetVertColorFragMat(sp.mat));
+                pieceMats.Add(sp.isGlass ? GetBakedUvWindowGlassMat(sp.mat) : GetVertColorFragMat(sp.mat, sp.isFlatSlab));
                 pieceCapCols.Add(ScaleRgb32(sp.color, 0.935f, 128));
                 pieceIsGlass.Add(sp.isGlass);
                 pieceIsCurved.Add(sp.isCurved);
@@ -12195,9 +12245,10 @@ namespace CityBlast
                 pieceMaxs.Add(pMax);
             }
 
-            float outerPadX = Mathf.Clamp(H.x * 0.55f, 0.45f, 1.85f);
-            float outerPadZ = Mathf.Clamp(H.z * 0.55f, 0.45f, 1.85f);
-            float outerPadYMin = Mathf.Clamp(H.y * 0.35f, 0.30f, 1.00f);
+            // U-353: Hidden pitched-roof proxies (g7uRoofK in L10/L44) carry diagonal roof slopes extending ~1.9 m below H.y across stacked roof layers
+            float outerPadX = snap.isHiddenRoofProxy ? Mathf.Clamp(H.x * 0.75f, 0.60f, 2.20f) : Mathf.Clamp(H.x * 0.55f, 0.45f, 1.85f);
+            float outerPadZ = snap.isHiddenRoofProxy ? Mathf.Clamp(H.z * 0.75f, 0.60f, 2.20f) : Mathf.Clamp(H.z * 0.55f, 0.45f, 1.85f);
+            float outerPadYMin = snap.isHiddenRoofProxy ? Mathf.Min(3.5f, Mathf.Max(2.2f, H.y * 3.8f)) : Mathf.Clamp(H.y * 0.35f, 0.30f, 1.00f);
             float outerPadYMaxRoof = Mathf.Min(5.0f, Mathf.Max(1.60f, H.y * 1.50f));
 
             var bufA = new List<SliceTri>(64);
@@ -12315,7 +12366,8 @@ namespace CityBlast
 
                 // (3) Hidden-core thin-cladding backing: if kd is only thin facade plates (e.g. L-shaped 2-wall corners on L23/L40/L42/L43/L45/L47), add recessed same-tone core (F077).
                 // Volumetric curved shells (e.g. L08 round brick arcs) skip this via hasVolumetricCurved so they stay pure curved chunks.
-                if (!snap.coreVisible && backVcMat != null)
+                // U-353: Hidden roof proxies (g7uRoofK eave/ridge/slope layers in L10/L44) must NEVER fabricate solid attic boxes when shattered.
+                if (!snap.coreVisible && !snap.isHiddenRoofProxy && backVcMat != null)
                 {
                     bool needBacking = kdTriTotal == 0;
                     if (!needBacking)
