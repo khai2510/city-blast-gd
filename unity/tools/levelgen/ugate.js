@@ -18,6 +18,7 @@ let h = fs.readFileSync(out, 'utf8'); const k1 = 'if(!b.dead && b.hp0 != null) b
 h = h.split(k1).join('if(false) b.hp = b.hp0;').replace(k2, 'window.__fail = function(i){ failMember(blocks[i], "blast"); };\n' + k2); // WEAK > 1: bonds fail at 1/WEAK of their capacity (Unity's joints carry a larger error than the web's). Test a fires its best shots and the plan
 // again with WEAK2 (1.5): a tower the web leaves standing on a hair then falls (L66: plan7 1.5 % -> 86 %, Unity 99 %). STR > 1: a charge hurts more (no help).
 const WEAK = +(process.env.WEAK || 1), STR = +(process.env.STR || 1), k3 = '    if(u > l.peak) l.peak = u;', k4 = 'var dmg = def.dmg*scale*P.d,'; if(h.split(k3).length !== 2 || h.split(k4).length !== 2){ console.log('ugate: bond / damage line not found'); process.exit(3); }
+if(!process.env.NOSTACK) h = require('./stack-patch.js')(h);   // stacked bombs go off as one bigger blast, as on Unity (U-203)
 h = h.replace(k3, '    u *= (window.__weak || ' + WEAK + ');\n' + k3).replace(k4, 'var dmg = def.dmg*scale*P.d*' + STR + ','); fs.writeFileSync(out, h);
 const r1 = v => Math.round(v*10)/10, UP = [0, 1, 0];
 (async () => {
