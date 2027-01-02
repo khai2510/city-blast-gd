@@ -1851,3 +1851,4 @@
 2027-01-02 18:4x | claude | 47656ada | pass | chấm PASS U-363(1)(2)(3) + U-353 (reports/test-20270102-1753.md); uxtour chạy lại 17:57 0 lỗi; ghi chú U-359: bông trời trên lẩn sau mép chữ Cleared! ở 1080, bông rìa ~45 % ngoài màn; MCP cuối lượt ok
 2027-01-02 18:06 | claude | cg-good-20270102-175343-61157-25776 | pass | chấm PASS (unity/.loop/reports/test-20270102-1753.md)
 2027-01-02 22:0x | claude | U-301 U-343 U-347 | done | build MERGED=45 (máy ngủ 19:49–21:11): 21 màn lô 3 vào game sau khi đo Editor (L102 Long Mill ô 87, L90 theo luật 72 ván), gỡ L60 Citadel / L77 / L98 / Grand Shore / L50 Cascade (bot hoặc bom thật SLIDE), Order 48–97 `7ab2da03` (97 màn, chưa TestFlight), U-343 bench OK, L28 mới; YIELD 21:57; report build-20270102-u301-lo3.md; MCP cuối lượt: ok
+2027-01-02 21:59 | claude |  | done | loop: build U-301 lô 3 + U-343 + U-347 (MERGED=45): report, handoff, QUEUE, DAILY, notes-
