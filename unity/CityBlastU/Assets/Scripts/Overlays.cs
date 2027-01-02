@@ -437,8 +437,9 @@ namespace CityBlast
             int fs = maxFs > 0 ? maxFs : Mathf.Max(18, Mathf.RoundToInt((longStr ? 23f : 29f) * k));
             Color stroke = ol ?? (sprite == "ui-k-btn-blue" ? C.Hex("#0A3A80") : sprite == "ui-k2-btn-grey" ? C.Hex("#243047") : C.Hex("#0F5A06"));
             var t = UI.CardTxt("t", bt.transform, safe, fs, Color.white, TextAnchor.MiddleCenter, stroke, 2.8f * k, 1.3f * k);
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = 12; t.resizeTextMaxSize = fs;
-            float sidePad = Mathf.Max(14f * k, w * 0.12f);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = longStr ? 10 : 12; t.resizeTextMaxSize = fs;
+            // F124 (R6-S5 / U-351): reserve CartoonOutline stroke (2.8*k) outside 12.5% margin so long VND ("1.499.000 ₫", "2.499.000 ₫") always keeps >= 12.8% pad at 1320/1080/750
+            float sidePad = Mathf.Max(16f * k, w * 0.125f + 3.2f * k);
             float botPad = Mathf.Max(13f * k, h * 0.21f);
             float topPad = Mathf.Max(7f * k, h * 0.12f);
             UI.Stretch(t.rectTransform, sidePad, botPad, sidePad, topPad);

@@ -614,7 +614,8 @@ namespace CityBlast
             UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(336f * k, buyH));
             int prFs = Mathf.Max(26, Mathf.RoundToInt(40f * k));
             var buyT = UI.CardTxt("t", buy.transform, Store.Price(d.id), prFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0F5A06"), 4.2f * k, 2.0f * k);
-            UI.Stretch(buyT.rectTransform, 40f * k, 22f * k, 40f * k, 14f * k);
+            // F124: 48*k inset reserves 4.2*k stroke so long VND prices stay >= 13.0% padded inside 336*k modal CTA
+            UI.Stretch(buyT.rectTransform, 48f * k, 22f * k, 48f * k, 14f * k);
             FitPrice(buyT);
             UISheenSweep.Attach(buy.transform, 10f * k, 42f * k, 180f * k);
 
@@ -4117,8 +4118,8 @@ namespace CityBlast
                 }
                 naDesc.horizontalOverflow = HorizontalWrapMode.Wrap;
                 naDesc.verticalOverflow = VerticalWrapMode.Truncate;
-                naDesc.resizeTextForBestFit = true; naDesc.resizeTextMinSize = 12; naDesc.resizeTextMaxSize = naSubFs;
-                naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = (ownedNoAds ? 24f : 44f) * k;
+                naDesc.resizeTextForBestFit = true; naDesc.resizeTextMinSize = 11; naDesc.resizeTextMaxSize = naSubFs;
+                naDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = (ownedNoAds ? 24f : 46f) * k;
 
                 if (ownedNoAds)
                 {
