@@ -1835,3 +1835,4 @@
 2027-01-02 11:56 | gemini |  | done | loop: handoff gemini build MERGED=6 (YIELD): U-356(1) L33 roof (456b6e32), report, mac-sho
 2027-01-02 12:06 | claude | U-356 | test PASS | 2495613f: 456b6e32 L33 mai roi 64 van, 46 nam lai 18 tan, mau van nam dE~2-6 so mai nguyen, 0 xuyen khoi dung; L32 0 vom doi; A/B shader cu/moi L10 het vach giua doc chop, L14/L22 on; 4 commit U-354 prep chi spec; m6gate 0, Console 0; report test-20270102-1156.md, mac-shots/2495613f; MCP cuoi luot ok (CityBlastU, 1 instance)
 2027-01-02 12:07 | claude | cg-good-20270102-115623-61157-16835 | pass | chấm PASS (unity/.loop/reports/test-20270102-1156.md)
+2027-01-02 13:15 | claude | U-301 | done | gap san-sang.md: 11 man vao game do lai Editor chinh (L53 L54 L56 L57 L59 L65 L71 L73 L75 L95 L96; L57 L65 L71 L73 moi), go L50 47d69f0e (bot 20/36 qua de Sieu kho), U-357(1)(4) kiem OK, rut L28 039b79dd (chua do), YIELD 13:09; MCP ok (CityBlastU only, Console 0 loi)
