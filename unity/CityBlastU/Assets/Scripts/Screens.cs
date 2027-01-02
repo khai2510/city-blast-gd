@@ -2587,15 +2587,16 @@ namespace CityBlast
                     var b7 = Boosters.Get(g7.booster);
                     if (b7 != null && !string.IsNullOrEmpty(b7.icon)) d7Spr = b7.icon;
                 }
-                // U-345 (F086): Center the [hero icon + Day 7 text] cluster horizontally inside the Day 7 bar
-                float d7IcSz = (shortScr ? 104f : 126f) * k;
+                // U-345 (F086) + F127: Center [hero icon + Day 7 text] vertically inside visible gold bar of ui-k2-gift-day7
+                // (d7Frame stretches -4*k bot / -14*k top = +5.0*k up, sprite opaque body shifts +5.83*k up -> visible gold center = +10.83*k)
+                float d7IcSz = (shortScr ? 98f : 114f) * k;
                 var c7Ic = UI.Img("ic", d7Slot, d7Spr);
                 c7Ic.type = UnityEngine.UI.Image.Type.Simple; c7Ic.preserveAspect = true; c7Ic.raycastTarget = false;
-                UI.Place(c7Ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-72f * k, 14f * k), new Vector2(d7IcSz, d7IcSz), new Vector2(0.5f, 0.5f));
-                UI.AddIconShadow(c7Ic, -8f * k, 0.44f);
+                UI.Place(c7Ic.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-72f * k, 20f * k), new Vector2(d7IcSz, d7IcSz), new Vector2(0.5f, 0.5f));
+                UI.AddIconShadow(c7Ic, -6f * k, 0.40f);
 
                 var d7TxtCol = UI.Node("row", d7Slot);
-                UI.Place(d7TxtCol, new Vector2(0.5f, 0.5f), new Vector2(72f * k, 2f * k), new Vector2(150f * k, d7H - 18f * k), new Vector2(0.5f, 0.5f));
+                UI.Place(d7TxtCol, new Vector2(0.5f, 0.5f), new Vector2(72f * k, 10.2f * k), new Vector2(150f * k, d7H - 18f * k), new Vector2(0.5f, 0.5f));
                 var d7Vlg = d7TxtCol.gameObject.AddComponent<VerticalLayoutGroup>();
                 d7Vlg.spacing = 0f; d7Vlg.childAlignment = TextAnchor.MiddleLeft;
                 d7Vlg.childControlWidth = true; d7Vlg.childControlHeight = true;
