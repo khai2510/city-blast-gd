@@ -180,7 +180,7 @@ namespace CityBlast
             Fx.I.SetAmbientBounds(new Vector3(L.padX, Mathf.Max(5f, sim.buildingH * 0.45f), L.padZ), Mathf.Max(12f, L.padR));
             AudioMan.I.Music("play");
             if (L.hard || L.boss) AudioMan.I.Sting("hard");
-            lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0; lessonRingM = null;
+            lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
             lessonDbl = idx == 2 && Save.D.Intro("t2dbl").f == 0;   // U-286
             lessonAgain = AgainOn && idx == 1 && Save.D.Intro("t2again").f == 0;   // U-310: until the second BLAST of a try on L2 (off: AgainOn)
@@ -539,7 +539,6 @@ namespace CityBlast
             {
                 tutor = Tutor.Make("Tap to place TNT!", true); lessonStep = 0; var h = PlanHost(0);
                 LessonPoints();   // U-292(1)
-                lessonRingM = h; lessonRingL = lessonL0;   // U-352
                 tutor.target = () => h != null && !h.dead ? (Vector2?)ScreenOf(OnHost(h, lessonL0)) : null;
                 Tut("l1_place", false);
             }
@@ -572,8 +571,6 @@ namespace CityBlast
         // kept 1 m off its end), only as far as needed for 64 pt. L1 wins with the TNT anywhere on these posts (Unity 31/12:
         // plan spots, +3/-1.2 m, +4/-1.5 m all 90-100 %). Points are kept in the post's own frame.
         Vector3 lessonL0, lessonL1;
-        // U-352: the part under the L1 lesson's ring while it asks for a TNT (steps 0 and 1) and the ring's point in its frame
-        Member lessonRingM; Vector3 lessonRingL;
         static Vector3 OnHost(Member h, Vector3 local) { return h.P + h.Q * local; }
         void LessonPoints()
         {
@@ -642,7 +639,6 @@ namespace CityBlast
                     {
                         var at = SecondLessonPoint(ref b, charges.Find(c => !c.fired));   // U-292(1)
                         var loc = Quaternion.Inverse(b.Q) * (at - b.P);
-                        lessonRingM = b; lessonRingL = loc;   // U-352
                         lessonStep = 1; tutor.SetText("One more TNT!"); Tut("l1_more", false);
                         tutor.target = () => b != null && !b.dead ? (Vector2?)ScreenOf(OnHost(b, loc)) : null;
                         var t1 = charges.Find(c => !c.fired);
@@ -652,7 +648,7 @@ namespace CityBlast
                 }
                 if (placed >= 2 && lessonStep == 1) lessonStep = 2;
                 // U-286 (Khai 31/12): L1 teaches one chain only, place -> BLAST. A double tap still fires here; its lesson is on L3.
-                if (lessonStep == 2) { lessonStep = 3; lessonRingM = null; tutor.dim = false; tutor.SetText("Tap BLAST!"); tutor.target = BlastScreen; Hud.I.GlowBlast(); Tut("l1_blast", false); }
+                if (lessonStep == 2) { lessonStep = 3; tutor.dim = false; tutor.SetText("Tap BLAST!"); tutor.target = BlastScreen; Hud.I.GlowBlast(); Tut("l1_blast", false); }
             }
             // U-286: the double-tap lesson, once, on L3: after the first TNT is placed, a ring on it for a few seconds (no dim,
             // never blocks: taps, turns, more TNT and BLAST all work as usual)
@@ -2699,7 +2695,6 @@ namespace CityBlast
             if (phase != Phase.Plan) return;
             // L1 lesson: only the ring takes taps before the first TNT
             if (lesson1 && tutor != null && charges.Count == 0 && !tutor.Inside(screen)) { DullTap(); return; }
-            if (LessonRingTap(screen)) return;   // U-352: a tap in the L1 ring puts the TNT on the ring's spot
             // U-310: a tap in the hand's ring always moves the hand on, wherever its TNT goes (a part in front can take it)
             if (againStep == 3 && tutor != null && tutor.Inside(screen)) { int ak = AgainNext(); if (ak >= 0) againDone[ak] = true; }
             Member m; Vector3 point, normal; bool touched;
@@ -2726,47 +2721,10 @@ namespace CityBlast
             lastTapT = Time.unscaledTime; lastTapPos = screen;
             if (dbl && charges.Exists(c => !c.fired)) { lastTapT = -9f; Blast(); return; }
             // U-77b: in the L1 lesson a slow re-tap on a placed TNT (the double tap missed the window) never stacks a second
-            // TNT on it; it only starts a new double tap. U-352: on "One more TNT!" no double tap fires (U-292(1)), so such a
-            // tap does nothing at all and is answered like any tap that does nothing (it was silent)
-            if (lesson1 && onCharge && charges.Exists(c => !c.fired)) { if (lessonStep == 1) DullTap(); return; }
+            // TNT on it; it only starts a new double tap
+            if (lesson1 && onCharge && charges.Exists(c => !c.fired)) return;
             if (m == null) { if (dblRaw && !touched) { missN = 0; rig.ResetFraming(); } else Missed(touched); return; }
             if (!Place(m, point, normal) && !m.keep) DullTap();   // no TNT left (a protected building has its own words)
-        }
-
-        // U-352 (tester, bản 110, 02/01: 3/3 fresh opens, 1320x2868 too): the hand's fingertip sits ~13 pt off the ring's centre
-        // (Tutor: the hand's pivot at the ring + (-10, -14) pt, the finger pad ~5 pt above the pivot) and L1's two plan posts
-        // stand side by side on screen, so on "One more TNT!" a tap on the fingertip took the tower post that already carries
-        // TNT 1, counted as a tap on that TNT (onCharge: its host) and the U-77b rule in Tap dropped it without a sound. While
-        // the L1 lesson asks for a TNT (step 0 with none placed, step 1 with one), a tap anywhere in the ring (Tutor.Inside: the
-        // fingertip is in it) now puts that TNT on the ring's own spot, where a tap on the ring's centre goes when that lands on
-        // the ring's part; else (another part is drawn over the ring's centre) on the ring's part, at its face toward the camera
-        // on that line. A tap nearer a placed TNT than the ring's centre is a tap on that TNT (Tap as before). Nothing fires
-        // here (U-292(1)); the hand and the ring are drawn as approved. True = the tap was taken.
-        bool LessonRingTap(Vector2 screen)
-        {
-            if (!lesson1 || tutor == null || armed != null || lessonStep > 1) return false;
-            var h = lessonRingM;
-            if (h == null || h.dead || h.anchor || h.go == null || !tutor.Inside(screen)) return false;
-            Vector3 at = OnHost(h, lessonRingL); Vector2 rs = ScreenOf(at);
-            float dRing = Vector2.Distance(screen, rs); int live = 0;
-            foreach (var c in charges)
-            {
-                if (c.fired) continue;
-                live++;
-                if (Vector2.Distance(screen, ScreenOf(c.world)) < dRing) return false;
-            }
-            if (live != lessonStep) return false;   // this step's TNT is in already: Lessons moves the ring on in the next frame
-            Member m; Vector3 point, normal; bool touched;
-            Aim(rs, out m, out point, out normal, out touched);
-            if (m != h)
-            {
-                m = h; point = at; normal = -cam.transform.forward;
-                var col = h.go.GetComponent<Collider>(); RaycastHit hit;
-                if (col != null && col.Raycast(cam.ScreenPointToRay(rs), out hit, 500f)) { point = hit.point; normal = hit.normal; }
-            }
-            lastTapT = Time.unscaledTime; lastTapPos = screen;   // as any tap (a double tap fires only once both TNT are in)
-            if (!Place(m, point, normal)) DullTap();   // no TNT left
-            return true;
         }
 
         // U-122: a tap that did nothing is still answered: the dull tap sound and the light "invalid" tick
