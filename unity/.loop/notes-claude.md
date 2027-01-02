@@ -4766,3 +4766,28 @@ Sau khi relay gộp: `git log --oneline -1 -- unity/CityBlastU/Assets/Resources/
 
 ### `uxtour.cs` (`5d9bbafb`, ghi chú handoff Gemini 14:42)
 Ảnh `shortage-vnd` ở 1320 (Pass 2): ví còn 1240 từ bước chuỗi thắng nên U-358 không mở thẻ → đặt ví 640 như Pass 3/4. `prepcc.sh unity/tools/bench/uxtour.cs`: OK (C# 6). Không cần chạy ở lượt build trừ khi có việc Shop / ví.
+
+## 2027-01-02 PREP (02/01 17:xx): U-343 chơi tiếp sau màn cuối = `af100c08` (công tắc `LevelLoop.On`, mặc định TẮT)
+QUEUE ghi U-343 "ready sau U-301 (L100 PASS), TRƯỚC bản TestFlight 100 màn": code viết theo N, để sẵn sau công tắc. **TẮT thì game y như cũ** (past the last level vẫn "New Levels Soon" / "More levels soon"); BẬT là một commit riêng một dòng (`OnDefault = true`), chỉ làm khi Lead cho (sau L100 PASS hoặc sớm hơn nếu Lead muốn).
+
+### Đổi gì (một commit, gỡ riêng được)
+- `LevelLoop.cs` (mới, `.meta` guid `4c2b2178…`): luật thuần (`Path`, `TierAt`, `Pick`, `Resolve`, `Begin`, `Won`) + phần game (`Bind`, `IndexAt`, `SlotAt`, `PositionOf`, `Started`, `NoteWin`). Bậc của p: đuôi 4/7 Khó, tròn chục Siêu khó, đuôi 9 nghỉ (JSON tier `R`), đuôi 1 = nhóm Easy, còn lại Thường. Nhóm của màn lấy từ chính màn (boss / hard / tier R / còn lại); màn ở vị trí 1–20 không lặp. Easy = 1/6 số màn Thường, lấy các màn Thường đầu đường chơi (đường 92 màn: L21 L22 L23 L25 L26 L27 L31 L32). Nhóm rỗng thì mượn nhóm kế (`Fallback`).
+- Mỗi nhóm đi theo vòng (đủ cả nhóm mới lặp), trong vòng bỏ qua màn đã chơi trong 15 vị trí gần nhất, không bao giờ hai vị trí liền nhau cùng màn. Màn chưa thắng bao giờ (`Save.D.bp` không có) phát trước, theo thứ tự đường chơi, ở vị trí kế cùng nhóm. Đây là mục (7): bản mới thêm màn, hay Order đổi làm người chơi bỏ sót màn.
+- Save: `SaveData.loop` (`LoopState`: seed, at/slot = màn lượt đầu của vị trí đang chơi, giữ tới khi thắng; wonAt/wonSlot = 40 vị trí thắng gần nhất; used = vòng hiện tại). Save cũ không có trường này → tạo khi cần, seed rút lần đầu cần một vị trí sau màn cuối.
+- App: `Info(idx)`, `Past(idx)` (thay `idx >= levels.Count` ở `Play` / `PlayLevel`), `PlayRun` dùng `ri` cho `levels` / `data`, gọi `LevelLoop.Started` trước `game.Begin`; `LevelInfo.tier`; `LevelLoop.Bind(levels)` sau khi đọc màn. Game.Win: `NoteWin` ngay sau khi `Save.D.level` tăng (firstWin). LevelData.SlotAt hỏi loop trước. Screens: `PastLast` false khi bật; Map vẽ tới `Save.D.level + 2`, nút nhãn màn lấy `App.Info`, khoá Map có slot màn đang chơi; thẻ Area "Area k+1 is open!". Overlays Win: "Next" (không "Home"). Economy `booster_refund.level` = vị trí. Sự kiện mới `loop_level` (docs/analytics-events.md §3).
+- TẮT = như cũ: mọi chỗ có nhánh `LevelLoop.On ?` giữ nguyên biểu thức cũ; `LevelLoop.SlotAt` / `PositionOf` trả 0; `Started` / `NoteWin` về ngay. Chỉ khác: JSON save có thêm khối `"loop":{…}` rỗng.
+
+### Đã kiểm ở PREP
+- `prepcc.sh unity/tools/bench/u343.cs`: OK (Assets 4 cấu hình, Editor, bench C# 6) trên wt và trên cây gộp thử `merge-tree ws-unity HEAD` (chỉ xung đột `notes-claude.md`, relay gộp union). `sep3.sh af100c08`: gỡ riêng được; cả 18 commit chưa vào ws-unity gỡ cùng lúc cũng được.
+- Chạy luật thật ngoài Unity (`/tmp/cbprep/u343h`: `GameP.dll` của prepcc + dotnet của Unity, job A/B y như bench): đường 92 màn (Order 1–47 + đề xuất 48–92) 20 hạt × 500 vị trí **23/23 đạt**: 100 % đúng nhóm, 0 lần liền nhau, lặp sớm nhất Thường 16 / Khó 17 / Easy 20 / Siêu khó 20 / nghỉ 20 vị trí (trung bình 75 / 50 / 79 / 30 / 115), vòng đủ, cùng hạt cùng dãy. 200 hạt × 3000 vị trí và đường 78 màn cũng đạt. B (100 → 120): người ở 95 / 100 / 101 chơi 101–120 đúng thứ tự, lặp từ 121; người đã thử màn lặp ở 101 giữ màn đó, L101 ra ở 122; người ở 130: 20 màn mới ra đúng vị trí đầu tiên của nhóm từ 130, mỗi màn một lần (xong ở 153). Bản rất nhỏ (N = 3, 20, 21, 25) không lỗi.
+- Siêu khó hiện chỉ có 3 màn (L30 L40 L50): mỗi màn quay lại sau khoảng 30 vị trí, tới khi có L60/70/80/90/100.
+
+### Kế hoạch lượt build (Unity MCP)
+1. refresh_unity + console 0 lỗi (file mới `LevelLoop.cs`: Unity giữ `.meta` có sẵn, không sinh guid mới).
+2. Hồi quy khi TẮT: `u258.cs` (SlotAt(999) = 999…), `u357home.cs` (past: "New Levels Soon", "Streak 2"), `u319.cs` (mạng) → như trước.
+3. `u343.cs` (loader reflection): A, B, C → `OK n` trong `/tmp/cbm/u343.txt`; soi `/tmp/cbm/u343-map.png`: nút N+1 (đã xong, nhãn tên màn gốc), N+2 (đang chơi), N+3 (khoá), Hard/Boss đúng bậc. Bench tự bật/tắt `LevelLoop.On` và trả save.
+4. Chơi thật với `CityBlast.LevelLoop.On = true;` (execute_code, chỉ trong phiên): save ở cuối (level = N) → Home "Level N+1", chơi thắng; một lượt thua → Try Again cùng màn; thoát Play mode / vào lại → cùng màn ở cùng vị trí; một vị trí Khó (thẻ chọn booster, nhãn Hard, xu Hard) và một vị trí Siêu khó (Boss, không quảng cáo xen trước Boss); Map vẽ tiếp, Rương "Play" (không "View Map"), thẻ Area ở vị trí tròn chục "Area k+1 is open!"; mạng (U-319) và iap không đổi.
+5. Không bật mặc định trong lượt này; ghi số vào report, để Lead quyết `OnDefault = true` (commit riêng).
+
+### Để Lead xem
+(a) "Nhóm Thường dễ nhất" (đuôi 1) hiện là 1/6 màn Thường đầu đường chơi (L21–L32, trừ Khó); nếu Lead muốn danh sách tay (theo số đo bot) thì thay `Path` ở một chỗ. (b) Màn tier `T` ở vị trí ≥ 21 (L21, L25) tính là Thường; màn tier `R` tính là nghỉ dù đang đứng ở vị trí không đuôi 9 (L33 L36 L41 L46 L55 …). (c) Map chơi lại một vị trí lặp cũ hơn 40 vị trí sẽ ra một màn cùng nhóm rút từ hạt giống (không còn bản ghi), số vị trí và phần thưởng không đổi.
