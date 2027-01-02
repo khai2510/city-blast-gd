@@ -9,6 +9,9 @@
 // end of the 3D chain (Fx u223_ball_chain3d), viewport y; kept: the lowest of each (> 1 = above the screen's top edge) and
 // the frames at or under 1. The ball's width on screen at its lowest point and the reticle's width (% of the view's width);
 // yaw = how far the turn (rot) moved the camera, degrees.
+// U-348: a line "set <Name>=<value> [<Name>=<value> ...]" (public statics of CityBlast.Game: BallHeavyMax, BallHeavyDentK,
+// BallSpareColumns 0/1, BallDmg, BallHeavyHp, BallLoosenR ...) holds for the jobs after it; every result line starts with
+// "[HeavyMax .. DentK .. SpareCol .. Dmg ..]"; the old values are put back at the end (also on an error).
 // Writes /tmp/cbm/u334.txt, one line per job, DONE last. Lives off for the run; the save (boosters) put back at the end.
 Application.runInBackground = true;
 var BF = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
@@ -23,7 +26,11 @@ string outp = "/tmp/cbm/u334.txt"; System.IO.Directory.CreateDirectory("/tmp/cbm
 System.Action<string> W = s => System.IO.File.AppendAllText(outp, s + "\n");
 string key0 = CityBlast.Save.Key, save0 = PlayerPrefs.GetString(key0, ""), d0 = JsonUtility.ToJson(CityBlast.Save.D);
 bool livesOn0 = CityBlast.LivesConfig.On; CityBlast.LivesConfig.On = false;
-System.Action restore = () => { CityBlast.LivesConfig.On = livesOn0; PlayerPrefs.SetString(key0, save0); PlayerPrefs.Save(); CityBlast.Save.D = JsonUtility.FromJson<CityBlast.SaveData>(d0); };
+// U-348: a job line "set <Name>=<value> ..." sets public static fields of CityBlast.Game (float, int or bool: BallHeavyMax,
+// BallHeavyDentK, BallSpareColumns, BallDmg, BallHeavyHp, BallLoosenR ...) for the jobs after it; all put back at the end
+var knob0 = new Dictionary<System.Reflection.FieldInfo, object>();
+System.Action restore = () => { foreach (var kv in knob0) kv.Key.SetValue(null, kv.Value);
+  CityBlast.LivesConfig.On = livesOn0; PlayerPrefs.SetString(key0, save0); PlayerPrefs.Save(); CityBlast.Save.D = JsonUtility.FromJson<CityBlast.SaveData>(d0); };
 // ---- Game view size (as u319.cs)
 var ea = typeof(Editor).Assembly; var tGV = ea.GetType("UnityEditor.GameView"); var tGS = ea.GetType("UnityEditor.GameViewSizes"); var tS = ea.GetType("UnityEditor.GameViewSize"); var tT = ea.GetType("UnityEditor.GameViewSizeType");
 var sizes = typeof(ScriptableSingleton<>).MakeGenericType(tGS).GetProperty("instance").GetValue(null, null);
@@ -38,6 +45,22 @@ System.Action sizeBack = () => { pSel.SetValue(gv, gi0, null); gv.Repaint(); };
 var jobs = new List<string>();
 foreach (var ln in System.IO.File.ReadAllLines("/tmp/cbm/u334-jobs.txt")) if (ln.Trim().Length > 0) jobs.Add(ln.Trim());
 var IC = System.Globalization.CultureInfo.InvariantCulture;
+System.Func<string, string> setKnobs = spec => {
+  string res = "";
+  foreach (var kvs in spec.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries))
+  {
+    var eq = kvs.Split('='); var fi = eq.Length == 2 ? tG.GetField(eq[0], System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static) : null;
+    if (fi == null || fi.IsLiteral || fi.IsInitOnly) { res += " " + kvs + ":UNKNOWN"; continue; }
+    if (!knob0.ContainsKey(fi)) knob0[fi] = fi.GetValue(null);
+    object v = fi.FieldType == typeof(float) ? (object)float.Parse(eq[1], IC) : fi.FieldType == typeof(int) ? (object)int.Parse(eq[1], IC)
+      : fi.FieldType == typeof(bool) ? (object)(eq[1] == "1" || eq[1].ToLowerInvariant() == "true") : null;
+    if (v == null) { res += " " + kvs + ":TYPE " + fi.FieldType.Name; continue; }
+    fi.SetValue(null, v); res += " " + eq[0] + "=" + System.Convert.ToString(fi.GetValue(null), IC);
+  }
+  return res; };
+// the U-334 / U-348 knobs as they are now, on every result line
+System.Func<string> knobs = () => "HeavyMax " + CityBlast.Game.BallHeavyMax + " DentK " + CityBlast.Game.BallHeavyDentK.ToString("0.00", IC) + " SpareCol " + (CityBlast.Game.BallSpareColumns ? 1 : 0)
+  + " Dmg " + CityBlast.Game.BallDmg.ToString("0", IC);
 System.Func<double> now = () => EditorApplication.timeSinceStartup;
 System.Func<float, string> P = x => x.ToString("0.0", IC);
 int k = 0, stage = 0, sw = 0, lastFrame = -1, frames = 0, onFrames = 0, shotN = 0; double t0 = 0, tSwing = 0; bool at2 = false, at6 = false;
@@ -62,6 +85,7 @@ cb = () => {
     if (!EditorApplication.isPlaying) { restore(); sizeBack(); EditorApplication.update -= cb; return; }
     EditorApplication.isPaused = false;
     if (k >= jobs.Count) { CityBlast.App.I.GoHome(0, true, true); restore(); sizeBack(); W("DONE"); EditorApplication.update -= cb; return; }
+    if (stage == 0 && jobs[k].StartsWith("set ")) { W(jobs[k] + " |" + setKnobs(jobs[k].Substring(4))); k++; return; }   // U-348
     var pr = jobs[k].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
     int pos = int.Parse(pr[0]); int rot = int.Parse(pr[1]); float zoom = float.Parse(pr[2], IC); string shot = pr[3];
     string wh = pr.Length > 4 ? pr[4] : "-"; int nSw = pr.Length > 5 ? int.Parse(pr[5]) : 2;
@@ -128,7 +152,7 @@ cb = () => {
       else if (now() - tSwing > 40) { log += " SWINGTIMEOUT"; stage = 5; }
       return; }
     if (stage == 5) {
-      W(jobs[k] + " |" + log + " || chainTop min " + minTop.ToString("0.00", IC) + " 3d " + minTop3d.ToString("0.00", IC) + " onScreen " + onFrames + "/" + frames
+      W(jobs[k] + " [" + knobs() + "] |" + log + " || chainTop min " + minTop.ToString("0.00", IC) + " 3d " + minTop3d.ToString("0.00", IC) + " onScreen " + onFrames + "/" + frames
         + " ball " + P(ballPct) + "% ret " + P(retPct) + "% final " + P(g.sim.Score() * 100f));
       k++; stage = 0; }
   } catch (System.Exception e) { W("ERR " + e); restore(); sizeBack(); EditorApplication.update -= cb; }

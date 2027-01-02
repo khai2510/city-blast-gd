@@ -2427,6 +2427,13 @@ namespace CityBlast
         public const float BallVisD = 6.0f;
         public static float BallDmg = 1150f, BallDrive = 5500f, BallLoosenR = 8.5f, BallLoosenMul = 0.55f, BallHeavyHp = 700f;
         public static int BallMaxKills = 40, BallHeavyMax = 1;
+        // U-348 (QUEUE: "Wrecking Ball ở tháp bê tông: cú đầu như không phá gì", L45 1.5 %, L40 1.6 %, L29 0 %, then swing 2 L45
+        // 87 %; want swing 1 10-35 %, two swings < 60 % on the tall towers, swing 1 never drops a whole tower, a chunk of wall and
+        // floor scooped out along the ball's path; arc, size, count and price kept): Sim.SweepHit's heavyDentK / spareColumns.
+        // BallHeavyDentK >= 0: the heavy parts a swing may not break take that share of the hit (never below 1 hp), not the whole
+        // hit down to 1 hp; BallSpareColumns: heavy columns never break in a swing, BallHeavyMax goes to slabs, beams, walls.
+        // -1 / false = U-334 as measured. Statics: tools/bench/u334.cs "set" lines sweep them (with BallHeavyMax, BallDmg ...).
+        public static float BallHeavyDentK = -1f; public static bool BallSpareColumns = false;
         public static float BallTopVy = 1.12f;   // the chain's top stays above this viewport y (the top edge = 1)
         public int lastBallKills; public float lastBallEnergy;   // read by the bench (unity/tools/bench/ball.cs)
         // U-334: where the swing is, for the bench (u334.cs): th in degrees along the arc (-70..70), 100..200 while it is pulled up,
@@ -2534,7 +2541,8 @@ namespace CityBlast
                 if (step > 1e-4f)
                 {
                     vdir /= step; float e0 = energy;
-                    int n = sim.SweepHit(prev, pos, BallDmg, BallRc, BallR, near, done, ref kills, BallMaxKills, ref energy, EMIN, 14000f, ref clang, th >= TH1, dents, BallHeavyHp, heavyLeft);
+                    int n = sim.SweepHit(prev, pos, BallDmg, BallRc, BallR, near, done, ref kills, BallMaxKills, ref energy, EMIN, 14000f, ref clang, th >= TH1, dents, BallHeavyHp, heavyLeft,
+                        BallHeavyDentK, BallSpareColumns);   // U-348 (off: -1 / false)
                     if (near.Count > 0) sim.Drive(pos, vdir + Vector3.up * 0.1f, BallDrive * e0 * (dth / TH1), BallR + 0.8f);
                     if (n > 0 && !contact)
                     {   // the first block: the feel of the old single hit (caption, sound, shake, chips). U-334(d): harder, as big as the ball
