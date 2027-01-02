@@ -1,0 +1,55 @@
+---
+name: cb-level-factory
+description: Cách làm một màn City Blast từ thẻ tới lúc đạt trên Unity (L48–L100), gồm luật, lệnh, cổng đo, lỗi đã gặp và cách sửa. Đọc trước khi thiết kế, dựng, sửa hay chấm bất kỳ màn nào. Use when designing, fixing or measuring a City Blast level.
+---
+
+# Xưởng màn City Blast
+
+Viết cho cả Claude và Gemini. Người dựng không tự chấm màn của mình. Repo công khai: không tên đối thủ, không khoá, không dữ liệu cá nhân.
+
+## 1. Điều quan trọng nhất (rút từ 02/01/2027)
+1. **Chỉ số Unity mới kết luận được đạt.** Cổng web (`ugate.js`) và bot web chỉ để loại sớm. L54 web 25,7 và L66 web 1,9 đều "qua", nhưng Unity thắng ngay đợt 1 với ≤ 1/3 TNT (91 và 100). Lô L71–L99: 17 màn đạt web, Unity trả 12.
+2. **Đo Unity ngay từ biến thể đầu**, đừng làm đẹp xong mới đo.
+3. **Không để một cú ngã ăn quá nửa màn.** L53 L56 L59 L62: một cụm ngã được 55–75 % điểm. Chân mỏng thì thắng rẻ, chân dày thì bot không thắng nổi; chỉnh chân không cứu được. Phải chia lại khối lượng.
+4. **Lời giải phải chắc.** L71, L75, L86 có lúc thắng lúc không. Chạy 3 lượt, thắng cả 3.
+
+## 2. Luật màn
+- Khó đến từ kết cấu nhìn thấy được: dày hơn, vật liệu cứng hơn, nhiều lớp, thứ tự nổ. Không HP ẩn, không bớt TNT để làm khó. Từ L12: trên 20 TNT.
+- Toà là nhà thật, đứng trên đất, tầng trệt hợp lý. Không 4 cột chân cà kheo.
+- Hai màn liền nhau không cùng bố cục, không cùng bài học. Mọi toà chạm được ở góc mở hoặc sau một lần xoay.
+- Nhà xanh (phải giữ): đặt bừa phía trước không được quật trúng nó ngay đợt 1.
+- Bậc theo vị trí: từ 51, số tận cùng 4 và 7 là Khó, tròn chục là Siêu khó, tận cùng 9 là rất dễ, còn lại Thường.
+- Khối vật lý: mỗi toà ≤ 270, cả màn ≤ 450.
+
+## 3. Ngưỡng đạt trên Unity
+| Phép đo | Đạt khi |
+|---|---|
+| Đứng yên | 0 mối gãy, 0 % đổ |
+| Lời giải (S) | thắng 3/3 lượt |
+| Lối rẻ đợt 1, ≤ 1/3 TNT (Thường, Khó, Siêu khó) | không lối nào ≥ 85 %; sát 75–85 thì lặp 3 lượt |
+| Một quả ở 1/3 trên (T), 3 lượt, lấy xấu nhất | ≤ 50; 30–50 là "để ý" |
+| m6phys | không SLIDE, không WRONGSIDE |
+| Bot mù noise 1, 6 lượt × 3 vai | Thường ≥ 12/18 · Khó 6–11 · Siêu khó 5–9 · rất dễ gần như thắng hết |
+Sau đó trong game: 10 lượt tester (Thường 7–9/10).
+
+## 4. Quy trình
+1. **Thẻ** `unity/levels-gd/U<n>/1-GD-SPEC.md` (mẫu tốt: U81, U85). Bắt buộc có bảng: từng toà · khối lượng % điểm · chân · số TNT cần · hướng ngã · ngã trúng ai. Cộng thử: cách rẻ nhất với 1/3 TNT được bao nhiêu %? Trên 60 % thì vẽ lại, đừng dựng.
+2. **Dựng** `unity/tools/levelgen/lv/L<n>.js` (bố cục, `tntStart`, `base.pierTnt`, `sol`, `solW`) và `K<n>-<tên>.js` (kiểu nhà). Mẫu: `L85.js`, `K85-weavers.js`.
+3. **Kiểm web** trong thư mục `unity/tools/levelgen/lv`: `bash lv.sh <n> build`, `check` (đứng yên, lời giải), `export` (JSON ra `/tmp/u301/L<n>/exp/`). Không cần chờ `ugate.js` hay `blind`.
+4. **Đo Unity** (không cần Unity của guồng): `/Users/khaile/cb-do2/do.sh --nhanh <n hoặc đường_dẫn.json>`; qua rồi mới bỏ `--nhanh` để chạy bot. Trạm dùng chung, tối đa 2 màn một lần; đang bận thì chờ, không xoá khoá. Ai không chạy được lệnh này thì để JSON vào `unity/.loop/run/plan-3010/levels/cho-do/`, Lead đo và ghi kết quả vào `do-unity/ket-qua-tong.md`.
+5. **Sửa**: tối đa 3 biến thể một thiết kế, mỗi biến thể đổi một thứ. Hết 3 thì ghi "chưa đạt" kèm số, đổi thiết kế.
+6. **Nộp**: mỗi màn một commit tách riêng (gỡ được mà không đụng màn khác), ghi số đo vào thẻ. Đưa vào game là việc của lượt Claude.
+
+## 5. Bệnh và thuốc
+| Thấy gì | Vì sao | Sửa |
+|---|---|---|
+| Thắng đợt 1 với ≤ 1/3 TNT | một toà kéo toà khác, hoặc toà quá nặng điểm | giãn khe lớn hơn tầm ngã, đổi trục ngã ra chỗ trống, chia điểm đều |
+| Qua lối rẻ nhưng bot thua hết | chân quá dày, hoặc chỉ một cách thắng | trộn chân: vài toà 2 quả, vài toà 3 quả (như L85) |
+| Lời giải lúc được lúc không | số quả đúng ngay mép gãy | thêm 1 quả dự phòng mỗi chân, hoặc hạ nhẹ `pierTnt` |
+| 1 quả trên cao làm sập | thân trên nặng trên chân mảnh | thân trên nhẹ hơn, chân bè rộng |
+| Toà trượt thay vì ngã | chân ngắn, đáy rộng | cao chân hơn, `weak-tip` hoặc `stiff-tip` |
+| OOPS ngay đợt 1 | nhà xanh nằm trên đường ngã | dời nhà xanh hoặc xoay trục ngã |
+| Thùng đỏ quyết định cả ván | thùng nổ dây chuyền | bớt thùng, để xa chân chịu lực |
+
+## 6. Giới hạn máy
+Mỗi người một tiến trình mô phỏng, `nice -n 10`; trình duyệt cả máy tối đa 2 (`lv.sh` tự giữ). Không tắt tiến trình của người khác.

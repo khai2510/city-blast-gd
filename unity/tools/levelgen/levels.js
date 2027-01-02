@@ -231,7 +231,11 @@ const U6 = {
     { id: 'C', kind: 'g7uBrickHouse', x: 6.7, z: 0, hx: 3.0, hz: 4.0, fh: 6.0, ns: 2, bg: 114, awn: 0xC63E30, chimney: 1.2 },
     { id: 'D', kind: 'g7uBrickHouse', x: 13.9, z: 0, hx: 3.0, hz: 4.0, fh: 5.5, ns: 2, bg: 115, awn: 0x2F5E8E }
   ],
-  charges: { tnt: 20 }, tntStart: 20,
+  // U-328 (Lead 01/01/2027 17:10: L6 short of TNT, blind 18/30, before the first booster at L9): more TNT only, buildings unchanged.
+  // Unity build 02/01 08:1x, BotBench blind 10 x 3, no rescue (u328.cs ladder): 20 TNT 23/30 (moi 4/10 at 55 %, thuong 10, gioi 9),
+  // 22 24/30 (moi 4/10), 24 29/30 (moi 9, thuong 10, gioi 10) and, file at 24 in a fresh Play, 29/30 again (moi 9: its one loss is out
+  // of TNT; 93 % of the stock used by moi) -> 24. Sample 4 TNT in one BLAST: 77.7 % on Unity, no wave-1 win (4 < 24 / 3): the rule holds.
+  charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Drop the tower onto the row!',
   ftip: 'Drop the tall tower onto the row.',
   // T:x+ floor 0 = the tower's right piers, z descending: [0] front, [1] mid (both in view), [2] back (behind house B); the mid one x 4
