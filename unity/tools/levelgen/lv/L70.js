@@ -24,3 +24,4 @@ module.exports = {
   pad: { dx: 1, dz: 1, r: 19 },
   u42: { legs: ['T'], wrong: ['E1'], other: true, occInfo: 'L70 court', multi: { w1min: 3, w1max: 70, extra: [] } }
 };
+if(process.env.V70 === 's') module.exports = require('./L70s.js');   // the spare Boss level for the play positions 60 / 70 / 80
