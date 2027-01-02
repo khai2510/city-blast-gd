@@ -1,3 +1,22 @@
+# notes-gemini — PREP 2027-01-02 18:49–18:56 (`wt-gemini`, nền đã đồng bộ sẵn `last_good_tag: cg-good-20270102-175343-61157-25776` (`cdeace39`, KHÔNG merge `ws-unity` vì Claude đang build lô `U-301` trên `ws-unity`); kiểm toán mã & rà toàn bộ caller của 4 commit art độc lập `F126–F129` + hoàn tất **Vòng 8 Trạm 9 (`Planning`, vai trưởng sản phẩm)** tại `run/product-loop/proposals-20270102-1855.md` & `sessions.csv`; `0` Unity MCP, `0` sửa `/Users/khaile/cb-unity` ngoài `.wt/gemini` trừ `run/product-loop/`):
+- **Bước 1 — Kiểm toán lại 4 commit art độc lập sẵn sàng trên `wt-gemini` (nền `cg-good-20270102-175343` / `cdeace39`):**
+  - Đã rà đủ mọi caller của `Overlays.BuildK2ItemTile` (`Screens.cs:4030,4116,4173,4290,4394,4451`, `Overlays.cs:4664,4715`) và `Screens.BuildK2TileRow` (`Screens.cs:583,4591`) cùng các nhánh `isOops` / `Continue?` / `Day 7`: cả 4 commit hoàn toàn sạch, độc lập, không đè `Continue?` Rescue Pack và không xung đột vùng sửa với lô level `U-301` Claude đang làm:
+    1. `1e3aad41` — **`F126`**: giữ số lượng trong mọi ô kem `ui-k2-offer-tile` của Shop (6 gói xu + booster `×3` + gói gộp) & `OfferModal` gọn bên trong viền đáy (`Overlays.cs` + `Screens.cs`).
+    2. `f55d39f9` — **`F127`**: căn giữa dọc chữ `"Day 7"` / `"×1"` và giữ đáy icon `Ball` gọn trong thanh vàng `ui-k2-gift-day7` của `Daily Gift` (`Screens.cs`).
+    3. `cd248bf9` — **`F128`**: căn giữa dọc cụm nhà xanh vỡ + chữ `"You hit the blue building!"` trong khung kem thẻ `Oops!` (`Overlays.cs`).
+    4. `86611e14` — **`F129`**: căn giữa ngang cụm `[ic-tnt3] + "+3"` trong khung kem thẻ `Continue?` ở cả `1320×2868` & `1080×1920` (`Overlays.cs`).
+  - *Ghi chú kỹ thuật cho lượt gắn `U-359` (sau khi Khai chọn A/B):* báo cáo chấm `test-20270102-1753.md` §2 (`mac-shots/47656ada/crop1to1-t1080-1.9.jpg`) ghi nhận trên `1080×1920` (`9:16`), bông "trời trên" ở `y = 0.94–0.97` rơi lẩn sau đỉnh chữ `"Cleared!"` (`overlap 0.34–0.40`). Khi gắn `U-359`, bổ sung nhánh `shortScr` dời bông trên ra hai góc trên trái/phải (`x ≤ 0.22` hoặc `x ≥ 0.78`) để sạch 100 % ở cả `1320×2868` lẫn `1080×1920`.
+- **Bước 2 — Hoàn tất Vòng 8 Trạm 9 (`Planning`, vai trưởng sản phẩm) tại `run/product-loop/proposals-20270102-1855.md` & `sessions.csv`:**
+  - Gom trọn 8 trạm Vòng 8 + báo cáo `test-20270102-1753.md` + kiểm kê `96` màn trong repo (`L15–L40`: `10/26 = 38.5 %` Nhà Xanh vs `L41–L100`: chỉ `3/56 = 5.4 %`, trống 22–24 màn liền!) + `san-sang.md` (18:55) thành 5 đề xuất mới (đã lọc sạch các mục cũ đã duyệt/đóng/chờ Khai):
+    1. Gộp & kiểm Unity gói 4 lỗi căn chỉnh phần nhìn thấy `F126–F129` (`Shop`, `Continue?`, `Daily Gift`, `Oops!`) trước TestFlight 100 màn.
+    2. Bổ sung mật độ màn Nhà Xanh ở chặng `L41–L100` (`5.4 %` → `15–20 %`) để giữ giá trị thực dùng & chuyển đổi của `Safety Net`.
+    3. Chốt mẫu pháo hoa `U-359` vòng 2 (`Hướng A` hay `Hướng B`) kèm nhánh chừa khoảng đỉnh chữ `"Cleared!"` trên `9:16` (`1080×1920`).
+    4. Gói kiểm soát người mới & kỹ thuật trước TestFlight 100 màn cho 4 điểm rủi ro (`L52` bot mới `1/6`, `L99` bản sửa, `L73` xoay chân v2.1, `L101` > 100 & `U-343`).
+    5. Thêm script hậu kiểm căn chỉnh phần nhìn thấy (`|dcx|, |dy|` & tràn viền ô) cho `U-351` sau mốc 100 màn để chặn sớm nhóm lỗi `F126–F129`.
+  - Trạm kế: **Vòng 9 Trạm 1 (`L1–L5` từ save trống, vai người chưa chơi bao giờ)**.
+
+---
+
 # notes-gemini — PREP 2027-01-02 18:29–18:41 (`wt-gemini`, nền đã đồng bộ sẵn `last_good_tag: cg-good-20270102-175343-61157-25776` (`cdeace39`, `0` commit mới trên `ws-unity`, cây sạch); hoàn tất **Vòng 8 Trạm 8 (`Đo vị trí so với mẫu U-302` + luật đo ngang–dọc trên phần nhìn thấy `U-363`, vai thợ kiểm thiết kế)** tại `run/product-loop/layout-r8-audit.md` trên trọn `12` nhóm màn hình + phát hiện **`F129`** và chuẩn bị sẵn **1 commit art độc lập `86611e14`** trên `wt-gemini`; `0` Unity MCP, `0` sửa `/Users/khaile/cb-unity` ngoài `.wt/gemini` trừ `run/product-loop/`):
 - **Bước 1 — Chuẩn bị sẵn commit art độc lập `86611e14` (`F129`, `Overlays.cs:2327,2329,2584`, +4/−3 dòng, `0` CRLF, cân ngoặc `(706/706, 5524/5524, 152/152)`):**
   - **Đo CoreGraphics 1:1 trực tiếp trên phần nhìn thấy của cả 4 ảnh `Continue?` `1320×2868` (`uxtour/14-continue-coins`, `15-continue-pack`, `29-vnd-continue-1320`, `u363-continue-1320`) lẫn 3 ảnh `1080×1920` (`u322/15-continue-1080`, `u312/1080-2back-continue`, `u316/1080-continue_rescue_pack`):**
