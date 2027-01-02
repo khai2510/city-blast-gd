@@ -95,3 +95,32 @@ Nhà thấp cần hai chân: dùng 4 trụ (`nn: 2`) và base `stiff` (`hold` 0)
 Kiểm nhanh tám kiểu ngã và T trên web trong một trình duyệt, khoảng 2–3 phút, trước khi xếp đo.
 Màn Siêu khó phải có `boss: true`: game đọc cờ `boss`, không đọc `tier`.
 Ván bot thêm phải chốt trước hạt giống và dải; số của hạt giống đã thấy không tính lại.
+
+## Bot và độ khó Siêu khó (wt-levels4, 02/01, log trạm)
+Nguồn: L80 Iron Parliament ba bản (28, 32, 30 TNT; bot 11, 11, 10/18), L100 Crown Court (26 TNT; 7 và 8/18), L70 Archway Tower (26 TNT: 3/18; 30 TNT: 7/18). Mẫu nhỏ: ba thiết kế, mỗi vai 6 ván một lượt. "Chính / phụ" = quả đặt vào toà chính / nhà phụ.
+
+| Vai | Quả mỗi đợt | Số đợt | Đợt 1, L80 | Đợt 1, L100 | Đợt 1, L70 |
+|---|---|---|---|---|---|
+| mới | 4–5, hầu như rải từng quả | 5,5–7 | chính 2, phụ 3, 1 điểm | chính 2, phụ 3, 1 điểm | chính 3, phụ 3, 1 điểm |
+| thường | 9–11, chồng 3–4 | 2,7–3 | chính 6–7, phụ 5–6, 39–61 điểm | chính 7, phụ 4, 22 điểm | chính 2, phụ 9, 9–10 điểm |
+| giỏi | 7–10, chồng 3–4 | 2,7–3,8 | chính 10–12, phụ 0–3, 44–51 điểm | chính 10, phụ 0–1, 51 điểm | chính 7–8, phụ 3–4, 22–48 điểm |
+
+- Cả ván, bot thường dồn vào toà chính 25–34 % số quả ở L80, 50 % ở L100, 34–44 % ở L70. Tỉ lệ này một mình không đoán được thắng thua.
+- Số quả đã dùng đến hết đợt đầu tiên tổng điểm ≥ 40: bot thường 12–17 ở L80 (thắng 4–5/6), 18 ở L100 (2/6), 26–28 ở L70 (0–2/6; có ván không tới). Bot giỏi 11–17 quả ở cả ba màn, thắng 5–6/6; riêng L70 với 26 quả chỉ 3/6.
+- Vậy ở ba màn này, chỗ tách dễ và khó là vai thường tới mốc 40 điểm sớm hay muộn. Vai giỏi gần như luôn thắng, vai mới gần như luôn thua. Đọc đợt 1 của vai thường trước: từ khoảng 40 điểm là dấu hiệu dễ, 10–22 điểm là vùng hai màn đạt. Chỉ là tương quan: L80 bản 30 quả có 61 điểm mà 36 ván khác nhau vẫn ra 17/36, trong dải. Kết luận bằng BOTS=12.
+- Thêm TNT chưa chắc làm bot dễ thắng: L80 28, 32, 30 quả đều 10–11/18 (kết cấu có đổi kèm); L70 26 lên 30 quả thì 3 lên 7/18.
+- **Hạt giống:** mỗi vai chạy hạt 1..BOTS (mặc định 6), nên đo lại với BOTS=6 chỉ là chơi lại đúng 18 ván cũ (L50, L77, L80, L100 đều vậy), không được cộng gộp. "Đo thêm" (Lead 02/01) = một lượt mới `BOTS=12 BOTS_ALWAYS=1 NHANH_BOT=1 hang.sh --nhanh <json>`: 36 ván khác nhau, kiểm đầu ra có "/36". Chốt dải trước khi đo, chỉ tính lượt này: Thường ≥ 24, Khó 12–22, Siêu khó 10–18 trên 36.
+
+Bài học màn 90 Grand Terminal (02/01 tối, `do-unity/0102-184559-c`): tăng chân cả ba nhà thấp đưa bot từ 12/18 xuống 19/36; tăng riêng chân ga thêm một nấc không thấy đổi (18/36 ở cả hai bản khi đếm một lượt BOTS=12). Bot web khắt hơn trạm (web 4/18, trạm 9–10/18 cùng bản): chỉ dùng web để so các mức với nhau. Kiosk 2,9 → 3,5 làm bot web tụt còn 2/36 và lời giải mẫu hỏng vì 3 quả không còn đủ: đừng vượt mốc 3 quả / 4 quả khi chỉ muốn khó thêm chút ít. Nhà dài hai hàng chân: lời giải đánh hai chân giữa ở mặt dài, không đánh đầu hồi (100 % so với 82 %).
+
+Bài học màn 73 Fuse Alley (02/01 tối, `do-unity/0102-193231`, `0102-193327-c`): **S WRONGSIDE có thể do thế hoà làm tròn, không phải do kết cấu.** Nhà bốn trụ góc: trụ mất đầu tiên cách tâm bằng nhau theo x và z (sau khi chia nửa cạnh), không có bom trong 2,5 m thì `Go` / `SideOf` (Sim.cs) chọn hướng theo sai số float. L73 A1 ở x −14,00 luôn đổ theo z, còn S chờ +x.
+- Dấu hiệu: `lean10` gần 0 (0,00–0,01) dù nhà vẫn đổ. Ngã đúng về +x thì `lean10` khoảng 0,17–0,18.
+- Đừng sửa tường hay `shove` trước: thử trên L73, `lean10` vẫn 0,00. Dịch nhà 2 cm là đủ (S 3/3 nhanh, 5/5 nhịp thật).
+- Dịch toạ độ chỉ làm phép S đọc đúng. Phải kèm phép thử bom thật: đặt quả vào các trụ lộ ở góc mở, 10 lượt nhịp thật, ngã về phía có bom ≥ 9/10, không SLIDE.
+- Lời giải phải chia đúng đợt: tệp L73.txt cũ ghi cả 15 quả vào đợt 1 nên rớt 84,0. Đợt dự phòng nhắm vào phần còn đứng (trụ xa), không nhắm thân trên: thân vỡ rồi thì không đặt được quả nào.
+
+### Bot sát mép dải (Lead 02/01)
+Một lượt 36 ván có sai số khoảng ±3 ván; bảy cặp trạm–Editor lệch cả hai chiều. Khi dựng, nhắm giữa dải (Khó 15–19, Siêu khó 12–16). Kết quả cách mép ≤ 2 ván, trong hoặc ngoài: thêm đúng một lượt 36 ván hạt 13–24 và chốt theo tổng 72 (Khó 24–44, Siêu khó 20–36). Chạy lại cùng hạt không tính là lượt mới. Không có lượt thứ ba.
+
+### Phép bom thật và trục z (02/01)
+z của file màn và lời giải (web) ngược dấu z của Unity. Mặt "z+" trong m6phys là Unity: đặt nhầm là dán bom vào mặt sau trụ và đọc sai hướng ngã. Dùng `/Users/khaile/cb-do/bom-that/do-bom.sh`, đặt theo đúng toạ độ lời giải. Màn Khó / Siêu khó: 10 lượt nhịp thật, ≥ 9/10 ngã về phía bom, 0 SLIDE (trượt ≥ 1,5 m).
