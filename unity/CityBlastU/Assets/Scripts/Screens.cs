@@ -1929,7 +1929,10 @@ namespace CityBlast
                     playStreakPill.gameObject.SetActive(stShown > 0);
                     if (stShown > 0)
                     {
-                        bool showGoal = stLeft > 0 && stCoins > 0;
+                        // U-357(4) (tester bản 110, 1/1: Home after the last level read "Streak 2 · +40"): only a new level's win moves
+                        // the streak (Streak.Counts: replays neither add nor break), and past the last level there is none, so no
+                        // chest can be won: the streak shows as it is, without a goal, as when a set is done. New levels bring it back.
+                        bool showGoal = stLeft > 0 && stCoins > 0 && !PastLast;
                         playStreakTxt.text = showGoal
                             ? ("Streak " + stShown + " · +" + stCoins)
                             : ("Streak " + stShown);

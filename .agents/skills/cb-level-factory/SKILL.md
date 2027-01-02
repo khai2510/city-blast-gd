@@ -65,3 +65,14 @@ Trước khi nhận một màn: T (một quả trên cao) đo 10 lượt, một 
 Máy đầy tải (02/01 11:30, CPU 85 %): trên web chỉ chạy build và kiểm đứng yên; không chạy quét lối rẻ hay bot web (ug.js, x.js, blind), vì Unity mới là số quyết định. Bản mới luôn đo `--nhanh` trước, qua rồi mới xếp lượt đo đủ.
 Khoảng cách tim hai nhà cạnh nhau phải lớn hơn khoảng nửa chiều cao nhà, hoặc đặt chéo: L62 nhà cao 23,6 m, tim cách 7,9 m nên ngã là đè nhà bên, trượt cả 3 lần.
 Giới hạn 3 biến thể: chỉ tính bản khác kết cấu đã đo trên Unity; phác trên web và đổi TNT không tính. Bản thứ 3 trượt là dừng, vẽ lại bố cục (vẽ lại thật thì đếm lại từ đầu).
+Lời giải cũng là một lối: nếu các đợt đầu của lời giải ≤ 1/3 TNT mà đã thắng thì tính là lối rẻ, cùng ngưỡng (L48, L70 dính).
+Trước khi xếp đo, xem ảnh tĩnh ở góc mở: mỗi nhà phải lộ trọn bề ngang ít nhất một chân cần đặt TNT. Đổi chỗ đứng sau khi đã đo là tốn một bản (L64, L67).
+Màn Khó, Siêu khó với 5–6 nhà đều nhau thường QUÁ DỄ (L60 12/18, L74 16/18, L87 16/18): bot giỏi mỗi đợt dồn 12 quả thành 3 chồng 4 quả, mỗi chồng hạ một nhà. Cho 1–2 nhà phải mất HAI chân cạnh nhau mới ngã, nhìn là biết (chân sắt, đai đồng, mái khác màu); TNT giữ nguyên. Màn Khó đo bot ngay sau đo nhanh, trước các lượt nhịp thật.
+Màn Khó / Siêu khó bản mới: `NHANH_BOT=1 /Users/khaile/cb-do/hang.sh --nhanh <json>` đo nhanh kèm 18 ván bot; bot vào dải rồi mới xếp đo đủ.
+Nhà cần hai chân: pierTnt khoảng 3.8 khi hai chân cách 3,1 m từ tim (tính theo Sim.cs, chưa đo; 3.6 chỉ dư 8 điểm độ bền, chân gần hơn thì phải cao hơn) hoặc chân cách xa, vì ở 2.6 một chồng 4 quả gãy luôn chân bên (L67 bot 18/18).
+Đo lối rẻ (từ 02/01 13:30): mỗi lối luôn chơi 3 ván độc lập, không chỉ khi ván đầu ≥ 75. 0/3 qua, 1/3 chơi đủ 10, từ 2/3 hoặc 2/10 trượt. Lý do: 14/48 nhóm ván đầu < 60 về sau có ván thắng (L77 20 → 89,6).
+
+## Màn Khó / Siêu khó (a2b2, 02/01 13:55; tương quan trên 9 màn, chưa phải chứng minh)
+Đừng chia đều khối lượng (L60 L74 L87 L97 L100 chia đều: bot 15–17/18, quá dễ). Để 1–3 toà cao giữ phần lớn điểm, cao gấp hai lần trở lên các nhà thấp; mỗi toà cao phải phá đúng hai chỗ mới đổ, một chồng 4 quả không đủ. Thêm 2–3 nhà thấp, mỗi nhà 6–12 % khối lượng, đứng gần. Kiểm ở lượt nhanh: 12–15 quả đầu của bot thường và giỏi nên dưới khoảng 30 điểm; từ 35 trở lên gần như chắc quá dễ. Hai chỗ phải phá nhìn thấy được. Đừng đi quá: L70, L80 bot 4/18 là hơi khó. Màn Thường vẫn dùng kiểu 5–6 nhà đều nhau.
+Từ 02/01 14:05: chơi lại 3 ván cho cả ba lối quét cao nhất nếu ≥ 60 (L82 quét 68,6 nhưng chơi thật thắng 5/10).
+T > 50 (02/01): L72 (52,3) và L90 (58) rớt vì đầu tháp nặng nằm trên tầng hở hoặc cột mảnh. Giữ thân tháp đều từ chân tới đỉnh như L94 (T 0,2). Màn có tháp giữ phần lớn điểm thì chạy đủ 10 lượt T trước.
