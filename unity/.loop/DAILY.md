@@ -1840,3 +1840,4 @@
 2027-01-02 14:23 | gemini | cg-good-20270102-131436-61157-32221 | pass | chấm PASS (unity/.loop/reports/test-20270102-1321.md)
 
 2027-01-02 14:43 | gemini | U-353 U-358 U-347 | done | build MERGED=10 (YIELD 14:41 cho Claude U-360/U-362): U-353 (dc16e9f4+25a5b3dc: mai L10 Ball 1320 dE=0.04-0.55 nua tren & nua duoi M/N shell=60/60, L44 worldUV slate dE=0.19-2.67 shell=34/34), U-358 (f01dd928: CoinShortage(900) vi 900/1240 opened=False, 899 "Need 1 coin", iap OK 372), U-347 (a3d78c71+74e71c91: L30 E1/E2/U da be tong + mai do tham khop T1/T2 + san da + bui xam be tong, shell=60/60); 18/18 shader sach, m6gate 0, Console 0, save khop, MCP Edit mode ok (reports/build-20270102-u353-u358-u347.md)
+2027-01-02 14:43 | gemini |  | done | loop: handoff gemini build MERGED=10 (YIELD): U-353 (dc16e9f4+25a5b3dc), U-358 (f01dd928),
