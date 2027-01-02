@@ -1,4 +1,7 @@
-// U-364 (PREP 02/01/2027, not run yet): L10's roofs after the second Ball swing (QUEUE U-364: "cú Ball thứ 2 làm cả mái M và N
+// U-364 (PREP 02/01/2027; run in the build turn 02/01 23:5x, the 8 jobs below: mode 0 shows the bug, the roof pieces are all
+// taken before +2.6 s of the first swing that needs room (the 1st or the 2nd; jobs 1-6 all 24 as E, at rest up high: dissolved);
+// mode 1 takes them just the same, as the only pieces older than 1 s then are mostly the first break's roof pieces, so
+// Sim.fragEvictMode stays 0: report build-20270102-u361-u364-u365 §2): L10's roofs after the second Ball swing (QUEUE U-364: "cú Ball thứ 2 làm cả mái M và N
 // biến mất trong <= 1,4 s"; notes-gemini 338: the first swing's roof pieces lie at rest on the steel ceiling a1mdB, the second
 // swing's FreeFragSlots takes them, CityBackdrop dissolves a taken piece that rests on a live part). The BODY of an MCP
 // execute_code call (Play mode, App started, Home on screen), loaded with the reflection loader (memory bench-loader-reflection).
