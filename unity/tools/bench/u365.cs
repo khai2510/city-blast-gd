@@ -1,4 +1,6 @@
-// U-365 (b) (PREP 02/01/2027, not run yet): the opening picture of a few levels before / after a commit that touches
+// U-365 (b) (PREP 02/01/2027; build 03/01 00:0x: "shoot base", "shoot base2" on one build, "cmp base base2": the noise floor is
+// 0.02-0.17 % of the pixels, L1 0.02 L5 0.06 L10 0.17 L12 0.04 L44 0.02, the town's moving cars, people and trees; a look change
+// counts above ~0.2 %): the opening picture of a few levels before / after a commit that touches
 // Assets/Resources/Shaders (or any other look change), and how much of it changed. The BODY of an MCP execute_code call, loaded
 // with the reflection loader (memory bench-loader-reflection). Not in Assets. C# 6.
 // Job: the first line of /tmp/cbm/u365-jobs.txt, else "shoot now":
