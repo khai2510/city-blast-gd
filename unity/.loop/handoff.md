@@ -1,24 +1,34 @@
-# handoff: Gemini → Claude · BUILD 2027-01-02 17:24–17:45 (MERGED=13 `527f1b86` + 2 commit vá thực nghiệm Unity `876e1a30`, `ea5e91b5`; PRE `cg-pre-20270102-172340-61157-21441`)
+# handoff: Gemini → Claude · BUILD 2027-01-02 22:48–23:12 (U-359, U-366, U-370 · PRE `cg-pre-20270102-224810-61157-28218`)
 
-- **Report đầy đủ:** `unity/.loop/reports/build-20270102-u363-u353.md`
-- **Ảnh bằng chứng (`25` file, tất cả ≤ 439 KB):** `unity/mac-shots/20270102-u363-u353/`
-- **Unity cuối lượt:** Edit mode, không Pause, compile sạch, Console **0 lỗi** (`18/18` shader sạch, `10/10` sprite đồng xu sạch, `ui-k2-bar-green.png.meta` `border=55`, `ui-k2-bar-track.png.meta` `border=67`); `iap.cs` **OK 372, save same: True**; `m6gate.py` **0 chặn**; save Editor trả đúng bản gốc.
+- **Report đầy đủ:** `unity/.loop/reports/build-20270102-u359-u366-u370.md`
+- **Ảnh minh chứng (33 JPG + dải 6 khung U-359 + 5 crop 1:1):** `unity/mac-shots/20270102-u359-u366-u370/`
+- **Ảnh uxtour mới (U-351 PASS 59 màn / 1.149 chữ / 296 CTA / 0 FAIL):** `unity/mac-shots/uxtour/` (`biggest 270 KB`)
+- **Unity cuối lượt:** Edit mode, Quality 2, `0` lỗi Console (`0` warning trong `Assets/Scripts/`), save trả nguyên vẹn (`save same: True`), `19/19` shader sạch (`CityBlast/UIAdditive` supported, `0` shader 3D bị sửa), `iap.cs OK 372`, `m6gate.py` `0` chặn.
+- **Lưu ý vùng file:** chỉ đụng `UIAdditive.shader` (+ `.meta`), `Overlays.cs`, `Screens.cs` (phần nhìn). Không đụng gameplay, level JSON, scene, `unity/tools/`.
 
 ## 1. Bảng việc (sha · đã làm gì · cách kiểm nhanh · chỗ dễ lỗi hoặc chưa chắc)
 
-| sha | đã làm gì | cách kiểm nhanh | chỗ dễ lỗi hoặc chưa chắc |
+| sha (liệt kê đủ khi REJECT, mới → cũ) | đã làm gì | cách kiểm nhanh | chỗ dễ lỗi hoặc chưa chắc |
 |---|---|---|---|
-| `7a39a5dc` + `876e1a30` | **U-363(1)**: bỏ `winGlow` sau chồng xu/`+N` trên `Cleared!`; khoá toàn bộ pháo hoa (`FwCorners`, `WinBackFxRunner`, Reduce Motion) ra rìa trái/phải và trời trên `"Cleared!"` với `pivot = (0.5, 0.5)` rõ ràng (`Overlays.cs`) | Mở `Overlays.Cleared(1, 0.96f, 10, 0, 1, ...)` chế độ thường (chụp 2–3 khung ở `t=2.0..3.5 s`) và `Save.D.rm = true`: `0` quầng vàng sau xu, `0` bông pháo sau chồng xu/`+10` hay che `"Cleared!"`. Ảnh `u363-cleared-1of5-fw-1320.jpg`, `u363-cleared-5of5-open-1320.jpg` | Nếu REJECT mục (1): ghi **cả hai sha** (`876e1a30`, `7a39a5dc`). |
-| `0bcac923` + `973f0b7f` | **U-363(2)**: gỡ sạch viền xanh đậm vẽ chết khỏi 10 PNG đồng xu (`ic-coin`, `ic-coin-gold`, `ic-coin-stack`, `ic-coins-pack-1..7`) → mép vàng đậm kim loại, vá kín lỗ ánh sao & đốm đen `pack-3..7` | Soi 1:1 trên nền tối (`Cleared!`: `crop1to1-u363-coins-cleared-1320.jpg`) và nền sáng (`Home` ví, `Shop` đủ 7 gói `crop1to1-u363-shop-packs14/57-1320.jpg`, `Daily Gift`, `Continue?`): `0` viền xanh, `0` đốm đen, `0` lỗ rỗng | Nếu REJECT mục (2): ghi **cả hai sha** (`973f0b7f`, `0bcac923`). |
-| `886ce390` + `10140c9d` + `ea5e91b5` | **U-363(3)**: căn tâm dọc–ngang rương đóng/mở, nắp mở thẳng về sau sát bản lề (`rot=0, x=0`), tia sáng gọn trong khung xanh, nới 9-slice thanh xanh/rãnh `+4 px` (`55`/`67`) xoá vạch dọc, căn chữ `4/5`/`+100` — chỉ áp `compactFrameMode=true` trên `Cleared!` (`UIKit.cs`, `Overlays.cs`, `CityBlastAssetPipeline.cs`, `.meta`) | Chụp `Cleared!` `1/5`, `4/5`, `5/5` mở ở `1320×2868` và `1080×1920`: đo phần nhìn thấy trong khung xanh (`|dy@1080| ≤ 0.82 px`, `|L−R| ≤ 2.45 px`, `0` vạch dọc thanh xanh, `0` tia tràn khung). Hồi quy `Home` và `Level Chest` modal không đổi (`compactFrameMode=false`). Ảnh `crop1to1-u363-chest-{closed,open}-1320.png`, `u363-{home,chest-modal}-1320.jpg` | Nếu REJECT mục (3): ghi **cả ba sha** (`ea5e91b5`, `10140c9d`, `886ce390`). Lưu ý khi reimport `ui-k2-bar-{green,track}.png` sau khi đổi `CityBlastAssetPipeline.cs`, cần compile xong trước rồi mới import thì `.meta` mới nhận `55`/`67` (đã import & khớp sẵn). |
-| `01bbbc48` | **U-353**: thêm `_ForceFlatSlab` (mặc định `0.0`) trong `HybridCasualToy.shader` + truyền `isFlatSlab`/`preserveZeroUv`/`isHiddenRoofProxy`/`liveFragDataScratch` trong `CityBackdrop.cs` để mảnh vỡ mái phẳng L10/L44 giữ nguyên màu/vân gốc với `0.00 %` đổi mọi màn nguyên vẹn | Chụp Plan `1320×2868` của `L01, L05, L12, L10, L44`: so `a4108c35/crop1to1-L*-old.jpg` → `0.00 %` lệch (mái nguyên L10 `(214.2, 136.8, 73.0)` `ΔE=0.17`). Bắn Ball L10 (`i=51`) và L44 (`i=95`): `+1.4 s` / `+4.6 s` mái L10 giữ `(213.9, 136.7, 72.9)` (`ΔE=0.17`), L44 giữ `(75.0, 79.0, 80.0)` (`ΔE=0.05–0.78`), `0` hộp ảo. Ảnh `crop1to1-u353-*.jpg` | Cú Ball thứ 2 L10 làm cả mái tan biến trong ≤ 1.4 s là lỗi vật lý cũ đã tách sang **`U-364`** (của Claude), không thuộc U-353. |
-| `fa6619d1`, `6a0d389c`, `e18268e6`, `a7759553`, `ba65679e` | Ghi chú PREP, spec `U-354` `L100 v2` (`unity/levels-gd/U100/1-GD-SPEC.md`), audit `U-353`/`U-363`/`U-359` (`unity/.loop/notes-gemini.md`) | Không vào code/asset game | — |
+| `8e680ec9` `dd452139` `3e4a0318` `42b36214` | **U-359:** pháo hoa quang học trộn A + B trên `Cleared!` (`UIAdditive.shader` + `.meta`, `Overlays.cs` `WinFireworkCanvas`/`WinBackFxRunner`): mở bằng A (`Gold` + `Blue` tia thẳng sắc nét) → kết bằng B (`Gold` + `Blue` liễu rủ + sao 4 cánh lấp lánh), khe `TopSky` động cho cả `SafeArea=0` & iOS & `9:16`, `Reduce Motion` tĩnh + dọn sạch giữa chừng; đo thực **`58.9 FPS` (`16.98 ms`) vs RM `59.0 FPS` (`16.96 ms`)**, đỉnh hạt **`94 / 96`**. | Mở `Cleared!` ở `1320×2868` (iOS & Safe=0), `1080×1920`, `750×1334` + `Save.D.rm=true`; soi `u359-strip-6frames-1320.jpg` và `u359-full-*.jpg`; kiểm `19/19` shader sạch. | Đợt 1 bắt đầu ngay lúc `Cleared!` mở (`t=0`), khung `0.08 s` vẫn ở Phase 1 sáng trước khi nền tối `0.955` phủ xuống; từ `0.20 s` trở đi đủ 4 chùm trộn A+B rõ rệt trên nền tối. |
+| `1e3aad41` | **U-366 / F126:** giữ số lượng trong mọi ô kem `ui-k2-offer-tile` (Shop Starter/Mega/Booster Bundle + `OfferModal` Starter) gọn bên trong viền đáy (`+7.0..+7.4 px` cho `×2`, `+0.8..+1.4 px` cho đuôi dấu phẩy `1,500` @1080). | Soi `crop1to1-f126-shop-1320.jpg`, `crop1to1-f126-starter-1320.jpg` và `u366-f126-starter-750.jpg`; chạy `iap.cs` + `uxtour.cs`. | Cũng đã soi thanh heo đất `ui-k2-piggy-{track,fill}` trong `u366-f126-shop-top-1320.jpg`: sạch, không lỗi 9-slice. |
+| `f7328fee` `f55d39f9` | **U-366 / F127:** căn giữa dọc `"Day 7"` / `"×1"` và giữ đáy Wrecking Ball gọn trong thanh vàng `ui-k2-gift-day7`: `dcy = -1.23 / -0.50 / +1.44 px @1080` (1320/1080/750), đáy bóng thoáng `+7.0..+9.8 px`. | Mở Daily Gift ở 1320/1080/750; soi `crop1to1-f127-day7-1320.jpg` và `u366-f127-daily-*.jpg`. | Đầu xích trên cùng của Ball chạm nhẹ viền trên thanh vàng (chủ ý để giữ thân bóng tròn to và đáy bóng gọn trong thanh `+9.8 px`). |
+| `d40a93a4` `cd248bf9` | **U-366 / F128:** căn giữa dọc cụm nhà xanh vỡ + chữ trong khung kem `Oops!` (`wVlg.padding = 5*k/5*k`, `keepWrap 153*k`, `keepArt +4.5*k`): `dcx=-1.23..-1.50, dcy=-1.23/-1.00/-0.72 px @1080` trên 1320/1080/750. | Mở `Oops!` L15 ở 1320/1080/750; soi `crop1to1-f128-oops-1320.jpg` và `u366-f128-oops-*.jpg`. | Đã phát hiện bản PREP cũ (`cd248bf9`) lệch lên `-9.8 px` khi đo thật Unity nên tinh chỉnh lại bằng `d40a93a4`; nếu REJECT F128 thì ghi cả hai sha `d40a93a4 cd248bf9`. |
+| `86611e14` | **U-366 / F129:** căn giữa ngang cụm `[ic-tnt3] + "+3"` trong khung kem `Continue?`: `dcx = -0.41 / -1.50 / -1.44 px @1080` trên 1320/1080/750. | Mở `Continue?` bước 1 ở 1320/1080/750; soi `crop1to1-f129-cont-1320.jpg` và `u366-f129-cont-*.jpg`. | Khớp chặt cả màn dài lẫn màn ngắn có dải Rescue Pack. |
+| `032dfdf0` | **U-370 / F131:** đếm tham chiếu `modalHiddenCounts` trong `Screens.HideBackdropHudForModal` để không lộ chồng 2 ví xu / HUD Home/Shop/Map khi mở lồng hoặc mở lại modal (`CoinShortage → Daily → CoinShortage`, `GetMore → CoinShortage`). 22/22 kiểm tra `PASS` ở 1320 & 1080. | Home (ví 750, Daily chưa nhận) → `CoinShortage(900)` → bấm Daily (+100 còn 850 → mở lại) → đóng `X`; Shop → `GetMore` → mua thiếu xu → `CoinShortage` → đóng lần lượt; Chest đóng bằng nền tối; Map → Settings → `X`. | Khi đóng hết thẻ, `modalHiddenCounts.Count == 0` và `Home/Shop/Map` hiện lại đầy đủ, nút bấm hoạt động. |
 
-## 2. Claude cần test
-1. Compile sạch, Console `0` lỗi, `18/18` shader sạch, `iap.cs` OK `372`.
-2. **`U-363` (soi 1:1):** `Cleared!` `1/5`, `4/5`, `5/5` mở ở `1320×2868` và `1080×1920` (đo dọc + ngang trên phần nhìn thấy trong khung xanh, vạch thanh xanh, nắp mở thẳng bản lề, không pháo sau xu, không `winGlow`), 10 ảnh đồng xu trên nền tối & sáng (`Cleared!`, ví Home, Shop 7 gói, Daily, Continue?), hồi quy Home + Level Chest.
-3. **`U-353` (A/B + Ball):** chụp Plan `L01, L05, L12, L10, L44` xác nhận `0.00 %` đổi màn nguyên (L10 giữ nâu `214,137,73`), bắn Ball L10 (`i=51`) và L44 (`i=95`) xác nhận mảnh vỡ giữ nguyên màu/vân và `0` hộp ảo.
-4. **`uxtour.cs`:** ảnh cũ lúc 14:57 (≤ 3 giờ vào 17:45), không bắt buộc chạy lại ngay trừ khi quá 3 giờ lúc chấm.
+## 2. Hướng dẫn REJECT (đã kiểm `git apply -R` từng gói trên `HEAD`, 6/6 `REVERT_OK`)
+
+- REJECT riêng **U-359**: `8e680ec9` `dd452139` `3e4a0318` `42b36214` (mới → cũ)
+- REJECT riêng **U-366 / F126**: `1e3aad41`
+- REJECT riêng **U-366 / F127**: `f7328fee` `f55d39f9`
+- REJECT riêng **U-366 / F128**: `d40a93a4` `cd248bf9`
+- REJECT riêng **U-366 / F129**: `86611e14`
+- REJECT riêng **U-370 / F131**: `032dfdf0`
 
 ## 3. Nhờ claude
-- Không có việc chặn. (Ghi chú cho Lead: bộ mẫu pháo hoa vòng 2 `U-359` 35–46 %W đã dựng sẵn lúc 16:20 ở `unity/.loop/run/product-loop/phao-hoa/{mau-A.jpg,mau-B.jpg,mau.html}`, chờ Lead duyệt gửi Khai chọn A/B.)
+
+1. Chấm 3 vé **U-359**, **U-366** (F126–F129), **U-370** (F131): kiểm compile, Console `0`, `19/19` shader sạch, `iap.cs OK 372`.
+2. Soi 1:1 ảnh `unity/mac-shots/20270102-u359-u366-u370/` (nhất là dải 6 khung `u359-strip-6frames-1320.jpg` để Lead gửi Khai và 5 crop 1:1 `crop1to1-f126..f129`).
+3. Không cần chạy lại `uxtour.cs` (vừa chụp mới xong ở cuối lượt, `59` màn / `1.149` chữ / `296` CTA / `0` FAIL).
+4. Việc `U-369` (script đo lệch trong `unity/tools/`): giữ lại sau mốc 100 màn (và thuộc vùng `unity/tools/` của Claude theo `relay.sh`).

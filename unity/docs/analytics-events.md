@@ -61,6 +61,7 @@ Tham số nào sự kiện đã tự đặt thì giữ nguyên, khung không ghi
 | `booster_use` | `key` (`wreck`, `sky`, `net`, `tnt3`), `level`, `slot`, `source` `stock` / `pick`, `wave` | `Game.Spend`, `Game.PrePaid` | Mới |
 | `prelevel_pick` | `level`, `slot`, `picks` (`wreck+net`) | `Game.PrePaid` | Có |
 | `booster_refund` | `key`, `level`, `slot`, `why` `left` (rời màn: Home, Restart, màn khác) / `relaunch` (app tắt giữa chừng) / `stale` | `Boosters.RefundPick` (U-307(a): booster chọn trước màn, rời màn khi chưa nổ lần nào) | Mới |
+| `loop_level` | `level` (vị trí p, sau màn cuối), `slot` (file màn gốc), `name` (tên màn gốc), `group` `normal` / `easy` / `hard` / `super` / `rest`, `how` `new` (màn chưa thắng bao giờ, phát trước) / `round` (rút trong vòng) / `any` / `again` / `other` | `LevelLoop.Started` (U-343: lượt đầu của một vị trí sau màn cuối; chơi lại, thử lại không gửi). Các sự kiện màn khác vẫn có `level` = p và `slot` = màn gốc | Mới, ngủ tới khi bật `LevelLoop.On` |
 | `coin_delta` | `delta`, `source`, `balance`, `level` | `Economy.TrackCoins` | Có |
 | `offer_view` | `id`, `placement`, `level`, `coins` | `Economy.TrackOfferView` | Có |
 | `offer_show` | `id`, `trigger`, `level`, `secs_left` (ở thẻ thua: `slot`, `pct`) | `Screens`, `Overlays` | Có |

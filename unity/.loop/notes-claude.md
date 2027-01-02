@@ -4690,6 +4690,107 @@ Thứ tự theo giá trị / thời gian (hết giờ thì màn chưa đo đủ 
 5. **Bot mù** `u301blind.cs` một dòng `57,59,64,66,68,72,73,76 6 u301-lo2-n1 1` (noise 1, 6 × 3 vai): Thường ≥ 12/18 (trạm 18, 18, 14, 18, 18, 18, 17, **18 (đợt 1: 0)**). `wave-1 wins` chỉ được khi ván đó dùng > 1/3 TNT (`metrics/bots-runs.csv`). Lệch đúng 1 ván khỏi dải → thêm 18 ván màn đó, xét gộp 36 ván một lần. L76 14/18 ở trạm là sát nhất.
 - Thời lượng: đứng / khung ~15 phút, lời giải 24 ván ~25 phút, lối rẻ ~30 phút, m6phys 32 job ~12 phút, bot ~12 phút → ~1,6 giờ (cộng U-360 ~20 phút trước). Màn đạt → handoff "đã vào game <sha>" cho Lead; tester Gemini (TESTER.md) màn mới 10 lượt / 3 vai, Thường 7–9/10.
 
+## 2027-01-02 PREP (02/01 16:19–…): U-301 lô 3 = 14 màn `san-sang.md` (L48 L50 L52 L57 L58 L63 L68 L72 L74 L82 L84 L86 L87 L88) + đề xuất Order 48–92 + `uxtour.cs` — chưa chạy trong Unity
+- **Lúc vào / gộp:** status sạch; STATE ws-unity `commit_awaiting_verdict: 7b735fd6` (build Claude 15:00, Gemini chấm từ 16:19) → KHÔNG gộp ws-unity; gộp tag `cg-good-20270102-144320-61157-5794` (`78f91789`), rồi `wt-levels` (`b03a7814`, chỉ `tools/levelgen/lv/`). `c995b944` (Order 50–78), `16b3d070` (rút L28), L64 / L67 / L94 chỉ có ở ws-unity (chờ chấm) → Order và L28 để lượt build (mục dưới).
+- **Commit (mỗi màn một commit chỉ `L<n>.json` + `.meta`, JSON giống từng byte `run/plan-3010/levels/json/`, sha256 khớp dòng `san-sang.md`):** L48 `c4aeb8cb` · L50 `dd3e4e3d` · L52 `8b8ea8cc` · L57 `08e683a1` (Clay Beacon: trạm đo dưới tên L64k; JSON khác bản đo chỉ ở slot + ftip) · L58 `b8241bbb` · L63 `04600cc1` · L82 `67d54b86` · L84 `2486547c` · L86 `b928ae7a` · L87 `c103c25d` (Copper Avenue: trạm L67k, khác chỉ ở slot) · L88 `f4b33423` · L68 `0963ddf4` · L72 `892b3d4a` · L74 `f91f1821` (Marble Steps = L74k). GUID: dùng lại GUID cũ của đúng đường dẫn (u301add.py), L74 L84 L87 GUID mới; cây gộp thử `merge-tree ws-unity HEAD` 0 GUID trùng. Công cụ: solw `58230819` (11 màn) + `f4e007d4` (L68 L72 L74), `uxtour.cs` `5d9bbafb` (mục cuối).
+- **Kiểm ở PREP:** `merge-tree ws-unity HEAD` không xung đột; `/tmp/cbsep/sep3.sh` từng commit và cả 14 màn + solw cùng lúc OK; `m6gate` trên cây gộp thử (92 file): exit 0, Chặn: không có (L63 toà chính Q trên 6 cột, phủ tường 20 %, cửa sổ 5 màn ok; lệch ≤ 0.67; ftip đều ≤ 6 từ).
+- **Vị trí khi chỉ có commit JSON** (Order `c995b944` dừng ở 78; file ngoài danh sách chơi sau, theo số): 79 L48 · 80 L50 · 81 L52 · 82 L57 · 83 L58 · 84 L63 · 85 L68 · 86 L72 · 87 L74 · 88 L82 · 89 L84 · 90 L86 · 91 L87 · 92 L88 (nếu Gemini REJECT màn nào của lô 2 thì dịch lên: đọc dòng `map` đầu `/tmp/cbm/out.txt`). m6phys / u301blind dùng VỊ TRÍ, play.cs dùng `L<slot>`.
+
+### Kế hoạch đo lượt build (14 màn; bước 0 như các lô trước: `refresh_unity(force)`, Console 0 lỗi, vào Play MỚI, sao lưu save, `LivesConfig.On = false`, trả lại trước khi thoát Play; bench qua loader reflection, không `update = null`)
+0. `mkdir -p /tmp/cbm/solw && cp unity/tools/bench/solw/L*.txt /tmp/cbm/solw/`; đọc dòng `map`, đối chiếu bảng vị trí trên.
+1. **Đứng + khung:** `size:1080x1920` + `L<n>:F` mỗi màn (mối không đổi: L48 176 · L50 410 · L52 584 · L57 524 · L58 272 · L63 239 · L68 315 · L72 404 · L74 (trạm không ghi) · L82 220 · L84 284 · L86 124 · L87 516 · L88 245; điểm ~0), rồi `size:1320x2868` + `L<n>:C`. Khung x 0.05–0.95, y 0.10–0.90; sát mép ở trạm 1080: **L58 x 0.069–0.931**, L63 0.076–0.924, L88 0.086–0.923, L72 0.109–0.927.
+2. **Lời giải 3/3:** `L<n>:Y` ×3 mỗi màn (ảnh giữa đợt `L<n>:Y:u301-<n>` một lần mỗi màn). Sát 85 ở trạm: **L84** (nhanh 86.4, thật 87.7–87.8; lượt 86–88 là thắng ngay ở đợt 2 với 16 quả: vẫn là thắng), **L87** (thật 86.2–88.0), **L74** (thật 88.3–89.1), L57 (89.2–90.2), L50 (90–92). Hụt một ván → chạy thêm 2; 2/5 hụt là trượt.
+3. **Lối rẻ** (như lô 2: mỗi lối 1 ván; lối quét ≥ 60 của trạm chơi 3 ván; ván nào ≥ 75 hoặc WIN thì thêm 2 ván; rồi 0/3 qua · ≥ 2/3 trượt · đúng 1/3 → 10 ván, ≥ 2/10 trượt): `L48:Yw11 ×3` (64.6) `L48:Yauto1 … Yauto5` · `L50:Yw10 L50:YrA L50:YrB L50:Yauto1 … Yauto7` · `L52:Yw11 L52:Yauto1 … Yauto5` · `L57:Yw8 L57:Yauto1 L57:Yauto2 L57:Yauto3` · `L58:Yw11 L58:Yauto1 … Yauto4` · `L63:Yw11 L63:Yauto1 L63:Yauto2 L63:Yauto3` · **`L68:Yw11 L68:Yr4a L68:Yr4b ×3 L68:Yr4c L68:Yauto1 … Yauto4`** (Lead 16:40: lối 11 quả r4b từng 78.3 khi N ngã quệt M) · `L72:Yw10 L72:Yauto1 L72:Yauto2 L72:Yd11x L72:Yd11z L72:Yd10a L72:Yd10b L72:Yd10c L72:Yd10d` · `L74:Yw8 ×3 L74:Yauto1 ×3 L74:Yauto2 L74:Yauto3` (quét 64.5) · `L82:Yw10 L82:Yauto1 … Yauto4` · **`L84:Yw10 L84:Yauto1 ×3 L84:Yauto2 ×3 L84:Yauto3 L84:Yauto4`** (trạm 69.8 / 75.5) · `L86:Yw9 L86:Yauto1 L86:Yauto2 L86:Yauto3` · `L87:Yw8 L87:Yt3 L87:Yt3r2 ×3 L87:Yauto1 ×3 L87:Yauto2 L87:Yauto3` · `L88:Yw9 L88:Yauto1 … Yauto5` (~75 ván, ~25 phút ở ~20 s/ván). Số trạm để so ở thân commit từng màn.
+4. **m6phys:** `<pos>:S <pos>:T <pos>:T <pos>:T` mỗi màn theo map → không SLIDE / WRONGSIDE; T xấu nhất ≤ 50 (trạm: **L63 ≤ 29.3 (để ý)**, L72 ≤ 15.0, L82 ≤ 8.1, L88 ≤ 7.6, L86 4.0, còn lại ≤ 0.4). L57 / L74 / L87 / L50 S "OK(stood)" ở trạm: không phải lỗi.
+5. **Bot mù** `u301blind.cs` một dòng `<14 vị trí theo map> 6 u301-lo3-n1 1` (noise 1, 6 × 3 vai): Thường ≥ 12/18 (trạm: L52 **13 (mới 1/6, sát)**, L88 14, L86 17, L58 / L63 / L68 / L72 / L82 18); Khó 6–11/18 (L48 **11 (mép trên)**, L57 8, L74 10 / 9, L84 10, L87 8); **L50 Siêu khó 5–9/18** (Lead 15:50: 10/18 thì thêm 18 ván, gộp ≤ 18/36 mới nhận). `wave-1 wins` chỉ được khi ván đó dùng > 1/3 TNT (`metrics/bots-runs.csv`; L72 trạm có 1 ván đợt 1, chơi lại 0/3). Lệch đúng 1 ván khỏi dải → thêm 18 ván màn đó, xét gộp 36 ván một lần.
+6. **Soi ảnh:** L52 mảnh vỡ toà góc (Lead 16:10) trong ảnh giữa đợt bước 2; L57 / L87 / L74 nhà phụ đổ theo tháp hay không (bảng ghi %).
+7. Cuối: màn trượt → `git revert --no-edit <sha>` (mỗi màn một commit, từ mới tới cũ); rồi **MỘT commit Order** (mục dưới, bỏ dòng của màn đã gỡ), vào Play mới, `map` khớp; handoff ghi "đã vào game <sha>" cho Lead. Thời lượng: đứng / khung ~20 phút, lời giải 42 ván ~20 phút, lối rẻ ~25 phút, m6phys 56 job ~12 phút, bot 14 × 18 ~8 phút → ~1,5 giờ. Không kịp: gỡ màn chưa đo đủ trước khi yield.
+- **REJECT gỡ riêng được:** `REJECT: <sha>` từng màn theo danh sách trên. solw `58230819` / `f4e007d4` và `uxtour.cs` `5d9bbafb` là công cụ, không cần gỡ.
+
+### Đề xuất Order 48–92 (commit riêng SAU phán quyết đo; thay khối `Order` từ dòng "49, // 48 L49" tới hết của `c995b944`)
+Theo dòng Lead: L50 ở 50 (15:50), L48 57 / L57 64 / L84 84 (14:15), L87 67 (16:15), L74 74 (16:55); khe Khó 77 / 87 và Siêu khó 60 / 70 / 80 / 90 chưa có màn → Thường; tận cùng 9 = màn nghỉ (L69 L78 L89 L91), L55 nghỉ ở 53 ngay trước Khó 54. Ràng buộc (kiểm bằng phép tìm, 0 vi phạm): mười màn sân L58 L62 L63 L64 L67 L83 L86 L92 L93 L99 cách nhau ≥ 3; L92 / L93 / L99 (cùng bài "gạch 2, đá 3") ở 72 / 78 / 86; nhóm khối đều L72 L82 L83 L86 L88 không liền nhau; L58 / L82 / L88 không cạnh L84, L82 không cạnh L87; L52 / L54 / L66 / L68 không liền nhau; L64 / L67 không ở 64 / 67; màn cũ của `c995b944` lệch ít nhất (màn mới phần lớn ở 82–92).
+```
+            49,   // 48 L49 Spiral Row (rest)
+            51,   // 49 L51 Lantern Street
+            50,   // 50 L50 The Curtain (Siêu khó)
+            53,   // 51 L53 Mill Court
+            54,   // 52 L54 Twin Banks
+            55,   // 53 L55 Garden Flats (rest)
+            94,   // 54 L94 Steel Lattice (Khó)
+            56,   // 55 L56 Opera Steps
+            59,   // 56 L59 Red Cellar
+            48,   // 57 L48 Steel Exchange (Khó)
+            62,   // 58 L62 Ribbon House (yard)
+            69,   // 59 L69 Harbour Lodgings (rest)
+            61,   // 60 L61 Morning Market
+            65,   // 61 L65 Painter's Row
+            64,   // 62 L64 Six Cores (yard)
+            66,   // 63 L66 Stair Hotel
+            57,   // 64 L57 Clay Beacon (Khó)
+            67,   // 65 L67 Steel Veil (yard)
+            71,   // 66 L71 Tailor Street
+            87,   // 67 L87 Copper Avenue (Khó)
+            83,   // 68 L83 Long Gallery (yard)
+            78,   // 69 L78 Copper Quarter (rest)
+            73,   // 70 L73 Fuse Alley
+            75,   // 71 L75 Student Yards
+            92,   // 72 L92 Split Tower (yard)
+            81,   // 73 L81 Lamp Square
+            74,   // 74 L74 Marble Steps (Khó)
+            86,   // 75 L86 Clock Arcade (yard)
+            76,   // 76 L76 Ledger Court
+            85,   // 77 L85 Weaver Blocks
+            93,   // 78 L93 Court of Bricks (yard)
+            89,   // 79 L89 Riverside Flats (rest)
+            79,   // 80 L79 Press Row
+            95,   // 81 L95 Festival Blocks
+            58,   // 82 L58 Paper District (yard)
+            96,   // 83 L96 Hanging Gardens
+            84,   // 84 L84 Four Keys (Khó)
+            52,   // 85 L52 Corner Bakery
+            99,   // 86 L99 The Overture (yard)
+            88,   // 87 L88 Safe Harbour
+            68,   // 88 L68 Archive Block
+            91,   // 89 L91 Confetti Row (rest)
+            82,   // 90 L82 Terrace Ministry
+            63,   // 91 L63 Quiet School (yard)
+            72,   // 92 L72 Observatory Hall
+```
+Chú thích đầu khối (thay đoạn "U-301 lô 2 …" của `c995b944` hoặc thêm sau nó): "U-301 lô 3 (Lead 02/01 14:15–16:55, san-sang.md): Hard L94 54, L48 57, L57 64, L87 67, L74 74, L84 84; Super Hard L50 50; the Hard 77 / 87 and Super Hard 60 / 70 / 80 / 90 slots have no level yet (Thường there); tail 9 rest; look-alike yards 3+ apart, L92 L93 L99 (one lesson) 6+ apart; the even-block kind (L72 L82 L83 L86 L88) never next to each other, L58 / L82 / L88 not next to L84, L82 not next to L87". Một màn bị gỡ thì bỏ đúng dòng của nó (các màn sau dồn lên một); kiểm lại ba ràng buộc "không liền nhau" quanh chỗ hở trước khi commit (vd gỡ L81 ở 73 thì L92 72 và L74 74 liền nhau: không sao, L74 không phải sân).
+
+### U-347 L28 (Lead 16:20, HANDOFF-lead: "L28 mới: Lead quyết nhận, gộp lượt Claude kế")
+Sau khi relay gộp: `git log --oneline -1 -- unity/CityBlastU/Assets/Resources/Levels/L28.json` là `16b3d070` (bản cũ, sha256 `a932ba111c68`) → `git revert --no-edit 16b3d070` (bản mới `73442e950874` trở lại, số đã đủ: bot n1 20/36 = 10/18 trong dải Khó). Nếu lượt chấm 7b735fd6 FAIL cả lượt (ws-unity về cg-pre) thì L28 trong wt đã là bản mới: không làm gì. Vào Play mới, `play.cs L28:P` một ván xác nhận.
+
+### Để Lead xem (không chặn đo)
+(a) **L57 Clay Beacon, L87 Copper Avenue, L74 Marble Steps (Khó ở 64 / 67 / 74) cùng ftip "Stack bombs on one pier."**; L57 và L87 còn cùng bộ khối (tháp T 113 khối + ba nhà P Q R 37 khối, 228 khối, 26 TNT), chỉ khác cách xếp. Không liền nhau nên không trái luật, nhưng ba màn Khó trong 10 vị trí cùng một bài: đổi ftip một hai màn ở xưởng (đổi chữ thì sha khác, phải ghi lại san-sang), hoặc xếp xa hơn khi có Khó 77 / 87. (b) L72 / L82 / L86 ftip cùng khuôn "One … at a time." (dome / block / building); L82 ở 90, L86 ở 75, L72 ở 92 theo đề xuất. (c) Sau 81 ("sau tròn chục") đề xuất đặt L95; luật "màn ngay sau tròn chục lấy nhóm Thường dễ nhất" (chỉ ghi ở U-343) chưa áp cho đường chính.
+
+### `uxtour.cs` (`5d9bbafb`, ghi chú handoff Gemini 14:42)
+Ảnh `shortage-vnd` ở 1320 (Pass 2): ví còn 1240 từ bước chuỗi thắng nên U-358 không mở thẻ → đặt ví 640 như Pass 3/4. `prepcc.sh unity/tools/bench/uxtour.cs`: OK (C# 6). Không cần chạy ở lượt build trừ khi có việc Shop / ví.
+
+## 2027-01-02 PREP (02/01 17:xx): U-343 chơi tiếp sau màn cuối = `af100c08` (công tắc `LevelLoop.On`, mặc định TẮT)
+QUEUE ghi U-343 "ready sau U-301 (L100 PASS), TRƯỚC bản TestFlight 100 màn": code viết theo N, để sẵn sau công tắc. **TẮT thì game y như cũ** (past the last level vẫn "New Levels Soon" / "More levels soon"); BẬT là một commit riêng một dòng (`OnDefault = true`), chỉ làm khi Lead cho (sau L100 PASS hoặc sớm hơn nếu Lead muốn).
+
+### Đổi gì (một commit, gỡ riêng được)
+- `LevelLoop.cs` (mới, `.meta` guid `4c2b2178…`): luật thuần (`Path`, `TierAt`, `Pick`, `Resolve`, `Begin`, `Won`) + phần game (`Bind`, `IndexAt`, `SlotAt`, `PositionOf`, `Started`, `NoteWin`). Bậc của p: đuôi 4/7 Khó, tròn chục Siêu khó, đuôi 9 nghỉ (JSON tier `R`), đuôi 1 = nhóm Easy, còn lại Thường. Nhóm của màn lấy từ chính màn (boss / hard / tier R / còn lại); màn ở vị trí 1–20 không lặp. Easy = 1/6 số màn Thường, lấy các màn Thường đầu đường chơi (đường 92 màn: L21 L22 L23 L25 L26 L27 L31 L32). Nhóm rỗng thì mượn nhóm kế (`Fallback`).
+- Mỗi nhóm đi theo vòng (đủ cả nhóm mới lặp), trong vòng bỏ qua màn đã chơi trong 15 vị trí gần nhất, không bao giờ hai vị trí liền nhau cùng màn. Màn chưa thắng bao giờ (`Save.D.bp` không có) phát trước, theo thứ tự đường chơi, ở vị trí kế cùng nhóm. Đây là mục (7): bản mới thêm màn, hay Order đổi làm người chơi bỏ sót màn.
+- Save: `SaveData.loop` (`LoopState`: seed, at/slot = màn lượt đầu của vị trí đang chơi, giữ tới khi thắng; wonAt/wonSlot = 40 vị trí thắng gần nhất; used = vòng hiện tại). Save cũ không có trường này → tạo khi cần, seed rút lần đầu cần một vị trí sau màn cuối.
+- App: `Info(idx)`, `Past(idx)` (thay `idx >= levels.Count` ở `Play` / `PlayLevel`), `PlayRun` dùng `ri` cho `levels` / `data`, gọi `LevelLoop.Started` trước `game.Begin`; `LevelInfo.tier`; `LevelLoop.Bind(levels)` sau khi đọc màn. Game.Win: `NoteWin` ngay sau khi `Save.D.level` tăng (firstWin). LevelData.SlotAt hỏi loop trước. Screens: `PastLast` false khi bật; Map vẽ tới `Save.D.level + 2`, nút nhãn màn lấy `App.Info`, khoá Map có slot màn đang chơi; thẻ Area "Area k+1 is open!". Overlays Win: "Next" (không "Home"). Economy `booster_refund.level` = vị trí. Sự kiện mới `loop_level` (docs/analytics-events.md §3).
+- TẮT = như cũ: mọi chỗ có nhánh `LevelLoop.On ?` giữ nguyên biểu thức cũ; `LevelLoop.SlotAt` / `PositionOf` trả 0; `Started` / `NoteWin` về ngay. Chỉ khác: JSON save có thêm khối `"loop":{…}` rỗng.
+
+### Đã kiểm ở PREP
+- `prepcc.sh unity/tools/bench/u343.cs`: OK (Assets 4 cấu hình, Editor, bench C# 6) trên wt và trên cây gộp thử `merge-tree ws-unity HEAD` (chỉ xung đột `notes-claude.md`, relay gộp union). `sep3.sh af100c08`: gỡ riêng được; cả 18 commit chưa vào ws-unity gỡ cùng lúc cũng được.
+- Chạy luật thật ngoài Unity (`/tmp/cbprep/u343h`: `GameP.dll` của prepcc + dotnet của Unity, job A/B y như bench): đường 92 màn (Order 1–47 + đề xuất 48–92) 20 hạt × 500 vị trí **23/23 đạt**: 100 % đúng nhóm, 0 lần liền nhau, lặp sớm nhất Thường 16 / Khó 17 / Easy 20 / Siêu khó 20 / nghỉ 20 vị trí (trung bình 75 / 50 / 79 / 30 / 115), vòng đủ, cùng hạt cùng dãy. 200 hạt × 3000 vị trí và đường 78 màn cũng đạt. B (100 → 120): người ở 95 / 100 / 101 chơi 101–120 đúng thứ tự, lặp từ 121; người đã thử màn lặp ở 101 giữ màn đó, L101 ra ở 122; người ở 130: 20 màn mới ra đúng vị trí đầu tiên của nhóm từ 130, mỗi màn một lần (xong ở 153). Bản rất nhỏ (N = 3, 20, 21, 25) không lỗi.
+- Siêu khó hiện chỉ có 3 màn (L30 L40 L50): mỗi màn quay lại sau khoảng 30 vị trí, tới khi có L60/70/80/90/100.
+
+### Kế hoạch lượt build (Unity MCP)
+1. refresh_unity + console 0 lỗi (file mới `LevelLoop.cs`: Unity giữ `.meta` có sẵn, không sinh guid mới).
+2. Hồi quy khi TẮT: `u258.cs` (SlotAt(999) = 999…), `u357home.cs` (past: "New Levels Soon", "Streak 2"), `u319.cs` (mạng) → như trước.
+3. `u343.cs` (loader reflection): A, B, C → `OK n` trong `/tmp/cbm/u343.txt`; soi `/tmp/cbm/u343-map.png`: nút N+1 (đã xong, nhãn tên màn gốc), N+2 (đang chơi), N+3 (khoá), Hard/Boss đúng bậc. Bench tự bật/tắt `LevelLoop.On` và trả save.
+4. Chơi thật với `CityBlast.LevelLoop.On = true;` (execute_code, chỉ trong phiên): save ở cuối (level = N) → Home "Level N+1", chơi thắng; một lượt thua → Try Again cùng màn; thoát Play mode / vào lại → cùng màn ở cùng vị trí; một vị trí Khó (thẻ chọn booster, nhãn Hard, xu Hard) và một vị trí Siêu khó (Boss, không quảng cáo xen trước Boss); Map vẽ tiếp, Rương "Play" (không "View Map"), thẻ Area ở vị trí tròn chục "Area k+1 is open!"; mạng (U-319) và iap không đổi.
+5. Không bật mặc định trong lượt này; ghi số vào report, để Lead quyết `OnDefault = true` (commit riêng).
+
+### Để Lead xem
+(a) "Nhóm Thường dễ nhất" (đuôi 1) hiện là 1/6 màn Thường đầu đường chơi (L21–L32, trừ Khó); nếu Lead muốn danh sách tay (theo số đo bot) thì thay `Path` ở một chỗ. (b) Màn tier `T` ở vị trí ≥ 21 (L21, L25) tính là Thường; màn tier `R` tính là nghỉ dù đang đứng ở vị trí không đuôi 9 (L33 L36 L41 L46 L55 …). (c) Map chơi lại một vị trí lặp cũ hơn 40 vị trí sẽ ra một màn cùng nhóm rút từ hạt giống (không còn bản ghi), số vị trí và phần thưởng không đổi.
 ## 2027-01-02 BUILD 15:00–16:17 (MERGED=36, gap U-360 → U-362 → lô 2; YIELD 16:1x cho Gemini) — kết quả cho PREP sau
 - **U-360** (`0a664ab6` + `2f56864a`) awaiting test: `u360.cs` 485/497 ok ở 1080 + 1320; 12 FAIL đều là `adj` ở L45 kéo xa hết cỡ (cột chạm nhau cách 17,6–18,2 pt < TntTapR 22): chọi với lưới 20 pt, không bán kính nào đạt cả hai → chờ Lead (phương án: tầm co theo zoom). `u352` OK 36 (xoá `/tmp/cbm/u352-jobs.txt` cũ để chạy đủ edge:0..7), `u325` tap2 + swap OK 12.
 - **U-362** (`b3cd40cf`) awaiting test: `u362.cs` OK 30. Ảnh u362 ghi tên theo `Screen.width` của editor (2412x1318) nên bản 1320 bị bản 1080 ghi đè: sửa tên ảnh theo `Camera.main.pixelWidth` nếu cần cả hai.
@@ -4698,3 +4799,22 @@ Thứ tự theo giá trị / thời gian (hết giờ thì màn chưa đo đủ 
 - **L28** bản mới rút lại `16b3d070`: bot n1 mới 20/36 vs cũ 7/36 (cũ thua OOPS, 3,5/18 dưới dải Khó). Lead quyết; nhận thì `git revert 16b3d070`, số đã đủ.
 - **Chưa đo, công tắc TẮT:** U-357(3) `17d50898` (kế hoạch PREP 14:xx), U-348 `a38b5db9` (kế hoạch PREP 14:3x).
 - Tốc độ (load 21–24): play.cs 129 job ~30 phút (F ~12 s, Y ~25 s, lối rẻ ~15 s), m6phys 47 job ~6 phút, bot 11 màn × 18 = 339 s, L28 18 ván 22 s.
+
+## 2027-01-02 BUILD 18:07–22:0x (MERGED=45, lô 3 + U-343 + U-347; máy ngủ 19:49–21:11; YIELD 21:57) — kết quả cho PREP sau
+
+- Report: `reports/build-20270102-u301-lo3.md`; handoff có bảng sha và hướng dẫn REJECT.
+- Game 97 màn. Order `7ab2da03` (order48.py `0a445476`, FIXED thêm 87: 102). Ô 60 là L100 Crown Court (tạm); ô 50 là L53 và ô 77 là L81 (Thường tạm). Chưa đủ 100 nên chưa TestFlight.
+- Editor gỡ các màn sau; trạm đang làm lại:
+  - L60 The Citadel: 19/36.
+  - L77 Crate Tower: 23/36. Bản siết `json/L77-crate2.json` (ba7ca771, trạm 15/36) đã có sẵn: lượt sau thêm bằng `u301add.py --src <dir có L77.json> 77`, solw ở `do-unity/solw/L77-crate2.txt`.
+  - L98 Chapel Watch: 23/36.
+  - The Grand Shore (đã thử ở ô 60): 5/36.
+  - L50 The Cascade: bom thật 4/10 SLIDE. Lưu ý phép B: `z+` là z Unity, ngược dấu web, nên muốn bom ở mặt người chơi thấy thì dùng `z-`.
+- Luật 72 ván (Lead 21:4x): màn cách mép dải ≤ 2 ván thì đo thêm một lượt 36 ván hạt 13–24 và chốt theo tổng (Khó 24–44, Siêu khó 20–36). `u301blind.cs` không có tham số hạt, nên chạy 24 ván mỗi vai rồi lấy hạt 13–24 từ `bots-runs.csv`. Nếu muốn thêm tham số, sửa ở `tools/bench`.
+- Còn nợ:
+  - Chạy m6phys ở Editor cho L102 (trạm S 5/5).
+  - Mở Play đọc `map` sau `7ab2da03`.
+  - Lead đang rà bom thật cho 12 màn Khó / Siêu khó; màn nào SLIDE thì gỡ riêng.
+  - L73x tạm dừng.
+- `.wt/claude` có sửa order48.py chưa commit (thêm 70:70, 100:100), sẽ đụng với `0a445476` khi PREP gộp cg-good: lấy bản ws-unity.
+- Việc kế của Claude (Lead): U-361 (Khai vừa duyệt L1, L2 mới).
