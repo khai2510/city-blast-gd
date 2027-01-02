@@ -4383,8 +4383,8 @@ namespace CityBlast
                         var bvTxt = UI.CardTxt("t", bvPill.transform, "Best Value", bvFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#6E0B08"), 2.2f * k, 1.0f * k);
                         bvTxt.verticalOverflow = VerticalWrapMode.Truncate;
                         bvTxt.resizeTextForBestFit = true; bvTxt.resizeTextMinSize = 14; bvTxt.resizeTextMaxSize = bvFs;
-                        // F121 (R5-S8): symmetric 8*k vertical inset centers "Best Value" optically inside red ribbon (fixes -6.55px@1080 upward shift)
-                        UI.Stretch(bvTxt.rectTransform, 18f * k, 8f * k, 18f * k, 8f * k);
+                        // F121 (R5-S8 + build tune): 6.4/9.6*k vertical inset centers "Best Value" optically inside red ribbon (|dcy| <= 1 px @1080)
+                        UI.Stretch(bvTxt.rectTransform, 18f * k, 6.4f * k, 18f * k, 9.6f * k);
                     }
                     continue;
                 }

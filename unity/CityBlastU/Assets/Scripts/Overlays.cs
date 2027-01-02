@@ -627,10 +627,10 @@ namespace CityBlast
                 if (walletTxt != null) walletTxt.text = shownWallet.ToString("N0");
             };
 
-            // VI-TRI #23 + F123 (R5-S8): gold-rimmed K1 square frame aligned vertically to walletPill center (dy -4.91->~0px@1080)
+            // VI-TRI #23 + F123 (R5-S8 + build tune): align gold-rimmed Home frame vertically to walletPill center (|dy| <= 1 px @1080)
             var homeBg = UI.Img("home", top, "ui-k-home-gear-frame");
             homeBg.type = UnityEngine.UI.Image.Type.Simple;
-            UI.Place(homeBg.rectTransform, new Vector2(1f, 0.5f), new Vector2(-14f * k, -4.2f * k), new Vector2(56f * k, 61f * k), new Vector2(1f, 0.5f));
+            UI.Place(homeBg.rectTransform, new Vector2(1f, 0.5f), new Vector2(-14f * k, -2.0f * k), new Vector2(56f * k, 61f * k), new Vector2(1f, 0.5f));
             var homeBtn = homeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             homeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             homeBtn.gameObject.AddComponent<UIPressSpring>();
@@ -3145,8 +3145,8 @@ namespace CityBlast
                     if (netBtn.targetGraphic is UnityEngine.UI.Image nIm) ApplyK1Slice(nIm, k, 1.38f);
                     UI.Stretch((RectTransform)netBtn.transform);
 
-                    // VI-TRI #26 + F109 + F122 (R5-S8): widen icSlot, tuck x1 pill, and compensate icSlot+ic-net left pad (-2.6*k -> dcx +5.73->~0px@1080)
-                    var nRow = UI.Node("row", netBtn.transform); UI.Stretch(nRow, 30.6f * k, 16f * k, 41.4f * k, 10f * k);
+                    // VI-TRI #26 + F109 + F122 (R5-S8 + build tune): widen icSlot, tuck x1 pill, and center icon+text row optically (|dcx| <= 1 px @1080)
+                    var nRow = UI.Node("row", netBtn.transform); UI.Stretch(nRow, 34.0f * k, 16f * k, 38.0f * k, 10f * k);
                     var nHlg = nRow.gameObject.AddComponent<HorizontalLayoutGroup>();
                     nHlg.spacing = 11f * k; nHlg.childAlignment = TextAnchor.MiddleCenter;
                     nHlg.childControlWidth = true; nHlg.childControlHeight = false;
@@ -3689,7 +3689,8 @@ namespace CityBlast
             var raysSync = raysBack.gameObject.AddComponent<UISyncCenter>();
             raysSync.target = artWrap;
 
-            float artSz = (shortScr ? 204f : 240f) * k;
+            // U-314: match UnlockCard hero art scale (232*k = 696px @1320) so 704px material cards render at >= 1.01x native density
+            float artSz = (shortScr ? 198f : 232f) * k;
             var art = UI.Img("art", artWrap, NewCardArt(name));
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
             UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(artSz, artSz));

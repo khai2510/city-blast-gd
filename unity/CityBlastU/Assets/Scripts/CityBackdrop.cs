@@ -10145,7 +10145,7 @@ namespace CityBlast
         {
             if (srcMat == null) return null;
             if (srcMat.HasProperty("_UseUV") && srcMat.GetFloat("_UseUV") > 0.5f) return srcMat;
-            string key = "wg_uv_" + srcMat.GetInstanceID();
+            string key = "wg_uv_" + srcMat.GetEntityId();
             if (glassMatCache.TryGetValue(key, out var cached) && cached != null) return cached;
             var m = new Material(srcMat) { enableInstancing = true };
             m.SetFloat("_UseUV", 1f);
