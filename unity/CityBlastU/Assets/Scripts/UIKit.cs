@@ -1488,23 +1488,24 @@ namespace CityBlast
             {
                 if (openBurst)
                 {
-                    // U-363(3): Keep open chest, hinged lid (behind coins), and soft glow centered (<=1px @1080) & strictly inside ui-k2-chest-frame
+                    // U-363(3): Open lid hinged straight back behind chest rim (rot=0, x=0), centered vertically (<=1px @1080) & strictly inside ui-k2-chest-frame
                     glowA = 0.52f; crackA = 0f; spinGlow = true;
-                    coinsA = 1f; coinsY = -0.010f * s; coinsSc = 1.00f;
-                    lidRestPos = new Vector2(-0.008f * s, 0.215f * s);
-                    lidRestRot = -16f;
+                    coinsA = 1f; coinsY = 0.005f * s; coinsSc = 1.00f;
+                    lidRestPos = new Vector2(0f, 0.205f * s);
+                    lidRestRot = 0f;
                     if (glowRt != null) glowRt.sizeDelta = new Vector2(s * 0.96f, s * 0.96f);
-                    if (bodyRt != null) { bodyRt.anchoredPosition = new Vector2(-0.022f * s, -0.175f * s); bodyRt.sizeDelta = new Vector2(s * 0.84f, s * 0.84f); }
-                    if (coinsRt != null) { coinsRt.sizeDelta = new Vector2(s * 0.76f, s * 0.76f); }
+                    if (bodyRt != null) { bodyRt.anchoredPosition = new Vector2(0f, -0.145f * s); bodyRt.sizeDelta = new Vector2(s * 0.86f, s * 0.86f); }
+                    if (coinsRt != null) { coinsRt.sizeDelta = new Vector2(s * 0.78f, s * 0.78f); }
                     if (lidRt != null)
                     {
-                        lidRt.sizeDelta = new Vector2(s * 0.72f, s * 0.72f);
+                        lidRt.sizeDelta = new Vector2(s * 0.79f, s * 0.79f);
+                        lidRt.localScale = new Vector3(1f, 0.80f, 1f);
                         if (bodyRt != null) lidRt.SetSiblingIndex(bodyRt.GetSiblingIndex());
                     }
                     if (glowImg != null) glowImg.color = new Color(1f, 0.94f, 0.62f, glowA);
                     if (crackGlowImg != null) crackGlowImg.color = new Color(1f, 0.96f, 0.68f, crackA);
                     if (coinsImg != null) coinsImg.color = new Color(1f, 1f, 1f, coinsA);
-                    if (coinsRt != null) { coinsRt.anchoredPosition = new Vector2(-0.022f * s, coinsY); coinsRt.localScale = Vector3.one * coinsSc; }
+                    if (coinsRt != null) { coinsRt.anchoredPosition = new Vector2(0f, coinsY); coinsRt.localScale = Vector3.one * coinsSc; }
                     if (lidRt != null) { lidRt.anchoredPosition = lidRestPos; lidRt.localEulerAngles = new Vector3(0f, 0f, lidRestRot); }
                     return;
                 }
@@ -1514,7 +1515,7 @@ namespace CityBlast
                     if (glowRt != null) glowRt.sizeDelta = new Vector2(s * 0.92f, s * 0.92f);
                     if (bodyRt != null) { bodyRt.anchoredPosition = new Vector2(0f, -0.124f * s); bodyRt.sizeDelta = new Vector2(s * 0.90f, s * 0.90f); }
                     if (coinsRt != null) { coinsRt.sizeDelta = new Vector2(s * 0.78f, s * 0.78f); }
-                    if (lidRt != null) { lidRt.sizeDelta = new Vector2(s * 0.90f, s * 0.90f); lidRt.SetAsLastSibling(); }
+                    if (lidRt != null) { lidRt.sizeDelta = new Vector2(s * 0.90f, s * 0.90f); lidRt.localScale = Vector3.one; lidRt.SetAsLastSibling(); }
                     lidRestPos = new Vector2(0f, 0.131f * s);
                     if (progress >= max)
                     {
