@@ -775,6 +775,91 @@ namespace CityBlast
             toastC = null;
         }
 
+        static readonly Vector3[] s_toastCorners = new Vector3[4];
+
+        static float RectBottomFromTopCss(RectTransform target)
+        {
+            if (target == null || root == null || !target.gameObject.activeInHierarchy) return -1f;
+            target.GetWorldCorners(s_toastCorners);
+            float minLocalY = float.MaxValue;
+            for (int i = 0; i < 4; i++)
+            {
+                float ly = root.InverseTransformPoint(s_toastCorners[i]).y;
+                if (ly < minLocalY) minLocalY = ly;
+            }
+            float h = root.rect.height > 1f ? root.rect.height : Size.y;
+            return (h * 0.5f) - minLocalY;
+        }
+
+        static float LiveTopSafeCss()
+        {
+            float topSafe = TopSafeCss;
+            if (root == null) return topSafe;
+            float h = root.rect.height > 1f ? root.rect.height : Size.y;
+            var fitters = root.GetComponentsInChildren<SafeColumnFitter>(false);
+            for (int i = 0; i < fitters.Length; i++)
+            {
+                var r = fitters[i].transform as RectTransform;
+                if (r != null && r.anchorMax.y < 0.999f)
+                    topSafe = Mathf.Max(topSafe, (1f - r.anchorMax.y) * h);
+            }
+            return topSafe;
+        }
+
+        static float NonGameToastTopCss()
+        {
+            float topSafe = LiveTopSafeCss();
+            if (root != null)
+            {
+                // 1) Active modal on top: measure its top bar (coin pill / close bar) so toast sits cleanly below it and above the card ribbon
+                for (int i = root.childCount - 1; i >= 0; i--)
+                {
+                    var ch = root.GetChild(i);
+                    if (!ch.gameObject.activeInHierarchy) continue;
+                    string n = ch.name;
+                    if (n == "toast" || n == "backGiftToast" || n == "home" || n == "map" || n == "shop" || n == "hud" || n == "fade") continue;
+                    var col = ch.Find("col");
+                    if (col == null || !col.gameObject.activeInHierarchy) continue;
+                    var topBar = col.Find("top") as RectTransform;
+                    if (topBar != null && topBar.gameObject.activeInHierarchy)
+                    {
+                        float bot = RectBottomFromTopCss(topBar);
+                        if (bot > 20f) return bot + 8f;
+                    }
+                    break;
+                }
+
+                // 2) Shop (no modal covering it): sit cleanly below the fixed Shop top bar (wallet + "Shop")
+                var shopT = root.Find("shop");
+                if (shopT != null && shopT.gameObject.activeInHierarchy)
+                {
+                    var shopCol = shopT.Find("col");
+                    if (shopCol != null && shopCol.gameObject.activeInHierarchy)
+                    {
+                        var st = shopT.Find("shopTopBar") as RectTransform;
+                        float bot = RectBottomFromTopCss(st);
+                        if (bot > 20f) return bot + 8f;
+                    }
+                }
+
+                // 3) City Map (no modal covering it): sit cleanly below "City Map" + "Area N · Lv.X-Y" pill
+                var mapT = root.Find("map");
+                if (mapT != null && mapT.gameObject.activeInHierarchy)
+                {
+                    var mapCol = mapT.Find("col");
+                    if (mapCol != null && mapCol.gameObject.activeInHierarchy)
+                    {
+                        var top = mapCol.Find("top");
+                        var areaChip = top != null ? top.Find("mapAreaChip") as RectTransform : null;
+                        float bot = RectBottomFromTopCss(areaChip);
+                        if (bot > 20f) return bot + 8f;
+                        return topSafe + 114f;
+                    }
+                }
+            }
+            return topSafe + 74f;
+        }
+
         static void ApplyToastPos()
         {
             if (toastBg == null) return;
@@ -783,8 +868,8 @@ namespace CityBlast
             {
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                // Sit cleanly below the Win top bar (Home + Coin wallet at y = -18..-66) and above the Win card ribbon
-                rt.anchoredPosition = new Vector2(0f, -(TopSafeCss + 74f));
+                // Sit cleanly below the Win top bar (Home + Coin wallet) and above the Win card ribbon
+                rt.anchoredPosition = new Vector2(0f, -(LiveTopSafeCss() + 74f));
             }
             else if (Hud.I != null && Hud.I.Visible)
             {
@@ -795,22 +880,22 @@ namespace CityBlast
             }
             else if (Screens.I != null && Screens.I.HomeVisible && Screens.I.HomeCoinPill != null && Screens.I.HomeCoinPill.gameObject.activeInHierarchy)
             {
-                // F132: On Home (no modal covering it), place toasts in the open sky gap below CITY BLAST! logo
+                // F132 / U-376: On Home (no modal covering it), place toasts in the open sky gap below CITY BLAST! logo
                 // instead of anchorY=0.22 where the pill sliced directly across the Level N CTA text.
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
                 float topY = Screens.I.HomeLogoBottomCss > 60f
                     ? (Screens.I.HomeLogoBottomCss + 4f)
-                    : (TopSafeCss + 74f);
+                    : (LiveTopSafeCss() + 74f);
                 rt.anchoredPosition = new Vector2(0f, -topY);
             }
             else
             {
-                // F132: On Map, Shop, or modals (CoinShortage/Settings/PreLevel/DailyGift), place toasts cleanly below
-                // the top bar/wallet (same proven safe band as Win) so they never cover Level N / Play / Claim / Done.
+                // F132 / U-376: On Map, Shop, or modals (CoinShortage/Settings/PreLevel/DailyGift), measure live header/top-bar
+                // bottom so toasts sit cleanly below wallet/"Shop"/"City Map"+"Area" and never cover CTA buttons.
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                rt.anchoredPosition = new Vector2(0f, -(TopSafeCss + 74f));
+                rt.anchoredPosition = new Vector2(0f, -NonGameToastTopCss());
             }
         }
 
