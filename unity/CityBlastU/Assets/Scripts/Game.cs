@@ -2138,6 +2138,7 @@ namespace CityBlast
             if (armed != null) { armed = null; RefreshChips(); }
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
             lose = null;
+            rescTapT = Time.unscaledTime; rescIds.Clear();   // U-357(1): the rest of this tap's burst is not played on the town (HandleInput)
             wave++; phase = Phase.Plan; rig.collapseMode = false; Hud.I.ShowBlast(true, false);
             UI.Toast("+" + add + " TNT! Tap the building"); Services.Haptics.Play("rescue");   // U-109
         }
@@ -2601,6 +2602,18 @@ namespace CityBlast
         public static float PinchSlop = 12f, PinchMinD = 40f;
         public static readonly Queue<List<Pt>> FakePts = new Queue<List<Pt>>();
         bool pinchArm; float pinchArmD, tap2T; int tap2Id = int.MinValue, pinchA, pinchB; Vector2 tap2Pos; Phase tap2Phase;
+        // U-357(1) (tester vòng 2-3 bản 110, L7 1/1: "Play On 900" tapped fast, a later tap of the burst put a TNT down; the app
+        // closed then, the level came back with 2 of the 3 TNT bought). DoRescue closes the Lose card in the frame of the tap, so
+        // the rest of a quick burst on the button landed on the town: one tap placed a TNT and the next one, a double tap on it,
+        // fired it (Blast then cut the rescue hold to what was left of the stock, 2). From a rescue on, no touch is played on the
+        // town (no tap, no drag, no pinch) until RescueTapGap s pass with no finger of the burst down: the burst = the touches
+        // that begin while this lasts, so each quick tap holds it on. RescueTapGap is above every double-tap window out of the
+        // lesson (Tap: 0.3 s, L1 0.4 s), so no burst can place a TNT and fire it. A finger already resting on the screen when
+        // the rescue came is no burst finger and does not hold it on. Taps place TNT as before after that. Statics for
+        // tools/bench/u357.cs.
+        public static float RescueTapGap = 0.45f;
+        float rescTapT = -1f;   // < 0: off; else the last time a finger of the burst was down (DoRescue: the tap on the card)
+        readonly List<int> rescIds = new List<int>();   // the burst's fingers still down
 
         void HandleInput()
         {
@@ -2611,6 +2624,27 @@ namespace CityBlast
             if (forcing) { pinching = false; pinchArm = false; downId = int.MinValue; tap2Id = int.MinValue; return; }   // U-23b: no pinch / wheel / drag under the forced use
             float wh = Pointer.Wheel(); if (Mathf.Abs(wh) > 0.01f) rig.Wheel(wh);
             var pts = FakePts.Count > 0 ? FakePts.Dequeue() : Pointer.Read();
+            // U-357(1): the burst of taps that closed the Lose card with Play On is not played on the town
+            if (rescTapT >= 0f)
+            {
+                float tu = Time.unscaledTime; bool burst = false;
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    var q = pts[i];
+                    if (q.began && !rescIds.Contains(q.id)) rescIds.Add(q.id);
+                    if (!rescIds.Contains(q.id)) continue;
+                    burst = true;
+                    if (q.ended) rescIds.Remove(q.id);
+                }
+                if (burst) rescTapT = tu;
+                else if (tu - rescTapT >= RescueTapGap) { rescTapT = -1f; rescIds.Clear(); }   // a finger lost without its end: cleared too
+                if (rescTapT >= 0f)
+                {
+                    if (dragging && downId != int.MinValue) rig.DragEnd(downPos);   // never left half begun (as the lifted-finger rule below)
+                    downId = int.MinValue; tap2Id = int.MinValue; pinching = false; pinchArm = false; dragging = false;
+                    return;
+                }
+            }
             // (review of U-325(1)) a finger that lifted while no input was read (the pause card, a lesson hold) never sent its end:
             // its id is forgotten here, a drag it had begun dropped where it began, so the next touch is a first finger again. A
             // dead downId had made every later touch a second finger (no drag, no turn) and held U-323's wait (BoostStep) for good.
