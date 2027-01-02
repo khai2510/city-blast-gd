@@ -2186,7 +2186,16 @@ namespace CityBlast
                 Color c;
                 if (mc == MatClass.Brick)
                 {
-                    c = Color.Lerp(prof.dust, prof.smoke, Random.Range(0.15f, 0.65f));
+                    // U-347: Concrete-skinned brick blocks (e.g. L30 E1/E2 winch houses) emit matching cool concrete dust rather than red brick clouds
+                    if (blockCol.HasValue && (blockCol.Value.r - blockCol.Value.b) < 0.14f)
+                    {
+                        var cp = Profiles[(int)MatClass.Concrete];
+                        c = Color.Lerp(Color.Lerp(cp.dust, blockCol.Value, 0.35f), cp.smoke, Random.Range(0.20f, 0.65f));
+                    }
+                    else
+                    {
+                        c = Color.Lerp(prof.dust, prof.smoke, Random.Range(0.15f, 0.65f));
+                    }
                     c.a = Random.Range(0.76f, 0.92f);
                 }
                 else if (mc == MatClass.Concrete || mc == MatClass.Rc)
