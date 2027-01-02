@@ -8,7 +8,7 @@ Khai đặt lại tháp chuông ngày 02/01/2027: bỏ bốn chân hở, thân c
 | Nhìn vào thấy | Tháp chuông gỗ 46 m cửa sổ sáng đèn vươn lên trước nhà thờ gỗ, hai nhà nông hai bên |
 | Bài học | không dạy thêm; màn phá cho sướng sau Level 1 |
 | Khoảnh khắc đã mắt | Cả tháp ngả ra sau, chóp nhọn đè dọc mái nhà thờ |
-| `ftip` (thua) | **Break two tower posts on the same side.** |
+| `ftip` (thua) | **Break two posts on one side.** (PREP 02/01 22:5x rút từ "Break two tower posts on the same side.", 8 từ > 6 của TESTER §7; chỉ đổi trường này, sha256 JSON 54b1b28e → 8f5f9904) |
 
 ## 2. Bố cục (toạ độ web; góc mở nhìn từ +x +z)
 | Toà | Tâm (x, z) | Cỡ | Cao | Khối lượng | Cần |

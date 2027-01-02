@@ -13,6 +13,6 @@ module.exports = {
     { id: 'A', kind: 'g7uBellTower', x: 0, z: E('AZ', 10), bg: 71 },
     { id: 'B', kind: 'g7uLogChurch', x: 0, z: -7.5, hz: 7.5, bg: 73, open1: 1, roofD: 0.3 },
     { id: 'C', kind: 'g7uFarmhouse', x: -12, z: 3.3, hz: 3.5, bg: 74 }, { id: 'D', kind: 'g7uFarmhouse', x: 12, z: 3.3, hz: 3.5, bg: 75 }],
-  charges: { tnt: T }, tntStart: T, hint: 'A:z+', tip: '', dud: 'Not yet. Two posts side by side!', ftip: 'Break two tower posts on the same side.',
+  charges: { tnt: T }, tntStart: T, hint: 'A:z+', tip: '', dud: 'Not yet. Two posts side by side!', ftip: 'Break two posts on one side.',
   lesson: { check: [[]] }, sol: w1.concat(w2), batch: 2, pad: { dx: 0, dz: 0, r: 18 }, u42: { phe: true, other: true, legs: ['A'] }
 };
