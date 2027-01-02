@@ -4303,7 +4303,7 @@ namespace CityBlast
             var top = UI.Node("top", col);
             top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
             top.anchoredPosition = new Vector2(0, -coinTopY); top.sizeDelta = new Vector2(0, 52f * k);
-            BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(18f * k, 0f), out _, showPlus: false, onPlus: null, k: k);
+            var gmCoinTxt = BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(18f * k, 0f), out _, showPlus: false, onPlus: null, k: k);
 
             var card = UI.Img("panel", col, "ui-k-card-blue");
             ApplyK1Slice(card, k);
@@ -4386,9 +4386,9 @@ namespace CityBlast
                         AudioMan.I.Sfx("tap");
                         CoinShortage(b.packCost, b.name, () =>
                         {
-                            if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                            if (r != null) { r.gameObject.SetActive(false); UnityEngine.Object.Destroy(r.gameObject); }
                             GetMore(b, bought);
-                        });
+                        }, col.gameObject, () => { if (gmCoinTxt != null) gmCoinTxt.text = Save.D.coins.ToString("N0"); });
                         return;
                     }
                     Save.D.coins -= b.packCost; Boosters.Add(b.key, b.packN);
@@ -4516,7 +4516,7 @@ namespace CityBlast
             var top = UI.Node("top", col);
             top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
             top.anchoredPosition = new Vector2(0, -coinTopY); top.sizeDelta = new Vector2(0, 52f * k);
-            RectTransform pillRt; BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(18f * k, 0f), out pillRt, showPlus: false, onPlus: null, k: k);
+            RectTransform pillRt; var mlCoinTxt = BuildK0CoinPill(top, new Vector2(0f, 0.5f), new Vector2(18f * k, 0f), out pillRt, showPlus: false, onPlus: null, k: k);
 
             var card = UI.Img("panel", col, "ui-k-card-blue");
             ApplyK1Slice(card, k);
@@ -4618,9 +4618,9 @@ namespace CityBlast
                     {
                         CoinShortage(cost, "Lives", () =>
                         {
-                            if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                            if (r != null) { r.gameObject.SetActive(false); UnityEngine.Object.Destroy(r.gameObject); }
                             MoreLives(from, got, closed);
-                        });
+                        }, col.gameObject, () => { if (mlCoinTxt != null) mlCoinTxt.text = Save.D.coins.ToString("N0"); });
                         return;
                     }
                     gotLife(() =>
@@ -4961,7 +4961,9 @@ namespace CityBlast
         }
 
         // ---------------------------------------------------------------- U-145 / U-281: K2 Coin Shortage modal (preserves coinShortage + shortagePack/in/info/amt for iap.cs!)
-        public static void CoinShortage(int cost, string itemName, Action onReturn)
+        public static void CoinShortage(int cost, string itemName, Action onReturn) => CoinShortage(cost, itemName, onReturn, null, null);
+
+        internal static void CoinShortage(int cost, string itemName, Action onReturn, GameObject hideBehind, Action onRestoreBehind = null)
         {
             if (UI.root == null) return;
             var prev = UI.root.Find("coinShortage");
@@ -4995,7 +4997,15 @@ namespace CityBlast
 
             var r = UI.Full("coinShortage", UI.root); r.SetAsLastSibling();
             if (Screens.I != null) Screens.I.HideBackdropHudForModal(r.gameObject);
-            BuildK1Backdrop(r, k, out _, 0.88f);
+            if (hideBehind != null)
+            {
+                r.gameObject.AddComponent<ModalHideBehind>().Bind(hideBehind, onRestoreBehind);
+                UI.Blocker(r, new Color(3f / 255f, 5f / 255f, 14f / 255f, 0.08f));
+            }
+            else
+            {
+                BuildK1Backdrop(r, k, out _, 0.88f);
+            }
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
             // Top-left K1 coin pill
@@ -5119,7 +5129,7 @@ namespace CityBlast
                     {
                         AudioMan.I.Sfx("coin"); Services.Haptics.Play("upgrade");
                         UI.Toast((Store.Live ? "" : "[Mock] ") + "+" + pickPack.coins.ToString("N0") + " Coins!");
-                        if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                        if (r != null) { r.gameObject.SetActive(false); UnityEngine.Object.Destroy(r.gameObject); }
                         onReturn?.Invoke();
                     });
                 });
@@ -5164,9 +5174,9 @@ namespace CityBlast
                     var got = Screens.ClaimDailyGiftNow();
                     if (!got.Any) { UI.Toast("Claimed today — see you tomorrow!"); return; }
                     UI.Toast("Daily Gift: +" + got.coins.ToString("N0") + " Coins!");
-                    if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                    if (r != null) { r.gameObject.SetActive(false); UnityEngine.Object.Destroy(r.gameObject); }
                     if (Save.D.coins >= cost) onReturn?.Invoke();
-                    else CoinShortage(cost, itemName, onReturn);
+                    else CoinShortage(cost, itemName, onReturn, hideBehind, onRestoreBehind);
                 });
             }
 
@@ -6829,6 +6839,64 @@ namespace CityBlast
             {
                 lastH = h; lastMinY = minY; lastMaxY = maxY;
                 onChange();
+            }
+        }
+    }
+
+    // F134: Ref-counted hide/restore for an underlying modal's card column (GetMore / MoreLives) while CoinShortage is stacked on top (including same-frame Daily Gift reopen)
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    internal class ModalHideBehind : MonoBehaviour
+    {
+        static readonly Dictionary<GameObject, int> hiddenCounts = new Dictionary<GameObject, int>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => hiddenCounts.Clear();
+
+        GameObject hiddenTarget;
+        Action restoreCb;
+
+        public void Bind(GameObject target, Action onRestore = null)
+        {
+            if (target == null) return;
+            int c;
+            if (!hiddenCounts.TryGetValue(target, out c))
+            {
+                if (!target.activeSelf) return;
+                target.SetActive(false);
+                hiddenCounts[target] = 1;
+            }
+            else
+            {
+                hiddenCounts[target] = c + 1;
+            }
+            hiddenTarget = target;
+            restoreCb = onRestore;
+        }
+
+        void OnDestroy()
+        {
+            if (hiddenTarget == null) return;
+            var t = hiddenTarget;
+            var cb = restoreCb;
+            hiddenTarget = null;
+            restoreCb = null;
+            int c;
+            if (hiddenCounts.TryGetValue(t, out c))
+            {
+                c--;
+                if (c <= 0)
+                {
+                    hiddenCounts.Remove(t);
+                    if (t != null)
+                    {
+                        t.SetActive(true);
+                        cb?.Invoke();
+                    }
+                }
+                else
+                {
+                    hiddenCounts[t] = c;
+                }
             }
         }
     }
