@@ -2379,7 +2379,7 @@ namespace CityBlast
             else if (armed == "sky")
             {
                 Spend("sky"); armed = null; RefreshChips();
-                StartCoroutine(Sky(m, s));
+                StartCoroutine(Sky(m, s, point));
             }
         }
 
@@ -2417,6 +2417,44 @@ namespace CityBlast
         // no burst: L24 top 15.6 %, L21 21, L28 41 (0 OOPS in 4), L37 35)
         public static float SkyDepthK = 0.35f, SkyRcK = 1.5f, SkyFloorK = 1f, SkyRcMax = 6f, SkyDmgK = 1.1f;
         public static int SkyHardBurst = 0;   // hard column: 2 = burst at the roof (web), 1 = at the bottom of the cut, 0 = none
+        // U-357(3) (tester vòng 2 bản 110, L30 1/1: "Strike rơi vào trụ bê tông còn sót, không phá gì (82 % -> 82 %) mà vẫn trừ 1"):
+        // Sky drops on the tapped part's CENTRE (x/z) and takes as the roof the highest live part within 2 m of it, of any
+        // building. A tap on a wide or fallen part (a floor slab, a lying column, rubble) or on the base (the ground, whose centre
+        // is the middle of the map) can put the strike metres from the finger, on a leftover pillar of another building.
+        // SkyAtTap: a tap on the base drops the strike at the tap; a tap on a part more than SkyAwayMax (x/z) from its centre
+        // (a floor slab, a lying column) drops it at the tap kept inside that part's box; taps on a column or a wall (centre
+        // within SkyAwayMax) drop where they always did.
+        // SkyRoofOwn: the roof is looked for among the tapped part's own building first, then any building as before.
+        // Both off = the old strike. Statics so tools/bench/u357sky.cs measures old and new in one Play session ("knob:" jobs);
+        // the default is set from those numbers.
+        public static bool SkyAtTap = false, SkyRoofOwn = false; public static float SkyAwayMax = 2.5f;
+
+        // U-357(3): where a Sky Strike on part m, tapped at world point tap, starts its cut: x/z (SkyAtTap) and the roof height
+        // (SkyRoofOwn); roofB = the part the roof is the top of (m when none). Used by Sky and by tools/bench/u357sky.cs.
+        public static Vector3 SkyTop(Sim sim, Member m, Vector3 tap, out Member roofB)
+        {
+            var c = m.P;
+            if (SkyAtTap)
+            {
+                var d = tap - c; d.y = 0f;
+                if (m.anchor) c = new Vector3(tap.x, c.y, tap.z);
+                else if (d.magnitude > SkyAwayMax)
+                {   // inside the part's box: a tap can land on its decor, a little outside it
+                    var l = Quaternion.Inverse(m.Q) * (tap - c);
+                    l.x = Mathf.Clamp(l.x, -m.half.x, m.half.x); l.y = Mathf.Clamp(l.y, -m.half.y, m.half.y); l.z = Mathf.Clamp(l.z, -m.half.z, m.half.z);
+                    var p = c + m.Q * l; c = new Vector3(p.x, c.y, p.z);
+                }
+            }
+            string own = SkyRoofOwn && !m.anchor && m.d != null && !string.IsNullOrEmpty(m.d.bid) ? m.d.bid : null;
+            // the roof is the top of the target column (the protected building and props are not a roof to land on, U-224)
+            float roof = 0; roofB = m;
+            for (int pass = own != null ? 0 : 1; pass < 2 && roof <= 0; pass++)
+                foreach (var b in sim.blocks)
+                    if (!b.dead && !b.anchor && !b.keep && !b.prop && (pass == 1 || (b.d != null && b.d.bid == own))
+                        && Mathf.Abs(b.P.x - c.x) < 2f && Mathf.Abs(b.P.z - c.z) < 2f && b.P.y + b.half.y > roof) { roof = b.P.y + b.half.y; roofB = b; }
+            if (roof <= 0) roof = m.P.y + m.half.y;
+            return new Vector3(c.x, roof, c.z);
+        }
 
         IEnumerator Ball(Vector3 hit, float s)
         {
@@ -2532,16 +2570,12 @@ namespace CityBlast
             return h;
         }
 
-        IEnumerator Sky(Member m, float s)
+        IEnumerator Sky(Member m, float s, Vector3 tap)
         {
             TrySpent();   // U-133 + U-307(a)
             phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
-            // U-224: the roof is the top of the target column (the protected building and props are not a roof to land on)
-            float roof = 0; Member roofB = m;
-            foreach (var b in sim.blocks)
-                if (!b.dead && !b.anchor && !b.keep && !b.prop && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f && b.P.y + b.half.y > roof) { roof = b.P.y + b.half.y; roofB = b; }
-            if (roof <= 0) roof = m.P.y + m.half.y;
-            var top = new Vector3(m.P.x, roof, m.P.z);
+            // U-224: the roof is the top of the target column; U-357(3): where it drops (SkyTop: both knobs off = as before)
+            Member roofB; var top = SkyTop(sim, m, tap, out roofB); float roof = top.y;
             // U-224: the web strike (780 dmg, core 1.4 m, 7.5 m deep) was made for web-size blocks; on the concrete towers
             // (g7uPtCore 1040 hp, 4-5 m blocks, 52-66 m tall) it broke nothing. When the column holds a block harder than 780,
             // the strike scales to it: dmg 1.1 x that hp, core radius the larger of 1.5 x the roof block's half width and the
