@@ -128,7 +128,7 @@ namespace CityBlast
         const int MaxDissolveGhosts = 72;
         // U-329: Persistent batched static rubble pool (visual-only, 0 Rigidbody/Collider, merged by material, cap 250, oldest dissolves)
         const int MaxStaticRubblePieces = 250;
-        const int MaxFallingRubblePieces = 72;
+        const int MaxFallingRubblePieces = 96;
         const int RubbleGridN = 64;
         const float RubbleGridHalf = 32f;
         const float MaxRubblePileHeight = 1.35f;
@@ -172,8 +172,27 @@ namespace CityBlast
         readonly List<Mesh> ownedNetMeshes = new List<Mesh>();
         // U-192: Per-level procedural roof meshes, gravel texture & shared-decor visibility sync (0 colliders, freed on level change / OnDestroy)
         readonly List<Mesh> ownedLevelMeshes = new List<Mesh>();
+        readonly List<Material> ownedLevelMats = new List<Material>();
+        readonly Dictionary<long, Material> sharedDecorMatCache = new Dictionary<long, Material>();
         struct SyncedDecorVis { public MeshRenderer host; public GameObject detail; }
         readonly List<SyncedDecorVis> syncedDecorVis = new List<SyncedDecorVis>();
+        // U-356: Watch large shared kd roof/dome/sail decors across ALL levels so when Sim.CheckSharedDecor disables them,
+        // they fracture into compact visual FallingRubblePieces (0 colliders, 0 Sim changes) that preserve texture/color on landing
+        // and never pierce standing columns or blue buildings.
+        class WatchedSharedDecor
+        {
+            public Member host;
+            public MeshRenderer r;
+            public MeshFilter mf;
+            public Vector3 lastPos;
+            public Quaternion lastRot;
+            public Vector3 lastScale;
+            public Vector3 lastVel;
+            public Vector3 bldCenter;
+            public bool detached;
+        }
+        readonly List<WatchedSharedDecor> watchedSharedDecors = new List<WatchedSharedDecor>();
+        int sharedDecorFallsSpawned;
         Texture2D roofGravelTex;
         Material matL33RoofDeck, matL33RoofTrim, matL33RoofCap, matL33RoofDark, matL33RoofUnit, matL33RoofGlass, matL33PodiumLight, matL33PodiumDark;
         // U-183(1): purely visual protected-building ground halo & roof anchors (active only during Plan phase, 0 colliders, 1 draw call)
@@ -469,6 +488,7 @@ namespace CityBlast
             // U-43 / layer7 & concrete damage: show crisp cracks & chipped edges on surviving damaged piers/blocks (zero GC, only updates when hp changes)
             if (activeSim != null)
             {
+                SyncWatchedSharedDecors(activeSim);
                 SyncStructuralDamage(activeSim);
                 SyncSafetyNetVisuals(activeSim);
                 SyncKeepZoneVisuals();
@@ -6582,6 +6602,9 @@ namespace CityBlast
 
             // U-317: Capture lightweight per-block shell blueprints & hook Sim.onFail for true shell-sliced fragments & smooth dissolve
             CaptureBlockShellSnapshots(sim);
+
+            // U-356: Watch large shared kd roof/dome/sail decors across every level so Sim.CheckSharedDecor triggers realistic fractured falling pieces
+            RegisterSharedDecorWatchers(sim);
         }
 
         // U-105: Reduce SetPass/DrawCalls on complex buildings (L19/L20 < 100 SP):
@@ -9617,9 +9640,552 @@ namespace CityBlast
         void ClearLevelRoofVisuals()
         {
             syncedDecorVis.Clear();
+            watchedSharedDecors.Clear();
+            sharedDecorFallsSpawned = 0;
+            sharedDecorMatCache.Clear();
             for (int i = 0; i < ownedLevelMeshes.Count; i++)
                 if (ownedLevelMeshes[i] != null) Destroy(ownedLevelMeshes[i]);
             ownedLevelMeshes.Clear();
+            for (int i = 0; i < ownedLevelMats.Count; i++)
+                if (ownedLevelMats[i] != null) Destroy(ownedLevelMats[i]);
+            ownedLevelMats.Clear();
+        }
+
+        // U-356: Register every large kd roof/sail/dome/cone/ring decor that Sim.FindSharedDecor can hide on movement
+        void RegisterSharedDecorWatchers(Sim sim)
+        {
+            watchedSharedDecors.Clear();
+            sharedDecorFallsSpawned = 0;
+            if (sim == null || sim.blocks == null) return;
+
+            var bidSum = new Dictionary<string, Vector3>();
+            var bidCnt = new Dictionary<string, int>();
+            for (int i = 0; i < sim.blocks.Count; i++)
+            {
+                var m = sim.blocks[i];
+                if (m == null || m.anchor || m.prop || m.d == null || string.IsNullOrEmpty(m.d.bid)) continue;
+                bidSum[m.d.bid] = (bidSum.TryGetValue(m.d.bid, out var s) ? s : Vector3.zero) + m.spawn;
+                bidCnt[m.d.bid] = (bidCnt.TryGetValue(m.d.bid, out var c) ? c : 0) + 1;
+            }
+
+            var mrs = new List<MeshRenderer>(16);
+            for (int i = 0; i < sim.blocks.Count; i++)
+            {
+                var m = sim.blocks[i];
+                if (m == null || m.anchor || m.prop || m.keep || m.d == null || m.def == null || m.def.isVolatile || m.go == null) continue;
+                float hostArea = 4f * m.half.x * m.half.z;
+                Vector3 bldCenter = (!string.IsNullOrEmpty(m.d.bid) && bidCnt.TryGetValue(m.d.bid, out var cnt) && cnt > 0)
+                    ? (bidSum[m.d.bid] / cnt) : m.spawn;
+
+                mrs.Clear();
+                m.go.GetComponentsInChildren(false, mrs);
+                for (int r = 0; r < mrs.Count; r++)
+                {
+                    var kr = mrs[r];
+                    if (kr == null || kr == m.mr || !kr.enabled || kr.sharedMaterial == null) continue;
+                    string kn = kr.gameObject.name;
+                    if (!kn.StartsWith("kd ")) continue;
+                    var b = kr.bounds;
+                    float area = b.size.x * b.size.z;
+                    if (area < 16f || area < 1.5f * hostArea) continue;
+                    // Skip flat thin deck-seam covers (e.g. L33 tdeck podium/slab seam boxes) directly atop physical slab/podium blocks
+                    if (kn == "kd box" && b.size.y <= 0.65f && area >= 120f) continue;
+
+                    var mf = kr.GetComponent<MeshFilter>();
+                    if (mf == null || mf.sharedMesh == null) continue;
+                    var tf = kr.transform;
+                    watchedSharedDecors.Add(new WatchedSharedDecor
+                    {
+                        host = m,
+                        r = kr,
+                        mf = mf,
+                        lastPos = tf.position,
+                        lastRot = tf.rotation,
+                        lastScale = tf.lossyScale,
+                        lastVel = Vector3.zero,
+                        bldCenter = bldCenter,
+                        detached = false
+                    });
+                }
+            }
+        }
+
+        Material ResolveSharedDecorDropMat(MeshRenderer srcMr)
+        {
+            if (srcMr == null || srcMr.sharedMaterial == null) return null;
+            var baseMat = srcMr.sharedMaterial;
+            Color col = RendererBaseColor(srcMr);
+            Color32 c32 = col;
+            long key = ((long)System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(baseMat) << 32) ^ ((uint)c32.r << 24) ^ ((uint)c32.g << 16) ^ ((uint)c32.b << 8) ^ c32.a;
+            if (sharedDecorMatCache.TryGetValue(key, out var cached) && cached != null) return cached;
+            var mat = new Material(baseMat);
+            mat.name = baseMat.name + "_u356drop";
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", col);
+            else mat.color = col;
+            ownedLevelMats.Add(mat);
+            sharedDecorMatCache[key] = mat;
+            return mat;
+        }
+
+        struct ClipVert { public Vector3 p, n; public Vector2 uv; public Color32 c; }
+
+        static ClipVert LerpClipVert(ClipVert a, ClipVert b, float t)
+        {
+            Vector3 n = Vector3.Lerp(a.n, b.n, t);
+            return new ClipVert
+            {
+                p = Vector3.Lerp(a.p, b.p, t),
+                n = n.sqrMagnitude > 1e-6f ? n.normalized : a.n,
+                uv = Vector2.Lerp(a.uv, b.uv, t),
+                c = Color32.Lerp(a.c, b.c, t)
+            };
+        }
+
+        static void ClipPolyHalfSpace(List<ClipVert> inp, List<ClipVert> outp, int axis, float planeVal, bool keepGreater)
+        {
+            outp.Clear();
+            int n = inp.Count;
+            if (n < 3) return;
+            for (int i = 0; i < n; i++)
+            {
+                var a = inp[i];
+                var b = inp[(i + 1) % n];
+                float va = axis == 0 ? a.p.x : (axis == 1 ? a.p.y : a.p.z);
+                float vb = axis == 0 ? b.p.x : (axis == 1 ? b.p.y : b.p.z);
+                float da = keepGreater ? (va - planeVal) : (planeVal - va);
+                float db = keepGreater ? (vb - planeVal) : (planeVal - vb);
+                bool ia = da >= -1e-5f, ib = db >= -1e-5f;
+                if (ia)
+                {
+                    outp.Add(a);
+                    if (!ib)
+                    {
+                        float t = da / Mathf.Max(1e-6f, da - db);
+                        outp.Add(LerpClipVert(a, b, Mathf.Clamp01(t)));
+                    }
+                }
+                else if (ib)
+                {
+                    float t = da / Mathf.Max(1e-6f, da - db);
+                    outp.Add(LerpClipVert(a, b, Mathf.Clamp01(t)));
+                }
+            }
+        }
+
+        Mesh BuildSlicedSharedDecorPiece(Mesh src, Vector3 worldPos, Quaternion worldRot, Vector3 lossyScale,
+            int axisA, float minA, float maxA, bool sliceA,
+            int axisB, float minB, float maxB, bool sliceB,
+            out Vector3 worldCenter, out Vector3 halfExt)
+        {
+            worldCenter = worldPos;
+            halfExt = new Vector3(0.5f, 0.5f, 0.5f);
+            var srcV = src.vertices;
+            int vc = srcV.Length;
+            if (vc == 0) return null;
+            var srcN = src.normals;
+            var srcUv = src.uv;
+            var srcC = src.colors32;
+            bool hasN = srcN != null && srcN.Length == vc;
+            bool hasUv = srcUv != null && srcUv.Length == vc;
+            bool hasC = srcC != null && srcC.Length == vc;
+
+            Vector3 invS = new Vector3(
+                Mathf.Abs(lossyScale.x) > 1e-4f ? 1f / lossyScale.x : 1f,
+                Mathf.Abs(lossyScale.y) > 1e-4f ? 1f / lossyScale.y : 1f,
+                Mathf.Abs(lossyScale.z) > 1e-4f ? 1f / lossyScale.z : 1f);
+            bool flipWinding = (lossyScale.x * lossyScale.y * lossyScale.z) < 0f;
+
+            var scaled = new Vector3[vc];
+            var norms = new Vector3[vc];
+            for (int i = 0; i < vc; i++)
+            {
+                scaled[i] = Vector3.Scale(srcV[i], lossyScale);
+                if (hasN)
+                {
+                    Vector3 nn = Vector3.Scale(srcN[i], invS);
+                    norms[i] = nn.sqrMagnitude > 1e-6f ? nn.normalized : Vector3.up;
+                }
+                else norms[i] = Vector3.up;
+            }
+
+            if (!sliceA && !sliceB)
+            {
+                Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+                Vector3 mx = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+                for (int i = 0; i < vc; i++)
+                {
+                    var v = scaled[i];
+                    if (v.x < mn.x) mn.x = v.x; if (v.y < mn.y) mn.y = v.y; if (v.z < mn.z) mn.z = v.z;
+                    if (v.x > mx.x) mx.x = v.x; if (v.y > mx.y) mx.y = v.y; if (v.z > mx.z) mx.z = v.z;
+                }
+                Vector3 mid = (mn + mx) * 0.5f;
+                halfExt = Vector3.Max((mx - mn) * 0.5f, new Vector3(0.12f, 0.12f, 0.12f));
+                for (int i = 0; i < vc; i++) scaled[i] -= mid;
+                worldCenter = worldPos + worldRot * mid;
+
+                var mesh = new Mesh { name = "u356_shared_decor" };
+                if (vc > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.vertices = scaled;
+                if (hasN) mesh.normals = norms;
+                if (hasUv) mesh.uv = srcUv;
+                if (hasC) mesh.colors32 = srcC;
+                mesh.subMeshCount = src.subMeshCount;
+                for (int s = 0; s < src.subMeshCount; s++)
+                {
+                    var tris = src.GetTriangles(s);
+                    if (flipWinding)
+                    {
+                        for (int t = 0; t + 2 < tris.Length; t += 3) { int tmp = tris[t + 1]; tris[t + 1] = tris[t + 2]; tris[t + 2] = tmp; }
+                    }
+                    mesh.SetTriangles(tris, s);
+                }
+                if (!hasN) mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                ownedLevelMeshes.Add(mesh);
+                return mesh;
+            }
+
+            // 2D clip triangles to [minA, maxA] x [minB, maxB] so large roofs/sails shatter into compact ~3m tumbling chunks
+            var outP = new List<Vector3>(vc);
+            var outN = new List<Vector3>(vc);
+            var outUv = hasUv ? new List<Vector2>(vc) : null;
+            var outC = hasC ? new List<Color32>(vc) : null;
+            var subTriLists = new List<int>[src.subMeshCount];
+            var polyA = new List<ClipVert>(10);
+            var polyB = new List<ClipVert>(10);
+
+            for (int s = 0; s < src.subMeshCount; s++)
+            {
+                var tris = src.GetTriangles(s);
+                var st = new List<int>(tris.Length / 2);
+                subTriLists[s] = st;
+                for (int t = 0; t + 2 < tris.Length; t += 3)
+                {
+                    int i0 = tris[t], i1 = flipWinding ? tris[t + 2] : tris[t + 1], i2 = flipWinding ? tris[t + 1] : tris[t + 2];
+                    polyA.Clear();
+                    polyA.Add(new ClipVert { p = scaled[i0], n = norms[i0], uv = hasUv ? srcUv[i0] : Vector2.zero, c = hasC ? srcC[i0] : new Color32(255, 255, 255, 255) });
+                    polyA.Add(new ClipVert { p = scaled[i1], n = norms[i1], uv = hasUv ? srcUv[i1] : Vector2.zero, c = hasC ? srcC[i1] : new Color32(255, 255, 255, 255) });
+                    polyA.Add(new ClipVert { p = scaled[i2], n = norms[i2], uv = hasUv ? srcUv[i2] : Vector2.zero, c = hasC ? srcC[i2] : new Color32(255, 255, 255, 255) });
+                    if (sliceA)
+                    {
+                        ClipPolyHalfSpace(polyA, polyB, axisA, minA, true);
+                        if (polyB.Count < 3) continue;
+                        ClipPolyHalfSpace(polyB, polyA, axisA, maxA, false);
+                        if (polyA.Count < 3) continue;
+                    }
+                    if (sliceB)
+                    {
+                        ClipPolyHalfSpace(polyA, polyB, axisB, minB, true);
+                        if (polyB.Count < 3) continue;
+                        ClipPolyHalfSpace(polyB, polyA, axisB, maxB, false);
+                        if (polyA.Count < 3) continue;
+                    }
+                    int baseIdx = outP.Count;
+                    for (int k = 0; k < polyA.Count; k++)
+                    {
+                        outP.Add(polyA[k].p);
+                        outN.Add(polyA[k].n);
+                        if (hasUv) outUv.Add(polyA[k].uv);
+                        if (hasC) outC.Add(polyA[k].c);
+                    }
+                    for (int k = 1; k + 1 < polyA.Count; k++)
+                    {
+                        st.Add(baseIdx); st.Add(baseIdx + k); st.Add(baseIdx + k + 1);
+                    }
+                }
+            }
+            if (outP.Count < 3) return null;
+
+            Vector3 mn2 = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+            Vector3 mx2 = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+            for (int i = 0; i < outP.Count; i++)
+            {
+                var v = outP[i];
+                if (v.x < mn2.x) mn2.x = v.x; if (v.y < mn2.y) mn2.y = v.y; if (v.z < mn2.z) mn2.z = v.z;
+                if (v.x > mx2.x) mx2.x = v.x; if (v.y > mx2.y) mx2.y = v.y; if (v.z > mx2.z) mx2.z = v.z;
+            }
+            Vector3 mid2 = (mn2 + mx2) * 0.5f;
+            // Subtle 0.90x in-plane fracture inset opens crisp break lines between adjacent roof panels immediately on detachment
+            const float fractureShrink = 0.90f;
+            for (int i = 0; i < outP.Count; i++) outP[i] = (outP[i] - mid2) * fractureShrink;
+            halfExt = Vector3.Max((mx2 - mn2) * (0.5f * fractureShrink), new Vector3(0.12f, 0.12f, 0.12f));
+            worldCenter = worldPos + worldRot * mid2;
+
+            var smesh = new Mesh { name = "u356_shared_decor_chunk" };
+            if (outP.Count > 65535) smesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            smesh.SetVertices(outP);
+            if (hasN) smesh.SetNormals(outN);
+            if (hasUv) smesh.SetUVs(0, outUv);
+            if (hasC) smesh.SetColors(outC);
+            smesh.subMeshCount = subTriLists.Length;
+            for (int s = 0; s < subTriLists.Length; s++) smesh.SetTriangles(subTriLists[s], s);
+            if (!hasN) smesh.RecalculateNormals();
+            smesh.RecalculateBounds();
+            ownedLevelMeshes.Add(smesh);
+            return smesh;
+        }
+
+        // U-356: Build a clean solid beveled roof plank mesh of exact meter dimensions (0 colliders, world-UV compatible)
+        // for inside-out hollow roof prisms (L33 sails) so shattered roof debris looks like crisp wooden roof panels instead of jagged open triangles.
+        Mesh BuildSolidRoofPlankMesh(Vector3 size)
+        {
+            var src = cubeMesh != null ? cubeMesh : GrabMesh(PrimitiveType.Cube);
+            var srcV = src.vertices;
+            var srcN = src.normals;
+            var srcT = src.triangles;
+            int vc = srcV.Length;
+            var v = new Vector3[vc];
+            var uv = new Vector2[vc];
+            Vector3 h = size * 0.5f;
+            for (int i = 0; i < vc; i++)
+            {
+                Vector3 p = Vector3.Scale(srcV[i], size);
+                v[i] = p;
+                Vector3 n = srcN[i];
+                Vector3 an = new Vector3(Mathf.Abs(n.x), Mathf.Abs(n.y), Mathf.Abs(n.z));
+                uv[i] = (an.y >= an.x && an.y >= an.z) ? new Vector2((p.x + h.x) / 3.2f, (p.z + h.z) / 3.2f)
+                      : (an.x >= an.z) ? new Vector2((p.z + h.z) / 3.2f, (p.y + h.y) / 3.2f)
+                      : new Vector2((p.x + h.x) / 3.2f, (p.y + h.y) / 3.2f);
+            }
+            var mesh = new Mesh { name = "u356_roof_plank" };
+            mesh.vertices = v;
+            mesh.normals = srcN;
+            mesh.uv = uv;
+            mesh.triangles = srcT;
+            mesh.RecalculateBounds();
+            ownedLevelMeshes.Add(mesh);
+            return mesh;
+        }
+
+        void SyncWatchedSharedDecors(Sim sim)
+        {
+            if (watchedSharedDecors.Count == 0) return;
+            float dt = Mathf.Max(0.005f, Mathf.Min(Time.deltaTime, 0.05f));
+            float groundY = sim != null && sim.L != null ? sim.L.groundY : 0f;
+
+            for (int i = 0; i < watchedSharedDecors.Count; i++)
+            {
+                var w = watchedSharedDecors[i];
+                if (w.detached) continue;
+
+                bool stillVisible = w.r != null && w.r.enabled && w.r.gameObject.activeInHierarchy;
+                if (stillVisible)
+                {
+                    var tf = w.r.transform;
+                    Vector3 curPos = tf.position;
+                    w.lastVel = (w.host != null && w.host.rb != null && !w.host.rb.isKinematic)
+                        ? w.host.rb.linearVelocity
+                        : (curPos - w.lastPos) / dt;
+                    w.lastPos = curPos;
+                    w.lastRot = tf.rotation;
+                    w.lastScale = tf.lossyScale;
+                    continue;
+                }
+
+                // Renderer just got disabled (Sim.CheckSharedDecor) or destroyed!
+                w.detached = true;
+
+                // Remove this renderer from U-317 BlockShellSnap so if host dies later we never spawn a duplicate copy
+                if (w.host != null && w.host.d != null && blockShellSnaps.TryGetValue(w.host.d, out var snap) && snap != null)
+                {
+                    for (int pi = snap.pieces.Count - 1; pi >= 0; pi--)
+                        if (snap.pieces[pi].sourceMr == w.r) snap.pieces.RemoveAt(pi);
+                }
+
+                if (w.mf == null || w.mf.sharedMesh == null || w.r == null) continue;
+                var dropMat = ResolveSharedDecorDropMat(w.r);
+                if (dropMat == null) continue;
+
+                bool hostStillUp = w.host != null && !w.host.dead;
+                string kn = w.r.gameObject.name;
+
+                // Skip spawning a detached copy if an intact sibling of the exact same shape (e.g. L32 inner concentric dome) is still visible at the same spot on the live host
+                if (hostStillUp && w.host.go != null)
+                {
+                    bool hasLiveTwin = false;
+                    tmpSkinRends.Clear();
+                    w.host.go.GetComponentsInChildren(false, tmpSkinRends);
+                    for (int ti = 0; ti < tmpSkinRends.Count; ti++)
+                    {
+                        var sr = tmpSkinRends[ti];
+                        if (sr == null || sr == w.r || sr == w.host.mr || !sr.enabled || sr.gameObject.name != kn) continue;
+                        if ((sr.transform.position - w.lastPos).sqrMagnitude < 0.8f)
+                        {
+                            Vector3 ss = sr.transform.lossyScale;
+                            float ratio = (Mathf.Abs(ss.x) * Mathf.Abs(ss.z)) / Mathf.Max(0.1f, Mathf.Abs(w.lastScale.x) * Mathf.Abs(w.lastScale.z));
+                            if (ratio >= 0.75f) { hasLiveTwin = true; break; }
+                        }
+                    }
+                    if (hasLiveTwin) continue;
+                }
+
+                // Special crisp solid-plank fracture for hollow roof sail prisms (L33 Shell Pier):
+                // shatter the visible sloped deck surface (local y = -0.5) into compact solid ~2.4m wooden roof panels (zero hollow spiky shells).
+                if (kn == "kd prism")
+                {
+                    float sx = Mathf.Abs(w.lastScale.x);
+                    float sy = Mathf.Abs(w.lastScale.y);
+                    float sz = Mathf.Abs(w.lastScale.z);
+                    int nx = Mathf.Clamp(Mathf.RoundToInt(sx / 3.4f), 2, 5);
+                    int nz = Mathf.Clamp(Mathf.RoundToInt(sz / 3.4f), 2, 4);
+                    float cellX = sx / nx;
+                    float cellZ = sz / nz;
+                    float thick = Mathf.Clamp(sy * 0.08f, 0.22f, 0.34f);
+                    float deckY = -0.5f * sy + thick * 0.5f;
+                    int chunkIdx = 0;
+
+                    for (int ix = 0; ix < nx; ix++)
+                    {
+                        for (int iz = 0; iz < nz; iz++)
+                        {
+                            chunkIdx++;
+                            int hSeed = (i * 31 + ix * 13 + iz * 7) & 7;
+                            float varX = 0.72f + (hSeed % 3) * 0.05f;
+                            float varZ = 0.72f + ((hSeed + 1) % 3) * 0.05f;
+                            float pw = Mathf.Min(2.10f, cellX * varX);
+                            float pd = Mathf.Min(2.10f, cellZ * varZ);
+                            Vector3 plankSize = new Vector3(pw, thick, pd);
+                            Vector3 halfExt = plankSize * 0.5f;
+                            var dropMesh = BuildSolidRoofPlankMesh(plankSize);
+
+                            float lx = -0.5f * sx + (ix + 0.5f) * cellX;
+                            float lz = -0.5f * sz + (iz + 0.5f) * cellZ;
+                            Vector3 worldCenter = w.lastPos + w.lastRot * new Vector3(lx, deckY, lz);
+
+                            Vector3 outDir = worldCenter - w.bldCenter;
+                            outDir.y = 0f;
+                            if (outDir.sqrMagnitude < 0.04f)
+                                outDir = new Vector3(((i + chunkIdx) & 1) == 0 ? 1f : -1f, 0f, (((i + chunkIdx) & 2) == 0 ? 0.6f : -0.6f));
+                            outDir.Normalize();
+
+                            Vector3 vel = w.lastVel;
+                            if (vel.sqrMagnitude > 100f) vel = vel.normalized * 10f;
+                            float slidePush = (hostStillUp ? 3.2f : 1.8f) + (i % 4) * 0.55f + (hSeed % 4) * 0.42f;
+                            vel += outDir * slidePush;
+                            vel.y = Mathf.Min(vel.y, (hostStillUp ? -1.8f : -1.1f) - (i % 3) * 0.45f - (hSeed % 3) * 0.35f);
+
+                            Vector3 tipAxis = Vector3.Cross(Vector3.up, outDir);
+                            if (tipAxis.sqrMagnitude < 1e-4f) tipAxis = Vector3.right;
+                            Vector3 angVel = tipAxis.normalized * (1.05f + (hSeed % 5) * 0.28f);
+
+                            var mats = new Material[] { dropMat };
+                            if (sharedDecorFallsSpawned < 84 && fallingRubblePieces.Count < MaxFallingRubblePieces)
+                            {
+                                sharedDecorFallsSpawned++;
+                                var go = new GameObject("rubble_shared_decor");
+                                go.transform.SetPositionAndRotation(worldCenter, w.lastRot);
+                                go.AddComponent<MeshFilter>().sharedMesh = dropMesh;
+                                var mr = go.AddComponent<MeshRenderer>();
+                                mr.sharedMaterials = mats;
+                                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                                if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+                                crackMpb.Clear();
+                                crackMpb.SetVector(PropFragHalf, new Vector4(halfExt.x, halfExt.y, halfExt.z, 1f));
+                                crackMpb.SetFloat(PropDissolve, 0f);
+                                mr.SetPropertyBlock(crackMpb);
+
+                                fallingRubblePieces.Add(new FallingRubblePiece
+                                {
+                                    go = go, mr = mr, mesh = dropMesh, mats = mats,
+                                    pos = worldCenter, rot = w.lastRot, vel = vel, angVel = angVel,
+                                    halfExt = halfExt, groundY = groundY, gravScale = 2.6f,
+                                    settleFlatThinAxis = true, fromSharedDecor = true,
+                                    age = 0f, settleTimer = 0f, touchedGround = false
+                                });
+                            }
+                            else
+                            {
+                                SpawnDissolveGhost(dropMesh, mats, worldCenter, w.lastRot, vel, angVel, true, 0.72f, halfExt, groundY);
+                            }
+                        }
+                    }
+                    continue;
+                }
+
+                // Fracture other large roofs/domes/cones/rings (L32, L78, L31, L14, etc.) into compact ~2.8 m chunks
+                var srcMesh = w.mf.sharedMesh;
+                var sb = srcMesh.bounds;
+                Vector3 sMin = Vector3.Scale(sb.min, w.lastScale);
+                Vector3 sMax = Vector3.Scale(sb.max, w.lastScale);
+                Vector3 lo = Vector3.Min(sMin, sMax), hi = Vector3.Max(sMin, sMax);
+                Vector3 span = hi - lo;
+                float[] spArr = { span.x, span.y, span.z };
+                float[] loArr = { lo.x, lo.y, lo.z };
+                float[] hiArr = { hi.x, hi.y, hi.z };
+                int[] ord = { 0, 1, 2 };
+                if (spArr[ord[1]] > spArr[ord[0]]) { int t = ord[0]; ord[0] = ord[1]; ord[1] = t; }
+                if (spArr[ord[2]] > spArr[ord[1]]) { int t = ord[1]; ord[1] = ord[2]; ord[2] = t; }
+                if (spArr[ord[1]] > spArr[ord[0]]) { int t = ord[0]; ord[0] = ord[1]; ord[1] = t; }
+                int axisA = ord[0], axisB = ord[1];
+                int cntA = Mathf.Clamp(Mathf.RoundToInt(spArr[axisA] / 3.0f), 1, 4);
+                int cntB = Mathf.Clamp(Mathf.RoundToInt(spArr[axisB] / 3.0f), 1, 4);
+                bool isFlatSheet = spArr[ord[2]] < spArr[ord[0]] * 0.35f;
+
+                int chunkIdx2 = 0;
+                for (int ia = 0; ia < cntA; ia++)
+                {
+                    float a0 = Mathf.Lerp(loArr[axisA], hiArr[axisA], ia / (float)cntA);
+                    float a1 = Mathf.Lerp(loArr[axisA], hiArr[axisA], (ia + 1) / (float)cntA);
+                    for (int ib = 0; ib < cntB; ib++)
+                    {
+                        float b0 = Mathf.Lerp(loArr[axisB], hiArr[axisB], ib / (float)cntB);
+                        float b1 = Mathf.Lerp(loArr[axisB], hiArr[axisB], (ib + 1) / (float)cntB);
+                        var dropMesh = BuildSlicedSharedDecorPiece(srcMesh, w.lastPos, w.lastRot, w.lastScale,
+                            axisA, a0, a1, cntA > 1, axisB, b0, b1, cntB > 1,
+                            out Vector3 worldCenter, out Vector3 halfExt);
+                        if (dropMesh == null) continue;
+                        chunkIdx2++;
+
+                        Vector3 outDir = worldCenter - w.bldCenter;
+                        outDir.y = 0f;
+                        if (outDir.sqrMagnitude < 0.04f)
+                            outDir = new Vector3(((i + chunkIdx2) & 1) == 0 ? 1f : -1f, 0f, (((i + chunkIdx2) & 2) == 0 ? 0.6f : -0.6f));
+                        outDir.Normalize();
+
+                        Vector3 vel = w.lastVel;
+                        if (vel.sqrMagnitude > 100f) vel = vel.normalized * 10f;
+                        float slidePush = (hostStillUp ? 2.8f : 1.5f) + (i % 4) * 0.55f + ((ia * 3 + ib * 5) % 4) * 0.45f;
+                        vel += outDir * slidePush;
+                        vel.y = Mathf.Min(vel.y, (hostStillUp ? -1.8f : -1.0f) - (i % 3) * 0.45f - ((ia + ib) % 3) * 0.35f);
+
+                        Vector3 tipAxis = Vector3.Cross(Vector3.up, outDir);
+                        if (tipAxis.sqrMagnitude < 1e-4f) tipAxis = Vector3.right;
+                        Vector3 angVel = tipAxis.normalized * (0.95f + ((i * 7 + chunkIdx2 * 3) % 5) * 0.28f);
+
+                        var mats = new Material[Mathf.Max(1, dropMesh.subMeshCount)];
+                        for (int s = 0; s < mats.Length; s++) mats[s] = dropMat;
+
+                        if (sharedDecorFallsSpawned < 84 && fallingRubblePieces.Count < MaxFallingRubblePieces)
+                        {
+                            sharedDecorFallsSpawned++;
+                            var go = new GameObject("rubble_shared_decor");
+                            go.transform.SetPositionAndRotation(worldCenter, w.lastRot);
+                            go.AddComponent<MeshFilter>().sharedMesh = dropMesh;
+                            var mr = go.AddComponent<MeshRenderer>();
+                            mr.sharedMaterials = mats;
+                            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                            if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+                            crackMpb.Clear();
+                            crackMpb.SetVector(PropFragHalf, new Vector4(halfExt.x, halfExt.y, halfExt.z, 1f));
+                            crackMpb.SetFloat(PropDissolve, 0f);
+                            mr.SetPropertyBlock(crackMpb);
+
+                            fallingRubblePieces.Add(new FallingRubblePiece
+                            {
+                                go = go, mr = mr, mesh = dropMesh, mats = mats,
+                                pos = worldCenter, rot = w.lastRot, vel = vel, angVel = angVel,
+                                halfExt = halfExt, groundY = groundY, gravScale = 2.4f,
+                                settleFlatThinAxis = isFlatSheet, fromSharedDecor = true,
+                                age = 0f, settleTimer = 0f, touchedGround = false
+                            });
+                        }
+                        else
+                        {
+                            SpawnDissolveGhost(dropMesh, mats, worldCenter, w.lastRot, vel, angVel, true, 0.72f, halfExt, groundY);
+                        }
+                    }
+                }
+            }
         }
 
         void SyncLevelDecorVisibility()
@@ -9796,8 +10362,9 @@ namespace CityBlast
                     }
                     else if (kr.gameObject.name.StartsWith("kd prism"))
                     {
-                        // Slightly warm-tone the 4 iconic white shell sails so they never clip pure white under midday sun
-                        kr.sharedMaterial = GetSkinMat(null, Hex32(0xDC, 0xD5, 0xC8), 0f, 0.50f, 0.05f);
+                        // U-356: Warm architectural timber-grain panels calibrated to L33's warm tan-brown sails RGB(216,174,116)
+                        // consistently whether intact, falling, or settled in world-space static rubble
+                        kr.sharedMaterial = GetSkinMat("tx-wood", Hex32(0xAA, 0xA0, 0x94), 0.88f, 0.50f, 0.05f, true);
                     }
                 }
             }
@@ -10022,6 +10589,9 @@ namespace CityBlast
             public Vector3 angVel;
             public Vector3 halfExt;
             public float groundY;
+            public float gravScale;
+            public bool settleFlatThinAxis;
+            public bool fromSharedDecor;
             public float age;
             public float settleTimer;
             public bool touchedGround;
@@ -10939,6 +11509,30 @@ namespace CityBlast
             return false;
         }
 
+        // U-356: Full OBB footprint overlap check for detached roof/sail panels so wide chunks never bake piercing through standing pillars, upright detached columns, walls, or blue keep buildings
+        bool OverlapsLiveStandingBlock(Sim sim, Vector3 pos, Quaternion rot, Vector3 halfExt, float groundY)
+        {
+            if (sim == null || sim.blocks == null) return false;
+            for (int i = 0; i < sim.blocks.Count; i++)
+            {
+                var b = sim.blocks[i];
+                if (b == null || b.go == null || b.dead || b.prop) continue;
+                if (b.rubble && (b.P.y + WorldHalfY(b.Q, b.half)) < groundY + 1.8f) continue;
+                Quaternion invBq = Quaternion.Inverse(b.Q);
+                Vector3 loc = invBq * (pos - b.P);
+                Quaternion relQ = invBq * rot;
+                Vector3 ax = relQ * Vector3.right;
+                Vector3 ay = relQ * Vector3.up;
+                Vector3 az = relQ * Vector3.forward;
+                float px = (Mathf.Abs(ax.x) * halfExt.x + Mathf.Abs(ay.x) * halfExt.y + Mathf.Abs(az.x) * halfExt.z) * 1.05f;
+                float py = (Mathf.Abs(ax.y) * halfExt.x + Mathf.Abs(ay.y) * halfExt.y + Mathf.Abs(az.y) * halfExt.z) * 1.05f;
+                float pz = (Mathf.Abs(ax.z) * halfExt.x + Mathf.Abs(ay.z) * halfExt.y + Mathf.Abs(az.z) * halfExt.z) * 1.05f;
+                if (Mathf.Abs(loc.x) < b.half.x + px + 0.18f && Mathf.Abs(loc.y) < b.half.y + py + 0.18f && Mathf.Abs(loc.z) < b.half.z + pz + 0.18f)
+                    return true;
+            }
+            return false;
+        }
+
         Material ResolveStaticRubbleMaterial(Material srcMat, out Color32 bakeCol, out bool needsUvBake)
         {
             bakeCol = new Color32(255, 255, 255, 255);
@@ -11053,13 +11647,14 @@ namespace CityBlast
                     continue;
                 }
 
-                p.vel.y -= 9.81f * dt;
+                p.vel.y -= 9.81f * (p.gravScale > 0f ? p.gravScale : 1f) * dt;
                 p.pos += p.vel * dt;
                 if (p.angVel.sqrMagnitude > 1e-4f)
                     p.rot = Quaternion.AngleAxis(p.angVel.magnitude * Mathf.Rad2Deg * dt, p.angVel.normalized) * p.rot;
 
                 float halfY = WorldHalfY(p.rot, p.halfExt);
                 float floorY = GetStaticRubbleFloorY(p.pos.x, p.pos.z, p.groundY);
+                if (p.fromSharedDecor) floorY = Mathf.Min(floorY, p.groundY + 0.42f);
                 float targetCenterY = floorY + halfY - 0.02f;
 
                 if (p.pos.y <= targetCenterY)
@@ -11070,26 +11665,51 @@ namespace CityBlast
                     p.vel.z *= Mathf.Pow(0.06f, dt);
                     p.vel.y = 0f;
                     p.angVel *= Mathf.Pow(0.03f, dt);
-                    // Gently flatten resting orientation toward nearest upright face so pieces never balance on sharp tips
+                    // Gently flatten resting orientation toward nearest upright face so pieces never balance on sharp tips;
+                    // for thin roof/slab sheets (U-356), settle flat on thinnest axis so roof panels lie naturally on rubble instead of standing like walls.
                     Vector3 upLoc = Quaternion.Inverse(p.rot) * Vector3.up;
-                    Vector3 snapLoc = Mathf.Abs(upLoc.y) >= Mathf.Abs(upLoc.x) && Mathf.Abs(upLoc.y) >= Mathf.Abs(upLoc.z)
-                        ? new Vector3(0f, upLoc.y >= 0f ? 1f : -1f, 0f)
-                        : (Mathf.Abs(upLoc.x) >= Mathf.Abs(upLoc.z) ? new Vector3(upLoc.x >= 0f ? 1f : -1f, 0f, 0f) : new Vector3(0f, 0f, upLoc.z >= 0f ? 1f : -1f));
+                    Vector3 snapLoc;
+                    if (p.settleFlatThinAxis)
+                    {
+                        if (p.halfExt.x <= p.halfExt.y && p.halfExt.x <= p.halfExt.z)
+                            snapLoc = new Vector3(upLoc.x >= 0f ? 1f : -1f, 0f, 0f);
+                        else if (p.halfExt.y <= p.halfExt.x && p.halfExt.y <= p.halfExt.z)
+                            snapLoc = new Vector3(0f, upLoc.y >= 0f ? 1f : -1f, 0f);
+                        else
+                            snapLoc = new Vector3(0f, 0f, upLoc.z >= 0f ? 1f : -1f);
+                    }
+                    else
+                    {
+                        snapLoc = Mathf.Abs(upLoc.y) >= Mathf.Abs(upLoc.x) && Mathf.Abs(upLoc.y) >= Mathf.Abs(upLoc.z)
+                            ? new Vector3(0f, upLoc.y >= 0f ? 1f : -1f, 0f)
+                            : (Mathf.Abs(upLoc.x) >= Mathf.Abs(upLoc.z) ? new Vector3(upLoc.x >= 0f ? 1f : -1f, 0f, 0f) : new Vector3(0f, 0f, upLoc.z >= 0f ? 1f : -1f));
+                    }
                     Quaternion flatRot = Quaternion.FromToRotation(p.rot * snapLoc, Vector3.up) * p.rot;
-                    p.rot = Quaternion.Slerp(p.rot, flatRot, Mathf.Clamp01(dt * 10f));
+                    p.rot = Quaternion.Slerp(p.rot, flatRot, Mathf.Clamp01(dt * (p.settleFlatThinAxis ? 14f : 10f)));
                     p.pos.y = floorY + WorldHalfY(p.rot, p.halfExt) - 0.02f;
                     p.settleTimer += dt;
                 }
 
                 p.go.transform.SetPositionAndRotation(p.pos, p.rot);
 
+                if (p.touchedGround && p.fromSharedDecor && sim != null && OverlapsLiveStandingBlock(sim, p.pos, p.rot, p.halfExt, p.groundY))
+                {
+                    Destroy(p.go);
+                    fallingRubblePieces.RemoveAt(i);
+                    SpawnDissolveGhost(p.mesh, p.mats, p.pos, p.rot, Vector3.zero, Vector3.zero, false, 0.30f, p.halfExt, p.groundY);
+                    continue;
+                }
+
                 if (p.touchedGround && (p.settleTimer >= 0.24f || (p.vel.sqrMagnitude < 0.05f && p.settleTimer >= 0.10f)))
                 {
                     Destroy(p.go);
                     fallingRubblePieces.RemoveAt(i);
                     bool outOfGrid = Mathf.Abs(p.pos.x) >= RubbleGridHalf || Mathf.Abs(p.pos.z) >= RubbleGridHalf;
-                    if (outOfGrid || (sim != null && IsInsideLiveStandingBlock(sim, p.pos, p.halfExt)))
-                        SpawnDissolveGhost(p.mesh, p.mats, p.pos, p.rot, Vector3.zero, Vector3.zero, false, 0.45f, p.halfExt, p.groundY);
+                    bool hitsStanding = sim != null && (p.fromSharedDecor
+                        ? OverlapsLiveStandingBlock(sim, p.pos, p.rot, p.halfExt, p.groundY)
+                        : IsInsideLiveStandingBlock(sim, p.pos, p.halfExt));
+                    if (outOfGrid || hitsStanding)
+                        SpawnDissolveGhost(p.mesh, p.mats, p.pos, p.rot, Vector3.zero, Vector3.zero, false, 0.42f, p.halfExt, p.groundY);
                     else
                         AddStaticRubblePiece(p.mesh, p.mats, p.pos, p.rot, p.halfExt, p.groundY);
                 }

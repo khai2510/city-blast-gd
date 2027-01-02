@@ -333,10 +333,12 @@ Shader "CityBlast/HybridCasualToy"
                 float yb = max(0.0, H.y + q.y);
                 float isCol = step(1.8 * max(H.x, H.z), H.y);
 
+                // U-356/U-353: Use surface normal sign (i.localN.y) instead of local position sign (q.y) so sloped/baked/sliced/batched roof meshes
+                // keep identical top bevel & underside AO whether intact, falling, or merged into world-space static rubble.
                 float topBevel = (side < 0.5)
-                    ? step(0.0, q.y)
+                    ? step(0.0, i.localN.y)
                     : (1.0 - isCol) * (1.0 - smoothstep(0.0, min(0.20, H.y * 0.9), yt));
-                float under = (side < 0.5) ? step(q.y, 0.0) : 0.0;
+                float under = (side < 0.5) ? step(i.localN.y, 0.0) : 0.0;
                 float foot = side * (1.0 - smoothstep(0.0, min(0.34, H.y * 1.1), yb));
                 float head = side * isCol * (1.0 - smoothstep(0.0, 0.36, yt));
                 float gnd = 1.0 - smoothstep(0.0, 1.0, i.worldPos.y);

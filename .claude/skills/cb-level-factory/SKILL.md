@@ -62,3 +62,6 @@ Lối rẻ: 0/3 qua, từ 2/3 trượt, đúng 1/3 thì chạy tới 10 lượt,
 Gọi trạm qua hàng chờ: `/Users/khaile/cb-do/hang.sh [--nhanh] <tối đa 2 màn>` (thay cho gọi thẳng do.sh): tới trước chạy trước, tự chọn trạm rảnh. Bố trí: đặt các khối chéo nhau để một toà ngã theo trục phố nào cũng không chạm toà kia (L54 bản mới qua đo nhanh nhờ vậy).
 `shove` không kèm `shoveAll: 1` trên Unity chỉ đẩy phần sàn (2–4 % khối lượng nhà gạch): nhà mất trụ vẫn đứng hoặc ngã sai phía. Thêm `shoveAll: 1` khi lời giải không ổn định, rồi đo lại lối rẻ.
 Trước khi nhận một màn: T (một quả trên cao) đo 10 lượt, một lượt > 50 là trượt; 3 lượt không đủ tin (L83 48 rồi 59, L74 0 rồi 61). Bot lệch đúng 1 ván khỏi dải thì đo thêm 18 ván và xét gộp 36 ván theo cùng tỉ lệ, chỉ một lần.
+Máy đầy tải (02/01 11:30, CPU 85 %): trên web chỉ chạy build và kiểm đứng yên; không chạy quét lối rẻ hay bot web (ug.js, x.js, blind), vì Unity mới là số quyết định. Bản mới luôn đo `--nhanh` trước, qua rồi mới xếp lượt đo đủ.
+Khoảng cách tim hai nhà cạnh nhau phải lớn hơn khoảng nửa chiều cao nhà, hoặc đặt chéo: L62 nhà cao 23,6 m, tim cách 7,9 m nên ngã là đè nhà bên, trượt cả 3 lần.
+Giới hạn 3 biến thể: chỉ tính bản khác kết cấu đã đo trên Unity; phác trên web và đổi TNT không tính. Bản thứ 3 trượt là dừng, vẽ lại bố cục (vẽ lại thật thì đếm lại từ đầu).
