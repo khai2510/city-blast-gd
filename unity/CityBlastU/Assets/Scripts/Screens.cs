@@ -2631,7 +2631,7 @@ namespace CityBlast
                 UI.AddIconShadow(c7Ic, -6f * k, 0.40f);
 
                 var d7TxtCol = UI.Node("row", d7Slot);
-                UI.Place(d7TxtCol, new Vector2(0.5f, 0.5f), new Vector2(72f * k, 10.2f * k), new Vector2(150f * k, d7H - 18f * k), new Vector2(0.5f, 0.5f));
+                UI.Place(d7TxtCol, new Vector2(0.5f, 0.5f), new Vector2(72f * k, 9.8f * k), new Vector2(150f * k, d7H - 18f * k), new Vector2(0.5f, 0.5f));
                 var d7Vlg = d7TxtCol.gameObject.AddComponent<VerticalLayoutGroup>();
                 d7Vlg.spacing = 0f; d7Vlg.childAlignment = TextAnchor.MiddleLeft;
                 d7Vlg.childControlWidth = true; d7Vlg.childControlHeight = true;
