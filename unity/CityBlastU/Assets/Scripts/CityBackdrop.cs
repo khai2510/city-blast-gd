@@ -2808,12 +2808,12 @@ namespace CityBlast
                 else if (isTwinBridge && m.def.hide && k == "g7uRoofK")
                 {
                     // L10 Twin Bridge foreground market hall roof (M/N): warm timber core for shattered debris + honey-cedar timber roof slopes & dark wood ridge
-                    // U-353: Calibrated for full HybridCasualToy heroSatLift (1.34x) + postSat (1.44x) + topBevel (1.12x) so roof renders exact original warm brown RGB(215,137,73) intact & fragmented
-                    m.mr.sharedMaterial = GetSkinMat("tx-wood", Hex32(0x83, 0x67, 0x50), 0.55f);
+                    // U-353: Calibrated for HybridCasualToy heroSatLift (now consistent intact & fragmented after ground-plane y guard) so roof stays warm brown on Ball or TNT hits
+                    m.mr.sharedMaterial = GetSkinMat("tx-wood", Hex32(0x9C, 0x72, 0x52), 0.55f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xB8, 0x93), 0.08f, Hex32(0x83, 0x67, 0x50), -1f, 0.03f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.08f, Hex32(0x62, 0x4B, 0x3B), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xB8, 0x93), 0.08f, Hex32(0x9E, 0x74, 0x53), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.08f, Hex32(0x6F, 0x4E, 0x38), -1f, 0.03f);
                     }
                 }
                 else if (isTwinBridge && m.def.glass)
