@@ -121,6 +121,10 @@ namespace CityBlast
         // 3") never next to each other, a level of another kind between (L65 L66 L71 L73 L75 L76 L79 L95 L96); L54 / L66 (one
         // kind) apart; L64 / L67 (now Thường) not on 64 / 67. One commit for the whole list, taken out on its own (number order
         // again); a level REJECTed out of it is skipped (above).
+        // U-301 lô 3 (build 02/01/2027 18:07-22:1x, Lead 14:15-21:4x, san-sang.md; unity/tools/levelgen/order48.py): 48 on
+        // searched with the Lead's placements fixed (Hard 54 57 64 67 74 84 87 97, Super Hard 70 80 90, tail 9 very easy; L102
+        // Long Mill at 87). 97 levels: no position 100 yet, so L100 Crown Court (Super Hard) takes the free round ten 60, and the
+        // Super Hard 50 / Hard 77 slots whose levels the Editor took out (The Cascade, Crate Tower) hold a Thường level for now.
         static readonly int[] Order =
         {
              1,  2,  3,  4,  5,  6,  7,  8,  9, 10,
@@ -135,30 +139,49 @@ namespace CityBlast
             55,     // 52 L55 Garden Flats (rest)
             56,     // 53 L56 Opera Steps
             94,     // 54 L94 Steel Lattice (Khó)
-            59,     // 55 L59 Red Cellar
+            62,     // 55 L62 Ribbon House (yard)
             61,     // 56 L61 Morning Market
-            62,     // 57 L62 Ribbon House (yard)
-            65,     // 58 L65 Painter's Row
+            48,     // 57 L48 Steel Exchange (Khó)
+            64,     // 58 L64 Six Cores (yard)
             69,     // 59 L69 Harbour Lodgings (rest)
-            64,     // 60 L64 Six Cores (yard)
-            66,     // 61 L66 Stair Hotel
-            67,     // 62 L67 Steel Veil (yard)
-            71,     // 63 L71 Tailor Street
-            73,     // 64 L73 Fuse Alley
-            75,     // 65 L75 Student Yards
-            81,     // 66 L81 Lamp Square
-            83,     // 67 L83 Long Gallery (yard)
-            76,     // 68 L76 Ledger Court
+            100,    // 60 L100 Crown Court (Siêu khó)
+            71,     // 61 L71 Tailor Street
+            66,     // 62 L66 Stair Hotel
+            59,     // 63 L59 Red Cellar
+            57,     // 64 L57 Clay Beacon (Khó)
+            65,     // 65 L65 Painter's Row
+            67,     // 66 L67 Steel Veil (yard)
+            87,     // 67 L87 Copper Avenue (Khó)
+            73,     // 68 L73 Fuse Alley
             78,     // 69 L78 Copper Quarter (rest)
-            85,     // 70 L85 Weaver Blocks
-            92,     // 71 L92 Split Tower (yard)
-            79,     // 72 L79 Press Row
-            89,     // 73 L89 Riverside Flats (rest)
-            93,     // 74 L93 Court of Bricks (yard)
+            70,     // 70 L70 Archway Tower (Siêu khó)
+            75,     // 71 L75 Student Yards
+            83,     // 72 L83 Long Gallery (yard)
+            85,     // 73 L85 Weaver Blocks
+            74,     // 74 L74 Marble Steps (Khó)
             95,     // 75 L95 Festival Blocks
-            91,     // 76 L91 Confetti Row (rest)
-            96,     // 77 L96 Hanging Gardens
-            99,     // 78 L99 The Overture (yard)
+            92,     // 76 L92 Split Tower (yard)
+            81,     // 77 L81 Lamp Square
+            96,     // 78 L96 Hanging Gardens
+            89,     // 79 L89 Riverside Flats (rest)
+            80,     // 80 L80 Iron Parliament (Siêu khó)
+            76,     // 81 L76 Ledger Court
+            93,     // 82 L93 Court of Bricks (yard)
+            88,     // 83 L88 Safe Harbour
+            101,    // 84 L101 Abbey Green (Khó)
+            86,     // 85 L86 Clock Arcade (yard)
+            79,     // 86 L79 Press Row
+            102,    // 87 L102 Long Mill (Khó)
+            63,     // 88 L63 Quiet School (yard)
+            91,     // 89 L91 Confetti Row (rest)
+            90,     // 90 L90 Grand Terminal (Siêu khó)
+            99,     // 91 L99 The Overture (yard)
+            52,     // 92 L52 Corner Bakery
+            72,     // 93 L72 Observatory Hall
+            58,     // 94 L58 Paper District (yard)
+            68,     // 95 L68 Archive Block
+            82,     // 96 L82 Terrace Ministry
+            97,     // 97 L97 Bridge House (Khó)
         };
 
         // every exported level in Resources/Levels (Lxx.json), in number order: adding a level = exporting it (and placing its slot
