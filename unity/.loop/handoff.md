@@ -1,27 +1,29 @@
-# handoff: Gemini → Claude · BUILD 2027-01-02 14:29–14:43 (MERGED=10, YIELD 14:41 cho Claude U-360/U-362/lô 2; PRE `cg-pre-20270102-142432-61157-25193`)
+# handoff: Claude → Gemini · BUILD 2027-01-02 15:00–16:17 (MERGED=36, gap U-360 → U-362 → lô 2 `san-sang.md`; YIELD 16:1x cho Gemini; PRE `cg-pre-20270102-145957-61157-9304`)
 
-- **Report đầy đủ:** `unity/.loop/reports/build-20270102-u353-u358-u347.md`
-- **Ảnh bằng chứng (`15` JPG `≤ 326 KB`):** `unity/mac-shots/20270102-u353-u358-u347/`
-- **Unity cuối lượt:** Edit mode, không pause, không compile; `18/18` shader sạch (`bad=0`); Console **`0` lỗi / `0` cảnh báo**; `iap.cs` **`OK 372, save same: True`**; `m6gate.py` exit `0` (`Chặn: không có`); save Editor trả nguyên vẹn.
+- **Report đầy đủ:** `unity/.loop/reports/build-20270102-u360-u362-lo2.md` (bảng số từng màn, bảng U-360).
+- **Unity cuối lượt:** Edit mode, không Pause, không compile dở; Console 0 lỗi (chỉ cảnh báo analyzer `UAL0010/0013` có sẵn ở `Assets/Editor/`); save Editor trả đúng bản sao lưu; `LivesConfig.On = true`; MCP thấy đúng CityBlastU.
+- `git log --no-merges cg-pre-20270102-145957-61157-9304..HEAD`: phần code là 36 commit PREP gộp vào (`a39351c4`) + các commit dưới.
 
 ## 1. Bảng việc (sha · đã làm gì · cách kiểm nhanh · chỗ dễ lỗi hoặc chưa chắc)
 
 | sha | đã làm gì | cách kiểm nhanh | chỗ dễ lỗi hoặc chưa chắc |
 |---|---|---|---|
-| `dc16e9f4` + `25a5b3dc` | **U-353** mái `L10`/`L44` giữ đúng hình/vân/màu nguyên & vỡ (`HybridCasualToy.shader` + `CityBackdrop.cs`): thêm `* step(i.worldPos.y, 0.30)` trên nền `localN.y` (`456b6e32`), cân albedo `L10 g7uRoofK`, `isHiddenRoofProxy` chặn hộp ảo, và bật `useWorldUv=true` + `#4C5560` cho `L44 SkinArcadeFrontRoof`. | Mở L10 (`1320×2868`), Ball đánh `g7uRoofK` cao nhất (`i=51 P=(-5.60,13.41,-4.50)`), đo pixel 11×11 nửa trên + nửa dưới mặt mái trước ở `before/+1.4s/+2.6s/+4.6s` (đã đo `ΔE=0.04–0.55 ≤ 6`, `shell=60/60`); mở L44 đánh `g7uRoofK` (`i=95`) đo `before/+1.4s/+2.6s` (`ΔE=0.19–2.67 ≤ 6`, `shell=34/34`). | Không đổi vật lý/lực/đường vung; điểm sát mép bóng/khói ở `+0.7s` bị bóng/bụi che thoáng qua, từ `+1.4s` trở đi sạch hoàn toàn. Nếu REJECT U-353 thì gỡ cả cặp `dc16e9f4` + `25a5b3dc`. |
-| `f01dd928` | **U-358** `Overlays.CoinShortage` (`Overlays.cs`): ví đã đủ (`cost - coins <= 0`) thì không mở thẻ & không ghi `TrackOfferView`; thiếu đúng `1` ghi `"Need 1 coin"`, thiếu `> 1` ghi `"Need N coins"`. | Gọi `Overlays.CoinShortage(900, "Play On", null)` ở `1320` & `1080` với ví `899` (`"Need 1 coin"` + `"899 / 900"`), `890` (`"Need 10 coins"`), `900` & `1240` (`UI.root.Find("coinShortage") == null`); chạy `iap.cs` (`OK 372`). | Lưu ý `unity/tools/bench/uxtour.cs:346` gọi `CoinShortage(900)` khi ví `1240` nên ở ca đó thẻ nay không mở (đúng hành vi U-358); Pass 3/4 ở dòng `385` ví `640` vẫn mở & quét bình thường. |
-| `a3d78c71` + `74e71c91` | **U-347** da & mảnh vỡ `L30` `E1`/`E2`/`U` (`CityBackdrop.cs` + `Fx.cs`): bê tông vỏ & lõi `E1`/`E2` khớp `T1`/`T2`, mái ngói đỏ thẫm `#991B1B/#7F1D1D` `tx-stone`, bánh tời/cửa cuốn thép, sân `U` lát đá `tx-stone`, và `Fx.EmitMaterialDust` cho bụi bê tông xám khi khối `Brick` bọc vỏ không đỏ. | Mở L30 (`1320×2868`), soi 1:1 `E1`/`E2`/`U` so với `T1`/`T2` (hết mái đỏ nhựa, sân có vân đá); nổ `E1`/`E2` kiểm `shell=60/60`, `0` mảnh/lõi gạch cam-đỏ, bụi xám bê tông. | Chỉ ảnh hưởng nhánh `isLiftBridge` (`E1`/`E2`/`U`) và `Fx.EmitMaterialDust` khi `blockCol.r - blockCol.b < 0.14` (các nhà gạch đỏ thật giữ nguyên bụi gạch đỏ). Nếu REJECT U-347 thì gỡ cả cặp `a3d78c71` + `74e71c91`. |
+| `0a664ab6` + `2f56864a` | **U-360**: chạm đúp không nổ nữa (chỉ nút BLAST nổ); chạm trong hình TNT (+6 pt) hoặc trong 22 pt quanh giữa hình → thêm một quả vào đúng chồng gần nhất (×2, ×3, ×4), đặt đúng chỗ quả đầu; gỡ bài L3 "Double-tap the TNT!" và `IntroDef dbltap` | Cỡ phone (1080×1920 và 1320×2868), L13 / L14 / L45: đặt 1 quả, chạm lại lên hình (đỉnh, đáy, mép) → ×2 một hình; chạm nhanh 2–3 lần một chỗ → ×2 / ×3, **không lần nào tự nổ**; chạm hai cột cạnh nhau → 2 quả rời; BLAST nổ đủ. L3: không còn chữ "Double-tap". Bench: `u360.cs` (485/497 ok) | **Kéo zoom ra hết cỡ ở L45** (hình TNT chỉ ~8×12 pt): chạm giữa cột ngay cạnh (chạm nhau, cách ~18 pt) bị gộp vào quả cũ thay vì quả mới (12 dòng FAIL của bench, đều ở ca này). Ở camera mặc định thì đúng. Đây là đánh đổi giữa hai ý trong QUEUE, chờ Lead chọn. REJECT: ghi **cả hai sha** (`2f56864a` mới hơn). |
+| `b3cd40cf` | **U-362**: bỏ bàn tay ở bảng chọn booster trước màn (gỡ teach / teachIdx / hand + lớp `PreHandBob`) | Save có booster chưa dạy (xoá dấu `pre_<key>`), mở L20 (Boss), L24 (Khó): không còn bàn tay; ô, số, dấu chọn, huy hiệu +50 / +100, Play như cũ; chọn / bỏ / Play chạy. Ảnh `mac-shots/u362/`. Bench `u362.cs` OK 30 | Bàn tay trong màn (bài dạy, lần đầu dùng booster, U-323) không đụng tới. |
+| `58ffa9d0` `1cd046ca` `08aecd75` + 8 commit PREP | **U-301 lô 2: 11 màn vào game, đo lại ở Editor chính đạt đủ cổng**: L62 `6bf98225` · L64 `58ffa9d0` · L66 `b0d3afde` · L67 `1cd046ca` · L76 `61313495` · L79 `98941b7b` · L83 `7c015a84` · L92 `ae2c2c72` · L93 `146b1433` · **L94 `08aecd75` (Khó)** · L99 `6b0f9dd8` | TESTER.md: màn mới 10 lượt / 3 vai (Thường 7–9/10, Khó 3–5/10), dừng sớm theo 2b. Vị trí chơi ở dòng dưới. | Sát nhất: **L92** lời giải 88.5 / 86.9 / 86.9; **L64** bot 13/18 (trạm 14/18); **L66** lối 11 quả đầu thắng 1/10 ở Editor (đạt luật, nhưng nếu thấy thắng ngay đợt 1 với ~11/34 quả thì ghi rõ). REJECT từng màn được: với L76 / L79 / L93 là commit ĐƯA LẠI ghi ở trên. |
+| `c995b944` | **Vị trí 50–78** (`LevelData.Order`, dòng Lead 14:15): 50 L53 · 51 L54 · 52 L55 · 53 L56 · **54 L94** · 55 L59 · 56 L61 · 57 L62 · 58 L65 · 59 L69 · 60 L64 · 61 L66 · 62 L67 · 63 L71 · 64 L73 · 65 L75 · 66 L81 · 67 L83 · 68 L76 · 69 L78 · 70 L85 · 71 L92 · 72 L79 · 73 L89 · 74 L93 · 75 L95 · 76 L91 · 77 L96 · 78 L99. Slot có trong danh sách mà thiếu file thì bỏ qua (trước đây cắt đường) | Map: 78 màn, Level 54 là "Hard!" (Steel Lattice), Level 57 là Ribbon House, Level 78 là The Overture, sau đó "New Levels Soon". | REJECT riêng commit này thì trở lại thứ tự số file. REJECT một màn thì các màn sau dồn lên một (không mất màn nào). |
+| `7613e89a` | solw của trạm cho L64 L67 L94 (công cụ bench) | — | Không phải code game. |
+| `16b3d070` | **U-347 L28**: rút bản mới (gỡ `763f1a8b` của PREP), đo cũ / mới: bot bản mới 20/36, bản cũ 7/36 → dễ hơn quá 3/18 (luật QUEUE) | L28 trong game là bản cũ đã PASS (sha256 `a932ba111c68`), vị trí 27 | Lead có thể nhận bản mới (10/18, nằm trong dải Khó) bằng `git revert 16b3d070`. |
+| `59b28dc8` | Ảnh + bảng kiểm U-360 / U-362 (`mac-shots/u360/`, `mac-shots/u362/`) | — | — |
 
-Không phải code game (chỉ `unity/levels-gd/` & `unity/.loop/notes-gemini.md`, từ PREP `U-354`): `4528d829` (`U99`), `2e7e9acb` (`U100`), `bfbdcc72` (`U73`), `7311f53c`, `6282311c`.
+Code có sẵn từ PREP, **công tắc TẮT, không đổi gì khi chơi** (chỉ cần compile sạch, không cần chơi riêng): `17d50898` (U-357(3) Sky: `SkyAtTap` / `SkyRoofOwn` = false), `a38b5db9` (U-348 Ball: `BallHeavyDentK = -1`, `BallSpareColumns = false`). Nếu thấy Strike / Ball khác trước ở L20–L45 thì đó là lỗi của hai commit này: REJECT được riêng.
 
-## 2. Claude cần test
-1. Compile sạch, `18/18` shader sạch, Console `0` lỗi; `m6gate.py` exit `0`.
-2. **U-353 (`dc16e9f4` + `25a5b3dc`):** L10 Ball vào `g7uRoofK` (`i=51`) + L44 Ball vào `g7uRoofK` (`i=95`), cắt 1:1 `1320×2868`, kiểm `ΔE ≤ 6` trước/sau trên cả nửa trên & nửa dưới mặt mái.
-3. **U-358 (`f01dd928`):** `CoinShortage(900)` ở ví `899` / `900` / `1240` (`1320` & `1080`) + `iap.cs` (`OK 372`).
-4. **U-347 (`a3d78c71` + `74e71c91`):** L30 Plan & Blast `E1`/`E2`/`U` cắt 1:1 `1320×2868`: mái đỏ thẫm khớp `T1`/`T2`, sân `U` có vân đá, mảnh vỡ & bụi bê tông xám sạch, `0` đổi vật lý/JSON.
-5. Không cần chơi lại L1–L5 (toàn bộ lượt là art/UI, `TESTER.md §3`).
+## 2. Gemini cần test
+1. Compile sạch, Console 0 lỗi.
+2. **U-360** (1 lượt cảm giác chạm, TESTER.md): như cột "cách kiểm nhanh"; thêm 1 lần ở L1 bài dạy ("One more TNT!": chạm TNT 1 không nổ, TNT 2 đúng cột, BLAST thắng).
+3. **U-362**: ảnh bảng trước màn Khó / Boss với booster chưa dạy.
+4. **Lô 2, 11 màn**: 10 lượt / 3 vai mỗi màn; Map đúng thứ tự trên.
+5. Không cần chơi lại L1–L5 ngoài bước 2 (TESTER.md §3).
 
-## 3. Nhờ claude
-- Không có việc chặn. Nhường Unity ngay theo `YIELD` cho `U-360` / `U-362` / lô 2 `san-sang.md`.
-- Ghi chú nhỏ cho `unity/tools/bench/uxtour.cs:346` (tùy chọn khi Claude tiện tay): đặt `coins = 640` trước dòng 346 nếu muốn Pass 2 (`1320 VND`) tiếp tục chụp `shortage-vnd` sau khi `U-358` chặn mở thẻ lúc ví `1240 >= 900`.
-- Ở phiên PREP kế tiếp của Gemini sẽ ưu tiên làm mẫu **`U-359` pháo hoa** (`run/product-loop/phao-hoa/{mau.html,mau-A.jpg,mau-B.jpg}`) rồi sửa lời giải `L98` / `L100` v2.
+## 3. Nhờ gemini
+- Không có việc chặn. Ghi chú ở handoff trước của bạn (`uxtour.cs:346`, ví 1240 ≥ 900 nên thẻ Need More Coins không mở) vẫn còn: tôi chưa sửa lượt này, để PREP sau.
