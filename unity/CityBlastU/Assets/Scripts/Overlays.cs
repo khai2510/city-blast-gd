@@ -3571,14 +3571,15 @@ namespace CityBlast
                         {
                             AudioMan.I.Sfx("tap");
                             var nd = Boosters.Get("net");
-                            if (nd != null) GetMore(nd, () =>
+                            Action refreshOopsAfterGetMore = () =>
                             {
                                 if (r == null) return;
                                 noteWalletChange();
                                 loseShownCoins = Save.D.coins;
                                 if (loseCoinTxt != null) loseCoinTxt.text = loseShownCoins.ToString("N0");
                                 buildNet();
-                            });
+                            };
+                            if (nd != null) GetMore(nd, refreshOopsAfterGetMore, col.gameObject, refreshOopsAfterGetMore);
                             return;
                         }
                         if (onRetryNet != null) onRetryNet.Invoke();
@@ -4287,7 +4288,9 @@ namespace CityBlast
         }
 
         // ---------------------------------------------------------------- U-281: K2 booster "Get More" (Pay Coins = GREEN + coin, Watch Ad = BLUE + play icon; UX 31/12 18:4x #1)
-        public static void GetMore(BoosterDef b, Action bought)
+        public static void GetMore(BoosterDef b, Action bought) => GetMore(b, bought, null, null);
+
+        internal static void GetMore(BoosterDef b, Action bought, GameObject hideBehind, Action onRestoreBehind = null)
         {
             if (!Boosters.Unlocked(b.key)) { UI.Toast("Unlocks at Lv." + b.unlockAt); return; }   // U-129a
             float k = K1Scale();
@@ -4295,7 +4298,16 @@ namespace CityBlast
 
             var r = UI.Full("getmore", UI.root); r.SetAsLastSibling();
             if (Screens.I != null) Screens.I.HideBackdropHudForModal(r.gameObject);
-            BuildK1Backdrop(r, k, out _, 0.88f);
+            if (hideBehind != null)
+            {
+                // U-377 / F134: hide underlying Oops!/PreLevel card while GetMore is stacked on top (no duplicate coin pill/ribbon/buttons or double-dark scrim)
+                r.gameObject.AddComponent<ModalHideBehind>().Bind(hideBehind, onRestoreBehind);
+                UI.Blocker(r, new Color(3f / 255f, 5f / 255f, 14f / 255f, 0.08f));
+            }
+            else
+            {
+                BuildK1Backdrop(r, k, out _, 0.88f);
+            }
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
             // Top-left K1 coin wallet pill
@@ -4387,7 +4399,7 @@ namespace CityBlast
                         CoinShortage(b.packCost, b.name, () =>
                         {
                             if (r != null) { r.gameObject.SetActive(false); UnityEngine.Object.Destroy(r.gameObject); }
-                            GetMore(b, bought);
+                            GetMore(b, bought, hideBehind, onRestoreBehind);
                         }, col.gameObject, () => { if (gmCoinTxt != null) gmCoinTxt.text = Save.D.coins.ToString("N0"); });
                         return;
                     }
@@ -5358,7 +5370,7 @@ namespace CityBlast
                         if (Boosters.Stock(bk) <= 0)
                         {
                             // U-263: no retail price for +3 TNT yet (Khai): only say it is out
-                            if (bk == Boosters.Tnt3.key) UI.Toast("No +3 TNT left"); else GetMore(b, render);
+                            if (bk == Boosters.Tnt3.key) UI.Toast("No +3 TNT left"); else GetMore(b, render, col.gameObject, () => { if (r != null) render(); });
                             render(); return;
                         }
                         if (picks.Contains(bk)) picks.Remove(bk); else picks.Add(bk);
