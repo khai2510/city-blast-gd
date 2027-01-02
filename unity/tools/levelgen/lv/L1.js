@@ -12,7 +12,7 @@ module.exports = {
   pattern: 'tutorial: a big timber temple on the ground, a small temple on thick open posts beside it and another small one behind it; the lesson drops the two small ones outward, the big one is left for the player',
   parts: [{ id: 'A', kind: 'g7uGreatTemple', x: A.x, z: A.z, pw: 1.1, bg: 61 }, { id: 'B', kind: 'g7uShrine', x: B.x, z: B.z, pw: 1.0, bg: 63 }, { id: 'C', kind: 'g7uShrine', x: C.x, z: C.z, X: 2.6, Z: 2.0, pw: 0.75, bg: 64 }],
   charges: { tnt: T }, tntStart: T,
-  hint: 'B:z+', tip: '', noWords: 1, aid: { tip: false }, dbl: 1, ftip: 'Posts hold it up. Stack TNT on one.',
+  hint: 'B:z+', tip: '', noWords: 1, aid: { tip: false }, dbl: 1, ftip: 'Posts hold it up. Stack TNT!',
   lesson: { check: [[]] }, sol: lesson.concat(play), solW: [lesson, play], pad: { dx: 0, dz: 0, r: 18 },
   u42: { phe: true, other: true, multi: { w1min: 10, w1max: 40 }, occInfo: 'L1: C is hidden on purpose, the lesson turns the view' }
 };

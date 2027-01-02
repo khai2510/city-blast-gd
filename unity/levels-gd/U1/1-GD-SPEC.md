@@ -9,7 +9,7 @@ Khai đặt lại màn này ngày 02/01/2027: một chùa lớn và hai chùa nh
 | Bài dạy | Đặt TNT, chạm lại thành ×2, vuốt xoay, tìm ra chùa nhỏ 2 khuất sau chùa lớn, BLAST |
 | Cảm giác | Học xong thì hai chùa nhỏ đổ, còn nguyên chùa lớn cho mình |
 | Khoảnh khắc đã mắt | Chùa lớn 36 m ngả cả năm tầng mái |
-| `ftip` (thua) | **Posts hold it up. Stack TNT on one.** |
+| `ftip` (thua) | **Posts hold it up. Stack TNT!** (PREP 02/01 22:5x rút từ "Posts hold it up. Stack TNT on one.", 8 từ > 6 của TESTER §7; chỉ đổi trường này, sha256 JSON e1473f1a → 226b06cb) |
 
 ## 2. Bố cục (toạ độ web; góc mở nhìn từ +x +z)
 | Toà | Tâm (x, z) | Cỡ | Cao | Khối lượng | Cột | Cần |
