@@ -59,3 +59,9 @@ Bốn lần chỉnh: (1) chợ đứng trước tháp, trụ rất dày: 2/18, q
 1. Phố chợ gạch buổi chiều: vòm cuốn đều nhịp, bạt che sọc hai màu, đèn trong vòm ấm.
 2. Tháp đồng hồ gạch mật ong nẹp trắng, mặt đồng hồ bốn phía, chóp đồng lục; vòm chân tháp mở thẳng ra lòng phố.
 3. Lòng phố lát đá sáng dẫn mắt từ vòm chân tháp ra dãy chợ cuối phố; sạp chợ thấp, cây nhỏ giữa phố.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs` / `u301blind.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 62, commit màn `1bb5483f`. Đứng yên 10 s: 224 / 224. Khung 1080×1920 x 0.301–0.707, y 0.222–0.856; 1320×2868 x 0.255–0.755, y 0.222–0.862 (đạt).
+- Lời giải `Y`: **thắng ngay đợt 1 cả hai lượt với 10/26** (86.2 %, 94.8 %; > 1/3 nên theo chữ chưa trượt). `Yw8` LOSE 69.9 %. `m6phys 62:S` T OK(tipped); `62:T` điểm 0.0. Bot mù noise 0: 30/30, không lượt nào thắng đợt 1; noise 1 (chỉ ghi): **moi 2/6 (TB 49 %)**, thuong 6/6, gioi 6/6.
+- **Trượt luật đợt 1 bằng lối rẻ 8/26 (≤ 1/3), đặt ở mặt nhìn thấy từ camera:** chân tháp T (khối 6, 7) 3 + 3 và E (khối 92) 2: **WIN 92.0 %**, lần 2 LOSE 70.7 %. Tháp cần đúng 3 + 3 (2 + 2 hay 3 + 2: tháp chỉ 3–4/37, 8.5–11.9 %); khi tháp ngã thì N, S, E đổ theo.
+- Gợi ý: nhà bị tháp đè (N, S, E) phải còn đứng phần lớn sau cú ngã (hiện E 17–21/25, N 17–18/22, S 2–20/22 tuỳ lượt); hoặc tháp cần nhiều quả hơn. Vai moi lệch tay thua ở ~49 %: xem luôn.

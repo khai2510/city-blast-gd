@@ -56,3 +56,9 @@ Ba lần chỉnh: bản đầu 11/18 vì hai cánh W, N mất chân vẫn treo t
 1. Toà bộ bằng đá vôi sáng, nẹp đứng đều, khung cửa đồng nâu; vườn xanh trên vành bậc là màu nhấn.
 2. Tầng trống giữa tháp phải tối và thoáng, bốn cột tròn sáng màu để nhìn ra ngay chỗ yếu.
 3. Sảnh kính trước, mái kính nhọn, bên trong sáng ấm; chóp đồng lục trên đỉnh tháp.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs` / `u301blind.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 59, commit màn `9f823b9a`. Đứng yên 10 s: 358 / 358. Khung 1080×1920 x 0.239–0.761, y 0.204–0.857; 1320×2868 x 0.181–0.819, y 0.207–0.859 (đạt).
+- Lời giải `Y` 2/2 (89.7 %, 94.9 %); `Yw10` LOSE 66.0 %; `Yone` (18/30, chỉ ghi) WIN 93.4 %. `m6phys 59:S` C OK(tipped). Bot mù noise 0: 29/30, không lượt nào thắng đợt 1; noise 1: 18/18.
+- **Trượt luật đợt 1 bằng lối rẻ:** `m6phys 59:T` (1 quả ở lõi đỉnh tháp C, khối 37, cao 53.6 m) sập **50.8 %**. Thêm 9 quả vào chân các toà quanh (10/30 = 1/3, đặt ở mặt nhìn thấy): **đỉnh C ×1 + chân A (48) ×3 + B (74) ×3 + W (102) ×3: 82.6 / 89.4 / 90.4 % (2/3 WIN)**; đỉnh C + A, B, N (128): **WIN 87.1 %**; đỉnh C + W, A, N: 75.0 %; không có quả ở đỉnh C (A, B, W ×3 + N ×1): 32.6 %. Lối rẻ là quả ở đỉnh tháp: phần trên C đổ làm mất cả phần chiều cao của điểm.
+- Gợi ý: một quả trên cao không được hạ nửa điểm; lõi đỉnh C chắc hơn (hp 1040 / khối nặng 81 t đang gãy với 1 quả) hoặc đỉnh thấp hơn, đo lại `m6phys T` < 30 % và lối "đỉnh + 3 toà" < 85 % trên Unity.

@@ -59,3 +59,8 @@ Vì sao không để 2.4: ở 2.4 hai quả đã gãy trụ nếu đặt trúng,
 1. Gạch đỏ ấm, viền đá ngà ở mọi cửa vòm và gờ tầng; hai mặt đồng hồ trắng to, đọc được giờ từ xa.
 2. Trụ đá tầng trệt màu sáng, to và trơn hơn phần gạch để người chơi thấy chỗ cứng.
 3. Mái đồng xanh ngả màu theo thời gian; chóp vàng bắt sáng khi tháp nghiêng.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 67, commit màn `d598780b`. Khung 1320×2868 x 0.179–0.817, y 0.207–0.848.
+- Đợt 1 của lời giải `Yw4` LOSE 21.2 % (như web). **`Yw9` (4 toà góc + 5 quả vào C, 9/28) WIN 99.6 %** (web 21.9): C 144/145. Trên Unity toà án đổ với 3 + 2 quả (web cần 3 + 3).
+- Không chạy tiếp vì đã trượt. Gợi ý: trụ 2 và 3 của C cần đúng 3 + 3 trên Unity (pierTnt cao hơn hoặc trụ dày hơn nhìn thấy được), đo `L93:Yw9` < 85 %.

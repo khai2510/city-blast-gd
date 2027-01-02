@@ -57,3 +57,9 @@ Chơi mù có độ lệch tay, 18 lượt: **15/18 = 83 %** (dải Thường 70
 1. Ngõ nhà máy cũ: gạch đỏ sậm, cửa sổ vòm khung sắt xanh rêu, mái kính; tường hai bên ngõ ám khói nhẹ.
 2. Dây thùng đỏ phải là thứ sáng nhất màn: đỏ tươi, đai trắng, biểu tượng ngọn lửa, không chữ.
 3. Nền ngõ lát đá có rãnh giữa dẫn mắt dọc theo dây thùng; hai bên là sân đất màu cát.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 55, commit màn `f51b3fd1`. Khung 1320×2868 x 0.224–0.776, y 0.216–0.814.
+- **Luật đợt 1 trượt:** `Yw7` (ngòi 1 + dãy A 6 = 7/28) **WIN 90.9 % và 92.5 %** (web 80.8); `Yw9` (9/28) **WIN 91.7 %** (web 46.2). 15/15 thùng nổ; A1–A3 đổ hết, **dãy B cũng đổ gần hết trong cùng đợt** (B1 60–63/64, B2 47–52/55, B3 41–44/46): trên Unity dãy A ngã qua ngõ kéo luôn dãy B, nên bài "thứ tự nổ" bị bỏ qua.
+- Không chạy tiếp (lời giải `Y~`, bot mù, m6phys) vì đã trượt.
+- Gợi ý: dãy B phải đứng được khi dãy A ngã vào (ngõ rộng hơn hoặc B chắc hơn ở mặt quay về ngõ), đo `L73:Yw7` trên Unity < 85 % với khoảng ≥ 5 điểm.

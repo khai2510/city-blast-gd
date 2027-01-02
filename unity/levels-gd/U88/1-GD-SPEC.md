@@ -58,3 +58,10 @@ Bản trước 11/18 vì sáu lượt toà phụ văng mảnh vào bệnh viện
 1. Cảng buổi sáng: tháp trắng khung chéo thép ngoài, vạch cam mảnh, đèn hiệu trên đỉnh là điểm nhấn.
 2. Kho bến gạch đỏ mái vòm, cửa kéo cao hai màu; bến nước lục xám, hai thuyền nhỏ có buồm kem.
 3. Bệnh viện là vật xanh dương duy nhất trong màn, để trống sân quanh nó cho mắt thấy khoảng cách an toàn.
+
+## 9. Số Unity (build 02/01 04:5x–05:5x, JSON xưởng trùng byte, `play.cs` / `m6phys.cs`; KHÔNG nộp, gỡ trong lượt, số đủ ở `unity/.loop/reports/build-20270102-u301-L71-L99.md`)
+- Vị trí 63, commit màn `1f3cf1fd`. Đứng yên 10 s: 267 / 267. Khung 1080×1920 x 0.233–0.772, y 0.213–0.851; 1320×2868 x 0.184–0.822, y 0.225–0.842 (đạt).
+- Luật đợt 1: `Yw6` LOSE 75.3 % (bệnh viện hỏng 3.4 %), `Yw8` **OOPS** 75.6 % (bệnh viện hỏng 27.6 %). `Yone` (13/26, chỉ ghi) WIN 93.6 %.
+- `m6phys 63:S` T OK(tipped); **`63:T` (1 quả ở 1/3 trên tháp T): lowKeep 39.5, điểm 62.0 %**.
+- **Lời giải `Y` 10 lượt: 5 WIN (một lượt bệnh viện hỏng 3.4 %), 5 OOPS ngay đợt 1** (hỏng 6.9 / 10.3 / 51.7 / 55.2 / 89.7 %): đợt 1 (T mặt −x 3 + 3) làm T và M đổ, mảnh vào bệnh viện. Cổng PREP "> 1/10 lượt chạm là trượt": 6/10.
+- Gợi ý (PREP): dời bệnh viện 1 m ra góc, ngoài tầm đổ của T + M trên Unity; tháp T sập 62 % với 1 quả ở trên cao là quá dễ cho Thường.
