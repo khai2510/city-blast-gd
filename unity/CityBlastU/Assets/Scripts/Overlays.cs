@@ -1089,32 +1089,32 @@ namespace CityBlast
         struct FwSlot
         {
             public float x, yTall, yShort, rTall, rShort;
-            public bool isWillow, isGold;
-            public FwSlot(float x, float yTall, float yShort, float rTall, float rShort, bool isWillow, bool isGold)
+            public bool isWillow, isGold, isTopSky;
+            public FwSlot(float x, float yTall, float yShort, float rTall, float rShort, bool isWillow, bool isGold, bool isTopSky = false)
             {
                 this.x = x; this.yTall = yTall; this.yShort = yShort;
                 this.rTall = rTall; this.rShort = rShort;
-                this.isWillow = isWillow; this.isGold = isGold;
+                this.isWillow = isWillow; this.isGold = isGold; this.isTopSky = isTopSky;
             }
         }
 
         static readonly FwSlot[] FwSlots =
         {
             // Wave 1 (Opening A -> Concluding B): Gold + Blue in both styles
-            new FwSlot(0.822f, 0.625f, 0.624f, 0.156f, 0.156f, false, true),   // 0: A · Gold  (Right Upper)
-            new FwSlot(0.178f, 0.618f, 0.618f, 0.154f, 0.154f, false, false),  // 1: A · Blue  (Left Upper)
-            new FwSlot(0.822f, 0.610f, 0.614f, 0.148f, 0.148f, true,  true),   // 2: B · Gold  (Right Upper-Mid Willow)
-            new FwSlot(0.178f, 0.606f, 0.610f, 0.146f, 0.146f, true,  false),  // 3: B · Blue  (Left Upper-Mid Willow)
+            new FwSlot(0.836f, 0.625f, 0.624f, 0.144f, 0.144f, false, true),         // 0: A · Gold  (Right Upper)
+            new FwSlot(0.164f, 0.618f, 0.618f, 0.142f, 0.142f, false, false),        // 1: A · Blue  (Left Upper)
+            new FwSlot(0.836f, 0.610f, 0.614f, 0.138f, 0.138f, true,  true),         // 2: B · Gold  (Right Upper-Mid Willow)
+            new FwSlot(0.164f, 0.606f, 0.610f, 0.136f, 0.136f, true,  false),        // 3: B · Blue  (Left Upper-Mid Willow)
             // Wave 2 (Top Sky & Lower Flank A -> Upper Flank B)
-            new FwSlot(0.625f, 0.992f, 0.953f, 0.126f, 0.060f, false, false),  // 4: A · Blue  (Top Sky)
-            new FwSlot(0.168f, 0.520f, 0.532f, 0.134f, 0.134f, false, true),   // 5: A · Gold  (Left Lower)
-            new FwSlot(0.822f, 0.628f, 0.628f, 0.150f, 0.150f, true,  false),  // 6: B · Blue  (Right Upper Willow)
-            new FwSlot(0.178f, 0.622f, 0.622f, 0.148f, 0.148f, true,  true),   // 7: B · Gold  (Left Upper Willow)
+            new FwSlot(0.625f, 0.938f, 0.953f, 0.126f, 0.060f, false, false, true),  // 4: A · Blue  (Top Sky — dynamic pocket)
+            new FwSlot(0.164f, 0.520f, 0.532f, 0.134f, 0.134f, false, true),         // 5: A · Gold  (Left Lower)
+            new FwSlot(0.836f, 0.628f, 0.628f, 0.138f, 0.138f, true,  false),        // 6: B · Blue  (Right Upper Willow)
+            new FwSlot(0.164f, 0.622f, 0.622f, 0.136f, 0.136f, true,  true),         // 7: B · Gold  (Left Upper Willow)
             // Wave 3 (Top Sky & Lower Flank A -> Mid Flank B)
-            new FwSlot(0.615f, 0.992f, 0.953f, 0.124f, 0.060f, false, true),   // 8: A · Gold  (Top Sky)
-            new FwSlot(0.832f, 0.524f, 0.536f, 0.134f, 0.134f, false, false),  // 9: A · Blue  (Right Lower)
-            new FwSlot(0.176f, 0.592f, 0.600f, 0.142f, 0.142f, true,  true),   // 10: B · Gold (Left Mid Willow)
-            new FwSlot(0.824f, 0.596f, 0.604f, 0.144f, 0.144f, true,  false)   // 11: B · Blue (Right Mid Willow)
+            new FwSlot(0.615f, 0.938f, 0.953f, 0.124f, 0.060f, false, true,  true),  // 8: A · Gold  (Top Sky — dynamic pocket)
+            new FwSlot(0.836f, 0.524f, 0.536f, 0.134f, 0.134f, false, false),        // 9: A · Blue  (Right Lower)
+            new FwSlot(0.164f, 0.592f, 0.600f, 0.136f, 0.136f, true,  true),         // 10: B · Gold (Left Mid Willow)
+            new FwSlot(0.836f, 0.596f, 0.604f, 0.138f, 0.138f, true,  false)         // 11: B · Blue (Right Mid Willow)
         };
 
         // U-359: Single-draw-call procedural optical fireworks renderer (zero GC allocs/frame, exact v2 A+B palettes & tapered streaks)
@@ -1158,7 +1158,7 @@ namespace CityBlast
             sealed class Burst
             {
                 public float xNorm, yNorm, rFracW;
-                public bool isWillow, isGold;
+                public bool isWillow, isGold, isTopSky, shortScr;
                 public float delay, age, life, drag;
                 public int spikeCount, rayCount, emberCount;
                 public readonly Spike[] spikes = new Spike[12];
@@ -1250,6 +1250,8 @@ namespace CityBlast
                 b.rFracW = shortScr ? sl.rShort : sl.rTall;
                 b.isWillow = sl.isWillow;
                 b.isGold = sl.isGold;
+                b.isTopSky = sl.isTopSky;
+                b.shortScr = shortScr;
                 b.delay = Mathf.Max(0f, delay);
                 b.age = Mathf.Max(0f, initialAge);
                 b.drag = sl.isWillow ? 2.25f : 2.95f;
@@ -1367,10 +1369,25 @@ namespace CityBlast
                     float cy = rc.yMin + b.yNorm * rc.height;
                     float radius = b.rFracW * rc.width;
 
+                    // Dynamic TopSky pocket centering: fits cleanly between Cleared! top and physical screen top for BOTH TopSafeCss == 0 (Editor/Android) and TopSafeCss > 0 (notched iPhone)
+                    if (b.isTopSky)
+                    {
+                        float topPadY = b.shortScr ? 12f * scaleK : Mathf.Max(14f, 54f * scaleK - UI.TopSafeCss);
+                        float topBarBot = topPadY + 52f * scaleK;
+                        float clearW = (b.shortScr ? 344f : 382f) * scaleK;
+                        float clearH = clearW / 3.046f;
+                        float clearTopExt = (clearH * 0.5f + clearW * 0.5f * 0.0524f) * (0.96f * 1.03f);
+                        float headerRestY = Mathf.Min(b.shortScr ? -120f * scaleK : -154f * scaleK, -(topBarBot + 10f + clearTopExt));
+                        float clearedTopSafe = rc.yMax + headerRestY + clearTopExt + 6f * scaleK;
+                        float skyH = topEdgeY - clearedTopSafe;
+                        cy = (clearedTopSafe + topEdgeY) * 0.5f;
+                        radius = Mathf.Min(radius, Mathf.Max(0f, (skyH * 0.5f) / 1.09f));
+                    }
+
                     // Runtime boundary guard: mathematically guarantees zero edge clipping at ANY aspect ratio
-                    float maxRLeft = Mathf.Max(14f, (cx - (rc.xMin + marginX)) / 1.08f);
-                    float maxRRight = Mathf.Max(14f, ((rc.xMax - marginX) - cx) / 1.08f);
-                    float maxRTop = Mathf.Max(14f, (topEdgeY - cy) / 1.08f);
+                    float maxRLeft = Mathf.Max(0f, (cx - (rc.xMin + marginX)) / 1.08f);
+                    float maxRRight = Mathf.Max(0f, ((rc.xMax - marginX) - cx) / 1.08f);
+                    float maxRTop = Mathf.Max(0f, (topEdgeY - cy) / 1.08f);
                     radius = Mathf.Min(radius, Mathf.Min(maxRLeft, Mathf.Min(maxRRight, maxRTop)));
                     if (radius < 12f) continue;
 
