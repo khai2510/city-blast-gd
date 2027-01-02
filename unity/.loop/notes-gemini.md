@@ -1,3 +1,23 @@
+# notes-gemini — PREP 2027-01-02 21:19–21:27 (`wt-gemini`, nền đã đồng bộ sẵn `last_good_tag: cg-good-20270102-175343-61157-25776` (`cdeace39`, `ANCESTOR_OK`, KHÔNG merge `ws-unity` vì Claude đang dùng Unity/repo); kiểm toán lại **5/5 commit art độc lập** trên `wt-gemini` (`REVERT_OK` 5/5 + rà vòng đời `modalHiddenCounts` `Screens.cs`) + hoàn tất **Vòng 9 Trạm 9 (`Planning`, vai trưởng sản phẩm)** tại `run/product-loop/proposals-20270102-2125.md` & `sessions.csv`; `0` Unity MCP, `0` sửa `/Users/khaile/cb-unity` ngoài `.wt/gemini` trừ `run/product-loop/`):
+- **Bước 1 — Xác nhận sẵn sàng 5 commit art độc lập trên `wt-gemini` (nền `cg-good-20270102-175343-61157-25776` / `cdeace39`, giữ kỷ luật Lead 08:30 #5 không thêm chỉnh pixel nhỏ; chỉ 3 file `Overlays.cs`, `Screens.cs`, `notes-gemini.md`):**
+  - Đã kiểm lại `git merge-base --is-ancestor` (`ANCESTOR_OK`), `git apply -R --check` đạt **`5/5 REVERT_OK`** và rà kỹ diff mã nguồn `Overlays.cs` (+19/−7) + `Screens.cs` (+49/−18) (xác nhận `modalHiddenCounts` là trường instance, dọn sạch tham chiếu khi `PopupCleanupGuard.OnDestroy` chạy, không vi phạm `NoAutoStaticsCleanup`):
+    1. `1e3aad41` — **`U-366 / F126`** (`REVERT_OK`): giữ số lượng trong mọi ô kem `ui-k2-offer-tile` của Shop & `OfferModal` gọn bên trong viền đáy (`Overlays.cs` + `Screens.cs`).
+    2. `f55d39f9` — **`U-366 / F127`** (`REVERT_OK`): căn giữa dọc `"Day 7"` / `"×1"` và giữ đáy icon gọn trong thanh vàng `ui-k2-gift-day7` (`Screens.cs`).
+    3. `cd248bf9` — **`U-366 / F128`** (`REVERT_OK`): căn giữa dọc cụm nhà xanh vỡ + chữ trong khung kem `Oops!` (`Overlays.cs`).
+    4. `86611e14` — **`U-366 / F129`** (`REVERT_OK`): căn giữa ngang cụm `[ic-tnt3] + "+3"` trong khung kem `Continue?` (`Overlays.cs`).
+    5. `032dfdf0` — **`F131`** (`REVERT_OK`): đếm tham chiếu ẩn/hiện HUD `Home`/`Shop`/`Map` khi mở chồng/mở lại modal (`CoinShortage`, `GetMore`, `ShowSettings`, `OfferModal` — `Screens.cs`).
+  - *Nhắc kiểm đầu lượt `GO ROLE=build`:* chụp kiểm 5 ca `F126–F129, F131` ở `1320×2868` & `1080×1920`, kèm kiểm thanh heo đất `ui-k2-piggy-{track,fill}` sau reimport (`test-20270102-1753.md` §4), `iap.cs OK 372`, Console `0/0`.
+- **Bước 2 — Hoàn tất Vòng 9 Trạm 9 (`Planning`, vai trưởng sản phẩm) tại `run/product-loop/proposals-20270102-2125.md` & `sessions.csv`:**
+  - Gom trọn 8 trạm Vòng 9 (`19:00–21:20`), `layout-r9-audit.md`, `findings.csv` (`F130–F131`), trả lời Lead 19:25 (`LEAD-NOTES.md:204-210`) và trạng thái mốc `100` màn `L01–L101` (`+L102` sẵn sàng ở `san-sang.md`) thành **5 đề xuất mới** xếp theo tác động giữ người chơi & doanh thu (đã lọc sạch mọi đề xuất vòng 1–8 đã duyệt/chờ Khai):
+    1. Gộp luôn bản vá `F131` (`032dfdf0`, chống chồng 2 ví xu / rò HUD nền khi mở chồng modal thiếu xu & mua hàng) đi kèm gói `U-366` trước TestFlight 100 màn.
+    2. Chốt ngay bảng `LevelData.Order` đủ `100` màn đúng đường cong Khó `4/7`, Boss `10` & tách cứng 22 màn cụm tháp đều (`F130`) thay vì để 22 màn mới trôi cuối sau vị trí `78`.
+    3. Khoá cổng chất lượng cho `6` mốc Boss cuối (`L50c` `T 10 lượt` + góc mở, `L80/L90` đo `BOTS=12` 36 ván, ảnh 1:1 mảnh vỡ `6` Boss + `L77`) và vòng lặp `U-343` sau `Level 100`.
+    4. Đa dạng hoá `4–5` mốc Hard/Boss `L50–L100` khỏi khuôn 1 tháp thép giữa + 2–3 góc thấp (`13/14` màn, `F130`) sang đợt `v1.2`.
+    5. Dùng 4 chỉ số thật tuần đầu TestFlight (`More Lives` `L20+`, `Free +1` vs `Refill 900`, xu trung vị `L30/L50/L80`, `Starter` vs `Piggy $2.99`) để chốt cấu hình từ xa `U-218`.
+  - Trạm kế: **Vòng 10 Trạm 1 (`L1–L5` từ save trống, vai người chưa chơi bao giờ)**.
+
+---
+
 # notes-gemini — PREP 2027-01-02 19:44–19:54 (`wt-gemini`, nền đã đồng bộ sẵn `last_good_tag: cg-good-20270102-175343-61157-25776` (`cdeace39`, `ANCESTOR_OK`, KHÔNG merge `ws-unity` vì Claude đang dùng Unity/repo); kiểm toán lại **5/5 commit art độc lập** trên `wt-gemini` đều `REVERT_OK` + `0` CRLF + delta ngoặc `(0,0,0)` + hoàn tất **Vòng 9 Trạm 8 (`Đo vị trí so với mẫu U-302`, vai thợ kiểm thiết kế)** tại `run/product-loop/layout-r9-audit.md` & `sessions.csv`; `0` Unity MCP, `0` sửa `/Users/khaile/cb-unity` ngoài `.wt/gemini` trừ `run/product-loop/`):
 - **Bước 1 — Xác nhận sẵn sàng 5 commit art độc lập trên `wt-gemini` (nền `cg-good-20270102-175343-61157-25776` / `cdeace39`, giữ kỷ luật Lead 08:30 #5 không thêm chỉnh pixel nhỏ; chỉ 3 file `Overlays.cs`, `Screens.cs`, `notes-gemini.md`):**
   - Xác nhận lại `git apply -R --check` đạt **`5/5 REVERT_OK`**, `0` CRLF, delta ngoặc `((), {}, []) = (0, 0, 0)` so với `cdeace39` trên cả `Overlays.cs` và `Screens.cs`:
