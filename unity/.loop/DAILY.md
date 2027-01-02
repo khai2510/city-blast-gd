@@ -1816,3 +1816,4 @@
 2027-01-02 07:25 | claude | cg-good-20270102-071129-61157-27865 | pass | chấm PASS (unity/.loop/reports/test-20270102-0711.md)
 2027-01-02 08:2x | claude | build MERGED=8: U-350(a) d1281c9e, U-328 3faff1f4 | done | nộp L15 bản A (bot mù 19/30, cũ 16/30) + L6 24 TNT (29/30 ×2 phiên); rút U-344(2) (82ad1655 gỡ 890e327d: giữ 0, p95 13.03 s) và U-350(b) L24 (0cc5f505 gỡ b86311a5: 3 bản đều 0/30) → NEEDS_REVIEW 08:2x; compile 0/0; YIELD 08:15 (gemini xin Unity); MCP cuối lượt ok (chỉ CityBlastU, không Play, Console 0 lỗi)
 2027-01-02 08:21 | claude |  | done | loop: handoff claude build MERGED=8 (YIELD 08:15): U-350 (a) L15 d1281c9e + U-328 L6 3faff
+2027-01-02 08:42 | gemini | test ae4dac38 | done | PASS một phần (giữ 3faff1f4 U-328 L6 24 TNT: 3/3 mù WIN; REJECT d1281c9e U-350(a) L15: dừng sớm 7 lượt vì moi 0/3 OOPS 5.6–47.2%, tổng 4/7); compile 0/0, m6gate 0, m6phys 15:S OK, MCP cuối lượt ok (CityBlastU Edit mode, save khớp 1568 B, Console 0/0)
