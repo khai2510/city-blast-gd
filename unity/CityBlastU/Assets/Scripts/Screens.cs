@@ -2931,12 +2931,12 @@ namespace CityBlast
 
         static readonly Vector2[] MapRoadPts =
         {
-            new Vector2(-0.18f, 0.155f), // 0: Lower-left beach road (F115: node + label cleanly above 106pt CTA button even when current!)
-            new Vector2( 0.21f, 0.265f), // 1: Lower-right bend near Red Barn
-            new Vector2(-0.19f, 0.385f), // 2: Mid-left bend by Windmills
-            new Vector2( 0.16f, 0.510f), // 3: Center-right Stone Bridge & Lighthouse curve
+            new Vector2(-0.18f, 0.175f), // 0: Lower-left beach road (U-356: node + label pill cleanly above CTA across 1320/1080/750 & short Android ratios)
+            new Vector2( 0.21f, 0.280f), // 1: Lower-right bend near Red Barn
+            new Vector2(-0.19f, 0.395f), // 2: Mid-left bend by Windmills
+            new Vector2( 0.16f, 0.515f), // 3: Center-right Stone Bridge & Lighthouse curve
             new Vector2(-0.22f, 0.635f), // 4: Upper-left S-curve
-            new Vector2( 0.23f, 0.755f), // 5: Upper-right coastal cliff curve
+            new Vector2( 0.23f, 0.750f), // 5: Upper-right coastal cliff curve
             new Vector2(-0.04f, 0.865f), // 6: Top-center harbor avenue (F098/F115: clean gap below Area chip even for Hard/Boss/padlock)
         };
 
@@ -2995,7 +2995,7 @@ namespace CityBlast
 
             mapCol = UI.SafeColumn("col", map, UI.MaxContentWidth);
             mapNodesLayer = UI.Node("nodes", mapCol);
-            UI.Stretch(mapNodesLayer, 0f, 218f, 0f, 104f);
+            UI.Stretch(mapNodesLayer, 0f, 234f, 0f, 110f);
 
             // ---------------- FLOATING TOP HEADER (U-322 / F066 / F067: K1 centered "City Map" plaque + Area sub-pill + K1 gold-rimmed coin pill!) ----------------
             float mapK = HomeK1Scale(out _);
@@ -3065,9 +3065,9 @@ namespace CityBlast
                 ((RectTransform)mapPlayBtnGo.transform).anchoredPosition = new Vector2(0f, ctaY);
                 if (mapNodesLayer != null)
                 {
-                    // F115: keep bottom node label pill cleanly above live CTA top across 1320, 1080, and SE (even when slot 0 is current 90pt)
+                    // U-356 / F115: keep bottom node label pill cleanly above live CTA top across 1320, 1080, 750 & compact heights even when slot 0 is current 90pt
                     float ctaTopInCol = ctaY + (isPast ? 56f : 106f);
-                    mapNodesLayer.offsetMin = new Vector2(0f, Mathf.Max(218f, ctaTopInCol + 14f));
+                    mapNodesLayer.offsetMin = new Vector2(0f, Mathf.Max(234f, ctaTopInCol + 28f));
                 }
                 if (mapPrevChGo != null) ((RectTransform)mapPrevChGo.transform).anchoredPosition = new Vector2(34f * mapKs - 22f, ctaY + 16f * mapKs);
             };
@@ -4180,15 +4180,31 @@ namespace CityBlast
                 dtx.resizeTextForBestFit = true; dtx.resizeTextMinSize = 17; dtx.resizeTextMaxSize = dFs;
                 dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f * k;
 
-                int dSubFs = Mathf.Max(16, Mathf.RoundToInt(17f * k));
+                int dSubFs = Mathf.Max(14, Mathf.RoundToInt(15.5f * k));
                 // U-300(4): claimed today -> the day just claimed ("Day 1/7", the button says Claimed), not tomorrow's step and gift.
                 // claims = the last step paid (1..6), 0 after day 7 or never (never claimed can't be "claimed" here)
                 int claimedStep = Save.D.shop.gift.claims > 0 ? Save.D.shop.gift.claims : 7;
-                string dailyCompact = dailyPreview.booster != null ? ("+" + dailyPreview.coins + " & ×" + dailyPreview.boosterN) : ("+" + dailyPreview.coins.ToString("N0"));
+                string dailyCompact;
+                if (!string.IsNullOrEmpty(dailyPreview.booster))
+                {
+                    string bk = dailyPreview.booster;
+                    string shortB = bk == "wreck" ? "Ball"
+                        : bk == "net" ? "Net"
+                        : bk == "sky" ? "Strike"
+                        : bk;
+                    dailyCompact = dailyPreview.coins > 0
+                        ? ("+" + dailyPreview.coins.ToString("N0") + " & ×" + dailyPreview.boosterN)
+                        : ("×" + dailyPreview.boosterN + " " + shortB);
+                }
+                else
+                {
+                    dailyCompact = "+" + dailyPreview.coins.ToString("N0");
+                }
                 string dsubLine = claimed ? "Day " + claimedStep + "/7" : "Day " + nextDailyStep + "/7 · " + dailyCompact;
                 var dsub = UI.CardTxt("sub", dInfo, dsubLine, dSubFs, C.Hex("#FFF3C4"), TextAnchor.MiddleLeft, C.Hex("#6E2D04"), 2.0f * k, 0.9f * k);
-                dsub.resizeTextForBestFit = true; dsub.resizeTextMinSize = 13; dsub.resizeTextMaxSize = dSubFs;
-                dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f * k;
+                dsub.resizeTextForBestFit = true; dsub.resizeTextMinSize = 11; dsub.resizeTextMaxSize = dSubFs;
+                dsub.verticalOverflow = VerticalWrapMode.Truncate;
+                dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f * k;
 
                 Overlays.BuildK2PriceBtn(din, "claim", claimed ? "Claimed" : "Free", k, dBtnW, 64f * k, () => { OnDailyTap(); },
                     claimed ? "ui-k2-btn-grey" : "ui-k-btn-green",
