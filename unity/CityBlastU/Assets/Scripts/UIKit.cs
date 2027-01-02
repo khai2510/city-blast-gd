@@ -1490,11 +1490,11 @@ namespace CityBlast
                 {
                     // U-363(3): Open lid hinged straight back behind chest rim (rot=0, x=0), centered vertically (<=1px @1080) & strictly inside ui-k2-chest-frame
                     glowA = 0.52f; crackA = 0f; spinGlow = true;
-                    coinsA = 1f; coinsY = 0.005f * s; coinsSc = 1.00f;
-                    lidRestPos = new Vector2(0f, 0.205f * s);
+                    coinsA = 1f; coinsY = 0.020f * s; coinsSc = 1.00f;
+                    lidRestPos = new Vector2(0f, 0.220f * s);
                     lidRestRot = 0f;
                     if (glowRt != null) glowRt.sizeDelta = new Vector2(s * 0.96f, s * 0.96f);
-                    if (bodyRt != null) { bodyRt.anchoredPosition = new Vector2(0f, -0.145f * s); bodyRt.sizeDelta = new Vector2(s * 0.86f, s * 0.86f); }
+                    if (bodyRt != null) { bodyRt.anchoredPosition = new Vector2(0f, -0.130f * s); bodyRt.sizeDelta = new Vector2(s * 0.86f, s * 0.86f); }
                     if (coinsRt != null) { coinsRt.sizeDelta = new Vector2(s * 0.78f, s * 0.78f); }
                     if (lidRt != null)
                     {
@@ -1511,12 +1511,12 @@ namespace CityBlast
                 }
                 else
                 {
-                    // Closed chest lifted +0.036*s so visible (body+lid) vertical center sits at exact 0.000 inside chestWrap; glow compact inside frame
+                    // Closed chest lifted so visible (body+lid) vertical center sits within <=1px @1080 inside ui-k2-chest-frame; glow compact inside frame
                     if (glowRt != null) glowRt.sizeDelta = new Vector2(s * 0.92f, s * 0.92f);
-                    if (bodyRt != null) { bodyRt.anchoredPosition = new Vector2(0f, -0.124f * s); bodyRt.sizeDelta = new Vector2(s * 0.90f, s * 0.90f); }
+                    if (bodyRt != null) { bodyRt.anchoredPosition = new Vector2(0f, -0.115f * s); bodyRt.sizeDelta = new Vector2(s * 0.90f, s * 0.90f); }
                     if (coinsRt != null) { coinsRt.sizeDelta = new Vector2(s * 0.78f, s * 0.78f); }
                     if (lidRt != null) { lidRt.sizeDelta = new Vector2(s * 0.90f, s * 0.90f); lidRt.localScale = Vector3.one; lidRt.SetAsLastSibling(); }
-                    lidRestPos = new Vector2(0f, 0.131f * s);
+                    lidRestPos = new Vector2(0f, 0.140f * s);
                     if (progress >= max)
                     {
                         glowA = 0.36f; spinGlow = true; rattleAmp = 2.4f; rattleSpeed = 10f;

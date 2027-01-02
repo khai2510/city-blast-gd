@@ -702,10 +702,9 @@ namespace CityBlast
             cardLe.minWidth = cardLe.preferredWidth = chestCardW;
             cardLe.minHeight = cardLe.preferredHeight = chestCardH;
 
-            // U-363(3): Align chestWrap to exact blue inner area of ui-k2-chest-frame (L=11.67, B=20.0, R=11.67, T=8.33 in k-units)
-            // so vertical center y=0 is the exact center of the blue panel (<=1px @1080) and chest left margin == bar right margin (16*k)
+            // U-363(3): Align chestWrap to exact rendered blue inner area of ui-k2-chest-frame (measured in Unity 1320 & 1080: <=1px @1080)
             var chestWrap = UI.Node("chestWrap", card.transform);
-            UI.Stretch(chestWrap, 11.67f * k, 20f * k, 11.67f * k, 8.33f * k);
+            UI.Stretch(chestWrap, 11.67f * k, 21.0f * k, 11.67f * k, 7.33f * k);
 
             float sideM = 16f * k;
             float chestSz = (shortScr ? 64f : 78f) * k;
@@ -739,14 +738,14 @@ namespace CityBlast
             notchTarget.anchorMin = notchTarget.anchorMax = new Vector2(0.5f, 0.5f);
             notchTarget.sizeDelta = new Vector2(20f * k, 20f * k);
 
-            // Keep "cr" direct child of "chestWrap" for wallet.cs compatibility; +1.4*k lift compensates outline shadowDrop for <=1px optical vertical center
+            // Keep "cr" direct child of "chestWrap" for wallet.cs compatibility; +0.8*k lift compensates outline shadowDrop for <=1px optical vertical center
             int crFs = Mathf.Max(18, Mathf.RoundToInt(27f * k));
             var cLblRight = UI.CardTxt("cr", chestWrap, "", crFs, Color.white, TextAnchor.MiddleCenter, C.Hex("#0A2358"), 2.8f * k, 1.4f * k);
             cLblRight.rectTransform.anchorMin = new Vector2(0f, 0.5f);
             cLblRight.rectTransform.anchorMax = new Vector2(1f, 0.5f);
             cLblRight.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            cLblRight.rectTransform.offsetMin = new Vector2(trackLeft, -trackH * 0.5f + 1.4f * k);
-            cLblRight.rectTransform.offsetMax = new Vector2(-sideM, trackH * 0.5f + 1.4f * k);
+            cLblRight.rectTransform.offsetMin = new Vector2(trackLeft, -trackH * 0.5f + 0.8f * k);
+            cLblRight.rectTransform.offsetMax = new Vector2(-sideM, trackH * 0.5f + 0.8f * k);
 
             Action<float> setChestFillFrac = frac =>
             {
