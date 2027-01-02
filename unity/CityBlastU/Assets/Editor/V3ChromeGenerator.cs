@@ -1758,13 +1758,17 @@ namespace CityBlast.EditorTools
         // K1 PreLevel circular red count badge (#E3241C + 3px white border)
         static Texture2D MakeK1RoundBadge(int sz, Color fillCol, Color ringCol)
         {
-            var t = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
-            var px = new Color[sz * sz];
+            int W = Mathf.RoundToInt(sz * s_aa), H = Mathf.RoundToInt(sz * s_aa);
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var px = new Color[W * H];
             float cx = (sz - 1) * 0.5f, cy = (sz - 1) * 0.5f + 2f;
             float rOut = 40f, ringPx = 6f;
-            for (int y = 0; y < sz; y++)
-                for (int x = 0; x < sz; x++)
+            for (int iy = 0; iy < H; iy++)
+            {
+                float y = (iy + 0.5f) / s_aa - 0.5f;
+                for (int ix = 0; ix < W; ix++)
                 {
+                    float x = (ix + 0.5f) / s_aa - 0.5f;
                     float dx = x - cx, dy = y - cy;
                     Color outC = Color.clear;
                     float ds = Mathf.Sqrt(dx * dx + (dy + 4f) * (dy + 4f)) - rOut;
@@ -1775,12 +1779,13 @@ namespace CityBlast.EditorTools
                     float a = SmoothAlpha(d);
                     if (a > 0.001f)
                     {
-                        Color c = Color.Lerp(fillCol, ringCol, Mathf.Clamp01(0.5f + (d + ringPx) * 0.9f));
+                        Color c = Color.Lerp(fillCol, ringCol, Mathf.Clamp01(0.5f + (d + ringPx) * 0.9f * s_aa));
                         c.a = a;
                         outC = BlendOver(outC, c);
                     }
-                    px[y * sz + x] = outC;
+                    px[iy * W + ix] = outC;
                 }
+            }
             t.SetPixels(px); t.Apply(); return t;
         }
 
@@ -3082,6 +3087,11 @@ namespace CityBlast.EditorTools
                 Save(UiDir, "ui-k-offer-tile.png", MakeK0OfferTile(160, 160));
                 Save(UiDir, "ui-k-chest-frame.png", MakeK0GoldCard(280, 184, 56f, 56f, 10f, 8f, 24f, 1.5f, 7.5f, 0f, Color.clear, Hex("#2460CC"), Hex("#1A4DB0"), 0.5f, Hex("#103A90"), 0f, 0f, -12f, 2f, new Color(0f, 0f, 0f, 0.30f)));
                 Save(UiDir, "ui-k-coin-pill.png", MakeRoundedChrome(240, 84, 40f, 2f, 4f, Hex("#FFF8EB"), Hex("#F7E6C4"), Hex("#7A450A"), Color.white, Hex("#DFC18A"), false));
+                Save(UiDir, "ui-k-badge-navy.png", MakeRoundedChrome(96, 72, 34f, 5f, 4f, Hex("#1A52B8"), Hex("#0D2F7A"), Hex("#FFE27A"), Hex("#4A85EE"), Hex("#092159"), glossBand: false));
+                Save(UiDir, "ui-k-badge-green.png", MakeRoundedChrome(96, 72, 34f, 5f, 4f, Hex("#7AE842"), Hex("#259C12"), Color.white, Hex("#C8FF9E"), Hex("#1A780B"), glossBand: true));
+                Save(UiDir, "ui-k-badge-red.png", MakeK1RoundBadge(96, Hex("#E3241C"), Color.white));
+                Save(UiDir, "ui-k-badge-plus.png", MakeK1RoundBadge(96, Hex("#36B012"), Color.white));
+                Save(UiDir, "ui-k-badge-zero.png", MakeK1RoundBadge(96, Hex("#637698"), Color.white));
                 Save(UiDir, "ui-k-boost-on.png", MakeK1BoostTile(232, 240, Hex("#54C4FF"), Hex("#1E7FE8"), Hex("#3CD81F"), borderPx: 7.5f));
                 Save(UiDir, "ui-k-boost-off.png", MakeK1BoostTile(232, 240, Hex("#4FB4FF"), Hex("#1C74E0"), Hex("#0D4EA6"), borderPx: 5f));
                 Save(UiDir, "ui-k-boost-empty.png", MakeK1BoostTile(232, 240, Hex("#8EA5C9"), Hex("#607AA6"), Hex("#455D88"), borderPx: 5f));
@@ -3124,6 +3134,8 @@ namespace CityBlast.EditorTools
                 Save(UiDir, "ui-k-btn-x.png", MakeK0CloseX(156));
 
                 s_aa = 2.0f;
+                Save(UiDir, "ui-k-bar-track.png", MakeRoundedChrome(240, 72, 34f, 4f, 8f, Hex("#061A45"), Hex("#0B2A6C"), Hex("#041232"), Hex("#041438"), Hex("#164096"), glossBand: false));
+                Save(UiDir, "ui-notch-green.png", MakeRoundedChrome(32, 96, 14f, 4f, 3f, Hex("#6BFF7B"), Hex("#24D448"), Hex("#0D471A"), Color.white, Hex("#169930"), glossBand: false));
                 Save(UiDir, "ui-k-bonus-hard.png", MakeK1BonusTag(212, 228, Hex("#4A16A0")));
                 Save(UiDir, "ui-k-bonus-boss.png", MakeK1BonusTag(212, 228, Hex("#8C161B")));
                 Save(UiDir, "ui-pill-dark-trans.png", MakeRoundedChrome(280, 84, 38f, 2f, 4f, new Color(0.06f, 0.11f, 0.22f, 0.86f), new Color(0.03f, 0.06f, 0.15f, 0.90f), new Color(0.28f, 0.46f, 0.72f, 0.65f), new Color(0.45f, 0.70f, 1f, 0.25f), Color.black, false));
@@ -3151,13 +3163,41 @@ namespace CityBlast.EditorTools
                 Save(UiDir, "ui-node-hard-cur.png", MakeMapNode(324, Hex("#C77CFF"), Hex("#6B1BD4"), Hex("#FFD93B"), Hex("#3D1268"), true));
                 Save(UiDir, "ui-node-boss-cur.png", MakeMapNode(324, Hex("#FF7D5C"), Hex("#D62018"), Hex("#FFD93B"), Hex("#660E0A"), true));
                 Save(UiDir, "ui-ribbon-wide.png", MakeWideRibbon(800, 220, Hex("#FFCF45"), Hex("#F78914"), Hex("#D65906"), Hex("#B54103"), Hex("#732601"), Hex("#FFF4B8"), Hex("#632402")));
+                Save(UiDir, "ui-ic-white-eye.png", MakeEyeIcon(192));
             }
             finally
             {
                 s_aa = 1f;
             }
             AssetDatabase.Refresh();
-            Debug.Log("[V3ChromeGenerator] Generated U-314 3x HD UI Chrome Sprites (50 PNGs) in Assets/Resources/UI/.");
+            Debug.Log("[V3ChromeGenerator] Generated U-314 3x HD UI Chrome Sprites (58 PNGs) in Assets/Resources/UI/.");
+        }
+
+        [MenuItem("CityBlast/Generate U-314 Crisp Track, Badges & Eye Sprites")]
+        public static void GenerateU314CrispBadgesAndTrack()
+        {
+            try
+            {
+                s_aa = 2.0f;
+                Save(UiDir, "ui-k-bar-track.png", MakeRoundedChrome(240, 72, 34f, 4f, 8f, Hex("#061A45"), Hex("#0B2A6C"), Hex("#041232"), Hex("#041438"), Hex("#164096"), glossBand: false));
+                Save(UiDir, "ui-notch-green.png", MakeRoundedChrome(32, 96, 14f, 4f, 3f, Hex("#6BFF7B"), Hex("#24D448"), Hex("#0D471A"), Color.white, Hex("#169930"), glossBand: false));
+
+                s_aa = 1.5f;
+                Save(UiDir, "ui-k-badge-navy.png", MakeRoundedChrome(96, 72, 34f, 5f, 4f, Hex("#1A52B8"), Hex("#0D2F7A"), Hex("#FFE27A"), Hex("#4A85EE"), Hex("#092159"), glossBand: false));
+                Save(UiDir, "ui-k-badge-green.png", MakeRoundedChrome(96, 72, 34f, 5f, 4f, Hex("#7AE842"), Hex("#259C12"), Color.white, Hex("#C8FF9E"), Hex("#1A780B"), glossBand: true));
+                Save(UiDir, "ui-k-badge-red.png", MakeK1RoundBadge(96, Hex("#E3241C"), Color.white));
+                Save(UiDir, "ui-k-badge-plus.png", MakeK1RoundBadge(96, Hex("#36B012"), Color.white));
+                Save(UiDir, "ui-k-badge-zero.png", MakeK1RoundBadge(96, Hex("#637698"), Color.white));
+
+                s_aa = 1.0f;
+                Save(UiDir, "ui-ic-white-eye.png", MakeEyeIcon(192));
+            }
+            finally
+            {
+                s_aa = 1f;
+            }
+            AssetDatabase.Refresh();
+            Debug.Log("[V3ChromeGenerator] Generated U-314 Crisp Track, Badges & Eye Sprites (8 PNGs) in Assets/Resources/UI/.");
         }
 
         static Texture2D FloodFillCrop(Texture2D src, int x0, int y0, int w, int h, int maxOut, bool keepAspect)

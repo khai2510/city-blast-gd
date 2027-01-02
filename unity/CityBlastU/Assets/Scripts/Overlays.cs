@@ -3689,7 +3689,8 @@ namespace CityBlast
             var raysSync = raysBack.gameObject.AddComponent<UISyncCenter>();
             raysSync.target = artWrap;
 
-            float artSz = (shortScr ? 204f : 240f) * k;
+            // U-314: match UnlockCard hero art scale (232*k = 696px @1320) so 704px material cards render at >= 1.01x native density
+            float artSz = (shortScr ? 198f : 232f) * k;
             var art = UI.Img("art", artWrap, NewCardArt(name));
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
             UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(artSz, artSz));
