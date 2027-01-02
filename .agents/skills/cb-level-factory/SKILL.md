@@ -55,7 +55,10 @@ Sau đó trong game: 10 lượt tester (Thường 7–9/10).
 Mỗi người một tiến trình mô phỏng, `nice -n 10`; trình duyệt cả máy tối đa 2 (`lv.sh` tự giữ). Không tắt tiến trình của người khác.
 
 ## 7. Cập nhật 02/01 (số Unity, mẫu còn nhỏ)
-10/11 màn bị trả có một cú ngã quá nửa điểm; chỉnh chân không cứu được màn nào. L65, chín nhà mỗi nhà 10–13 %, qua đo nhanh. Tính % cú ngã lớn nhất trước khi dựng; quá nửa thì vẽ lại.
+Phần lớn màn bị trả vì ít quả hạ được hơn nửa điểm (một cú ngã lớn, hoặc hai ba cú ngã kéo nhau); chỉnh chân hiếm khi cứu được. Tính trước số quả ít nhất để qua nửa điểm; dưới 1/3 TNT thì vẽ lại. Bom chồng nổ rộng hơn: hai chân hoặc hai nhà gần nhau có thể hỏng cùng một chồng (L65 chín nhà, ngõ hẹp, trượt vì vậy; bản ngõ rộng đang đo).
 Số trên giấy chưa đủ: L96 giấy 32–40 % nhưng Unity 88,6 % khi bắn hai toà, nghi toà thứ ba đổ theo (chưa xác nhận nguyên nhân). Bản mới nào cũng nên bắn riêng từng toà trên Unity, ghi % thật và toà nào đổ theo.
 Chồng bom: Unity gộp N quả cùng chỗ thành một vụ nổ (sát thương × N, tầm × N^0,34, đẩy × N^0,85); web cũ nổ từng quả nên báo nhẹ hơn thật (L54 web 25,7, Unity 87–91). Toà cao trên chân thưa (L66) web không đoán được: luôn đo Unity.
 Lối rẻ: 0/3 qua, từ 2/3 trượt, đúng 1/3 thì chạy tới 10 lượt, từ 2/10 trượt. ĐẠT ở nhịp nhanh (DO_CLOCK=fixed) phải xác nhận lời giải + m6phys S 5 lượt bằng DO_CLOCK=real.
+Gọi trạm qua hàng chờ: `/Users/khaile/cb-do/hang.sh [--nhanh] <tối đa 2 màn>` (thay cho gọi thẳng do.sh): tới trước chạy trước, tự chọn trạm rảnh. Bố trí: đặt các khối chéo nhau để một toà ngã theo trục phố nào cũng không chạm toà kia (L54 bản mới qua đo nhanh nhờ vậy).
+`shove` không kèm `shoveAll: 1` trên Unity chỉ đẩy phần sàn (2–4 % khối lượng nhà gạch): nhà mất trụ vẫn đứng hoặc ngã sai phía. Thêm `shoveAll: 1` khi lời giải không ổn định, rồi đo lại lối rẻ.
+Trước khi nhận một màn: T (một quả trên cao) đo 10 lượt, một lượt > 50 là trượt; 3 lượt không đủ tin (L83 48 rồi 59, L74 0 rồi 61). Bot lệch đúng 1 ván khỏi dải thì đo thêm 18 ván và xét gộp 36 ván theo cùng tỉ lệ, chỉ một lần.

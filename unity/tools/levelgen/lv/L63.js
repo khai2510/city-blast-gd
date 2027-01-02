@@ -2,8 +2,8 @@
 // left. The two far sides of the tower are solid stone walls, the near corner stands on three thick brick piers: two of them side by side have to go,
 // and the tower then falls over an annex, away from the school.
 'use strict';
-const V = { pt: 4.4, pw: 2.1, n: 3, th: 4.7, walls: 1, wl: 3, wt: 1.45, cb: 2, bk: 8, apt: 1.8, tnt: 24, hs: 56, sx: -16.5, sz: 2, ax: 0.2, az: 10.2, ns: 4, reach: 1.25, shove: 2.5, tx: 0, tz: -1.5, pre: 'stiff-tip', butt: ['x-','z-'] };
-const k = Math.floor(V.pt), a = Math.ceil(V.apt), st = (s, i, n) => Array.from({ length: n }, () => ['tnt', s, 0, i]), w1 = st('T:x+', 0, k).concat(st('T:x+', 1, k), st('S:z+', 0, a));
+const V = { pt: 6.8, pw: 2.5, n: 3, th: 4.7, walls: 1, wl: 3, wt: 1.45, cb: 2, bk: 8, apt: 1.8, tnt: 28, hs: 56, sx: -21, sz: -3.5, ax: 0.2, az: 10.2, ns: 4, reach: 1.25, shove: 2.5, tx: 0, tz: -1.5, pre: 'stiff-tip', butt: ['x-','z-'] };
+const k = Math.ceil(V.pt - 0.4), a = Math.ceil(V.apt), st = (s, i, n) => Array.from({ length: n }, () => ['tnt', s, 0, i]), w1 = st('T:x+', 0, k).concat(st('T:x+', 1, k), st('S:z+', 0, a));
 module.exports = {
   name: 'Quiet School', bp: 'U63', slot: 63, tier: 'N', f: 9, kind: 'scene', hero: 'T,E,S', heroId: 'U-U63', teaches: '',
   target: 0.85, yaw: 0, d: 1, kits: ['K63-tower.js'],
@@ -21,6 +21,6 @@ module.exports = {
   tip: '', dud: 'Which way will it fall?',
   ftip: 'Make it fall away from blue.',
   sol: w1, solW: [w1],
-  pad: { dx: -2, dz: 0, r: 22 },
+  pad: { dx: -3, dz: 0, r: 25 },
   u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L63 the covered members are the stone walls nobody has to hit; the three brick piers at the near corner are free' }
 };

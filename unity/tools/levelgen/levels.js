@@ -1166,7 +1166,12 @@ const U39 = {
     U39h('B1', -9.5, 0, 5, 4.6, 0xCDBB98, 0xBA342C, 424), U39h('B2', 0, 0, 4, 4.6, 0xB85A40, 0x2C8B8A, 425), U39h('B3', 9.5, 0, 3, 5.0, 0xA7A39A, 0xC8684A, 426),
     U39h('C1', -9.5, 9, 5, 4.6, 0x9E4A35, 0xE5B234, 427), U39h('C2', 0, 9, 4, 4.6, 0xD8C9A8, 0x2C8B8A, 428), U39h('C3', 9.5, 9, 3, 5.0, 0xB85A40, 0xBA342C, 429)
   ],
-  charges: { tnt: 26 }, tntStart: 26,
+  // U-328 (Lead 01/01/2027 17:10: L39 short of TNT, blind 19/30 at 26, every loss out of TNT at 51-71 %, a rest level): more TNT only,
+  // buildings unchanged. Unity build 02/01 10:5x, BotBench blind 10 x 3, no rescue (u328.cs ladder): 30 TNT 26/30 (moi 10, thuong 8,
+  // gioi 8), 32 29/30 (moi 10, thuong 9, gioi 10), 34 29/30 -> 32; file at 32 in a fresh Play 29/30 (moi 10, thuong 10, gioi 9).
+  // Sample 3 TNT in one BLAST: 89.0 / 90.4 % on Unity, a wave-1 win as at 26 (3 < 26 / 3 already): L39 is tier R, where the cheap
+  // wave-1 rule does not apply (skill cb-level-factory §3); told to the Lead.
+  charges: { tnt: 32 }, tntStart: 32,
   tip: '', dud: 'Knock them into each other!',
   ftip: 'Topple the tallest block first.',
   sol: U39w1, solW: [U39w1, U39w2],
