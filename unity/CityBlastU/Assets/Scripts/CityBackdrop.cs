@@ -133,7 +133,6 @@ namespace CityBlast
         const float RubbleGridHalf = 32f;
         const float MaxRubblePileHeight = 1.35f;
         readonly HashSet<Member> skinnedFragSet = new HashSet<Member>();
-        readonly HashSet<BlockData> liveFragDataScratch = new HashSet<BlockData>();
         readonly List<TrackedFragVis> trackedFrags = new List<TrackedFragVis>();
         readonly List<DissolveGhost> dissolveGhosts = new List<DissolveGhost>();
         readonly List<StaticRubblePiece> staticRubblePieces = new List<StaticRubblePiece>(256);
@@ -2808,12 +2807,11 @@ namespace CityBlast
                 else if (isTwinBridge && m.def.hide && k == "g7uRoofK")
                 {
                     // L10 Twin Bridge foreground market hall roof (M/N): warm timber core for shattered debris + honey-cedar timber roof slopes & dark wood ridge
-                    // U-353: Calibrated for HybridCasualToy heroSatLift (now consistent intact & fragmented after ground-plane y guard) so roof stays warm brown on Ball or TNT hits
-                    m.mr.sharedMaterial = GetSkinMat("tx-wood", Hex32(0x9C, 0x72, 0x52), 0.55f);
+                    m.mr.sharedMaterial = GetSkinMat("tx-wood", Hex32(0xAC, 0x76, 0x46), 0.55f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xB8, 0x93), 0.08f, Hex32(0x9E, 0x74, 0x53), -1f, 0.03f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.08f, Hex32(0x6F, 0x4E, 0x38), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xB8, 0x93), 0.08f, Hex32(0xB0, 0x76, 0x46), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.08f, Hex32(0x78, 0x4C, 0x2E), -1f, 0.03f);
                     }
                 }
                 else if (isTwinBridge && m.def.glass)
@@ -9937,7 +9935,6 @@ namespace CityBlast
             public Vector3 half;
             public bool isGlassBlock;
             public bool isKeepOrBarrel;
-            public bool isHiddenRoofProxy;
             public bool coreVisible;
             public Material coreMat;
             public Color coreColor;
@@ -10100,7 +10097,6 @@ namespace CityBlast
             slicedCellCache.Clear();
             wholeCellCache.Clear();
             skinnedFragSet.Clear();
-            liveFragDataScratch.Clear();
             trackedFrags.Clear();
         }
 
@@ -10584,7 +10580,6 @@ namespace CityBlast
                     half = m.half,
                     isGlassBlock = m.def.glass,
                     isKeepOrBarrel = m.keep || m.def.key == "tank",
-                    isHiddenRoofProxy = m.def.hide && m.def.key != null && m.def.key.StartsWith("g7uRoof", System.StringComparison.OrdinalIgnoreCase),
                     coreVisible = !m.def.hide && m.mr != null && m.mr.enabled,
                     coreMat = m.mr != null ? m.mr.sharedMaterial : null,
                     coreColor = m.mr != null ? RendererBaseColor(m.mr) : m.color,
@@ -10656,16 +10651,13 @@ namespace CityBlast
             int sliceBuildsThisFrame = 0;
 
             // 1. Skin newly spawned fragments in sim.frags with their exact sliced shell meshes (frame-budgeted to prevent collapse hitches — F073)
-            liveFragDataScratch.Clear();
             if (sim.frags != null && sim.frags.Count > 0)
             {
                 int fragCap = sim.fragCap;
                 for (int i = 0; i < sim.frags.Count; i++)
                 {
                     var fr = sim.frags[i];
-                    if (fr == null || fr.go == null || fr.d == null) continue;
-                    liveFragDataScratch.Add(fr.d);
-                    if (skinnedFragSet.Contains(fr)) continue;
+                    if (fr == null || fr.go == null || fr.d == null || skinnedFragSet.Contains(fr)) continue;
 
                     if (!blockShellSnaps.TryGetValue(fr.d, out var snap) || snap == null || snap.isKeepOrBarrel)
                     {
@@ -10698,13 +10690,8 @@ namespace CityBlast
                         if (sliceBuildsThisFrame >= MaxSliceBuildsPerFrame)
                         {
                             // Apply matching fallback material on frame 0 and defer heavy CSG slicing to next frame
-                            // U-353: Hidden roof proxies (g7uRoofK) must never flash a solid collider box while deferred
-                            if (fr.mr != null)
-                            {
-                                if (snap.isHiddenRoofProxy) fr.mr.enabled = false;
-                                else if (blockMatByData.TryGetValue(fr.d, out var deferMat) && deferMat != null)
-                                    fr.mr.sharedMaterial = GetFragMat(deferMat);
-                            }
+                            if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var deferMat) && deferMat != null)
+                                fr.mr.sharedMaterial = GetFragMat(deferMat);
                             continue;
                         }
                         cells = BuildSlicedCellMeshes(snap, nx, ny, nz);
@@ -10757,11 +10744,6 @@ namespace CityBlast
                             mats = cell.mats,
                             halfExt = cell.boundsHalf
                         });
-                    }
-                    else if (snap.isHiddenRoofProxy)
-                    {
-                        // U-353: Empty air cell of a hidden roof proxy stays invisible instead of spawning a phantom solid box
-                        if (fr.mr != null) fr.mr.enabled = false;
                     }
                     else if (fr.mr != null && blockMatByData.TryGetValue(fr.d, out var pMat) && pMat != null)
                     {
@@ -10821,9 +10803,6 @@ namespace CityBlast
                             if (now - rec.failTime > 0.5f) list.RemoveAt(r);
                             continue;
                         }
-                        // U-353: Do not misclassify blocks whose fragments are still live in sim.frags (waiting on MaxSliceBuildsPerFrame deferral) as over-maxFrag ghosts
-                        if (liveFragDataScratch.Contains(rec.data))
-                            continue;
                         if (rec.member != null && rec.member.go == null && !rec.member.rubble)
                         {
                             rec.ghostSpawned = true;
@@ -11533,10 +11512,9 @@ namespace CityBlast
                 pieceMaxs.Add(pMax);
             }
 
-            // U-353: Hidden pitched-roof proxies (g7uRoofK in L10/L44) carry diagonal roof slopes extending ~1.9 m below H.y across stacked roof layers
-            float outerPadX = snap.isHiddenRoofProxy ? Mathf.Clamp(H.x * 0.75f, 0.60f, 2.20f) : Mathf.Clamp(H.x * 0.55f, 0.45f, 1.85f);
-            float outerPadZ = snap.isHiddenRoofProxy ? Mathf.Clamp(H.z * 0.75f, 0.60f, 2.20f) : Mathf.Clamp(H.z * 0.55f, 0.45f, 1.85f);
-            float outerPadYMin = snap.isHiddenRoofProxy ? Mathf.Min(3.5f, Mathf.Max(2.2f, H.y * 3.8f)) : Mathf.Clamp(H.y * 0.35f, 0.30f, 1.00f);
+            float outerPadX = Mathf.Clamp(H.x * 0.55f, 0.45f, 1.85f);
+            float outerPadZ = Mathf.Clamp(H.z * 0.55f, 0.45f, 1.85f);
+            float outerPadYMin = Mathf.Clamp(H.y * 0.35f, 0.30f, 1.00f);
             float outerPadYMaxRoof = Mathf.Min(5.0f, Mathf.Max(1.60f, H.y * 1.50f));
 
             var bufA = new List<SliceTri>(64);
@@ -11654,8 +11632,7 @@ namespace CityBlast
 
                 // (3) Hidden-core thin-cladding backing: if kd is only thin facade plates (e.g. L-shaped 2-wall corners on L23/L40/L42/L43/L45/L47), add recessed same-tone core (F077).
                 // Volumetric curved shells (e.g. L08 round brick arcs) skip this via hasVolumetricCurved so they stay pure curved chunks.
-                // U-353: Hidden roof proxies (g7uRoofK eave/ridge/slope layers in L10/L44) must NEVER fabricate solid attic boxes when shattered.
-                if (!snap.coreVisible && !snap.isHiddenRoofProxy && backVcMat != null)
+                if (!snap.coreVisible && backVcMat != null)
                 {
                     bool needBacking = kdTriTotal == 0;
                     if (!needBacking)
