@@ -44,8 +44,8 @@
       g = { piers:[], decks:[T.deck(0, ch, 0, 2*hx, 1.0, 2*hz, 0, C.cream)] }; g.decks[0].hp = g.decks[0].hp0 = g.decks[0].hp0/4; }
     else g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:n, nz:n, pw:pw, mw:pw, fl:0, MT:api.mat("brick"), deck:"concrete", mat:"brick", wall:"bkw", skin:sk, dk:1.0, tp:C.brick, td:C.cream, tw:C.brickD });
     g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", C.cream, 0, gh - 0.5, 0, 2*hx + 0.5, 1.0, 2*hz + 0.5); });
-    // the sides named in P.butt (default: the two back sides) stand on stone-faced buttress piers (P.bk TNT each), the others on plain brick piers (pierTnt P.pt)
-    g.piers.forEach(function(p){ var x = p.spawn.x, z = p.spawn.z, bt = P.butt || P.back || ["x-", "z-"], back = P.bk && (bt.indexOf(x < -1 ? "x-" : x > 1 ? "x+" : "") >= 0 || bt.indexOf(z < -1 ? "z-" : z > 1 ? "z+" : "") >= 0);
+    // the sides named in P.butt (default: the two back sides) stand on stone-faced buttress piers (P.bk TNT each), the others on plain brick piers (pierTnt P.pt); P.free "z+" keeps the whole front row, corners included, plain
+    g.piers.forEach(function(p){ var x = p.spawn.x, z = p.spawn.z, bt = P.butt || P.back || ["x-", "z-"], back = P.bk && !(P.free && P.free === (z > 1 ? "z+" : "")) && (bt.indexOf(x < -1 ? "x-" : x > 1 ? "x+" : "") >= 0 || bt.indexOf(z < -1 ? "z-" : z > 1 ? "z+" : "") >= 0);
       if(back){ p.hpK = (P.bk - 0.4)/((P.pt || 1) - 0.4); kd(p, "box", C.stone, x, ch/2, z, pw + 0.7, ch, pw + 0.7); for(k = 0; k < 5; k++) kd(p, "ibox", C.creamD, x, 0.9 + k*(ch - 1.2)/4.4, z, pw + 0.78, 0.12, pw + 0.78); kd(p, "box", C.stoneD, x, 0.5, z, pw + 1.1, 1.0, pw + 1.1); }
       else { kd(p, "box", C.cream, x, 0.45, z, pw + 0.3, 0.9, pw + 0.3); } kd(p, "box", C.cream, x, ch - 0.35, z, pw + (back ? 0.9 : 0.3), 0.7, pw + (back ? 0.9 : 0.3)); });
     var F = T.F(hx, hz), D = g.decks;
