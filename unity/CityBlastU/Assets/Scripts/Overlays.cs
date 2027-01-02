@@ -566,16 +566,16 @@ namespace CityBlast
 
             var backFxLayer = UI.Full("winBackFx", col);
 
-            // U-305 + U-363(1): Static K2 celebration fireworks (sides/top only, never behind coin stack/+N) & confetti ONLY when Reduce Motion is enabled
+            // U-305 + U-363(1): Static K2 celebration fireworks (explicit center pivot 0.5,0.5 on outer flanks only, never behind coin stack/+N) & confetti ONLY when Reduce Motion is enabled
             if (Save.D.rm)
             {
                 var fwGold = UI.Img("k1FwGold", backFxLayer, "ui-k2-fw-gold");
                 fwGold.type = UnityEngine.UI.Image.Type.Simple; fwGold.preserveAspect = true; fwGold.raycastTarget = false;
-                UI.Place(fwGold.rectTransform, new Vector2(0.92f, shortScr ? 0.68f : 0.66f), Vector2.zero, new Vector2(192f * k, 192f * k));
+                UI.Place(fwGold.rectTransform, new Vector2(0.96f, shortScr ? 0.67f : 0.65f), Vector2.zero, new Vector2(168f * k, 168f * k), new Vector2(0.5f, 0.5f));
 
                 var fwIce = UI.Img("k1FwIce", backFxLayer, "ui-k2-fw-ice");
                 fwIce.type = UnityEngine.UI.Image.Type.Simple; fwIce.preserveAspect = true; fwIce.raycastTarget = false;
-                UI.Place(fwIce.rectTransform, new Vector2(0.08f, shortScr ? 0.65f : 0.63f), Vector2.zero, new Vector2(180f * k, 180f * k));
+                UI.Place(fwIce.rectTransform, new Vector2(0.04f, shortScr ? 0.64f : 0.62f), Vector2.zero, new Vector2(160f * k, 160f * k), new Vector2(0.5f, 0.5f));
 
                 SpawnK2StaticConfetti(backFxLayer, k, seed: 4, count: 34);
             }
@@ -1065,7 +1065,7 @@ namespace CityBlast
         static readonly Vector2[] WinStarPos = { new Vector2(-150, 22), new Vector2(-114, 48), new Vector2(114, 48), new Vector2(150, 22), new Vector2(-168, -18), new Vector2(168, -18) };
         static readonly float[] WinStarSz = { 26f, 20f, 20f, 26f, 18f, 18f };
         // U-363(1): Firework burst anchors strictly on outer left/right flanks and open top sky above "Cleared!", never behind coin stack or "+N"
-        static readonly Vector2[] FwCorners = { new Vector2(0.93f, 0.67f), new Vector2(0.07f, 0.64f), new Vector2(0.56f, 0.94f), new Vector2(0.06f, 0.48f), new Vector2(0.94f, 0.49f), new Vector2(0.46f, 0.93f) };
+        static readonly Vector2[] FwCorners = { new Vector2(0.96f, 0.64f), new Vector2(0.04f, 0.61f), new Vector2(0.62f, 0.95f), new Vector2(0.03f, 0.45f), new Vector2(0.97f, 0.46f), new Vector2(0.50f, 0.95f) };
 
         // U-105 / U-204 / U-305: Object-pooled, zero-churn celebration particle driver (capped <= 96 live particles, pauses when hidden/backgrounded, respects Reduce Motion)
         sealed class WinBackFxRunner : MonoBehaviour
@@ -1242,11 +1242,11 @@ namespace CityBlast
                                 int zone = idx % 3; // 0: right flank, 1: left flank, 2: open top sky above "Cleared!" (never behind coin stack/+N)
                                 Vector2 at;
                                 if (zone == 0)
-                                    at = new Vector2(UnityEngine.Random.Range(0.91f, 0.96f), UnityEngine.Random.Range(0.48f, 0.70f));
+                                    at = new Vector2(UnityEngine.Random.Range(0.94f, 0.98f), UnityEngine.Random.Range(0.45f, 0.67f));
                                 else if (zone == 1)
-                                    at = new Vector2(UnityEngine.Random.Range(0.04f, 0.09f), UnityEngine.Random.Range(0.48f, 0.70f));
+                                    at = new Vector2(UnityEngine.Random.Range(0.02f, 0.06f), UnityEngine.Random.Range(0.45f, 0.67f));
                                 else
-                                    at = new Vector2(UnityEngine.Random.Range(0.44f, 0.68f), UnityEngine.Random.Range(0.92f, 0.96f));
+                                    at = new Vector2(UnityEngine.Random.Range(0.48f, 0.72f), UnityEngine.Random.Range(0.94f, 0.97f));
                                 SpawnOneFireworkBurst(this, contLayer, at, 0f, scaleK, idx);
                             }
                         }
@@ -1435,18 +1435,18 @@ namespace CityBlast
                 ? new Vector2((at.x < 0.52f ? -72f : 72f) * k, -92f * k)
                 : new Vector2((at.x < 0.5f ? -12f : 12f) * k, -Mathf.Max(180f * k, (at.y - 0.14f) * layerH));
             var rocket = runner.Rent(WinBackFxRunner.PoolKind.Rect, layer, Color.Lerp(col, Color.white, 0.35f));
-            UI.Place(rocket.rectTransform, at, startOffset, new Vector2(4.2f * k, 28f * k));
+            UI.Place(rocket.rectTransform, at, startOffset, new Vector2(4.2f * k, 28f * k), new Vector2(0.5f, 0.5f));
             runner.Add(WinBackFxRunner.PoolKind.Rect, rocket.rectTransform, rocket, Vector2.zero, Color.Lerp(col, Color.white, 0.35f),
                 launchDelay, Motion.FwLaunchDur, 0f, 0f, 0f, 0.80f, 0.96f,
                 WinBackFxRunner.PKind.FwRocket, 0f, 0f, 0f, 0f, startOffset, (at.x < 0.5f ? 10f : -10f) * k);
 
-            // Phase 2+3 (0.25 s grow 0->full + 0.80 s gentle fall & fade): Compact burst kept strictly in side/top sky zones (U-363(1))
+            // Phase 2+3 (0.25 s grow 0->full + 0.80 s gentle fall & fade): Compact burst with explicit center pivot (0.5,0.5) kept strictly in outer flank/top sky zones (U-363(1))
             var burstPool = useGold ? WinBackFxRunner.PoolKind.FwGold : WinBackFxRunner.PoolKind.FwIce;
             var k2Spr = runner.Rent(burstPool, layer, sprTint);
             float burstSz = (topSky
-                ? UnityEngine.Random.Range(148f, 172f)
-                : (useGold ? UnityEngine.Random.Range(172f, 198f) : UnityEngine.Random.Range(162f, 186f))) * k;
-            UI.Place(k2Spr.rectTransform, at, Vector2.zero, new Vector2(burstSz, burstSz));
+                ? UnityEngine.Random.Range(132f, 152f)
+                : (useGold ? UnityEngine.Random.Range(156f, 176f) : UnityEngine.Random.Range(148f, 168f))) * k;
+            UI.Place(k2Spr.rectTransform, at, Vector2.zero, new Vector2(burstSz, burstSz), new Vector2(0.5f, 0.5f));
             k2Spr.rectTransform.localScale = Vector3.zero;
             runner.Add(burstPool, k2Spr.rectTransform, k2Spr, Vector2.zero, sprTint,
                 burstDelay, burstTotalDur, -22f * k, 0f, useGold ? 14f : -14f, 0.25f, 0.98f,
@@ -1454,8 +1454,8 @@ namespace CityBlast
 
             // Core bloom flash at burst apex
             var glow = runner.Rent(WinBackFxRunner.PoolKind.Glow, layer, new Color(col.r, col.g, col.b, 0.62f));
-            float gSz = (topSky ? UnityEngine.Random.Range(70f, 90f) : UnityEngine.Random.Range(82f, 104f)) * k;
-            UI.Place(glow.rectTransform, at, Vector2.zero, new Vector2(gSz, gSz));
+            float gSz = (topSky ? UnityEngine.Random.Range(64f, 82f) : UnityEngine.Random.Range(74f, 94f)) * k;
+            UI.Place(glow.rectTransform, at, Vector2.zero, new Vector2(gSz, gSz), new Vector2(0.5f, 0.5f));
             runner.Add(WinBackFxRunner.PoolKind.Glow, glow.rectTransform, glow, Vector2.zero, col,
                 burstDelay, 0.45f, 0f, 0f, 0f, 0f, 0.62f, WinBackFxRunner.PKind.FwGlow);
 
@@ -1464,13 +1464,13 @@ namespace CityBlast
             for (int r = 0; r < rays; r++)
             {
                 float a = r / (float)rays * Mathf.PI * 2f + UnityEngine.Random.Range(-0.15f, 0.15f);
-                float sp = (topSky ? UnityEngine.Random.Range(54f, 84f) : UnityEngine.Random.Range(64f, 104f)) * k;
+                float sp = (topSky ? UnityEngine.Random.Range(48f, 72f) : UnityEngine.Random.Range(56f, 86f)) * k;
                 bool bright = (r % 2 == 0);
                 Color sc = bright ? Color.Lerp(col, Color.white, 0.45f) : col;
                 var p = runner.Rent(WinBackFxRunner.PoolKind.Rect, layer, sc);
                 float rw = (bright ? 4.0f : 3.2f) * k;
-                float rh = UnityEngine.Random.Range(16f, 26f) * k;
-                UI.Place(p.rectTransform, at, Vector2.zero, new Vector2(rw, rh));
+                float rh = UnityEngine.Random.Range(16f, 24f) * k;
+                UI.Place(p.rectTransform, at, Vector2.zero, new Vector2(rw, rh), new Vector2(0.5f, 0.5f));
                 float deg = a * Mathf.Rad2Deg - 90f;
                 runner.Add(WinBackFxRunner.PoolKind.Rect, p.rectTransform, p, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp, sc,
                     burstDelay, burstTotalDur, -64f * k, 0f, 0f, 0.24f, 0.95f,
@@ -1481,10 +1481,10 @@ namespace CityBlast
             for (int t = 0; t < 3; t++)
             {
                 float a = (t + 0.35f) / 3f * Mathf.PI * 2f + UnityEngine.Random.Range(-0.32f, 0.32f);
-                float sp = (topSky ? UnityEngine.Random.Range(60f, 88f) : UnityEngine.Random.Range(72f, 108f)) * k;
+                float sp = (topSky ? UnityEngine.Random.Range(52f, 76f) : UnityEngine.Random.Range(62f, 90f)) * k;
                 var spImg = runner.Rent(WinBackFxRunner.PoolKind.Sparkle, layer, Color.white);
                 float sz = UnityEngine.Random.Range(14f, 19f) * k;
-                UI.Place(spImg.rectTransform, at, Vector2.zero, new Vector2(sz, sz));
+                UI.Place(spImg.rectTransform, at, Vector2.zero, new Vector2(sz, sz), new Vector2(0.5f, 0.5f));
                 runner.Add(WinBackFxRunner.PoolKind.Sparkle, spImg.rectTransform, spImg, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp, Color.white,
                     burstDelay + 0.06f, burstTotalDur - 0.06f, -44f * k, 0f, 150f, 0.35f, 0.94f,
                     WinBackFxRunner.PKind.Sparkle);
