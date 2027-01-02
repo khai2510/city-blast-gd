@@ -1403,20 +1403,23 @@ namespace CityBlast
         static bool Live(Charge c) { return !c.fired && c.go != null && c.art != null && c.go.activeSelf; }
 
         // U-360: the stack whose picture is under the finger: the first TNT of a stack (the picture that is drawn), its quad as
-        // FitArt last put it (it faces the camera, so its corners give its rect on screen) + TntTapPad pt around it; the one
-        // whose middle is nearest the finger. null = the finger is on no TNT. Static pad for tools/bench/u360.cs.
-        public static float TntTapPad = 6f;
+        // FitArt last put it (it faces the camera, so its corners give its rect on screen) + TntTapPad pt around it, or within
+        // TntTapR pt of the picture's middle (QUEUE U-360: "trong tầm ngón tay", from 22 pt: a fingertip is ~44 pt across; far
+        // out the picture is only ~17 x 26 pt, k <= 2.2, and the finger's miss is up to ~20 pt); the one whose middle is nearest
+        // the finger. null = the finger is on no TNT (Aim as before). Statics for tools/bench/u360.cs (set there, then measured).
+        public static float TntTapPad = 6f, TntTapR = 22f;
         Charge TntUnder(Vector2 screen)
         {
             if (cam == null) return null;
-            Charge best = null; float bd = float.MaxValue, pad = TntTapPad * UI.Scale;
+            Charge best = null; float bd = float.MaxValue, pad = TntTapPad * UI.Scale, rr = TntTapR * UI.Scale;
             foreach (var c in charges)
             {
                 if (c.stack != null || !Live(c) || c.host == null || c.host.go == null) continue;
                 Vector3 a = cam.WorldToScreenPoint(c.art.TransformPoint(-0.5f, -0.5f, 0f)), b = cam.WorldToScreenPoint(c.art.TransformPoint(0.5f, 0.5f, 0f));
                 if (a.z <= 0f || b.z <= 0f) continue;
-                if (screen.x < Mathf.Min(a.x, b.x) - pad || screen.x > Mathf.Max(a.x, b.x) + pad || screen.y < Mathf.Min(a.y, b.y) - pad || screen.y > Mathf.Max(a.y, b.y) + pad) continue;
                 float d = Vector2.Distance(screen, new Vector2((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f));
+                bool onPic = screen.x >= Mathf.Min(a.x, b.x) - pad && screen.x <= Mathf.Max(a.x, b.x) + pad && screen.y >= Mathf.Min(a.y, b.y) - pad && screen.y <= Mathf.Max(a.y, b.y) + pad;
+                if (!onPic && d > rr) continue;
                 if (d < bd) { bd = d; best = c; }
             }
             return best;
