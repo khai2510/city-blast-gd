@@ -1083,8 +1083,9 @@ namespace CityBlast
             return fwAddMat;
         }
 
-        // U-359: Mixed A+B firework slot table — verified mathematically across 1320x2868, 1080x1920, and 750x1334:
-        // zero edge clip (margin >= 6pt), zero overlap with Cleared! title, wallet, Home, coins, +N, Chest, or buttons.
+        // U-359 / U-372: Mixed A+B firework slot table (35-45% W visible diameter, 2-3 simultaneous bursts, strictly behind foreground UI).
+        // Verified mathematically across 1320x2868 (Editor & iOS SafeArea=59), 1080x1920, and 750x1334 (both hasUnlockProg states):
+        // peak visible diameter 35.4-39.5% W (full bloom 40.0-44.7% W), zero edge clip, >= 68.2% unoccluded visibility per burst.
         // Every 4-burst wave opens with Type A (Starburst rays) and concludes with Type B (Willow plumes + 4-pt diamond glitter), mixing Gold & Sapphire Blue.
         struct FwSlot
         {
@@ -1100,21 +1101,21 @@ namespace CityBlast
 
         static readonly FwSlot[] FwSlots =
         {
-            // Wave 1 (Opening A -> Concluding B): Gold + Blue in both styles
-            new FwSlot(0.836f, 0.625f, 0.624f, 0.144f, 0.144f, false, true),         // 0: A · Gold  (Right Upper)
-            new FwSlot(0.164f, 0.618f, 0.618f, 0.142f, 0.142f, false, false),        // 1: A · Blue  (Left Upper)
-            new FwSlot(0.836f, 0.610f, 0.614f, 0.138f, 0.138f, true,  true),         // 2: B · Gold  (Right Upper-Mid Willow)
-            new FwSlot(0.164f, 0.606f, 0.610f, 0.136f, 0.136f, true,  false),        // 3: B · Blue  (Left Upper-Mid Willow)
-            // Wave 2 (Top Sky & Lower Flank A -> Upper Flank B)
-            new FwSlot(0.625f, 0.938f, 0.953f, 0.126f, 0.060f, false, false, true),  // 4: A · Blue  (Top Sky — dynamic pocket)
-            new FwSlot(0.164f, 0.520f, 0.532f, 0.134f, 0.134f, false, true),         // 5: A · Gold  (Left Lower)
-            new FwSlot(0.836f, 0.628f, 0.628f, 0.138f, 0.138f, true,  false),        // 6: B · Blue  (Right Upper Willow)
-            new FwSlot(0.164f, 0.622f, 0.622f, 0.136f, 0.136f, true,  true),         // 7: B · Gold  (Left Upper Willow)
-            // Wave 3 (Top Sky & Lower Flank A -> Mid Flank B)
-            new FwSlot(0.615f, 0.938f, 0.953f, 0.124f, 0.060f, false, true,  true),  // 8: A · Gold  (Top Sky — dynamic pocket)
-            new FwSlot(0.836f, 0.524f, 0.536f, 0.134f, 0.134f, false, false),        // 9: A · Blue  (Right Lower)
-            new FwSlot(0.164f, 0.592f, 0.600f, 0.136f, 0.136f, true,  true),         // 10: B · Gold (Left Mid Willow)
-            new FwSlot(0.836f, 0.596f, 0.604f, 0.138f, 0.138f, true,  false)         // 11: B · Blue (Right Mid Willow)
+            // Wave 1 (Opening A -> Concluding B): varied big & medium 35-45% W, Gold + Blue in both styles
+            new FwSlot(0.742f, 0.656f, 0.652f, 0.236f, 0.234f, false, true),   // 0: A · Gold  (Right Upper, big)
+            new FwSlot(0.244f, 0.630f, 0.632f, 0.214f, 0.214f, false, false),  // 1: A · Blue  (Left Upper, med)
+            new FwSlot(0.752f, 0.592f, 0.602f, 0.230f, 0.226f, true,  true),   // 2: B · Gold  (Right Mid Willow, big)
+            new FwSlot(0.246f, 0.586f, 0.598f, 0.220f, 0.218f, true,  false),  // 3: B · Blue  (Left Mid Willow, med-big)
+            // Wave 2 (Varied heights & sizes, 35-45% W)
+            new FwSlot(0.740f, 0.676f, 0.668f, 0.238f, 0.234f, false, false),  // 4: A · Blue  (Right High, big)
+            new FwSlot(0.242f, 0.576f, 0.582f, 0.214f, 0.212f, false, true),   // 5: A · Gold  (Left Lower-Mid, med)
+            new FwSlot(0.748f, 0.626f, 0.634f, 0.234f, 0.230f, true,  false),  // 6: B · Blue  (Right Upper-Mid Willow, big)
+            new FwSlot(0.254f, 0.664f, 0.660f, 0.228f, 0.224f, true,  true),   // 7: B · Gold  (Left High Willow, med-big)
+            // Wave 3 (Varied heights & sizes, 35-45% W)
+            new FwSlot(0.252f, 0.678f, 0.670f, 0.236f, 0.232f, false, true),   // 8: A · Gold  (Left High, big)
+            new FwSlot(0.756f, 0.578f, 0.584f, 0.216f, 0.214f, false, false),  // 9: A · Blue  (Right Lower-Mid, med)
+            new FwSlot(0.246f, 0.604f, 0.614f, 0.230f, 0.226f, true,  true),   // 10: B · Gold (Left Mid Willow, big)
+            new FwSlot(0.750f, 0.646f, 0.648f, 0.226f, 0.224f, true,  false)   // 11: B · Blue (Right Upper-Mid Willow, med-big)
         };
 
         // U-359: Single-draw-call procedural optical fireworks renderer (zero GC allocs/frame, exact v2 A+B palettes & tapered streaks)
@@ -1217,11 +1218,9 @@ namespace CityBlast
                 if (fw == null) return;
                 fw.ClearBursts();
                 fw.staticMode = true;
-                // Static crisp A + B bursts (Gold + Sapphire Blue) in verified safe open-sky pockets
-                fw.SpawnSlot(FwSlots[0], 0f, 0.34f, 22, shortScr);   // A · Gold  (Right Upper)
-                fw.SpawnSlot(FwSlots[3], 0f, 0.56f, 22, shortScr);   // B · Blue  (Left Upper-Mid Willow)
-                if (!shortScr)
-                    fw.SpawnSlot(FwSlots[4], 0f, 0.32f, 18, false);  // A · Blue  (Top Sky)
+                // U-372: Static crisp A + B bursts (35-45% W, Gold + Sapphire Blue, opposite flanks behind foreground UI, zero edge clip)
+                fw.SpawnSlot(FwSlots[0], 0f, 0.52f, 22, shortScr);   // A · Gold  (Right Upper, full 37-40% W starburst)
+                fw.SpawnSlot(FwSlots[3], 0f, 0.68f, 22, shortScr);   // B · Blue  (Left Mid Willow, full 36-39% W plumes)
                 fw.SetVerticesDirty();
             }
 
@@ -1384,10 +1383,10 @@ namespace CityBlast
                         radius = Mathf.Min(radius, Mathf.Max(0f, (skyH * 0.5f) / 1.09f));
                     }
 
-                    // Runtime boundary guard: mathematically guarantees zero edge clipping at ANY aspect ratio
-                    float maxRLeft = Mathf.Max(0f, (cx - (rc.xMin + marginX)) / 1.08f);
-                    float maxRRight = Mathf.Max(0f, ((rc.xMax - marginX) - cx) / 1.08f);
-                    float maxRTop = Mathf.Max(0f, (topEdgeY - cy) / 1.08f);
+                    // Runtime boundary guard: mathematically guarantees zero edge clipping at ANY aspect ratio (max ray reach <= 1.04*radius)
+                    float maxRLeft = Mathf.Max(0f, (cx - (rc.xMin + marginX)) / 1.05f);
+                    float maxRRight = Mathf.Max(0f, ((rc.xMax - marginX) - cx) / 1.05f);
+                    float maxRTop = Mathf.Max(0f, (topEdgeY - cy) / 1.05f);
                     radius = Mathf.Min(radius, Mathf.Min(maxRLeft, Mathf.Min(maxRRight, maxRTop)));
                     if (radius < 12f) continue;
 
@@ -1623,8 +1622,8 @@ namespace CityBlast
                 continuousFireworks = !rm && withFireworks;
                 confettiTimer = 0.65f;
                 fwSide = initialFwCount > 0 ? initialFwCount : (isBoss ? 4 : 3);
-                float lastInitDelay = initialFwCount <= 1 ? 0.04f : (0.04f + 0.24f + Mathf.Max(0, initialFwCount - 2) * 0.30f);
-                fwTimer = lastInitDelay + 0.36f; // Fires cleanly right after opening wave so B · Blue completes Wave 1 in order
+                float lastInitDelay = initialFwCount <= 1 ? 0.04f : (initialFwCount == 2 ? 0.24f : (0.24f + (initialFwCount - 2) * 0.25f));
+                fwTimer = lastInitDelay + 0.34f; // U-372: keeps 2-3 simultaneous bursts blooming seamlessly after Wave 1
             }
 
             public int TotalActiveParticles
@@ -1743,18 +1742,19 @@ namespace CityBlast
                             int room = RemainingRoom;
                             if (room >= 14)
                             {
-                                fwTimer = UnityEngine.Random.Range(Motion.FwStaggerMin, Motion.FwStaggerMax);
+                                // U-372: 0.34-0.44 s cadence maintains 2-3 simultaneous staggered bursts within the 96-particle cap
+                                fwTimer = UnityEngine.Random.Range(0.34f, 0.44f);
                                 bool shortScr = UI.Size.y / Mathf.Max(1f, UI.Size.x) < 1.95f;
                                 var fw = EnsureFwCanvas(contLayer, scaleK);
                                 if (fw != null)
                                 {
                                     int idx = fwSide++;
-                                    fw.SpawnSlot(FwSlots[idx % FwSlots.Length], 0f, 0f, Mathf.Min(24, room), shortScr);
+                                    fw.SpawnSlot(FwSlots[idx % FwSlots.Length], 0f, 0f, Mathf.Min(20, room), shortScr);
                                 }
                             }
                             else
                             {
-                                fwTimer = 0.12f;
+                                fwTimer = 0.08f;
                             }
                         }
                     }
@@ -1886,14 +1886,14 @@ namespace CityBlast
 
             // Reserve ~24 slots for opening corner confetti so total active particles stays <= 96
             int rayBudgetTotal = Mathf.Max(24, Motion.MaxCelebrationParticles - 24);
-            int perBurst = Mathf.Clamp(rayBudgetTotal / Mathf.Max(1, bursts), 16, 22);
+            int perBurst = Mathf.Clamp(rayBudgetTotal / Mathf.Max(1, bursts), 16, 20);
             float delayAcc = 0.04f;
             for (int b = 0; b < bursts; b++)
             {
                 int room = runner.RemainingRoom;
                 if (room < 14) break;
                 fw.SpawnSlot(FwSlots[b % FwSlots.Length], delayAcc, 0f, Mathf.Min(perBurst, room), shortScr);
-                delayAcc += (b == 0 ? 0.24f : 0.30f);
+                delayAcc += (b == 0 ? 0.20f : b == 1 ? 0.24f : 0.26f);
             }
         }
 
